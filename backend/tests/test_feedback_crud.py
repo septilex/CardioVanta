@@ -192,3 +192,37 @@ def test_filtered_summary_uses_match_before_group_and_counts_correctly(client, s
 
 def test_invalid_summary_filter_is_rejected(client, no_store):
     assert client.get("/api/v1/feedback/summary", params={"section": "landing"}).status_code == 422
+
+
+@needs_db
+def test_embedded_metadata_and_referenced_events_are_enforced_by_the_validators(client, store):
+    """Embedding vs referencing. Bounded, owned data (metadata) is embedded in the feedback document; the audit trail
+    lives in feedback_events and references its parent by ObjectId, because events grow without bound and are read
+    on their own. MongoDB has no foreign keys: the $jsonSchema validators enforce each shape, and the API resolves
+    a reference only after checking that the parent exists."""
+    from datetime import datetime, timezone
+
+    from bson import ObjectId
+    from pymongo.errors import WriteError
+
+    from backend.app.db.mongo_setup import EVENTS
+
+    created = client.post("/api/v1/feedback", json=VALID).json()
+    parent = store.find_one({"_id": ObjectId(created["id"])})
+    assert parent["metadata"] == {"surface": "assessment", "schema_version": 1}          # embedded, bounded
+    assert set(parent) & {"age", "chol", "probability", "email", "ip"} == set()          # no clinical/personal data
+    event = store.database[EVENTS].find_one({"feedback_id": parent["_id"]})
+    assert event["action"] == "created" and isinstance(event["feedback_id"], ObjectId)   # referenced by id
+
+    stamp = datetime.now(timezone.utc)
+    with pytest.raises(WriteError):        # a reference must be an ObjectId, not a string that merely looks like one
+        store.database[EVENTS].insert_one({"feedback_id": created["id"], "action": "created", "fields": [], "created_at": stamp})
+    with pytest.raises(WriteError):        # the embedded subdocument cannot grow unvalidated fields
+        store.update_one({"_id": parent["_id"]}, {"$set": {"metadata.patient_note": "free text"}})
+
+    # Consistent updates: a change writes the parent and its new event together, in one transaction.
+    patched = client.patch(f"/api/v1/feedback/{created['id']}", json={"helpful": False},
+                           headers={"X-Edit-Token": created["edit_token"]})
+    assert patched.status_code == 200
+    actions = [e["action"] for e in store.database[EVENTS].find({"feedback_id": parent["_id"]}).sort("created_at", 1)]
+    assert actions == ["created", "updated"]
