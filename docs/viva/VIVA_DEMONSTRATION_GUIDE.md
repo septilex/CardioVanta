@@ -57,7 +57,7 @@ Read the status on each concept before claiming completion. Mocked tests are not
 
 **Verification limit:** Local implementation proof passed; no new deployment claimed.
 
-## 4. Input sanitization & injection awareness
+## 4. Input sanitization and injection awareness
 
 **Auth & Security — · 0.2 points · Fully implemented and tested**
 
@@ -75,7 +75,13 @@ Read the status on each concept before claiming completion. Mocked tests are not
 
 **Verification limit:** Local implementation proof passed; no new deployment claimed.
 
-## 5. JWT issuance & verification
+**Kalvium checklist #16.** Injection defences are layered. backend/app/api/body_limit.py (WorkspaceBodyLimit) rejects oversized bodies before parsing; strict Pydantic models reject unknown keys, Mongo operator objects and non-finite values with 422; feedback._object_id accepts only well-formed ObjectIds, so input never becomes a Mongo filter; SQL is static with bound parameters (backend/app/db/research.py) or built by the SQLAlchemy ORM; and React renders API strings as text. A test fails if any backend execute call builds SQL from strings.
+
+**Source symbols:** [backend/app/api/body_limit.py](../../backend/app/api/body_limit.py): `WorkspaceBodyLimit`; [backend/app/schemas/predict.py](../../backend/app/schemas/predict.py): `PredictRequest`; [backend/app/api/endpoints/feedback.py](../../backend/app/api/endpoints/feedback.py): `_object_id`, `FeedbackCreate`; [backend/app/db/research.py](../../backend/app/db/research.py): `EVALUATION_TABLE_SQL`, `VERSION_COVERAGE_SQL`; [backend/app/main.py](../../backend/app/main.py): `validation_exception_handler`.
+
+**Named tests:** [backend/tests/test_injection_defenses.py](../../backend/tests/test_injection_defenses.py): `test_prediction_rejects_injection_payloads_in_clinical_fields`, `test_feedback_rejects_operator_objects_and_unexpected_keys`, `test_validation_errors_do_not_echo_the_hostile_value`, `test_no_sql_is_built_from_strings_anywhere_in_the_backend`, `test_orm_queries_bind_user_input_as_parameters`, `test_malformed_ids_never_become_query_values`, `test_operator_shaped_ids_cannot_match_or_delete_documents`, `test_frontend_never_injects_raw_html`; [__tests__/outputEncoding.test.tsx](../../__tests__/outputEncoding.test.tsx): “renders hostile API strings as literal text, creating no elements and running no script”; [backend/tests/test_stage6_security.py](../../backend/tests/test_stage6_security.py): `test_validation_logging_sanitized`; [backend/tests/test_workspace_workflows.py](../../backend/tests/test_workspace_workflows.py): `test_csv_security`, `test_upload_auth_and_body_bound`.
+
+## 5. JWT issuance and verification
 
 **Auth & Security — · 0.2 points · Fully implemented and tested**
 
@@ -92,6 +98,12 @@ Read the status on each concept before claiming completion. Mocked tests are not
 **Configuration:** AUTH_ENABLED, DATABASE_URL, REDIS_URL, JWT_SIGNING_KEY; SQL migration 003; HTTPS APP_ORIGIN and secure cookies in production.
 
 **Verification limit:** Local implementation proof passed; no new deployment claimed.
+
+**Kalvium checklist #7.** Standard JWT access tokens are issued and verified in backend/app/auth/security.py with PyJWT: issue_access signs an HS256 token carrying sub, iss, aud, iat, nbf, exp, jti and a token version, and verify_access accepts only HS256, requires every claim, checks issuer, audience and expiry, and rejects a token whose version predates a password change. The separate AI-explanation capability token (backend/app/ai/security.py) has its own key and audience and is not a login session.
+
+**Source symbols:** [backend/app/auth/security.py](../../backend/app/auth/security.py): `issue_access`, `verify_access`, `user_for_token`, `current_user`; [backend/app/api/endpoints/accounts.py](../../backend/app/api/endpoints/accounts.py): `login`, `refresh`.
+
+**Named tests:** [backend/tests/test_workspace_security.py](../../backend/tests/test_workspace_security.py): `test_jwt_claims_rejected`, `test_jwt_signature_algorithm_and_role_claims`, `test_registration_refresh_replay_and_role_guard`, `test_password_change_revokes_and_origin_required`.
 
 ## 6. OAuth / 3rd-party login
 
@@ -128,6 +140,12 @@ Read the status on each concept before claiming completion. Mocked tests are not
 **Configuration:** AUTH_ENABLED, DATABASE_URL, REDIS_URL, JWT_SIGNING_KEY; SQL migration 003; HTTPS APP_ORIGIN and secure cookies in production.
 
 **Verification limit:** Local implementation proof passed; no new deployment claimed.
+
+**Kalvium checklist #5.** Argon2id password hashing is implemented in backend/app/auth/security.py: password_hash uses argon2-cffi's PasswordHasher (Type.ID) with a fresh random salt per password, and password_matches verifies a password against the stored hash, comparing unknown accounts against DUMMY_HASH so timing does not reveal which emails exist. accounts.py rehashes on login when the parameters change. Plaintext passwords are never stored.
+
+**Source symbols:** [backend/app/auth/security.py](../../backend/app/auth/security.py): `hasher`, `password_hash`, `password_matches`, `DUMMY_HASH`; [backend/app/api/endpoints/accounts.py](../../backend/app/api/endpoints/accounts.py): `register`, `login`, `change_password`.
+
+**Named tests:** [backend/tests/test_workspace_security.py](../../backend/tests/test_workspace_security.py): `test_argon2_policy`, `test_password_change_revokes_and_origin_required`.
 
 ## 8. Rate limiting
 
@@ -211,13 +229,19 @@ Read the status on each concept before claiming completion. Mocked tests are not
 
 **Demonstration and expected behavior:** Show 201 registration/import creation, 204 logout, 401 invalid JWT, 403 viewer import, 409 duplicate, 413 body cap, 422 invalid input, 429 quota and 503 unavailable integration.
 
-**Automated evidence:** [backend/tests/test_workspace_workflows.py](../../backend/tests/test_workspace_workflows.py); [backend/tests/test_stage6_security.py](../../backend/tests/test_stage6_security.py).
+**Automated evidence:** [backend/tests/test_workspace_workflows.py](../../backend/tests/test_workspace_workflows.py); [backend/tests/test_stage6_security.py](../../backend/tests/test_stage6_security.py); [backend/tests/test_feedback_crud.py](../../backend/tests/test_feedback_crud.py); [backend/tests/test_workspace_security.py](../../backend/tests/test_workspace_security.py).
 
 **Viva explanation:** “HTTP status codes communicate success, validation failure, missing identity, denied access, conflicts, rate limits and unavailable services consistently.”
 
 **Configuration:** None.
 
 **Verification limit:** Local implementation proof passed; no new deployment claimed.
+
+**Kalvium checklist #2.** HTTP status codes are set deliberately in backend/app/main.py (validation_exception_handler returns 422, http_exception_handler passes each endpoint's status through, predictions_unavailable_handler returns 503) and in the endpoints: 201 on create and registration, 204 on delete and logout, 401/403 for missing or insufficient credentials, 404 for unknown resources, 409 for conflicts, 413 for oversized bodies, 429 for rate limits and 503 when an optional service is not configured.
+
+**Source symbols:** [backend/app/main.py](../../backend/app/main.py): `validation_exception_handler`, `http_exception_handler`, `predictions_unavailable_handler`; [backend/app/api/endpoints/feedback.py](../../backend/app/api/endpoints/feedback.py): `create_feedback`, `delete_feedback`, `_error`; [backend/app/api/endpoints/accounts.py](../../backend/app/api/endpoints/accounts.py): `register`, `login`, `logout`, `set_role`; [backend/app/api/body_limit.py](../../backend/app/api/body_limit.py): `WorkspaceBodyLimit`.
+
+**Named tests:** [backend/tests/test_feedback_crud.py](../../backend/tests/test_feedback_crud.py): `test_every_operation_returns_503_when_not_configured`, `test_unknown_or_malformed_ids_are_404`, `test_changes_need_the_right_token`, `test_invalid_feedback_is_rejected_before_any_storage`; [backend/tests/test_workspace_workflows.py](../../backend/tests/test_workspace_workflows.py): `test_upload_auth_and_body_bound`; [backend/tests/test_workspace_security.py](../../backend/tests/test_workspace_security.py): `test_rate_limit_concurrency_ttl_and_outage`, `test_registration_refresh_replay_and_role_guard`; [backend/tests/test_stage6_security.py](../../backend/tests/test_stage6_security.py): `test_malformed_json`, `test_extra_fields`.
 
 ## 13. Middleware
 
@@ -265,13 +289,19 @@ Read the status on each concept before claiming completion. Mocked tests are not
 
 **Demonstration and expected behavior:** Run missing/extra/binary/categorical feature tests and the upload column tests; invalid requests return sanitized 422 responses.
 
-**Automated evidence:** [backend/tests/test_stage2.py](../../backend/tests/test_stage2.py); [backend/tests/test_workspace_workflows.py](../../backend/tests/test_workspace_workflows.py).
+**Automated evidence:** [backend/tests/test_stage2.py](../../backend/tests/test_stage2.py); [backend/tests/test_workspace_workflows.py](../../backend/tests/test_workspace_workflows.py); [backend/tests/test_stage6_security.py](../../backend/tests/test_stage6_security.py); [backend/tests/test_feedback_crud.py](../../backend/tests/test_feedback_crud.py); [backend/tests/test_injection_defenses.py](../../backend/tests/test_injection_defenses.py).
 
 **Viva explanation:** “Request schemas enforce types, required fields, ranges and forbidden extras before business logic runs.”
 
 **Configuration:** None.
 
 **Verification limit:** Local implementation proof passed; no new deployment claimed.
+
+**Kalvium checklist #6.** Request bodies are validated by strict Pydantic models before any handler logic runs. PredictRequest in backend/app/schemas/predict.py forbids unknown fields, requires every feature and accepts only finite numbers and the contract's categorical codes; FeedbackCreate/FeedbackUpdate and Credentials/PasswordChange do the same for their routes, and WorkspaceBodyLimit caps the body size before parsing. Invalid bodies return 422 without echoing the input.
+
+**Source symbols:** [backend/app/schemas/predict.py](../../backend/app/schemas/predict.py): `PredictRequest`; [backend/app/api/endpoints/feedback.py](../../backend/app/api/endpoints/feedback.py): `FeedbackCreate`, `FeedbackUpdate`; [backend/app/api/endpoints/accounts.py](../../backend/app/api/endpoints/accounts.py): `Credentials`, `PasswordChange`; [backend/app/api/body_limit.py](../../backend/app/api/body_limit.py): `WorkspaceBodyLimit`; [backend/app/main.py](../../backend/app/main.py): `validation_exception_handler`.
+
+**Named tests:** [backend/tests/test_stage2.py](../../backend/tests/test_stage2.py): `test_missing_field_rejected`, `test_extra_field_rejected`, `test_binary_validation_rejected`, `test_categorical_validation_rejected`; [backend/tests/test_stage6_security.py](../../backend/tests/test_stage6_security.py): `test_reject_non_finite_inputs`, `test_wrong_type`, `test_null_values`, `test_validation_logging_sanitized`; [backend/tests/test_feedback_crud.py](../../backend/tests/test_feedback_crud.py): `test_invalid_feedback_is_rejected_before_any_storage`; [backend/tests/test_injection_defenses.py](../../backend/tests/test_injection_defenses.py): `test_prediction_rejects_unexpected_keys`.
 
 ## 16. RESTful endpoint design
 
@@ -363,7 +393,7 @@ Read the status on each concept before claiming completion. Mocked tests are not
 
 **Verification limit:** Verified in CI on PR #9 (Workspace container verification, run 46130345355): backend, migrate and frontend images built; PostgreSQL, Mongo replica set, Redis, migrations, backend and frontend all reached healthy; /research HTML, /api/v1/health and the proxied /api/v1/auth/status returned successfully.
 
-## 21. Environment variables & secrets management
+## 21. Environment variables and secrets management
 
 **Engineering Practices — · 0.2 points · Fully implemented and tested**
 
@@ -380,6 +410,12 @@ Read the status on each concept before claiming completion. Mocked tests are not
 **Configuration:** None.
 
 **Verification limit:** Local implementation proof passed; no new deployment claimed.
+
+**Kalvium checklist #10.** Configuration comes from environment variables through backend/app/core/config.py: Settings reads them, every credential is typed SecretStr so it is masked in logs and reprs, require_secret is the only way to read a value and fails closed naming the variable, and configuration_report shows only whether each is set. .env.example lists the names with empty values, real .env files are git-ignored, and no secret uses a NEXT_PUBLIC_ prefix.
+
+**Source symbols:** [backend/app/core/config.py](../../backend/app/core/config.py): `Settings`, `SECRET_SETTINGS`, `require_secret`, `configuration_report`, `MissingSecretError`; [.env.example](../../.env.example): `DATABASE_URL`, `MONGODB_URI`, `REDIS_URL`, `JWT_SIGNING_KEY`, `CRON_SECRET`.
+
+**Named tests:** [backend/tests/test_secrets_config.py](../../backend/tests/test_secrets_config.py): `test_secrets_are_read_from_the_environment_but_masked_everywhere`, `test_require_secret_is_the_only_way_to_the_value`, `test_configuration_check_command_never_prints_a_secret`, `test_env_example_lists_secret_names_with_empty_values`, `test_real_env_files_are_ignored_by_git`, `test_secrets_never_reach_the_browser_bundle`.
 
 ## 22. Async data fetching from API
 
@@ -452,6 +488,12 @@ Read the status on each concept before claiming completion. Mocked tests are not
 **Configuration:** None.
 
 **Verification limit:** Local implementation proof passed; no new deployment claimed.
+
+**Kalvium checklist #14.** Client-side form validation is implemented in src/lib/assessmentValidation.ts: validateField checks each assessment input against the generated clinical contract (required, finite, the age entry limit, contract bounds and categorical codes). src/app/assessment/page.tsx validates the current step on Continue (goNext) and every step on submit (handleSubmit), opens the first invalid step, focuses the field and shows an inline FieldError announced with role="alert" and linked by aria-describedby. The API's Pydantic model stays authoritative.
+
+**Source symbols:** [src/lib/assessmentValidation.ts](../../src/lib/assessmentValidation.ts): `validateField`, `validateFields`, `firstInvalid`, `AGE_INPUT_LIMITS`; [src/app/assessment/page.tsx](../../src/app/assessment/page.tsx): `FieldError`, `goNext`, `handleSubmit`, `focusField`.
+
+**Named tests:** [__tests__/formValidation.test.tsx](../../__tests__/formValidation.test.tsx): “keeps the person on the step and explains the problem when Continue is pressed with a missing value”, “clears the message once the value is corrected, then lets the person continue”, “on submit, opens the step with the first problem, focuses it and sends nothing”, “rejects a categorical value outside the offered options”, “submits once every step is valid”, “applies the age entry limit at its exact boundaries”.
 
 ## 26. Frontend deployment
 
@@ -669,6 +711,12 @@ Read the status on each concept before claiming completion. Mocked tests are not
 
 **Verification limit:** Verified 2026-11-28 against real disposable PostgreSQL 16.6, MongoDB 7.0.14 (replica set) and Redis 5.0.14; CI runs the same tests against service containers.
 
+**Kalvium checklist #3.** The aggregation pipeline is implemented in backend/app/api/endpoints/feedback.py::feedback_summary: an optional $match on section, then $group with $sum and $cond to count total and helpful votes per section, then $sort. MongoDB computes the counts; the API never loads every document into Python.
+
+**Source symbols:** [backend/app/api/endpoints/feedback.py](../../backend/app/api/endpoints/feedback.py): `feedback_summary`.
+
+**Named tests:** [backend/tests/test_feedback_crud.py](../../backend/tests/test_feedback_crud.py): `test_summary_aggregates_per_section`, `test_filtered_summary_uses_match_before_group_and_counts_correctly`, `test_invalid_summary_filter_is_rejected`.
+
 ## 38. CRUD operations (Mongo)
 
 **NoSQL (MongoDB) — · 0.2 points · Fully implemented and tested**
@@ -686,6 +734,12 @@ Read the status on each concept before claiming completion. Mocked tests are not
 **Configuration:** MONGODB_URI to a replica set; python -m backend.app.db.mongo_setup; TEST_MONGODB_URI for verification.
 
 **Verification limit:** Verified 2026-11-28 against real disposable PostgreSQL 16.6, MongoDB 7.0.14 (replica set) and Redis 5.0.14; CI runs the same tests against service containers.
+
+**Kalvium checklist #1.** MongoDB CRUD is implemented in backend/app/api/endpoints/feedback.py: create_feedback inserts a feedback document (201), read_feedback fetches it by ObjectId (200), update_feedback applies a validated $set (200) and delete_feedback removes it (204). Changing or deleting requires the one-time edit token, of which only a SHA-256 digest is stored (backend/app/db/mongo.py).
+
+**Source symbols:** [backend/app/api/endpoints/feedback.py](../../backend/app/api/endpoints/feedback.py): `create_feedback`, `read_feedback`, `update_feedback`, `delete_feedback`, `_authorise`; [backend/app/db/mongo.py](../../backend/app/db/mongo.py): `collection`, `new_edit_token`, `token_hash`, `token_matches`, `public_view`.
+
+**Named tests:** [backend/tests/test_feedback_crud.py](../../backend/tests/test_feedback_crud.py): `test_full_crud_cycle`, `test_changes_need_the_right_token`, `test_unknown_or_malformed_ids_are_404`, `test_only_a_hash_of_the_edit_token_is_kept`, `test_empty_update_is_rejected`.
 
 ## 39. Embedding vs referencing relationships
 
@@ -705,6 +759,12 @@ Read the status on each concept before claiming completion. Mocked tests are not
 
 **Verification limit:** Verified 2026-11-28 against real disposable PostgreSQL 16.6, MongoDB 7.0.14 (replica set) and Redis 5.0.14; CI runs the same tests against service containers.
 
+**Kalvium checklist #11.** Both relationship styles are implemented in backend/app/db/mongo_setup.py. Small, bounded metadata is embedded in each feedback document, while the growing history lives in the separate feedback_events collection, whose documents reference their parent by ObjectId (feedback_id). FEEDBACK_SCHEMA and EVENT_SCHEMA enforce both shapes in the database, and feedback.py writes a document and its events in one multi-document transaction; deleting a document deletes its events in the same transaction.
+
+**Source symbols:** [backend/app/db/mongo_setup.py](../../backend/app/db/mongo_setup.py): `FEEDBACK_SCHEMA`, `EVENT_SCHEMA`, `EVENTS`, `setup`; [backend/app/api/endpoints/feedback.py](../../backend/app/api/endpoints/feedback.py): `create_feedback`, `update_feedback`, `delete_feedback`.
+
+**Named tests:** [backend/tests/test_workspace_services.py](../../backend/tests/test_workspace_services.py): `test_real_mongo_validator_indexes_relations_and_delete`; [backend/tests/test_feedback_crud.py](../../backend/tests/test_feedback_crud.py): `test_embedded_metadata_and_referenced_events_are_enforced_by_the_validators`.
+
 ## 40. Indexing for query performance (Mongo)
 
 **NoSQL (MongoDB) — · 0.2 points · Fully implemented and tested**
@@ -715,13 +775,19 @@ Read the status on each concept before claiming completion. Mocked tests are not
 
 **Demonstration and expected behavior:** Inspect section/date, model-version/date and parent/date indexes; run the explain-plan test. Without any hint, MongoDB's planner chooses the section/date IXSCAN and needs no SORT stage.
 
-**Automated evidence:** [backend/tests/test_workspace_services.py](../../backend/tests/test_workspace_services.py).
+**Automated evidence:** [backend/tests/test_workspace_services.py](../../backend/tests/test_workspace_services.py); [backend/tests/test_feedback_crud.py](../../backend/tests/test_feedback_crud.py).
 
 **Viva explanation:** “Compound Mongo indexes support equality filters followed by creation-date ordering, and parent-filtered event history.”
 
 **Configuration:** MONGODB_URI to a replica set; python -m backend.app.db.mongo_setup; TEST_MONGODB_URI for verification.
 
 **Verification limit:** Verified 2026-11-28 against real disposable PostgreSQL 16.6, MongoDB 7.0.14 (replica set) and Redis 5.0.14; CI runs the same tests against service containers.
+
+**Kalvium checklist #12.** Mongo indexes are created in backend/app/db/mongo_setup.py::setup: the compound indexes feedback_section_created (section, created_at descending) and feedback_version_created (model_version, created_at descending) serve an equality filter followed by newest-first ordering, and events_parent_created (feedback_id, created_at descending) serves one document's event history. Creation is idempotent, and tests check that MongoDB's winning plan for a filtered query is an IXSCAN.
+
+**Source symbols:** [backend/app/db/mongo_setup.py](../../backend/app/db/mongo_setup.py): `setup`, `feedback_section_created`, `feedback_version_created`, `events_parent_created`; [backend/app/db/mongo.py](../../backend/app/db/mongo.py): `SECTION_INDEX`, `collection`.
+
+**Named tests:** [backend/tests/test_workspace_services.py](../../backend/tests/test_workspace_services.py): `test_real_mongo_validator_indexes_relations_and_delete`; [backend/tests/test_feedback_crud.py](../../backend/tests/test_feedback_crud.py): `test_section_index_is_named_ascending_and_idempotent`, `test_filtered_summary_uses_match_before_group_and_counts_correctly`.
 
 ## 41. Schema modeling (Mongo)
 
@@ -795,6 +861,12 @@ Read the status on each concept before claiming completion. Mocked tests are not
 
 **Verification limit:** Verified 2026-11-28 against real disposable PostgreSQL 16.6, MongoDB 7.0.14 (replica set) and Redis 5.0.14; CI runs the same tests against service containers.
 
+**Kalvium checklist #4.** Normalization is implemented in backend/app/db/sql/001_research_schema.sql: model_versions, cohorts, evaluations and metrics are separate tables. Each evaluation references one model version and one cohort by foreign key and each metric belongs to one evaluation, so no fact is stored twice. Migration 003 applies the same rule to accounts: users, roles and the user_roles join table, with sessions in refresh_sessions.
+
+**Source symbols:** [backend/app/db/sql/001_research_schema.sql](../../backend/app/db/sql/001_research_schema.sql): `model_versions`, `cohorts`, `evaluations`, `metrics`; [backend/app/db/sql/003_accounts_operations.sql](../../backend/app/db/sql/003_accounts_operations.sql): `users`, `roles`, `user_roles`, `refresh_sessions`.
+
+**Named tests:** [backend/tests/test_research_db.py](../../backend/tests/test_research_db.py): `test_schema_declares_the_relationships`, `test_foreign_keys_reject_orphan_rows`, `test_no_patient_data_columns`, `test_inner_join_returns_each_metric_with_its_version_and_cohort`.
+
 ## 45. ORM usage (Prisma/Sequelize)
 
 **SQL (Postgres) — · 0.2 points · Fully implemented and tested**
@@ -805,13 +877,19 @@ Read the status on each concept before claiming completion. Mocked tests are not
 
 **Demonstration and expected behavior:** Open registration adding User with Role relationships and session rotation adding RefreshSession. Compare ORM operations with the retained raw research JOIN queries.
 
-**Automated evidence:** [backend/tests/test_workspace_security.py](../../backend/tests/test_workspace_security.py); [backend/tests/test_workspace_services.py](../../backend/tests/test_workspace_services.py).
+**Automated evidence:** [backend/tests/test_workspace_security.py](../../backend/tests/test_workspace_security.py); [backend/tests/test_workspace_services.py](../../backend/tests/test_workspace_services.py); [backend/tests/test_injection_defenses.py](../../backend/tests/test_injection_defenses.py).
 
 **Viva explanation:** “SQLAlchemy 2 maps Python entities to SQL rows and coordinates identity, relationships and explicit transactions. It is the Python-stack equivalent of the rubric's Prisma/Sequelize examples.”
 
 **Configuration:** DATABASE_URL and migrations 001–003; TEST_DATABASE_URL for verification.
 
 **Verification limit:** Verified 2026-11-28 against real disposable PostgreSQL 16.6, MongoDB 7.0.14 (replica set) and Redis 5.0.14; CI runs the same tests against service containers. Registration, role change, import and refresh rotation ran through the ORM on PostgreSQL.
+
+**Kalvium checklist #13.** ORM usage is implemented with SQLAlchemy 2 in backend/app/db/orm.py: declarative mapped classes (User, Role, RefreshSession, UploadBatch and others) with relationships, and a request-scoped session dependency with explicit commit and rollback. accounts.py registers a user by adding a User with its Role relationship. The library is SQLAlchemy, the Python ORM, not Prisma or Sequelize, which are JavaScript ORMs.
+
+**Source symbols:** [backend/app/db/orm.py](../../backend/app/db/orm.py): `Base`, `User`, `Role`, `UserRole`, `RefreshSession`, `UploadBatch`, `session`; [backend/app/api/endpoints/accounts.py](../../backend/app/api/endpoints/accounts.py): `register`.
+
+**Named tests:** [backend/tests/test_workspace_services.py](../../backend/tests/test_workspace_services.py): `test_real_postgres_orm_upload_rollback_and_refresh`; [backend/tests/test_workspace_security.py](../../backend/tests/test_workspace_security.py): `test_registration_refresh_replay_and_role_guard`; [backend/tests/test_injection_defenses.py](../../backend/tests/test_injection_defenses.py): `test_orm_queries_bind_user_input_as_parameters`.
 
 ## 46. Relational schema design with PK/FK
 
@@ -859,13 +937,19 @@ Read the status on each concept before claiming completion. Mocked tests are not
 
 **Demonstration and expected behavior:** Run migrations twice, then import a file whose second metric duplicates an existing one. The first new metric must also roll back.
 
-**Automated evidence:** [backend/tests/test_research_db.py](../../backend/tests/test_research_db.py); [backend/tests/test_workspace_services.py](../../backend/tests/test_workspace_services.py).
+**Automated evidence:** [backend/tests/test_research_db.py](../../backend/tests/test_research_db.py); [backend/tests/test_workspace_services.py](../../backend/tests/test_workspace_services.py); [backend/tests/test_workspace_workflows.py](../../backend/tests/test_workspace_workflows.py).
 
 **Viva explanation:** “Transactions make migrations and multi-row imports atomic: either all intended writes commit or none survive.”
 
 **Configuration:** DATABASE_URL and migrations 001–003; TEST_DATABASE_URL for verification.
 
 **Verification limit:** Verified 2026-11-28 against real disposable PostgreSQL 16.6, MongoDB 7.0.14 (replica set) and Redis 5.0.14; CI runs the same tests against service containers.
+
+**Kalvium checklist #15.** Transactions are implemented in backend/app/db/migrate.py::apply_migrations, which runs each SQL migration and its schema_migrations record inside one PostgreSQL transaction, so a failing file leaves no partial schema and is not recorded. Research imports (imports.upload with services/imports.write_rows) commit every row or roll back on any invalid or duplicate metric, and feedback.py writes a document and its events in one MongoDB multi-document transaction.
+
+**Source symbols:** [backend/app/db/migrate.py](../../backend/app/db/migrate.py): `apply_migrations`, `migration_files`; [backend/app/services/imports.py](../../backend/app/services/imports.py): `write_rows`; [backend/app/api/endpoints/imports.py](../../backend/app/api/endpoints/imports.py): `upload`; [backend/app/api/endpoints/feedback.py](../../backend/app/api/endpoints/feedback.py): `create_feedback`, `update_feedback`, `delete_feedback`.
+
+**Named tests:** [backend/tests/test_research_db.py](../../backend/tests/test_research_db.py): `test_failed_migration_rolls_back_completely_and_is_not_recorded`, `test_migrations_apply_once`; [backend/tests/test_workspace_workflows.py](../../backend/tests/test_workspace_workflows.py): `test_upload_transaction_and_duplicate`; [backend/tests/test_workspace_services.py](../../backend/tests/test_workspace_services.py): `test_real_postgres_orm_upload_rollback_and_refresh`, `test_real_mongo_validator_indexes_relations_and_delete`.
 
 ## 49. Caching with Redis
 
@@ -884,6 +968,12 @@ Read the status on each concept before claiming completion. Mocked tests are not
 **Configuration:** REDIS_URL, RESEARCH_CACHE_TTL; DATABASE_URL.
 
 **Verification limit:** Verified 2026-11-28 against real disposable PostgreSQL 16.6, MongoDB 7.0.14 (replica set) and Redis 5.0.14; CI runs the same tests against service containers. End to end: MISS, HIT, import, MISS with the new rows visible.
+
+**Kalvium checklist #8.** Redis caching is implemented in backend/app/services/shared.py: cache_read and cache_write store the public research-evaluations response under the versioned key CACHE_KEY with a RESEARCH_CACHE_TTL expiry, get_research_evaluations reads through the cache, and a successful import calls invalidate_research. If Redis is unavailable the endpoint falls back to PostgreSQL. Redis also backs the atomic Lua rate limiter (LIMIT_SCRIPT, limit). Only public research metadata is cached; no prediction, clinical input or token is.
+
+**Source symbols:** [backend/app/services/shared.py](../../backend/app/services/shared.py): `CACHE_KEY`, `cache_read`, `cache_write`, `invalidate_research`, `LIMIT_SCRIPT`, `limit`; [backend/app/api/endpoints/research.py](../../backend/app/api/endpoints/research.py): `get_research_evaluations`; [backend/app/api/endpoints/imports.py](../../backend/app/api/endpoints/imports.py): `upload`.
+
+**Named tests:** [backend/tests/test_workspace_security.py](../../backend/tests/test_workspace_security.py): `test_cache_hit_invalidation_and_unavailable`, `test_rate_limit_concurrency_ttl_and_outage`; [backend/tests/test_workspace_services.py](../../backend/tests/test_workspace_services.py): `test_real_redis_atomic_rate_cache_expiry_and_ai`.
 
 ## 50. Payment gateway integration
 
@@ -913,13 +1003,19 @@ Read the status on each concept before claiming completion. Mocked tests are not
 
 **Demonstration and expected behavior:** Call without the cron bearer secret (401), call with it (completed), and repeat (already_completed). Inspect retained research/feedback and removed expired sessions.
 
-**Automated evidence:** [backend/tests/test_workspace_workflows.py](../../backend/tests/test_workspace_workflows.py); [backend/tests/test_workspace_services.py](../../backend/tests/test_workspace_services.py).
+**Automated evidence:** [backend/tests/test_workspace_workflows.py](../../backend/tests/test_workspace_workflows.py); [backend/tests/test_workspace_services.py](../../backend/tests/test_workspace_services.py); [backend/tests/test_r3_deployment.py](../../backend/tests/test_r3_deployment.py).
 
 **Viva explanation:** “A protected daily cron removes expired authentication state, marks abandoned import attempts failed and records one idempotent maintenance result per UTC date.”
 
 **Configuration:** CRON_SECRET of at least 32 characters, DATABASE_URL; Vercel production cron at 03:00 UTC / 08:30 Asia/Kolkata.
 
 **Verification limit:** PostgreSQL advisory-lock integration verified: six overlapping invocations on real PostgreSQL produce exactly one run. A scheduled invocation by Vercel has not been observed (requires a deployment with CRON_SECRET).
+
+**Kalvium checklist #17.** Scheduled jobs are implemented with Vercel Cron: vercel.json schedules GET /api/v1/maintenance/daily at 03:00 UTC (0 3 * * *), handled by backend/app/api/endpoints/maintenance.py::daily. authorize requires the CRON_SECRET bearer token; maintain removes expired sessions and OAuth flows, marks abandoned imports failed and records one run per UTC day under a PostgreSQL advisory lock, so repeated or overlapping calls are idempotent. A GitHub Actions workflow (.github/workflows/scheduled-dependency-audit.yml) also runs a dependency audit every Monday at 08:23 UTC.
+
+**Source symbols:** [backend/app/api/endpoints/maintenance.py](../../backend/app/api/endpoints/maintenance.py): `authorize`, `maintain`, `daily`; [vercel.json](../../vercel.json): `crons`; [.github/workflows/scheduled-dependency-audit.yml](../../.github/workflows/scheduled-dependency-audit.yml): `schedule`, `workflow_dispatch`, `permissions`.
+
+**Named tests:** [backend/tests/test_workspace_workflows.py](../../backend/tests/test_workspace_workflows.py): `test_cron_authorization_cleanup_and_idempotence`; [backend/tests/test_workspace_services.py](../../backend/tests/test_workspace_services.py): `test_real_postgres_cron_is_idempotent_under_concurrent_invocations`; [backend/tests/test_r3_deployment.py](../../backend/tests/test_r3_deployment.py): `test_scheduled_jobs_target_the_protected_maintenance_route_and_audit`.
 
 ## 52. Server-side rendering
 
@@ -931,13 +1027,19 @@ Read the status on each concept before claiming completion. Mocked tests are not
 
 **Demonstration and expected behavior:** npm run build marks /research/evaluations as dynamic and writes no HTML for it. Start the server with RESEARCH_API_ORIGIN, then curl the page twice: two different server timestamps and the database rows in the raw HTML (verified 2026-11-28, including rows imported moments earlier).
 
-**Automated evidence:** [__tests__/ssr-evaluations.test.tsx](../../__tests__/ssr-evaluations.test.tsx); `npm run build`.
+**Automated evidence:** [__tests__/ssr-evaluations.test.tsx](../../__tests__/ssr-evaluations.test.tsx); `npm run build`; [__tests__/platform-status.test.tsx](../../__tests__/platform-status.test.tsx).
 
 **Viva explanation:** “Server-side rendering produces HTML on the server for each request. /research/evaluations reads the live research database through the API (cache: no-store) and sends a finished table, so it works without JavaScript and shows an import immediately. /research, by contrast, is prerendered once at build time (SSG) and fetches the same table in the browser.”
 
 **Configuration:** RESEARCH_API_ORIGIN (server-only) naming the API origin reachable from the Next.js server.
 
 **Verification limit:** Local implementation proof passed; no new deployment claimed.
+
+**Kalvium checklist #9.** Server-side rendering is implemented in src/app/research/evaluations/page.tsx: the route exports dynamic = "force-dynamic", so the async Server Component ResearchEvaluationsPage runs on every request, loads the live evaluations through loadEvaluationsOnServer (fetch with cache: "no-store") and sends a finished HTML table. src/app/platform-status/page.tsx renders request-time service health the same way.
+
+**Source symbols:** [src/app/research/evaluations/page.tsx](../../src/app/research/evaluations/page.tsx): `dynamic`, `ResearchEvaluationsPage`; [src/lib/serverResearch.ts](../../src/lib/serverResearch.ts): `loadEvaluationsOnServer`; [src/app/platform-status/page.tsx](../../src/app/platform-status/page.tsx): `dynamic`, `PlatformStatusPage`; [src/lib/platformStatus.ts](../../src/lib/platformStatus.ts): `getPlatformHealth`.
+
+**Named tests:** [__tests__/ssr-evaluations.test.tsx](../../__tests__/ssr-evaluations.test.tsx): “the route is rendered dynamically, on every request”, “the server reads the live API with no-store and renders the table into the HTML”, “each request renders again with fresh data and a new timestamp”, “network failure and timeout are reported without details”; [__tests__/platform-status.test.tsx](../../__tests__/platform-status.test.tsx): “server renders current status and a checked timestamp”, “fails safely when the backend cannot be reached”.
 
 ## 53. WebSocket / real-time communication
 

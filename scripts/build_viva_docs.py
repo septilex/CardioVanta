@@ -207,17 +207,364 @@ proof(53, "backend/app/api/endpoints/realtime.py", "live, snapshot; src/componen
       "Verified 2026-11-28 through the production-shaped stack (standalone Next.js proxy, uvicorn, real PostgreSQL/Redis). Vercel Functions do not host WebSocket servers, so production on Vercel relies on the polling fallback, which is unit-tested but has not been observed on a deployment.", DEPLOY)
 
 
-def link(path):
+# ---- Kalvium 17-concept evidence ---------------------------------------------------------------------------------
+# docs/viva/kalvium_checklist.json lists the 17 concepts the Kalvium Project Assessor reported as "Not implemented".
+# For each, kalvium() records present-tense evidence plus exact source symbols and test names. They are written into
+# concepts.json (evidence, source_refs, test_refs, limitation, kalvium) and rendered into ASSESSOR_EVIDENCE_MAP.md and
+# the table in KALVIUM_17_CONCEPT_AUDIT.md. scripts/ci/verify_kalvium_evidence.py checks every path, symbol and test
+# name against the code and fails CI if any reference breaks or a generated document is stale.
+CHECKLIST = json.loads((DEST / "kalvium_checklist.json").read_text(encoding="utf-8"))["concepts"]
+KALVIUM_STATUS = {FULL: "IMPLEMENTED", DEPLOY: "IMPLEMENTED", CREDENTIALS: "IMPLEMENTED", PARTIAL: "PARTIAL",
+                  MISSING: "MISSING"}
+FEEDBACK = "backend/app/api/endpoints/feedback.py"
+CRUD = "backend/tests/test_feedback_crud.py"
+INJECTION = "backend/tests/test_injection_defenses.py"
+
+
+def kalvium(n, text, sources, checks, limitation):
+    """`sources` and `checks` are [(path, [symbol or test name, ...]), ...]; the first source is the primary one."""
+    item = evidence[n]
+    if sources[0][0] != item["source"]:
+        raise ValueError(f"concept {n}: primary source {sources[0][0]} differs from {item['source']}")
+    tests = item["tests"].split("; ")
+    tests += [path for path, _ in checks if path not in tests]
+    item.update(tests="; ".join(tests), evidence=text, limitation=limitation,
+                source_refs=[dict(path=p, symbols=s) for p, s in sources],
+                test_refs=[dict(path=p, tests=t) for p, t in checks])
+
+
+kalvium(38, "MongoDB CRUD is implemented in backend/app/api/endpoints/feedback.py: create_feedback inserts a feedback "
+        "document (201), read_feedback fetches it by ObjectId (200), update_feedback applies a validated $set (200) and "
+        "delete_feedback removes it (204). Changing or deleting requires the one-time edit token, of which only a SHA-256 "
+        "digest is stored (backend/app/db/mongo.py).",
+        [(FEEDBACK, ["create_feedback", "read_feedback", "update_feedback", "delete_feedback", "_authorise"]),
+         ("backend/app/db/mongo.py", ["collection", "new_edit_token", "token_hash", "token_matches", "public_view"])],
+        [(CRUD, ["test_full_crud_cycle", "test_changes_need_the_right_token", "test_unknown_or_malformed_ids_are_404",
+                 "test_only_a_hash_of_the_edit_token_is_kept", "test_empty_update_is_rejected"])],
+        "Needs MONGODB_URI; without it every feedback route returns 503.")
+kalvium(12, "HTTP status codes are set deliberately in backend/app/main.py (validation_exception_handler returns 422, "
+        "http_exception_handler passes each endpoint's status through, predictions_unavailable_handler returns 503) and "
+        "in the endpoints: 201 on create and registration, 204 on delete and logout, 401/403 for missing or insufficient "
+        "credentials, 404 for unknown resources, 409 for conflicts, 413 for oversized bodies, 429 for rate limits and 503 "
+        "when an optional service is not configured.",
+        [("backend/app/main.py", ["validation_exception_handler", "http_exception_handler",
+                                  "predictions_unavailable_handler"]),
+         (FEEDBACK, ["create_feedback", "delete_feedback", "_error"]),
+         ("backend/app/api/endpoints/accounts.py", ["register", "login", "logout", "set_role"]),
+         ("backend/app/api/body_limit.py", ["WorkspaceBodyLimit"])],
+        [(CRUD, ["test_every_operation_returns_503_when_not_configured", "test_unknown_or_malformed_ids_are_404",
+                 "test_changes_need_the_right_token", "test_invalid_feedback_is_rejected_before_any_storage"]),
+         (FLOW, ["test_upload_auth_and_body_bound"]),
+         (SEC, ["test_rate_limit_concurrency_ttl_and_outage", "test_registration_refresh_replay_and_role_guard"]),
+         ("backend/tests/test_stage6_security.py", ["test_malformed_json", "test_extra_fields"])],
+        "None.")
+kalvium(37, "The aggregation pipeline is implemented in backend/app/api/endpoints/feedback.py::feedback_summary: an "
+        "optional $match on section, then $group with $sum and $cond to count total and helpful votes per section, then "
+        "$sort. MongoDB computes the counts; the API never loads every document into Python.",
+        [(FEEDBACK, ["feedback_summary"])],
+        [(CRUD, ["test_summary_aggregates_per_section",
+                 "test_filtered_summary_uses_match_before_group_and_counts_correctly",
+                 "test_invalid_summary_filter_is_rejected"])],
+        "Needs MONGODB_URI.")
+kalvium(44, "Normalization is implemented in backend/app/db/sql/001_research_schema.sql: model_versions, cohorts, "
+        "evaluations and metrics are separate tables. Each evaluation references one model version and one cohort by "
+        "foreign key and each metric belongs to one evaluation, so no fact is stored twice. Migration 003 applies the same "
+        "rule to accounts: users, roles and the user_roles join table, with sessions in refresh_sessions.",
+        [("backend/app/db/sql/001_research_schema.sql", ["model_versions", "cohorts", "evaluations", "metrics"]),
+         ("backend/app/db/sql/003_accounts_operations.sql", ["users", "roles", "user_roles", "refresh_sessions"])],
+        [(SQL, ["test_schema_declares_the_relationships", "test_foreign_keys_reject_orphan_rows",
+                "test_no_patient_data_columns", "test_inner_join_returns_each_metric_with_its_version_and_cohort"])],
+        "Applies to research metadata and accounts; predictions are not stored.")
+kalvium(7, "Argon2id password hashing is implemented in backend/app/auth/security.py: password_hash uses argon2-cffi's "
+        "PasswordHasher (Type.ID) with a fresh random salt per password, and password_matches verifies a password against "
+        "the stored hash, comparing unknown accounts against DUMMY_HASH so timing does not reveal which emails exist. "
+        "accounts.py rehashes on login when the parameters change. Plaintext passwords are never stored.",
+        [("backend/app/auth/security.py", ["hasher", "password_hash", "password_matches", "DUMMY_HASH"]),
+         ("backend/app/api/endpoints/accounts.py", ["register", "login", "change_password"])],
+        [(SEC, ["test_argon2_policy", "test_password_change_revokes_and_origin_required"])],
+        "Accounts stay disabled until AUTH_ENABLED, DATABASE_URL, REDIS_URL and JWT_SIGNING_KEY are configured.")
+kalvium(15, "Request bodies are validated by strict Pydantic models before any handler logic runs. PredictRequest in "
+        "backend/app/schemas/predict.py forbids unknown fields, requires every feature and accepts only finite numbers "
+        "and the contract's categorical codes; FeedbackCreate/FeedbackUpdate and Credentials/PasswordChange do the same "
+        "for their routes, and WorkspaceBodyLimit caps the body size before parsing. Invalid bodies return 422 without "
+        "echoing the input.",
+        [("backend/app/schemas/predict.py", ["PredictRequest"]),
+         (FEEDBACK, ["FeedbackCreate", "FeedbackUpdate"]),
+         ("backend/app/api/endpoints/accounts.py", ["Credentials", "PasswordChange"]),
+         ("backend/app/api/body_limit.py", ["WorkspaceBodyLimit"]),
+         ("backend/app/main.py", ["validation_exception_handler"])],
+        [("backend/tests/test_stage2.py", ["test_missing_field_rejected", "test_extra_field_rejected",
+                                           "test_binary_validation_rejected", "test_categorical_validation_rejected"]),
+         ("backend/tests/test_stage6_security.py", ["test_reject_non_finite_inputs", "test_wrong_type",
+                                                    "test_null_values", "test_validation_logging_sanitized"]),
+         (CRUD, ["test_invalid_feedback_is_rejected_before_any_storage"]),
+         (INJECTION, ["test_prediction_rejects_unexpected_keys"])],
+        "None.")
+kalvium(5, "Standard JWT access tokens are issued and verified in backend/app/auth/security.py with PyJWT: issue_access "
+        "signs an HS256 token carrying sub, iss, aud, iat, nbf, exp, jti and a token version, and verify_access accepts "
+        "only HS256, requires every claim, checks issuer, audience and expiry, and rejects a token whose version predates "
+        "a password change. The separate AI-explanation capability token (backend/app/ai/security.py) has its own key and "
+        "audience and is not a login session.",
+        [("backend/app/auth/security.py", ["issue_access", "verify_access", "user_for_token", "current_user"]),
+         ("backend/app/api/endpoints/accounts.py", ["login", "refresh"])],
+        [(SEC, ["test_jwt_claims_rejected", "test_jwt_signature_algorithm_and_role_claims",
+                "test_registration_refresh_replay_and_role_guard", "test_password_change_revokes_and_origin_required"])],
+        "Accounts stay disabled until AUTH_ENABLED, DATABASE_URL, REDIS_URL and JWT_SIGNING_KEY are configured.")
+kalvium(49, "Redis caching is implemented in backend/app/services/shared.py: cache_read and cache_write store the public "
+        "research-evaluations response under the versioned key CACHE_KEY with a RESEARCH_CACHE_TTL expiry, "
+        "get_research_evaluations reads through the cache, and a successful import calls invalidate_research. If Redis "
+        "is unavailable the endpoint falls back to PostgreSQL. Redis also backs the atomic Lua rate limiter "
+        "(LIMIT_SCRIPT, limit). Only public research metadata is cached; no prediction, clinical input or token is.",
+        [("backend/app/services/shared.py", ["CACHE_KEY", "cache_read", "cache_write", "invalidate_research",
+                                             "LIMIT_SCRIPT", "limit"]),
+         ("backend/app/api/endpoints/research.py", ["get_research_evaluations"]),
+         ("backend/app/api/endpoints/imports.py", ["upload"])],
+        [(SEC, ["test_cache_hit_invalidation_and_unavailable", "test_rate_limit_concurrency_ttl_and_outage"]),
+         (SERVICES, ["test_real_redis_atomic_rate_cache_expiry_and_ai"])],
+        "Production Redis is optional and unused until REDIS_URL is set.")
+kalvium(52, "Server-side rendering is implemented in src/app/research/evaluations/page.tsx: the route exports "
+        "dynamic = \"force-dynamic\", so the async Server Component ResearchEvaluationsPage runs on every request, loads "
+        "the live evaluations through loadEvaluationsOnServer (fetch with cache: \"no-store\") and sends a finished HTML "
+        "table. src/app/platform-status/page.tsx renders request-time service health the same way.",
+        [("src/app/research/evaluations/page.tsx", ["dynamic", "ResearchEvaluationsPage"]),
+         ("src/lib/serverResearch.ts", ["loadEvaluationsOnServer"]),
+         ("src/app/platform-status/page.tsx", ["dynamic", "PlatformStatusPage"]),
+         ("src/lib/platformStatus.ts", ["getPlatformHealth"])],
+        [("__tests__/ssr-evaluations.test.tsx", ["the route is rendered dynamically, on every request",
+                                                 "the server reads the live API with no-store and renders the table into the HTML",
+                                                 "each request renders again with fresh data and a new timestamp",
+                                                 "network failure and timeout are reported without details"]),
+         ("__tests__/platform-status.test.tsx", ["server renders current status and a checked timestamp",
+                                                 "fails safely when the backend cannot be reached"])],
+        "Needs the server-only RESEARCH_API_ORIGIN; without it the page renders a safe unavailable state.")
+kalvium(21, "Configuration comes from environment variables through backend/app/core/config.py: Settings reads them, every "
+        "credential is typed SecretStr so it is masked in logs and reprs, require_secret is the only way to read a value "
+        "and fails closed naming the variable, and configuration_report shows only whether each is set. .env.example "
+        "lists the names with empty values, real .env files are git-ignored, and no secret uses a NEXT_PUBLIC_ prefix.",
+        [("backend/app/core/config.py", ["Settings", "SECRET_SETTINGS", "require_secret", "configuration_report",
+                                         "MissingSecretError"]),
+         (".env.example", ["DATABASE_URL", "MONGODB_URI", "REDIS_URL", "JWT_SIGNING_KEY", "CRON_SECRET"])],
+        [("backend/tests/test_secrets_config.py", ["test_secrets_are_read_from_the_environment_but_masked_everywhere",
+                                                   "test_require_secret_is_the_only_way_to_the_value",
+                                                   "test_configuration_check_command_never_prints_a_secret",
+                                                   "test_env_example_lists_secret_names_with_empty_values",
+                                                   "test_real_env_files_are_ignored_by_git",
+                                                   "test_secrets_never_reach_the_browser_bundle"])],
+        "None.")
+kalvium(39, "Both relationship styles are implemented in backend/app/db/mongo_setup.py. Small, bounded metadata is "
+        "embedded in each feedback document, while the growing history lives in the separate feedback_events collection, "
+        "whose documents reference their parent by ObjectId (feedback_id). FEEDBACK_SCHEMA and EVENT_SCHEMA enforce both "
+        "shapes in the database, and feedback.py writes a document and its events in one multi-document transaction; "
+        "deleting a document deletes its events in the same transaction.",
+        [("backend/app/db/mongo_setup.py", ["FEEDBACK_SCHEMA", "EVENT_SCHEMA", "EVENTS", "setup"]),
+         (FEEDBACK, ["create_feedback", "update_feedback", "delete_feedback"])],
+        [(SERVICES, ["test_real_mongo_validator_indexes_relations_and_delete"]),
+         (CRUD, ["test_embedded_metadata_and_referenced_events_are_enforced_by_the_validators"])],
+        "MongoDB has no foreign keys: the validators and the API enforce the reference. Needs MONGODB_URI to a replica set.")
+kalvium(40, "Mongo indexes are created in backend/app/db/mongo_setup.py::setup: the compound indexes "
+        "feedback_section_created (section, created_at descending) and feedback_version_created (model_version, "
+        "created_at descending) serve an equality filter followed by newest-first ordering, and events_parent_created "
+        "(feedback_id, created_at descending) serves one document's event history. Creation is idempotent, and tests "
+        "check that MongoDB's winning plan for a filtered query is an IXSCAN.",
+        [("backend/app/db/mongo_setup.py", ["setup", "\"feedback_section_created\"", "\"feedback_version_created\"",
+                                            "\"events_parent_created\""]),
+         ("backend/app/db/mongo.py", ["SECTION_INDEX", "collection"])],
+        [(SERVICES, ["test_real_mongo_validator_indexes_relations_and_delete"]),
+         (CRUD, ["test_section_index_is_named_ascending_and_idempotent",
+                 "test_filtered_summary_uses_match_before_group_and_counts_correctly"])],
+        "Needs MONGODB_URI; indexes are created by python -m backend.app.db.mongo_setup.")
+kalvium(45, "ORM usage is implemented with SQLAlchemy 2 in backend/app/db/orm.py: declarative mapped classes (User, Role, "
+        "RefreshSession, UploadBatch and others) with relationships, and a request-scoped session dependency with "
+        "explicit commit and rollback. accounts.py registers a user by adding a User with its Role relationship. The "
+        "library is SQLAlchemy, the Python ORM, not Prisma or Sequelize, which are JavaScript ORMs.",
+        [("backend/app/db/orm.py", ["Base", "User", "Role", "UserRole", "RefreshSession", "UploadBatch", "session"]),
+         ("backend/app/api/endpoints/accounts.py", ["register"])],
+        [(SERVICES, ["test_real_postgres_orm_upload_rollback_and_refresh"]),
+         (SEC, ["test_registration_refresh_replay_and_role_guard"]),
+         (INJECTION, ["test_orm_queries_bind_user_input_as_parameters"])],
+        "SQLAlchemy 2, not Prisma/Sequelize. The research JOIN queries stay as static, parameterised SQL. Needs DATABASE_URL.")
+kalvium(25, "Client-side form validation is implemented in src/lib/assessmentValidation.ts: validateField checks each "
+        "assessment input against the generated clinical contract (required, finite, the age entry limit, contract "
+        "bounds and categorical codes). src/app/assessment/page.tsx validates the current step on Continue (goNext) and "
+        "every step on submit (handleSubmit), opens the first invalid step, focuses the field and shows an inline "
+        "FieldError announced with role=\"alert\" and linked by aria-describedby. The API's Pydantic model stays "
+        "authoritative.",
+        [("src/lib/assessmentValidation.ts", ["validateField", "validateFields", "firstInvalid", "AGE_INPUT_LIMITS"]),
+         ("src/app/assessment/page.tsx", ["FieldError", "goNext", "handleSubmit", "focusField"])],
+        [("__tests__/formValidation.test.tsx", [
+            "keeps the person on the step and explains the problem when Continue is pressed with a missing value",
+            "clears the message once the value is corrected, then lets the person continue",
+            "on submit, opens the step with the first problem, focuses it and sends nothing",
+            "rejects a categorical value outside the offered options",
+            "submits once every step is valid",
+            "applies the age entry limit at its exact boundaries"])],
+        "Browser validation is a usability layer; the API re-validates every request.")
+kalvium(48, "Transactions are implemented in backend/app/db/migrate.py::apply_migrations, which runs each SQL migration "
+        "and its schema_migrations record inside one PostgreSQL transaction, so a failing file leaves no partial schema "
+        "and is not recorded. Research imports (imports.upload with services/imports.write_rows) commit every row or roll "
+        "back on any invalid or duplicate metric, and feedback.py writes a document and its events in one MongoDB "
+        "multi-document transaction.",
+        [("backend/app/db/migrate.py", ["apply_migrations", "migration_files"]),
+         ("backend/app/services/imports.py", ["write_rows"]),
+         ("backend/app/api/endpoints/imports.py", ["upload"]),
+         (FEEDBACK, ["create_feedback", "update_feedback", "delete_feedback"])],
+        [(SQL, ["test_failed_migration_rolls_back_completely_and_is_not_recorded", "test_migrations_apply_once"]),
+         (FLOW, ["test_upload_transaction_and_duplicate"]),
+         (SERVICES, ["test_real_postgres_orm_upload_rollback_and_refresh",
+                     "test_real_mongo_validator_indexes_relations_and_delete"])],
+        "Needs DATABASE_URL; Mongo transactions need a replica set.")
+kalvium(4, "Injection defences are layered. backend/app/api/body_limit.py (WorkspaceBodyLimit) rejects oversized bodies "
+        "before parsing; strict Pydantic models reject unknown keys, Mongo operator objects and non-finite values with "
+        "422; feedback._object_id accepts only well-formed ObjectIds, so input never becomes a Mongo filter; SQL is "
+        "static with bound parameters (backend/app/db/research.py) or built by the SQLAlchemy ORM; and React renders API "
+        "strings as text. A test fails if any backend execute call builds SQL from strings.",
+        [("backend/app/api/body_limit.py", ["WorkspaceBodyLimit"]),
+         ("backend/app/schemas/predict.py", ["PredictRequest"]),
+         (FEEDBACK, ["_object_id", "FeedbackCreate"]),
+         ("backend/app/db/research.py", ["EVALUATION_TABLE_SQL", "VERSION_COVERAGE_SQL"]),
+         ("backend/app/main.py", ["validation_exception_handler"])],
+        [(INJECTION, ["test_prediction_rejects_injection_payloads_in_clinical_fields",
+                      "test_feedback_rejects_operator_objects_and_unexpected_keys",
+                      "test_validation_errors_do_not_echo_the_hostile_value",
+                      "test_no_sql_is_built_from_strings_anywhere_in_the_backend",
+                      "test_orm_queries_bind_user_input_as_parameters",
+                      "test_malformed_ids_never_become_query_values",
+                      "test_operator_shaped_ids_cannot_match_or_delete_documents",
+                      "test_frontend_never_injects_raw_html"]),
+         ("__tests__/outputEncoding.test.tsx",
+          ["renders hostile API strings as literal text, creating no elements and running no script"]),
+         ("backend/tests/test_stage6_security.py", ["test_validation_logging_sanitized"]),
+         (FLOW, ["test_csv_security", "test_upload_auth_and_body_bound"])],
+        "Input is validated and rejected, not rewritten: clinical values are never silently changed.")
+kalvium(51, "Scheduled jobs are implemented with Vercel Cron: vercel.json schedules GET /api/v1/maintenance/daily at "
+        "03:00 UTC (0 3 * * *), handled by backend/app/api/endpoints/maintenance.py::daily. authorize requires the "
+        "CRON_SECRET bearer token; maintain removes expired sessions and OAuth flows, marks abandoned imports failed and "
+        "records one run per UTC day under a PostgreSQL advisory lock, so repeated or overlapping calls are idempotent. "
+        "A GitHub Actions workflow (.github/workflows/scheduled-dependency-audit.yml) also runs a dependency audit every "
+        "Monday at 08:23 UTC.",
+        [("backend/app/api/endpoints/maintenance.py", ["authorize", "maintain", "daily"]),
+         ("vercel.json", ["crons"]),
+         (".github/workflows/scheduled-dependency-audit.yml", ["schedule", "workflow_dispatch", "permissions"])],
+        [(FLOW, ["test_cron_authorization_cleanup_and_idempotence"]),
+         (SERVICES, ["test_real_postgres_cron_is_idempotent_under_concurrent_invocations"]),
+         ("backend/tests/test_r3_deployment.py", ["test_scheduled_jobs_target_the_protected_maintenance_route_and_audit"])],
+        "A scheduled invocation by Vercel has not been observed: it needs a production deployment with CRON_SECRET set.")
+
+
+def link(path, text=None):
     if (ROOT / path).is_file():
-        return f"[{path}](../../{path})"
+        return f"[{text or path}](../../{path})"
     return f"`{path}`"
 
 
-def main():
+def code_list(names):
+    return ", ".join(f"`{name.strip(chr(34))}`" for name in names)
+
+
+def test_list(path, names):
+    if path.endswith(".py"):
+        return ", ".join(f"`{name}`" for name in names)
+    return ", ".join(f"“{name}”" for name in names)
+
+
+def kalvium_rows(records):
+    by_number = {r["number"]: r for r in records}
+    return [(c, by_number[c["catalog"]]) for c in CHECKLIST]
+
+
+def anchor(c):
+    slug = "".join(ch for ch in f"{c['number']}. {c['name']}".lower() if ch.isalnum() or ch in " -_")
+    return "#" + slug.replace(" ", "-")
+
+
+def render_evidence_map(records):
+    rows = kalvium_rows(records)
+    out = ["# CardioVanta assessor evidence map", "",
+           "<!-- Generated by scripts/build_viva_docs.py from docs/viva/concepts.json. Do not edit by hand; "
+           "scripts/ci/verify_kalvium_evidence.py fails CI if this file is stale. -->", "",
+           "Each concept below links to the code that implements it and the tests that prove it. The code and tests are "
+           "the proof; this page is only a map. Every path, symbol and test name here is checked against the repository "
+           "on every CI run by `scripts/ci/verify_kalvium_evidence.py`.", "",
+           "* Concept list: [kalvium_checklist.json](kalvium_checklist.json), the 17 concepts the Kalvium Project "
+           "Assessor reported as \"Not implemented\".",
+           "* Machine-readable catalog: [concepts.json](concepts.json) (all 53 concepts; these 17 carry `kalvium`, "
+           "`source_refs`, `test_refs` and `limitation`).",
+           "* Audit and judgement calls: [KALVIUM_17_CONCEPT_AUDIT.md](KALVIUM_17_CONCEPT_AUDIT.md).",
+           "* All 53 concepts: [53-concept-implementation-matrix.md](53-concept-implementation-matrix.md).", "",
+           "## Index", "", "| # | Concept | Status | Primary source | Catalog # |", "|---:|---|---|---|---:|"]
+    for c, r in rows:
+        out.append(f"| {c['number']} | [{c['name']}]({anchor(c)}) | {KALVIUM_STATUS[r['final']]} | "
+                   f"{link(r['source'])} | {r['number']} |")
+    for c, r in rows:
+        out += ["", f"## {c['number']}. {c['name']}", "",
+                f"**{KALVIUM_STATUS[r['final']]}** · {c['points']} points · catalog #{r['number']} (`{r['final']}`)", "",
+                r["evidence"], "", "| | |", "|---|---|"]
+        out += [f"| Source | {link(ref['path'])}: {code_list(ref['symbols'])} |" for ref in r["source_refs"]]
+        out += [f"| Tests | {link(ref['path'])}: {test_list(ref['path'], ref['tests'])} |" for ref in r["test_refs"]]
+        out += [f"| Demonstration | {r['demo']} |", f"| Limitation | {r['limitation']} |"]
+    out += ["", "## Accurate boundaries", "",
+            "- Feedback documents never hold personal or clinical data. MongoDB has no foreign keys, so the `$jsonSchema` "
+            "validators and the API enforce the `feedback_events` reference.",
+            "- The ORM is SQLAlchemy 2 (`backend/app/db/orm.py`), not Prisma or Sequelize. The research JOIN queries "
+            "deliberately remain static, parameterised SQL through psycopg.",
+            "- The feedback edit-token SHA-256 digest is **not** password hashing; account passwords use Argon2id.",
+            "- Redis caches only public research evaluations; it never stores clinical input, predictions or tokens.",
+            "- Accounts, Redis-backed rate limits and the Vercel cron stay disabled until their configuration "
+            "(`AUTH_ENABLED`, `REDIS_URL`, `JWT_SIGNING_KEY`, `CRON_SECRET`, an HTTPS `APP_ORIGIN`) is reviewed and set. "
+            "A scheduled Vercel invocation has not been observed.",
+            "- Database tests run against real PostgreSQL, MongoDB and Redis service containers in CI, which fails rather "
+            "than skips when a test database is missing.", ""]
+    return "\n".join(out)
+
+
+AUDIT_BEGIN = "<!-- BEGIN GENERATED: scripts/build_viva_docs.py -->"
+AUDIT_END = "<!-- END GENERATED -->"
+
+
+def render_audit_table(records):
+    rows = kalvium_rows(records)
+    totals = Counter(KALVIUM_STATUS[r["final"]] for _, r in rows)
+    out = [AUDIT_BEGIN, "", "| Status | Count |", "|---|---:|"]
+    out += [f"| {status} | **{totals.get(status, 0)}** |" for status in ("IMPLEMENTED", "PARTIAL", "MISSING")]
+    out += ["", "IMPLEMENTED means source code plus passing automated tests. The cron concept's catalog status is "
+            "`DEPLOY_PENDING`: implemented and tested, with its hosted run listed as a limitation.", "",
+            "| # | Concept | Status | Primary source: symbols | Tests | Limitation |", "|---:|---|---|---|---|---|"]
+    for c, r in rows:
+        first = r["source_refs"][0]
+        tests = "; ".join(f"{link(t['path'], t['path'].rsplit('/', 1)[-1])}: {test_list(t['path'], t['tests'])}"
+                          for t in r["test_refs"])
+        out.append(f"| {c['number']} | {c['name']} | {KALVIUM_STATUS[r['final']]} | "
+                   f"{link(first['path'])}: {code_list(first['symbols'])} | {tests} | {r['limitation']} |")
+    out += ["", AUDIT_END]
+    return "\n".join(out)
+
+
+def splice_audit(text, records):
+    start, end = text.index(AUDIT_BEGIN), text.index(AUDIT_END) + len(AUDIT_END)
+    return text[:start] + render_audit_table(records) + text[end:]
+
+
+def apply_checklist(records):
+    by_number = {r["number"]: r for r in records}
+    for c in CHECKLIST:
+        record = by_number[c["catalog"]]
+        record["concept"] = c["name"]
+        record["kalvium"] = dict(number=c["number"], name=c["name"], points=c["points"])
+        if c.get("catalog_aliases"):
+            record["aliases"] = c["catalog_aliases"]
+
+
+def build(records):
+    """Every generated file as {path relative to docs/viva: text}. Pure apart from reading the audit document, so
+    scripts/ci/verify_kalvium_evidence.py can regenerate in memory and detect stale committed files."""
     assert len(records) == len(evidence) == 53
+    apply_checklist(records)
+    files = {}
     intro = """# 53-concept implementation matrix
 
-Recorded 2026-11-28, branch `feature/complete-53-viva-concepts`, based on fetched `origin/main` e6b7250.
+Recorded 2026-11-28 on branch `feature/complete-53-viva-concepts` (based on `origin/main` e6b7250); regenerated
+2026-11-30 on `feat/viva-assessor-expansion` (PR #8). The 17 concepts on the Kalvium checklist are mapped to exact
+source symbols and test names in [ASSESSOR_EVIDENCE_MAP.md](ASSESSOR_EVIDENCE_MAP.md).
 Statuses (see CONTINUATION_REPORT.md for the audit behind them):
 
 * **FULL**: fully implemented and tested. Database, cache and rate-limit behaviour was tested against real services
@@ -247,18 +594,32 @@ FULL does not mean this branch is deployed.
                      f"**Meaning and purpose:** {item['meaning']}\n\n**Open:** {link(item['source'])} — `{item['symbol']}`.\n\n"
                      f"**Demonstration and expected behavior:** {item['demo']}\n\n**Automated evidence:** {refs}.\n\n"
                      f"**Viva explanation:** “{item['meaning']}”\n\n**Configuration:** {item['configuration']}.\n\n**Verification limit:** {pending}\n")
-    (DEST / "53-concept-implementation-matrix.md").write_text(intro+'\n'.join(rows)+'\n', encoding="utf-8")
-    (DEST / "VIVA_DEMONSTRATION_GUIDE.md").write_text('\n'.join(guide), encoding="utf-8")
-    (DEST / "concepts.json").write_text(json.dumps(records, indent=2, ensure_ascii=False)+'\n', encoding="utf-8")
+        if "kalvium" in record:
+            sources = "; ".join(f"{link(r['path'])}: {code_list(r['symbols'])}" for r in item["source_refs"])
+            checks = "; ".join(f"{link(r['path'])}: {test_list(r['path'], r['tests'])}" for r in item["test_refs"])
+            guide[-1] += (f"\n**Kalvium checklist #{record['kalvium']['number']}.** {item['evidence']}\n\n"
+                          f"**Source symbols:** {sources}.\n\n**Named tests:** {checks}.\n")
     totals = Counter(r['final'] for r in records)
     summary = " · ".join(f"{LABELS[k]}: {totals.get(k, 0)}" for k in (FULL, DEPLOY, CREDENTIALS, PARTIAL, MISSING))
-    matrix = DEST / "53-concept-implementation-matrix.md"
-    matrix.write_text(matrix.read_text(encoding="utf-8").replace("Statuses (see", f"**{summary}**\n\nStatuses (see", 1), encoding="utf-8")
+    files["53-concept-implementation-matrix.md"] = (intro + "\n".join(rows) + "\n").replace(
+        "Statuses (see", f"**{summary}**\n\nStatuses (see", 1)
+    files["VIVA_DEMONSTRATION_GUIDE.md"] = "\n".join(guide)
+    files["concepts.json"] = json.dumps(records, indent=2, ensure_ascii=False) + "\n"
     categories = {}
     for row in records:
         categories.setdefault(row['category'], Counter())['total'] += 1
         categories[row['category']][row['final']] += 1
-    (DEST / "scorecard.json").write_text(json.dumps(dict(totals=dict(totals), labels=LABELS, categories=categories), indent=2)+'\n', encoding="utf-8")
+    files["ASSESSOR_EVIDENCE_MAP.md"] = render_evidence_map(records)
+    audit = (DEST / "KALVIUM_17_CONCEPT_AUDIT.md").read_text(encoding="utf-8").replace("\r\n", "\n")
+    files["KALVIUM_17_CONCEPT_AUDIT.md"] = splice_audit(audit, records)
+    files["scorecard.json"] = json.dumps(dict(totals=dict(totals), labels=LABELS, categories=categories), indent=2) + "\n"
+    return files, totals
+
+
+def main():
+    files, totals = build(records)
+    for name, text in files.items():
+        (DEST / name).write_text(text, encoding="utf-8", newline="\n")
     print(dict(totals))
 
 
