@@ -43,6 +43,7 @@ Explore how 13 structured measurements inform a modelled probability estimate â€
 - [Technology stack](#technology-stack)
 - [Local development](#local-development)
 - [Testing and engineering quality](#testing-and-engineering-quality)
+- [Concept evidence for assessors](#concept-evidence-for-assessors)
 - [Deployment and monitoring](#deployment-and-monitoring)
 - [Responsible use and limitations](#responsible-use-and-limitations)
 - [References and license](#references-and-license)
@@ -413,6 +414,17 @@ The project documentation mentions model-artifact integrity verification and dep
 **Known documentation mismatch to resolve:** the existing README refers to `npm run typecheck`, while the `package.json` reviewed for that draft reportedly only defined `dev`, `build`, `start`, `lint`, and `test`. A direct check using `npx tsc --noEmit` may be possible if TypeScript and the project's `tsconfig.json` are present, but adding or changing a package script should be a separate, deliberate code change.
 
 No test counts, coverage figures, successful CI runs, or passing deployment checks are asserted here.
+
+## Concept evidence for assessors
+
+Each assessed concept maps to the source code that implements it and the tests that prove it:
+
+- [docs/viva/ASSESSOR_EVIDENCE_MAP.md](docs/viva/ASSESSOR_EVIDENCE_MAP.md): per concept, links to the source files with the exact functions, classes or components, and the named tests.
+- [docs/viva/KALVIUM_17_CONCEPT_AUDIT.md](docs/viva/KALVIUM_17_CONCEPT_AUDIT.md): audit of the 17 concepts on the Kalvium checklist, with status, limitations and judgement calls (for example, the ORM is SQLAlchemy 2, not Prisma or Sequelize).
+- [docs/viva/concepts.json](docs/viva/concepts.json): the machine-readable catalog of all 53 concepts, with `source_refs` and `test_refs`.
+- [docs/viva/53-concept-implementation-matrix.md](docs/viva/53-concept-implementation-matrix.md): an overview of all 53 concepts.
+
+`python scripts/ci/verify_kalvium_evidence.py --report` prints each concept with `file:line` for every symbol and test. CI runs it and fails if any referenced file, symbol or test is missing or a generated document is stale.
 
 ## Deployment and monitoring
 
