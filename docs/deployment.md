@@ -4,17 +4,23 @@
 The API loads an explicitly versioned model from `artifacts/models/` and verifies its registry metadata and artifact checksums before deserializing/serving it. The current 1.1.1 serving package uses portable JSON model parameters. PostgreSQL and MongoDB are optional for prediction; they support research metadata and anonymous feedback respectively.
 
 ## Local Docker development
-Docker Compose starts the FastAPI backend, PostgreSQL 16, and MongoDB 7. Create a local-only environment file from the committed placeholders and keep it untracked:
+`docker-compose.yml` starts PostgreSQL 16, a single-node MongoDB 7 replica set (needed for multi-document
+transactions), Redis 7, a one-shot `migrate` service (SQL migrations plus Mongo validators and indexes), the FastAPI
+backend (`backend/Dockerfile`) and the Next.js frontend (root `Dockerfile`), each with a health check. Generate the
+local, untracked environment file first; the script writes random secrets and never prints them:
 
 ```powershell
-Copy-Item .env.docker.example .env.docker
-# Replace both placeholder passwords with local values.
-docker compose --env-file .env.docker up --build
+python scripts/workspace_setup.py
+docker compose --env-file .env.docker up --build --wait
 ```
 
-The backend uses Compose service DNS (`postgres`, `mongo`), waits for database health checks, and exposes the model-backed API at `http://localhost:8000/api/v1/health`. It runs as a non-root account. The Docker image contains only the current registered model files needed by the API, not the research data or experiment/report trees. `LLM_ENABLED` is forced to false in Compose and the image; no OpenAI key is supplied. This is a local development topology and does not alter Vercel's architecture.
+The backend listens on `http://127.0.0.1:8000` and the frontend on `http://127.0.0.1:3000`; both containers run as
+non-root users. The frontend reaches the API through the server-only `RESEARCH_API_ORIGIN` and
+`CARDIOVANTA_BACKEND_URL` variables. `LLM_ENABLED` and `PAYMENTS_ENABLED` stay false. This is a local development
+topology and does not change Vercel's architecture.
 
-The `Backend Docker smoke check` GitHub Actions workflow builds but never publishes the image, starts it without database or provider credentials, and polls the health endpoint. PostgreSQL and MongoDB in Compose are available to developers for database feature work; they are not required to pass this image health check.
+The `Backend Docker smoke check` GitHub Actions workflow builds `backend/Dockerfile` without publishing it, starts it
+without database or provider credentials, and polls the health endpoint.
 
 ## Request-time platform status
 Open `/platform-status` to see when the FastAPI health endpoint was last checked and whether the backend and registered model package are available. Its App Router page is explicitly dynamic, and the server fetch uses `cache: "no-store"` with a 2.5-second abort bound; refresh the route to demonstrate a request-time result rather than a build-time snapshot. On Vercel it calls the current deployment's own host and existing `/api/*` rewrite; in Compose or self-hosted deployments, set the server-only `CARDIOVANTA_BACKEND_URL`. Internal errors and response bodies are not rendered.
