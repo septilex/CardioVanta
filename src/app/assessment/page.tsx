@@ -21,6 +21,7 @@ import { AppSidebar, MobileNav } from "../../components/shell/AppNav";
 import { NAV_BACK, collapse, panelSwap, revealGroup, revealItem } from "../../lib/motion";
 import { describeEstimate } from "../../lib/clinicalFormat";
 import { TimeoutError, withTimeout } from "../../lib/async";
+import { AGE_INPUT_LIMITS, firstInvalid, validateFields, type AssessmentField, type FieldErrors } from "../../lib/assessmentValidation";
 
 /** Show the "starting the model" notice after this long. */
 const SLOW_NOTICE_MS = 5_000;
@@ -581,6 +582,20 @@ export default function Page() {
   );
 }
 
+/** A cleared number field holds NaN until the person types again; show it as empty, never as "NaN". */
+const shown = (value: number) => (Number.isNaN(value) ? "" : value);
+
+/** Inline, announced error for one field. Rendered only when the field has a problem. */
+function FieldError({ field, errors }: { field: AssessmentField; errors: FieldErrors }) {
+  const message = errors[field];
+  if (!message) return null;
+  return (
+    <p className="ax-field-error" id={`${field}-error`} role="alert">
+      {message}
+    </p>
+  );
+}
+
 function AssessmentForm() {
   const [formData, setFormData] = useState<PredictRequest>(initialData);
   const [loading, setLoading] = useState(false);
@@ -598,6 +613,17 @@ function AssessmentForm() {
   const abortControllerRef = React.useRef<AbortController | null>(null);
   // True once a request has been pending long enough that the service is probably cold-starting.
   const [slow, setSlow] = useState(false);
+  // Client-side validation messages, keyed by field (the API's Pydantic model stays authoritative).
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  // Accessibility wiring for one control: marks it invalid and points it at its message.
+  const invalidProps = (field: AssessmentField) =>
+    fieldErrors[field]
+      ? { "aria-invalid": true as const, "aria-describedby": `${field}-error` }
+      : { "aria-invalid": false as const };
+  // Focus a field once the step that holds it has rendered.
+  const focusField = useCallback((field: AssessmentField) => {
+    requestAnimationFrame(() => document.getElementById(field)?.focus());
+  }, []);
 
   // Start the serverless model as soon as the page opens (no clinical data is sent).
   useEffect(() => {
@@ -615,6 +641,13 @@ function AssessmentForm() {
       parsedValue = parseInt(value, 10);
     }
     setFormData((prev: PredictRequest) => ({ ...prev, [name]: parsedValue } as PredictRequest));
+    // An edited field is re-checked when the person next continues or submits; drop its stale message now.
+    setFieldErrors((prev) => {
+      if (!(name in prev)) return prev;
+      const next = { ...prev };
+      delete next[name as AssessmentField];
+      return next;
+    });
   }, []);
 
   // Sends the current inputs. Shared by the form's submit and the error banner's "Try again".
@@ -673,8 +706,18 @@ function AssessmentForm() {
 
   const handleSubmit = useCallback((e: React.FormEvent) => {
     e.preventDefault();
+    // Validate every step before sending anything; open the step with the first problem and focus that field.
+    const problem = firstInvalid(STAGES.map((s) => s.fieldKeys), formData);
+    if (problem) {
+      setFieldErrors(problem.errors);
+      setDirection(problem.step < currentStage ? -1 : 1);
+      setCurrentStage(problem.step);
+      focusField(problem.field);
+      return;
+    }
+    setFieldErrors({});
     void runPrediction();
-  }, [runPrediction]);
+  }, [runPrediction, formData, currentStage, focusField]);
 
   const handleReset = useCallback(() => {
     if (abortControllerRef.current) {
@@ -682,6 +725,7 @@ function AssessmentForm() {
       abortControllerRef.current = null;
     }
     setFormData(initialData);
+    setFieldErrors({});
     setResult(null);
     setError(null);
     setLoading(false);
@@ -698,10 +742,18 @@ function AssessmentForm() {
 
   const goNext = useCallback(() => {
     if (currentStage < STAGES.length - 1) {
+      // A step is only left once its own fields are valid.
+      const errors = validateFields(STAGES[currentStage].fieldKeys, formData);
+      const first = STAGES[currentStage].fieldKeys.find((f) => errors[f]);
+      if (first) {
+        setFieldErrors((prev) => ({ ...prev, ...errors }));
+        focusField(first);
+        return;
+      }
       setDirection(1);
       setCurrentStage((s) => s + 1);
     }
-  }, [currentStage]);
+  }, [currentStage, formData, focusField]);
 
   const goPrev = useCallback(() => {
     if (currentStage > 0) {
@@ -969,16 +1021,17 @@ function AssessmentForm() {
                     <input
                       className="ax-input-control"
                       type="number"
-                      id="age"
+                      id="age" {...invalidProps("age")}
                       name="age"
-                      value={formData.age}
+                      value={shown(formData.age)}
                       onChange={handleChange}
                       required
-                      min="1"
-                      max="110"
+                      min={AGE_INPUT_LIMITS.min}
+                      max={AGE_INPUT_LIMITS.max}
                     />
                     <span className="ax-unit-badge">yrs</span>
                   </div>
+                  <FieldError field="age" errors={fieldErrors} />
                   <div className="ax-field-helper">Adult cohort range: 29–77 yrs · Development median: 55</div>
                   <div className="ax-slider-container">
                     <div className="ax-slider-track-wrap">
@@ -988,7 +1041,7 @@ function AssessmentForm() {
                         name="age"
                         min="20"
                         max="90"
-                        value={formData.age}
+                        value={shown(formData.age)}
                         style={sliderFill(formData.age, 20, 90)}
                         onChange={handleChange}
                         aria-hidden="true"
@@ -997,7 +1050,7 @@ function AssessmentForm() {
                     </div>
                     <div className="ax-slider-labels">
                       <span>20</span>
-                      <span className="ax-slider-curr-val">{formData.age}</span>
+                      <span className="ax-slider-curr-val">{shown(formData.age)}</span>
                       <span>90</span>
                     </div>
                   </div>
@@ -1019,7 +1072,7 @@ function AssessmentForm() {
                     <span className="ax-field-code">sex</span>
                   </div>
                   <div className="ax-select-wrap">
-                    <select className="ax-select-control" id="sex" name="sex" value={formData.sex} onChange={handleChange}>
+                    <select className="ax-select-control" id="sex" {...invalidProps("sex")} name="sex" value={shown(formData.sex)} onChange={handleChange}>
                       <option value={1}>{SEX_LABELS[1]}</option>
                       <option value={0}>{SEX_LABELS[0]}</option>
                     </select>
@@ -1027,6 +1080,7 @@ function AssessmentForm() {
                       <polyline points="6 9 12 15 18 9" />
                     </svg>
                   </div>
+                  <FieldError field="sex" errors={fieldErrors} />
                   <div className="ax-field-helper">Biological sex recorded at baseline intake</div>
                 </div>
               </div>
@@ -1051,14 +1105,15 @@ function AssessmentForm() {
                     <input
                       className="ax-input-control"
                       type="number"
-                      id="trestbps"
+                      id="trestbps" {...invalidProps("trestbps")}
                       name="trestbps"
-                      value={formData.trestbps}
+                      value={shown(formData.trestbps)}
                       onChange={handleChange}
                       required
                     />
                     <span className="ax-unit-badge">mmHg</span>
                   </div>
+                  <FieldError field="trestbps" errors={fieldErrors} />
                   <div className="ax-field-helper">Resting systolic pressure on admission (standard: 90–140 mmHg)</div>
                   <div className="ax-slider-container">
                     <div className="ax-slider-track-wrap">
@@ -1077,7 +1132,7 @@ function AssessmentForm() {
                     </div>
                     <div className="ax-slider-labels">
                       <span>90</span>
-                      <span className="ax-slider-curr-val">{formData.trestbps}</span>
+                      <span className="ax-slider-curr-val">{shown(formData.trestbps)}</span>
                       <span>140</span>
                     </div>
                   </div>
@@ -1101,14 +1156,15 @@ function AssessmentForm() {
                     <input
                       className="ax-input-control"
                       type="number"
-                      id="chol"
+                      id="chol" {...invalidProps("chol")}
                       name="chol"
-                      value={formData.chol}
+                      value={shown(formData.chol)}
                       onChange={handleChange}
                       required
                     />
                     <span className="ax-unit-badge">mg/dl</span>
                   </div>
+                  <FieldError field="chol" errors={fieldErrors} />
                   <div className="ax-field-helper">Total serum cholesterol · Clinical desirable threshold: &lt; 200 mg/dl</div>
                   <div className="ax-slider-container">
                     <div className="ax-slider-track-wrap">
@@ -1127,7 +1183,7 @@ function AssessmentForm() {
                     </div>
                     <div className="ax-slider-labels">
                       <span>100</span>
-                      <span className="ax-slider-curr-val">{formData.chol}</span>
+                      <span className="ax-slider-curr-val">{shown(formData.chol)}</span>
                       <span>400</span>
                     </div>
                   </div>
@@ -1147,13 +1203,14 @@ function AssessmentForm() {
                     <span className="ax-field-code">fbs</span>
                   </div>
                   <div className="ax-select-wrap">
-                    <select className="ax-select-control" id="fbs" name="fbs" value={formData.fbs} onChange={handleChange}>
+                    <select className="ax-select-control" id="fbs" {...invalidProps("fbs")} name="fbs" value={shown(formData.fbs)} onChange={handleChange}>
                       {renderOptions("fbs")}
                     </select>
                     <svg className="ax-select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <polyline points="6 9 12 15 18 9" />
                     </svg>
                   </div>
+                  <FieldError field="fbs" errors={fieldErrors} />
                   <div className="ax-field-helper">Fasting blood sugar &gt; 120 mg/dl indicates impaired fasting glycemia</div>
                 </div>
 
@@ -1169,13 +1226,14 @@ function AssessmentForm() {
                     <span className="ax-field-code">restecg</span>
                   </div>
                   <div className="ax-select-wrap">
-                    <select className="ax-select-control" id="restecg" name="restecg" value={formData.restecg} onChange={handleChange}>
+                    <select className="ax-select-control" id="restecg" {...invalidProps("restecg")} name="restecg" value={shown(formData.restecg)} onChange={handleChange}>
                       {renderOptions("restecg")}
                     </select>
                     <svg className="ax-select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <polyline points="6 9 12 15 18 9" />
                     </svg>
                   </div>
+                  <FieldError field="restecg" errors={fieldErrors} />
                   <div className="ax-field-helper">Baseline 12-lead electrocardiographic findings at rest</div>
                 </div>
               </div>
@@ -1199,14 +1257,15 @@ function AssessmentForm() {
                     <input
                       className="ax-input-control"
                       type="number"
-                      id="thalach"
+                      id="thalach" {...invalidProps("thalach")}
                       name="thalach"
-                      value={formData.thalach}
+                      value={shown(formData.thalach)}
                       onChange={handleChange}
                       required
                     />
                     <span className="ax-unit-badge">bpm</span>
                   </div>
+                  <FieldError field="thalach" errors={fieldErrors} />
                   <div className="ax-field-helper">Peak heart rate measured during Bruce exercise protocol</div>
                   <div className="ax-slider-container">
                     <div className="ax-slider-track-wrap">
@@ -1216,7 +1275,7 @@ function AssessmentForm() {
                         name="thalach"
                         min="70"
                         max="210"
-                        value={formData.thalach}
+                        value={shown(formData.thalach)}
                         style={sliderFill(formData.thalach, 70, 210)}
                         onChange={handleChange}
                         aria-hidden="true"
@@ -1225,7 +1284,7 @@ function AssessmentForm() {
                     </div>
                     <div className="ax-slider-labels">
                       <span>70</span>
-                      <span className="ax-slider-curr-val">{formData.thalach}</span>
+                      <span className="ax-slider-curr-val">{shown(formData.thalach)}</span>
                       <span>210</span>
                     </div>
                   </div>
@@ -1243,13 +1302,14 @@ function AssessmentForm() {
                     <span className="ax-field-code">exang</span>
                   </div>
                   <div className="ax-select-wrap">
-                    <select className="ax-select-control" id="exang" name="exang" value={formData.exang} onChange={handleChange}>
+                    <select className="ax-select-control" id="exang" {...invalidProps("exang")} name="exang" value={shown(formData.exang)} onChange={handleChange}>
                       {renderOptions("exang")}
                     </select>
                     <svg className="ax-select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <polyline points="6 9 12 15 18 9" />
                     </svg>
                   </div>
+                  <FieldError field="exang" errors={fieldErrors} />
                   <div className="ax-field-helper">Ischemic chest discomfort provoked by physical exertion</div>
                 </div>
 
@@ -1269,14 +1329,15 @@ function AssessmentForm() {
                       className="ax-input-control"
                       type="number"
                       step="0.1"
-                      id="oldpeak"
+                      id="oldpeak" {...invalidProps("oldpeak")}
                       name="oldpeak"
-                      value={formData.oldpeak}
+                      value={shown(formData.oldpeak)}
                       onChange={handleChange}
                       required
                     />
                     <span className="ax-unit-badge">mm</span>
                   </div>
+                  <FieldError field="oldpeak" errors={fieldErrors} />
                   <div className="ax-field-helper">ST depression induced by exercise relative to resting baseline</div>
                   <div className="ax-slider-container">
                     <div className="ax-slider-track-wrap">
@@ -1287,7 +1348,7 @@ function AssessmentForm() {
                         min="0"
                         max="6"
                         step="0.1"
-                        value={formData.oldpeak}
+                        value={shown(formData.oldpeak)}
                         style={sliderFill(formData.oldpeak, 0, 6)}
                         onChange={handleChange}
                         aria-hidden="true"
@@ -1296,7 +1357,7 @@ function AssessmentForm() {
                     </div>
                     <div className="ax-slider-labels">
                       <span>0.0</span>
-                      <span className="ax-slider-curr-val">{formData.oldpeak}</span>
+                      <span className="ax-slider-curr-val">{shown(formData.oldpeak)}</span>
                       <span>6.0</span>
                     </div>
                   </div>
@@ -1315,13 +1376,14 @@ function AssessmentForm() {
                     <span className="ax-field-code">slope</span>
                   </div>
                   <div className="ax-select-wrap">
-                    <select className="ax-select-control" id="slope" name="slope" value={formData.slope} onChange={handleChange}>
+                    <select className="ax-select-control" id="slope" {...invalidProps("slope")} name="slope" value={shown(formData.slope)} onChange={handleChange}>
                       {renderOptions("slope")}
                     </select>
                     <svg className="ax-select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <polyline points="6 9 12 15 18 9" />
                     </svg>
                   </div>
+                  <FieldError field="slope" errors={fieldErrors} />
                   <div className="ax-field-helper">ST segment slope morphology at peak physical workload. Category labels for this field are not yet verified against the training encoding.</div>
                 </div>
               </div>
@@ -1344,13 +1406,14 @@ function AssessmentForm() {
                     <span className="ax-field-code">cp</span>
                   </div>
                   <div className="ax-select-wrap">
-                    <select className="ax-select-control" id="cp" name="cp" value={formData.cp} onChange={handleChange}>
+                    <select className="ax-select-control" id="cp" {...invalidProps("cp")} name="cp" value={shown(formData.cp)} onChange={handleChange}>
                       {renderOptions("cp")}
                     </select>
                     <svg className="ax-select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <polyline points="6 9 12 15 18 9" />
                     </svg>
                   </div>
+                  <FieldError field="cp" errors={fieldErrors} />
                   <div className="ax-field-helper">Classification of angina symptomatology</div>
                 </div>
 
@@ -1369,13 +1432,14 @@ function AssessmentForm() {
                     <span className="ax-field-code">ca</span>
                   </div>
                   <div className="ax-select-wrap">
-                    <select className="ax-select-control" id="ca" name="ca" value={formData.ca} onChange={handleChange}>
+                    <select className="ax-select-control" id="ca" {...invalidProps("ca")} name="ca" value={shown(formData.ca)} onChange={handleChange}>
                       {renderOptions("ca")}
                     </select>
                     <svg className="ax-select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <polyline points="6 9 12 15 18 9" />
                     </svg>
                   </div>
+                  <FieldError field="ca" errors={fieldErrors} />
                   <div className="ax-field-helper">Major coronary vessels (0–3) colored by fluoroscopy. Code 4 is outside the UCI codebook; its meaning is unverified.</div>
                 </div>
 
@@ -1396,13 +1460,14 @@ function AssessmentForm() {
                     <span className="ax-field-code">thal</span>
                   </div>
                   <div className="ax-select-wrap">
-                    <select className="ax-select-control" id="thal" name="thal" value={formData.thal} onChange={handleChange}>
+                    <select className="ax-select-control" id="thal" {...invalidProps("thal")} name="thal" value={shown(formData.thal)} onChange={handleChange}>
                       {renderOptions("thal")}
                     </select>
                     <svg className="ax-select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <polyline points="6 9 12 15 18 9" />
                     </svg>
                   </div>
+                  <FieldError field="thal" errors={fieldErrors} />
                   <div className="ax-field-helper">Thallium scintigraphy myocardial perfusion evaluation. Category labels for this field are not yet verified against the training encoding.</div>
                 </div>
               </div>
