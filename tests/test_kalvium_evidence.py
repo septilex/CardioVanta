@@ -1,0 +1,90 @@
+"""The Kalvium evidence validator passes on the repository and fails loudly on each kind of broken reference."""
+import copy
+import importlib.util
+import json
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+spec = importlib.util.spec_from_file_location("verify_kalvium_evidence", ROOT / "scripts/ci/verify_kalvium_evidence.py")
+verify = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(verify)
+
+CHECKLIST = json.loads((ROOT / "docs/viva/kalvium_checklist.json").read_text(encoding="utf-8"))["concepts"]
+RECORDS = json.loads((ROOT / "docs/viva/concepts.json").read_text(encoding="utf-8"))
+CLASSES = verify.ci_python_classes(ROOT)
+
+
+def record_for(records, number):
+    catalog = next(c["catalog"] for c in CHECKLIST if c["number"] == number)
+    return next(r for r in records if r["number"] == catalog)
+
+
+def problems_after(change):
+    records = copy.deepcopy(RECORDS)
+    change(records)
+    return verify.check_records(records, CHECKLIST, ROOT, CLASSES)[0]
+
+
+def test_repository_evidence_is_complete_and_current():
+    problems, report = verify.check_records(RECORDS, CHECKLIST, ROOT, CLASSES)
+    assert problems == []
+    assert verify.check_generated(ROOT) == []
+    assert sum(line.lstrip().startswith("test ") for line in report) >= 17
+
+
+def test_checklist_has_the_17_exact_concepts():
+    names = [c["name"] for c in CHECKLIST]
+    assert len(names) == 17 and names[0] == "CRUD operations (Mongo)" and names[-1] == "Scheduled jobs / cron"
+    assert "JWT issuance and verification" in names and "Input sanitization and injection awareness" in names
+    for concept in CHECKLIST:
+        record = record_for(RECORDS, concept["number"])
+        assert record["concept"] == concept["name"] and record["kalvium"]["number"] == concept["number"]
+
+
+@pytest.mark.parametrize("change, expected", [
+    (lambda rs: record_for(rs, 1).update(concept="Mongo CRUD"), "is named 'Mongo CRUD'"),
+    (lambda rs: record_for(rs, 5)["source_refs"][0].update(path="backend/app/auth/gone.py"),
+     "source file 'backend/app/auth/gone.py' does not exist"),
+    (lambda rs: record_for(rs, 8)["source_refs"][0]["symbols"].append("cache_everything"),
+     "symbol cache_everything is not defined in backend/app/services/shared.py"),
+    (lambda rs: record_for(rs, 4)["source_refs"][0]["symbols"].append("patients"),
+     "symbol patients is not defined in backend/app/db/sql/001_research_schema.sql"),
+    (lambda rs: record_for(rs, 14)["source_refs"][0]["symbols"].append("validateEverything"),
+     "symbol validateEverything is not defined in src/lib/assessmentValidation.ts"),
+    (lambda rs: record_for(rs, 7)["test_refs"][0]["tests"].append("test_jwt_never_written"),
+     "test 'test_jwt_never_written' does not exist"),
+    (lambda rs: record_for(rs, 9)["test_refs"][0]["tests"].append("renders on the moon"),
+     "test 'renders on the moon' does not exist in __tests__/ssr-evaluations.test.tsx"),
+    (lambda rs: record_for(rs, 2)["test_refs"][0].update(path="backend/tests/test_absent.py"),
+     "test file 'backend/tests/test_absent.py' does not exist"),
+    (lambda rs: record_for(rs, 5).update(evidence="Implement secure Argon2id password hashing in "
+                                                  "backend/app/auth/security.py."), "reads as a task"),
+    (lambda rs: record_for(rs, 7).update(evidence="backend/app/auth/security.py uses custom HMAC tokens, "
+                                                  "not standard JWTs."), "stale wording"),
+    (lambda rs: record_for(rs, 8).update(evidence="Redis caching exists."), "does not name the primary source"),
+    (lambda rs: record_for(rs, 13).update(final="DONE"), "unknown status 'DONE'"),
+    (lambda rs: record_for(rs, 15).update(test_refs=[]), "without any test_refs"),
+    (lambda rs: record_for(rs, 16).update(source="backend/app/main.py"), "is not the first source_ref"),
+])
+def test_each_broken_reference_is_reported(change, expected):
+    problems = problems_after(change)
+    assert any(expected in p for p in problems), problems
+
+
+def test_a_test_module_that_ci_never_runs_is_reported():
+    classes = {path: cls for path, cls in CLASSES.items() if path != "backend/tests/test_feedback_crud.py"}
+    problems = verify.check_records(RECORDS, CHECKLIST, ROOT, classes)[0]
+    assert any("test_feedback_crud.py is not classified ci_safe" in p for p in problems)
+
+
+def test_symbol_finder_understands_each_source_kind():
+    assert verify.find_symbol(ROOT / "backend/app/auth/security.py", "password_hash")
+    assert verify.find_symbol(ROOT / "backend/app/auth/security.py", "hasher")           # module constant
+    assert verify.find_symbol(ROOT / "backend/app/auth/security.py", "jwt") is None      # an import, not a definition
+    assert verify.find_symbol(ROOT / "src/app/assessment/page.tsx", "goNext")
+    assert verify.find_symbol(ROOT / "vercel.json", "crons")
+    assert verify.find_symbol(ROOT / "vercel.json", "schedule") is None                  # nested, not top level
+    assert verify.find_symbol(ROOT / ".env.example", "CRON_SECRET")
+    assert verify.find_symbol(ROOT / "backend/app/db/mongo_setup.py", '"events_parent_created"')

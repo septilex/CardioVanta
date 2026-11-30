@@ -107,6 +107,9 @@ jobs:
       - name: Verify Generated Contract Files Are Current
         run: python contracts/codegen/generate.py --check
 
+      - name: Verify Kalvium Concept Evidence (paths, symbols, tests, generated docs)
+        run: python scripts/ci/verify_kalvium_evidence.py --report
+
       - name: Verify Artifact Integrity
         run: |
           # Verify expected ML artifact files match approved baseline hashes

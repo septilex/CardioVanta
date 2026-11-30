@@ -49,6 +49,7 @@ CLASSIFICATION: Dict[str, Dict[str, str]] = {
     "tests/test_artifact_integrity.py": {"class": "ci_safe", "reason": "hashes production artifacts (reference predictions are development rows)"},
     "tests/test_monitoring.py": {"class": "ci_safe", "reason": "synthetic telemetry tests"},
     "tests/test_data_quarantine.py": {"class": "ci_safe", "reason": "quarantine guard tests; runtime tests use a synthetic fake root"},
+    "tests/test_kalvium_evidence.py": {"class": "ci_safe", "reason": "reads documentation, source and test files only; Kalvium evidence validator"},
     "tests/test_r4_ca_count_encoding.py": {"class": "ci_safe", "reason": "synthetic data; loader tested on a synthetic CSV"},
     "tests/test_h2_calibration_recipe.py": {"class": "ci_safe", "reason": "synthetic data only"},
     "tests/test_h2_1_calibration_confirmation.py": {"class": "ci_safe", "reason": "synthetic data only"},
