@@ -1,33 +1,21 @@
-FROM python:3.12.10-slim
-
-ENV PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONUNBUFFERED=1 \
-    PIP_NO_CACHE_DIR=1 \
-    LLM_ENABLED=false \
-    CARDIOVANTA_MODEL_REGISTRY=/app/artifacts
-
+FROM node:24-bookworm-slim AS dependencies
 WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --no-audit --no-fund
 
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends ca-certificates \
-    && rm -rf /var/lib/apt/lists/* \
-    && groupadd --system cardiovanta \
-    && useradd --system --gid cardiovanta --home-dir /app --shell /usr/sbin/nologin cardiovanta
+FROM dependencies AS build
+COPY . .
+ENV NEXT_TELEMETRY_DISABLED=1
+ENV API_PROXY_TARGET=http://backend:8000
+RUN npm run build
 
-COPY backend/requirements.txt /tmp/backend-requirements.txt
-RUN python -m pip install --no-cache-dir -r /tmp/backend-requirements.txt
-
-COPY cardiovanta_ml/ /tmp/cardiovanta_ml/
-RUN python -m pip install --no-cache-dir --no-deps /tmp/cardiovanta_ml \
-    && rm -rf /tmp/cardiovanta_ml /tmp/backend-requirements.txt
-
-COPY backend/ /app/backend/
-COPY configs/prediction_service.json /app/configs/prediction_service.json
-COPY artifacts/models/cardiovanta-lr13/1.1.1/ /app/artifacts/models/cardiovanta-lr13/1.1.1/
-COPY artifacts/model-1.1.1/ /app/artifacts/model-1.1.1/
-
-USER cardiovanta
-EXPOSE 8000
-HEALTHCHECK --interval=30s --timeout=3s --start-period=15s --retries=3 \
-    CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=2)"
-CMD ["python", "-m", "uvicorn", "backend.app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+FROM node:24-bookworm-slim AS runtime
+WORKDIR /app
+ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=3000
+COPY --from=build --chown=node:node /app/.next/standalone ./
+COPY --from=build --chown=node:node /app/.next/static ./.next/static
+COPY --from=build --chown=node:node /app/public ./public
+USER node
+EXPOSE 3000
+HEALTHCHECK --interval=20s --timeout=5s --start-period=30s CMD node -e "fetch('http://127.0.0.1:3000/research').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+CMD ["node", "server.js"]
