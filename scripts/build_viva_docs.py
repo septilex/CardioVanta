@@ -49,7 +49,7 @@ proof(2, "backend/app/ai/prompts/explanation_v1.py", "SYSTEM, VERSION", "backend
 proof(3, "backend/app/ai/schemas.py", "ExplanationContent, ExplanationResponse", "backend/tests/test_ai_explanation.py",
       "Structured outputs validate provider responses against explicit Pydantic fields and contribution directions before display.",
       "Run the valid-response and malformed/direction-mismatch tests; only schema-valid content reaches the browser.")
-proof(4, "backend/app/api/body_limit.py", "WorkspaceBodyLimit; PredictRequest in backend/app/schemas/predict.py", "backend/tests/test_stage6_security.py; "+FLOW,
+proof(4, "backend/app/api/body_limit.py", "WorkspaceBodyLimit; PredictRequest in backend/app/schemas/predict.py; feedback._object_id", "backend/tests/test_injection_defenses.py; __tests__/outputEncoding.test.tsx; backend/tests/test_stage6_security.py; "+FLOW,
       "Input validation rejects unknown fields, malformed values and oversized bodies. Parameterized database operations prevent input from becoming SQL syntax.",
       "Send a prediction with an extra field and an import with patient_name: expect 422. Send a workspace body over its limit: expect 413 and no parsing/storage.")
 proof(5, "backend/app/auth/security.py", "issue_access, verify_access, new_session", SEC,
@@ -115,8 +115,8 @@ proof(23, "src/components/shell/AppNav.tsx", "AppSidebar, MobileNav", "__tests__
 proof(24, "src/components/research/Workspace.tsx", "Workspace controlled email/password fields", "__tests__/workspace.test.tsx; __tests__/interactions.test.tsx",
       "Controlled inputs keep displayed form values synchronized with React state so validation and submission use the same data.",
       "Type an email and password; show onChange updating state and the exact submitted JSON in the component test.")
-proof(25, "src/components/research/Workspace.tsx", "authenticate and import form", "__tests__/workspace.test.tsx; __tests__/contract.test.ts",
-      "Client validation gives early feedback; backend schemas remain authoritative against bypassed browser controls.",
+proof(25, "src/lib/assessmentValidation.ts", "validateField, validateFields, firstInvalid; assessment page goNext/handleSubmit; Workspace.tsx forms", "__tests__/formValidation.test.tsx; __tests__/workspace.test.tsx; __tests__/contract.test.ts",
+      "Client validation gives early feedback; backend schemas remain authoritative against bypassed browser controls. The assessment form validates each step on Continue and every step on submit with rules from the generated clinical contract, with inline, announced errors.",
       "Create-account inputs require an email and at least 12 password characters; oversized CSV is rejected before import creation. Repeat invalid input directly against the API.")
 proof(26, "next.config.ts", "standalone build and response headers", "backend/tests/test_r3_deployment.py; npm run build",
       "A production frontend build produces deployable server HTML, client bundles and static assets for Vercel or the container runtime.",
@@ -157,7 +157,7 @@ proof(37, "backend/app/api/endpoints/feedback.py", "feedback_summary", "backend/
 proof(38, "backend/app/api/endpoints/feedback.py", "create_feedback, read_feedback, update_feedback, delete_feedback", "backend/tests/test_feedback_crud.py; "+SERVICES,
       "Mongo CRUD persists anonymous votes and allows their owner to update or withdraw them using a one-time returned edit credential.",
       "Create (201), read (200), update with X-Edit-Token (200), delete (204), then read (404). Incorrect tokens cannot modify the record.", MONGO, REAL, FULL)
-proof(39, "backend/app/db/mongo_setup.py", "FEEDBACK_SCHEMA.metadata, EVENTS; feedback transaction writes", SERVICES,
+proof(39, "backend/app/db/mongo_setup.py", "FEEDBACK_SCHEMA.metadata, EVENTS; feedback transaction writes", SERVICES+"; backend/tests/test_feedback_crud.py",
       "Small bounded metadata is embedded for frequent reads; potentially growing audit events reference the parent ObjectId in another collection.",
       "Inspect metadata embedded in a feedback document and two referenced create/update events. Delete the parent: a Mongo transaction deletes its events too.", MONGO, REAL, FULL)
 proof(40, "backend/app/db/mongo_setup.py", "setup; research_feedback and research_feedback_events", SERVICES,
@@ -172,7 +172,7 @@ proof(42, "backend/app/db/research.py", "VERSION_COVERAGE_SQL, UNEVALUATED_COHOR
 proof(43, "backend/app/db/sql/001_research_schema.sql", "evaluations_model_version_idx, evaluations_cohort_idx; migration 003 session indexes", SQL+"; "+SERVICES,
       "Indexes accelerate actual join/filter and cleanup access paths while uniqueness indexes prevent duplicate identities and metrics.",
       "Run test_real_postgres_planner_uses_the_declared_indexes: with 20,000 synthetic sessions and batches, PostgreSQL's planner chooses refresh_sessions_expiry_idx for clean-up and upload_batches_owner_idx (no Sort node) for a user's recent imports.", PG, REAL, FULL)
-proof(44, "backend/app/db/sql/003_accounts_operations.sql", "users, roles, user_roles, oauth_accounts, refresh_sessions", SQL+"; "+SERVICES,
+proof(44, "backend/app/db/sql/001_research_schema.sql", "model_versions, cohorts, evaluations, metrics; 003: users, roles, user_roles, oauth_accounts, refresh_sessions", SQL+"; "+SERVICES,
       "Normalization separates users, roles, identities and sessions so repeated facts are not copied into unrelated rows.",
       "Trace a user through its role and OAuth mapping, and an evaluation through model/cohort/metrics. Explain why a role change does not rewrite every session.", PG, REAL, FULL)
 proof(45, "backend/app/db/orm.py", "User, Role, RefreshSession, UploadBatch, SupportPayment, session", SEC+"; "+SERVICES,
@@ -184,7 +184,7 @@ proof(46, "backend/app/db/sql/003_accounts_operations.sql", "PRIMARY KEY, REFERE
 proof(47, "backend/app/db/research.py", "EVALUATION_TABLE_SQL, VERSION_COVERAGE_SQL, UNEVALUATED_COHORTS_SQL", SQL,
       "INNER JOIN returns complete metric provenance; LEFT JOIN preserves models with no evaluations; an anti-join identifies unevaluated cohorts.",
       "Run each query and point out the seeded zero-evaluation model and unevaluated cohorts. Compare why INNER JOIN would hide those gaps.", PG, REAL, FULL)
-proof(48, "backend/app/db/migrate.py", "apply_migrations; imports.upload and services.imports.write_rows", SQL+"; "+SERVICES,
+proof(48, "backend/app/db/migrate.py", "apply_migrations (test_failed_migration_rolls_back_completely_and_is_not_recorded); imports.upload and services.imports.write_rows", SQL+"; "+SERVICES,
       "Transactions make migrations and multi-row imports atomic: either all intended writes commit or none survive.",
       "Run migrations twice, then import a file whose second metric duplicates an existing one. The first new metric must also roll back.", PG, REAL, FULL)
 proof(49, "backend/app/services/shared.py", "cache_read, cache_write, invalidate_research", SEC+"; "+SERVICES,

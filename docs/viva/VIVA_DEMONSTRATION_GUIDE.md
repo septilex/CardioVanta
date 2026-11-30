@@ -63,11 +63,11 @@ Read the status on each concept before claiming completion. Mocked tests are not
 
 **Meaning and purpose:** Input validation rejects unknown fields, malformed values and oversized bodies. Parameterized database operations prevent input from becoming SQL syntax.
 
-**Open:** [backend/app/api/body_limit.py](../../backend/app/api/body_limit.py) — `WorkspaceBodyLimit; PredictRequest in backend/app/schemas/predict.py`.
+**Open:** [backend/app/api/body_limit.py](../../backend/app/api/body_limit.py) — `WorkspaceBodyLimit; PredictRequest in backend/app/schemas/predict.py; feedback._object_id`.
 
 **Demonstration and expected behavior:** Send a prediction with an extra field and an import with patient_name: expect 422. Send a workspace body over its limit: expect 413 and no parsing/storage.
 
-**Automated evidence:** [backend/tests/test_stage6_security.py](../../backend/tests/test_stage6_security.py); [backend/tests/test_workspace_workflows.py](../../backend/tests/test_workspace_workflows.py).
+**Automated evidence:** [backend/tests/test_injection_defenses.py](../../backend/tests/test_injection_defenses.py); [__tests__/outputEncoding.test.tsx](../../__tests__/outputEncoding.test.tsx); [backend/tests/test_stage6_security.py](../../backend/tests/test_stage6_security.py); [backend/tests/test_workspace_workflows.py](../../backend/tests/test_workspace_workflows.py).
 
 **Viva explanation:** “Input validation rejects unknown fields, malformed values and oversized bodies. Parameterized database operations prevent input from becoming SQL syntax.”
 
@@ -439,15 +439,15 @@ Read the status on each concept before claiming completion. Mocked tests are not
 
 **Frontend — · 0.2 points · Fully implemented and tested**
 
-**Meaning and purpose:** Client validation gives early feedback; backend schemas remain authoritative against bypassed browser controls.
+**Meaning and purpose:** Client validation gives early feedback; backend schemas remain authoritative against bypassed browser controls. The assessment form validates each step on Continue and every step on submit with rules from the generated clinical contract, with inline, announced errors.
 
-**Open:** [src/components/research/Workspace.tsx](../../src/components/research/Workspace.tsx) — `authenticate and import form`.
+**Open:** [src/lib/assessmentValidation.ts](../../src/lib/assessmentValidation.ts) — `validateField, validateFields, firstInvalid; assessment page goNext/handleSubmit; Workspace.tsx forms`.
 
 **Demonstration and expected behavior:** Create-account inputs require an email and at least 12 password characters; oversized CSV is rejected before import creation. Repeat invalid input directly against the API.
 
-**Automated evidence:** [__tests__/workspace.test.tsx](../../__tests__/workspace.test.tsx); [__tests__/contract.test.ts](../../__tests__/contract.test.ts).
+**Automated evidence:** [__tests__/formValidation.test.tsx](../../__tests__/formValidation.test.tsx); [__tests__/workspace.test.tsx](../../__tests__/workspace.test.tsx); [__tests__/contract.test.ts](../../__tests__/contract.test.ts).
 
-**Viva explanation:** “Client validation gives early feedback; backend schemas remain authoritative against bypassed browser controls.”
+**Viva explanation:** “Client validation gives early feedback; backend schemas remain authoritative against bypassed browser controls. The assessment form validates each step on Continue and every step on submit with rules from the generated clinical contract, with inline, announced errors.”
 
 **Configuration:** None.
 
@@ -697,7 +697,7 @@ Read the status on each concept before claiming completion. Mocked tests are not
 
 **Demonstration and expected behavior:** Inspect metadata embedded in a feedback document and two referenced create/update events. Delete the parent: a Mongo transaction deletes its events too.
 
-**Automated evidence:** [backend/tests/test_workspace_services.py](../../backend/tests/test_workspace_services.py).
+**Automated evidence:** [backend/tests/test_workspace_services.py](../../backend/tests/test_workspace_services.py); [backend/tests/test_feedback_crud.py](../../backend/tests/test_feedback_crud.py).
 
 **Viva explanation:** “Small bounded metadata is embedded for frequent reads; potentially growing audit events reference the parent ObjectId in another collection.”
 
@@ -783,7 +783,7 @@ Read the status on each concept before claiming completion. Mocked tests are not
 
 **Meaning and purpose:** Normalization separates users, roles, identities and sessions so repeated facts are not copied into unrelated rows.
 
-**Open:** [backend/app/db/sql/003_accounts_operations.sql](../../backend/app/db/sql/003_accounts_operations.sql) — `users, roles, user_roles, oauth_accounts, refresh_sessions`.
+**Open:** [backend/app/db/sql/001_research_schema.sql](../../backend/app/db/sql/001_research_schema.sql) — `model_versions, cohorts, evaluations, metrics; 003: users, roles, user_roles, oauth_accounts, refresh_sessions`.
 
 **Demonstration and expected behavior:** Trace a user through its role and OAuth mapping, and an evaluation through model/cohort/metrics. Explain why a role change does not rewrite every session.
 
@@ -855,7 +855,7 @@ Read the status on each concept before claiming completion. Mocked tests are not
 
 **Meaning and purpose:** Transactions make migrations and multi-row imports atomic: either all intended writes commit or none survive.
 
-**Open:** [backend/app/db/migrate.py](../../backend/app/db/migrate.py) — `apply_migrations; imports.upload and services.imports.write_rows`.
+**Open:** [backend/app/db/migrate.py](../../backend/app/db/migrate.py) — `apply_migrations (test_failed_migration_rolls_back_completely_and_is_not_recorded); imports.upload and services.imports.write_rows`.
 
 **Demonstration and expected behavior:** Run migrations twice, then import a file whose second metric duplicates an existing one. The first new metric must also roll back.
 
