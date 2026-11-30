@@ -441,3 +441,26 @@ def test_ci_research_suites_are_separate_and_frontend_checks_kept():
         assert step in frontend
     assert "needs: [verify-backend, quarantined-research-tests, verify-frontend]" in _job(text, "deploy")
     assert "continue-on-error" not in text
+
+
+def test_scheduled_jobs_target_the_protected_maintenance_route_and_audit(monkeypatch):
+    """Scheduled jobs / cron: the Vercel cron calls the secret-protected maintenance route that exists in the app,
+    and the weekly dependency audit is scheduled, manually runnable and read-only."""
+    from fastapi.testclient import TestClient
+    from pydantic import SecretStr
+    from backend.app.core.config import settings
+    from backend.app.main import app
+
+    crons = json.loads((ROOT / "vercel.json").read_text(encoding="utf-8"))["crons"]
+    assert crons == [{"path": "/api/v1/maintenance/daily", "schedule": "0 3 * * *"}]   # daily, 03:00 UTC
+    client = TestClient(app)
+    monkeypatch.setattr(settings, "CRON_SECRET", None)
+    assert client.get(crons[0]["path"]).status_code == 503              # route exists; unconfigured fails closed
+    monkeypatch.setattr(settings, "CRON_SECRET", SecretStr("synthetic-cron-" * 4))
+    assert client.get(crons[0]["path"]).status_code == 401              # Vercel's GET without the bearer secret
+    assert client.get(crons[0]["path"], headers={"Authorization": "Bearer wrong"}).status_code == 401
+
+    audit = (ROOT / ".github/workflows/scheduled-dependency-audit.yml").read_text(encoding="utf-8")
+    assert re.search(r'^\s+schedule:\s*\n\s+- cron: "23 8 \* \* 1"$', audit, re.M)      # Mondays 08:23 UTC
+    assert re.search(r"^\s+workflow_dispatch:", audit, re.M)
+    assert re.search(r"^permissions:\s*\n\s+contents: read\s*$", audit, re.M)
