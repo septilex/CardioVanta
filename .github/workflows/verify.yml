@@ -107,6 +107,9 @@ jobs:
       - name: Verify Generated Contract Files Are Current
         run: python contracts/codegen/generate.py --check
 
+      - name: Verify Kalvium Concept Evidence (paths, symbols, tests, generated docs)
+        run: python scripts/ci/verify_kalvium_evidence.py --report
+
       - name: Verify Artifact Integrity
         run: |
           # Verify expected ML artifact files match approved baseline hashes
@@ -133,15 +136,14 @@ jobs:
             --model-id cardiovanta-lr13 --model-version 1.1.1 \
             --repo-root "$GITHUB_WORKSPACE"
 
-      - name: Run Classified Safe Tests (backend synthetic suite and ci_safe research tests)
+      - name: Run Classified Safe Backend Tests (Linux, data quarantine active)
         env:
           CARDIOVANTA_RUN_INSTALL_TESTS: "1"
           TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/cardiovanta_test
           TEST_MONGODB_URI: mongodb://localhost:27017/cardiovanta_test?replicaSet=rs0
           TEST_REDIS_URL: redis://localhost:6379/15
         run: |
-          # Exactly the modules classified ci_safe in scripts/ci/test_classification.py
-          python -m pytest $(python scripts/ci/test_classification.py --list ci_safe)
+          python -m pytest $(python scripts/ci/test_classification.py --list ci_safe) -q
 
       - name: Run Security Audit (pip, production dependencies)
         run: |
@@ -257,6 +259,17 @@ jobs:
 
   verify-frontend:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: cardiovanta_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 12
     steps:
       - name: Checkout Code (research-data quarantine)
         # Sparse checkout keeps the locked Cleveland source, development indices, external cohorts and
@@ -293,11 +306,25 @@ jobs:
         run: |
           npm ci
 
+      - name: Generate Prisma Client
+        run: |
+          npx prisma generate
+
       - name: Run TypeScript Check
         run: |
           npx tsc --noEmit
 
+      - name: Seed Throwaway PostgreSQL for Prisma ORM & SSR Tests
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/cardiovanta_test
+        run: |
+          npx prisma validate
+          npx prisma db execute --file backend/app/db/sql/001_research_schema.sql --schema prisma/schema.prisma
+          npx prisma db execute --file backend/app/db/sql/002_research_seed.sql --schema prisma/schema.prisma
+
       - name: Run Jest Tests
+        env:
+          TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/cardiovanta_test
         run: |
           npm run test -- --passWithNoTests
 
@@ -307,7 +334,7 @@ jobs:
 
       - name: Run Security Audit (npm)
         run: |
-          npm audit --audit-level=critical
+          npm audit --audit-level=low
 
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'

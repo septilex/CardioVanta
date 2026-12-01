@@ -18,3 +18,10 @@ reports
 docs
 artifacts/ai-*
 artifacts/*.patch
+.github
+venv
+tests/
+backend/tests/
+*.sqlite
+*.sqlite3
+*.db

@@ -72,6 +72,36 @@ def test_argon2_policy():
         auth.password_hash("weak")
 
 
+def test_login_rehashes_upgraded_argon2_params_and_limits_brute_force(account_api):
+    from argon2 import PasswordHasher, Type
+
+    client, engine = account_api
+    # Unknown account executes dummy-hash verification and returns 401 without revealing account absence.
+    assert client.post("/api/v1/auth/login", json={"email": "missing@example.test", "password": "synthetic-password-123"}).status_code == 401
+
+    assert register(client, "upgrade@example.test").status_code == 201
+    legacy_hasher = PasswordHasher(type=Type.ID, time_cost=1, memory_cost=8192, parallelism=1)
+    legacy_hash = legacy_hasher.hash("synthetic-password-123")
+    with Session(engine) as db:
+        user = db.scalar(select(User).where(User.email == "upgrade@example.test"))
+        user.password_hash = legacy_hash
+        db.commit()
+
+    login_res = client.post("/api/v1/auth/login", json={"email": "upgrade@example.test", "password": "synthetic-password-123"})
+    assert login_res.status_code == 200
+    with Session(engine) as db:
+        upgraded = db.scalar(select(User).where(User.email == "upgrade@example.test")).password_hash
+        assert upgraded != legacy_hash
+        assert not auth.hasher.check_needs_rehash(upgraded)
+
+    # Brute-force protection: repeated failed logins hit 429 with Retry-After.
+    statuses = [
+        client.post("/api/v1/auth/login", json={"email": f"brute{i}@example.test", "password": "wrong-password-123"}).status_code
+        for i in range(11)
+    ]
+    assert 429 in statuses
+
+
 def test_registration_refresh_replay_and_role_guard(account_api):
     client, engine = account_api
     response = register(client)

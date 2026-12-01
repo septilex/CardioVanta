@@ -1,0 +1,22 @@
+{
+  "description": "The 17 concepts Kalvium's Project Assessor reported as \"Not implemented\", with their exact authoritative names and points. `catalog` is the matching record number in docs/viva/concepts.json; `catalog_aliases` are the earlier catalog spellings of the same concept. scripts/ci/verify_kalvium_evidence.py checks every record against this list.",
+  "concepts": [
+    {"number": 1, "name": "CRUD operations (Mongo)", "points": 0.2, "catalog": 38},
+    {"number": 2, "name": "HTTP status codes used correctly", "points": 0.2, "catalog": 12},
+    {"number": 3, "name": "Aggregation pipelines", "points": 0.2, "catalog": 37},
+    {"number": 4, "name": "Normalization basics", "points": 0.2, "catalog": 44},
+    {"number": 5, "name": "Password hashing", "points": 0.2, "catalog": 7},
+    {"number": 6, "name": "Request body validation", "points": 0.2, "catalog": 15},
+    {"number": 7, "name": "JWT issuance & verification", "points": 0.2, "catalog": 5, "catalog_aliases": ["JWT issuance and verification"]},
+    {"number": 8, "name": "Caching with Redis", "points": 0.4, "catalog": 49},
+    {"number": 9, "name": "Server-side rendering", "points": 0.5, "catalog": 52},
+    {"number": 10, "name": "Environment variables & secrets management", "points": 0.2, "catalog": 21, "catalog_aliases": ["Environment variables and secrets management"]},
+    {"number": 11, "name": "Embedding vs referencing relationships", "points": 0.2, "catalog": 39},
+    {"number": 12, "name": "Indexing for query performance (Mongo)", "points": 0.2, "catalog": 40},
+    {"number": 13, "name": "ORM usage (Prisma/Sequelize)", "points": 0.2, "catalog": 45},
+    {"number": 14, "name": "Form validation", "points": 0.2, "catalog": 25},
+    {"number": 15, "name": "Transactions", "points": 0.2, "catalog": 48},
+    {"number": 16, "name": "Input sanitization & injection awareness", "points": 0.2, "catalog": 4, "catalog_aliases": ["Input sanitization and injection awareness"]},
+    {"number": 17, "name": "Scheduled jobs / cron", "points": 0.3, "catalog": 51}
+  ]
+}

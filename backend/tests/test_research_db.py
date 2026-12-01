@@ -176,3 +176,81 @@ def test_endpoint_returns_the_join_results(client, db_settings, monkeypatch):
     # the pre-import metrics for up to five minutes, so the response itself must not be stored.
     assert r.headers["cache-control"] == "no-store"
     assert r.headers["x-cache"] == "MISS"  # REDIS_URL is unset here: the database answered
+
+
+@needs_db
+def test_unique_constraints_and_cascade_preserve_normalization(db_settings):
+    import psycopg
+
+    with connect(db_settings, read_only=False) as conn:
+        with pytest.raises(psycopg.errors.UniqueViolation):
+            with conn.transaction():
+                conn.execute(
+                    "INSERT INTO model_versions (model_id, version, serialization, calibration, registered_on) "
+                    "VALUES ('cardiovanta-lr13', '1.0.0', 'joblib', 'sigmoid', '2026-11-01')"
+                )
+        with pytest.raises(psycopg.errors.UniqueViolation):
+            with conn.transaction():
+                ev_id = conn.execute("SELECT id FROM evaluations LIMIT 1").fetchone()[0]
+                metric_name = conn.execute(
+                    "SELECT metric FROM metrics WHERE evaluation_id = %s LIMIT 1", (ev_id,)
+                ).fetchone()[0]
+                conn.execute("INSERT INTO metrics (evaluation_id, metric, value) VALUES (%s, %s, 0.5)", (ev_id, metric_name))
+
+        with conn.transaction():
+            mv_id = conn.execute("SELECT id FROM model_versions WHERE version = '1.1.1'").fetchone()[0]
+            cohort_id = conn.execute("SELECT id FROM cohorts WHERE code = 'cleveland_dev'").fetchone()[0]
+            temp_ev = conn.execute(
+                "INSERT INTO evaluations (model_version_id, cohort_id, method, evaluated_on, source) "
+                "VALUES (%s, %s, 'cascade_test', '2026-11-01', 'reports/test.md') RETURNING id",
+                (mv_id, cohort_id),
+            ).fetchone()[0]
+            conn.execute("INSERT INTO metrics (evaluation_id, metric, value) VALUES (%s, 'roc_auc', 0.9)", (temp_ev,))
+            conn.execute("DELETE FROM evaluations WHERE id = %s", (temp_ev,))
+            assert conn.execute("SELECT count(*) FROM metrics WHERE evaluation_id = %s", (temp_ev,)).fetchone()[0] == 0
+            assert conn.execute("SELECT count(*) FROM model_versions WHERE id = %s", (mv_id,)).fetchone()[0] == 1
+
+
+@needs_db
+def test_failed_migration_rolls_back_completely_and_is_not_recorded(db_settings, tmp_path, monkeypatch):
+    """Transactions: each migration file is all-or-nothing. A file that fails half-way leaves no table, no row and no
+    schema_migrations record behind, and a later corrected run applies it normally."""
+    from backend.app.db import migrate
+
+    good = tmp_path / "900_viva_txn_ok.sql"
+    good.write_text("CREATE TABLE viva_txn_ok (id INTEGER PRIMARY KEY);", encoding="utf-8")
+    broken = tmp_path / "901_viva_txn_broken.sql"
+    broken.write_text(
+        "CREATE TABLE viva_txn_partial (id INTEGER PRIMARY KEY);\n"
+        "INSERT INTO viva_txn_partial (id) VALUES (1);\n"
+        "INSERT INTO viva_txn_partial (id) VALUES (1);   -- duplicate primary key: the file fails here\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(migrate, "migration_files", lambda: [good, broken])
+
+    def exists(conn, table):
+        return conn.execute("SELECT to_regclass(%s) IS NOT NULL", (table,)).fetchone()[0]
+
+    def recorded(conn, name):
+        return conn.execute("SELECT count(*) FROM schema_migrations WHERE filename = %s", (name,)).fetchone()[0]
+
+    try:
+        import psycopg
+
+        with pytest.raises(psycopg.errors.UniqueViolation):
+            migrate.apply_migrations(db_settings)
+        with connect(db_settings) as conn:
+            assert exists(conn, "viva_txn_ok") and recorded(conn, good.name) == 1      # committed before the failure
+            assert not exists(conn, "viva_txn_partial")                               # CREATE TABLE rolled back too
+            assert recorded(conn, broken.name) == 0                                   # never marked as applied
+
+        broken.write_text("CREATE TABLE viva_txn_partial (id INTEGER PRIMARY KEY);\n"
+                          "INSERT INTO viva_txn_partial (id) VALUES (1);\n", encoding="utf-8")
+        assert migrate.apply_migrations(db_settings) == [broken.name]                 # retried once fixed
+        with connect(db_settings) as conn:
+            assert conn.execute("SELECT count(*) FROM viva_txn_partial").fetchone()[0] == 1
+    finally:
+        with connect(db_settings, read_only=False) as conn:
+            with conn.transaction():
+                conn.execute("DROP TABLE IF EXISTS viva_txn_ok, viva_txn_partial")
+                conn.execute("DELETE FROM schema_migrations WHERE filename LIKE '90%%_viva_txn_%%'")
