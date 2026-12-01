@@ -57,7 +57,7 @@ Read the status on each concept before claiming completion. Mocked tests are not
 
 **Verification limit:** Local implementation proof passed; no new deployment claimed.
 
-## 4. Input sanitization and injection awareness
+## 4. Input sanitization & injection awareness
 
 **Auth & Security — · 0.2 points · Fully implemented and tested**
 
@@ -81,7 +81,7 @@ Read the status on each concept before claiming completion. Mocked tests are not
 
 **Named tests:** [backend/tests/test_injection_defenses.py](../../backend/tests/test_injection_defenses.py): `test_prediction_rejects_injection_payloads_in_clinical_fields`, `test_feedback_rejects_operator_objects_and_unexpected_keys`, `test_validation_errors_do_not_echo_the_hostile_value`, `test_no_sql_is_built_from_strings_anywhere_in_the_backend`, `test_orm_queries_bind_user_input_as_parameters`, `test_malformed_ids_never_become_query_values`, `test_operator_shaped_ids_cannot_match_or_delete_documents`, `test_frontend_never_injects_raw_html`; [__tests__/outputEncoding.test.tsx](../../__tests__/outputEncoding.test.tsx): “renders hostile API strings as literal text, creating no elements and running no script”; [backend/tests/test_stage6_security.py](../../backend/tests/test_stage6_security.py): `test_validation_logging_sanitized`; [backend/tests/test_workspace_workflows.py](../../backend/tests/test_workspace_workflows.py): `test_csv_security`, `test_upload_auth_and_body_bound`.
 
-## 5. JWT issuance and verification
+## 5. JWT issuance & verification
 
 **Auth & Security — · 0.2 points · Fully implemented and tested**
 
@@ -145,7 +145,7 @@ Read the status on each concept before claiming completion. Mocked tests are not
 
 **Source symbols:** [backend/app/auth/security.py](../../backend/app/auth/security.py): `hasher`, `password_hash`, `password_matches`, `DUMMY_HASH`; [backend/app/api/endpoints/accounts.py](../../backend/app/api/endpoints/accounts.py): `register`, `login`, `change_password`.
 
-**Named tests:** [backend/tests/test_workspace_security.py](../../backend/tests/test_workspace_security.py): `test_argon2_policy`, `test_password_change_revokes_and_origin_required`.
+**Named tests:** [backend/tests/test_workspace_security.py](../../backend/tests/test_workspace_security.py): `test_argon2_policy`, `test_login_rehashes_upgraded_argon2_params_and_limits_brute_force`, `test_password_change_revokes_and_origin_required`.
 
 ## 8. Rate limiting
 
@@ -229,7 +229,7 @@ Read the status on each concept before claiming completion. Mocked tests are not
 
 **Demonstration and expected behavior:** Show 201 registration/import creation, 204 logout, 401 invalid JWT, 403 viewer import, 409 duplicate, 413 body cap, 422 invalid input, 429 quota and 503 unavailable integration.
 
-**Automated evidence:** [backend/tests/test_workspace_workflows.py](../../backend/tests/test_workspace_workflows.py); [backend/tests/test_stage6_security.py](../../backend/tests/test_stage6_security.py); [backend/tests/test_feedback_crud.py](../../backend/tests/test_feedback_crud.py); [backend/tests/test_workspace_security.py](../../backend/tests/test_workspace_security.py).
+**Automated evidence:** [backend/tests/test_workspace_workflows.py](../../backend/tests/test_workspace_workflows.py); [backend/tests/test_stage6_security.py](../../backend/tests/test_stage6_security.py); [backend/tests/test_http_status_codes.py](../../backend/tests/test_http_status_codes.py); [backend/tests/test_feedback_crud.py](../../backend/tests/test_feedback_crud.py); [backend/tests/test_workspace_security.py](../../backend/tests/test_workspace_security.py).
 
 **Viva explanation:** “HTTP status codes communicate success, validation failure, missing identity, denied access, conflicts, rate limits and unavailable services consistently.”
 
@@ -237,11 +237,11 @@ Read the status on each concept before claiming completion. Mocked tests are not
 
 **Verification limit:** Local implementation proof passed; no new deployment claimed.
 
-**Kalvium checklist #2.** HTTP status codes are set deliberately in backend/app/main.py (validation_exception_handler returns 422, http_exception_handler passes each endpoint's status through, predictions_unavailable_handler returns 503) and in the endpoints: 201 on create and registration, 204 on delete and logout, 401/403 for missing or insufficient credentials, 404 for unknown resources, 409 for conflicts, 413 for oversized bodies, 429 for rate limits and 503 when an optional service is not configured.
+**Kalvium checklist #2.** HTTP status codes are set deliberately in backend/app/main.py (validation_exception_handler returns 422, http_exception_handler passes each endpoint's status through, predictions_unavailable_handler returns 503) and in the endpoints: 200 on read/health, 201 on create and registration, 204 on delete and logout, 400 on invalid webhook/live-mode payloads, 401/403 for missing or insufficient credentials, 404 for unknown resources, 409 for conflicts, 413 for oversized bodies, 429 for rate limits, 503 when an optional service is unavailable, and 504 on upstream AI timeouts.
 
 **Source symbols:** [backend/app/main.py](../../backend/app/main.py): `validation_exception_handler`, `http_exception_handler`, `predictions_unavailable_handler`; [backend/app/api/endpoints/feedback.py](../../backend/app/api/endpoints/feedback.py): `create_feedback`, `delete_feedback`, `_error`; [backend/app/api/endpoints/accounts.py](../../backend/app/api/endpoints/accounts.py): `register`, `login`, `logout`, `set_role`; [backend/app/api/body_limit.py](../../backend/app/api/body_limit.py): `WorkspaceBodyLimit`.
 
-**Named tests:** [backend/tests/test_feedback_crud.py](../../backend/tests/test_feedback_crud.py): `test_every_operation_returns_503_when_not_configured`, `test_unknown_or_malformed_ids_are_404`, `test_changes_need_the_right_token`, `test_invalid_feedback_is_rejected_before_any_storage`; [backend/tests/test_workspace_workflows.py](../../backend/tests/test_workspace_workflows.py): `test_upload_auth_and_body_bound`; [backend/tests/test_workspace_security.py](../../backend/tests/test_workspace_security.py): `test_rate_limit_concurrency_ttl_and_outage`, `test_registration_refresh_replay_and_role_guard`; [backend/tests/test_stage6_security.py](../../backend/tests/test_stage6_security.py): `test_malformed_json`, `test_extra_fields`.
+**Named tests:** [backend/tests/test_http_status_codes.py](../../backend/tests/test_http_status_codes.py): `test_http_status_codes_reflect_outcomes`; [backend/tests/test_feedback_crud.py](../../backend/tests/test_feedback_crud.py): `test_every_operation_returns_503_when_not_configured`, `test_unknown_or_malformed_ids_are_404`, `test_changes_need_the_right_token`, `test_invalid_feedback_is_rejected_before_any_storage`; [backend/tests/test_workspace_workflows.py](../../backend/tests/test_workspace_workflows.py): `test_upload_auth_and_body_bound`; [backend/tests/test_workspace_security.py](../../backend/tests/test_workspace_security.py): `test_rate_limit_concurrency_ttl_and_outage`, `test_registration_refresh_replay_and_role_guard`; [backend/tests/test_stage6_security.py](../../backend/tests/test_stage6_security.py): `test_malformed_json`, `test_extra_fields`.
 
 ## 13. Middleware
 
@@ -393,7 +393,7 @@ Read the status on each concept before claiming completion. Mocked tests are not
 
 **Verification limit:** Verified in CI on PR #9 (Workspace container verification, run 46130345355): backend, migrate and frontend images built; PostgreSQL, Mongo replica set, Redis, migrations, backend and frontend all reached healthy; /research HTML, /api/v1/health and the proxied /api/v1/auth/status returned successfully.
 
-## 21. Environment variables and secrets management
+## 21. Environment variables & secrets management
 
 **Engineering Practices — · 0.2 points · Fully implemented and tested**
 
@@ -865,31 +865,31 @@ Read the status on each concept before claiming completion. Mocked tests are not
 
 **Source symbols:** [backend/app/db/sql/001_research_schema.sql](../../backend/app/db/sql/001_research_schema.sql): `model_versions`, `cohorts`, `evaluations`, `metrics`; [backend/app/db/sql/003_accounts_operations.sql](../../backend/app/db/sql/003_accounts_operations.sql): `users`, `roles`, `user_roles`, `refresh_sessions`.
 
-**Named tests:** [backend/tests/test_research_db.py](../../backend/tests/test_research_db.py): `test_schema_declares_the_relationships`, `test_foreign_keys_reject_orphan_rows`, `test_no_patient_data_columns`, `test_inner_join_returns_each_metric_with_its_version_and_cohort`.
+**Named tests:** [backend/tests/test_research_db.py](../../backend/tests/test_research_db.py): `test_schema_declares_the_relationships`, `test_foreign_keys_reject_orphan_rows`, `test_unique_constraints_and_cascade_preserve_normalization`, `test_no_patient_data_columns`, `test_inner_join_returns_each_metric_with_its_version_and_cohort`.
 
 ## 45. ORM usage (Prisma/Sequelize)
 
 **SQL (Postgres) — · 0.2 points · Fully implemented and tested**
 
-**Meaning and purpose:** SQLAlchemy 2 maps Python entities to SQL rows and coordinates identity, relationships and explicit transactions. It is the Python-stack equivalent of the rubric's Prisma/Sequelize examples.
+**Meaning and purpose:** Prisma Client ORM maps PostgreSQL research evaluation tables and relationships for server-only Next.js queries, while SQLAlchemy 2 handles FastAPI account and operational persistence.
 
-**Open:** [backend/app/db/orm.py](../../backend/app/db/orm.py) — `User, Role, RefreshSession, UploadBatch, SupportPayment, session`.
+**Open:** [prisma/schema.prisma](../../prisma/schema.prisma) — `ModelVersion, Cohort, Evaluation, Metric; PrismaClient in src/lib/prisma.ts and loadEvaluationsWithPrisma in src/lib/prismaResearch.ts; SQLAlchemy ORM in backend/app/db/orm.py`.
 
-**Demonstration and expected behavior:** Open registration adding User with Role relationships and session rotation adding RefreshSession. Compare ORM operations with the retained raw research JOIN queries.
+**Demonstration and expected behavior:** Inspect prisma/schema.prisma, src/lib/prisma.ts and src/lib/prismaResearch.ts querying Metric -> Evaluation -> ModelVersion/Cohort and Cohort -> Evaluation relationships; run the Jest Prisma suite and real PostgreSQL integration test alongside SQLAlchemy tests.
 
-**Automated evidence:** [backend/tests/test_workspace_security.py](../../backend/tests/test_workspace_security.py); [backend/tests/test_workspace_services.py](../../backend/tests/test_workspace_services.py); [backend/tests/test_injection_defenses.py](../../backend/tests/test_injection_defenses.py).
+**Automated evidence:** [__tests__/prisma-research.test.ts](../../__tests__/prisma-research.test.ts); [__tests__/prisma-postgres.integration.test.ts](../../__tests__/prisma-postgres.integration.test.ts); [backend/tests/test_workspace_security.py](../../backend/tests/test_workspace_security.py); [backend/tests/test_workspace_services.py](../../backend/tests/test_workspace_services.py); [backend/tests/test_injection_defenses.py](../../backend/tests/test_injection_defenses.py).
 
-**Viva explanation:** “SQLAlchemy 2 maps Python entities to SQL rows and coordinates identity, relationships and explicit transactions. It is the Python-stack equivalent of the rubric's Prisma/Sequelize examples.”
+**Viva explanation:** “Prisma Client ORM maps PostgreSQL research evaluation tables and relationships for server-only Next.js queries, while SQLAlchemy 2 handles FastAPI account and operational persistence.”
 
-**Configuration:** DATABASE_URL and migrations 001–003; TEST_DATABASE_URL for verification.
+**Configuration:** DATABASE_URL and SQL migrations 001–003; TEST_DATABASE_URL for verification.
 
-**Verification limit:** Verified 2026-11-28 against real disposable PostgreSQL 16.6, MongoDB 7.0.14 (replica set) and Redis 5.0.14; CI runs the same tests against service containers. Registration, role change, import and refresh rotation ran through the ORM on PostgreSQL.
+**Verification limit:** Verified 2026-11-28 against real disposable PostgreSQL 16.6, MongoDB 7.0.14 (replica set) and Redis 5.0.14; CI runs the same tests against service containers. Both Prisma Client queries against PostgreSQL 16 and SQLAlchemy ORM operations are verified.
 
-**Kalvium checklist #13.** ORM usage is implemented with SQLAlchemy 2 in backend/app/db/orm.py: declarative mapped classes (User, Role, RefreshSession, UploadBatch and others) with relationships, and a request-scoped session dependency with explicit commit and rollback. accounts.py registers a user by adding a User with its Role relationship. The library is SQLAlchemy, the Python ORM, not Prisma or Sequelize, which are JavaScript ORMs.
+**Kalvium checklist #13.** Prisma Client ORM is implemented in prisma/schema.prisma, src/lib/prisma.ts (server-only singleton getPrismaClient), and src/lib/prismaResearch.ts (loadEvaluationsWithPrisma), mapping ModelVersion, Cohort, Evaluation, and Metric to the existing PostgreSQL tables (model_versions, cohorts, evaluations, metrics) and querying their relationships for server-side rendering in src/app/research/evaluations/page.tsx. SQLAlchemy 2 ORM (backend/app/db/orm.py) remains intact for FastAPI accounts and operations, and SQL migrations in backend/app/db/sql/ remain the single authoritative migration source.
 
-**Source symbols:** [backend/app/db/orm.py](../../backend/app/db/orm.py): `Base`, `User`, `Role`, `UserRole`, `RefreshSession`, `UploadBatch`, `session`; [backend/app/api/endpoints/accounts.py](../../backend/app/api/endpoints/accounts.py): `register`.
+**Source symbols:** [prisma/schema.prisma](../../prisma/schema.prisma): `ModelVersion`, `Cohort`, `Evaluation`, `Metric`; [src/lib/prisma.ts](../../src/lib/prisma.ts): `createPrismaClient`, `getPrismaClient`; [src/lib/prismaResearch.ts](../../src/lib/prismaResearch.ts): `loadEvaluationsWithPrisma`; [backend/app/db/orm.py](../../backend/app/db/orm.py): `Base`, `User`, `Role`, `UserRole`, `RefreshSession`, `UploadBatch`, `session`; [backend/app/api/endpoints/accounts.py](../../backend/app/api/endpoints/accounts.py): `register`.
 
-**Named tests:** [backend/tests/test_workspace_services.py](../../backend/tests/test_workspace_services.py): `test_real_postgres_orm_upload_rollback_and_refresh`; [backend/tests/test_workspace_security.py](../../backend/tests/test_workspace_security.py): `test_registration_refresh_replay_and_role_guard`; [backend/tests/test_injection_defenses.py](../../backend/tests/test_injection_defenses.py): `test_orm_queries_bind_user_input_as_parameters`.
+**Named tests:** [__tests__/prisma-research.test.ts](../../__tests__/prisma-research.test.ts): “schema.prisma maps all four normalized research tables without competing Prisma migrations”, “Prisma modules enforce server-only and are never imported by client components”, “loadEvaluationsWithPrisma executes relational queries and maps ResearchEvaluations”, “loadEvaluationsWithPrisma reports unconfigured or unavailable safely without leaking credentials”; [__tests__/prisma-postgres.integration.test.ts](../../__tests__/prisma-postgres.integration.test.ts): “queries seeded model_versions, cohorts, evaluations, and metrics via Prisma relationships”; [backend/tests/test_workspace_services.py](../../backend/tests/test_workspace_services.py): `test_real_postgres_orm_upload_rollback_and_refresh`; [backend/tests/test_workspace_security.py](../../backend/tests/test_workspace_security.py): `test_registration_refresh_replay_and_role_guard`; [backend/tests/test_injection_defenses.py](../../backend/tests/test_injection_defenses.py): `test_orm_queries_bind_user_input_as_parameters`.
 
 ## 46. Relational schema design with PK/FK
 
@@ -973,7 +973,7 @@ Read the status on each concept before claiming completion. Mocked tests are not
 
 **Source symbols:** [backend/app/services/shared.py](../../backend/app/services/shared.py): `CACHE_KEY`, `cache_read`, `cache_write`, `invalidate_research`, `LIMIT_SCRIPT`, `limit`; [backend/app/api/endpoints/research.py](../../backend/app/api/endpoints/research.py): `get_research_evaluations`; [backend/app/api/endpoints/imports.py](../../backend/app/api/endpoints/imports.py): `upload`.
 
-**Named tests:** [backend/tests/test_workspace_security.py](../../backend/tests/test_workspace_security.py): `test_cache_hit_invalidation_and_unavailable`, `test_rate_limit_concurrency_ttl_and_outage`; [backend/tests/test_workspace_services.py](../../backend/tests/test_workspace_services.py): `test_real_redis_atomic_rate_cache_expiry_and_ai`.
+**Named tests:** [backend/tests/test_workspace_security.py](../../backend/tests/test_workspace_security.py): `test_cache_hit_invalidation_and_unavailable`, `test_rate_limit_concurrency_ttl_and_outage`; [backend/tests/test_workspace_services.py](../../backend/tests/test_workspace_services.py): `test_real_redis_atomic_rate_cache_expiry_and_ai`, `test_real_redis_research_cache_miss_hit_invalidation_and_fallback`.
 
 ## 50. Payment gateway integration
 
@@ -1021,25 +1021,25 @@ Read the status on each concept before claiming completion. Mocked tests are not
 
 **System & Integration — · 0.5 points · Fully implemented and tested**
 
-**Meaning and purpose:** Server-side rendering produces HTML on the server for each request. /research/evaluations reads the live research database through the API (cache: no-store) and sends a finished table, so it works without JavaScript and shows an import immediately. /research, by contrast, is prerendered once at build time (SSG) and fetches the same table in the browser.
+**Meaning and purpose:** Server-side rendering produces HTML on the server for each request. /research/evaluations reads the live research database (through RESEARCH_API_ORIGIN with cache: no-store or directly via Prisma Client ORM) and sends a finished table, so it works without JavaScript and shows an import immediately. /research, by contrast, is prerendered once at build time (SSG) and fetches the same table in the browser.
 
-**Open:** [src/app/research/evaluations/page.tsx](../../src/app/research/evaluations/page.tsx) — `ResearchEvaluationsPage (dynamic = force-dynamic); lib/serverResearch.ts loadEvaluationsOnServer; EvaluationsTable`.
+**Open:** [src/app/research/evaluations/page.tsx](../../src/app/research/evaluations/page.tsx) — `ResearchEvaluationsPage (dynamic = force-dynamic); lib/serverResearch.ts loadEvaluationsOnServer; lib/prismaResearch.ts loadEvaluationsWithPrisma; EvaluationsTable`.
 
-**Demonstration and expected behavior:** npm run build marks /research/evaluations as dynamic and writes no HTML for it. Start the server with RESEARCH_API_ORIGIN, then curl the page twice: two different server timestamps and the database rows in the raw HTML (verified 2026-11-28, including rows imported moments earlier).
+**Demonstration and expected behavior:** npm run build marks /research/evaluations as dynamic and writes no HTML for it. Start the server with RESEARCH_API_ORIGIN or DATABASE_URL, then request the page twice: two different server timestamps and the database rows in the raw HTML.
 
-**Automated evidence:** [__tests__/ssr-evaluations.test.tsx](../../__tests__/ssr-evaluations.test.tsx); `npm run build`; [__tests__/platform-status.test.tsx](../../__tests__/platform-status.test.tsx).
+**Automated evidence:** [__tests__/ssr-evaluations.test.tsx](../../__tests__/ssr-evaluations.test.tsx); [__tests__/prisma-postgres.integration.test.ts](../../__tests__/prisma-postgres.integration.test.ts); `npm run build`; [__tests__/platform-status.test.tsx](../../__tests__/platform-status.test.tsx).
 
-**Viva explanation:** “Server-side rendering produces HTML on the server for each request. /research/evaluations reads the live research database through the API (cache: no-store) and sends a finished table, so it works without JavaScript and shows an import immediately. /research, by contrast, is prerendered once at build time (SSG) and fetches the same table in the browser.”
+**Viva explanation:** “Server-side rendering produces HTML on the server for each request. /research/evaluations reads the live research database (through RESEARCH_API_ORIGIN with cache: no-store or directly via Prisma Client ORM) and sends a finished table, so it works without JavaScript and shows an import immediately. /research, by contrast, is prerendered once at build time (SSG) and fetches the same table in the browser.”
 
-**Configuration:** RESEARCH_API_ORIGIN (server-only) naming the API origin reachable from the Next.js server.
+**Configuration:** RESEARCH_API_ORIGIN or server-only DATABASE_URL (never NEXT_PUBLIC_).
 
 **Verification limit:** Local implementation proof passed; no new deployment claimed.
 
-**Kalvium checklist #9.** Server-side rendering is implemented in src/app/research/evaluations/page.tsx: the route exports dynamic = "force-dynamic", so the async Server Component ResearchEvaluationsPage runs on every request, loads the live evaluations through loadEvaluationsOnServer (fetch with cache: "no-store") and sends a finished HTML table. src/app/platform-status/page.tsx renders request-time service health the same way.
+**Kalvium checklist #9.** Server-side rendering is implemented in src/app/research/evaluations/page.tsx: the route exports dynamic = "force-dynamic", so the async Server Component ResearchEvaluationsPage runs on every request, loads the live evaluations through loadEvaluationsOnServer (via RESEARCH_API_ORIGIN with cache: "no-store", or directly from PostgreSQL via Prisma Client in src/lib/prismaResearch.ts) and sends a finished HTML table. src/app/platform-status/page.tsx renders request-time service health the same way.
 
-**Source symbols:** [src/app/research/evaluations/page.tsx](../../src/app/research/evaluations/page.tsx): `dynamic`, `ResearchEvaluationsPage`; [src/lib/serverResearch.ts](../../src/lib/serverResearch.ts): `loadEvaluationsOnServer`; [src/app/platform-status/page.tsx](../../src/app/platform-status/page.tsx): `dynamic`, `PlatformStatusPage`; [src/lib/platformStatus.ts](../../src/lib/platformStatus.ts): `getPlatformHealth`.
+**Source symbols:** [src/app/research/evaluations/page.tsx](../../src/app/research/evaluations/page.tsx): `dynamic`, `ResearchEvaluationsPage`; [src/lib/serverResearch.ts](../../src/lib/serverResearch.ts): `loadEvaluationsOnServer`; [src/lib/prismaResearch.ts](../../src/lib/prismaResearch.ts): `loadEvaluationsWithPrisma`; [src/app/platform-status/page.tsx](../../src/app/platform-status/page.tsx): `dynamic`, `PlatformStatusPage`; [src/lib/platformStatus.ts](../../src/lib/platformStatus.ts): `getPlatformHealth`.
 
-**Named tests:** [__tests__/ssr-evaluations.test.tsx](../../__tests__/ssr-evaluations.test.tsx): “the route is rendered dynamically, on every request”, “the server reads the live API with no-store and renders the table into the HTML”, “each request renders again with fresh data and a new timestamp”, “network failure and timeout are reported without details”; [__tests__/platform-status.test.tsx](../../__tests__/platform-status.test.tsx): “server renders current status and a checked timestamp”, “fails safely when the backend cannot be reached”.
+**Named tests:** [__tests__/ssr-evaluations.test.tsx](../../__tests__/ssr-evaluations.test.tsx): “the route is rendered dynamically, on every request”, “the server reads the live API with no-store and renders the table into the HTML”, “each request renders again with fresh data and a new timestamp”, “network failure and timeout are reported without details”; [__tests__/prisma-postgres.integration.test.ts](../../__tests__/prisma-postgres.integration.test.ts): “renders /research/evaluations on the server using live PostgreSQL via Prisma”; [__tests__/platform-status.test.tsx](../../__tests__/platform-status.test.tsx): “server renders current status and a checked timestamp”, “fails safely when the backend cannot be reached”.
 
 ## 53. WebSocket / real-time communication
 

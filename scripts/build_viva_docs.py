@@ -175,9 +175,9 @@ proof(43, "backend/app/db/sql/001_research_schema.sql", "evaluations_model_versi
 proof(44, "backend/app/db/sql/001_research_schema.sql", "model_versions, cohorts, evaluations, metrics; 003: users, roles, user_roles, oauth_accounts, refresh_sessions", SQL+"; "+SERVICES,
       "Normalization separates users, roles, identities and sessions so repeated facts are not copied into unrelated rows.",
       "Trace a user through its role and OAuth mapping, and an evaluation through model/cohort/metrics. Explain why a role change does not rewrite every session.", PG, REAL, FULL)
-proof(45, "backend/app/db/orm.py", "User, Role, RefreshSession, UploadBatch, SupportPayment, session", SEC+"; "+SERVICES,
-      "SQLAlchemy 2 maps Python entities to SQL rows and coordinates identity, relationships and explicit transactions. It is the Python-stack equivalent of the rubric's Prisma/Sequelize examples.",
-      "Open registration adding User with Role relationships and session rotation adding RefreshSession. Compare ORM operations with the retained raw research JOIN queries.", PG, REAL+" Registration, role change, import and refresh rotation ran through the ORM on PostgreSQL.", FULL)
+proof(45, "prisma/schema.prisma", "ModelVersion, Cohort, Evaluation, Metric; PrismaClient in src/lib/prisma.ts and loadEvaluationsWithPrisma in src/lib/prismaResearch.ts; SQLAlchemy ORM in backend/app/db/orm.py", "__tests__/prisma-research.test.ts; __tests__/prisma-postgres.integration.test.ts; "+SEC+"; "+SERVICES,
+      "Prisma Client ORM maps PostgreSQL research evaluation tables and relationships for server-only Next.js queries, while SQLAlchemy 2 handles FastAPI account and operational persistence.",
+      "Inspect prisma/schema.prisma, src/lib/prisma.ts and src/lib/prismaResearch.ts querying Metric -> Evaluation -> ModelVersion/Cohort and Cohort -> Evaluation relationships; run the Jest Prisma suite and real PostgreSQL integration test alongside SQLAlchemy tests.", "DATABASE_URL and SQL migrations 001–003; TEST_DATABASE_URL for verification", REAL+" Both Prisma Client queries against PostgreSQL 16 and SQLAlchemy ORM operations are verified.", FULL)
 proof(46, "backend/app/db/sql/003_accounts_operations.sql", "PRIMARY KEY, REFERENCES, UNIQUE, ON DELETE constraints", SQL+"; "+SERVICES,
       "Relational keys give rows stable identity, connect related entities and prevent orphaned or duplicate records.",
       "Run migration/FK tests and attempt an orphan metric or role mapping in a transaction: PostgreSQL rejects it.", PG, REAL, FULL)
@@ -196,10 +196,10 @@ proof(50, "backend/app/api/endpoints/payments.py", "checkout, webhook, record_ev
 proof(51, "backend/app/api/endpoints/maintenance.py", "authorize, maintain, daily; vercel.json crons", FLOW+"; "+SERVICES,
       "A protected daily cron removes expired authentication state, marks abandoned import attempts failed and records one idempotent maintenance result per UTC date.",
       "Call without the cron bearer secret (401), call with it (completed), and repeat (already_completed). Inspect retained research/feedback and removed expired sessions.", "CRON_SECRET of at least 32 characters, DATABASE_URL; Vercel production cron at 03:00 UTC / 08:30 Asia/Kolkata", "PostgreSQL advisory-lock integration verified: six overlapping invocations on real PostgreSQL produce exactly one run. A scheduled invocation by Vercel has not been observed (requires a deployment with CRON_SECRET).", DEPLOY)
-proof(52, "src/app/research/evaluations/page.tsx", "ResearchEvaluationsPage (dynamic = force-dynamic); lib/serverResearch.ts loadEvaluationsOnServer; EvaluationsTable", "__tests__/ssr-evaluations.test.tsx; npm run build",
-      "Server-side rendering produces HTML on the server for each request. /research/evaluations reads the live research database through the API (cache: no-store) and sends a finished table, so it works without JavaScript and shows an import immediately. /research, by contrast, is prerendered once at build time (SSG) and fetches the same table in the browser.",
-      "npm run build marks /research/evaluations as dynamic and writes no HTML for it. Start the server with RESEARCH_API_ORIGIN, then curl the page twice: two different server timestamps and the database rows in the raw HTML (verified 2026-11-28, including rows imported moments earlier).",
-      "RESEARCH_API_ORIGIN (server-only) naming the API origin reachable from the Next.js server")
+proof(52, "src/app/research/evaluations/page.tsx", "ResearchEvaluationsPage (dynamic = force-dynamic); lib/serverResearch.ts loadEvaluationsOnServer; lib/prismaResearch.ts loadEvaluationsWithPrisma; EvaluationsTable", "__tests__/ssr-evaluations.test.tsx; __tests__/prisma-postgres.integration.test.ts; npm run build",
+      "Server-side rendering produces HTML on the server for each request. /research/evaluations reads the live research database (through RESEARCH_API_ORIGIN with cache: no-store or directly via Prisma Client ORM) and sends a finished table, so it works without JavaScript and shows an import immediately. /research, by contrast, is prerendered once at build time (SSG) and fetches the same table in the browser.",
+      "npm run build marks /research/evaluations as dynamic and writes no HTML for it. Start the server with RESEARCH_API_ORIGIN or DATABASE_URL, then request the page twice: two different server timestamps and the database rows in the raw HTML.",
+      "RESEARCH_API_ORIGIN or server-only DATABASE_URL (never NEXT_PUBLIC_)")
 proof(53, "backend/app/api/endpoints/realtime.py", "live, snapshot; src/components/research/ImportLive.tsx (socket + polling fallback)", FLOW+"; __tests__/import-live.test.tsx; scripts/verify_workspace_deployment.py",
       "An authenticated WebSocket sends durable import states and heartbeats. Reconnects re-read PostgreSQL, so another serverless instance can resume without an in-memory job registry.",
       "Create a batch, connect, send the JWT as the first message and upload metadata. Observe ready then completed; a wrong Origin is refused at the handshake and a bad token is closed 1008. Where sockets are unavailable the page falls back to authenticated polling after three failed connections.",
@@ -244,15 +244,17 @@ kalvium(38, "MongoDB CRUD is implemented in backend/app/api/endpoints/feedback.p
         "Needs MONGODB_URI; without it every feedback route returns 503.")
 kalvium(12, "HTTP status codes are set deliberately in backend/app/main.py (validation_exception_handler returns 422, "
         "http_exception_handler passes each endpoint's status through, predictions_unavailable_handler returns 503) and "
-        "in the endpoints: 201 on create and registration, 204 on delete and logout, 401/403 for missing or insufficient "
-        "credentials, 404 for unknown resources, 409 for conflicts, 413 for oversized bodies, 429 for rate limits and 503 "
-        "when an optional service is not configured.",
+        "in the endpoints: 200 on read/health, 201 on create and registration, 204 on delete and logout, 400 on invalid "
+        "webhook/live-mode payloads, 401/403 for missing or insufficient credentials, 404 for unknown resources, 409 for "
+        "conflicts, 413 for oversized bodies, 429 for rate limits, 503 when an optional service is unavailable, and 504 "
+        "on upstream AI timeouts.",
         [("backend/app/main.py", ["validation_exception_handler", "http_exception_handler",
                                   "predictions_unavailable_handler"]),
          (FEEDBACK, ["create_feedback", "delete_feedback", "_error"]),
          ("backend/app/api/endpoints/accounts.py", ["register", "login", "logout", "set_role"]),
          ("backend/app/api/body_limit.py", ["WorkspaceBodyLimit"])],
-        [(CRUD, ["test_every_operation_returns_503_when_not_configured", "test_unknown_or_malformed_ids_are_404",
+        [("backend/tests/test_http_status_codes.py", ["test_http_status_codes_reflect_outcomes"]),
+         (CRUD, ["test_every_operation_returns_503_when_not_configured", "test_unknown_or_malformed_ids_are_404",
                  "test_changes_need_the_right_token", "test_invalid_feedback_is_rejected_before_any_storage"]),
          (FLOW, ["test_upload_auth_and_body_bound"]),
          (SEC, ["test_rate_limit_concurrency_ttl_and_outage", "test_registration_refresh_replay_and_role_guard"]),
@@ -273,6 +275,7 @@ kalvium(44, "Normalization is implemented in backend/app/db/sql/001_research_sch
         [("backend/app/db/sql/001_research_schema.sql", ["model_versions", "cohorts", "evaluations", "metrics"]),
          ("backend/app/db/sql/003_accounts_operations.sql", ["users", "roles", "user_roles", "refresh_sessions"])],
         [(SQL, ["test_schema_declares_the_relationships", "test_foreign_keys_reject_orphan_rows",
+                "test_unique_constraints_and_cascade_preserve_normalization",
                 "test_no_patient_data_columns", "test_inner_join_returns_each_metric_with_its_version_and_cohort"])],
         "Applies to research metadata and accounts; predictions are not stored.")
 kalvium(7, "Argon2id password hashing is implemented in backend/app/auth/security.py: password_hash uses argon2-cffi's "
@@ -281,7 +284,8 @@ kalvium(7, "Argon2id password hashing is implemented in backend/app/auth/securit
         "accounts.py rehashes on login when the parameters change. Plaintext passwords are never stored.",
         [("backend/app/auth/security.py", ["hasher", "password_hash", "password_matches", "DUMMY_HASH"]),
          ("backend/app/api/endpoints/accounts.py", ["register", "login", "change_password"])],
-        [(SEC, ["test_argon2_policy", "test_password_change_revokes_and_origin_required"])],
+        [(SEC, ["test_argon2_policy", "test_login_rehashes_upgraded_argon2_params_and_limits_brute_force",
+                "test_password_change_revokes_and_origin_required"])],
         "Accounts stay disabled until AUTH_ENABLED, DATABASE_URL, REDIS_URL and JWT_SIGNING_KEY are configured.")
 kalvium(15, "Request bodies are validated by strict Pydantic models before any handler logic runs. PredictRequest in "
         "backend/app/schemas/predict.py forbids unknown fields, requires every feature and accepts only finite numbers "
@@ -320,23 +324,27 @@ kalvium(49, "Redis caching is implemented in backend/app/services/shared.py: cac
          ("backend/app/api/endpoints/research.py", ["get_research_evaluations"]),
          ("backend/app/api/endpoints/imports.py", ["upload"])],
         [(SEC, ["test_cache_hit_invalidation_and_unavailable", "test_rate_limit_concurrency_ttl_and_outage"]),
-         (SERVICES, ["test_real_redis_atomic_rate_cache_expiry_and_ai"])],
+         (SERVICES, ["test_real_redis_atomic_rate_cache_expiry_and_ai",
+                     "test_real_redis_research_cache_miss_hit_invalidation_and_fallback"])],
         "Production Redis is optional and unused until REDIS_URL is set.")
 kalvium(52, "Server-side rendering is implemented in src/app/research/evaluations/page.tsx: the route exports "
         "dynamic = \"force-dynamic\", so the async Server Component ResearchEvaluationsPage runs on every request, loads "
-        "the live evaluations through loadEvaluationsOnServer (fetch with cache: \"no-store\") and sends a finished HTML "
-        "table. src/app/platform-status/page.tsx renders request-time service health the same way.",
+        "the live evaluations through loadEvaluationsOnServer (via RESEARCH_API_ORIGIN with cache: \"no-store\", or "
+        "directly from PostgreSQL via Prisma Client in src/lib/prismaResearch.ts) and sends a finished HTML table. "
+        "src/app/platform-status/page.tsx renders request-time service health the same way.",
         [("src/app/research/evaluations/page.tsx", ["dynamic", "ResearchEvaluationsPage"]),
          ("src/lib/serverResearch.ts", ["loadEvaluationsOnServer"]),
+         ("src/lib/prismaResearch.ts", ["loadEvaluationsWithPrisma"]),
          ("src/app/platform-status/page.tsx", ["dynamic", "PlatformStatusPage"]),
          ("src/lib/platformStatus.ts", ["getPlatformHealth"])],
         [("__tests__/ssr-evaluations.test.tsx", ["the route is rendered dynamically, on every request",
                                                  "the server reads the live API with no-store and renders the table into the HTML",
                                                  "each request renders again with fresh data and a new timestamp",
                                                  "network failure and timeout are reported without details"]),
+         ("__tests__/prisma-postgres.integration.test.ts", ["renders /research/evaluations on the server using live PostgreSQL via Prisma"]),
          ("__tests__/platform-status.test.tsx", ["server renders current status and a checked timestamp",
                                                  "fails safely when the backend cannot be reached"])],
-        "Needs the server-only RESEARCH_API_ORIGIN; without it the page renders a safe unavailable state.")
+        "Needs RESEARCH_API_ORIGIN or server-only DATABASE_URL; without either the page renders a safe unavailable state.")
 kalvium(21, "Configuration comes from environment variables through backend/app/core/config.py: Settings reads them, every "
         "credential is typed SecretStr so it is masked in logs and reprs, require_secret is the only way to read a value "
         "and fails closed naming the variable, and configuration_report shows only whether each is set. .env.example "
@@ -373,16 +381,26 @@ kalvium(40, "Mongo indexes are created in backend/app/db/mongo_setup.py::setup: 
          (CRUD, ["test_section_index_is_named_ascending_and_idempotent",
                  "test_filtered_summary_uses_match_before_group_and_counts_correctly"])],
         "Needs MONGODB_URI; indexes are created by python -m backend.app.db.mongo_setup.")
-kalvium(45, "ORM usage is implemented with SQLAlchemy 2 in backend/app/db/orm.py: declarative mapped classes (User, Role, "
-        "RefreshSession, UploadBatch and others) with relationships, and a request-scoped session dependency with "
-        "explicit commit and rollback. accounts.py registers a user by adding a User with its Role relationship. The "
-        "library is SQLAlchemy, the Python ORM, not Prisma or Sequelize, which are JavaScript ORMs.",
-        [("backend/app/db/orm.py", ["Base", "User", "Role", "UserRole", "RefreshSession", "UploadBatch", "session"]),
+kalvium(45, "Prisma Client ORM is implemented in prisma/schema.prisma, src/lib/prisma.ts (server-only singleton "
+        "getPrismaClient), and src/lib/prismaResearch.ts (loadEvaluationsWithPrisma), mapping ModelVersion, Cohort, "
+        "Evaluation, and Metric to the existing PostgreSQL tables (model_versions, cohorts, evaluations, metrics) and "
+        "querying their relationships for server-side rendering in src/app/research/evaluations/page.tsx. SQLAlchemy 2 "
+        "ORM (backend/app/db/orm.py) remains intact for FastAPI accounts and operations, and SQL migrations in "
+        "backend/app/db/sql/ remain the single authoritative migration source.",
+        [("prisma/schema.prisma", ["ModelVersion", "Cohort", "Evaluation", "Metric"]),
+         ("src/lib/prisma.ts", ["createPrismaClient", "getPrismaClient"]),
+         ("src/lib/prismaResearch.ts", ["loadEvaluationsWithPrisma"]),
+         ("backend/app/db/orm.py", ["Base", "User", "Role", "UserRole", "RefreshSession", "UploadBatch", "session"]),
          ("backend/app/api/endpoints/accounts.py", ["register"])],
-        [(SERVICES, ["test_real_postgres_orm_upload_rollback_and_refresh"]),
+        [("__tests__/prisma-research.test.ts", ["schema.prisma maps all four normalized research tables without competing Prisma migrations",
+                                                "Prisma modules enforce server-only and are never imported by client components",
+                                                "loadEvaluationsWithPrisma executes relational queries and maps ResearchEvaluations",
+                                                "loadEvaluationsWithPrisma reports unconfigured or unavailable safely without leaking credentials"]),
+         ("__tests__/prisma-postgres.integration.test.ts", ["queries seeded model_versions, cohorts, evaluations, and metrics via Prisma relationships"]),
+         (SERVICES, ["test_real_postgres_orm_upload_rollback_and_refresh"]),
          (SEC, ["test_registration_refresh_replay_and_role_guard"]),
          (INJECTION, ["test_orm_queries_bind_user_input_as_parameters"])],
-        "SQLAlchemy 2, not Prisma/Sequelize. The research JOIN queries stay as static, parameterised SQL. Needs DATABASE_URL.")
+        "Needs DATABASE_URL; SQL migrations in backend/app/db/sql/ remain the sole schema migration owner.")
 kalvium(25, "Client-side form validation is implemented in src/lib/assessmentValidation.ts: validateField checks each "
         "assessment input against the generated clinical contract (required, finite, the age entry limit, contract "
         "bounds and categorical codes). src/app/assessment/page.tsx validates the current step on Continue (goNext) and "
@@ -505,8 +523,10 @@ def render_evidence_map(records):
     out += ["", "## Accurate boundaries", "",
             "- Feedback documents never hold personal or clinical data. MongoDB has no foreign keys, so the `$jsonSchema` "
             "validators and the API enforce the `feedback_events` reference.",
-            "- The ORM is SQLAlchemy 2 (`backend/app/db/orm.py`), not Prisma or Sequelize. The research JOIN queries "
-            "deliberately remain static, parameterised SQL through psycopg.",
+            "- The TypeScript/Next.js server-side ORM is Prisma Client (`prisma/schema.prisma`, `src/lib/prisma.ts`, "
+            "`src/lib/prismaResearch.ts`) mapped read-only onto the existing research schema; FastAPI continues to use "
+            "SQLAlchemy 2 (`backend/app/db/orm.py`) for accounts and operations, and `backend/app/db/sql/` remains the "
+            "sole schema migration mechanism.",
             "- The feedback edit-token SHA-256 digest is **not** password hashing; account passwords use Argon2id.",
             "- Redis caches only public research evaluations; it never stores clinical input, predictions or tokens.",
             "- Accounts, Redis-backed rate limits and the Vercel cron stay disabled until their configuration "

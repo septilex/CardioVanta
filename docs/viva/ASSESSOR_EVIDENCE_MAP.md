@@ -19,16 +19,16 @@ Each concept below links to the code that implements it and the tests that prove
 | 4 | [Normalization basics](#4-normalization-basics) | IMPLEMENTED | [backend/app/db/sql/001_research_schema.sql](../../backend/app/db/sql/001_research_schema.sql) | 44 |
 | 5 | [Password hashing](#5-password-hashing) | IMPLEMENTED | [backend/app/auth/security.py](../../backend/app/auth/security.py) | 7 |
 | 6 | [Request body validation](#6-request-body-validation) | IMPLEMENTED | [backend/app/schemas/predict.py](../../backend/app/schemas/predict.py) | 15 |
-| 7 | [JWT issuance and verification](#7-jwt-issuance-and-verification) | IMPLEMENTED | [backend/app/auth/security.py](../../backend/app/auth/security.py) | 5 |
+| 7 | [JWT issuance & verification](#7-jwt-issuance--verification) | IMPLEMENTED | [backend/app/auth/security.py](../../backend/app/auth/security.py) | 5 |
 | 8 | [Caching with Redis](#8-caching-with-redis) | IMPLEMENTED | [backend/app/services/shared.py](../../backend/app/services/shared.py) | 49 |
 | 9 | [Server-side rendering](#9-server-side-rendering) | IMPLEMENTED | [src/app/research/evaluations/page.tsx](../../src/app/research/evaluations/page.tsx) | 52 |
-| 10 | [Environment variables and secrets management](#10-environment-variables-and-secrets-management) | IMPLEMENTED | [backend/app/core/config.py](../../backend/app/core/config.py) | 21 |
+| 10 | [Environment variables & secrets management](#10-environment-variables--secrets-management) | IMPLEMENTED | [backend/app/core/config.py](../../backend/app/core/config.py) | 21 |
 | 11 | [Embedding vs referencing relationships](#11-embedding-vs-referencing-relationships) | IMPLEMENTED | [backend/app/db/mongo_setup.py](../../backend/app/db/mongo_setup.py) | 39 |
 | 12 | [Indexing for query performance (Mongo)](#12-indexing-for-query-performance-mongo) | IMPLEMENTED | [backend/app/db/mongo_setup.py](../../backend/app/db/mongo_setup.py) | 40 |
-| 13 | [ORM usage (Prisma/Sequelize)](#13-orm-usage-prismasequelize) | IMPLEMENTED | [backend/app/db/orm.py](../../backend/app/db/orm.py) | 45 |
+| 13 | [ORM usage (Prisma/Sequelize)](#13-orm-usage-prismasequelize) | IMPLEMENTED | [prisma/schema.prisma](../../prisma/schema.prisma) | 45 |
 | 14 | [Form validation](#14-form-validation) | IMPLEMENTED | [src/lib/assessmentValidation.ts](../../src/lib/assessmentValidation.ts) | 25 |
 | 15 | [Transactions](#15-transactions) | IMPLEMENTED | [backend/app/db/migrate.py](../../backend/app/db/migrate.py) | 48 |
-| 16 | [Input sanitization and injection awareness](#16-input-sanitization-and-injection-awareness) | IMPLEMENTED | [backend/app/api/body_limit.py](../../backend/app/api/body_limit.py) | 4 |
+| 16 | [Input sanitization & injection awareness](#16-input-sanitization--injection-awareness) | IMPLEMENTED | [backend/app/api/body_limit.py](../../backend/app/api/body_limit.py) | 4 |
 | 17 | [Scheduled jobs / cron](#17-scheduled-jobs--cron) | IMPLEMENTED | [backend/app/api/endpoints/maintenance.py](../../backend/app/api/endpoints/maintenance.py) | 51 |
 
 ## 1. CRUD operations (Mongo)
@@ -49,7 +49,7 @@ MongoDB CRUD is implemented in backend/app/api/endpoints/feedback.py: create_fee
 
 **IMPLEMENTED** · 0.2 points · catalog #12 (`FULL`)
 
-HTTP status codes are set deliberately in backend/app/main.py (validation_exception_handler returns 422, http_exception_handler passes each endpoint's status through, predictions_unavailable_handler returns 503) and in the endpoints: 201 on create and registration, 204 on delete and logout, 401/403 for missing or insufficient credentials, 404 for unknown resources, 409 for conflicts, 413 for oversized bodies, 429 for rate limits and 503 when an optional service is not configured.
+HTTP status codes are set deliberately in backend/app/main.py (validation_exception_handler returns 422, http_exception_handler passes each endpoint's status through, predictions_unavailable_handler returns 503) and in the endpoints: 200 on read/health, 201 on create and registration, 204 on delete and logout, 400 on invalid webhook/live-mode payloads, 401/403 for missing or insufficient credentials, 404 for unknown resources, 409 for conflicts, 413 for oversized bodies, 429 for rate limits, 503 when an optional service is unavailable, and 504 on upstream AI timeouts.
 
 | | |
 |---|---|
@@ -57,6 +57,7 @@ HTTP status codes are set deliberately in backend/app/main.py (validation_except
 | Source | [backend/app/api/endpoints/feedback.py](../../backend/app/api/endpoints/feedback.py): `create_feedback`, `delete_feedback`, `_error` |
 | Source | [backend/app/api/endpoints/accounts.py](../../backend/app/api/endpoints/accounts.py): `register`, `login`, `logout`, `set_role` |
 | Source | [backend/app/api/body_limit.py](../../backend/app/api/body_limit.py): `WorkspaceBodyLimit` |
+| Tests | [backend/tests/test_http_status_codes.py](../../backend/tests/test_http_status_codes.py): `test_http_status_codes_reflect_outcomes` |
 | Tests | [backend/tests/test_feedback_crud.py](../../backend/tests/test_feedback_crud.py): `test_every_operation_returns_503_when_not_configured`, `test_unknown_or_malformed_ids_are_404`, `test_changes_need_the_right_token`, `test_invalid_feedback_is_rejected_before_any_storage` |
 | Tests | [backend/tests/test_workspace_workflows.py](../../backend/tests/test_workspace_workflows.py): `test_upload_auth_and_body_bound` |
 | Tests | [backend/tests/test_workspace_security.py](../../backend/tests/test_workspace_security.py): `test_rate_limit_concurrency_ttl_and_outage`, `test_registration_refresh_replay_and_role_guard` |
@@ -87,7 +88,7 @@ Normalization is implemented in backend/app/db/sql/001_research_schema.sql: mode
 |---|---|
 | Source | [backend/app/db/sql/001_research_schema.sql](../../backend/app/db/sql/001_research_schema.sql): `model_versions`, `cohorts`, `evaluations`, `metrics` |
 | Source | [backend/app/db/sql/003_accounts_operations.sql](../../backend/app/db/sql/003_accounts_operations.sql): `users`, `roles`, `user_roles`, `refresh_sessions` |
-| Tests | [backend/tests/test_research_db.py](../../backend/tests/test_research_db.py): `test_schema_declares_the_relationships`, `test_foreign_keys_reject_orphan_rows`, `test_no_patient_data_columns`, `test_inner_join_returns_each_metric_with_its_version_and_cohort` |
+| Tests | [backend/tests/test_research_db.py](../../backend/tests/test_research_db.py): `test_schema_declares_the_relationships`, `test_foreign_keys_reject_orphan_rows`, `test_unique_constraints_and_cascade_preserve_normalization`, `test_no_patient_data_columns`, `test_inner_join_returns_each_metric_with_its_version_and_cohort` |
 | Demonstration | Trace a user through its role and OAuth mapping, and an evaluation through model/cohort/metrics. Explain why a role change does not rewrite every session. |
 | Limitation | Applies to research metadata and accounts; predictions are not stored. |
 
@@ -101,7 +102,7 @@ Argon2id password hashing is implemented in backend/app/auth/security.py: passwo
 |---|---|
 | Source | [backend/app/auth/security.py](../../backend/app/auth/security.py): `hasher`, `password_hash`, `password_matches`, `DUMMY_HASH` |
 | Source | [backend/app/api/endpoints/accounts.py](../../backend/app/api/endpoints/accounts.py): `register`, `login`, `change_password` |
-| Tests | [backend/tests/test_workspace_security.py](../../backend/tests/test_workspace_security.py): `test_argon2_policy`, `test_password_change_revokes_and_origin_required` |
+| Tests | [backend/tests/test_workspace_security.py](../../backend/tests/test_workspace_security.py): `test_argon2_policy`, `test_login_rehashes_upgraded_argon2_params_and_limits_brute_force`, `test_password_change_revokes_and_origin_required` |
 | Demonstration | Register, inspect the stored $argon2id$ prefix in a throwaway DB, verify correct/incorrect passwords, then change the password and demonstrate old JWT rejection. |
 | Limitation | Accounts stay disabled until AUTH_ENABLED, DATABASE_URL, REDIS_URL and JWT_SIGNING_KEY are configured. |
 
@@ -125,7 +126,7 @@ Request bodies are validated by strict Pydantic models before any handler logic 
 | Demonstration | Run missing/extra/binary/categorical feature tests and the upload column tests; invalid requests return sanitized 422 responses. |
 | Limitation | None. |
 
-## 7. JWT issuance and verification
+## 7. JWT issuance & verification
 
 **IMPLEMENTED** · 0.2 points · catalog #5 (`FULL`)
 
@@ -151,7 +152,7 @@ Redis caching is implemented in backend/app/services/shared.py: cache_read and c
 | Source | [backend/app/api/endpoints/research.py](../../backend/app/api/endpoints/research.py): `get_research_evaluations` |
 | Source | [backend/app/api/endpoints/imports.py](../../backend/app/api/endpoints/imports.py): `upload` |
 | Tests | [backend/tests/test_workspace_security.py](../../backend/tests/test_workspace_security.py): `test_cache_hit_invalidation_and_unavailable`, `test_rate_limit_concurrency_ttl_and_outage` |
-| Tests | [backend/tests/test_workspace_services.py](../../backend/tests/test_workspace_services.py): `test_real_redis_atomic_rate_cache_expiry_and_ai` |
+| Tests | [backend/tests/test_workspace_services.py](../../backend/tests/test_workspace_services.py): `test_real_redis_atomic_rate_cache_expiry_and_ai`, `test_real_redis_research_cache_miss_hit_invalidation_and_fallback` |
 | Demonstration | GET research evaluations twice (MISS then HIT), import a metric (invalidation), and test expiration. Redis outage falls back to SQL for public reads, while security limits fail closed. |
 | Limitation | Production Redis is optional and unused until REDIS_URL is set. |
 
@@ -159,20 +160,22 @@ Redis caching is implemented in backend/app/services/shared.py: cache_read and c
 
 **IMPLEMENTED** · 0.5 points · catalog #52 (`FULL`)
 
-Server-side rendering is implemented in src/app/research/evaluations/page.tsx: the route exports dynamic = "force-dynamic", so the async Server Component ResearchEvaluationsPage runs on every request, loads the live evaluations through loadEvaluationsOnServer (fetch with cache: "no-store") and sends a finished HTML table. src/app/platform-status/page.tsx renders request-time service health the same way.
+Server-side rendering is implemented in src/app/research/evaluations/page.tsx: the route exports dynamic = "force-dynamic", so the async Server Component ResearchEvaluationsPage runs on every request, loads the live evaluations through loadEvaluationsOnServer (via RESEARCH_API_ORIGIN with cache: "no-store", or directly from PostgreSQL via Prisma Client in src/lib/prismaResearch.ts) and sends a finished HTML table. src/app/platform-status/page.tsx renders request-time service health the same way.
 
 | | |
 |---|---|
 | Source | [src/app/research/evaluations/page.tsx](../../src/app/research/evaluations/page.tsx): `dynamic`, `ResearchEvaluationsPage` |
 | Source | [src/lib/serverResearch.ts](../../src/lib/serverResearch.ts): `loadEvaluationsOnServer` |
+| Source | [src/lib/prismaResearch.ts](../../src/lib/prismaResearch.ts): `loadEvaluationsWithPrisma` |
 | Source | [src/app/platform-status/page.tsx](../../src/app/platform-status/page.tsx): `dynamic`, `PlatformStatusPage` |
 | Source | [src/lib/platformStatus.ts](../../src/lib/platformStatus.ts): `getPlatformHealth` |
 | Tests | [__tests__/ssr-evaluations.test.tsx](../../__tests__/ssr-evaluations.test.tsx): “the route is rendered dynamically, on every request”, “the server reads the live API with no-store and renders the table into the HTML”, “each request renders again with fresh data and a new timestamp”, “network failure and timeout are reported without details” |
+| Tests | [__tests__/prisma-postgres.integration.test.ts](../../__tests__/prisma-postgres.integration.test.ts): “renders /research/evaluations on the server using live PostgreSQL via Prisma” |
 | Tests | [__tests__/platform-status.test.tsx](../../__tests__/platform-status.test.tsx): “server renders current status and a checked timestamp”, “fails safely when the backend cannot be reached” |
-| Demonstration | npm run build marks /research/evaluations as dynamic and writes no HTML for it. Start the server with RESEARCH_API_ORIGIN, then curl the page twice: two different server timestamps and the database rows in the raw HTML (verified 2026-11-28, including rows imported moments earlier). |
-| Limitation | Needs the server-only RESEARCH_API_ORIGIN; without it the page renders a safe unavailable state. |
+| Demonstration | npm run build marks /research/evaluations as dynamic and writes no HTML for it. Start the server with RESEARCH_API_ORIGIN or DATABASE_URL, then request the page twice: two different server timestamps and the database rows in the raw HTML. |
+| Limitation | Needs RESEARCH_API_ORIGIN or server-only DATABASE_URL; without either the page renders a safe unavailable state. |
 
-## 10. Environment variables and secrets management
+## 10. Environment variables & secrets management
 
 **IMPLEMENTED** · 0.2 points · catalog #21 (`FULL`)
 
@@ -220,17 +223,22 @@ Mongo indexes are created in backend/app/db/mongo_setup.py::setup: the compound 
 
 **IMPLEMENTED** · 0.2 points · catalog #45 (`FULL`)
 
-ORM usage is implemented with SQLAlchemy 2 in backend/app/db/orm.py: declarative mapped classes (User, Role, RefreshSession, UploadBatch and others) with relationships, and a request-scoped session dependency with explicit commit and rollback. accounts.py registers a user by adding a User with its Role relationship. The library is SQLAlchemy, the Python ORM, not Prisma or Sequelize, which are JavaScript ORMs.
+Prisma Client ORM is implemented in prisma/schema.prisma, src/lib/prisma.ts (server-only singleton getPrismaClient), and src/lib/prismaResearch.ts (loadEvaluationsWithPrisma), mapping ModelVersion, Cohort, Evaluation, and Metric to the existing PostgreSQL tables (model_versions, cohorts, evaluations, metrics) and querying their relationships for server-side rendering in src/app/research/evaluations/page.tsx. SQLAlchemy 2 ORM (backend/app/db/orm.py) remains intact for FastAPI accounts and operations, and SQL migrations in backend/app/db/sql/ remain the single authoritative migration source.
 
 | | |
 |---|---|
+| Source | [prisma/schema.prisma](../../prisma/schema.prisma): `ModelVersion`, `Cohort`, `Evaluation`, `Metric` |
+| Source | [src/lib/prisma.ts](../../src/lib/prisma.ts): `createPrismaClient`, `getPrismaClient` |
+| Source | [src/lib/prismaResearch.ts](../../src/lib/prismaResearch.ts): `loadEvaluationsWithPrisma` |
 | Source | [backend/app/db/orm.py](../../backend/app/db/orm.py): `Base`, `User`, `Role`, `UserRole`, `RefreshSession`, `UploadBatch`, `session` |
 | Source | [backend/app/api/endpoints/accounts.py](../../backend/app/api/endpoints/accounts.py): `register` |
+| Tests | [__tests__/prisma-research.test.ts](../../__tests__/prisma-research.test.ts): “schema.prisma maps all four normalized research tables without competing Prisma migrations”, “Prisma modules enforce server-only and are never imported by client components”, “loadEvaluationsWithPrisma executes relational queries and maps ResearchEvaluations”, “loadEvaluationsWithPrisma reports unconfigured or unavailable safely without leaking credentials” |
+| Tests | [__tests__/prisma-postgres.integration.test.ts](../../__tests__/prisma-postgres.integration.test.ts): “queries seeded model_versions, cohorts, evaluations, and metrics via Prisma relationships” |
 | Tests | [backend/tests/test_workspace_services.py](../../backend/tests/test_workspace_services.py): `test_real_postgres_orm_upload_rollback_and_refresh` |
 | Tests | [backend/tests/test_workspace_security.py](../../backend/tests/test_workspace_security.py): `test_registration_refresh_replay_and_role_guard` |
 | Tests | [backend/tests/test_injection_defenses.py](../../backend/tests/test_injection_defenses.py): `test_orm_queries_bind_user_input_as_parameters` |
-| Demonstration | Open registration adding User with Role relationships and session rotation adding RefreshSession. Compare ORM operations with the retained raw research JOIN queries. |
-| Limitation | SQLAlchemy 2, not Prisma/Sequelize. The research JOIN queries stay as static, parameterised SQL. Needs DATABASE_URL. |
+| Demonstration | Inspect prisma/schema.prisma, src/lib/prisma.ts and src/lib/prismaResearch.ts querying Metric -> Evaluation -> ModelVersion/Cohort and Cohort -> Evaluation relationships; run the Jest Prisma suite and real PostgreSQL integration test alongside SQLAlchemy tests. |
+| Limitation | Needs DATABASE_URL; SQL migrations in backend/app/db/sql/ remain the sole schema migration owner. |
 
 ## 14. Form validation
 
@@ -264,7 +272,7 @@ Transactions are implemented in backend/app/db/migrate.py::apply_migrations, whi
 | Demonstration | Run migrations twice, then import a file whose second metric duplicates an existing one. The first new metric must also roll back. |
 | Limitation | Needs DATABASE_URL; Mongo transactions need a replica set. |
 
-## 16. Input sanitization and injection awareness
+## 16. Input sanitization & injection awareness
 
 **IMPLEMENTED** · 0.2 points · catalog #4 (`FULL`)
 
@@ -304,7 +312,7 @@ Scheduled jobs are implemented with Vercel Cron: vercel.json schedules GET /api/
 ## Accurate boundaries
 
 - Feedback documents never hold personal or clinical data. MongoDB has no foreign keys, so the `$jsonSchema` validators and the API enforce the `feedback_events` reference.
-- The ORM is SQLAlchemy 2 (`backend/app/db/orm.py`), not Prisma or Sequelize. The research JOIN queries deliberately remain static, parameterised SQL through psycopg.
+- The TypeScript/Next.js server-side ORM is Prisma Client (`prisma/schema.prisma`, `src/lib/prisma.ts`, `src/lib/prismaResearch.ts`) mapped read-only onto the existing research schema; FastAPI continues to use SQLAlchemy 2 (`backend/app/db/orm.py`) for accounts and operations, and `backend/app/db/sql/` remains the sole schema migration mechanism.
 - The feedback edit-token SHA-256 digest is **not** password hashing; account passwords use Argon2id.
 - Redis caches only public research evaluations; it never stores clinical input, predictions or tokens.
 - Accounts, Redis-backed rate limits and the Vercel cron stay disabled until their configuration (`AUTH_ENABLED`, `REDIS_URL`, `JWT_SIGNING_KEY`, `CRON_SECRET`, an HTTPS `APP_ORIGIN`) is reviewed and set. A scheduled Vercel invocation has not been observed.

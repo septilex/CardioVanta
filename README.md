@@ -43,7 +43,7 @@ Explore how 13 structured measurements inform a modelled probability estimate â€
 - [Technology stack](#technology-stack)
 - [Local development](#local-development)
 - [Testing and engineering quality](#testing-and-engineering-quality)
-- [Concept evidence for assessors](#concept-evidence-for-assessors)
+- [Kalvium Concept Evidence](#kalvium-concept-evidence)
 - [Deployment and monitoring](#deployment-and-monitoring)
 - [Responsible use and limitations](#responsible-use-and-limitations)
 - [References and license](#references-and-license)
@@ -415,16 +415,18 @@ The project documentation mentions model-artifact integrity verification and dep
 
 No test counts, coverage figures, successful CI runs, or passing deployment checks are asserted here.
 
-## Concept evidence for assessors
+## Kalvium Concept Evidence
 
-Each assessed concept maps to the source code that implements it and the tests that prove it:
+Each assessed Kalvium concept maps directly to the source code that implements it and the automated tests that verify it:
 
-- [docs/viva/ASSESSOR_EVIDENCE_MAP.md](docs/viva/ASSESSOR_EVIDENCE_MAP.md): per concept, links to the source files with the exact functions, classes or components, and the named tests.
-- [docs/viva/KALVIUM_17_CONCEPT_AUDIT.md](docs/viva/KALVIUM_17_CONCEPT_AUDIT.md): audit of the 17 concepts on the Kalvium checklist, with status, limitations and judgement calls (for example, the ORM is SQLAlchemy 2, not Prisma or Sequelize).
-- [docs/viva/concepts.json](docs/viva/concepts.json): the machine-readable catalog of all 53 concepts, with `source_refs` and `test_refs`.
-- [docs/viva/53-concept-implementation-matrix.md](docs/viva/53-concept-implementation-matrix.md): an overview of all 53 concepts.
+- [docs/viva/kalvium_checklist.json](docs/viva/kalvium_checklist.json): canonical 17-concept checklist with exact names and rubric points.
+- [docs/viva/concepts.json](docs/viva/concepts.json): machine-readable catalog of all 53 concepts, carrying `kalvium`, `source_refs`, `test_refs`, `demo`, and `limitation`.
+- [docs/viva/KALVIUM_17_CONCEPT_AUDIT.md](docs/viva/KALVIUM_17_CONCEPT_AUDIT.md): audit of all 17 Kalvium concepts, status, limitations, and architectural notes (including Prisma Client ORM in `prisma/schema.prisma` and `src/lib/prismaResearch.ts` alongside SQLAlchemy 2 in `backend/app/db/orm.py`).
+- [docs/viva/ASSESSOR_EVIDENCE_MAP.md](docs/viva/ASSESSOR_EVIDENCE_MAP.md): per-concept map linking each Kalvium concept to exact source files, symbols, and named tests.
+- [docs/viva/VIVA_DEMONSTRATION_GUIDE.md](docs/viva/VIVA_DEMONSTRATION_GUIDE.md): step-by-step demonstration guide with verification boundaries.
+- [docs/viva/53-concept-implementation-matrix.md](docs/viva/53-concept-implementation-matrix.md): complete overview matrix across all 53 concepts.
 
-`python scripts/ci/verify_kalvium_evidence.py --report` prints each concept with `file:line` for every symbol and test. CI runs it and fails if any referenced file, symbol or test is missing or a generated document is stale.
+`python scripts/ci/verify_kalvium_evidence.py --report` prints each concept with `file:line` for every symbol and test. CI runs it and fails if any referenced file, symbol, test, or README link is missing or a generated document is stale.
 
 ## Deployment and monitoring
 

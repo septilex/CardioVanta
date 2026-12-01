@@ -96,6 +96,8 @@ def find_symbol(path: Path, symbol: str) -> Optional[int]:
     elif suffix == ".sql":
         pattern = (r"^[ \t]*CREATE[ \t]+(?:TABLE|(?:UNIQUE[ \t]+)?INDEX|VIEW|FUNCTION)[ \t]+(?:IF[ \t]+NOT[ \t]+EXISTS[ \t]+)?"
                    + name + r"\b")
+    elif suffix == ".prisma":
+        pattern = r"^[ \t]*(?:model|enum|datasource|generator)[ \t]+" + name + r"\b"
     elif suffix == ".json":
         if symbol not in json.loads(text):
             return None
@@ -254,6 +256,40 @@ def check_generated(root: Path = ROOT) -> List[str]:
     return problems
 
 
+REQUIRED_README_DOCS = (
+    "docs/viva/kalvium_checklist.json",
+    "docs/viva/concepts.json",
+    "docs/viva/KALVIUM_17_CONCEPT_AUDIT.md",
+    "docs/viva/ASSESSOR_EVIDENCE_MAP.md",
+    "docs/viva/VIVA_DEMONSTRATION_GUIDE.md",
+    "docs/viva/53-concept-implementation-matrix.md",
+)
+
+
+def check_readme_links(root: Path = ROOT) -> List[str]:
+    """Verify root README.md links all assessor evidence documents and has no broken local links."""
+    readme = root / "README.md"
+    if not readme.is_file():
+        return ["README.md does not exist"]
+    text = readme.read_text(encoding="utf-8")
+    problems: List[str] = []
+    if "## Kalvium Concept Evidence" not in text:
+        problems.append("README.md is missing the '## Kalvium Concept Evidence' heading")
+    for doc in REQUIRED_README_DOCS:
+        if doc not in text:
+            problems.append(f"README.md does not link required evidence document {doc}")
+    for match in re.finditer(r"!?\[[^\]]*\]\(([^)]+)\)", text):
+        raw_target = match.group(1).strip()
+        if not raw_target or raw_target.startswith(("#", "http://", "https://", "mailto:")):
+            continue
+        target = raw_target.split("#", 1)[0].split("?", 1)[0].replace("%20", " ")
+        if not target:
+            continue
+        if not (root / target).exists():
+            problems.append(f"README.md has a broken local link: {raw_target}")
+    return problems
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--report", action="store_true", help="print file:line for every symbol and test")
@@ -263,6 +299,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     records = json.loads(_text(ROOT / VIVA / "concepts.json"))
     problems, report = check_records(records, checklist)
     problems += check_generated()
+    problems += check_readme_links()
     if args.report:
         print("\n".join(report))
     if problems:

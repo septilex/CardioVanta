@@ -31,13 +31,16 @@ def test_repository_evidence_is_complete_and_current():
     problems, report = verify.check_records(RECORDS, CHECKLIST, ROOT, CLASSES)
     assert problems == []
     assert verify.check_generated(ROOT) == []
+    assert verify.check_readme_links(ROOT) == []
     assert sum(line.lstrip().startswith("test ") for line in report) >= 17
 
 
 def test_checklist_has_the_17_exact_concepts():
     names = [c["name"] for c in CHECKLIST]
     assert len(names) == 17 and names[0] == "CRUD operations (Mongo)" and names[-1] == "Scheduled jobs / cron"
-    assert "JWT issuance and verification" in names and "Input sanitization and injection awareness" in names
+    assert "JWT issuance & verification" in names
+    assert "Environment variables & secrets management" in names
+    assert "Input sanitization & injection awareness" in names
     for concept in CHECKLIST:
         record = record_for(RECORDS, concept["number"])
         assert record["concept"] == concept["name"] and record["kalvium"]["number"] == concept["number"]
@@ -88,3 +91,11 @@ def test_symbol_finder_understands_each_source_kind():
     assert verify.find_symbol(ROOT / "vercel.json", "schedule") is None                  # nested, not top level
     assert verify.find_symbol(ROOT / ".env.example", "CRON_SECRET")
     assert verify.find_symbol(ROOT / "backend/app/db/mongo_setup.py", '"events_parent_created"')
+    assert verify.find_symbol(ROOT / "prisma/schema.prisma", "ModelVersion")
+
+
+def test_readme_link_checker_catches_missing_or_broken_links(tmp_path):
+    (tmp_path / "README.md").write_text("## Kalvium Concept Evidence\n[bad](docs/missing.md)\n", encoding="utf-8")
+    problems = verify.check_readme_links(tmp_path)
+    assert any("does not link required evidence document" in p for p in problems)
+    assert any("broken local link: docs/missing.md" in p for p in problems)

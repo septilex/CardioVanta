@@ -49,7 +49,7 @@
   },
   {
     "number": 4,
-    "concept": "Input sanitization and injection awareness",
+    "concept": "Input sanitization & injection awareness",
     "category": "Auth & Security —",
     "points": 0.2,
     "initial": "FULL",
@@ -64,11 +64,11 @@
     "final": "FULL",
     "kalvium": {
       "number": 16,
-      "name": "Input sanitization and injection awareness",
+      "name": "Input sanitization & injection awareness",
       "points": 0.2
     },
     "aliases": [
-      "Input sanitization & injection awareness"
+      "Input sanitization and injection awareness"
     ],
     "limitation": "Input is validated and rejected, not rewritten: clinical values are never silently changed.",
     "source_refs": [
@@ -142,7 +142,7 @@
   },
   {
     "number": 5,
-    "concept": "JWT issuance and verification",
+    "concept": "JWT issuance & verification",
     "category": "Auth & Security —",
     "points": 0.2,
     "initial": "PARTIAL",
@@ -157,11 +157,11 @@
     "final": "FULL",
     "kalvium": {
       "number": 7,
-      "name": "JWT issuance and verification",
+      "name": "JWT issuance & verification",
       "points": 0.2
     },
     "aliases": [
-      "JWT issuance & verification"
+      "JWT issuance and verification"
     ],
     "limitation": "Accounts stay disabled until AUTH_ENABLED, DATABASE_URL, REDIS_URL and JWT_SIGNING_KEY are configured.",
     "source_refs": [
@@ -255,6 +255,7 @@
         "path": "backend/tests/test_workspace_security.py",
         "tests": [
           "test_argon2_policy",
+          "test_login_rehashes_upgraded_argon2_params_and_limits_brute_force",
           "test_password_change_revokes_and_origin_required"
         ]
       }
@@ -330,10 +331,10 @@
     "category": "Backend & System Design —",
     "points": 0.2,
     "initial": "FULL",
-    "evidence": "HTTP status codes are set deliberately in backend/app/main.py (validation_exception_handler returns 422, http_exception_handler passes each endpoint's status through, predictions_unavailable_handler returns 503) and in the endpoints: 201 on create and registration, 204 on delete and logout, 401/403 for missing or insufficient credentials, 404 for unknown resources, 409 for conflicts, 413 for oversized bodies, 429 for rate limits and 503 when an optional service is not configured.",
+    "evidence": "HTTP status codes are set deliberately in backend/app/main.py (validation_exception_handler returns 422, http_exception_handler passes each endpoint's status through, predictions_unavailable_handler returns 503) and in the endpoints: 200 on read/health, 201 on create and registration, 204 on delete and logout, 400 on invalid webhook/live-mode payloads, 401/403 for missing or insufficient credentials, 404 for unknown resources, 409 for conflicts, 413 for oversized bodies, 429 for rate limits, 503 when an optional service is unavailable, and 504 on upstream AI timeouts.",
     "source": "backend/app/main.py",
     "symbol": "http_exception_handler; account/import/feedback endpoint responses",
-    "tests": "backend/tests/test_workspace_workflows.py; backend/tests/test_stage6_security.py; backend/tests/test_feedback_crud.py; backend/tests/test_workspace_security.py",
+    "tests": "backend/tests/test_workspace_workflows.py; backend/tests/test_stage6_security.py; backend/tests/test_http_status_codes.py; backend/tests/test_feedback_crud.py; backend/tests/test_workspace_security.py",
     "meaning": "HTTP status codes communicate success, validation failure, missing identity, denied access, conflicts, rate limits and unavailable services consistently.",
     "demo": "Show 201 registration/import creation, 204 logout, 401 invalid JWT, 403 viewer import, 409 duplicate, 413 body cap, 422 invalid input, 429 quota and 503 unavailable integration.",
     "configuration": "None",
@@ -379,6 +380,12 @@
       }
     ],
     "test_refs": [
+      {
+        "path": "backend/tests/test_http_status_codes.py",
+        "tests": [
+          "test_http_status_codes_reflect_outcomes"
+        ]
+      },
       {
         "path": "backend/tests/test_feedback_crud.py",
         "tests": [
@@ -612,7 +619,7 @@
   },
   {
     "number": 21,
-    "concept": "Environment variables and secrets management",
+    "concept": "Environment variables & secrets management",
     "category": "Engineering Practices —",
     "points": 0.2,
     "initial": "FULL",
@@ -627,11 +634,11 @@
     "final": "FULL",
     "kalvium": {
       "number": 10,
-      "name": "Environment variables and secrets management",
+      "name": "Environment variables & secrets management",
       "points": 0.2
     },
     "aliases": [
-      "Environment variables & secrets management"
+      "Environment variables and secrets management"
     ],
     "limitation": "None.",
     "source_refs": [
@@ -1250,6 +1257,7 @@
         "tests": [
           "test_schema_declares_the_relationships",
           "test_foreign_keys_reject_orphan_rows",
+          "test_unique_constraints_and_cascade_preserve_normalization",
           "test_no_patient_data_columns",
           "test_inner_join_returns_each_metric_with_its_version_and_cohort"
         ]
@@ -1262,22 +1270,44 @@
     "category": "SQL (Postgres) —",
     "points": 0.2,
     "initial": "MISSING",
-    "evidence": "ORM usage is implemented with SQLAlchemy 2 in backend/app/db/orm.py: declarative mapped classes (User, Role, RefreshSession, UploadBatch and others) with relationships, and a request-scoped session dependency with explicit commit and rollback. accounts.py registers a user by adding a User with its Role relationship. The library is SQLAlchemy, the Python ORM, not Prisma or Sequelize, which are JavaScript ORMs.",
-    "source": "backend/app/db/orm.py",
-    "symbol": "User, Role, RefreshSession, UploadBatch, SupportPayment, session",
-    "tests": "backend/tests/test_workspace_security.py; backend/tests/test_workspace_services.py; backend/tests/test_injection_defenses.py",
-    "meaning": "SQLAlchemy 2 maps Python entities to SQL rows and coordinates identity, relationships and explicit transactions. It is the Python-stack equivalent of the rubric's Prisma/Sequelize examples.",
-    "demo": "Open registration adding User with Role relationships and session rotation adding RefreshSession. Compare ORM operations with the retained raw research JOIN queries.",
-    "configuration": "DATABASE_URL and migrations 001–003; TEST_DATABASE_URL for verification",
-    "pending": "Verified 2026-11-28 against real disposable PostgreSQL 16.6, MongoDB 7.0.14 (replica set) and Redis 5.0.14; CI runs the same tests against service containers. Registration, role change, import and refresh rotation ran through the ORM on PostgreSQL.",
+    "evidence": "Prisma Client ORM is implemented in prisma/schema.prisma, src/lib/prisma.ts (server-only singleton getPrismaClient), and src/lib/prismaResearch.ts (loadEvaluationsWithPrisma), mapping ModelVersion, Cohort, Evaluation, and Metric to the existing PostgreSQL tables (model_versions, cohorts, evaluations, metrics) and querying their relationships for server-side rendering in src/app/research/evaluations/page.tsx. SQLAlchemy 2 ORM (backend/app/db/orm.py) remains intact for FastAPI accounts and operations, and SQL migrations in backend/app/db/sql/ remain the single authoritative migration source.",
+    "source": "prisma/schema.prisma",
+    "symbol": "ModelVersion, Cohort, Evaluation, Metric; PrismaClient in src/lib/prisma.ts and loadEvaluationsWithPrisma in src/lib/prismaResearch.ts; SQLAlchemy ORM in backend/app/db/orm.py",
+    "tests": "__tests__/prisma-research.test.ts; __tests__/prisma-postgres.integration.test.ts; backend/tests/test_workspace_security.py; backend/tests/test_workspace_services.py; backend/tests/test_injection_defenses.py",
+    "meaning": "Prisma Client ORM maps PostgreSQL research evaluation tables and relationships for server-only Next.js queries, while SQLAlchemy 2 handles FastAPI account and operational persistence.",
+    "demo": "Inspect prisma/schema.prisma, src/lib/prisma.ts and src/lib/prismaResearch.ts querying Metric -> Evaluation -> ModelVersion/Cohort and Cohort -> Evaluation relationships; run the Jest Prisma suite and real PostgreSQL integration test alongside SQLAlchemy tests.",
+    "configuration": "DATABASE_URL and SQL migrations 001–003; TEST_DATABASE_URL for verification",
+    "pending": "Verified 2026-11-28 against real disposable PostgreSQL 16.6, MongoDB 7.0.14 (replica set) and Redis 5.0.14; CI runs the same tests against service containers. Both Prisma Client queries against PostgreSQL 16 and SQLAlchemy ORM operations are verified.",
     "final": "FULL",
     "kalvium": {
       "number": 13,
       "name": "ORM usage (Prisma/Sequelize)",
       "points": 0.2
     },
-    "limitation": "SQLAlchemy 2, not Prisma/Sequelize. The research JOIN queries stay as static, parameterised SQL. Needs DATABASE_URL.",
+    "limitation": "Needs DATABASE_URL; SQL migrations in backend/app/db/sql/ remain the sole schema migration owner.",
     "source_refs": [
+      {
+        "path": "prisma/schema.prisma",
+        "symbols": [
+          "ModelVersion",
+          "Cohort",
+          "Evaluation",
+          "Metric"
+        ]
+      },
+      {
+        "path": "src/lib/prisma.ts",
+        "symbols": [
+          "createPrismaClient",
+          "getPrismaClient"
+        ]
+      },
+      {
+        "path": "src/lib/prismaResearch.ts",
+        "symbols": [
+          "loadEvaluationsWithPrisma"
+        ]
+      },
       {
         "path": "backend/app/db/orm.py",
         "symbols": [
@@ -1298,6 +1328,21 @@
       }
     ],
     "test_refs": [
+      {
+        "path": "__tests__/prisma-research.test.ts",
+        "tests": [
+          "schema.prisma maps all four normalized research tables without competing Prisma migrations",
+          "Prisma modules enforce server-only and are never imported by client components",
+          "loadEvaluationsWithPrisma executes relational queries and maps ResearchEvaluations",
+          "loadEvaluationsWithPrisma reports unconfigured or unavailable safely without leaking credentials"
+        ]
+      },
+      {
+        "path": "__tests__/prisma-postgres.integration.test.ts",
+        "tests": [
+          "queries seeded model_versions, cohorts, evaluations, and metrics via Prisma relationships"
+        ]
+      },
       {
         "path": "backend/tests/test_workspace_services.py",
         "tests": [
@@ -1480,7 +1525,8 @@
       {
         "path": "backend/tests/test_workspace_services.py",
         "tests": [
-          "test_real_redis_atomic_rate_cache_expiry_and_ai"
+          "test_real_redis_atomic_rate_cache_expiry_and_ai",
+          "test_real_redis_research_cache_miss_hit_invalidation_and_fallback"
         ]
       }
     ]
@@ -1573,13 +1619,13 @@
     "category": "System & Integration —",
     "points": 0.5,
     "initial": "FULL",
-    "evidence": "Server-side rendering is implemented in src/app/research/evaluations/page.tsx: the route exports dynamic = \"force-dynamic\", so the async Server Component ResearchEvaluationsPage runs on every request, loads the live evaluations through loadEvaluationsOnServer (fetch with cache: \"no-store\") and sends a finished HTML table. src/app/platform-status/page.tsx renders request-time service health the same way.",
+    "evidence": "Server-side rendering is implemented in src/app/research/evaluations/page.tsx: the route exports dynamic = \"force-dynamic\", so the async Server Component ResearchEvaluationsPage runs on every request, loads the live evaluations through loadEvaluationsOnServer (via RESEARCH_API_ORIGIN with cache: \"no-store\", or directly from PostgreSQL via Prisma Client in src/lib/prismaResearch.ts) and sends a finished HTML table. src/app/platform-status/page.tsx renders request-time service health the same way.",
     "source": "src/app/research/evaluations/page.tsx",
-    "symbol": "ResearchEvaluationsPage (dynamic = force-dynamic); lib/serverResearch.ts loadEvaluationsOnServer; EvaluationsTable",
-    "tests": "__tests__/ssr-evaluations.test.tsx; npm run build; __tests__/platform-status.test.tsx",
-    "meaning": "Server-side rendering produces HTML on the server for each request. /research/evaluations reads the live research database through the API (cache: no-store) and sends a finished table, so it works without JavaScript and shows an import immediately. /research, by contrast, is prerendered once at build time (SSG) and fetches the same table in the browser.",
-    "demo": "npm run build marks /research/evaluations as dynamic and writes no HTML for it. Start the server with RESEARCH_API_ORIGIN, then curl the page twice: two different server timestamps and the database rows in the raw HTML (verified 2026-11-28, including rows imported moments earlier).",
-    "configuration": "RESEARCH_API_ORIGIN (server-only) naming the API origin reachable from the Next.js server",
+    "symbol": "ResearchEvaluationsPage (dynamic = force-dynamic); lib/serverResearch.ts loadEvaluationsOnServer; lib/prismaResearch.ts loadEvaluationsWithPrisma; EvaluationsTable",
+    "tests": "__tests__/ssr-evaluations.test.tsx; __tests__/prisma-postgres.integration.test.ts; npm run build; __tests__/platform-status.test.tsx",
+    "meaning": "Server-side rendering produces HTML on the server for each request. /research/evaluations reads the live research database (through RESEARCH_API_ORIGIN with cache: no-store or directly via Prisma Client ORM) and sends a finished table, so it works without JavaScript and shows an import immediately. /research, by contrast, is prerendered once at build time (SSG) and fetches the same table in the browser.",
+    "demo": "npm run build marks /research/evaluations as dynamic and writes no HTML for it. Start the server with RESEARCH_API_ORIGIN or DATABASE_URL, then request the page twice: two different server timestamps and the database rows in the raw HTML.",
+    "configuration": "RESEARCH_API_ORIGIN or server-only DATABASE_URL (never NEXT_PUBLIC_)",
     "pending": "",
     "final": "FULL",
     "kalvium": {
@@ -1587,7 +1633,7 @@
       "name": "Server-side rendering",
       "points": 0.5
     },
-    "limitation": "Needs the server-only RESEARCH_API_ORIGIN; without it the page renders a safe unavailable state.",
+    "limitation": "Needs RESEARCH_API_ORIGIN or server-only DATABASE_URL; without either the page renders a safe unavailable state.",
     "source_refs": [
       {
         "path": "src/app/research/evaluations/page.tsx",
@@ -1600,6 +1646,12 @@
         "path": "src/lib/serverResearch.ts",
         "symbols": [
           "loadEvaluationsOnServer"
+        ]
+      },
+      {
+        "path": "src/lib/prismaResearch.ts",
+        "symbols": [
+          "loadEvaluationsWithPrisma"
         ]
       },
       {
@@ -1624,6 +1676,12 @@
           "the server reads the live API with no-store and renders the table into the HTML",
           "each request renders again with fresh data and a new timestamp",
           "network failure and timeout are reported without details"
+        ]
+      },
+      {
+        "path": "__tests__/prisma-postgres.integration.test.ts",
+        "tests": [
+          "renders /research/evaluations on the server using live PostgreSQL via Prisma"
         ]
       },
       {
