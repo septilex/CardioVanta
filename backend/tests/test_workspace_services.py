@@ -58,6 +58,42 @@ def test_real_redis_atomic_rate_cache_expiry_and_ai(monkeypatch):
     assert not security.reserve("real-redis-synthetic-token")
 
 
+@needs_database("TEST_DATABASE_URL")
+@needs_database("TEST_REDIS_URL")
+def test_real_redis_research_cache_miss_hit_invalidation_and_fallback(postgres_schema, monkeypatch):
+    from backend.app.api.endpoints import research
+    url = os.environ["TEST_REDIS_URL"]
+    assert urlparse(url).path == "/15"
+    monkeypatch.setattr(settings, "REDIS_URL", SecretStr(url))
+    store = shared.redis()
+    store.delete(shared.CACHE_KEY)
+
+    api = FastAPI()
+    api.include_router(research.router, prefix="/api/v1")
+    with TestClient(api) as client:
+        first = client.get("/api/v1/research/evaluations")
+        assert first.status_code == 200 and first.headers["x-cache"] == "MISS"
+
+        second = client.get("/api/v1/research/evaluations")
+        assert second.status_code == 200 and second.headers["x-cache"] == "HIT"
+        assert second.json() == first.json()
+        raw_cached = store.get(shared.CACHE_KEY) or ""
+        for forbidden in ("password", "access_token", "edit_token", "patient_id"):
+            assert forbidden not in raw_cached
+
+        shared.invalidate_research()
+        third = client.get("/api/v1/research/evaluations")
+        assert third.status_code == 200 and third.headers["x-cache"] == "MISS"
+
+        # Redis outage: public research reads fall back to PostgreSQL, while rate limits fail closed.
+        monkeypatch.setattr(shared, "redis", lambda: (_ for _ in ()).throw(ConnectionError("redis down")))
+        fallback = client.get("/api/v1/research/evaluations")
+        assert fallback.status_code == 200 and fallback.headers["x-cache"] == "MISS"
+        with pytest.raises(Exception) as exc:
+            shared.limit("fallback-check", "user-1")
+        assert getattr(exc.value, "status_code", None) == 503
+
+
 @pytest.fixture
 def postgres_schema(monkeypatch):
     require_database_url("TEST_DATABASE_URL")

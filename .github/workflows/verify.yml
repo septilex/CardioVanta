@@ -259,6 +259,17 @@ jobs:
 
   verify-frontend:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: cardiovanta_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 12
     steps:
       - name: Checkout Code (research-data quarantine)
         # Sparse checkout keeps the locked Cleveland source, development indices, external cohorts and
@@ -295,11 +306,25 @@ jobs:
         run: |
           npm ci
 
+      - name: Generate Prisma Client
+        run: |
+          npx prisma generate
+
       - name: Run TypeScript Check
         run: |
           npx tsc --noEmit
 
+      - name: Seed Throwaway PostgreSQL for Prisma ORM & SSR Tests
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/cardiovanta_test
+        run: |
+          npx prisma validate
+          npx prisma db execute --file backend/app/db/sql/001_research_schema.sql --schema prisma/schema.prisma
+          npx prisma db execute --file backend/app/db/sql/002_research_seed.sql --schema prisma/schema.prisma
+
       - name: Run Jest Tests
+        env:
+          TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/cardiovanta_test
         run: |
           npm run test -- --passWithNoTests
 
@@ -309,7 +334,7 @@ jobs:
 
       - name: Run Security Audit (npm)
         run: |
-          npm audit --audit-level=critical
+          npm audit --audit-level=low
 
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'

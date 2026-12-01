@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  serverExternalPackages: ["@prisma/client", "prisma"],
   async rewrites() {
     return process.env.API_PROXY_TARGET
       ? [{ source: "/api/:path*", destination: `${process.env.API_PROXY_TARGET}/api/:path*` }]

@@ -38,6 +38,7 @@ CLASSIFICATION: Dict[str, Dict[str, str]] = {
                  "test_r3_deployment", "test_stage1", "test_stage2", "test_stage3", "test_stage4",
                  "test_stage5_contract", "test_stage6_security")},
     "backend/tests/test_injection_defenses.py": {"class": "ci_safe", "reason": "synthetic hostile payloads only; validation, parameterised SQL, Mongo filter and output-encoding defences"},
+    "backend/tests/test_http_status_codes.py": {"class": "ci_safe", "reason": "synthetic route-level HTTP status code verification with in-memory SQLite and FakeRedis"},
     "backend/tests/test_prediction_containment.py": {"class": "ci_safe", "reason": "synthetic profiles; prediction-availability switch (Phase 10 containment)"},
     "backend/tests/test_portable_model.py": {"class": "ci_safe", "reason": "synthetic profiles; NumPy-only portable model parity and serving without scikit-learn"},
     "backend/tests/test_secrets_config.py": {"class": "ci_safe", "reason": "fake secret values only; environment-variable and secret-masking behaviour"},

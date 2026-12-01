@@ -179,6 +179,39 @@ def test_endpoint_returns_the_join_results(client, db_settings, monkeypatch):
 
 
 @needs_db
+def test_unique_constraints_and_cascade_preserve_normalization(db_settings):
+    import psycopg
+
+    with connect(db_settings, read_only=False) as conn:
+        with pytest.raises(psycopg.errors.UniqueViolation):
+            with conn.transaction():
+                conn.execute(
+                    "INSERT INTO model_versions (model_id, version, serialization, calibration, registered_on) "
+                    "VALUES ('cardiovanta-lr13', '1.0.0', 'joblib', 'sigmoid', '2026-11-01')"
+                )
+        with pytest.raises(psycopg.errors.UniqueViolation):
+            with conn.transaction():
+                ev_id = conn.execute("SELECT id FROM evaluations LIMIT 1").fetchone()[0]
+                metric_name = conn.execute(
+                    "SELECT metric FROM metrics WHERE evaluation_id = %s LIMIT 1", (ev_id,)
+                ).fetchone()[0]
+                conn.execute("INSERT INTO metrics (evaluation_id, metric, value) VALUES (%s, %s, 0.5)", (ev_id, metric_name))
+
+        with conn.transaction():
+            mv_id = conn.execute("SELECT id FROM model_versions WHERE version = '1.1.1'").fetchone()[0]
+            cohort_id = conn.execute("SELECT id FROM cohorts WHERE code = 'cleveland_dev'").fetchone()[0]
+            temp_ev = conn.execute(
+                "INSERT INTO evaluations (model_version_id, cohort_id, method, evaluated_on, source) "
+                "VALUES (%s, %s, 'cascade_test', '2026-11-01', 'reports/test.md') RETURNING id",
+                (mv_id, cohort_id),
+            ).fetchone()[0]
+            conn.execute("INSERT INTO metrics (evaluation_id, metric, value) VALUES (%s, 'roc_auc', 0.9)", (temp_ev,))
+            conn.execute("DELETE FROM evaluations WHERE id = %s", (temp_ev,))
+            assert conn.execute("SELECT count(*) FROM metrics WHERE evaluation_id = %s", (temp_ev,)).fetchone()[0] == 0
+            assert conn.execute("SELECT count(*) FROM model_versions WHERE id = %s", (mv_id,)).fetchone()[0] == 1
+
+
+@needs_db
 def test_failed_migration_rolls_back_completely_and_is_not_recorded(db_settings, tmp_path, monkeypatch):
     """Transactions: each migration file is all-or-nothing. A file that fails half-way leaves no table, no row and no
     schema_migrations record behind, and a later corrected run applies it normally."""

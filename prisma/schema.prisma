@@ -1,0 +1,64 @@
+// Read-only Prisma ORM mapping for the PostgreSQL research evaluation metadata schema.
+// Authoritative schema migrations remain in backend/app/db/sql/*.sql (never prisma migrate).
+// No patient data, clinical inputs, or predictions are modeled or stored here.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model ModelVersion {
+  id            Int          @id @default(autoincrement())
+  modelId       String       @map("model_id")
+  version       String
+  serialization String
+  calibration   String
+  registeredOn  DateTime     @map("registered_on") @db.Date
+  evaluations   Evaluation[]
+
+  @@unique([modelId, version])
+  @@map("model_versions")
+}
+
+model Cohort {
+  id          Int          @id @default(autoincrement())
+  code        String       @unique
+  name        String
+  country     String
+  nPatients   Int          @map("n_patients")
+  role        String
+  evaluations Evaluation[]
+
+  @@map("cohorts")
+}
+
+model Evaluation {
+  id             Int          @id @default(autoincrement())
+  modelVersionId Int          @map("model_version_id")
+  cohortId       Int          @map("cohort_id")
+  method         String
+  evaluatedOn    DateTime     @map("evaluated_on") @db.Date
+  source         String
+  modelVersion   ModelVersion @relation(fields: [modelVersionId], references: [id])
+  cohort         Cohort       @relation(fields: [cohortId], references: [id])
+  metrics        Metric[]
+
+  @@unique([modelVersionId, cohortId, method])
+  @@index([modelVersionId], map: "evaluations_model_version_idx")
+  @@index([cohortId], map: "evaluations_cohort_idx")
+  @@map("evaluations")
+}
+
+model Metric {
+  evaluationId Int        @map("evaluation_id")
+  metric       String
+  value        Decimal    @db.Decimal(10, 6)
+  evaluation   Evaluation @relation(fields: [evaluationId], references: [id], onDelete: Cascade)
+
+  @@id([evaluationId, metric])
+  @@map("metrics")
+}
