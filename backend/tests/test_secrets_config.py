@@ -114,3 +114,28 @@ def test_secrets_never_reach_the_browser_bundle():
             text = path.read_text(encoding="utf-8")
             for name in SECRET_SETTINGS:
                 assert name not in text, f"{path.relative_to(ROOT)} references {name}"
+
+
+def test_production_auth_requires_https_origin_and_secure_cookies(monkeypatch):
+    from backend.app.auth import security as auth
+    from backend.app.core.config import settings
+
+    monkeypatch.setattr(settings, "AUTH_ENABLED", True)
+    monkeypatch.setattr(settings, "DATABASE_URL", settings.DATABASE_URL or __import__("pydantic").SecretStr(FAKE_DB))
+    monkeypatch.setattr(settings, "REDIS_URL", __import__("pydantic").SecretStr("redis://localhost:6379/15"))
+    monkeypatch.setattr(settings, "JWT_SIGNING_KEY", __import__("pydantic").SecretStr("s" * 32))
+    monkeypatch.setattr(settings, "ENVIRONMENT", "production")
+    monkeypatch.setattr(settings, "COOKIE_SECURE", False)
+    monkeypatch.setattr(settings, "APP_ORIGIN", "http://localhost:3000")
+    assert not auth.enabled()
+
+    monkeypatch.setattr(settings, "COOKIE_SECURE", True)
+    monkeypatch.setattr(settings, "APP_ORIGIN", "https://cardiovanta.example.test")
+    assert auth.enabled()
+
+
+def test_deployment_docs_describe_external_secrets_without_credentials():
+    for rel in ("HLD.md", "docs/deployment.md"):
+        doc = (ROOT / rel).read_text(encoding="utf-8")
+        assert "Environment" in doc or "environment" in doc
+        assert "sk_live_" not in doc and "BEGIN PRIVATE KEY" not in doc

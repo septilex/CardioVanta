@@ -79,3 +79,54 @@ def test_secure_linking_never_matches_email_implicitly(account_api):
         assert oauth.resolve_account(db, info, user.id).id == user.id
         db.commit()
         assert db.scalar(select(OAuthAccount)).user_id == user.id
+
+
+def test_google_client_config_and_authenticated_link_flow(account_api, monkeypatch):
+    from fastapi import HTTPException
+    from pydantic import SecretStr
+    from backend.app.core.config import settings
+    from backend.tests.test_workspace_security import register
+
+    client, engine = account_api
+    monkeypatch.setattr(settings, "GOOGLE_CLIENT_ID", None)
+    monkeypatch.setattr(settings, "GOOGLE_CLIENT_SECRET", None)
+    with pytest.raises(HTTPException) as exc:
+        oauth.google_client()
+    assert exc.value.status_code == 503
+
+    monkeypatch.setattr(settings, "GOOGLE_CLIENT_ID", "synthetic-google-client-id")
+    monkeypatch.setattr(settings, "GOOGLE_CLIENT_SECRET", SecretStr("synthetic-google-client-secret"))
+    configured = oauth.google_client()
+    assert configured.client_id == "synthetic-google-client-id"
+    assert configured._server_metadata_url == "https://accounts.google.com/.well-known/openid-configuration"
+    assert configured.client_kwargs["code_challenge_method"] == "S256"
+
+    from authlib.integrations.starlette_client import OAuth
+    from unittest.mock import AsyncMock
+    provider = OAuth().register("google", client_id="synthetic-google-client-id", client_secret="synthetic-google-client-secret",
+                                authorize_url="https://accounts.google.com/o/oauth2/v2/auth",
+                                access_token_url="https://oauth2.googleapis.com/token",
+                                client_kwargs={"scope": "openid email", "code_challenge_method": "S256"})
+    monkeypatch.setattr(provider, "load_server_metadata", AsyncMock(return_value={"issuer": "https://accounts.google.com", "id_token_signing_alg_values_supported": ["RS256"]}))
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    jwk = json.loads(jwt.algorithms.RSAAlgorithm.to_jwk(key.public_key()))
+    jwk.update(kid="link-key", use="sig", alg="RS256")
+    monkeypatch.setattr(provider, "fetch_jwk_set", AsyncMock(return_value={"keys": [jwk]}))
+    exchange = AsyncMock()
+    monkeypatch.setattr(provider, "fetch_access_token", exchange)
+    monkeypatch.setattr(oauth, "google_client", lambda: provider)
+
+    access = register(client, "linkuser@example.test").json()["access_token"]
+    link_res = client.post("/api/v1/auth/google/link", headers={"Authorization": f"Bearer {access}", "Origin": "http://testserver"})
+    assert link_res.status_code == 200
+    query = parse_qs(urlparse(link_res.json()["url"]).query)
+    stamp = int(time.time())
+    claims = {"iss": "https://accounts.google.com", "aud": "synthetic-google-client-id", "sub": "google-sub-linked",
+              "iat": stamp, "exp": stamp+300, "nonce": query["nonce"][0], "email": "linkuser@example.test", "email_verified": True}
+    exchange.return_value = {"access_token": "synthetic-access", "token_type": "Bearer",
+                             "id_token": jwt.encode(claims, key, algorithm="RS256", headers={"kid": "link-key"})}
+    cb = client.get(f"/api/v1/auth/google/callback?code=synthetic-code&state={query['state'][0]}", follow_redirects=False)
+    assert cb.status_code == 303 and "login=failed" not in cb.headers["location"]
+    with Session(engine) as db:
+        linked = db.scalar(select(OAuthAccount).where(OAuthAccount.subject == "google-sub-linked"))
+        assert linked is not None and db.get(User, linked.user_id).email == "linkuser@example.test"

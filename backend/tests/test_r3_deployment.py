@@ -460,7 +460,30 @@ def test_scheduled_jobs_target_the_protected_maintenance_route_and_audit(monkeyp
     assert client.get(crons[0]["path"]).status_code == 401              # Vercel's GET without the bearer secret
     assert client.get(crons[0]["path"], headers={"Authorization": "Bearer wrong"}).status_code == 401
 
+    import api.index as vercel_entry
+    assert vercel_entry.app is app
+    vercel_cfg = json.loads((ROOT / "vercel.json").read_text(encoding="utf-8"))
+    assert any(r["source"] == "/api/(.*)" and r["destination"] == "/api/index.py" for r in vercel_cfg["rewrites"])
+    env_example = (ROOT / ".env.example").read_text(encoding="utf-8")
+    assert "CRON_SECRET=" in env_example
+
     audit = (ROOT / ".github/workflows/scheduled-dependency-audit.yml").read_text(encoding="utf-8")
     assert re.search(r'^\s+schedule:\s*\n\s+- cron: "23 8 \* \* 1"$', audit, re.M)      # Mondays 08:23 UTC
     assert re.search(r"^\s+workflow_dispatch:", audit, re.M)
     assert re.search(r"^permissions:\s*\n\s+contents: read\s*$", audit, re.M)
+
+
+def test_dockerfiles_and_compose_enforce_non_root_and_healthchecks():
+    backend_df = (ROOT / "backend" / "Dockerfile").read_text(encoding="utf-8")
+    frontend_df = (ROOT / "Dockerfile").read_text(encoding="utf-8")
+    compose = (ROOT / "docker-compose.yml").read_text(encoding="utf-8")
+    dockerignore = (ROOT / ".dockerignore").read_text(encoding="utf-8")
+
+    assert "USER cardio" in backend_df and "HEALTHCHECK" in backend_df and "EXPOSE 8000" in backend_df
+    assert "USER node" in frontend_df and "HEALTHCHECK" in frontend_df and "EXPOSE 3000" in frontend_df
+    assert "AS dependencies" in frontend_df and "AS build" in frontend_df and "AS runtime" in frontend_df
+    for service in ("postgres:", "mongo:", "mongo-init:", "redis:", "migrate:", "backend:", "frontend:"):
+        assert service in compose
+    assert "env_file: [.env.docker]" in compose
+    for excluded in (".env", ".env.*", "data", ".git", "node_modules", ".venv"):
+        assert excluded in dockerignore

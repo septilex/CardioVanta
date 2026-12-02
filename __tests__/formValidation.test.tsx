@@ -133,4 +133,23 @@ describe('Assessment form', () => {
     expect(mockPredict.mock.calls[0][0]).toEqual(initialData);
     expect(document.querySelectorAll('[role="alert"].ax-field-error')).toHaveLength(0);
   });
+
+  it('updates controlled number and select inputs through React state and resets to initialData', async () => {
+    mockPredict.mockReturnValueOnce(new Promise(() => {}));
+    const { container } = render(<Page />);
+    const ageInput = document.getElementById('age') as HTMLInputElement;
+    const sexSelect = document.getElementById('sex') as HTMLSelectElement;
+
+    fireEvent.change(ageInput, { target: { value: '62' } });
+    fireEvent.change(sexSelect, { target: { value: '0' } });
+    expect(ageInput.value).toBe('62');
+    expect(sexSelect.value).toBe('0');
+
+    fireEvent.click(screen.getByRole('button', { name: /^Reset$/i }));
+    expect(ageInput.value).toBe(String(initialData.age));
+    expect(sexSelect.value).toBe(String(initialData.sex));
+
+    await act(async () => { fireEvent.submit(container.querySelector('form') as HTMLFormElement); });
+    expect(mockPredict.mock.calls[0][0]).toEqual(initialData);
+  });
 });

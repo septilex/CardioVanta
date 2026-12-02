@@ -175,3 +175,111 @@ def test_websocket_auth_and_durable_status(account_api, monkeypatch):
         socket.send_json({"token": "forged"})
         with pytest.raises(WebSocketDisconnect):
             socket.receive_json()
+
+
+def test_stripe_client_checkout_and_failed_or_mismatched_webhooks(account_api, monkeypatch):
+    import stripe
+    client, engine = account_api
+    monkeypatch.setattr(settings, "PAYMENTS_ENABLED", False)
+    assert client.get("/api/v1/support/status").json()["enabled"] is False
+    configure_payments(monkeypatch)
+    assert client.get("/api/v1/support/status").json() == {"enabled": True, "test_mode": True, "currency": "usd", "amounts": [500, 1000, 2500]}
+
+    captured = {}
+    class FakeSessions:
+        def create(self, params, options=None):
+            captured["params"] = params
+            captured["options"] = options
+            return SimpleNamespace(id="cs_test_sdk_1", url="https://checkout.stripe.com/c/pay/cs_test_sdk_1", livemode=False)
+    class FakeStripeClient:
+        def __init__(self, api_key, **kwargs):
+            captured["api_key"] = api_key
+            captured["kwargs"] = kwargs
+            self.v1 = SimpleNamespace(checkout=SimpleNamespace(sessions=FakeSessions()))
+    monkeypatch.setattr(stripe, "StripeClient", FakeStripeClient)
+
+    req_key = str(uuid.uuid4())
+    res = client.post("/api/v1/support/checkout", json={"amount": 1000, "request_key": req_key})
+    assert res.status_code == 200 and res.json() == {"url": "https://checkout.stripe.com/c/pay/cs_test_sdk_1", "test_mode": True}
+    assert captured["api_key"] == "sk_test_synthetic_only"
+    assert captured["kwargs"]["max_network_retries"] == 0
+    assert captured["params"]["mode"] == "payment"
+    assert captured["params"]["line_items"][0]["price_data"]["unit_amount"] == 1000
+    assert captured["options"] == {"idempotency_key": f"cv-support-{req_key}"}
+
+    with Session(engine) as db:
+        payment = db.scalar(select(SupportPayment))
+        reference = str(payment.id)
+
+    unknown_raw, unknown_headers = signed_event({
+        "id": "evt_unknown", "type": "checkout.session.completed", "livemode": False,
+        "data": {"object": {"id": "cs_missing", "client_reference_id": reference, "currency": "usd", "amount_total": 1000, "payment_status": "paid"}},
+    })
+    assert client.post("/api/v1/support/webhook", content=unknown_raw, headers=unknown_headers).status_code == 503
+
+    mismatch_raw, mismatch_headers = signed_event({
+        "id": "evt_mismatch", "type": "checkout.session.completed", "livemode": False,
+        "data": {"object": {"id": "cs_test_sdk_1", "client_reference_id": reference, "currency": "usd", "amount_total": 500, "payment_status": "paid"}},
+    })
+    assert client.post("/api/v1/support/webhook", content=mismatch_raw, headers=mismatch_headers).status_code == 400
+
+    expired_raw, expired_headers = signed_event({
+        "id": "evt_expired", "type": "checkout.session.expired", "livemode": False,
+        "data": {"object": {"id": "cs_test_sdk_1", "client_reference_id": reference, "currency": "usd", "amount_total": 1000, "payment_status": "unpaid"}},
+    })
+    assert client.post("/api/v1/support/webhook", content=expired_raw, headers=expired_headers).status_code == 200
+    with Session(engine) as db:
+        assert db.scalar(select(SupportPayment)).status == "failed"
+
+
+def test_uvicorn_asgi_websocket_live_status_over_tcp(account_api, monkeypatch):
+    import asyncio
+    import socket as pysock
+    import threading
+    import uvicorn
+    from websockets.asyncio.client import connect
+    from websockets.exceptions import ConnectionClosed
+    from backend.app.main import app
+
+    client, engine = account_api
+    headers = researcher(client, engine)
+    monkeypatch.setattr(settings, "REALTIME_ENABLED", True)
+    batch = client.post("/api/v1/research/imports", headers=headers).json()
+
+    with pysock.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+
+    config = uvicorn.Config(app, host="127.0.0.1", port=port, log_level="error", ws="websockets")
+    server = uvicorn.Server(config)
+    thread = threading.Thread(target=server.run, daemon=True)
+    thread.start()
+    deadline = time.time() + 10
+    while not server.started and time.time() < deadline:
+        time.sleep(0.05)
+    assert server.started
+
+    try:
+        async def drive():
+            url = f"ws://127.0.0.1:{port}/api/v1/research/imports/{batch['id']}/live"
+            async with connect(url, origin="http://testserver") as ws:
+                await ws.send(json.dumps({"token": headers["Authorization"].split()[1]}))
+                first = json.loads(await asyncio.wait_for(ws.recv(), timeout=5))
+                assert first["type"] == "status" and first["status"] == "ready"
+                with Session(engine) as db:
+                    item = db.get(UploadBatch, uuid.UUID(batch["id"]))
+                    item.status, item.row_count = "completed", 4
+                    db.commit()
+                second = json.loads(await asyncio.wait_for(ws.recv(), timeout=5))
+                assert second["type"] == "status" and second["status"] == "completed" and second["row_count"] == 4
+
+            async with connect(url, origin="http://testserver") as bad_ws:
+                await bad_ws.send(json.dumps({"token": "forged"}))
+                with pytest.raises(ConnectionClosed) as exc:
+                    await asyncio.wait_for(bad_ws.recv(), timeout=5)
+                assert exc.value.code == 1008
+
+        asyncio.run(drive())
+    finally:
+        server.should_exit = True
+        thread.join(timeout=5)

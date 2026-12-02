@@ -16,7 +16,11 @@ import { animate } from 'framer-motion';
 import { AnimatedNumber } from '../src/components/motion/AnimatedNumber';
 import LandingPage from '../src/app/page';
 import { DatabaseEvaluations } from '../src/components/research/DatabaseEvaluations';
+import AIExplanation from '../src/app/assessment/AIExplanation';
+import { ImportLive, resetLiveTransport } from '../src/components/research/ImportLive';
 import { fetchResearchEvaluations, type ResearchEvaluations } from '../src/lib/api';
+import { aiEnabled } from '../src/lib/aiExplanation';
+import type { PredictResponse } from '../src/types';
 
 jest.mock('framer-motion', () => {
   const actual = jest.requireActual('framer-motion');
@@ -26,6 +30,16 @@ jest.mock('../src/lib/api', () => {
   const actual = jest.requireActual('../src/lib/api');
   return { ...actual, fetchResearchEvaluations: jest.fn() };
 });
+jest.mock('../src/lib/aiExplanation', () => {
+  const actual = jest.requireActual('../src/lib/aiExplanation');
+  return { ...actual, aiEnabled: jest.fn() };
+});
+jest.mock('../src/lib/workspace', () => ({
+  workspaceBase: '',
+  getAccess: () => 'memory-token',
+  refreshAccount: jest.fn().mockResolvedValue({ id: 'researcher' }),
+  workspaceRequest: jest.fn(),
+}));
 
 const mockAnimate = animate as jest.MockedFunction<typeof animate>;
 const mockFetch = fetchResearchEvaluations as jest.MockedFunction<typeof fetchResearchEvaluations>;
@@ -167,5 +181,87 @@ describe('DatabaseEvaluations: fetch with abort-on-cleanup and no stale updates'
 
     expect(screen.getByText(/Cohort current/)).toBeInTheDocument();
     expect(screen.queryByText(/Cohort stale/)).not.toBeInTheDocument();
+  });
+});
+
+describe('AIExplanation: useEffect dependency change, abort cleanup, and StrictMode', () => {
+  const mockAiEnabled = aiEnabled as jest.MockedFunction<typeof aiEnabled>;
+  const makeResult = (token: string): PredictResponse => ({
+    prediction: {
+      probability: 0.42,
+      outcome: 'significant_obstructive_cad_present',
+      probability_definition: 'Calibrated estimate',
+      threshold_applied: null,
+      class: null,
+      threshold_status: 'no_validated_production_threshold_configured',
+    },
+    development_range_warning: { outside_development_range: false, features: [], note: null },
+    explanation: {
+      intercept: 0,
+      contributions: { age: 0.1, sex: 0, cp: 0, trestbps: 0, chol: 0, fbs: 0, restecg: 0, thalach: 0, exang: 0, oldpeak: 0, slope: 0, ca: 0, thal: 0 },
+      decision_function_log_odds: 0.1,
+      note: 'log-odds',
+    },
+    shap_equivalent_explanation: {
+      expected_value: 0,
+      contributions: { age: 0.1, sex: 0, cp: 0, trestbps: 0, chol: 0, fbs: 0, restecg: 0, thalach: 0, exang: 0, oldpeak: 0, slope: 0, ca: 0, thal: 0 },
+      decision_function_log_odds: 0.1,
+      note: 'shap',
+    },
+    metadata: { package_version: '1.1.1', model_type: 'Logistic Regression', calibration_method: 'sigmoid', outcome_mapping: 'explicit_package_metadata' },
+    explanation_token: token,
+  });
+
+  beforeEach(() => mockAiEnabled.mockReset());
+
+  it('aborts prior aiEnabled request when result dependency changes and on unmount', () => {
+    const signals: AbortSignal[] = [];
+    mockAiEnabled.mockImplementation((signal) => {
+      if (signal) signals.push(signal);
+      return new Promise(() => {});
+    });
+
+    const { rerender, unmount } = render(<AIExplanation result={makeResult('tok-1')} />);
+    expect(signals).toHaveLength(1);
+    expect(signals[0].aborted).toBe(false);
+
+    rerender(<AIExplanation result={makeResult('tok-2')} />);
+    expect(signals).toHaveLength(2);
+    expect(signals[0].aborted).toBe(true);
+    expect(signals[1].aborted).toBe(false);
+
+    unmount();
+    expect(signals[1].aborted).toBe(true);
+  });
+});
+
+describe('ImportLive: useEffect cleans up socket when batch dependency changes and under StrictMode', () => {
+  class TrackingSocket {
+    static instances: TrackingSocket[] = [];
+    close = jest.fn();
+    send = jest.fn();
+    constructor(public url: string) { TrackingSocket.instances.push(this); }
+  }
+
+  beforeEach(() => {
+    TrackingSocket.instances = [];
+    resetLiveTransport();
+    Object.defineProperty(global, 'WebSocket', { configurable: true, value: TrackingSocket });
+  });
+
+  it('closes the previous socket when batch.id changes and leaves one active socket in StrictMode', async () => {
+    const { rerender, unmount } = render(
+      <StrictMode><ImportLive batch={{ id: 'b-1', status: 'ready', row_count: 0 }} onState={jest.fn()} /></StrictMode>,
+    );
+    await act(async () => { await Promise.resolve(); });
+    expect(TrackingSocket.instances).toHaveLength(1);
+
+    rerender(<StrictMode><ImportLive batch={{ id: 'b-2', status: 'ready', row_count: 0 }} onState={jest.fn()} /></StrictMode>);
+    await act(async () => { await Promise.resolve(); });
+    expect(TrackingSocket.instances[0].close).toHaveBeenCalled();
+    expect(TrackingSocket.instances).toHaveLength(2);
+
+    unmount();
+    expect(TrackingSocket.instances[1].close).toHaveBeenCalled();
   });
 });

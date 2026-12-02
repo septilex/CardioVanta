@@ -189,7 +189,7 @@ Read the status on each concept before claiming completion. Mocked tests are not
 
 **Meaning and purpose:** A serverless ASGI entry point serves FastAPI while packaging the immutable portable model and runtime dependencies.
 
-**Open:** [api/index.py](../../api/index.py) — `app export; vercel.json rewrites`.
+**Open:** [vercel.json](../../vercel.json) — `rewrites, functions; api/index.py app export`.
 
 **Demonstration and expected behavior:** Inspect /api rewrites, run deployment configuration and minimal-runtime tests, then GET /api/v1/health locally: status ok. No new Vercel deployment was performed.
 
@@ -241,7 +241,7 @@ Read the status on each concept before claiming completion. Mocked tests are not
 
 **Source symbols:** [backend/app/main.py](../../backend/app/main.py): `validation_exception_handler`, `http_exception_handler`, `predictions_unavailable_handler`; [backend/app/api/endpoints/feedback.py](../../backend/app/api/endpoints/feedback.py): `create_feedback`, `delete_feedback`, `_error`; [backend/app/api/endpoints/accounts.py](../../backend/app/api/endpoints/accounts.py): `register`, `login`, `logout`, `set_role`; [backend/app/api/body_limit.py](../../backend/app/api/body_limit.py): `WorkspaceBodyLimit`.
 
-**Named tests:** [backend/tests/test_http_status_codes.py](../../backend/tests/test_http_status_codes.py): `test_http_status_codes_reflect_outcomes`; [backend/tests/test_feedback_crud.py](../../backend/tests/test_feedback_crud.py): `test_every_operation_returns_503_when_not_configured`, `test_unknown_or_malformed_ids_are_404`, `test_changes_need_the_right_token`, `test_invalid_feedback_is_rejected_before_any_storage`; [backend/tests/test_workspace_workflows.py](../../backend/tests/test_workspace_workflows.py): `test_upload_auth_and_body_bound`; [backend/tests/test_workspace_security.py](../../backend/tests/test_workspace_security.py): `test_rate_limit_concurrency_ttl_and_outage`, `test_registration_refresh_replay_and_role_guard`; [backend/tests/test_stage6_security.py](../../backend/tests/test_stage6_security.py): `test_malformed_json`, `test_extra_fields`.
+**Named tests:** [backend/tests/test_http_status_codes.py](../../backend/tests/test_http_status_codes.py): `test_status_200_201_204_success_paths`, `test_status_400_401_403_404_409_client_errors`, `test_status_413_422_429_503_504_limits_validation_and_upstream`, `test_error_responses_never_leak_secrets_or_clinical_inputs`; [backend/tests/test_feedback_crud.py](../../backend/tests/test_feedback_crud.py): `test_every_operation_returns_503_when_not_configured`, `test_unknown_or_malformed_ids_are_404`, `test_changes_need_the_right_token`, `test_invalid_feedback_is_rejected_before_any_storage`; [backend/tests/test_workspace_workflows.py](../../backend/tests/test_workspace_workflows.py): `test_upload_auth_and_body_bound`; [backend/tests/test_workspace_security.py](../../backend/tests/test_workspace_security.py): `test_rate_limit_concurrency_ttl_and_outage`, `test_registration_refresh_replay_and_role_guard`; [backend/tests/test_stage6_security.py](../../backend/tests/test_stage6_security.py): `test_malformed_json`, `test_extra_fields`.
 
 ## 13. Middleware
 
@@ -385,7 +385,7 @@ Read the status on each concept before claiming completion. Mocked tests are not
 
 **Demonstration and expected behavior:** Run scripts/workspace_setup.py, docker compose --env-file .env.docker config --quiet, then up --build --wait. Verify both health endpoints and import WebSocket behavior.
 
-**Automated evidence:** [.github/workflows/workspace-containers.yml](../../.github/workflows/workspace-containers.yml).
+**Automated evidence:** [.github/workflows/workspace-containers.yml](../../.github/workflows/workspace-containers.yml); [backend/tests/test_r3_deployment.py](../../backend/tests/test_r3_deployment.py).
 
 **Viva explanation:** “Containers package reproducible application runtimes; Compose supplies health-checked dependencies and persistent local volumes. App processes run as non-root users.”
 
@@ -415,7 +415,7 @@ Read the status on each concept before claiming completion. Mocked tests are not
 
 **Source symbols:** [backend/app/core/config.py](../../backend/app/core/config.py): `Settings`, `SECRET_SETTINGS`, `require_secret`, `configuration_report`, `MissingSecretError`; [.env.example](../../.env.example): `DATABASE_URL`, `MONGODB_URI`, `REDIS_URL`, `JWT_SIGNING_KEY`, `CRON_SECRET`.
 
-**Named tests:** [backend/tests/test_secrets_config.py](../../backend/tests/test_secrets_config.py): `test_secrets_are_read_from_the_environment_but_masked_everywhere`, `test_require_secret_is_the_only_way_to_the_value`, `test_configuration_check_command_never_prints_a_secret`, `test_env_example_lists_secret_names_with_empty_values`, `test_real_env_files_are_ignored_by_git`, `test_secrets_never_reach_the_browser_bundle`.
+**Named tests:** [backend/tests/test_secrets_config.py](../../backend/tests/test_secrets_config.py): `test_secrets_are_read_from_the_environment_but_masked_everywhere`, `test_require_secret_is_the_only_way_to_the_value`, `test_configuration_check_command_never_prints_a_secret`, `test_env_example_lists_secret_names_with_empty_values`, `test_real_env_files_are_ignored_by_git`, `test_secrets_never_reach_the_browser_bundle`, `test_production_auth_requires_https_origin_and_secure_cookies`, `test_deployment_docs_describe_external_secrets_without_credentials`.
 
 ## 22. Async data fetching from API
 
@@ -463,7 +463,7 @@ Read the status on each concept before claiming completion. Mocked tests are not
 
 **Demonstration and expected behavior:** Type an email and password; show onChange updating state and the exact submitted JSON in the component test.
 
-**Automated evidence:** [__tests__/workspace.test.tsx](../../__tests__/workspace.test.tsx); [__tests__/interactions.test.tsx](../../__tests__/interactions.test.tsx).
+**Automated evidence:** [__tests__/workspace.test.tsx](../../__tests__/workspace.test.tsx); [__tests__/interactions.test.tsx](../../__tests__/interactions.test.tsx); [__tests__/formValidation.test.tsx](../../__tests__/formValidation.test.tsx).
 
 **Viva explanation:** “Controlled inputs keep displayed form values synchronized with React state so validation and submission use the same data.”
 
@@ -613,7 +613,7 @@ Read the status on each concept before claiming completion. Mocked tests are not
 
 **Demonstration and expected behavior:** Show account initialization, disabled configuration, incorrect-password error, pending import and a retryable checkout error.
 
-**Automated evidence:** [__tests__/workspace.test.tsx](../../__tests__/workspace.test.tsx); [__tests__/encoding-and-coldstart.test.tsx](../../__tests__/encoding-and-coldstart.test.tsx).
+**Automated evidence:** [__tests__/workspace.test.tsx](../../__tests__/workspace.test.tsx); [__tests__/encoding-and-coldstart.test.tsx](../../__tests__/encoding-and-coldstart.test.tsx); [__tests__/interactions.test.tsx](../../__tests__/interactions.test.tsx); [__tests__/ai-explanation.test.tsx](../../__tests__/ai-explanation.test.tsx).
 
 **Viva explanation:** “Loading and error states explain what is happening and how to recover from unavailable services or failed requests.”
 
@@ -649,7 +649,7 @@ Read the status on each concept before claiming completion. Mocked tests are not
 
 **Demonstration and expected behavior:** Inspect desktop 1440px and mobile 390px screenshots; verify no horizontal overflow and usable input labels. Authenticated screenshots use explicitly synthetic browser fixtures.
 
-**Automated evidence:** [__tests__/workspace.test.tsx](../../__tests__/workspace.test.tsx); [scripts/verify_workspace_ui.cjs](../../scripts/verify_workspace_ui.cjs); [docs/viva/evidence/visual-check.json](../../docs/viva/evidence/visual-check.json).
+**Automated evidence:** [__tests__/workspace.test.tsx](../../__tests__/workspace.test.tsx); [scripts/verify_workspace_ui.cjs](../../scripts/verify_workspace_ui.cjs); [docs/viva/evidence/visual-check.json](../../docs/viva/evidence/visual-check.json); [__tests__/responsiveLayout.test.ts](../../__tests__/responsiveLayout.test.ts).
 
 **Viva explanation:** “Responsive layout adapts spacing, wrapping and form controls to screen size while preserving keyboard focus and readable content.”
 
@@ -817,7 +817,7 @@ Read the status on each concept before claiming completion. Mocked tests are not
 
 **Demonstration and expected behavior:** Run the three queries after migrations; explain WHERE IS NULL, ORDER BY and GROUP BY. Model versions without evaluations remain visible.
 
-**Automated evidence:** [backend/tests/test_research_db.py](../../backend/tests/test_research_db.py).
+**Automated evidence:** [backend/tests/test_research_db.py](../../backend/tests/test_research_db.py); [backend/tests/test_feedback_crud.py](../../backend/tests/test_feedback_crud.py).
 
 **Viva explanation:** “SQL filtering, ordering and grouping turn research records into stable evaluation tables, coverage counts and missing-evaluation lists.”
 
@@ -985,7 +985,7 @@ Read the status on each concept before claiming completion. Mocked tests are not
 
 **Demonstration and expected behavior:** Run synthetic signed-webhook tests, invalid signatures, repeated delivery and provider failure. With owner test credentials, complete Checkout and verify the Stripe event and PostgreSQL paid record.
 
-**Automated evidence:** [backend/tests/test_workspace_workflows.py](../../backend/tests/test_workspace_workflows.py).
+**Automated evidence:** [backend/tests/test_workspace_workflows.py](../../backend/tests/test_workspace_workflows.py); [__tests__/workspace.test.tsx](../../__tests__/workspace.test.tsx).
 
 **Viva explanation:** “Stripe Checkout handles payment details externally. Only signed test-mode webhook events can mark a support record paid; duplicate event IDs are idempotent.”
 
