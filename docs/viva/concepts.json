@@ -209,7 +209,7 @@
     "configuration": "AUTH_ENABLED, DATABASE_URL, REDIS_URL, JWT_SIGNING_KEY; SQL migration 003; HTTPS APP_ORIGIN and secure cookies in production; GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and registered /api/v1/auth/google/callback",
     "pending": "State, PKCE, nonce and ID-token checks are tested with real RSA-signed fixtures; no live Google sign-in has been performed (needs the owner's OAuth client).",
     "final": "NEEDS_CREDENTIALS",
-    "limitation": "State, PKCE, nonce, and RSA ID-token checks are verified with synthetic RSA fixtures; live Google sign-in requires GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET.",
+    "limitation": "State, PKCE, nonce, client configuration, and authenticated account linking are verified with safe synthetic credentials and RSA-256 fixtures; live Google sign-in requires GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET.",
     "source_refs": [
       {
         "path": "backend/app/api/endpoints/oauth.py",
@@ -228,7 +228,8 @@
         "path": "backend/tests/test_workspace_oauth.py",
         "tests": [
           "test_google_callback_real_claim_validation",
-          "test_secure_linking_never_matches_email_implicitly"
+          "test_secure_linking_never_matches_email_implicitly",
+          "test_google_client_config_and_authenticated_link_flow"
         ]
       }
     ]
@@ -2129,7 +2130,7 @@
     "configuration": "PAYMENTS_ENABLED=true, sk_test_ STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, DATABASE_URL, REDIS_URL",
     "pending": "Mocked Stripe/signature tests pass; no real Stripe test event was processed and no payment is claimed.",
     "final": "NEEDS_CREDENTIALS",
-    "limitation": "Stripe API calls are tested with signed webhook fixtures and mocked checkout responses; live test-mode checkout requires PAYMENTS_ENABLED=true, sk_test_ STRIPE_SECRET_KEY, and STRIPE_WEBHOOK_SECRET.",
+    "limitation": "StripeClient checkout creation, idempotency_key, and HMAC-signed webhook edge cases are verified with safe synthetic sk_test_/whsec_ credentials and mocked Stripe API responses; live test-mode checkout requires PAYMENTS_ENABLED=true, sk_test_ STRIPE_SECRET_KEY, and STRIPE_WEBHOOK_SECRET.",
     "source_refs": [
       {
         "path": "backend/app/api/endpoints/payments.py",
@@ -2154,7 +2155,8 @@
         "path": "backend/tests/test_workspace_workflows.py",
         "tests": [
           "test_checkout_and_verified_idempotent_webhook",
-          "test_checkout_provider_failure"
+          "test_checkout_provider_failure",
+          "test_stripe_client_checkout_and_failed_or_mismatched_webhooks"
         ]
       },
       {
@@ -2327,7 +2329,7 @@
     "configuration": "AUTH_ENABLED, DATABASE_URL, REDIS_URL, JWT_SIGNING_KEY; SQL migration 003; HTTPS APP_ORIGIN and secure cookies in production; REALTIME_ENABLED=true on a host that can hold WebSocket connections (Docker/uvicorn)",
     "pending": "Verified 2026-11-28 through the production-shaped stack (standalone Next.js proxy, uvicorn, real PostgreSQL/Redis). Vercel Functions do not host WebSocket servers, so production on Vercel relies on the polling fallback, which is unit-tested but has not been observed on a deployment.",
     "final": "DEPLOY_PENDING",
-    "limitation": "Vercel serverless functions do not host persistent WebSocket servers, so production on Vercel falls back to authenticated HTTP polling.",
+    "limitation": "Authenticated WebSocket handshake and live status updates are verified over TCP against a live uvicorn ASGI server; Vercel serverless functions do not host persistent WebSocket servers, so production on Vercel falls back to authenticated HTTP polling.",
     "source_refs": [
       {
         "path": "backend/app/api/endpoints/realtime.py",
@@ -2351,7 +2353,8 @@
       {
         "path": "backend/tests/test_workspace_workflows.py",
         "tests": [
-          "test_websocket_auth_and_durable_status"
+          "test_websocket_auth_and_durable_status",
+          "test_uvicorn_asgi_websocket_live_status_over_tcp"
         ]
       },
       {

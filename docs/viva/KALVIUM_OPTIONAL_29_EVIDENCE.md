@@ -78,10 +78,10 @@ OAuth / 3rd-party login is implemented in backend/app/api/endpoints/oauth.py usi
 | Field | Reference |
 |---|---|
 | Primary source | [backend/app/api/endpoints/oauth.py](../../backend/app/api/endpoints/oauth.py): `google_client`, `start`, `login`, `link`, `resolve_account`, `callback` |
-| Tests | [backend/tests/test_workspace_oauth.py](../../backend/tests/test_workspace_oauth.py): `test_google_callback_real_claim_validation`, `test_secure_linking_never_matches_email_implicitly` |
+| Tests | [backend/tests/test_workspace_oauth.py](../../backend/tests/test_workspace_oauth.py): `test_google_callback_real_claim_validation`, `test_secure_linking_never_matches_email_implicitly`, `test_google_client_config_and_authenticated_link_flow` |
 | Demonstration | Run the mocked Google flow with real RSA/nonce validation. Wrong state, nonce, issuer, audience, expiry or signature redirects to a safe failure state; a valid fixture creates a viewer. |
 | Configuration / dependencies | AUTH_ENABLED, DATABASE_URL, REDIS_URL, JWT_SIGNING_KEY; SQL migration 003; HTTPS APP_ORIGIN and secure cookies in production; GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and registered /api/v1/auth/google/callback |
-| Limitation | State, PKCE, nonce, and RSA ID-token checks are verified with synthetic RSA fixtures; live Google sign-in requires GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET. |
+| Limitation | State, PKCE, nonce, client configuration, and authenticated account linking are verified with safe synthetic credentials and RSA-256 fixtures; live Google sign-in requires GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET. |
 
 ## 4. Password hashing
 
@@ -445,11 +445,11 @@ Payment gateway integration is implemented in backend/app/api/endpoints/payments
 |---|---|
 | Primary source | [backend/app/api/endpoints/payments.py](../../backend/app/api/endpoints/payments.py): `enabled`, `Checkout`, `create_checkout`, `checkout`, `record_event`, `webhook` |
 | Supporting sources | [src/components/research/Support.tsx](../../src/components/research/Support.tsx): `Support` |
-| Tests | [backend/tests/test_workspace_workflows.py](../../backend/tests/test_workspace_workflows.py): `test_checkout_and_verified_idempotent_webhook`, `test_checkout_provider_failure` |
+| Tests | [backend/tests/test_workspace_workflows.py](../../backend/tests/test_workspace_workflows.py): `test_checkout_and_verified_idempotent_webhook`, `test_checkout_provider_failure`, `test_stripe_client_checkout_and_failed_or_mismatched_webhooks` |
 | Tests | [__tests__/workspace.test.tsx](../../__tests__/workspace.test.tsx): “support checkout failure keeps a retryable UI”, “support displays disabled configuration honestly” |
 | Demonstration | Run synthetic signed-webhook tests, invalid signatures, repeated delivery and provider failure. With owner test credentials, complete Checkout and verify the Stripe event and PostgreSQL paid record. |
 | Configuration / dependencies | PAYMENTS_ENABLED=true, sk_test_ STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, DATABASE_URL, REDIS_URL |
-| Limitation | Stripe API calls are tested with signed webhook fixtures and mocked checkout responses; live test-mode checkout requires PAYMENTS_ENABLED=true, sk_test_ STRIPE_SECRET_KEY, and STRIPE_WEBHOOK_SECRET. |
+| Limitation | StripeClient checkout creation, idempotency_key, and HMAC-signed webhook edge cases are verified with safe synthetic sk_test_/whsec_ credentials and mocked Stripe API responses; live test-mode checkout requires PAYMENTS_ENABLED=true, sk_test_ STRIPE_SECRET_KEY, and STRIPE_WEBHOOK_SECRET. |
 
 ## 27. Scheduled jobs / cron
 
@@ -495,8 +495,8 @@ WebSocket / real-time communication is implemented in backend/app/api/endpoints/
 |---|---|
 | Primary source | [backend/app/api/endpoints/realtime.py](../../backend/app/api/endpoints/realtime.py): `Hello`, `snapshot`, `live` |
 | Supporting sources | [src/components/research/ImportLive.tsx](../../src/components/research/ImportLive.tsx): `ImportLive`, `createImportStatusHandler`, `SOCKET_ATTEMPTS`, `POLL_MS` |
-| Tests | [backend/tests/test_workspace_workflows.py](../../backend/tests/test_workspace_workflows.py): `test_websocket_auth_and_durable_status` |
+| Tests | [backend/tests/test_workspace_workflows.py](../../backend/tests/test_workspace_workflows.py): `test_websocket_auth_and_durable_status`, `test_uvicorn_asgi_websocket_live_status_over_tcp` |
 | Tests | [__tests__/import-live.test.tsx](../../__tests__/import-live.test.tsx): “socket authenticates in a message and accepts only valid batch status”, “a server refusal switches to authenticated status polling and keeps manual refresh”, “polling errors back off and unmount stops all timers” |
 | Demonstration | Create a batch, connect, send the JWT as the first message and upload metadata. Observe ready then completed; a wrong Origin is refused at the handshake and a bad token is closed 1008. Where sockets are unavailable the page falls back to authenticated polling after three failed connections. |
 | Configuration / dependencies | AUTH_ENABLED, DATABASE_URL, REDIS_URL, JWT_SIGNING_KEY; SQL migration 003; HTTPS APP_ORIGIN and secure cookies in production; REALTIME_ENABLED=true on a host that can hold WebSocket connections (Docker/uvicorn) |
-| Limitation | Vercel serverless functions do not host persistent WebSocket servers, so production on Vercel falls back to authenticated HTTP polling. |
+| Limitation | Authenticated WebSocket handshake and live status updates are verified over TCP against a live uvicorn ASGI server; Vercel serverless functions do not host persistent WebSocket servers, so production on Vercel falls back to authenticated HTTP polling. |

@@ -460,6 +460,13 @@ def test_scheduled_jobs_target_the_protected_maintenance_route_and_audit(monkeyp
     assert client.get(crons[0]["path"]).status_code == 401              # Vercel's GET without the bearer secret
     assert client.get(crons[0]["path"], headers={"Authorization": "Bearer wrong"}).status_code == 401
 
+    import api.index as vercel_entry
+    assert vercel_entry.app is app
+    vercel_cfg = json.loads((ROOT / "vercel.json").read_text(encoding="utf-8"))
+    assert any(r["source"] == "/api/(.*)" and r["destination"] == "/api/index.py" for r in vercel_cfg["rewrites"])
+    env_example = (ROOT / ".env.example").read_text(encoding="utf-8")
+    assert "CRON_SECRET=" in env_example
+
     audit = (ROOT / ".github/workflows/scheduled-dependency-audit.yml").read_text(encoding="utf-8")
     assert re.search(r'^\s+schedule:\s*\n\s+- cron: "23 8 \* \* 1"$', audit, re.M)      # Mondays 08:23 UTC
     assert re.search(r"^\s+workflow_dispatch:", audit, re.M)

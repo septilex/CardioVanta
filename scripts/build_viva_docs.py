@@ -557,8 +557,9 @@ optional_ref(
     "for existing email accounts.",
     [("backend/app/api/endpoints/oauth.py", ["google_client", "start", "login", "link", "resolve_account", "callback"])],
     [("backend/tests/test_workspace_oauth.py", ["test_google_callback_real_claim_validation",
-                                                "test_secure_linking_never_matches_email_implicitly"])],
-    "State, PKCE, nonce, and RSA ID-token checks are verified with synthetic RSA fixtures; live Google sign-in requires GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET.",
+                                                "test_secure_linking_never_matches_email_implicitly",
+                                                "test_google_client_config_and_authenticated_link_flow"])],
+    "State, PKCE, nonce, client configuration, and authenticated account linking are verified with safe synthetic credentials and RSA-256 fixtures; live Google sign-in requires GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET.",
 )
 optional_ref(
     8,
@@ -726,9 +727,11 @@ optional_ref(
     "webhook/record_event) and src/components/research/Support.tsx.",
     [("backend/app/api/endpoints/payments.py", ["enabled", "Checkout", "create_checkout", "checkout", "record_event", "webhook"]),
      ("src/components/research/Support.tsx", ["Support"])],
-    [(FLOW, ["test_checkout_and_verified_idempotent_webhook", "test_checkout_provider_failure"]),
+    [(FLOW, ["test_checkout_and_verified_idempotent_webhook",
+             "test_checkout_provider_failure",
+             "test_stripe_client_checkout_and_failed_or_mismatched_webhooks"]),
      ("__tests__/workspace.test.tsx", ["support checkout failure keeps a retryable UI", "support displays disabled configuration honestly"])],
-    "Stripe API calls are tested with signed webhook fixtures and mocked checkout responses; live test-mode checkout requires PAYMENTS_ENABLED=true, sk_test_ STRIPE_SECRET_KEY, and STRIPE_WEBHOOK_SECRET.",
+    "StripeClient checkout creation, idempotency_key, and HMAC-signed webhook edge cases are verified with safe synthetic sk_test_/whsec_ credentials and mocked Stripe API responses; live test-mode checkout requires PAYMENTS_ENABLED=true, sk_test_ STRIPE_SECRET_KEY, and STRIPE_WEBHOOK_SECRET.",
 )
 optional_ref(
     53,
@@ -737,13 +740,13 @@ optional_ref(
     "and heartbeats) and src/components/research/ImportLive.tsx (reconnect backoff and automatic HTTP polling fallback).",
     [("backend/app/api/endpoints/realtime.py", ["Hello", "snapshot", "live"]),
      ("src/components/research/ImportLive.tsx", ["ImportLive", "createImportStatusHandler", "SOCKET_ATTEMPTS", "POLL_MS"])],
-    [(FLOW, ["test_websocket_auth_and_durable_status"]),
+    [(FLOW, ["test_websocket_auth_and_durable_status", "test_uvicorn_asgi_websocket_live_status_over_tcp"]),
      ("__tests__/import-live.test.tsx", [
          "socket authenticates in a message and accepts only valid batch status",
          "a server refusal switches to authenticated status polling and keeps manual refresh",
          "polling errors back off and unmount stops all timers",
      ])],
-    "Vercel serverless functions do not host persistent WebSocket servers, so production on Vercel falls back to authenticated HTTP polling.",
+    "Authenticated WebSocket handshake and live status updates are verified over TCP against a live uvicorn ASGI server; Vercel serverless functions do not host persistent WebSocket servers, so production on Vercel falls back to authenticated HTTP polling.",
 )
 
 
