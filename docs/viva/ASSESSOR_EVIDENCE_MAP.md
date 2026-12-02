@@ -57,7 +57,7 @@ HTTP status codes are set deliberately in backend/app/main.py (validation_except
 | Source | [backend/app/api/endpoints/feedback.py](../../backend/app/api/endpoints/feedback.py): `create_feedback`, `delete_feedback`, `_error` |
 | Source | [backend/app/api/endpoints/accounts.py](../../backend/app/api/endpoints/accounts.py): `register`, `login`, `logout`, `set_role` |
 | Source | [backend/app/api/body_limit.py](../../backend/app/api/body_limit.py): `WorkspaceBodyLimit` |
-| Tests | [backend/tests/test_http_status_codes.py](../../backend/tests/test_http_status_codes.py): `test_http_status_codes_reflect_outcomes` |
+| Tests | [backend/tests/test_http_status_codes.py](../../backend/tests/test_http_status_codes.py): `test_status_200_201_204_success_paths`, `test_status_400_401_403_404_409_client_errors`, `test_status_413_422_429_503_504_limits_validation_and_upstream`, `test_error_responses_never_leak_secrets_or_clinical_inputs` |
 | Tests | [backend/tests/test_feedback_crud.py](../../backend/tests/test_feedback_crud.py): `test_every_operation_returns_503_when_not_configured`, `test_unknown_or_malformed_ids_are_404`, `test_changes_need_the_right_token`, `test_invalid_feedback_is_rejected_before_any_storage` |
 | Tests | [backend/tests/test_workspace_workflows.py](../../backend/tests/test_workspace_workflows.py): `test_upload_auth_and_body_bound` |
 | Tests | [backend/tests/test_workspace_security.py](../../backend/tests/test_workspace_security.py): `test_rate_limit_concurrency_ttl_and_outage`, `test_registration_refresh_replay_and_role_guard` |
@@ -185,7 +185,7 @@ Configuration comes from environment variables through backend/app/core/config.p
 |---|---|
 | Source | [backend/app/core/config.py](../../backend/app/core/config.py): `Settings`, `SECRET_SETTINGS`, `require_secret`, `configuration_report`, `MissingSecretError` |
 | Source | [.env.example](../../.env.example): `DATABASE_URL`, `MONGODB_URI`, `REDIS_URL`, `JWT_SIGNING_KEY`, `CRON_SECRET` |
-| Tests | [backend/tests/test_secrets_config.py](../../backend/tests/test_secrets_config.py): `test_secrets_are_read_from_the_environment_but_masked_everywhere`, `test_require_secret_is_the_only_way_to_the_value`, `test_configuration_check_command_never_prints_a_secret`, `test_env_example_lists_secret_names_with_empty_values`, `test_real_env_files_are_ignored_by_git`, `test_secrets_never_reach_the_browser_bundle` |
+| Tests | [backend/tests/test_secrets_config.py](../../backend/tests/test_secrets_config.py): `test_secrets_are_read_from_the_environment_but_masked_everywhere`, `test_require_secret_is_the_only_way_to_the_value`, `test_configuration_check_command_never_prints_a_secret`, `test_env_example_lists_secret_names_with_empty_values`, `test_real_env_files_are_ignored_by_git`, `test_secrets_never_reach_the_browser_bundle`, `test_production_auth_requires_https_origin_and_secure_cookies`, `test_deployment_docs_describe_external_secrets_without_credentials` |
 | Demonstration | Run python -m backend.app.core.config: only presence is reported. Verify .env files are ignored and .env.example contains empty secret values. |
 | Limitation | None. |
 

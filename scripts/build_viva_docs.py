@@ -253,7 +253,10 @@ kalvium(12, "HTTP status codes are set deliberately in backend/app/main.py (vali
          (FEEDBACK, ["create_feedback", "delete_feedback", "_error"]),
          ("backend/app/api/endpoints/accounts.py", ["register", "login", "logout", "set_role"]),
          ("backend/app/api/body_limit.py", ["WorkspaceBodyLimit"])],
-        [("backend/tests/test_http_status_codes.py", ["test_http_status_codes_reflect_outcomes"]),
+        [("backend/tests/test_http_status_codes.py", ["test_status_200_201_204_success_paths",
+                                                      "test_status_400_401_403_404_409_client_errors",
+                                                      "test_status_413_422_429_503_504_limits_validation_and_upstream",
+                                                      "test_error_responses_never_leak_secrets_or_clinical_inputs"]),
          (CRUD, ["test_every_operation_returns_503_when_not_configured", "test_unknown_or_malformed_ids_are_404",
                  "test_changes_need_the_right_token", "test_invalid_feedback_is_rejected_before_any_storage"]),
          (FLOW, ["test_upload_auth_and_body_bound"]),
@@ -357,7 +360,9 @@ kalvium(21, "Configuration comes from environment variables through backend/app/
                                                    "test_configuration_check_command_never_prints_a_secret",
                                                    "test_env_example_lists_secret_names_with_empty_values",
                                                    "test_real_env_files_are_ignored_by_git",
-                                                   "test_secrets_never_reach_the_browser_bundle"])],
+                                                   "test_secrets_never_reach_the_browser_bundle",
+                                                   "test_production_auth_requires_https_origin_and_secure_cookies",
+                                                   "test_deployment_docs_describe_external_secrets_without_credentials"])],
         "None.")
 kalvium(39, "Both relationship styles are implemented in backend/app/db/mongo_setup.py. Small, bounded metadata is "
         "embedded in each feedback document, while the growing history lives in the separate feedback_events collection, "
@@ -469,6 +474,67 @@ kalvium(51, "Scheduled jobs are implemented with Vercel Cron: vercel.json schedu
         "A scheduled invocation by Vercel has not been observed: it needs a production deployment with CRON_SECRET set.")
 
 
+def mandatory_ref(n, text, sources, checks, limitation="None."):
+    """Attach structured source_refs, test_refs, evidence and limitation for mandatory frontend concepts."""
+    item = evidence[n]
+    if sources[0][0] != item["source"]:
+        raise ValueError(f"concept {n}: primary source {sources[0][0]} differs from {item['source']}")
+    tests = item["tests"].split("; ")
+    tests += [path for path, _ in checks if path not in tests]
+    item.update(tests="; ".join(tests), evidence=text, limitation=limitation,
+                source_refs=[dict(path=p, symbols=s) for p, s in sources],
+                test_refs=[dict(path=p, tests=t) for p, t in checks])
+
+
+mandatory_ref(
+    27,
+    "JavaScript async/await is implemented in src/lib/workspace.ts (workspaceRequest, refreshAccount), "
+    "src/lib/api.ts (predict), and src/app/assessment/page.tsx (runPrediction): async functions await fetch(), "
+    "await JSON parsing, chain dependent sequential calls (refreshAccount -> create batch -> upload file), "
+    "handle rejected Promises cleanly, and restore loading and error state in try/catch/finally.",
+    [("src/lib/workspace.ts", ["workspaceRequest", "refreshAccount"]),
+     ("src/lib/api.ts", ["predict"]),
+     ("src/app/assessment/page.tsx", ["runPrediction"])],
+    [("__tests__/async.test.ts", [
+        "workspaceRequest awaits fetch and parses JSON on 200 and returns null on 204",
+        "workspaceRequest rejects with parsed detail and Retry-After on 429",
+        "sequential async operations await refreshAccount before dependent batch creation and upload",
+        "predict awaits fetch and throws structured ApiError on failure",
+    ]),
+     ("__tests__/workspace.test.tsx", ["research CSV workflow creates a batch and submits multipart data"])],
+)
+mandatory_ref(
+    28,
+    "JavaScript closures are implemented in src/components/research/ImportLive.tsx: createImportStatusHandler(batchId, onState) "
+    "is a closure factory that captures batchId and onState so WebSocket message callbacks retain their batch identity "
+    "and ignore stale events from other batches; inside useEffect, report, poll, startPolling, reconnect, alive, and "
+    "connect close over stopped, delay, failures, timers, and socket state.",
+    [("src/components/research/ImportLive.tsx", ["createImportStatusHandler", "ImportLive"])],
+    [("__tests__/import-live.test.tsx", [
+        "createImportStatusHandler retains separate captured batchId and onState closures across batches",
+        "socket authenticates in a message and accepts only valid batch status",
+    ])],
+)
+mandatory_ref(
+    35,
+    "Side effects with useEffect are implemented in src/components/research/ImportLive.tsx (WebSocket and polling lifecycle "
+    "with timer/socket cleanup on batch change or unmount), src/components/research/DatabaseEvaluations.tsx (fetch with "
+    "AbortController cleanup preventing stale updates), and src/app/assessment/AIExplanation.tsx (effect on [result] "
+    "resetting state and aborting in-flight requests on dependency change or unmount).",
+    [("src/components/research/ImportLive.tsx", ["ImportLive"]),
+     ("src/components/research/DatabaseEvaluations.tsx", ["DatabaseEvaluations"]),
+     ("src/app/assessment/AIExplanation.tsx", ["AIExplanation"])],
+    [("__tests__/useEffectBehaviour.test.tsx", [
+        "under Strict Mode, ignores the discarded first request even if it answers last",
+        "aborts prior aiEnabled request when result dependency changes and on unmount",
+        "closes the previous socket when batch.id changes and leaves one active socket in StrictMode",
+    ]),
+     ("__tests__/import-live.test.tsx", [
+         "polling errors back off and unmount stops all timers",
+     ])],
+)
+
+
 def link(path, text=None):
     if (ROOT / path).is_file():
         return f"[{text or path}](../../{path})"
@@ -534,6 +600,35 @@ def render_evidence_map(records):
             "A scheduled Vercel invocation has not been observed.",
             "- Database tests run against real PostgreSQL, MongoDB and Redis service containers in CI, which fails rather "
             "than skips when a test database is missing.", ""]
+    return "\n".join(out)
+
+
+MANDATORY_SIX_CATALOG = (
+    ("HTTP status codes used correctly", 12),
+    ("Environment variables and secrets management", 21),
+    ("JavaScript async/await", 27),
+    ("JavaScript closures", 28),
+    ("Side effects with useEffect", 35),
+    ("MongoDB CRUD operations", 38),
+)
+
+
+def render_mandatory_six(records):
+    by_number = {r["number"]: r for r in records}
+    out = ["# CardioVanta — Mandatory Six Concepts Evidence", "",
+           "<!-- Generated by scripts/build_viva_docs.py from docs/viva/concepts.json. -->", "",
+           "Direct source-code and automated-test evidence for the six mandatory Kalvium concepts (1.0 point total).", ""]
+    for portal_name, num in MANDATORY_SIX_CATALOG:
+        r = by_number[num]
+        out += [f"## {portal_name}", "",
+                f"**Status:** `{r['final']}` · **Points:** {r['points']} · **Catalog #{r['number']}** (`{r['concept']}`)", "",
+                f"**Behavior proven:** {r['evidence']}", "",
+                "| Field | Reference |", "|---|---|"]
+        for ref in r.get("source_refs", []):
+            out.append(f"| Source | {link(ref['path'])}: {code_list(ref['symbols'])} |")
+        for ref in r.get("test_refs", []):
+            out.append(f"| Tests | {link(ref['path'])}: {test_list(ref['path'], ref['tests'])} |")
+        out += [f"| Demonstration | {r['demo']} |", ""]
     return "\n".join(out)
 
 
@@ -630,6 +725,7 @@ FULL does not mean this branch is deployed.
         categories.setdefault(row['category'], Counter())['total'] += 1
         categories[row['category']][row['final']] += 1
     files["ASSESSOR_EVIDENCE_MAP.md"] = render_evidence_map(records)
+    files["MANDATORY_SIX_EVIDENCE.md"] = render_mandatory_six(records)
     audit = (DEST / "KALVIUM_17_CONCEPT_AUDIT.md").read_text(encoding="utf-8").replace("\r\n", "\n")
     files["KALVIUM_17_CONCEPT_AUDIT.md"] = splice_audit(audit, records)
     files["scorecard.json"] = json.dumps(dict(totals=dict(totals), labels=LABELS, categories=categories), indent=2) + "\n"

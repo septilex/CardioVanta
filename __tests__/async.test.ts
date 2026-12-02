@@ -3,6 +3,8 @@
  * `withTimeout` races a task against that promise. Fake timers make the timing exact.
  */
 import { TimeoutError, delay, withTimeout } from '../src/lib/async';
+import { ApiError, predict } from '../src/lib/api';
+import { refreshAccount, setAccess, workspaceRequest } from '../src/lib/workspace';
 
 beforeEach(() => jest.useFakeTimers());
 afterEach(() => jest.useRealTimers());
@@ -75,5 +77,82 @@ describe('withTimeout', () => {
     const result = withTimeout(delay(74_999).then(() => 'in time'), 75_000);
     await jest.advanceTimersByTimeAsync(74_999);
     await expect(result).resolves.toBe('in time');
+  });
+});
+
+describe('async/await production API and workflow flows', () => {
+  const originalFetch = global.fetch;
+
+  afterEach(() => {
+    global.fetch = originalFetch;
+    setAccess('');
+  });
+
+  it('workspaceRequest awaits fetch and parses JSON on 200 and returns null on 204', async () => {
+    const fetchMock = jest.fn()
+      .mockResolvedValueOnce({ ok: true, status: 200, json: async () => ({ status: 'ready' }) })
+      .mockResolvedValueOnce({ ok: true, status: 204, json: async () => null });
+    global.fetch = fetchMock as unknown as typeof fetch;
+
+    const first = await workspaceRequest<{ status: string }>('/research/imports/1');
+    const second = await workspaceRequest<null>('/auth/logout', { method: 'POST' });
+
+    expect(first).toEqual({ status: 'ready' });
+    expect(second).toBeNull();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('workspaceRequest rejects with parsed detail and Retry-After on 429', async () => {
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: false,
+      status: 429,
+      headers: { get: (k: string) => (k === 'Retry-After' ? '30' : null) },
+      json: async () => ({ detail: 'Too many requests.' }),
+    }) as unknown as typeof fetch;
+
+    await expect(workspaceRequest('/auth/login', { method: 'POST' })).rejects.toThrow(
+      'Too many requests. Retry in 30 seconds.',
+    );
+  });
+
+  it('sequential async operations await refreshAccount before dependent batch creation and upload', async () => {
+    const order: string[] = [];
+    global.fetch = jest.fn(async (url: string) => {
+      order.push(url);
+      if (url.endsWith('/auth/refresh')) {
+        return { ok: true, status: 200, json: async () => ({ access_token: 'tok-1', user: { id: 'u1', email: 'r@example.test', roles: ['researcher'] } }) };
+      }
+      if (url.endsWith('/research/imports')) {
+        return { ok: true, status: 201, json: async () => ({ id: 'batch-99', status: 'ready', row_count: 0 }) };
+      }
+      return { ok: true, status: 200, json: async () => ({ id: 'batch-99', status: 'completed', row_count: 2 }) };
+    }) as unknown as typeof fetch;
+
+    const account = await refreshAccount();
+    expect(account?.email).toBe('r@example.test');
+    const batch = await workspaceRequest<{ id: string }>('/research/imports', { method: 'POST' });
+    const uploaded = await workspaceRequest<{ status: string }>(`/research/imports/${batch.id}/file`, { method: 'POST' });
+
+    expect(uploaded.status).toBe('completed');
+    expect(order).toEqual([
+      '/api/v1/auth/refresh',
+      '/api/v1/research/imports',
+      '/api/v1/research/imports/batch-99/file',
+    ]);
+  });
+
+  it('predict awaits fetch and throws structured ApiError on failure', async () => {
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: false,
+      status: 503,
+      json: async () => ({ detail: 'Service unavailable', code: 'temporarily_unavailable' }),
+    }) as unknown as typeof fetch;
+
+    await expect(
+      predict({
+        age: 55, sex: 1, cp: 2, trestbps: 130, chol: 240, fbs: 0, restecg: 1,
+        thalach: 150, exang: 0, oldpeak: 1.0, slope: 2, ca: 0, thal: 2,
+      }),
+    ).rejects.toMatchObject({ name: 'ApiError', status: 503, code: 'temporarily_unavailable' });
   });
 });

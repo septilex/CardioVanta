@@ -261,9 +261,54 @@ REQUIRED_README_DOCS = (
     "docs/viva/concepts.json",
     "docs/viva/KALVIUM_17_CONCEPT_AUDIT.md",
     "docs/viva/ASSESSOR_EVIDENCE_MAP.md",
+    "docs/viva/MANDATORY_SIX_EVIDENCE.md",
     "docs/viva/VIVA_DEMONSTRATION_GUIDE.md",
     "docs/viva/53-concept-implementation-matrix.md",
 )
+
+MANDATORY_SIX_NUMBERS = (12, 21, 27, 28, 35, 38)
+
+
+def check_mandatory_six(records: List[dict], root: Path = ROOT,
+                        classes: Optional[Dict[str, str]] = None) -> List[str]:
+    """Verify the six mandatory concepts have real source_refs, test_refs, symbols, tests, and valid status."""
+    classes = ci_python_classes(root) if classes is None else classes
+    by_number = {r.get("number"): r for r in records}
+    problems: List[str] = []
+    for num in MANDATORY_SIX_NUMBERS:
+        record = by_number.get(num)
+        if record is None:
+            problems.append(f"Mandatory concept catalog #{num} missing from concepts.json")
+            continue
+        tag = f"Mandatory #{num} {record.get('concept')!r}"
+        if record.get("final") not in IMPLEMENTED:
+            problems.append(f"{tag}: status {record.get('final')!r} is not implemented")
+        sources = record.get("source_refs") or []
+        tests = record.get("test_refs") or []
+        if not sources:
+            problems.append(f"{tag}: missing source_refs")
+        if not tests:
+            problems.append(f"{tag}: missing test_refs")
+        for ref in sources:
+            path = root / ref.get("path", "")
+            if not ref.get("path") or not path.is_file():
+                problems.append(f"{tag}: source file {ref.get('path')!r} does not exist")
+                continue
+            for symbol in ref.get("symbols", []):
+                if find_symbol(path, symbol) is None:
+                    problems.append(f"{tag}: symbol {symbol} is not defined in {ref['path']}")
+        for ref in tests:
+            rel = ref.get("path", "")
+            path = root / rel
+            if not rel or not path.is_file():
+                problems.append(f"{tag}: test file {rel!r} does not exist")
+                continue
+            if rel.endswith(".py") and classes.get(rel) not in CI_PYTHON_CLASSES:
+                problems.append(f"{tag}: {rel} is not classified ci_safe")
+            for name in ref.get("tests", []):
+                if find_test(path, name) is None:
+                    problems.append(f"{tag}: test {name!r} does not exist in {rel}")
+    return problems
 
 
 def check_readme_links(root: Path = ROOT) -> List[str]:
@@ -298,6 +343,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     checklist = json.loads(_text(ROOT / VIVA / "kalvium_checklist.json"))["concepts"]
     records = json.loads(_text(ROOT / VIVA / "concepts.json"))
     problems, report = check_records(records, checklist)
+    problems += check_mandatory_six(records)
     problems += check_generated()
     problems += check_readme_links()
     if args.report:

@@ -30,9 +30,18 @@ def problems_after(change):
 def test_repository_evidence_is_complete_and_current():
     problems, report = verify.check_records(RECORDS, CHECKLIST, ROOT, CLASSES)
     assert problems == []
+    assert verify.check_mandatory_six(RECORDS, ROOT, CLASSES) == []
     assert verify.check_generated(ROOT) == []
     assert verify.check_readme_links(ROOT) == []
     assert sum(line.lstrip().startswith("test ") for line in report) >= 17
+
+
+def test_mandatory_six_validator_catches_missing_refs():
+    records = copy.deepcopy(RECORDS)
+    target = next(r for r in records if r["number"] == 28)
+    target["source_refs"] = []
+    problems = verify.check_mandatory_six(records, ROOT, CLASSES)
+    assert any("Mandatory #28" in p and "missing source_refs" in p for p in problems)
 
 
 def test_checklist_has_the_17_exact_concepts():

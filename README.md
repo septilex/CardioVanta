@@ -423,6 +423,7 @@ Each assessed Kalvium concept maps directly to the source code that implements i
 - [docs/viva/concepts.json](docs/viva/concepts.json): machine-readable catalog of all 53 concepts, carrying `kalvium`, `source_refs`, `test_refs`, `demo`, and `limitation`.
 - [docs/viva/KALVIUM_17_CONCEPT_AUDIT.md](docs/viva/KALVIUM_17_CONCEPT_AUDIT.md): audit of all 17 Kalvium concepts, status, limitations, and architectural notes (including Prisma Client ORM in `prisma/schema.prisma` and `src/lib/prismaResearch.ts` alongside SQLAlchemy 2 in `backend/app/db/orm.py`).
 - [docs/viva/ASSESSOR_EVIDENCE_MAP.md](docs/viva/ASSESSOR_EVIDENCE_MAP.md): per-concept map linking each Kalvium concept to exact source files, symbols, and named tests.
+- [docs/viva/MANDATORY_SIX_EVIDENCE.md](docs/viva/MANDATORY_SIX_EVIDENCE.md): focused evidence map for the six mandatory Kalvium concepts.
 - [docs/viva/VIVA_DEMONSTRATION_GUIDE.md](docs/viva/VIVA_DEMONSTRATION_GUIDE.md): step-by-step demonstration guide with verification boundaries.
 - [docs/viva/53-concept-implementation-matrix.md](docs/viva/53-concept-implementation-matrix.md): complete overview matrix across all 53 concepts.
 

@@ -19,6 +19,25 @@ function validState(value: unknown, id: string): value is ImportState {
   return !!v && v.id === id && STATUSES.includes(v.status) && Number.isInteger(v.row_count) && v.row_count >= 0;
 }
 
+/**
+ * Closure factory: captures `batchId` and `onState` in its lexical environment so asynchronous
+ * WebSocket message handlers retain their own batch identity and ignore stale events from other batches.
+ */
+export function createImportStatusHandler(batchId: string, onState: (value: ImportState) => void) {
+  return (rawData: string, onHeartbeat: () => void, onMalformed: () => void) => {
+    try {
+      const value = JSON.parse(rawData);
+      if (value.type === "heartbeat") { onHeartbeat(); return; }
+      if (value.type === "status" && validState(value, batchId)) {
+        onHeartbeat();
+        onState(value);
+      }
+    } catch {
+      onMalformed();
+    }
+  };
+}
+
 export function ImportLive({ batch, onState }: { batch: ImportState; onState: (value: ImportState) => void }) {
   const [connection, setConnection] = useState("Connecting to live status…");
   useEffect(() => {
@@ -77,15 +96,14 @@ export function ImportLive({ batch, onState }: { batch: ImportState; onState: (v
       const url = new URL(`${workspaceBase}/api/v1/research/imports/${batch.id}/live`, window.location.origin);
       url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
       socket = new WebSocket(url);
+      const handleMessage = createImportStatusHandler(batch.id, (value) => {
+        delay = 1000;
+        failures = 0;
+        onState(value);
+      });
       socket.onopen = () => { socket?.send(JSON.stringify({ token: getAccess() })); setConnection("Live status connected"); alive(); };
       socket.onmessage = event => {
-        try {
-          const value = JSON.parse(event.data);
-          if (value.type === "heartbeat") { alive(); return; }
-          if (value.type === "status" && validState(value, batch.id)) {
-            alive(); delay = 1000; failures = 0; onState(value);
-          }
-        } catch { setConnection("Waiting for a valid status update…"); }
+        handleMessage(event.data, alive, () => setConnection("Waiting for a valid status update…"));
       };
       socket.onclose = event => {
         clearTimeout(heartbeat);
