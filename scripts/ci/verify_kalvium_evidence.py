@@ -98,6 +98,10 @@ def find_symbol(path: Path, symbol: str) -> Optional[int]:
                    + name + r"\b")
     elif suffix == ".prisma":
         pattern = r"^[ \t]*(?:model|enum|datasource|generator)[ \t]+" + name + r"\b"
+    elif path.name == "Dockerfile":
+        pattern = r"^[ \t]*" + name + r"\b"
+    elif suffix == ".css":
+        pattern = name
     elif suffix == ".json":
         if symbol not in json.loads(text):
             return None
@@ -258,10 +262,12 @@ def check_generated(root: Path = ROOT) -> List[str]:
 
 REQUIRED_README_DOCS = (
     "docs/viva/kalvium_checklist.json",
+    "docs/viva/kalvium_optional_checklist.json",
     "docs/viva/concepts.json",
     "docs/viva/KALVIUM_17_CONCEPT_AUDIT.md",
     "docs/viva/ASSESSOR_EVIDENCE_MAP.md",
     "docs/viva/MANDATORY_SIX_EVIDENCE.md",
+    "docs/viva/KALVIUM_OPTIONAL_29_EVIDENCE.md",
     "docs/viva/VIVA_DEMONSTRATION_GUIDE.md",
     "docs/viva/53-concept-implementation-matrix.md",
 )
@@ -311,6 +317,74 @@ def check_mandatory_six(records: List[dict], root: Path = ROOT,
     return problems
 
 
+def check_optional_29(records: List[dict], optional_checklist: List[dict], root: Path = ROOT,
+                      classes: Optional[Dict[str, str]] = None) -> List[str]:
+    """Verify all 29 optional concepts (7.3 points) have valid source_refs, test_refs, symbols, tests, and status."""
+    classes = ci_python_classes(root) if classes is None else classes
+    by_number = {r.get("number"): r for r in records}
+    problems: List[str] = []
+
+    if len(optional_checklist) != 29:
+        problems.append(f"optional checklist: expected 29 concepts, found {len(optional_checklist)}")
+    total_points = round(sum(float(c.get("points", 0)) for c in optional_checklist), 4)
+    if total_points != 7.3:
+        problems.append(f"optional checklist: expected points sum 7.3, found {total_points}")
+    if len({c.get("name") for c in optional_checklist}) != len(optional_checklist):
+        problems.append("optional checklist: concept names are not unique")
+    if len({c.get("catalog") for c in optional_checklist}) != len(optional_checklist):
+        problems.append("optional checklist: two optional concepts map to the same catalog record")
+
+    for concept in optional_checklist:
+        tag = f"Optional #{concept.get('number')} {concept.get('name')!r}"
+        record = by_number.get(concept.get("catalog"))
+        if record is None:
+            problems.append(f"{tag}: catalog record {concept.get('catalog')} does not exist in concepts.json")
+            continue
+        if record.get("concept") != concept.get("name"):
+            problems.append(f"{tag}: concepts.json #{concept['catalog']} is named {record.get('concept')!r}")
+        if record.get("points") != concept.get("points"):
+            problems.append(f"{tag}: catalog points {record.get('points')} differ from checklist {concept.get('points')}")
+        status = record.get("final")
+        if status not in IMPLEMENTED:
+            problems.append(f"{tag}: status {status!r} is not implemented")
+        sources = record.get("source_refs") or []
+        tests = record.get("test_refs") or []
+        if not sources:
+            problems.append(f"{tag}: missing source_refs")
+        if not tests:
+            problems.append(f"{tag}: missing test_refs")
+        for ref in sources:
+            path = root / ref.get("path", "")
+            if not ref.get("path") or not path.is_file():
+                problems.append(f"{tag}: source file {ref.get('path')!r} does not exist")
+                continue
+            for symbol in ref.get("symbols", []):
+                if find_symbol(path, symbol) is None:
+                    problems.append(f"{tag}: symbol {symbol} is not defined in {ref['path']}")
+        for ref in tests:
+            rel = ref.get("path", "")
+            path = root / rel
+            if not rel or not path.is_file():
+                problems.append(f"{tag}: test file {rel!r} does not exist")
+                continue
+            if rel.endswith(".py") and classes.get(rel) not in CI_PYTHON_CLASSES:
+                problems.append(f"{tag}: {rel} is not classified ci_safe")
+            if not rel.endswith(".py") and not (rel.startswith("__tests__/") and ".test." in rel):
+                problems.append(f"{tag}: {rel} is not a Jest test file under __tests__/")
+            for name in ref.get("tests", []):
+                if find_test(path, name) is None:
+                    problems.append(f"{tag}: test {name!r} does not exist in {rel}")
+        text = record.get("evidence") or ""
+        if status == "FULL":
+            if TASK_OPENING.match(text):
+                problems.append(f"{tag}: evidence reads as a task: {text[:70]!r}")
+            for pattern in STALE_CLAIMS:
+                match = pattern.search(text)
+                if match:
+                    problems.append(f"{tag}: evidence contains stale wording {match.group(0)!r}")
+    return problems
+
+
 def check_readme_links(root: Path = ROOT) -> List[str]:
     """Verify root README.md links all assessor evidence documents and has no broken local links."""
     readme = root / "README.md"
@@ -341,9 +415,11 @@ def main(argv: Optional[List[str]] = None) -> int:
     args = parser.parse_args(argv)
 
     checklist = json.loads(_text(ROOT / VIVA / "kalvium_checklist.json"))["concepts"]
+    optional_checklist = json.loads(_text(ROOT / VIVA / "kalvium_optional_checklist.json"))["concepts"]
     records = json.loads(_text(ROOT / VIVA / "concepts.json"))
     problems, report = check_records(records, checklist)
     problems += check_mandatory_six(records)
+    problems += check_optional_29(records, optional_checklist)
     problems += check_generated()
     problems += check_readme_links()
     if args.report:

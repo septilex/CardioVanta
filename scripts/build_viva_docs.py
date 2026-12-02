@@ -69,7 +69,7 @@ proof(8, "backend/app/services/shared.py", "LIMIT_SCRIPT, limit, anonymous_id; A
 proof(9, "backend/app/auth/security.py", "current_user, require_roles", SEC+"; "+FLOW,
       "RBAC checks authoritative database roles at the backend. Viewer reads, researcher imports/reviews feedback, and admin manages account roles.",
       "Call an import route anonymously (401), as viewer (403), then as researcher (allowed). A researcher cannot list admin users; a signed fabricated role claim cannot grant access.", AUTH)
-proof(10, "api/index.py", "app export; vercel.json rewrites", "backend/tests/test_r3_deployment.py; backend/tests/test_portable_model.py",
+proof(10, "vercel.json", "rewrites, functions; api/index.py app export", "backend/tests/test_r3_deployment.py; backend/tests/test_portable_model.py",
       "A serverless ASGI entry point serves FastAPI while packaging the immutable portable model and runtime dependencies.",
       "Inspect /api rewrites, run deployment configuration and minimal-runtime tests, then GET /api/v1/health locally: status ok. No new Vercel deployment was performed.", "Vercel project settings for deployment")
 proof(11, "backend/app/api/endpoints/imports.py", "upload; parse_csv and write_rows in services/imports.py", FLOW+"; "+SERVICES+"; __tests__/workspace.test.tsx",
@@ -534,6 +534,218 @@ mandatory_ref(
      ])],
 )
 
+OPTIONAL_CHECKLIST = json.loads((DEST / "kalvium_optional_checklist.json").read_text(encoding="utf-8"))["concepts"]
+
+
+def optional_ref(n, text, sources, checks, limitation="None."):
+    """Attach structured source_refs, test_refs, evidence and limitation for optional Kalvium concepts."""
+    item = evidence[n]
+    if sources[0][0] != item["source"]:
+        raise ValueError(f"concept {n}: primary source {sources[0][0]} differs from {item['source']}")
+    tests = item["tests"].split("; ")
+    tests += [path for path, _ in checks if path not in tests]
+    item.update(tests="; ".join(tests), evidence=text, limitation=limitation,
+                source_refs=[dict(path=p, symbols=s) for p, s in sources],
+                test_refs=[dict(path=p, tests=t) for p, t in checks])
+
+
+optional_ref(
+    6,
+    "OAuth / 3rd-party login is implemented in backend/app/api/endpoints/oauth.py using Authlib OIDC: google_client "
+    "configures Google OpenID Connect with S256 PKCE; start stores a one-use hashed flow cookie; callback verifies "
+    "state, nonce, issuer, audience, expiry, and RS256 ID-token signature; resolve_account requires authenticated linking "
+    "for existing email accounts.",
+    [("backend/app/api/endpoints/oauth.py", ["google_client", "start", "login", "link", "resolve_account", "callback"])],
+    [("backend/tests/test_workspace_oauth.py", ["test_google_callback_real_claim_validation",
+                                                "test_secure_linking_never_matches_email_implicitly"])],
+    "State, PKCE, nonce, and RSA ID-token checks are verified with synthetic RSA fixtures; live Google sign-in requires GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET.",
+)
+optional_ref(
+    8,
+    "Rate limiting is implemented in backend/app/services/shared.py using an atomic Redis Lua script (LIMIT_SCRIPT, "
+    "limit) and trusted proxy identity extraction (anonymous_id), alongside AI reservation quotas in "
+    "backend/app/ai/security.py (RESERVE_SCRIPT, reserve). Exceeded limits return 429 with Retry-After; Redis outage "
+    "fails closed with 503.",
+    [("backend/app/services/shared.py", ["LIMIT_SCRIPT", "limit", "anonymous_id"]),
+     ("backend/app/ai/security.py", ["RESERVE_SCRIPT", "reserve"])],
+    [(SEC, ["test_rate_limit_concurrency_ttl_and_outage", "test_client_identity_ignores_forwarded_headers_by_default",
+            "test_client_identity_uses_rightmost_trusted_proxy_entry"]),
+     (SERVICES, ["test_real_redis_atomic_rate_cache_expiry_and_ai"])],
+    "Requires REDIS_URL; CLIENT_IP_HEADER should only be set behind a trusted edge such as Vercel (x-real-ip).",
+)
+optional_ref(
+    9,
+    "Role-based authorization checks are enforced on the backend in backend/app/auth/security.py (current_user, "
+    "require_roles): viewer reads public research, researcher uploads/reviews feedback (backend/app/api/endpoints/imports.py), "
+    "and admin manages user roles (backend/app/api/endpoints/accounts.py). Fabricated JWT role claims are ignored in "
+    "favor of authoritative PostgreSQL roles.",
+    [("backend/app/auth/security.py", ["current_user", "require_roles"]),
+     ("backend/app/api/endpoints/accounts.py", ["users", "set_role"]),
+     ("backend/app/api/endpoints/imports.py", ["researcher", "create_batch"])],
+    [(SEC, ["test_registration_refresh_replay_and_role_guard", "test_jwt_signature_algorithm_and_role_claims"]),
+     (FLOW, ["test_upload_auth_and_body_bound"])],
+    "Accounts stay disabled until AUTH_ENABLED, DATABASE_URL, REDIS_URL, and JWT_SIGNING_KEY are configured.",
+)
+optional_ref(
+    10,
+    "Backend deployment is configured through vercel.json (rewrites and functions bundle inclusion), api/index.py "
+    "(Vercel Python serverless ASGI entrypoint), and .github/workflows/verify.yml (deploy and verify-production jobs). "
+    "scripts/ci/inspect_vercel_bundle.py verifies bundle size, artifacts, and pinned portable model loading.",
+    [("vercel.json", ["rewrites", "functions"]),
+     ("backend/app/main.py", ["app", "health_check"]),
+     ("scripts/ci/inspect_vercel_bundle.py", ["SERVED_VERSION", "find_function", "probe"])],
+    [("backend/tests/test_r3_deployment.py", ["test_vercel_config_includes_runtime_resources",
+                                             "test_bundle_resolves_registry_inside_function_and_serves_pinned_model",
+                                             "test_deploy_job_pins_exact_vercel_cli_matching_linux_build"]),
+     ("backend/tests/test_portable_model.py", ["test_api_serves_without_scikit_learn_scipy_or_pandas"])],
+    "PR checks verify packaging and bundle integrity without deploying; production deployment runs only on pushes to main with Vercel secrets.",
+)
+optional_ref(
+    11,
+    "File upload handling is implemented in backend/app/api/endpoints/imports.py (create_batch, batch_status, upload) "
+    "and backend/app/services/imports.py (parse_csv, write_rows): bounds multipart size (256 KiB), enforces UTF-8 CSV "
+    "with simple filenames and 500-row limit, validates research-only columns/metrics, and commits atomically inside "
+    "one PostgreSQL transaction. Workspace.tsx submits FormData with client-side preflight checks.",
+    [("backend/app/api/endpoints/imports.py", ["create_batch", "batch_status", "upload"]),
+     ("backend/app/services/imports.py", ["parse_csv", "write_rows", "MAX_BYTES", "MAX_ROWS"]),
+     ("src/components/research/Workspace.tsx", ["Workspace"])],
+    [(FLOW, ["test_csv_security", "test_valid_csv", "test_upload_auth_and_body_bound", "test_upload_transaction_and_duplicate"]),
+     (SERVICES, ["test_real_postgres_orm_upload_rollback_and_refresh"]),
+     ("__tests__/workspace.test.tsx", ["research CSV workflow creates a batch and submits multipart data"])],
+    "Restricted to registered research metadata; patient or clinical uploads are rejected.",
+)
+optional_ref(
+    19,
+    "Automated API and integration testing runs in .github/workflows/verify.yml across verify-backend, "
+    "quarantined-research-tests, and verify-frontend using real PostgreSQL 16, MongoDB 7 replica set, and Redis 7 "
+    "containers. backend/tests/ci_env.py fails CI rather than skipping if any database URL is absent.",
+    [(".github/workflows/verify.yml", ["jobs"]),
+     ("backend/tests/ci_env.py", ["needs_database", "require_database_url", "assert_ci_provides"]),
+     ("backend/tests/test_workspace_services.py", ["test_ci_provides_all_services"])],
+    [(SERVICES, ["test_real_redis_atomic_rate_cache_expiry_and_ai",
+                 "test_real_postgres_orm_upload_rollback_and_refresh",
+                 "test_real_mongo_validator_indexes_relations_and_delete"]),
+     ("backend/tests/test_r3_deployment.py", ["test_ci_production_job_enforces_all_required_checks"])],
+    "Local runs skip DB-gated tests when TEST_DATABASE_URL, TEST_MONGODB_URI, or TEST_REDIS_URL are unset; CI provides all three.",
+)
+optional_ref(
+    20,
+    "Containerization with Docker is implemented in backend/Dockerfile (non-root user cardio, pinned dependencies, "
+    "healthcheck), Dockerfile (multi-stage Next.js standalone build, non-root user node, healthcheck), .dockerignore, "
+    "and docker-compose.yml (postgres, mongo replica set, redis, migrate, backend, frontend). "
+    ".github/workflows/docker-backend.yml and workspace-containers.yml verify image builds and live health checks in CI.",
+    [("docker-compose.yml", ["services", "volumes"]),
+     ("backend/Dockerfile", ["USER cardio", "HEALTHCHECK"]),
+     ("Dockerfile", ["USER node", "HEALTHCHECK"]),
+     (".github/workflows/docker-backend.yml", ["jobs"]),
+     (".github/workflows/workspace-containers.yml", ["jobs"])],
+    [("backend/tests/test_r3_deployment.py", ["test_dockerfiles_and_compose_enforce_non_root_and_healthchecks"])],
+    "CI builds and smoke-tests containers locally on runners without pushing images to an external registry.",
+)
+optional_ref(
+    24,
+    "Form handling with controlled inputs is implemented in src/components/research/Workspace.tsx (controlled email, "
+    "password, file, and role state) and src/app/assessment/page.tsx (initialData state, controlled numeric/select "
+    "value and onChange handlers, step navigation, and reset).",
+    [("src/components/research/Workspace.tsx", ["Workspace"]),
+     ("src/app/assessment/page.tsx", ["initialData", "Page"])],
+    [("__tests__/formValidation.test.tsx", ["updates controlled number and select inputs through React state and resets to initialData"]),
+     ("__tests__/workspace.test.tsx", ["controlled sign-in submits credentials and displays a safe error"]),
+     ("__tests__/interactions.test.tsx", ["keeps the message on screen and retries the same request on \"Try again\""])],
+)
+optional_ref(
+    26,
+    "Frontend deployment is configured in next.config.ts (standalone output, serverExternalPackages, security headers), "
+    "package.json (prisma generate && next build), vercel.json, and .github/workflows/verify.yml (verify-frontend, "
+    "deploy gated on push to main, and verify-production running audit_tests.py).",
+    [("next.config.ts", ["nextConfig"]),
+     ("package.json", ["scripts"]),
+     (".github/workflows/verify.yml", ["jobs"])],
+    [("backend/tests/test_r3_deployment.py", ["test_pull_requests_verify_without_deploying",
+                                             "test_ci_research_suites_are_separate_and_frontend_checks_kept"])],
+    "Pull requests verify TypeScript, Jest, Prisma, and Next.js production build without deploying; Vercel production deployment runs only on pushes to main.",
+)
+optional_ref(
+    32,
+    "Loading & error UI states are implemented in src/components/research/Workspace.tsx (loading, busy, role=alert errors, "
+    "and notices), src/app/assessment/page.tsx (aria-busy, waiting status, retryable vs unavailable containment alerts), "
+    "and src/app/assessment/AIExplanation.tsx (loading status, disabled controls, retry alert).",
+    [("src/components/research/Workspace.tsx", ["Workspace"]),
+     ("src/app/assessment/page.tsx", ["Page"]),
+     ("src/app/assessment/AIExplanation.tsx", ["AIExplanation"])],
+    [("__tests__/interactions.test.tsx", ["marks the form busy and announces that it is waiting, without inventing progress",
+                                          "keeps the message on screen and retries the same request on \"Try again\"",
+                                          "treats the API containment response as a pause: notice shown, no retry offered"]),
+     ("__tests__/ai-explanation.test.tsx", ["loading, failure, retry and success preserve result", "disabled availability"]),
+     ("__tests__/workspace.test.tsx", ["controlled sign-in submits credentials and displays a safe error"])],
+)
+optional_ref(
+    34,
+    "Responsive layout & styling competence is implemented across src/app/workspace.css, "
+    "src/app/assessment/assessment.css, src/app/app-shell.css, and src/app/globals.css using CSS Grid, Flexbox, "
+    "clamp() fluid typography, mobile/tablet/desktop media queries, and prefers-reduced-motion rules, verified at "
+    "1440px and 390px viewports by scripts/verify_workspace_ui.cjs.",
+    [("src/app/workspace.css", ["@media"]),
+     ("src/app/assessment/assessment.css", ["display: grid", "clamp(", "@media"]),
+     ("src/app/app-shell.css", ["@media"]),
+     ("src/app/globals.css", ["prefers-reduced-motion"])],
+    [("__tests__/responsiveLayout.test.ts", [
+        "assessment, shell, global, and workspace stylesheets use Grid, Flexbox, clamp, breakpoints, and reduced-motion",
+        "visual viewport script checks desktop (1440px) and mobile (390px) with zero horizontal overflow",
+    ])],
+)
+optional_ref(
+    42,
+    "Filtering, ordering, and grouping are implemented in backend/app/db/research.py (EVALUATION_TABLE_SQL ORDER BY, "
+    "VERSION_COVERAGE_SQL GROUP BY/ORDER BY, UNEVALUATED_COHORTS_SQL WHERE IS NULL ORDER BY) and "
+    "backend/app/api/endpoints/feedback.py (feedback_summary $match/$group/$sort and research_feedback filter + sort).",
+    [("backend/app/db/research.py", ["EVALUATION_TABLE_SQL", "VERSION_COVERAGE_SQL", "UNEVALUATED_COHORTS_SQL"]),
+     ("backend/app/api/endpoints/feedback.py", ["feedback_summary", "research_feedback"])],
+    [(SQL, ["test_inner_join_returns_each_metric_with_its_version_and_cohort",
+            "test_left_join_keeps_versions_without_evaluations",
+            "test_anti_join_lists_cohorts_never_evaluated"]),
+     (CRUD, ["test_summary_aggregates_per_section", "test_filtered_summary_uses_match_before_group_and_counts_correctly"])],
+    "Needs DATABASE_URL for SQL queries and MONGODB_URI for feedback aggregation.",
+)
+optional_ref(
+    43,
+    "SQL indexing for query performance is declared in backend/app/db/sql/001_research_schema.sql "
+    "(evaluations_model_version_idx, evaluations_cohort_idx), 003_accounts_operations.sql (refresh_sessions_expiry_idx, "
+    "upload_batches_owner_idx), and prisma/schema.prisma. Verified against 20,000 synthetic rows on real PostgreSQL "
+    "where the planner selects both indexes.",
+    [("backend/app/db/sql/001_research_schema.sql", ["evaluations_model_version_idx", "evaluations_cohort_idx"]),
+     ("backend/app/db/sql/003_accounts_operations.sql", ["refresh_sessions_expiry_idx", "upload_batches_owner_idx"]),
+     ("prisma/schema.prisma", ["Evaluation"])],
+    [(SERVICES, ["test_real_postgres_planner_uses_the_declared_indexes"])],
+    "Needs DATABASE_URL (PostgreSQL); patient_id/visit_id indexes are intentionally absent because no patient tables exist.",
+)
+optional_ref(
+    50,
+    "Payment gateway integration is implemented in backend/app/api/endpoints/payments.py (Stripe test-mode Checkout "
+    "session creation with idempotency_key, livemode=False enforcement, and HMAC-signed webhook verification in "
+    "webhook/record_event) and src/components/research/Support.tsx.",
+    [("backend/app/api/endpoints/payments.py", ["enabled", "Checkout", "create_checkout", "checkout", "record_event", "webhook"]),
+     ("src/components/research/Support.tsx", ["Support"])],
+    [(FLOW, ["test_checkout_and_verified_idempotent_webhook", "test_checkout_provider_failure"]),
+     ("__tests__/workspace.test.tsx", ["support checkout failure keeps a retryable UI", "support displays disabled configuration honestly"])],
+    "Stripe API calls are tested with signed webhook fixtures and mocked checkout responses; live test-mode checkout requires PAYMENTS_ENABLED=true, sk_test_ STRIPE_SECRET_KEY, and STRIPE_WEBHOOK_SECRET.",
+)
+optional_ref(
+    53,
+    "WebSocket / real-time communication is implemented in backend/app/api/endpoints/realtime.py (live WebSocket "
+    "endpoint verifying Origin, first-message JWT, rate limit, and batch ownership while streaming PostgreSQL snapshots "
+    "and heartbeats) and src/components/research/ImportLive.tsx (reconnect backoff and automatic HTTP polling fallback).",
+    [("backend/app/api/endpoints/realtime.py", ["Hello", "snapshot", "live"]),
+     ("src/components/research/ImportLive.tsx", ["ImportLive", "createImportStatusHandler", "SOCKET_ATTEMPTS", "POLL_MS"])],
+    [(FLOW, ["test_websocket_auth_and_durable_status"]),
+     ("__tests__/import-live.test.tsx", [
+         "socket authenticates in a message and accepts only valid batch status",
+         "a server refusal switches to authenticated status polling and keeps manual refresh",
+         "polling errors back off and unmount stops all timers",
+     ])],
+    "Vercel serverless functions do not host persistent WebSocket servers, so production on Vercel falls back to authenticated HTTP polling.",
+)
+
 
 def link(path, text=None):
     if (ROOT / path).is_file():
@@ -632,6 +844,37 @@ def render_mandatory_six(records):
     return "\n".join(out)
 
 
+def render_optional_29(records):
+    by_number = {r["number"]: r for r in records}
+    total_pts = round(sum(c["points"] for c in OPTIONAL_CHECKLIST), 4)
+    out = ["# CardioVanta — Optional 29 Concepts Evidence", "",
+           "<!-- Generated by scripts/build_viva_docs.py from docs/viva/concepts.json. -->", "",
+           f"Machine-verifiable source and test evidence for all **{len(OPTIONAL_CHECKLIST)} optional Kalvium concepts** (**{total_pts} points** total).", "",
+           "| # | Concept | Points | Status | Primary source | Catalog # |", "|---:|---|---:|---|---|---:|"]
+    for c in OPTIONAL_CHECKLIST:
+        r = by_number[c["catalog"]]
+        out.append(f"| {c['number']} | {c['name']} | {c['points']} | `{r['final']}` | {link(r['source'])} | {r['number']} |")
+    for c in OPTIONAL_CHECKLIST:
+        r = by_number[c["catalog"]]
+        refs = r.get("source_refs") or []
+        primary = refs[0] if refs else {"path": r["source"], "symbols": []}
+        supporting = refs[1:]
+        out += ["", f"## {c['number']}. {c['name']}", "",
+                f"**Status:** `{r['final']}` · **Points:** {c['points']} · **Catalog #{r['number']}**", "",
+                r["evidence"], "", "| Field | Reference |", "|---|---|",
+                f"| Primary source | {link(primary['path'])}: {code_list(primary['symbols'])} |"]
+        if supporting:
+            sup_str = "; ".join(f"{link(s['path'])}: {code_list(s['symbols'])}" for s in supporting)
+            out.append(f"| Supporting sources | {sup_str} |")
+        for t in r.get("test_refs") or []:
+            out.append(f"| Tests | {link(t['path'])}: {test_list(t['path'], t['tests'])} |")
+        out += [f"| Demonstration | {r['demo']} |",
+                f"| Configuration / dependencies | {r.get('configuration', 'None')} |",
+                f"| Limitation | {r.get('limitation', 'None.')} |"]
+    out.append("")
+    return "\n".join(out)
+
+
 AUDIT_BEGIN = "<!-- BEGIN GENERATED: scripts/build_viva_docs.py -->"
 AUDIT_END = "<!-- END GENERATED -->"
 
@@ -726,6 +969,7 @@ FULL does not mean this branch is deployed.
         categories[row['category']][row['final']] += 1
     files["ASSESSOR_EVIDENCE_MAP.md"] = render_evidence_map(records)
     files["MANDATORY_SIX_EVIDENCE.md"] = render_mandatory_six(records)
+    files["KALVIUM_OPTIONAL_29_EVIDENCE.md"] = render_optional_29(records)
     audit = (DEST / "KALVIUM_17_CONCEPT_AUDIT.md").read_text(encoding="utf-8").replace("\r\n", "\n")
     files["KALVIUM_17_CONCEPT_AUDIT.md"] = splice_audit(audit, records)
     files["scorecard.json"] = json.dumps(dict(totals=dict(totals), labels=LABELS, categories=categories), indent=2) + "\n"

@@ -12,6 +12,7 @@ verify = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(verify)
 
 CHECKLIST = json.loads((ROOT / "docs/viva/kalvium_checklist.json").read_text(encoding="utf-8"))["concepts"]
+OPTIONAL_CHECKLIST = json.loads((ROOT / "docs/viva/kalvium_optional_checklist.json").read_text(encoding="utf-8"))["concepts"]
 RECORDS = json.loads((ROOT / "docs/viva/concepts.json").read_text(encoding="utf-8"))
 CLASSES = verify.ci_python_classes(ROOT)
 
@@ -31,9 +32,21 @@ def test_repository_evidence_is_complete_and_current():
     problems, report = verify.check_records(RECORDS, CHECKLIST, ROOT, CLASSES)
     assert problems == []
     assert verify.check_mandatory_six(RECORDS, ROOT, CLASSES) == []
+    assert verify.check_optional_29(RECORDS, OPTIONAL_CHECKLIST, ROOT, CLASSES) == []
     assert verify.check_generated(ROOT) == []
     assert verify.check_readme_links(ROOT) == []
     assert sum(line.lstrip().startswith("test ") for line in report) >= 17
+
+
+def test_optional_29_checklist_count_points_and_validator():
+    assert len(OPTIONAL_CHECKLIST) == 29
+    assert round(sum(c["points"] for c in OPTIONAL_CHECKLIST), 4) == 7.3
+    bad_records = copy.deepcopy(RECORDS)
+    next(r for r in bad_records if r["number"] == 50)["source_refs"] = []
+    problems = verify.check_optional_29(bad_records, OPTIONAL_CHECKLIST, ROOT, CLASSES)
+    assert any("Optional #26" in p and "missing source_refs" in p for p in problems)
+    bad_list = OPTIONAL_CHECKLIST[:-1]
+    assert any("expected 29 concepts" in p for p in verify.check_optional_29(RECORDS, bad_list, ROOT, CLASSES))
 
 
 def test_mandatory_six_validator_catches_missing_refs():

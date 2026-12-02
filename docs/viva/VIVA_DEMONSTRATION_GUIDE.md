@@ -189,7 +189,7 @@ Read the status on each concept before claiming completion. Mocked tests are not
 
 **Meaning and purpose:** A serverless ASGI entry point serves FastAPI while packaging the immutable portable model and runtime dependencies.
 
-**Open:** [api/index.py](../../api/index.py) — `app export; vercel.json rewrites`.
+**Open:** [vercel.json](../../vercel.json) — `rewrites, functions; api/index.py app export`.
 
 **Demonstration and expected behavior:** Inspect /api rewrites, run deployment configuration and minimal-runtime tests, then GET /api/v1/health locally: status ok. No new Vercel deployment was performed.
 
@@ -385,7 +385,7 @@ Read the status on each concept before claiming completion. Mocked tests are not
 
 **Demonstration and expected behavior:** Run scripts/workspace_setup.py, docker compose --env-file .env.docker config --quiet, then up --build --wait. Verify both health endpoints and import WebSocket behavior.
 
-**Automated evidence:** [.github/workflows/workspace-containers.yml](../../.github/workflows/workspace-containers.yml).
+**Automated evidence:** [.github/workflows/workspace-containers.yml](../../.github/workflows/workspace-containers.yml); [backend/tests/test_r3_deployment.py](../../backend/tests/test_r3_deployment.py).
 
 **Viva explanation:** “Containers package reproducible application runtimes; Compose supplies health-checked dependencies and persistent local volumes. App processes run as non-root users.”
 
@@ -463,7 +463,7 @@ Read the status on each concept before claiming completion. Mocked tests are not
 
 **Demonstration and expected behavior:** Type an email and password; show onChange updating state and the exact submitted JSON in the component test.
 
-**Automated evidence:** [__tests__/workspace.test.tsx](../../__tests__/workspace.test.tsx); [__tests__/interactions.test.tsx](../../__tests__/interactions.test.tsx).
+**Automated evidence:** [__tests__/workspace.test.tsx](../../__tests__/workspace.test.tsx); [__tests__/interactions.test.tsx](../../__tests__/interactions.test.tsx); [__tests__/formValidation.test.tsx](../../__tests__/formValidation.test.tsx).
 
 **Viva explanation:** “Controlled inputs keep displayed form values synchronized with React state so validation and submission use the same data.”
 
@@ -613,7 +613,7 @@ Read the status on each concept before claiming completion. Mocked tests are not
 
 **Demonstration and expected behavior:** Show account initialization, disabled configuration, incorrect-password error, pending import and a retryable checkout error.
 
-**Automated evidence:** [__tests__/workspace.test.tsx](../../__tests__/workspace.test.tsx); [__tests__/encoding-and-coldstart.test.tsx](../../__tests__/encoding-and-coldstart.test.tsx).
+**Automated evidence:** [__tests__/workspace.test.tsx](../../__tests__/workspace.test.tsx); [__tests__/encoding-and-coldstart.test.tsx](../../__tests__/encoding-and-coldstart.test.tsx); [__tests__/interactions.test.tsx](../../__tests__/interactions.test.tsx); [__tests__/ai-explanation.test.tsx](../../__tests__/ai-explanation.test.tsx).
 
 **Viva explanation:** “Loading and error states explain what is happening and how to recover from unavailable services or failed requests.”
 
@@ -649,7 +649,7 @@ Read the status on each concept before claiming completion. Mocked tests are not
 
 **Demonstration and expected behavior:** Inspect desktop 1440px and mobile 390px screenshots; verify no horizontal overflow and usable input labels. Authenticated screenshots use explicitly synthetic browser fixtures.
 
-**Automated evidence:** [__tests__/workspace.test.tsx](../../__tests__/workspace.test.tsx); [scripts/verify_workspace_ui.cjs](../../scripts/verify_workspace_ui.cjs); [docs/viva/evidence/visual-check.json](../../docs/viva/evidence/visual-check.json).
+**Automated evidence:** [__tests__/workspace.test.tsx](../../__tests__/workspace.test.tsx); [scripts/verify_workspace_ui.cjs](../../scripts/verify_workspace_ui.cjs); [docs/viva/evidence/visual-check.json](../../docs/viva/evidence/visual-check.json); [__tests__/responsiveLayout.test.ts](../../__tests__/responsiveLayout.test.ts).
 
 **Viva explanation:** “Responsive layout adapts spacing, wrapping and form controls to screen size while preserving keyboard focus and readable content.”
 
@@ -817,7 +817,7 @@ Read the status on each concept before claiming completion. Mocked tests are not
 
 **Demonstration and expected behavior:** Run the three queries after migrations; explain WHERE IS NULL, ORDER BY and GROUP BY. Model versions without evaluations remain visible.
 
-**Automated evidence:** [backend/tests/test_research_db.py](../../backend/tests/test_research_db.py).
+**Automated evidence:** [backend/tests/test_research_db.py](../../backend/tests/test_research_db.py); [backend/tests/test_feedback_crud.py](../../backend/tests/test_feedback_crud.py).
 
 **Viva explanation:** “SQL filtering, ordering and grouping turn research records into stable evaluation tables, coverage counts and missing-evaluation lists.”
 
@@ -985,7 +985,7 @@ Read the status on each concept before claiming completion. Mocked tests are not
 
 **Demonstration and expected behavior:** Run synthetic signed-webhook tests, invalid signatures, repeated delivery and provider failure. With owner test credentials, complete Checkout and verify the Stripe event and PostgreSQL paid record.
 
-**Automated evidence:** [backend/tests/test_workspace_workflows.py](../../backend/tests/test_workspace_workflows.py).
+**Automated evidence:** [backend/tests/test_workspace_workflows.py](../../backend/tests/test_workspace_workflows.py); [__tests__/workspace.test.tsx](../../__tests__/workspace.test.tsx).
 
 **Viva explanation:** “Stripe Checkout handles payment details externally. Only signed test-mode webhook events can mark a support record paid; duplicate event IDs are idempotent.”
 
