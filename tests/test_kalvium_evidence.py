@@ -32,10 +32,13 @@ def test_repository_evidence_is_complete_and_current():
     assert problems == []
     five_problems, five_report = verify.check_five_mandatory(RECORDS, ROOT, CLASSES)
     assert five_problems == []
+    all_problems, all_report = verify.check_catalog_evidence(RECORDS, ROOT, CLASSES)
+    assert all_problems == []
     assert verify.check_generated(ROOT) == []
     assert verify.check_readme_links(ROOT) == []
     assert sum(line.lstrip().startswith("test ") for line in report) >= 17
     assert sum(line.lstrip().startswith("test ") for line in five_report) >= 5
+    assert sum(line.lstrip().startswith("test ") for line in all_report) >= 53
 
 
 def test_five_mandatory_concepts_have_source_and_test_evidence():
@@ -44,6 +47,12 @@ def test_five_mandatory_concepts_have_source_and_test_evidence():
         rec = by_number[number]
         assert rec.get("source_refs"), f"#{number} missing source_refs"
         assert rec.get("test_refs"), f"#{number} missing test_refs"
+
+
+def test_sync_audit_and_traceability_have_valid_relative_links():
+    for rel in ("docs/viva/KALVIUM_CONCEPT_TRACEABILITY.md", "docs/viva/KALVIUM_ASSESSOR_SYNC_AUDIT.md"):
+        assert (ROOT / rel).is_file(), f"missing {rel}"
+        assert verify.check_markdown_links(ROOT / rel, ROOT) == []
 
 
 def test_checklist_has_the_17_exact_concepts():

@@ -1,428 +1,402 @@
 # High-Level Design (HLD) — CardioVanta
 
-**Document Reference:** `HLD.md`\
-**System Name:** CardioVanta Research Platform\
-**System Architecture:** Serverless Monorepo (Next.js 16 + FastAPI / Python 3.12 Engine)\
-**Target Cloud Platform:** Vercel Serverless Platform\
-**ML Engine Package:** `cardiovanta_ml` (v0.2.0)\
-**Registered Model Identifier:** `cardiovanta-lr13@1.0.0`\
+**Document Reference:** `HLD.md`
+**System Baseline:** `main` (`cardiovanta-lr13@1.1.1`, clinical contract `2.1.0`)
+**Frontend Runtime:** Next.js 16 (App Router, React 19, TypeScript 5, Prisma Client 6)
+**Backend Runtime:** FastAPI ASGI (`backend.app.main:app`, Python 3.12, SQLAlchemy 2, `cardiovanta_ml`)
+**Deployment Profiles:** Vercel Serverless (`vercel.json` + `api/index.py`) and Docker Compose Full Stack (`docker-compose.yml`)
 
 ---
 
 ## Table of Contents
 
-1. [Architectural Overview & Vision](#1-architectural-overview--vision)
-2. [End-to-End System Architecture](#2-end-to-end-system-architecture)
-3. [Technology Stack Matrix](#3-technology-stack-matrix)
-4. [Major Subsystems & Core Responsibilities](#4-major-subsystems--core-responsibilities)
-5. [Frontend Architecture](#5-frontend-architecture)
-6. [Backend Architecture & API Integration](#6-backend-architecture--api-integration)
-7. [ML Serving & Model Registry Architecture](#7-ml-serving--model-registry-architecture)
-8. [High-Level Data Flow](#8-high-level-data-flow)
-9. [Deployment & Infrastructure Architecture](#9-deployment--infrastructure-architecture)
-10. [Environment Configuration & Variables](#10-environment-configuration--variables)
-11. [Security Architecture & Threat Mitigation](#11-security-architecture--threat-mitigation)
-12. [System-Level Architectural Decision Records (ADRs)](#12-system-level-architectural-decision-records-adrs)
+1. [System Context & External Actors](#1-system-context--external-actors)
+2. [High-Level Component Architecture](#2-high-level-component-architecture)
+3. [Frontend Architecture](#3-frontend-architecture)
+4. [API Gateway & FastAPI Backend](#4-api-gateway--fastapi-backend)
+5. [Backend Service & Middleware Layers](#5-backend-service--middleware-layers)
+6. [Authentication & Authorization Architecture](#6-authentication--authorization-architecture)
+7. [PostgreSQL Architecture](#7-postgresql-architecture)
+8. [MongoDB Architecture](#8-mongodb-architecture)
+9. [Redis Architecture](#9-redis-architecture)
+10. [ML Inference & Model Registry](#10-ml-inference--model-registry)
+11. [AI/LLM Integration](#11-aillm-integration)
+12. [Research Import & File-Upload Pipeline](#12-research-import--file-upload-pipeline)
+13. [Payment & External Integrations](#13-payment--external-integrations)
+14. [WebSocket & HTTP Polling Architecture](#14-websocket--http-polling-architecture)
+15. [Scheduled Job Architecture](#15-scheduled-job-architecture)
+16. [Docker & Deployment Architecture](#16-docker--deployment-architecture)
+17. [CI/CD & Verification Workflow](#17-cicd--verification-workflow)
+18. [Environment, Secrets Management & Security Boundaries](#18-environment-secrets-management--security-boundaries)
 
 ---
 
-## 1. Architectural Overview & Vision
-
-CardioVanta is architected as a high-performance, contract-governed, serverless monorepo that couples a modern React/Next.js assessment interface with a Python-based machine learning serving backend. The primary design goal is absolute reproducibility, fail-closed security, and full explainability for cardiovascular disease risk estimation.
-
-The platform embraces a strict separation of concerns across three distinct layers:
-1. **Client Presentation Layer:** Next.js 16 (App Router) delivering static asset optimization, accessible form controls, client-side input validation, and interactive risk visualization.
-2. **Serverless API Adapter & Routing Layer:** Vercel Python runtime entry point (`api/index.py`) acting as an ASGI adapter to a FastAPI application with structured routing, logging, and middleware.
-3. **Core Machine Learning Engine (`cardiovanta_ml`):** An independent, pure-Python research package containing canonical clinical contracts, cryptographic artifact loaders, calibration pipelines, and linear/SHAP-equivalent attribution modules.
-
----
-
-## 2. End-to-End System Architecture
-
-The following diagram illustrates the topological structure of CardioVanta, demonstrating component relationships from client browsers to the versioned model registry.
-
-```mermaid
-flowchart TB
-    subgraph CLIENT["Client Browser Tier"]
-        UI["Next.js Assessment UI<br/>(/assessment)"]
-        Landing["Landing Page<br/>(/)"]
-    end
-
-    subgraph VERCEL["Vercel Cloud Edge / Serverless Platform"]
-        Router["Vercel Edge Router<br/>(vercel.json rewrites)"]
-
-        subgraph FRONTEND_NODE["Next.js Runtime (Node.js 24)"]
-            SSR["React 19 Server/Client Components"]
-            Assets["Static Assets & CSS"]
-        end
-
-        subgraph BACKEND_PY["Serverless Python Runtime (Python 3.12)"]
-            Adapter["Serverless Adapter<br/>(api/index.py)"]
-            FastAPIApp["FastAPI Application Core<br/>(backend.app.main:app)"]
-            Middleware["Monitoring & CORS Middleware"]
-            Endpoint["POST /api/v1/predict<br/>GET /api/v1/health"]
-            Schemas["Pydantic Schemas<br/>(generated_features.py)"]
-        end
-    end
-
-    subgraph ML_CORE["cardiovanta_ml Core Package"]
-        Engine["InferenceEngine"]
-        Loader["Registry Loader<br/>(load_model)"]
-        Integrity["SHA-256 Checksum<br/>Integrity Verifier"]
-        Contract["Clinical Contract<br/>(feature_schema.v2.json)"]
-        Explain["Dual Explanation Engine<br/>(Linear & SHAP-equivalent)"]
-    end
-
-    subgraph STORAGE["Artifact Storage (Read-Only)"]
-        Manifest["checksums.sha256"]
-        ModelCard["model_card.md"]
-        Metadata["metadata.json"]
-        ModelBundle["model.joblib<br/>explanation_model.joblib<br/>shap_background.json"]
-    end
-
-    UI -->|HTTPS POST /api/v1/predict| Router
-    Landing -->|HTTPS GET /| Router
-    Router -->|Static & UI Routes| FRONTEND_NODE
-    Router -->|/api/* Rewrites| Adapter
-    Adapter --> FastAPIApp
-    FastAPIApp --> Middleware
-    Middleware --> Endpoint
-    Endpoint --> Schemas
-    Endpoint --> Engine
-
-    FastAPIApp -.->|Lifespan Startup| Loader
-    Loader --> Integrity
-    Integrity --> Manifest
-    Loader --> Metadata
-    Loader --> Contract
-    Loader --> ModelBundle
-
-    Engine --> Explain
-    Engine --> ModelBundle
-```
-
----
-
-## 3. Technology Stack Matrix
-
-| Architectural Layer | Technology / Library | Version | Rationale & Responsibility |
-|:---|:---|:---:|:---|
-| **Frontend Framework** | Next.js (App Router) | 16.3.8 | Modern React server components, asset optimization, responsive rendering, and zero-config Vercel hosting. |
-| **UI Library** | React | 19.2.8 | Declarative component architecture powering interactive assessment forms and dynamic SVGs. |
-| **Language (Frontend)** | TypeScript | 5.x | Compile-time type safety enforcing clinical contract consistency across user inputs. |
-| **Animation / Layout** | Framer Motion | 13.4.5 | Smooth visual transitions for risk waterfalls and telemetry feedback. |
-| **Serverless Gateway** | Vercel Serverless | Edge | Serverless function provisioning, path rewriting, and CDN caching. |
-| **Backend Framework** | FastAPI | 0.141.1 | High-performance asynchronous REST API with automatic OpenAPI generation and native Pydantic support. |
-| **Schema Validation** | Pydantic / Pydantic Settings | 2.10.4 | Strict data contract validation, fail-closed type parsing, and environment variable configuration. |
-| **Production Runtime** | Python | 3.12 | Standardized execution runtime for production serverless functions (configured via `.python-version`). |
-| **Core ML Package** | `cardiovanta_ml` | 0.2.0 | Pure Python ML engine isolated from web framework dependencies. |
-| **Machine Learning** | scikit-learn | 1.9.1 | Production estimator pipelines (`Pipeline`, `ColumnTransformer`, `LogisticRegression`, `CalibratedClassifierCV`). |
-| **Scientific Computing** | NumPy / pandas / SciPy | 2.4.6 / 3.0.6 / 1.17.1 | Matrix operations, vectorized attribution calculation, and data frame manipulation. |
-| **Artifact Serialization**| joblib | 1.6.0 | Serialized estimator persistence and loading. |
-| **CI / CD Pipeline** | GitHub Actions | Ubuntu Latest | Parallelized backend, frontend, security audits, artifact verification, and automated Vercel deployment. |
-
----
-
-## 4. Major Subsystems & Core Responsibilities
-
-### 4.1 Client Presentation Subsystem (`src/`)
-* Renders the interactive cardiovascular assessment interface (`/assessment`) and informational landing page (`/`).
-* Provides accessible form inputs with domain constraints matching canonical medical ranges.
-* Enforces client-side validation preventing incomplete submissions from hitting the backend API.
-* Visualizes calibrated risk percentages, threshold disclaimer notices, and directional feature contribution bars.
-
-### 4.2 API Routing & Translation Subsystem (`backend/`, `api/`)
-* **Lifespan Management:** Initializes application state during serverless cold starts; loads, validates, and caches the model package once per worker process.
-* **Request Sanitization:** Intercepts invalid input payloads via `RequestValidationError` handlers, stripping clinical field values before emitting log entries.
-* **Monitoring & Telemetry:** Injects unique request IDs (`X-Request-ID`) and records execution latency via `MonitoringMiddleware`.
-
-### 4.3 Core ML Inference & Registry Subsystem (`cardiovanta_ml/`)
-* **Contract Single Source of Truth:** Centralizes clinical definitions within `cardiovanta_ml/contracts/feature_schema.v2.json`.
-* **Cryptographic Verification:** Verifies artifact digests against `checksums.sha256` before invoking joblib deserialization.
-* **Deterministic Inference:** Executes calibrated probability estimation using the 5-member sigmoid ensemble.
-* **Dual-Model Attribution:** Evaluates uncalibrated linear log-odds decompositions and SHAP-equivalent contributions against the frozen Cleveland background.
-
----
-
-## 5. Frontend Architecture
-
-### 5.1 Next.js App Router Structure
-The frontend is constructed using Next.js 16 App Router principles:
-* `src/app/layout.tsx`: Root HTML layout injecting security headers, global styling (`globals.css`), and accessibility metadata.
-* `src/app/page.tsx`: Landing view detailing model methodology, dataset provenance, and platform limitations.
-* `src/app/assessment/page.tsx`: Core assessment flow managing patient parameter state and asynchronous API communication.
-* `src/app/assessment/CoronaryArteryVisual.tsx`: Anatomical SVG visualization illustrating coronary vessels.
-
-### 5.2 Client-Side API Communication (`src/lib/api.ts`)
-The client uses a strongly typed API abstraction that interfaces with Next.js environment configurations:
-
-```typescript
-// Resolution logic for API base URL
-const getApiBaseUrl = () => {
-  const envUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
-  if (envUrl && envUrl.trim() !== "") {
-    return envUrl.trim();
-  }
-  if (process.env.NODE_ENV === "development") {
-    return "http://127.0.0.1:8000";
-  }
-  return ""; // Uses relative /api routes on Vercel deployment
-};
-```
-
-When deployed on Vercel, `NEXT_PUBLIC_API_BASE_URL` is typically empty, allowing browser requests to target `/api/v1/predict` directly on the same origin, eliminating cross-origin preflight latency.
-
----
-
-## 6. Backend Architecture & API Integration
-
-### 6.1 FastAPI Lifespan & Application State
-FastAPI's asynchronous lifespan context manager guarantees that the ML model is verified and cached into memory before any HTTP traffic is served:
-
-```python
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    # Single load path: verifies checksums BEFORE deserialization
-    model_package = load_model(
-        settings.MODEL_ID,
-        settings.MODEL_VERSION,
-        registry_root=settings.MODEL_REGISTRY_ROOT,
-    )
-    app.state.inference_engine = InferenceEngine(model_package)
-    yield
-    app.state.inference_engine = None
-```
-
-### 6.2 Endpoint Routing Architecture
-* `POST /api/v1/predict`: Primary inference gateway. Ingests 13 clinical features, invokes `InferenceEngine.predict()`, `explain()`, and `explain_shap_equivalent()`, and returns a structured `PredictResponse`.
-* `GET /api/v1/health`: Liveness probe for monitoring platforms, returning service status without leaking internal metadata.
-
-### 6.3 Serverless Request Rewriting (`vercel.json`)
-Routing across languages within the Vercel infrastructure is governed by declarative rewrites:
-
-```json
-{
-  "rewrites": [
-    {
-      "source": "/api/(.*)",
-      "destination": "/api/index.py"
-    }
-  ],
-  "functions": {
-    "api/**/*.py": {
-      "includeFiles": "{artifacts/**,src/**,backend/**,configs/**,cardiovanta_ml/**}"
-    }
-  }
-}
-```
-This configuration directs all `/api/*` traffic directly to the Python serverless entry point (`api/index.py`) and bundles the requisite model artifacts and packages into the function container.
-
----
-
-## 7. ML Serving & Model Registry Architecture
-
-### 7.1 Separation of ML Package from Application Layer
-A fundamental architectural improvement in CardioVanta is the complete isolation of `cardiovanta_ml` from web-serving frameworks. The package has zero dependencies on FastAPI, Uvicorn, or web protocols, enabling it to be packaged as a standalone Python wheel and verified independently.
-
-### 7.2 Explicit Versioned Model Registry
-Model loading follows an immutable, versioned directory hierarchy:
-
-```text
-artifacts/
-├── model/                               # Default active model bundle
-│   ├── model.joblib                     # Calibrated ensemble estimator
-│   ├── explanation_model.joblib         # Uncalibrated Logistic Regression
-│   ├── feature_schema.json              # Model input schema
-│   ├── metadata.json                    # Package metadata & provenance
-│   ├── reference_predictions.csv        # Baseline numerical validation
-│   └── shap_background.json             # Frozen development baseline means
-└── models/                              # Versioned registry root
-    └── cardiovanta-lr13/
-        └── 1.0.0/
-            ├── checksums.sha256         # Authoritative file checksums
-            ├── metadata.json            # Registry manifest & outcome mapping
-            └── model_card.md            # Model provenance documentation
-```
-
-### 7.3 Multi-Stage Verification Pipeline (Fail-Closed)
-Prior to deserializing any binary machine learning object, `load_model()` enforces a strict 9-step verification sequence:
-
-```mermaid
-flowchart TD
-    S1["1. Validate model_id and semantic version syntax"] --> S2["2. Locate & verify directory structure in registry"]
-    S2 --> S3["3. Parse & strictly validate metadata.json"]
-    S3 --> S4["4. Check compatibility against clinical contract (SHA-256)"]
-    S4 --> S5["5. Enforce path traversal boundaries on artifact files"]
-    S5 --> S6["6. Verify manifest SHA-256 & all artifact SHA-256 digests"]
-    S6 --> S7["7. Verify scikit-learn runtime matches registered version"]
-    S7 --> S8["8. Deserialize JSON schemas and joblib binaries"]
-    S8 --> S9["9. Validate class labels, disease index & explanation features"]
-    S9 --> S10["Cache LoadedModel into process memory"]
-```
-
----
-
-## 8. High-Level Data Flow
-
-The following data flow describes the lifecycle of an inference request through the system:
-
-```mermaid
-sequenceDiagram
-    autonumber
-    actor Client as Web Browser
-    participant Gateway as Vercel Edge Router
-    participant API as FastAPI /api/v1/predict
-    participant Engine as cardiovanta_ml.InferenceEngine
-    participant Ensemble as CalibratedClassifierCV (5-Fold)
-    participant Explainer as Explanation LogisticRegression
-
-    Client->>Gateway: POST /api/v1/predict (13 features JSON)
-    Gateway->>API: Route to serverless worker
-
-    rect rgb(245, 245, 245)
-        Note over API: Validation & Transformation
-        API->>API: Validate schema against generated Pydantic models
-        API->>Engine: Pass validated input dictionary
-        Engine->>Engine: Align features to canonical order (13 inputs)
-        Engine->>Engine: Check continuous bounds (Development Range Check)
-    end
-
-    rect rgb(240, 255, 240)
-        Note over Engine,Ensemble: Calibrated Inference
-        Engine->>Ensemble: predict_proba(DataFrame)
-        Ensemble-->>Engine: Raw probabilities array
-        Engine->>Engine: Extract index for label 0: P(disease present)
-    end
-
-    rect rgb(255, 250, 240)
-        Note over Engine,Explainer: Dual Explainability
-        Engine->>Explainer: decision_function(DataFrame) & coef_
-        Explainer-->>Engine: Linear log-odds decomposition
-        Engine->>Explainer: Evaluate against shap_background means
-        Explainer-->>Engine: SHAP-equivalent attributions
-        Engine->>Engine: Invert sign (-1.0) to match disease-positive orientation
-    end
-
-    Engine-->>API: Consolidated Prediction, Attribution & Warning Results
-    API-->>Gateway: 200 OK (PredictResponse JSON)
-    Gateway-->>Client: Deliver response to UI
-    Client->>Client: Render Gauge, Waterfall & Alert Banners
-```
-
----
-
-## 9. Deployment & Infrastructure Architecture
-
-### 9.1 CI/CD Workflow (`.github/workflows/verify.yml`)
-CardioVanta uses GitHub Actions for continuous integration, auditing, and continuous delivery to Vercel:
-
-```mermaid
-flowchart TD
-    Trigger["Push / PR to main"] --> Matrix
-
-    subgraph Matrix["Continuous Verification (Parallel)"]
-        direction TB
-        B1["verify-backend<br/>(Python 3.12 Production)<br/>- Contract sync check<br/>- Artifact integrity check<br/>- Wheel build & external install<br/>- Synthetic pytest suite<br/>- pip-audit security"]
-        B2["research-data-tests<br/>(Python 3.11 Research)<br/>- Data-dependent suites<br/>- Leakage & split tests<br/>- pip-audit research"]
-        B3["verify-frontend<br/>(Node.js 24)<br/>- TypeScript check (tsc)<br/>- Jest test suite<br/>- Next.js production build<br/>- npm audit --audit-level=critical"]
-    end
-
-    Matrix --> Gate{"All Jobs Pass &<br/>Event == Push to main?"}
-    Gate -->|Yes| Deploy["deploy Job<br/>(Vercel CLI --prod)"]
-    Gate -->|No| Halt["Halt Pipeline"]
-
-    Deploy --> Smoke["verify-production Job<br/>- Smoke test deployment URL<br/>- Smoke test production alias"]
-```
-
-### 9.2 Immutable Artifact Principle
-The deployment pipeline strictly enforces the **Immutable Artifact Principle**:
-* Model artifacts (`artifacts/model/*`) are generated offline during controlled research phases and committed under Git LFS / repository tracking.
-* The CI/CD pipeline **never** retrains, refits, or updates models dynamically during verification or deployment.
-* Any unauthorized modification of a model artifact causes immediate failure in `scripts/verify_artifact_integrity.py`.
-
-### 9.3 Post-Deployment Smoke Verification & Failure Handling (`audit_tests.py`)
-Following successful deployment to Vercel, the `verify-production` job executes automated HTTP smoke tests (`audit_tests.py`) against two distinct targets:
-1. **Immutable Deployment URL:** Tests the exact SHA-tagged deployment URL provisioned by Vercel to verify application code and artifact binding.
-2. **Production Alias URL:** Tests `https://cardio-vanta-prod.vercel.app` to confirm edge DNS routing and cache invalidation.
-
-**Failure Handling Policy:**
-* The deployment pipeline does not execute automatic rollbacks.
-* If a deployment fails during the `deploy` job, the existing live production environment is untouched.
-* If the deployment succeeds but the subsequent `verify-production` smoke test fails on the unique deployment URL, manual operator rollback via `vercel rollback` is required.
-* If the unique deployment URL passes but the alias test fails or remains stale, manual intervention in the Vercel dashboard is required to inspect routing domains.
-
-**Security Audit Policy:**
-* In `verify-frontend`, `npm audit --audit-level=critical` is explicitly configured as the project's security policy. This gracefully accommodates unfixable high-severity transitive dependencies (e.g., `braces`) without breaking CI, whilst strictly blocking critical vulnerabilities. Backend dependencies are audited via `pip-audit`.
-
----
-
-## 10. Environment Configuration & Variables
-
-| Variable Name | Required Scope | Default / Production Value | Purpose & Architectural Role |
-|:---|:---:|:---|:---|
-| `ENVIRONMENT` | Backend Runtime | `production` | Governs application operational mode; disables interactive `/docs` in production. |
-| `CORS_ORIGINS` | Backend Runtime | `https://cardio-vanta-prod.vercel.app` | Comma-delimited list of origins permitted to issue browser cross-origin requests. |
-| `NEXT_PUBLIC_API_BASE_URL` | Frontend Build | `""` (Empty in production) | Base URL for API requests. Defaults to relative origin on Vercel; points to `http://127.0.0.1:8000` in local dev. |
-| `MODEL_ID` | Backend Runtime | `cardiovanta-lr13` | Identifies the registered model to load. Mandatory; no fallback. |
-| `MODEL_VERSION` | Backend Runtime | `1.0.0` | Identifies the exact model version to load. Mandatory; no fallback. |
-| `MODEL_REGISTRY_ROOT` | Backend (Optional) | `artifacts` | Directory path containing model registry entries. Defaults to `<repo_root>/artifacts`. |
-| `VERCEL_TOKEN` | GitHub Environment | `[Secret]` | Production token for deploying serverless functions via Vercel CLI. |
-| `VERCEL_ORG_ID` | GitHub Variables | `[Configured Variable]` | Vercel Organization identifier for production account. |
-| `VERCEL_PROJECT_ID` | GitHub Variables | `[Configured Variable]` | Vercel Project identifier for CardioVanta repository. |
-
----
-
-## 11. Security Architecture & Threat Mitigation
-
-### 11.1 Security Architecture Matrix
+## 1. System Context & External Actors
 
 ```mermaid
 flowchart LR
-    Threat["Threat Vector"]
-    Mitigation["CardioVanta Defense Mechanism"]
+    Visitor["Anonymous Visitor"]
+    Researcher["Researcher / Admin User"]
+    Google["Google OIDC Provider"]
+    OpenAI["OpenAI Structured Output API"]
+    Stripe["Stripe Test-Mode Checkout and Webhooks"]
+    VercelCron["Vercel Cron Scheduler"]
 
-    Threat --> T1["Arbitrary Code Execution via Deserialization"]
-    T1 --> M1["SHA-256 pre-check of .joblib files against manifest"]
+    subgraph CV["CardioVanta Platform"]
+        Web["Next.js 16 Frontend"]
+        API["FastAPI Backend"]
+        PG["PostgreSQL 16"]
+        Mongo["MongoDB 7 Replica Set"]
+        Redis["Redis 7"]
+        Registry["cardiovanta_ml and Artifacts"]
+    end
 
-    Threat --> T2["Path Traversal Attack in Model Loading"]
-    T2 --> M2["resolve_within() enforces POSIX containment in root"]
-
-    Threat --> T3["Cross-Site Request Forgery (CSRF) / Data Theft"]
-    T3 --> M3["CORS credentials disallowed, origins strictly fenced"]
-
-    Threat --> T4["Clinical Data & PHI Leakage in Error Logs"]
-    T4 --> M4["Custom Pydantic exception handler strips input values"]
-
-    Threat --> T5["Supply Chain Vulnerabilities"]
-    T5 --> M5["pip-audit and npm audit --audit-level=critical in CI"]
+    Visitor -->|"Clinical form and feedback"| Web
+    Researcher -->|"Workspace login and CSV upload"| Web
+    Web -->|"REST and WS calls"| API
+    Web -->|"Direct SSR Prisma read option"| PG
+    API --> Registry
+    API --> PG
+    API --> Mongo
+    API --> Redis
+    API -->|"OIDC PKCE flow"| Google
+    API -->|"Opt-in derived explanation"| OpenAI
+    API -->|"Test checkout session"| Stripe
+    Stripe -->|"HMAC signed webhook"| API
+    VercelCron -->|"Daily 03:00 UTC GET"| API
 ```
 
-### 11.2 Detailed Security Measures
-1. **Deserialization Defense:** In standard Python systems, `joblib.load()` represents a critical vulnerability if malicious pickle bytes are injected. CardioVanta mitigates this by calculating streaming SHA-256 digests and matching them against the registered manifest *before* opening the file with joblib.
-2. **Directory Traversal Mitigation:** `cardiovanta_ml.registry.integrity.resolve_within()` rejects paths containing drive letters, backslashes, absolute roots, or `..` path segments, preventing directory escape attacks.
-3. **HTTP Header Hardening:** `next.config.ts` injects robust security headers (`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-XSS-Protection: 1; mode=block`).
-4. **Input Sanitization in Logs & Privacy Boundaries:** Application logs record request identifiers, endpoint paths, HTTP status codes, latency, prediction probabilities, and feature range warning flags. Pydantic validation exception handlers explicitly strip raw clinical input fields to prevent leaking submitted data during client error scenarios, and internal server exceptions log only exception class names. However, because telemetry, serverless logs, and network transports have not undergone formal, independent healthcare privacy audits (e.g., HIPAA, GDPR, HITECH), the application does not claim certified zero-retention or regulatory privacy compliance; users are strictly instructed not to submit real patient health information (PHI).
+CardioVanta serves three distinct user/operator interactions cleanly separated from clinical execution:
+- **Public Clinical Inference & Feedback:** Visitors run predictions (`/assessment`) without accounts or secrets and optionally rate explanations (`/api/v1/feedback` in MongoDB).
+- **Authenticated Research Workspace & Admin Governance:** Signed-in users (`viewer`, `researcher`, `admin`) manage accounts, import research metrics, and inspect evaluation tables stored in PostgreSQL and cached in Redis.
+- **External SaaS / Infrastructure Integrations:** Google OIDC, OpenAI, Stripe test mode, and Vercel Cron are all disabled by default and gated behind reviewed configuration flags and fail-closed checks.
 
 ---
 
-## 12. System-Level Architectural Decision Records (ADRs)
+## 2. High-Level Component Architecture
 
-### ADR-01: Single Source of Truth for Clinical Contracts
-* **Context:** Pre-R1 implementations maintained duplicate feature schemas in `feature_schema.json`, Pydantic models in `backend/app/schemas/predict.py`, and TypeScript interfaces in `src/types/index.ts`. Updates risked silent schema drift.
-* **Decision:** Adopt `cardiovanta_ml/contracts/feature_schema.v2.json` as the immutable single source of truth. Implement a code generator (`contracts/codegen/generate.py`) that emits Python Pydantic schemas and TypeScript interfaces. CI enforces zero-diff alignment with `--check`.
-* **Consequences:** Eliminates schema divergence between frontend and backend.
+```mermaid
+flowchart TB
+    subgraph ClientTier["Browser Client Tier"]
+        AppNav["AppNav and DocShell"]
+        AssessmentUI["AssessmentPage, AIExplanation, ExplanationFeedback"]
+        WorkspaceUI["Workspace, ImportLive, Support"]
+        ResearchClient["DatabaseEvaluations and EvaluationsTable"]
+    end
 
-### ADR-02: Isolated ML Core Package (`cardiovanta_ml`)
-* **Context:** Pre-R2 inference code directly imported FastAPI structures and was tightly coupled to web application directories, making standalone benchmarking and offline testing difficult.
-* **Decision:** Extract all ML logic into `cardiovanta_ml`, a pure Python package with zero web dependencies. Web servers interact with the model purely through the `InferenceEngine` interface.
-* **Consequences:** Allows offline research, wheel packaging, independent test suite execution, and clean architectural boundaries.
+    subgraph NextRuntime["Next.js 16 Runtime"]
+        StaticPages["SSG Pages: Landing, About, Research, Support"]
+        SSRPages["Dynamic SSR Pages: ResearchEvaluationsPage, PlatformStatusPage"]
+        ServerLibs["serverResearch.ts and prismaResearch.ts"]
+        ApiProxy["NextConfig Rewrites or Vercel Edge Rewrites"]
+    end
 
-### ADR-03: Explicit Versioned Registry with Checksum Verification
-* **Context:** Loading models from implicit paths (e.g., `artifacts/model/model.joblib`) created ambiguity regarding which version was served and left the system vulnerable to unverified file modifications.
-* **Decision:** Implement `cardiovanta_ml.registry.loader.load_model()` requiring explicit `model_id` and `model_version`. Load models only after checking manifest SHA-256 digests and runtime `scikit-learn` versions.
-* **Consequences:** Fail-closed security; full auditability of deployed estimators.
+    subgraph FastAPITier["FastAPI Application"]
+        MW["WorkspaceBodyLimit and MonitoringMiddleware"]
+        Routers["Predict, Research, Feedback, AI, Accounts, OAuth, Imports, Realtime, Payments, Maintenance"]
+        Sec["auth/security.py and ai/security.py"]
+        SharedSvc["services/shared.py and services/imports.py"]
+    end
 
-### ADR-04: Interim Legacy Target Mapping for Model 1.0.0
-* **Context:** Phase 17 scientific audit revealed that `heart.csv` (Kaggle distribution) had inverted target values relative to canonical UCI documentation ($1 = \text{healthy}, 0 = \text{disease}$). Because model `1.0.0` was trained on raw `heart.csv`, model label 0 corresponds to disease presence.
-* **Decision:** Implement an explicit, verified `outcome_semantics` mapping in the registry. Model `1.0.0` is registered with `disease_present_label = 0` and `mapping_status = "interim_legacy"`. Inference dynamically queries `model.classes_` and the declared disease label to compute $P(\text{disease present})$.
-* **Consequences:** Restores absolute clinical accuracy without requiring retraining or invalidating frozen research artifacts.
+    subgraph DataAndML["Inference and Persistence Backends"]
+        MLPkg["cardiovanta_ml InferenceEngine and SHA-256 Manifest Verifier"]
+        Postgres["PostgreSQL 16 Research and Accounts Schema"]
+        MongoRS["MongoDB 7 Replica Set"]
+        RedisStore["Redis 7 Lua Rate Limits and Research Cache"]
+    end
+
+    ClientTier --> StaticPages
+    ClientTier --> SSRPages
+    SSRPages --> ServerLibs
+    ServerLibs -->|"RESEARCH_API_ORIGIN HTTP"| ApiProxy
+    ServerLibs -->|"Direct DATABASE_URL via Prisma ORM"| Postgres
+    ClientTier --> ApiProxy
+    ApiProxy --> MW --> Routers
+    Routers --> Sec
+    Routers --> SharedSvc
+    Routers --> MLPkg
+    Routers --> Postgres
+    Routers --> MongoRS
+    SharedSvc --> RedisStore
+```
+
+---
+
+## 3. Frontend Architecture
+
+Built on Next.js 16 (`src/app/`), React 19, and Tailwind CSS + custom CSS (`src/app/globals.css`, `src/app/workspace.css`):
+- **Rendering Strategy Distinction:**
+  - **Statically Prerendered (SSG) at Build Time:** `/`, `/about`, `/assessment`, `/research`, `/research/workspace`, `/support`. `/research` mounts `DatabaseEvaluations.tsx` (`useEffect` + `AbortController`) to fetch `/api/v1/research/evaluations` client-side.
+  - **Dynamic Server-Side Rendered (SSR) per Request:** `/research/evaluations` (`export const dynamic = "force-dynamic"`) executes `loadEvaluationsOnServer()` on every HTTP request via `RESEARCH_API_ORIGIN` (`cache: "no-store"`) or Prisma Client ORM (`loadEvaluationsWithPrisma()`), and `/platform-status` (`dynamic = "force-dynamic"`) checks backend health server-side on each request.
+- **State & Lifecycle Management:**
+  - `AssessmentForm` (`src/app/assessment/page.tsx`) coordinates 5-step client validation (`src/lib/assessmentValidation.ts`), `withTimeout` deadlines, `AbortController` cleanup, and dual-model visualization tabs.
+  - `Workspace.tsx` keeps JWT access tokens exclusively in module memory (`src/lib/workspace.ts`), using `HttpOnly` refresh cookies (`refreshAccount`) and `afterStatusUpdate` event-loop scheduling before multipart uploads.
+  - `ImportLive.tsx` manages live batch tracking via `createImportStatusHandler` closures and WebSocket/polling `useEffect` cleanup.
+- **Security Headers & Proxy (`next.config.ts`):** Sets `poweredByHeader: false`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, CDN headers on static assets, and optional Docker internal proxy rewrites when `API_PROXY_TARGET` is configured.
+
+---
+
+## 4. API Gateway & FastAPI Backend
+
+All HTTP and WebSocket API routes are rooted at `/api/v1` in `backend/app/main.py`:
+- **Edge Routing (Vercel):** `vercel.json` rewrites `/api/(.*)` to `/api/index.py`, which re-exports `app` from `backend/app/main.py` alongside packaged `{artifacts/**,src/**,backend/**,configs/**,cardiovanta_ml/**}` files.
+- **Edge Routing (Docker Compose):** Next.js standalone server forwards `/api/:path*` to `http://backend:8000/api/:path*` (`API_PROXY_TARGET`), while Uvicorn serves `backend.app.main:app` with WebSocket support.
+- **Request Flow:**
+
+```mermaid
+sequenceDiagram
+    participant Browser as Next.js Client
+    participant Gateway as Edge Router or Next Rewrite
+    participant BodyLimit as WorkspaceBodyLimit Middleware
+    participant Monitor as MonitoringMiddleware
+    participant Endpoint as FastAPI Router Handler
+    participant Handlers as FastAPI Exception Handlers
+
+    Browser->>Gateway: Request to /api/v1/...
+    Gateway->>BodyLimit: Forward ASGI Scope
+    alt Body exceeds path limit before parse
+        BodyLimit-->>Browser: 413 Request is too large
+    else Within limit
+        BodyLimit->>Monitor: Replay buffered chunks
+        Monitor->>Endpoint: Assign request_id and execute route
+        alt RequestValidationError
+            Endpoint->>Handlers: validation_exception_handler
+            Handlers-->>Browser: 422 sanitized detail without raw input
+        else HTTPException or Containment Error
+            Endpoint->>Handlers: http_exception_handler or predictions_unavailable_handler
+            Handlers-->>Browser: Explicit status code without secret leakage
+        else Success
+            Endpoint-->>Browser: Semantic 200, 201, or 204 response
+        end
+    end
+```
+
+---
+
+## 5. Backend Service & Middleware Layers
+
+- **`WorkspaceBodyLimit` (`backend/app/api/body_limit.py`):** ASGI middleware inspecting `POST` and `PATCH` request bodies on `/api/v1/auth/`, `/api/v1/admin/`, `/api/v1/research/imports`, and `/api/v1/support/` prior to JSON parsing or disk spooling (`270,000 B` for imports; `65,536 B` for other protected routes), returning `413` early.
+- **`MonitoringMiddleware` (`backend/app/api/middleware.py`):** Injects a UUID `request_id`, measures latency, and logs only safe structured metadata (`type(e).__name__`, `status_code`, `endpoint`) without logging clinical fields or secrets.
+- **`CORSMiddleware` (`backend/app/main.py`):** Configured explicitly from `settings.CORS_ORIGINS`, exposing `X-Explanation-Token` so the browser reads the short-lived AI capability JWT cleanly.
+- **Lazy Dependency Isolation:** `backend/app/db/postgres.py`, `backend/app/db/mongo.py`, `backend/app/services/shared.py`, `backend/app/ai/client.py`, `backend/app/api/endpoints/oauth.py`, and `backend/app/api/endpoints/payments.py` import optional third-party SDKs/drivers lazily so stateless inference starts cleanly with `api/requirements.txt` alone.
+
+---
+
+## 6. Authentication & Authorization Architecture
+
+```mermaid
+sequenceDiagram
+    participant Client as Browser Memory State
+    participant Accounts as Accounts / OAuth Router
+    participant Redis as Redis Rate Limiter
+    participant Auth as auth/security.py
+    participant DB as PostgreSQL Accounts Tables
+    participant Google as Google OIDC
+
+    alt Email and Password Login or Registration
+        Client->>Accounts: POST /api/v1/auth/login with Origin header
+        Accounts->>Auth: require_auth() and check_origin()
+        Accounts->>Redis: limit("auth", ip) and limit("account-login", email)
+        Accounts->>Auth: Argon2id password_matches(password, hash or DUMMY_HASH)
+        Accounts->>Auth: new_session(db, user, response)
+        Auth->>DB: Insert RefreshSession token_hash
+        Auth-->>Client: 200 JSON short-lived HS256 access_token and HttpOnly cv_refresh cookie
+    else Google OpenID Connect Login
+        Client->>Accounts: GET /api/v1/auth/google
+        Accounts->>DB: Store hashed 5-min OAuthFlow with PKCE S256 state
+        Accounts-->>Client: 302 Redirect to Google + cv_oauth cookie
+        Client->>Google: Authenticate user
+        Google-->>Accounts: GET /api/v1/auth/google/callback?code=...&state=...
+        Accounts->>DB: DELETE ... RETURNING atomic OAuthFlow consumption
+        Accounts->>Google: Exchange code_verifier and verify RS256 ID token + nonce
+        Accounts->>Auth: new_session() creating viewer if new email
+        Accounts-->>Client: 303 Redirect to /research/workspace with cv_refresh cookie
+    end
+```
+
+- **Password Security (`backend/app/auth/security.py`):** Argon2id (`Type.ID`, `time_cost=3`, `memory_cost=65536`, `parallelism=2`) with per-user salts, transparent rehash-on-login, and constant-time dummy verification (`DUMMY_HASH`). Password changes increment `token_version` and revoke all active refresh sessions.
+- **Access & Refresh Tokens:** Access JWTs (`HS256`, 60–900s, `sub`, `iss`, `aud`, `iat`, `nbf`, `exp`, `jti`, `ver`) remain strictly in JS memory. Refresh tokens are random `urlsafe(48)` secrets stored as SHA-256 digests in `refresh_sessions` inside `HttpOnly`, `SameSite=Strict`, `Secure` cookies (`path=/api/v1/auth`). Replay of a consumed refresh token revokes the entire user session family immediately (`401`).
+- **RBAC (`require_roles`):** Authoritative roles (`viewer`, `researcher`, `admin`) live in `user_roles` in PostgreSQL rather than trusting unverified JWT claims.
+
+---
+
+## 7. PostgreSQL Architecture
+
+PostgreSQL stores **non-patient relational metadata only**, split into two logical schemas initialized via ordered SQL migrations (`backend/app/db/migrate.py` tracked in `schema_migrations`):
+1. **Research Schema (`001_research_schema.sql`, `002_research_seed.sql`):** `model_versions` (1:N `evaluations`), `cohorts` (1:N `evaluations`), `evaluations` (1:N `metrics`, cascading deletes on metrics), and composite unique keys preventing duplicate model evaluations.
+   - Read-only queries run in `backend/app/db/research.py` (`EVALUATION_TABLE_SQL` INNER JOINs, `VERSION_COVERAGE_SQL` LEFT JOIN + GROUP BY + ARRAY_AGG, `UNEVALUATED_COHORTS_SQL` anti-join).
+   - Server-side Next.js SSR can alternatively query these exact tables read-only via Prisma Client (`prisma/schema.prisma`, `src/lib/prismaResearch.ts`) without running Prisma migrations.
+2. **Accounts & Operations Schema (`003_accounts_operations.sql`):** Normalized `users`, `roles`, `user_roles` M:N join table, `oauth_accounts`, `oauth_flows`, `refresh_sessions`, `upload_batches`, `support_payments`, `payment_events`, and `maintenance_runs`, managed through SQLAlchemy 2 (`backend/app/db/orm.py`).
+
+```mermaid
+erDiagram
+    model_versions ||--o{ evaluations : has
+    cohorts ||--o{ evaluations : evaluated_on
+    evaluations ||--o{ metrics : records
+    users ||--o{ user_roles : assigned
+    roles ||--o{ user_roles : grants
+    users ||--o{ oauth_accounts : links
+    users ||--o{ refresh_sessions : holds
+    users ||--o{ upload_batches : owns
+    support_payments ||--o{ payment_events : logs
+```
+
+---
+
+## 8. MongoDB Architecture
+
+MongoDB 7 (replica set `rs0`) stores anonymous explanation feedback (`backend/app/db/mongo.py`, `backend/app/db/mongo_setup.py`, `backend/app/api/endpoints/feedback.py`):
+- **Schema Validation:** Strict `$jsonSchema` validators (`validationLevel: "strict"`, `validationAction: "error"`, `additionalProperties: false`) block any unexpected or clinical field at the database engine boundary in both `explanation_feedback` and `feedback_events`.
+- **Embedding vs. Referencing:** Fixed-size metadata (`metadata: {surface: "assessment", schema_version: 1}`) is **embedded** directly in `explanation_feedback`, whereas unbounded mutation history (`created`, `updated`, changed `fields[]`) is **referenced** by `feedback_id: ObjectId` in `feedback_events`.
+- **Transactions, Indexes & Aggregation:**
+  - `create_feedback` (`201`), `update_feedback` (`200`), and `delete_feedback` (`204`) wrap parent writes and `feedback_events` inserts/deletes in a single MongoDB replica-set transaction.
+  - Compound indexes (`feedback_section_created`, `feedback_version_created`, `events_parent_created`) plus `feedback_section_1` enable index-only sort order without blocking in-memory sorts.
+  - `GET /api/v1/feedback/summary` executes a server-side `$match` (optional) → `$group` → `$sort` aggregation pipeline.
+
+---
+
+## 9. Redis Architecture
+
+Implemented in `backend/app/services/shared.py` and `backend/app/ai/security.py`:
+- **Distributed Atomic Rate Limiting (`LIMIT_SCRIPT`):** Single Lua script atomically executes `INCR` and sets `EXPIRE` on new window keys (`cv:limit:<scope>:<sha256(identity)>`). Protects auth, password change, OAuth, imports, uploads, checkout, WebSockets, and AI endpoints. **Fails closed (`503`)** if Redis is unreachable so security controls cannot degrade open.
+- **Public Research Cache (`CACHE_KEY = "cv:research:evaluations:v1"`):** Read-through cache (`cache_read`, `cache_write`, TTL `RESEARCH_CACHE_TTL` default `300s`) serving `/api/v1/research/evaluations` (`X-Cache: HIT` / `MISS`), invalidated by `invalidate_research()` after CSV imports. Degrades gracefully to direct SQL reads if Redis is down, never caching clinical inputs or tokens.
+- **Shared AI Usage Quotas (`RESERVE_SCRIPT`, `COMPLETE_SCRIPT`):** When `REDIS_URL` is configured, AI attempt caps (max 3 per token, global daily and per-minute quotas) execute atomically via Redis Lua scripts sharing one cluster hash slot.
+
+---
+
+## 10. ML Inference & Model Registry
+
+The decoupled Python package `cardiovanta_ml` encapsulates model contracts, cryptographic loading, and deterministic inference:
+- **Zero-Trust Registry (`load_model`):** Resolves explicit `MODEL_ID` + `MODEL_VERSION` (`cardiovanta-lr13@1.1.1`) without "latest" fallbacks, prevents path traversal, validates `artifacts/model-1.1.1/checksums.sha256`, and refuses deserialization if any file digest mismatches.
+- **Portable JSON Runtime (`portable_json`):** Version `1.1.1` exports calibrated logistic parameters and frozen development statistics as portable JSON, eliminating runtime dependencies on `scikit-learn`, `scipy`, or `pandas` in Vercel serverless bundles (`api/requirements.txt`).
+- **Dual Explainability & Containment:** Computes calibrated $P(\text{disease present})$, additive linear log-odds contributions, closed-form linear SHAP-equivalent attributions relative to the 242-sample Cleveland baseline, and empirical development-range bounds, gated behind `configs/prediction_service.json`.
+
+---
+
+## 11. AI/LLM Integration
+
+```mermaid
+sequenceDiagram
+    participant Predict as POST /api/v1/predict
+    participant Client as AIExplanation UI
+    participant AIAPI as POST /api/v1/ai/explanation
+    participant Quota as Redis or SQLite Reservation
+    participant OpenAI as OpenAI chat.completions.parse
+
+    Predict-->>Client: JSON PredictResponse + header X-Explanation-Token JWT
+    Client->>AIAPI: POST {token} after user disclosure click
+    AIAPI->>AIAPI: Check !VERCEL and LLM_ENABLED and 8KiB limit
+    AIAPI->>AIAPI: Verify HS256 JWT (iss, aud, exp<=300s, allowlisted factors)
+    AIAPI->>Quota: Atomically reserve attempt (max 3, daily/min limits)
+    AIAPI->>OpenAI: Fixed SYSTEM explanation-v1 + serialized JSON + ExplanationContent schema
+    OpenAI-->>AIAPI: Parsed structured output
+    AIAPI->>AIAPI: Verify finish_reason=stop, no refusal, exact feature/direction match
+    AIAPI->>Quota: complete(token, succeeded=true or release on failure)
+    AIAPI-->>Client: 200 ExplanationResponse (no clinical storage or logging)
+```
+
+- **Strict Boundaries:** Only derived probability, outcome identifier, and feature contribution directions leave the browser; no free-form prompts, tools, RAG embeddings, streaming SSE, or multi-step agent loops exist.
+- **Serverless Safety Guard:** `client.available()` disables AI on Vercel (`os.getenv("VERCEL")`) unless explicitly replaced by shared durable quota storage and privacy sign-off.
+
+---
+
+## 12. Research Import & File-Upload Pipeline
+
+```mermaid
+flowchart LR
+    Create["POST /research/imports creates UploadBatch status=ready"]
+    Validate["POST /imports/id/file checks researcher role, Origin, 413 limit, lock row, status=validating"]
+    Parse["parse_csv enforces <=256KiB, <=500 rows, allowlists, valid Decimal bounds"]
+    Tx["PostgreSQL Transaction writes evaluations and metrics via write_rows"]
+    Cache["invalidate_research clears Redis CACHE_KEY"]
+    Done["Commit UploadBatch status=completed and row_count"]
+    Fail["Rollback DB and mark UploadBatch status=failed"]
+
+    Create --> Validate --> Parse
+    Parse -->|"Valid"| Tx
+    Parse -->|"422 / 413 / 409"| Fail
+    Tx -->|"Success"| Done --> Cache
+    Tx -->|"Conflict / DB Error"| Fail
+```
+
+- Every CSV column must match the exact 8-column research template (`model_id`, `model_version`, `cohort_code`, `evaluation_method`, `evaluation_date`, `source`, `metric_name`, `metric_value`); free text and patient columns are rejected (`422`).
+
+---
+
+## 13. Payment & External Integrations
+
+Optional Stripe integration (`backend/app/api/endpoints/payments.py`, `src/components/research/Support.tsx`):
+- Strictly locked to Stripe test mode (`settings.STRIPE_SECRET_KEY.startswith("sk_test_")`, `event["livemode"] is False`).
+- `POST /api/v1/support/checkout` enforces `Origin`, Redis rate limits, amount allowlist (`500`, `1000`, `2500` cents), UUID `request_key` idempotency against `support_payments`, and Stripe `idempotency_key="cv-support-{key}"`.
+- Redirect return URLs (`/support?checkout=returned`) are explicitly advisory only; `SupportPayment.status` transitions to `"paid"` or `"failed"` strictly inside verified HMAC `POST /api/v1/support/webhook` events recorded idempotently in `payment_events`.
+
+---
+
+## 14. WebSocket & HTTP Polling Architecture
+
+- **ASGI Host / Docker Compose Profile:** `backend/app/api/endpoints/realtime.py` exposes `WS /api/v1/research/imports/{batch_id}/live`. Handshake checks `REALTIME_ENABLED` (`1008`) and exact `Origin` before `accept()`, authenticates first-frame `{"token": "<JWT>"}` (preventing tokens in URLs/logs), enforces Redis rate limit and batch ownership, and streams PostgreSQL `UploadBatch` state snapshots plus periodic heartbeats.
+- **Vercel Serverless Runtime Fallback:** Because Vercel Functions are stateless and cannot hold persistent WebSocket servers, `ImportLive.tsx` detects `1008` refusal or `SOCKET_ATTEMPTS = 3` connection failures and transitions automatically via module flag `socketsUnavailable` to authenticated HTTP snapshot polling (`GET /api/v1/research/imports/{batch_id}` every `POLL_MS = 3000ms` with exponential error backoff up to `15s` and `useEffect` cleanup).
+
+---
+
+## 15. Scheduled Job Architecture
+
+- **`vercel.json` Cron Schedule:** Triggers `GET /api/v1/maintenance/daily` daily at `03:00 UTC` (`"0 3 * * *"`).
+- **Authorization & Idempotency (`backend/app/api/endpoints/maintenance.py`):** Requires `CRON_SECRET` ($\ge 32$ chars, failing `503` if unset) verified via constant-time `hmac.compare_digest` (`401` otherwise). On PostgreSQL, `pg_advisory_xact_lock(530051)` serializes overlapping deliveries and `MaintenanceRun` (`run_date` PK) guarantees one cleanup per UTC date (`status: "completed"` then `"already_completed"`).
+- **GitHub Actions Audit Schedule (`.github/workflows/scheduled-dependency-audit.yml`):** Weekly read-only cron (`"23 8 * * 1"`, Mondays `08:23 UTC`) + `workflow_dispatch`.
+- **Verification Boundary:** Scheduled route auth and 6-thread concurrent PostgreSQL advisory-lock idempotency are verified in CI; a live hosted Vercel Cron execution requires production deployment with `CRON_SECRET` set and has not been observed externally.
+
+---
+
+## 16. Docker & Deployment Architecture
+
+```mermaid
+flowchart TB
+    subgraph VercelDeploy["Production Profile: Vercel Serverless"]
+        VEdge["Vercel CDN + Edge Rewrites (/api/* -> api/index.py)"]
+        VNext["Next.js 16 SSR/SSG Runtime (Node 24)"]
+        VPy["Vercel Python 3.12 Serverless ASGI (api/requirements.txt)"]
+        VCron["Vercel Cron (0 3 * * *)"]
+        VPoll["Polling Fallback when WS unsupported"]
+        VCron --> VPy
+        VEdge --> VNext
+        VEdge --> VPy
+        VNext -.->|"ImportLive auto-fallback"| VPoll
+    end
+
+    subgraph DockerDeploy["Full-Stack ASGI Profile: Docker Compose (docker-compose.yml)"]
+        DFront["frontend (Dockerfile: Node 24 standalone, uid node, :3000)"]
+        DBack["backend (backend/Dockerfile: Uvicorn ASGI, uid cardio, :8000)"]
+        DMig["migrate (one-shot backend.app.db.setup)"]
+        DPG["postgres:16 + healthcheck"]
+        DMongo["mongo:7 rs0 + mongo-init replica setup"]
+        DRedis["redis:7-alpine AOF + healthcheck"]
+        DFront -->|"API_PROXY_TARGET + SSR RESEARCH_API_ORIGIN"| DBack
+        DFront -.->|"Live WS /api/v1/research/imports/*/live"| DBack
+        DMig --> DPG
+        DMig --> DMongo
+        DBack --> DPG
+        DBack --> DMongo
+        DBack --> DRedis
+    end
+```
+
+---
+
+## 17. CI/CD & Verification Workflow
+
+Five automated workflows in `.github/workflows/`:
+1. **`verify.yml` (`CI Verification`):**
+   - `verify-backend` (`Backend, ML package & contracts (production Python)`): Sparse checkout enforcing data quarantine, PostgreSQL 16 + Redis 7 + MongoDB 7 `rs0` containers, `verify_kalvium_evidence.py`, `test_classification.py --check`, `generate.py --check`, `pip-audit`, and `pytest` across all `ci_safe` tests.
+   - `quarantined-research-tests`: Python 3.11 research stack under quarantine guard.
+   - `verify-frontend`: PostgreSQL 16 service container, Prisma Client generation, `tsc --noEmit`, Jest (`--runInBand` including real Postgres Prisma integration), `npm run build`, and `npm audit --audit-level=low`.
+   - `deploy` & `verify-production`: Pinned Vercel CLI prebuilt deployment on pushes to `main` (skipped on PRs).
+2. **`docker-backend.yml` / `workspace-containers.yml`:** Build Dockerfiles, verify container `HEALTHCHECK`, bring up Docker Compose, apply SQL & Mongo setup, verify `/research`, SSR `/research/evaluations`, authenticated RBAC + upload + real WS status frames, and check `X-Forwarded-For` proxy safety.
+3. **`vercel-linux-build.yml` & `scheduled-dependency-audit.yml`:** Clean Linux Vercel bundle validation and weekly dependency CVE checks.
+
+---
+
+## 18. Environment, Secrets Management & Security Boundaries
+
+- **`backend/app/core/config.py`:** `Settings(BaseSettings)` separates non-secret config (`MODEL_ID`, `MODEL_VERSION`, `JWT_ISSUER`, `APP_ORIGIN`, `RESEARCH_CACHE_TTL`, etc.) from `SECRET_SETTINGS` (`DATABASE_URL`, `MONGODB_URI`, `OPENAI_API_KEY`, `AI_SIGNING_KEY`, `REDIS_URL`, `JWT_SIGNING_KEY`, `GOOGLE_CLIENT_SECRET`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `CRON_SECRET`), all typed `Optional[SecretStr] = None`.
+- **Fail-Safe Guardrails:** Blank strings coerce to `None`; `__repr__`/`__str__` mask secrets (`**********`); production mode (`ENVIRONMENT != "development"`) forbids insecure auth cookies (`COOKIE_SECURE=True`, HTTPS `APP_ORIGIN`); no secrets are prefixed `NEXT_PUBLIC_`.

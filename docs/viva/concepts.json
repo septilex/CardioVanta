@@ -5,15 +5,52 @@
     "category": "AI App Engineering —",
     "points": 0.2,
     "initial": "PARTIAL",
-    "evidence": "`backend/app/ai/client.py` already integrates OpenAI, but availability is disabled on Vercel. Complete deployment-safe usage control.",
+    "evidence": "LLM API integration is implemented in backend/app/ai/client.py using the official AsyncOpenAI SDK (chat.completions.parse with 20s SDK timeout, 25s outer asyncio deadline, max_retries=0, store=False) and exposed via backend/app/api/endpoints/ai_explanation.py (status, explanation) behind signed HS256 capability tokens and atomic reservation quotas.",
     "source": "backend/app/ai/client.py",
     "symbol": "available, provider_parse, explain",
-    "tests": "backend/tests/test_ai_explanation.py; backend/tests/test_workspace_security.py; backend/tests/test_workspace_services.py",
+    "tests": "backend/tests/test_ai_explanation.py; backend/tests/test_workspace_security.py; backend/tests/test_workspace_services.py; __tests__/ai-explanation.test.tsx",
     "meaning": "An LLM API consumes derived model output to produce an optional educational explanation. Provider calls are bounded, structured and store=False.",
     "demo": "Run the mocked provider success, timeout and invalid-output tests; configure Redis and OpenAI, request a prediction token, then request its explanation. Replaying a completed token returns 429.",
     "configuration": "LLM_ENABLED=true, OPENAI_API_KEY, OPENAI_MODEL, AI_SIGNING_KEY, REDIS_URL",
     "pending": "Shared Redis reservation verified against real Redis (one of 12 concurrent reservations wins). The OpenAI provider itself is mocked; a live call needs the owner's API key.",
-    "final": "NEEDS_CREDENTIALS"
+    "final": "NEEDS_CREDENTIALS",
+    "limitation": "Exercised with a mocked AsyncOpenAI transport; live provider calls require LLM_ENABLED=true, OPENAI_API_KEY, OPENAI_MODEL, and non-Vercel durable quota storage.",
+    "source_refs": [
+      {
+        "path": "backend/app/ai/client.py",
+        "symbols": [
+          "available",
+          "provider_parse",
+          "explain",
+          "ExplanationError"
+        ]
+      },
+      {
+        "path": "backend/app/api/endpoints/ai_explanation.py",
+        "symbols": [
+          "status",
+          "explanation"
+        ]
+      }
+    ],
+    "test_refs": [
+      {
+        "path": "backend/tests/test_ai_explanation.py",
+        "tests": [
+          "test_disabled",
+          "test_missing_key",
+          "test_success",
+          "test_sdk_timeout_and_rate_limit_mapping"
+        ]
+      },
+      {
+        "path": "__tests__/ai-explanation.test.tsx",
+        "tests": [
+          "disabled availability",
+          "loading, failure, retry and success preserve result"
+        ]
+      }
+    ]
   },
   {
     "number": 2,
@@ -21,7 +58,7 @@
     "category": "AI App Engineering —",
     "points": 0.2,
     "initial": "FULL",
-    "evidence": "`backend/app/ai/prompts/explanation_v1.py` contains a carefully constrained system prompt.",
+    "evidence": "Prompt engineering is implemented in backend/app/ai/prompts/explanation_v1.py (VERSION = explanation-v1 and fixed SYSTEM role instructing plain-English educational explanations, separating untrusted JSON data from instructions, prohibiting tool calls/diagnosis, and enforcing exact feature/direction alignment).",
     "source": "backend/app/ai/prompts/explanation_v1.py",
     "symbol": "SYSTEM, VERSION",
     "tests": "backend/tests/test_ai_explanation.py",
@@ -29,7 +66,32 @@
     "demo": "Open SYSTEM alongside provider_parse; inspect the separate system/user messages and the tests for invalid provider responses. Explain why user content cannot replace the system instructions.",
     "configuration": "None",
     "pending": "",
-    "final": "FULL"
+    "final": "FULL",
+    "limitation": "Prompt controls reduce output drift but cannot alone prove medical accuracy of generated prose.",
+    "source_refs": [
+      {
+        "path": "backend/app/ai/prompts/explanation_v1.py",
+        "symbols": [
+          "VERSION",
+          "SYSTEM"
+        ]
+      },
+      {
+        "path": "backend/app/ai/client.py",
+        "symbols": [
+          "provider_parse"
+        ]
+      }
+    ],
+    "test_refs": [
+      {
+        "path": "backend/tests/test_ai_explanation.py",
+        "tests": [
+          "test_prompt",
+          "test_invalid"
+        ]
+      }
+    ]
   },
   {
     "number": 3,
@@ -37,7 +99,7 @@
     "category": "AI App Engineering —",
     "points": 0.2,
     "initial": "FULL",
-    "evidence": "`backend/app/ai/schemas.py` and `client.py` implement Pydantic structured output parsing.",
+    "evidence": "Structured outputs are enforced in backend/app/ai/schemas.py (StrictModel, Factor, ExplainedFactor, ExplanationContent passed as response_format, and ExplanationResponse adding fixed disclaimers and prompt_version) alongside backend/app/ai/client.py::explain refusal and factor-order verification.",
     "source": "backend/app/ai/schemas.py",
     "symbol": "ExplanationContent, ExplanationResponse",
     "tests": "backend/tests/test_ai_explanation.py",
@@ -45,7 +107,35 @@
     "demo": "Run the valid-response and malformed/direction-mismatch tests; only schema-valid content reaches the browser.",
     "configuration": "None",
     "pending": "",
-    "final": "FULL"
+    "final": "FULL",
+    "limitation": "Strict Pydantic validation establishes structural conformance, not independent clinical verification of generated prose.",
+    "source_refs": [
+      {
+        "path": "backend/app/ai/schemas.py",
+        "symbols": [
+          "StrictModel",
+          "ExplanationRequest",
+          "ExplanationContent",
+          "ExplanationResponse"
+        ]
+      },
+      {
+        "path": "backend/app/ai/client.py",
+        "symbols": [
+          "explain"
+        ]
+      }
+    ],
+    "test_refs": [
+      {
+        "path": "backend/tests/test_ai_explanation.py",
+        "tests": [
+          "test_schema_constraints",
+          "test_refusal",
+          "test_success"
+        ]
+      }
+    ]
   },
   {
     "number": 4,
@@ -200,7 +290,7 @@
     "category": "Auth & Security —",
     "points": 0.2,
     "initial": "MISSING",
-    "evidence": "Implement Google OAuth/OIDC login.",
+    "evidence": "OAuth / 3rd-party login is implemented in backend/app/api/endpoints/oauth.py using Authlib OIDC: google_client configures Google OpenID Connect with S256 PKCE; start stores a one-use hashed flow cookie; callback verifies state, nonce, issuer, audience, expiry, and RS256 ID-token signature; resolve_account requires authenticated linking for existing email accounts.",
     "source": "backend/app/api/endpoints/oauth.py",
     "symbol": "start, callback, resolve_account",
     "tests": "backend/tests/test_workspace_oauth.py",
@@ -208,7 +298,30 @@
     "demo": "Run the mocked Google flow with real RSA/nonce validation. Wrong state, nonce, issuer, audience, expiry or signature redirects to a safe failure state; a valid fixture creates a viewer.",
     "configuration": "AUTH_ENABLED, DATABASE_URL, REDIS_URL, JWT_SIGNING_KEY; SQL migration 003; HTTPS APP_ORIGIN and secure cookies in production; GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and registered /api/v1/auth/google/callback",
     "pending": "State, PKCE, nonce and ID-token checks are tested with real RSA-signed fixtures; no live Google sign-in has been performed (needs the owner's OAuth client).",
-    "final": "NEEDS_CREDENTIALS"
+    "final": "NEEDS_CREDENTIALS",
+    "limitation": "State, PKCE, nonce, and RS256 ID-token checks are verified with synthetic RSA fixtures; live Google sign-in requires GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET.",
+    "source_refs": [
+      {
+        "path": "backend/app/api/endpoints/oauth.py",
+        "symbols": [
+          "google_client",
+          "start",
+          "login",
+          "link",
+          "resolve_account",
+          "callback"
+        ]
+      }
+    ],
+    "test_refs": [
+      {
+        "path": "backend/tests/test_workspace_oauth.py",
+        "tests": [
+          "test_google_callback_real_claim_validation",
+          "test_secure_linking_never_matches_email_implicitly"
+        ]
+      }
+    ]
   },
   {
     "number": 7,
@@ -267,7 +380,7 @@
     "category": "Auth & Security —",
     "points": 0.2,
     "initial": "PARTIAL",
-    "evidence": "Existing AI usage quotas use SQLite. Upgrade to shared, deployment-safe rate limiting and cover other protected endpoints.",
+    "evidence": "Rate limiting is implemented in backend/app/services/shared.py using an atomic Redis Lua script (LIMIT_SCRIPT, limit, anonymous_id) with fail-closed 503/429 behavior across auth, password, OAuth, imports, checkout, WebSockets, and AI quotas (backend/app/ai/security.py::RESERVE_SCRIPT).",
     "source": "backend/app/services/shared.py",
     "symbol": "LIMIT_SCRIPT, limit, anonymous_id; AI RESERVE_SCRIPT",
     "tests": "backend/tests/test_workspace_security.py; backend/tests/test_workspace_services.py",
@@ -275,7 +388,40 @@
     "demo": "Run concurrent attempts: only the configured allowance succeeds, others get 429 with Retry-After. Disconnect Redis: protected work fails closed with 503.",
     "configuration": "REDIS_URL; TEST_REDIS_URL must use dedicated DB 15; CLIENT_IP_HEADER=x-real-ip on Vercel only",
     "pending": "Verified 2026-11-28 against real disposable PostgreSQL 16.6, MongoDB 7.0.14 (replica set) and Redis 5.0.14; CI runs the same tests against service containers. Exactly 7 of 40 concurrent attempts succeed. A spoofed X-Forwarded-For through the Compose Next.js proxy was shown to pass through unchanged, so CLIENT_IP_HEADER stays unset there.",
-    "final": "FULL"
+    "final": "FULL",
+    "limitation": "Requires REDIS_URL; endpoints calling limit() fail closed with 503 when Redis is unavailable.",
+    "source_refs": [
+      {
+        "path": "backend/app/services/shared.py",
+        "symbols": [
+          "LIMIT_SCRIPT",
+          "limit",
+          "anonymous_id"
+        ]
+      },
+      {
+        "path": "backend/app/ai/security.py",
+        "symbols": [
+          "RESERVE_SCRIPT",
+          "reserve"
+        ]
+      }
+    ],
+    "test_refs": [
+      {
+        "path": "backend/tests/test_workspace_security.py",
+        "tests": [
+          "test_rate_limit_concurrency_ttl_and_outage",
+          "test_client_identity_ignores_forwarded_headers_by_default"
+        ]
+      },
+      {
+        "path": "backend/tests/test_workspace_services.py",
+        "tests": [
+          "test_real_redis_atomic_rate_cache_expiry_and_ai"
+        ]
+      }
+    ]
   },
   {
     "number": 9,
@@ -283,7 +429,7 @@
     "category": "Auth & Security —",
     "points": 0.2,
     "initial": "MISSING",
-    "evidence": "Implement admin, researcher, and viewer roles with backend authorization checks.",
+    "evidence": "Role-based authorization checks are implemented in backend/app/auth/security.py (current_user, require_roles) enforcing authoritative PostgreSQL roles across endpoints in backend/app/api/endpoints/imports.py (researcher) and backend/app/api/endpoints/accounts.py (users, set_role).",
     "source": "backend/app/auth/security.py",
     "symbol": "current_user, require_roles",
     "tests": "backend/tests/test_workspace_security.py; backend/tests/test_workspace_workflows.py",
@@ -291,7 +437,46 @@
     "demo": "Call an import route anonymously (401), as viewer (403), then as researcher (allowed). A researcher cannot list admin users; a signed fabricated role claim cannot grant access.",
     "configuration": "AUTH_ENABLED, DATABASE_URL, REDIS_URL, JWT_SIGNING_KEY; SQL migration 003; HTTPS APP_ORIGIN and secure cookies in production",
     "pending": "",
-    "final": "FULL"
+    "final": "FULL",
+    "limitation": "Requires AUTH_ENABLED=true, DATABASE_URL, REDIS_URL, and JWT_SIGNING_KEY.",
+    "source_refs": [
+      {
+        "path": "backend/app/auth/security.py",
+        "symbols": [
+          "current_user",
+          "require_roles"
+        ]
+      },
+      {
+        "path": "backend/app/api/endpoints/imports.py",
+        "symbols": [
+          "researcher",
+          "create_batch"
+        ]
+      },
+      {
+        "path": "backend/app/api/endpoints/accounts.py",
+        "symbols": [
+          "users",
+          "set_role"
+        ]
+      }
+    ],
+    "test_refs": [
+      {
+        "path": "backend/tests/test_workspace_security.py",
+        "tests": [
+          "test_registration_refresh_replay_and_role_guard",
+          "test_jwt_signature_algorithm_and_role_claims"
+        ]
+      },
+      {
+        "path": "backend/tests/test_workspace_workflows.py",
+        "tests": [
+          "test_upload_auth_and_body_bound"
+        ]
+      }
+    ]
   },
   {
     "number": 10,
@@ -299,15 +484,48 @@
     "category": "Backend & System Design —",
     "points": 0.2,
     "initial": "FULL",
-    "evidence": "`api/index.py` and `vercel.json` configure the FastAPI serverless application.",
-    "source": "api/index.py",
-    "symbol": "app export; vercel.json rewrites",
+    "evidence": "Backend deployment is configured via vercel.json (rewriting /api/(.*) to api/index.py and packaging artifacts, backend, configs, and cardiovanta_ml) serving FastAPI from backend/app/main.py with pinned runtime deps verified by backend/tests/test_r3_deployment.py and backend/tests/test_portable_model.py.",
+    "source": "vercel.json",
+    "symbol": "rewrites, functions; api/index.py app export",
     "tests": "backend/tests/test_r3_deployment.py; backend/tests/test_portable_model.py",
     "meaning": "A serverless ASGI entry point serves FastAPI while packaging the immutable portable model and runtime dependencies.",
-    "demo": "Inspect /api rewrites, run deployment configuration and minimal-runtime tests, then GET /api/v1/health locally: status ok. No new Vercel deployment was performed.",
+    "demo": "Inspect /api rewrites in vercel.json and api/index.py, run deployment configuration and minimal-runtime tests, then GET /api/v1/health locally: status ok. No new Vercel deployment was performed.",
     "configuration": "Vercel project settings for deployment",
     "pending": "",
-    "final": "FULL"
+    "final": "FULL",
+    "limitation": "Deployment bundle configuration and local health/inference checks pass; live Vercel publication occurs via CD on main.",
+    "source_refs": [
+      {
+        "path": "vercel.json",
+        "symbols": [
+          "rewrites",
+          "functions"
+        ]
+      },
+      {
+        "path": "backend/app/main.py",
+        "symbols": [
+          "app",
+          "health_check"
+        ]
+      }
+    ],
+    "test_refs": [
+      {
+        "path": "backend/tests/test_r3_deployment.py",
+        "tests": [
+          "test_vercel_config_includes_runtime_resources",
+          "test_bundle_resolves_registry_inside_function_and_serves_pinned_model",
+          "test_production_python_runtime_is_pinned_and_vercel_supported"
+        ]
+      },
+      {
+        "path": "backend/tests/test_portable_model.py",
+        "tests": [
+          "test_api_serves_without_scikit_learn_scipy_or_pandas"
+        ]
+      }
+    ]
   },
   {
     "number": 11,
@@ -315,7 +533,7 @@
     "category": "Backend & System Design —",
     "points": 0.2,
     "initial": "MISSING",
-    "evidence": "Add safe CSV upload and research-metadata import functionality.",
+    "evidence": "File upload handling is implemented in backend/app/api/endpoints/imports.py (create_batch, batch_status, upload) and backend/app/services/imports.py (parse_csv, write_rows): validates filenames, content types, UTF-8 decoding, 256 KiB / 500-row bounds, allowlisted metadata, and atomic transactional PostgreSQL writes.",
     "source": "backend/app/api/endpoints/imports.py",
     "symbol": "upload; parse_csv and write_rows in services/imports.py",
     "tests": "backend/tests/test_workspace_workflows.py; backend/tests/test_workspace_services.py; __tests__/workspace.test.tsx",
@@ -323,7 +541,45 @@
     "demo": "Sign in as researcher, create an import, submit the header template with approved metadata. Valid rows commit; unknown columns, invalid UTF-8, unsafe filenames and duplicate metrics fail without partial writes.",
     "configuration": "AUTH_ENABLED, DATABASE_URL, REDIS_URL, JWT_SIGNING_KEY; SQL migration 003; HTTPS APP_ORIGIN and secure cookies in production; existing model/cohort records",
     "pending": "Verified 2026-11-28 against real disposable PostgreSQL 16.6, MongoDB 7.0.14 (replica set) and Redis 5.0.14; CI runs the same tests against service containers. End to end through the standalone Next.js proxy: upload 200, two rows committed.",
-    "final": "FULL"
+    "final": "FULL",
+    "limitation": "Requires researcher or admin account with DATABASE_URL and REDIS_URL configured.",
+    "source_refs": [
+      {
+        "path": "backend/app/api/endpoints/imports.py",
+        "symbols": [
+          "create_batch",
+          "batch_status",
+          "upload"
+        ]
+      },
+      {
+        "path": "backend/app/services/imports.py",
+        "symbols": [
+          "parse_csv",
+          "write_rows",
+          "MAX_BYTES",
+          "MAX_ROWS"
+        ]
+      }
+    ],
+    "test_refs": [
+      {
+        "path": "backend/tests/test_workspace_workflows.py",
+        "tests": [
+          "test_csv_security",
+          "test_valid_csv",
+          "test_upload_auth_and_body_bound",
+          "test_upload_transaction_and_duplicate"
+        ]
+      },
+      {
+        "path": "__tests__/workspace.test.tsx",
+        "tests": [
+          "research CSV workflow creates a batch and submits multipart data",
+          "oversized uploads are rejected before a batch is created"
+        ]
+      }
+    ]
   },
   {
     "number": 12,
@@ -431,15 +687,51 @@
     "category": "Backend & System Design —",
     "points": 0.2,
     "initial": "FULL",
-    "evidence": "`backend/app/api/middleware.py` implements monitoring middleware and request IDs.",
+    "evidence": "Middleware is implemented in backend/app/api/middleware.py (MonitoringMiddleware injecting request_id and latency tracking) and backend/app/api/body_limit.py (WorkspaceBodyLimit enforcing size limits before body parsing), registered on app in backend/app/main.py.",
     "source": "backend/app/api/middleware.py",
     "symbol": "MonitoringMiddleware; WorkspaceBodyLimit",
-    "tests": "tests/test_monitoring.py; backend/tests/test_workspace_workflows.py",
+    "tests": "tests/test_monitoring.py; backend/tests/test_workspace_workflows.py; backend/tests/test_http_status_codes.py",
     "meaning": "Middleware wraps requests for cross-cutting behavior such as request IDs, monitoring and pre-parser body limits.",
     "demo": "Inspect middleware registration, request ID tests and the oversized auth request test. Bodies exceeding the cap are rejected before endpoint processing.",
     "configuration": "None",
     "pending": "",
-    "final": "FULL"
+    "final": "FULL",
+    "limitation": "None.",
+    "source_refs": [
+      {
+        "path": "backend/app/api/middleware.py",
+        "symbols": [
+          "MonitoringMiddleware"
+        ]
+      },
+      {
+        "path": "backend/app/api/body_limit.py",
+        "symbols": [
+          "WorkspaceBodyLimit"
+        ]
+      },
+      {
+        "path": "backend/app/main.py",
+        "symbols": [
+          "app"
+        ]
+      }
+    ],
+    "test_refs": [
+      {
+        "path": "tests/test_monitoring.py",
+        "tests": [
+          "test_prediction_event_schema",
+          "test_telemetry_graceful_degradation"
+        ]
+      },
+      {
+        "path": "backend/tests/test_http_status_codes.py",
+        "tests": [
+          "test_status_413_422_429_limits_validation_and_rate_limit"
+        ]
+      }
+    ]
   },
   {
     "number": 14,
@@ -447,15 +739,47 @@
     "category": "Backend & System Design —",
     "points": 0.2,
     "initial": "FULL",
-    "evidence": "Existing 13-feature cardiovascular model, prediction contracts, model registry, and inference engine.",
+    "evidence": "Problem modeling is grounded in backend/app/schemas/predict.py (PredictRequest, PredictResponse) and cardiovanta_ml/contracts/feature_schema.v2.json defining the 13 clinical inputs, disease-positive CAD outcome, and unvalidated decision threshold semantics.",
     "source": "backend/app/schemas/predict.py",
     "symbol": "PredictRequest, PredictResponse; cardiovanta_ml.InferenceEngine",
-    "tests": "backend/tests/test_stage3.py; backend/tests/test_r1_feature_contract.py",
+    "tests": "backend/tests/test_stage3.py; backend/tests/test_r1_feature_contract.py; backend/tests/test_r0_outcome_semantics.py",
     "meaning": "Problem modeling expresses a fixed 13-feature research prediction contract with explicit outcome and threshold semantics.",
     "demo": "Submit a synthetic complete profile and inspect probability, feature directions and threshold_status. Missing inputs are rejected; the model artifacts are unchanged.",
     "configuration": "None",
     "pending": "",
-    "final": "FULL"
+    "final": "FULL",
+    "limitation": "None.",
+    "source_refs": [
+      {
+        "path": "backend/app/schemas/predict.py",
+        "symbols": [
+          "PredictRequest",
+          "PredictResponse"
+        ]
+      },
+      {
+        "path": "cardiovanta_ml/contracts/feature_schema.v2.json",
+        "symbols": [
+          "contract",
+          "outcome"
+        ]
+      }
+    ],
+    "test_refs": [
+      {
+        "path": "backend/tests/test_r1_feature_contract.py",
+        "tests": [
+          "test_all_13_production_features_present_in_order",
+          "test_contract_matches_frozen_model_input_schema"
+        ]
+      },
+      {
+        "path": "backend/tests/test_r0_outcome_semantics.py",
+        "tests": [
+          "test_api_outcome_semantics_are_disease_positive"
+        ]
+      }
+    ]
   },
   {
     "number": 15,
@@ -551,15 +875,58 @@
     "category": "Backend & System Design —",
     "points": 0.2,
     "initial": "FULL",
-    "evidence": "Existing prediction, research, AI explanation and feedback endpoints.",
+    "evidence": "RESTful endpoint design spans resource-oriented routes across backend/app/api/endpoints/accounts.py (register, login, me, logout), feedback.py (create_feedback, read_feedback, update_feedback, delete_feedback), and imports.py (create_batch, batch_status, upload) with standard HTTP verbs and status codes.",
     "source": "backend/app/api/endpoints/accounts.py",
     "symbol": "register, login, me; imports create_batch/batch_status/upload",
-    "tests": "backend/tests/test_workspace_workflows.py; backend/tests/test_workspace_security.py",
+    "tests": "backend/tests/test_workspace_workflows.py; backend/tests/test_workspace_security.py; backend/tests/test_http_status_codes.py; backend/tests/test_feedback_crud.py",
     "meaning": "REST endpoints represent resources and use HTTP methods for creation, retrieval, updates and deletion.",
     "demo": "Trace POST /research/imports to an ID, GET that ID, then POST its file. Compare the feedback POST/GET/PATCH/DELETE routes.",
     "configuration": "None",
     "pending": "",
-    "final": "FULL"
+    "final": "FULL",
+    "limitation": "None.",
+    "source_refs": [
+      {
+        "path": "backend/app/api/endpoints/accounts.py",
+        "symbols": [
+          "register",
+          "login",
+          "me",
+          "logout"
+        ]
+      },
+      {
+        "path": "backend/app/api/endpoints/feedback.py",
+        "symbols": [
+          "create_feedback",
+          "read_feedback",
+          "update_feedback",
+          "delete_feedback"
+        ]
+      },
+      {
+        "path": "backend/app/api/endpoints/imports.py",
+        "symbols": [
+          "create_batch",
+          "batch_status",
+          "upload"
+        ]
+      }
+    ],
+    "test_refs": [
+      {
+        "path": "backend/tests/test_http_status_codes.py",
+        "tests": [
+          "test_status_200_201_204_success_paths_headers_and_bodies"
+        ]
+      },
+      {
+        "path": "backend/tests/test_feedback_crud.py",
+        "tests": [
+          "test_full_crud_cycle"
+        ]
+      }
+    ]
   },
   {
     "number": 17,
@@ -567,15 +934,55 @@
     "category": "Backend & System Design —",
     "points": 0.2,
     "initial": "FULL",
-    "evidence": "FastAPI exception handling and endpoint-specific error responses.",
+    "evidence": "Server-side error handling is implemented in backend/app/main.py (validation_exception_handler, http_exception_handler, predictions_unavailable_handler), backend/app/api/endpoints/feedback.py (_error, _with_store), and research.py (_unavailable) mapping errors safely without secret or clinical leakage.",
     "source": "backend/app/main.py",
     "symbol": "validation_exception_handler, http_exception_handler; db.orm.session",
-    "tests": "backend/tests/test_stage6_security.py; backend/tests/test_secrets_config.py; backend/tests/test_workspace_workflows.py",
+    "tests": "backend/tests/test_stage6_security.py; backend/tests/test_secrets_config.py; backend/tests/test_workspace_workflows.py; backend/tests/test_http_status_codes.py; backend/tests/test_research_db.py",
     "meaning": "Server error handling maps failures to safe responses and rolls back incomplete work without exposing secrets or raw clinical input.",
     "demo": "Run provider/storage failure tests and sanitized validation logging tests. Verify no connection string or provider payload is returned.",
     "configuration": "None",
     "pending": "",
-    "final": "FULL"
+    "final": "FULL",
+    "limitation": "None.",
+    "source_refs": [
+      {
+        "path": "backend/app/main.py",
+        "symbols": [
+          "validation_exception_handler",
+          "http_exception_handler",
+          "predictions_unavailable_handler"
+        ]
+      },
+      {
+        "path": "backend/app/api/endpoints/feedback.py",
+        "symbols": [
+          "_error",
+          "_with_store"
+        ]
+      },
+      {
+        "path": "backend/app/api/endpoints/research.py",
+        "symbols": [
+          "_unavailable"
+        ]
+      }
+    ],
+    "test_refs": [
+      {
+        "path": "backend/tests/test_http_status_codes.py",
+        "tests": [
+          "test_status_503_unavailable_services_and_504_upstream_timeout",
+          "test_error_responses_never_leak_secrets_or_clinical_inputs"
+        ]
+      },
+      {
+        "path": "backend/tests/test_research_db.py",
+        "tests": [
+          "test_not_configured_returns_503_and_predictions_still_work",
+          "test_unreachable_database_returns_503_without_leaking_the_url"
+        ]
+      }
+    ]
   },
   {
     "number": 18,
@@ -583,15 +990,58 @@
     "category": "Backend & System Design —",
     "points": 0.2,
     "initial": "FULL",
-    "evidence": "Existing Next.js + FastAPI + MongoDB + PostgreSQL + ML model architecture.",
+    "evidence": "Full-stack systems integration connects backend/app/main.py (routers), backend/app/db/postgres.py (connect), backend/app/db/mongo.py (collection), and backend/app/services/shared.py (redis), while keeping stateless prediction serving operational without external DB credentials.",
     "source": "backend/app/main.py",
     "symbol": "router composition; src/lib/workspace.ts workspaceRequest",
-    "tests": "backend/tests/test_portable_model.py; __tests__/workspace.test.tsx",
+    "tests": "backend/tests/test_portable_model.py; __tests__/workspace.test.tsx; backend/tests/test_research_db.py; backend/tests/test_workspace_services.py",
     "meaning": "System design separates browser interaction, API authorization, transactional metadata storage, optional shared infrastructure and immutable model inference.",
     "demo": "Follow one import from Workspace through JWT/RBAC to SQL, then its durable status to ImportLive. Explain why prediction serving still starts without database/provider secrets.",
     "configuration": "See HLD.md and SETUP_AND_VERIFICATION.md for optional services",
     "pending": "",
-    "final": "FULL"
+    "final": "FULL",
+    "limitation": "See HLD.md for optional database/provider configuration.",
+    "source_refs": [
+      {
+        "path": "backend/app/main.py",
+        "symbols": [
+          "app",
+          "health_check"
+        ]
+      },
+      {
+        "path": "backend/app/db/postgres.py",
+        "symbols": [
+          "connect"
+        ]
+      },
+      {
+        "path": "backend/app/db/mongo.py",
+        "symbols": [
+          "collection"
+        ]
+      },
+      {
+        "path": "backend/app/services/shared.py",
+        "symbols": [
+          "redis"
+        ]
+      }
+    ],
+    "test_refs": [
+      {
+        "path": "backend/tests/test_research_db.py",
+        "tests": [
+          "test_endpoint_returns_the_join_results",
+          "test_not_configured_returns_503_and_predictions_still_work"
+        ]
+      },
+      {
+        "path": "backend/tests/test_workspace_services.py",
+        "tests": [
+          "test_ci_provides_all_services"
+        ]
+      }
+    ]
   },
   {
     "number": 19,
@@ -599,15 +1049,60 @@
     "category": "Engineering Practices —",
     "points": 0.2,
     "initial": "FULL",
-    "evidence": "Pytest API tests and CI integration tests using PostgreSQL and MongoDB service containers.",
+    "evidence": "Automated API and integration testing is orchestrated in .github/workflows/verify.yml (verify-backend, quarantined-research-tests, verify-frontend) and scripts/ci/test_classification.py (CLASSIFICATION), exercising unit suites alongside real PostgreSQL, MongoDB rs0, and Redis service containers.",
     "source": ".github/workflows/verify.yml",
     "symbol": "verify-backend, quarantined-research-tests, verify-frontend",
-    "tests": "backend/tests/test_r3_deployment.py; backend/tests/test_workspace_security.py; backend/tests/test_workspace_workflows.py; backend/tests/test_workspace_services.py",
+    "tests": "backend/tests/test_r3_deployment.py; backend/tests/test_workspace_security.py; backend/tests/test_workspace_workflows.py; backend/tests/test_workspace_services.py; tests/test_data_quarantine.py",
     "meaning": "Automated API tests exercise contracts and failure cases; CI provisions real PostgreSQL, a Mongo replica set and Redis for integration tests.",
-    "demo": "Run the classified safe pytest suite and Jest. Show local skips explicitly and the CI rules that fail rather than skip when service URLs are missing.",
+    "demo": "Run the classified safe pytest suite and Jest. Show local skips explicitly and the CI rules that fail rather than skip when service URLs are unset.",
     "configuration": "Real-service suites verified locally (see 37-49); this branch's CI run happens when it is pushed",
     "pending": "",
-    "final": "FULL"
+    "final": "FULL",
+    "limitation": "Real-database integration tests skip locally when TEST_DATABASE_URL/TEST_MONGODB_URI/TEST_REDIS_URL are unset, and fail in CI if missing.",
+    "source_refs": [
+      {
+        "path": ".github/workflows/verify.yml",
+        "symbols": [
+          "jobs",
+          "verify-backend",
+          "verify-frontend"
+        ]
+      },
+      {
+        "path": "scripts/ci/test_classification.py",
+        "symbols": [
+          "CLASSIFICATION",
+          "ci_safe"
+        ]
+      },
+      {
+        "path": "backend/tests/test_http_status_codes.py",
+        "symbols": [
+          "status_client"
+        ]
+      },
+      {
+        "path": "backend/tests/test_workspace_services.py",
+        "symbols": [
+          "test_ci_provides_all_services"
+        ]
+      }
+    ],
+    "test_refs": [
+      {
+        "path": "tests/test_data_quarantine.py",
+        "tests": [
+          "test_every_test_module_is_classified_once",
+          "test_workflow_runs_only_classified_safe_tests_under_quarantine"
+        ]
+      },
+      {
+        "path": "backend/tests/test_workspace_services.py",
+        "tests": [
+          "test_ci_provides_all_services"
+        ]
+      }
+    ]
   },
   {
     "number": 20,
@@ -615,15 +1110,61 @@
     "category": "Engineering Practices —",
     "points": 0.5,
     "initial": "MISSING",
-    "evidence": "Add production-quality Dockerfiles and Docker Compose.",
+    "evidence": "Containerization with Docker is implemented in docker-compose.yml (postgres, mongo, redis, migrate, backend, frontend), backend/Dockerfile (non-root user cardio, HEALTHCHECK), and Dockerfile (Node standalone non-root user node, HEALTHCHECK), verified in workspace-containers.yml.",
     "source": "docker-compose.yml",
     "symbol": "frontend/backend/postgres/mongo/redis/migrate services",
-    "tests": ".github/workflows/workspace-containers.yml",
+    "tests": ".github/workflows/workspace-containers.yml; backend/tests/test_r3_deployment.py; backend/tests/test_workspace_security.py",
     "meaning": "Containers package reproducible application runtimes; Compose supplies health-checked dependencies and persistent local volumes. App processes run as non-root users.",
     "demo": "Run scripts/workspace_setup.py, docker compose --env-file .env.docker config --quiet, then up --build --wait. Verify both health endpoints and import WebSocket behavior.",
     "configuration": "Docker Engine and Compose",
     "pending": "Verified in CI on PR #9 (Workspace container verification, run 46130345355): backend, migrate and frontend images built; PostgreSQL, Mongo replica set, Redis, migrations, backend and frontend all reached healthy; /research HTML, /api/v1/health and the proxied /api/v1/auth/status returned successfully.",
-    "final": "FULL"
+    "final": "FULL",
+    "limitation": "Container stack builds and passes healthchecks in GitHub Actions; Docker Engine is optional locally on developer workstations.",
+    "source_refs": [
+      {
+        "path": "docker-compose.yml",
+        "symbols": [
+          "services",
+          "postgres",
+          "mongo",
+          "redis",
+          "backend",
+          "frontend"
+        ]
+      },
+      {
+        "path": "backend/Dockerfile",
+        "symbols": [
+          "FROM",
+          "USER",
+          "HEALTHCHECK",
+          "CMD"
+        ]
+      },
+      {
+        "path": "Dockerfile",
+        "symbols": [
+          "FROM",
+          "USER",
+          "HEALTHCHECK",
+          "CMD"
+        ]
+      }
+    ],
+    "test_refs": [
+      {
+        "path": "backend/tests/test_r3_deployment.py",
+        "tests": [
+          "test_ci_production_job_enforces_all_required_checks"
+        ]
+      },
+      {
+        "path": "backend/tests/test_workspace_security.py",
+        "tests": [
+          "test_compose_stack_never_trusts_a_forwarded_ip_header"
+        ]
+      }
+    ]
   },
   {
     "number": 21,
@@ -691,15 +1232,54 @@
     "category": "Frontend —",
     "points": 0.2,
     "initial": "FULL",
-    "evidence": "`src/lib/api.ts`, prediction API and research fetching.",
+    "evidence": "Async data fetching from API routes uses fetch + AbortSignal in src/lib/api.ts (predict, fetchResearchEvaluations) and src/lib/workspace.ts (workspaceRequest, refreshAccount), consumed by React components such as src/components/research/DatabaseEvaluations.tsx.",
     "source": "src/lib/api.ts",
     "symbol": "prediction API helpers; workspaceRequest in src/lib/workspace.ts",
-    "tests": "__tests__/encoding-and-coldstart.test.tsx; __tests__/workspace.test.tsx",
+    "tests": "__tests__/encoding-and-coldstart.test.tsx; __tests__/workspace.test.tsx; __tests__/async.test.ts; __tests__/databaseEvaluations.test.tsx",
     "meaning": "Async fetching lets the UI await remote results while displaying loading and error states.",
     "demo": "Submit a synthetic assessment or research import and inspect the network request plus pending, success and failure UI.",
     "configuration": "None",
     "pending": "",
-    "final": "FULL"
+    "final": "FULL",
+    "limitation": "None.",
+    "source_refs": [
+      {
+        "path": "src/lib/api.ts",
+        "symbols": [
+          "predict",
+          "fetchResearchEvaluations"
+        ]
+      },
+      {
+        "path": "src/lib/workspace.ts",
+        "symbols": [
+          "workspaceRequest",
+          "refreshAccount"
+        ]
+      },
+      {
+        "path": "src/components/research/DatabaseEvaluations.tsx",
+        "symbols": [
+          "DatabaseEvaluations"
+        ]
+      }
+    ],
+    "test_refs": [
+      {
+        "path": "__tests__/async.test.ts",
+        "tests": [
+          "workspaceRequest awaits fetch and parses JSON on 200 and returns null on 204",
+          "predict and fetchResearchEvaluations await responses and propagate ApiError on rejection"
+        ]
+      },
+      {
+        "path": "__tests__/databaseEvaluations.test.tsx",
+        "tests": [
+          "shows a loading state, then the joined rows and the gaps",
+          "cancels the request when the reader leaves the page"
+        ]
+      }
+    ]
   },
   {
     "number": 23,
@@ -707,7 +1287,7 @@
     "category": "Frontend —",
     "points": 0.2,
     "initial": "FULL",
-    "evidence": "Next.js App Router, navigation links and `usePathname`.",
+    "evidence": "Client-side routing uses Next.js Link navigation and usePathname active-state matching in src/components/shell/AppNav.tsx (NAV_ITEMS, AppSidebar, MobileNav) across /, /assessment, /research, and /about.",
     "source": "src/components/shell/AppNav.tsx",
     "symbol": "AppSidebar, MobileNav",
     "tests": "__tests__/navigation.test.tsx",
@@ -715,7 +1295,28 @@
     "demo": "Navigate Research → Workspace → Research or Heart Analysis; inspect active navigation and keyboard-accessible links.",
     "configuration": "None",
     "pending": "",
-    "final": "FULL"
+    "final": "FULL",
+    "limitation": "None.",
+    "source_refs": [
+      {
+        "path": "src/components/shell/AppNav.tsx",
+        "symbols": [
+          "NAV_ITEMS",
+          "AppSidebar",
+          "MobileNav"
+        ]
+      }
+    ],
+    "test_refs": [
+      {
+        "path": "__tests__/navigation.test.tsx",
+        "tests": [
+          "links every section to its route (no inert items)",
+          "does not mark Overview as current inside the app",
+          "offers the same four sections on narrow screens"
+        ]
+      }
+    ]
   },
   {
     "number": 24,
@@ -723,15 +1324,51 @@
     "category": "Frontend —",
     "points": 0.2,
     "initial": "FULL",
-    "evidence": "Controlled assessment inputs using `useState` and `onChange`.",
+    "evidence": "Controlled form inputs bind React state directly to input values and onChange handlers in src/components/research/Workspace.tsx (Workspace), src/components/research/Support.tsx (Support), and src/app/assessment/page.tsx (AssessmentForm).",
     "source": "src/components/research/Workspace.tsx",
     "symbol": "Workspace controlled email/password fields",
-    "tests": "__tests__/workspace.test.tsx; __tests__/interactions.test.tsx",
+    "tests": "__tests__/workspace.test.tsx; __tests__/interactions.test.tsx; __tests__/formValidation.test.tsx",
     "meaning": "Controlled inputs keep displayed form values synchronized with React state so validation and submission use the same data.",
     "demo": "Type an email and password; show onChange updating state and the exact submitted JSON in the component test.",
     "configuration": "None",
     "pending": "",
-    "final": "FULL"
+    "final": "FULL",
+    "limitation": "None.",
+    "source_refs": [
+      {
+        "path": "src/components/research/Workspace.tsx",
+        "symbols": [
+          "Workspace"
+        ]
+      },
+      {
+        "path": "src/components/research/Support.tsx",
+        "symbols": [
+          "Support"
+        ]
+      },
+      {
+        "path": "src/app/assessment/page.tsx",
+        "symbols": [
+          "AssessmentForm"
+        ]
+      }
+    ],
+    "test_refs": [
+      {
+        "path": "__tests__/workspace.test.tsx",
+        "tests": [
+          "controlled sign-in submits credentials and displays a safe error"
+        ]
+      },
+      {
+        "path": "__tests__/formValidation.test.tsx",
+        "tests": [
+          "accepts the form defaults",
+          "clears the message once the value is corrected, then lets the person continue"
+        ]
+      }
+    ]
   },
   {
     "number": 25,
@@ -794,7 +1431,7 @@
     "category": "Frontend —",
     "points": 0.2,
     "initial": "FULL",
-    "evidence": "Existing Vercel deployment.",
+    "evidence": "Frontend deployment configuration in next.config.ts (nextConfig: standalone output, security headers, cache control, API_PROXY_TARGET rewrites) and vercel.json builds Next.js static and dynamic SSR routes for Vercel or Docker.",
     "source": "next.config.ts",
     "symbol": "standalone build and response headers",
     "tests": "backend/tests/test_r3_deployment.py; npm run build",
@@ -802,7 +1439,32 @@
     "demo": "Run npm run build; show the static routes and the dynamic /research/evaluations route. The live Vercel deployment serves main; this branch was built locally, not deployed.",
     "configuration": "Vercel project or Docker runtime for publication",
     "pending": "",
-    "final": "FULL"
+    "final": "FULL",
+    "limitation": "Verified locally and in CI via next build; live Vercel deployment serves main via CI CD.",
+    "source_refs": [
+      {
+        "path": "next.config.ts",
+        "symbols": [
+          "nextConfig"
+        ]
+      },
+      {
+        "path": "vercel.json",
+        "symbols": [
+          "rewrites",
+          "functions"
+        ]
+      }
+    ],
+    "test_refs": [
+      {
+        "path": "backend/tests/test_r3_deployment.py",
+        "tests": [
+          "test_vercel_config_includes_runtime_resources",
+          "test_ci_research_suites_are_separate_and_frontend_checks_kept"
+        ]
+      }
+    ]
   },
   {
     "number": 27,
@@ -917,7 +1579,7 @@
     "category": "Frontend —",
     "points": 0.1,
     "initial": "PARTIAL",
-    "evidence": "Async callbacks and Promises exist, but an explicit microtask/macrotask demonstration and test are needed.",
+    "evidence": "JavaScript event loop ordering (synchronous execution, Promise microtask queue, macrotask timer continuation) is explicit in src/lib/workspace.ts::afterStatusUpdate before file uploads start.",
     "source": "src/lib/workspace.ts",
     "symbol": "afterStatusUpdate",
     "tests": "__tests__/event-loop.test.ts",
@@ -925,7 +1587,24 @@
     "demo": "Run the real-timer Node test: sync, caller, microtask, timer. React can flush its status update before the timer continuation; a timer turn alone does not guarantee a browser paint.",
     "configuration": "None",
     "pending": "",
-    "final": "FULL"
+    "final": "FULL",
+    "limitation": "Timer continuation allows React state flush prior to transfer without guaranteeing a browser paint frame.",
+    "source_refs": [
+      {
+        "path": "src/lib/workspace.ts",
+        "symbols": [
+          "afterStatusUpdate"
+        ]
+      }
+    ],
+    "test_refs": [
+      {
+        "path": "__tests__/event-loop.test.ts",
+        "tests": [
+          "import status runs synchronously, then as a microtask, then as a timer task"
+        ]
+      }
+    ]
   },
   {
     "number": 30,
@@ -933,7 +1612,7 @@
     "category": "Frontend —",
     "points": 0.1,
     "initial": "FULL",
-    "evidence": "`src/lib/clinicalFormat.ts` and `__tests__/clinicalFormat.test.ts`.",
+    "evidence": "JavaScript hoisting and temporal dead zone semantics are demonstrated in src/lib/clinicalFormat.ts (NO_ESTIMATE calling hoisted describeEstimate before its declaration).",
     "source": "src/lib/clinicalFormat.ts",
     "symbol": "NO_ESTIMATE, describeEstimate",
     "tests": "__tests__/clinicalFormat.test.ts",
@@ -941,7 +1620,26 @@
     "demo": "Open NO_ESTIMATE calling describeEstimate before its declaration; run the declaration-vs-const hoisting tests and inspect fallback display text.",
     "configuration": "None",
     "pending": "",
-    "final": "FULL"
+    "final": "FULL",
+    "limitation": "None.",
+    "source_refs": [
+      {
+        "path": "src/lib/clinicalFormat.ts",
+        "symbols": [
+          "NO_ESTIMATE",
+          "describeEstimate"
+        ]
+      }
+    ],
+    "test_refs": [
+      {
+        "path": "__tests__/clinicalFormat.test.ts",
+        "tests": [
+          "lets the module build NO_ESTIMATE from a function declared further down the file",
+          "throws for let read before its line (temporal dead zone), unlike an undeclared name"
+        ]
+      }
+    ]
   },
   {
     "number": 31,
@@ -949,7 +1647,7 @@
     "category": "Frontend —",
     "points": 0.1,
     "initial": "FULL",
-    "evidence": "`src/lib/async.ts` and `__tests__/async.test.ts`.",
+    "evidence": "Promises vs callbacks and timer cancellation are implemented in src/lib/async.ts (delay wrapping setTimeout callbacks in an abortable Promise, withTimeout racing work via Promise.race, TimeoutError).",
     "source": "src/lib/async.ts",
     "symbol": "delay, withTimeout",
     "tests": "__tests__/async.test.ts",
@@ -957,7 +1655,28 @@
     "demo": "Follow delay wrapping a timer callback in a Promise, then withTimeout racing the request and clearing its losing timer. Run success, timeout and abort tests.",
     "configuration": "None",
     "pending": "",
-    "final": "FULL"
+    "final": "FULL",
+    "limitation": "None.",
+    "source_refs": [
+      {
+        "path": "src/lib/async.ts",
+        "symbols": [
+          "TimeoutError",
+          "delay",
+          "withTimeout"
+        ]
+      }
+    ],
+    "test_refs": [
+      {
+        "path": "__tests__/async.test.ts",
+        "tests": [
+          "a callback runs later but gives the caller nothing to wait on",
+          "delay wraps the same timer in a promise the caller can await",
+          "rejects with TimeoutError at the deadline and aborts the request"
+        ]
+      }
+    ]
   },
   {
     "number": 32,
@@ -965,15 +1684,63 @@
     "category": "Frontend —",
     "points": 0.2,
     "initial": "FULL",
-    "evidence": "Assessment loading, timeout, error and retry states with tests.",
+    "evidence": "Loading and error UI states with explicit recovery actions are implemented in src/components/research/Workspace.tsx (Workspace), src/app/assessment/AIExplanation.tsx (AIExplanation), src/components/research/DatabaseEvaluations.tsx (DatabaseEvaluations), and src/components/research/Support.tsx (Support).",
     "source": "src/components/research/Workspace.tsx",
     "symbol": "loading, busy, error and notice states",
-    "tests": "__tests__/workspace.test.tsx; __tests__/encoding-and-coldstart.test.tsx",
+    "tests": "__tests__/workspace.test.tsx; __tests__/encoding-and-coldstart.test.tsx; __tests__/interactions.test.tsx; __tests__/ai-explanation.test.tsx",
     "meaning": "Loading and error states explain what is happening and how to recover from unavailable services or failed requests.",
     "demo": "Show account initialization, disabled configuration, incorrect-password error, pending import and a retryable checkout error.",
     "configuration": "None",
     "pending": "",
-    "final": "FULL"
+    "final": "FULL",
+    "limitation": "None.",
+    "source_refs": [
+      {
+        "path": "src/components/research/Workspace.tsx",
+        "symbols": [
+          "Workspace"
+        ]
+      },
+      {
+        "path": "src/app/assessment/AIExplanation.tsx",
+        "symbols": [
+          "AIExplanation"
+        ]
+      },
+      {
+        "path": "src/components/research/DatabaseEvaluations.tsx",
+        "symbols": [
+          "DatabaseEvaluations"
+        ]
+      },
+      {
+        "path": "src/components/research/Support.tsx",
+        "symbols": [
+          "Support"
+        ]
+      }
+    ],
+    "test_refs": [
+      {
+        "path": "__tests__/interactions.test.tsx",
+        "tests": [
+          "marks the form busy and announces that it is waiting, without inventing progress",
+          "keeps the message on screen and retries the same request on \"Try again\""
+        ]
+      },
+      {
+        "path": "__tests__/workspace.test.tsx",
+        "tests": [
+          "support checkout failure keeps a retryable UI"
+        ]
+      },
+      {
+        "path": "__tests__/ai-explanation.test.tsx",
+        "tests": [
+          "loading, failure, retry and success preserve result"
+        ]
+      }
+    ]
   },
   {
     "number": 33,
@@ -981,15 +1748,50 @@
     "category": "Frontend —",
     "points": 0.2,
     "initial": "FULL",
-    "evidence": "Existing assessment, result panels, navigation and reusable components.",
+    "evidence": "React component composition reuses layout navigation in src/components/shell/DocShell.tsx (DocShell) and composes src/components/research/Workspace.tsx with ImportLive and Support across application routes.",
     "source": "src/components/shell/DocShell.tsx",
     "symbol": "DocShell composing Workspace, Support and ImportLive",
-    "tests": "__tests__/workspace.test.tsx; __tests__/page.test.tsx",
+    "tests": "__tests__/workspace.test.tsx; __tests__/page.test.tsx; __tests__/navigation.test.tsx",
     "meaning": "Component composition reuses the navigation/layout frame while isolating interactive account, import and support behavior.",
     "demo": "Open the server page wrapping Workspace in DocShell, then inspect ImportLive as a child receiving batch state and an update callback.",
     "configuration": "None",
     "pending": "",
-    "final": "FULL"
+    "final": "FULL",
+    "limitation": "None.",
+    "source_refs": [
+      {
+        "path": "src/components/shell/DocShell.tsx",
+        "symbols": [
+          "DocShell"
+        ]
+      },
+      {
+        "path": "src/components/research/Workspace.tsx",
+        "symbols": [
+          "Workspace"
+        ]
+      },
+      {
+        "path": "src/components/research/ImportLive.tsx",
+        "symbols": [
+          "ImportLive"
+        ]
+      }
+    ],
+    "test_refs": [
+      {
+        "path": "__tests__/navigation.test.tsx",
+        "tests": [
+          "renders identity, workflow and the intended-use statement"
+        ]
+      },
+      {
+        "path": "__tests__/workspace.test.tsx",
+        "tests": [
+          "disabled accounts preserve public assessment access"
+        ]
+      }
+    ]
   },
   {
     "number": 34,
@@ -997,15 +1799,47 @@
     "category": "Frontend —",
     "points": 0.2,
     "initial": "FULL",
-    "evidence": "Responsive layouts, mobile navigation and component styles.",
+    "evidence": "Responsive layout and styling uses CSS grid, Flexbox, fluid clamp typography, focus outlines, and mobile media queries in src/app/workspace.css (workspace-page, workspace-form) and src/app/globals.css.",
     "source": "src/app/workspace.css",
     "symbol": "workspace-page, workspace-form, mobile media query",
-    "tests": "__tests__/workspace.test.tsx; scripts/verify_workspace_ui.cjs; docs/viva/evidence/visual-check.json",
+    "tests": "__tests__/workspace.test.tsx; scripts/verify_workspace_ui.cjs; docs/viva/evidence/visual-check.json; __tests__/navigation.test.tsx",
     "meaning": "Responsive layout adapts spacing, wrapping and form controls to screen size while preserving keyboard focus and readable content.",
     "demo": "Inspect desktop 1440px and mobile 390px screenshots; verify no horizontal overflow and usable input labels. Authenticated screenshots use explicitly synthetic browser fixtures.",
     "configuration": "None",
     "pending": "",
-    "final": "FULL"
+    "final": "FULL",
+    "limitation": "Playwright visual overflow checks are scripted in scripts/verify_workspace_ui.cjs outside default Jest runs.",
+    "source_refs": [
+      {
+        "path": "src/app/workspace.css",
+        "symbols": [
+          "workspace-page",
+          "workspace-form",
+          "workspace-users"
+        ]
+      },
+      {
+        "path": "src/components/shell/AppNav.tsx",
+        "symbols": [
+          "AppSidebar",
+          "MobileNav"
+        ]
+      }
+    ],
+    "test_refs": [
+      {
+        "path": "__tests__/navigation.test.tsx",
+        "tests": [
+          "offers the same four sections on narrow screens"
+        ]
+      },
+      {
+        "path": "__tests__/workspace.test.tsx",
+        "tests": [
+          "disabled accounts preserve public assessment access"
+        ]
+      }
+    ]
   },
   {
     "number": 35,
@@ -1071,7 +1905,7 @@
     "category": "Frontend —",
     "points": 0.2,
     "initial": "FULL",
-    "evidence": "Existing assessment state and UI state management.",
+    "evidence": "State management with React useState drives multi-step clinical forms, authentication tabs, and import state transitions in src/components/research/Workspace.tsx (Workspace), src/components/research/Support.tsx (Support), and src/app/assessment/page.tsx (AssessmentForm).",
     "source": "src/components/research/Workspace.tsx",
     "symbol": "Workspace useState values",
     "tests": "__tests__/workspace.test.tsx; __tests__/interactions.test.tsx",
@@ -1079,7 +1913,43 @@
     "demo": "Toggle sign-in/create-account, edit fields, select a file and display persisted import completion; each update comes from explicit state.",
     "configuration": "None",
     "pending": "",
-    "final": "FULL"
+    "final": "FULL",
+    "limitation": "None.",
+    "source_refs": [
+      {
+        "path": "src/components/research/Workspace.tsx",
+        "symbols": [
+          "Workspace"
+        ]
+      },
+      {
+        "path": "src/components/research/Support.tsx",
+        "symbols": [
+          "Support"
+        ]
+      },
+      {
+        "path": "src/app/assessment/page.tsx",
+        "symbols": [
+          "AssessmentForm"
+        ]
+      }
+    ],
+    "test_refs": [
+      {
+        "path": "__tests__/workspace.test.tsx",
+        "tests": [
+          "controlled sign-in submits credentials and displays a safe error",
+          "research CSV workflow creates a batch and submits multipart data"
+        ]
+      },
+      {
+        "path": "__tests__/interactions.test.tsx",
+        "tests": [
+          "returns to the form with the same inputs, and can reopen the last result"
+        ]
+      }
+    ]
   },
   {
     "number": 37,
@@ -1302,15 +2172,48 @@
     "category": "NoSQL (MongoDB) —",
     "points": 0.2,
     "initial": "PARTIAL",
-    "evidence": "Pydantic models control application data, but MongoDB-level schema validation needs to be added.",
+    "evidence": "MongoDB schema modeling enforces strict $jsonSchema document validators in backend/app/db/mongo_setup.py (FEEDBACK_SCHEMA, EVENT_SCHEMA, setup) paired with Pydantic extra=forbid schemas in backend/app/api/endpoints/feedback.py (FeedbackCreate, FeedbackUpdate).",
     "source": "backend/app/db/mongo_setup.py",
     "symbol": "FEEDBACK_SCHEMA, EVENT_SCHEMA, setup",
-    "tests": "backend/tests/test_workspace_services.py",
+    "tests": "backend/tests/test_workspace_services.py; backend/tests/test_feedback_crud.py",
     "meaning": "Database-level JSON Schema enforces types and allowed fields even when a writer bypasses FastAPI. The migration backfills safe metadata and refuses existing invalid documents.",
     "demo": "Run setup twice; insert an invalid section or clinical_input directly with PyMongo and observe WriteError. Valid feedback remains accepted.",
     "configuration": "MONGODB_URI to a replica set; python -m backend.app.db.mongo_setup; TEST_MONGODB_URI for verification",
     "pending": "Verified 2026-11-28 against real disposable PostgreSQL 16.6, MongoDB 7.0.14 (replica set) and Redis 5.0.14; CI runs the same tests against service containers.",
-    "final": "FULL"
+    "final": "FULL",
+    "limitation": "Needs MONGODB_URI with replica-set support for database-side validator setup.",
+    "source_refs": [
+      {
+        "path": "backend/app/db/mongo_setup.py",
+        "symbols": [
+          "FEEDBACK_SCHEMA",
+          "EVENT_SCHEMA",
+          "setup"
+        ]
+      },
+      {
+        "path": "backend/app/api/endpoints/feedback.py",
+        "symbols": [
+          "FeedbackCreate",
+          "FeedbackUpdate"
+        ]
+      }
+    ],
+    "test_refs": [
+      {
+        "path": "backend/tests/test_feedback_crud.py",
+        "tests": [
+          "test_invalid_feedback_is_rejected_before_any_storage",
+          "test_embedded_metadata_and_referenced_events_are_enforced_by_the_validators"
+        ]
+      },
+      {
+        "path": "backend/tests/test_workspace_services.py",
+        "tests": [
+          "test_real_mongo_validator_indexes_relations_and_delete"
+        ]
+      }
+    ]
   },
   {
     "number": 42,
@@ -1318,15 +2221,49 @@
     "category": "SQL (Postgres) —",
     "points": 0.2,
     "initial": "FULL",
-    "evidence": "Existing research queries include `WHERE`, `ORDER BY` and `GROUP BY`.",
+    "evidence": "Filtering, ordering, and grouping are implemented in SQL in backend/app/db/research.py (EVALUATION_TABLE_SQL, VERSION_COVERAGE_SQL, UNEVALUATED_COHORTS_SQL) and in MongoDB in backend/app/api/endpoints/feedback.py (research_feedback, feedback_summary).",
     "source": "backend/app/db/research.py",
     "symbol": "VERSION_COVERAGE_SQL, UNEVALUATED_COHORTS_SQL",
-    "tests": "backend/tests/test_research_db.py",
+    "tests": "backend/tests/test_research_db.py; backend/tests/test_feedback_crud.py",
     "meaning": "SQL filtering, ordering and grouping turn research records into stable evaluation tables, coverage counts and missing-evaluation lists.",
     "demo": "Run the three queries after migrations; explain WHERE IS NULL, ORDER BY and GROUP BY. Model versions without evaluations remain visible.",
     "configuration": "DATABASE_URL and migrations 001–003; TEST_DATABASE_URL for verification",
     "pending": "Verified 2026-11-28 against real disposable PostgreSQL 16.6, MongoDB 7.0.14 (replica set) and Redis 5.0.14; CI runs the same tests against service containers.",
-    "final": "FULL"
+    "final": "FULL",
+    "limitation": "Needs DATABASE_URL for PostgreSQL queries and MONGODB_URI for feedback filtering/aggregation.",
+    "source_refs": [
+      {
+        "path": "backend/app/db/research.py",
+        "symbols": [
+          "EVALUATION_TABLE_SQL",
+          "VERSION_COVERAGE_SQL",
+          "UNEVALUATED_COHORTS_SQL"
+        ]
+      },
+      {
+        "path": "backend/app/api/endpoints/feedback.py",
+        "symbols": [
+          "research_feedback",
+          "feedback_summary"
+        ]
+      }
+    ],
+    "test_refs": [
+      {
+        "path": "backend/tests/test_research_db.py",
+        "tests": [
+          "test_inner_join_returns_each_metric_with_its_version_and_cohort",
+          "test_left_join_keeps_versions_without_evaluations",
+          "test_anti_join_lists_cohorts_never_evaluated"
+        ]
+      },
+      {
+        "path": "backend/tests/test_feedback_crud.py",
+        "tests": [
+          "test_filtered_summary_uses_match_before_group_and_counts_correctly"
+        ]
+      }
+    ]
   },
   {
     "number": 43,
@@ -1334,7 +2271,7 @@
     "category": "SQL (Postgres) —",
     "points": 0.2,
     "initial": "FULL",
-    "evidence": "Explicit indexes exist in `001_research_schema.sql`.",
+    "evidence": "SQL query-performance indexing is declared in backend/app/db/sql/001_research_schema.sql (evaluations_model_version_idx, evaluations_cohort_idx), 003_accounts_operations.sql (refresh_sessions_expiry_idx, upload_batches_owner_idx), and prisma/schema.prisma (Evaluation), verified with EXPLAIN on 20,000 synthetic PostgreSQL rows.",
     "source": "backend/app/db/sql/001_research_schema.sql",
     "symbol": "evaluations_model_version_idx, evaluations_cohort_idx; migration 003 session indexes",
     "tests": "backend/tests/test_research_db.py; backend/tests/test_workspace_services.py",
@@ -1342,7 +2279,38 @@
     "demo": "Run test_real_postgres_planner_uses_the_declared_indexes: with 20,000 synthetic sessions and batches, PostgreSQL's planner chooses refresh_sessions_expiry_idx for clean-up and upload_batches_owner_idx (no Sort node) for a user's recent imports.",
     "configuration": "DATABASE_URL and migrations 001–003; TEST_DATABASE_URL for verification",
     "pending": "Verified 2026-11-28 against real disposable PostgreSQL 16.6, MongoDB 7.0.14 (replica set) and Redis 5.0.14; CI runs the same tests against service containers.",
-    "final": "FULL"
+    "final": "FULL",
+    "limitation": "Needs DATABASE_URL (PostgreSQL); patient/clinical indexes do not exist because zero clinical tables exist.",
+    "source_refs": [
+      {
+        "path": "backend/app/db/sql/001_research_schema.sql",
+        "symbols": [
+          "evaluations_model_version_idx",
+          "evaluations_cohort_idx"
+        ]
+      },
+      {
+        "path": "backend/app/db/sql/003_accounts_operations.sql",
+        "symbols": [
+          "refresh_sessions_expiry_idx",
+          "upload_batches_owner_idx"
+        ]
+      },
+      {
+        "path": "prisma/schema.prisma",
+        "symbols": [
+          "Evaluation"
+        ]
+      }
+    ],
+    "test_refs": [
+      {
+        "path": "backend/tests/test_workspace_services.py",
+        "tests": [
+          "test_real_postgres_planner_uses_the_declared_indexes"
+        ]
+      }
+    ]
   },
   {
     "number": 44,
@@ -1503,7 +2471,7 @@
     "category": "SQL (Postgres) —",
     "points": 0.2,
     "initial": "FULL",
-    "evidence": "Existing primary keys, foreign keys, uniqueness and cascade constraints.",
+    "evidence": "Relational schema design with PK/FK constraints is defined in backend/app/db/sql/003_accounts_operations.sql (users, roles, user_roles, oauth_accounts, refresh_sessions, upload_batches) and 001_research_schema.sql (evaluations, metrics).",
     "source": "backend/app/db/sql/003_accounts_operations.sql",
     "symbol": "PRIMARY KEY, REFERENCES, UNIQUE, ON DELETE constraints",
     "tests": "backend/tests/test_research_db.py; backend/tests/test_workspace_services.py",
@@ -1511,7 +2479,38 @@
     "demo": "Run migration/FK tests and attempt an orphan metric or role mapping in a transaction: PostgreSQL rejects it.",
     "configuration": "DATABASE_URL and migrations 001–003; TEST_DATABASE_URL for verification",
     "pending": "Verified 2026-11-28 against real disposable PostgreSQL 16.6, MongoDB 7.0.14 (replica set) and Redis 5.0.14; CI runs the same tests against service containers.",
-    "final": "FULL"
+    "final": "FULL",
+    "limitation": "Requires PostgreSQL DATABASE_URL.",
+    "source_refs": [
+      {
+        "path": "backend/app/db/sql/003_accounts_operations.sql",
+        "symbols": [
+          "users",
+          "roles",
+          "user_roles",
+          "oauth_accounts",
+          "refresh_sessions",
+          "upload_batches"
+        ]
+      },
+      {
+        "path": "backend/app/db/sql/001_research_schema.sql",
+        "symbols": [
+          "evaluations",
+          "metrics"
+        ]
+      }
+    ],
+    "test_refs": [
+      {
+        "path": "backend/tests/test_research_db.py",
+        "tests": [
+          "test_schema_declares_the_relationships",
+          "test_foreign_keys_reject_orphan_rows",
+          "test_unique_constraints_and_cascade_preserve_normalization"
+        ]
+      }
+    ]
   },
   {
     "number": 47,
@@ -1519,7 +2518,7 @@
     "category": "SQL (Postgres) —",
     "points": 0.2,
     "initial": "FULL",
-    "evidence": "`backend/app/db/research.py` contains INNER JOIN, LEFT JOIN and anti-join queries.",
+    "evidence": "SQL JOINs are implemented in backend/app/db/research.py (EVALUATION_TABLE_SQL INNER JOINs, VERSION_COVERAGE_SQL LEFT JOIN + GROUP BY, UNEVALUATED_COHORTS_SQL anti-join, research_evaluations).",
     "source": "backend/app/db/research.py",
     "symbol": "EVALUATION_TABLE_SQL, VERSION_COVERAGE_SQL, UNEVALUATED_COHORTS_SQL",
     "tests": "backend/tests/test_research_db.py",
@@ -1527,7 +2526,29 @@
     "demo": "Run each query and point out the seeded zero-evaluation model and unevaluated cohorts. Compare why INNER JOIN would hide those gaps.",
     "configuration": "DATABASE_URL and migrations 001–003; TEST_DATABASE_URL for verification",
     "pending": "Verified 2026-11-28 against real disposable PostgreSQL 16.6, MongoDB 7.0.14 (replica set) and Redis 5.0.14; CI runs the same tests against service containers.",
-    "final": "FULL"
+    "final": "FULL",
+    "limitation": "Requires PostgreSQL DATABASE_URL.",
+    "source_refs": [
+      {
+        "path": "backend/app/db/research.py",
+        "symbols": [
+          "EVALUATION_TABLE_SQL",
+          "VERSION_COVERAGE_SQL",
+          "UNEVALUATED_COHORTS_SQL",
+          "research_evaluations"
+        ]
+      }
+    ],
+    "test_refs": [
+      {
+        "path": "backend/tests/test_research_db.py",
+        "tests": [
+          "test_inner_join_returns_each_metric_with_its_version_and_cohort",
+          "test_left_join_keeps_versions_without_evaluations",
+          "test_anti_join_lists_cohorts_never_evaluated"
+        ]
+      }
+    ]
   },
   {
     "number": 48,
@@ -1671,15 +2692,51 @@
     "category": "System & Integration —",
     "points": 0.5,
     "initial": "MISSING",
-    "evidence": "Implement a safe Stripe test-mode support payment flow.",
+    "evidence": "Payment gateway integration is implemented in backend/app/api/endpoints/payments.py (Stripe test-mode Checkout session creation with idempotency_key, livemode=False enforcement, and HMAC webhook signature verification in webhook/record_event) and src/components/research/Support.tsx.",
     "source": "backend/app/api/endpoints/payments.py",
     "symbol": "checkout, webhook, record_event",
-    "tests": "backend/tests/test_workspace_workflows.py",
+    "tests": "backend/tests/test_workspace_workflows.py; __tests__/workspace.test.tsx",
     "meaning": "Stripe Checkout handles payment details externally. Only signed test-mode webhook events can mark a support record paid; duplicate event IDs are idempotent.",
     "demo": "Run synthetic signed-webhook tests, invalid signatures, repeated delivery and provider failure. With owner test credentials, complete Checkout and verify the Stripe event and PostgreSQL paid record.",
     "configuration": "PAYMENTS_ENABLED=true, sk_test_ STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, DATABASE_URL, REDIS_URL",
     "pending": "Mocked Stripe/signature tests pass; no real Stripe test event was processed and no payment is claimed.",
-    "final": "NEEDS_CREDENTIALS"
+    "final": "NEEDS_CREDENTIALS",
+    "limitation": "Stripe calls are exercised with signed webhook fixtures and mocked checkout responses; live test-mode checkout requires PAYMENTS_ENABLED=true, sk_test_ STRIPE_SECRET_KEY, and STRIPE_WEBHOOK_SECRET.",
+    "source_refs": [
+      {
+        "path": "backend/app/api/endpoints/payments.py",
+        "symbols": [
+          "enabled",
+          "Checkout",
+          "create_checkout",
+          "checkout",
+          "record_event",
+          "webhook"
+        ]
+      },
+      {
+        "path": "src/components/research/Support.tsx",
+        "symbols": [
+          "Support"
+        ]
+      }
+    ],
+    "test_refs": [
+      {
+        "path": "backend/tests/test_workspace_workflows.py",
+        "tests": [
+          "test_checkout_and_verified_idempotent_webhook",
+          "test_checkout_provider_failure"
+        ]
+      },
+      {
+        "path": "__tests__/workspace.test.tsx",
+        "tests": [
+          "support checkout failure keeps a retryable UI",
+          "support displays disabled configuration honestly"
+        ]
+      }
+    ]
   },
   {
     "number": 51,
@@ -1833,7 +2890,7 @@
     "category": "System & Integration —",
     "points": 0.5,
     "initial": "MISSING",
-    "evidence": "Implement real-time operational status or research import progress updates.",
+    "evidence": "WebSocket / real-time communication is implemented in backend/app/api/endpoints/realtime.py (live WebSocket verifying Origin, first-frame JWT, rate limit, and batch ownership while streaming PostgreSQL snapshots and heartbeats) and src/components/research/ImportLive.tsx (reconnect backoff and authenticated HTTP polling fallback).",
     "source": "backend/app/api/endpoints/realtime.py",
     "symbol": "live, snapshot; src/components/research/ImportLive.tsx (socket + polling fallback)",
     "tests": "backend/tests/test_workspace_workflows.py; __tests__/import-live.test.tsx; scripts/verify_workspace_deployment.py",
@@ -1841,6 +2898,42 @@
     "demo": "Create a batch, connect, send the JWT as the first message and upload metadata. Observe ready then completed; a wrong Origin is refused at the handshake and a bad token is closed 1008. Where sockets are unavailable the page falls back to authenticated polling after three failed connections.",
     "configuration": "AUTH_ENABLED, DATABASE_URL, REDIS_URL, JWT_SIGNING_KEY; SQL migration 003; HTTPS APP_ORIGIN and secure cookies in production; REALTIME_ENABLED=true on a host that can hold WebSocket connections (Docker/uvicorn)",
     "pending": "Verified 2026-11-28 through the production-shaped stack (standalone Next.js proxy, uvicorn, real PostgreSQL/Redis). Vercel Functions do not host WebSocket servers, so production on Vercel relies on the polling fallback, which is unit-tested but has not been observed on a deployment.",
-    "final": "DEPLOY_PENDING"
+    "final": "DEPLOY_PENDING",
+    "limitation": "Vercel serverless functions cannot host persistent WebSocket servers and automatically fall back to authenticated HTTP polling in ImportLive.tsx; live WS runs on ASGI/Docker hosts.",
+    "source_refs": [
+      {
+        "path": "backend/app/api/endpoints/realtime.py",
+        "symbols": [
+          "Hello",
+          "snapshot",
+          "live"
+        ]
+      },
+      {
+        "path": "src/components/research/ImportLive.tsx",
+        "symbols": [
+          "ImportLive",
+          "createImportStatusHandler",
+          "SOCKET_ATTEMPTS",
+          "POLL_MS"
+        ]
+      }
+    ],
+    "test_refs": [
+      {
+        "path": "backend/tests/test_workspace_workflows.py",
+        "tests": [
+          "test_websocket_auth_and_durable_status"
+        ]
+      },
+      {
+        "path": "__tests__/import-live.test.tsx",
+        "tests": [
+          "socket authenticates in a message and accepts only valid batch status",
+          "a server refusal switches to authenticated status polling and keeps manual refresh",
+          "polling errors back off and unmount stops all timers"
+        ]
+      }
+    ]
   }
 ]

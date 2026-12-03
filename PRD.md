@@ -1,299 +1,218 @@
 # Product Requirements Document (PRD) — CardioVanta
 
-**Document Reference:** `PRD.md`\
-**Product Name:** CardioVanta\
-**Current Release Version:** 1.0.0 (R3 Architecture Alignment)\
-**System Status:** Research Prototype / Educational ML Engineering Platform\
-**Target Deployment:** Vercel Serverless (Next.js 16 + FastAPI / Python 3.12)\
-**Authoritative ML Package:** `cardiovanta_ml` (v0.2.0)\
-**Registered Model Identifier:** `cardiovanta-lr13@1.0.0`\
+**Document Reference:** `PRD.md`
+**Product Name:** CardioVanta
+**Current Baseline:** `main` (`cardiovanta-lr13@1.1.1`, contract `2.1.0`)
+**System Status:** Educational & ML Research Platform (Not a Clinical Medical Device)
+**Deployment Targets:** Vercel Serverless (Next.js 16 + FastAPI / Python 3.12 via `api/index.py`) & Docker Compose Full Stack (Frontend + FastAPI/Uvicorn + PostgreSQL 16 + MongoDB 7 + Redis 7)
+**Authoritative ML Package:** `cardiovanta_ml` (portable JSON runtime bundle `artifacts/model-1.1.1`)
 
 ---
 
 ## Table of Contents
 
-1. [Executive Summary & Problem Statement](#1-executive-summary--problem-statement)
-2. [Vision, Purpose & Core Objectives](#2-vision-purpose--core-objectives)
-3. [Target Audience & Stakeholder Personas](#3-target-audience--stakeholder-personas)
-4. [Scope and System Boundaries](#4-scope-and-system-boundaries)
-5. [Core Product Features](#5-core-product-features)
-6. [User Workflows & Journey Mapping](#6-user-workflows--journey-mapping)
-7. [Functional Requirements (FR)](#7-functional-requirements-fr)
-8. [Non-Functional Requirements (NFR)](#8-non-functional-requirements-nfr)
-9. [Data & Clinical Contract Specifications](#9-data--clinical-contract-specifications)
-10. [Known Constraints, Limitations & Risks](#10-known-constraints-limitations--risks)
-11. [Success Criteria & Acceptance Verification](#11-success-criteria--acceptance-verification)
-12. [Mandatory Clinical & Regulatory Disclaimers](#12-mandatory-clinical--regulatory-disclaimers)
+1. [Executive Summary & Product Vision](#1-executive-summary--product-vision)
+2. [Scope & System Boundaries](#2-scope--system-boundaries)
+3. [Stakeholder Personas](#3-stakeholder-personas)
+4. [Major Product Capabilities](#4-major-product-capabilities)
+5. [User Journeys](#5-user-journeys)
+6. [Functional Requirements (FR)](#6-functional-requirements-fr)
+7. [Non-Functional Requirements (NFR)](#7-non-functional-requirements-nfr)
+8. [Security & Privacy Requirements](#8-security--privacy-requirements)
+9. [Database & Persistence Requirements](#9-database--persistence-requirements)
+10. [Integration Requirements](#10-integration-requirements)
+11. [Clinical Feature Contract & Constraints](#11-clinical-feature-contract--constraints)
+12. [Acceptance Criteria & Verification](#12-acceptance-criteria--verification)
+13. [Mandatory Clinical & Regulatory Disclaimers](#13-mandatory-clinical--regulatory-disclaimers)
 
 ---
 
-## 1. Executive Summary & Problem Statement
+## 1. Executive Summary & Product Vision
 
 ### 1.1 Executive Summary
-CardioVanta is an interpretable machine learning engineering and research application engineered to demonstrate how structured clinical observations inform probabilistic risk modeling for obstructive coronary artery disease (CAD). The system ingests 13 standard physiological, laboratory, and diagnostic measurements and evaluates them using a strictly version-controlled, sigmoid-calibrated Logistic Regression estimator (`cardiovanta-lr13@1.0.0`). Alongside a calibrated probability estimate ($P(\text{disease present})$), the system generates transparent, dual-model feature-level attributions and development-range guardrails.
 
-CardioVanta bridges the gap between opaque "black-box" clinical risk prediction and actionable, interpretable machine learning systems, while explicitly adhering to conservative safety policies regarding clinical boundaries and decision thresholds.
+CardioVanta is a full-stack machine learning engineering and cardiovascular risk research platform built around a calibrated, interpretable Logistic Regression model (`cardiovanta-lr13@1.1.1`) trained to estimate the probability of significant obstructive coronary artery disease (angiographic $>50\%$ diameter stenosis in at least one major coronary vessel, UCI `num > 0`).
 
-### 1.2 Problem Statement
-Cardiovascular disease remains the leading cause of global mortality. While multi-parameter diagnostic models exist, deploying machine learning in medical domains faces critical barriers:
-1. **Model Opacity ("Black-Box" Fallacy):** Complex models frequently produce risk percentages without verifiable feature attributions, preventing clinicians and researchers from auditing algorithmic reasoning.
-2. **Probability Miscalibration:** Standard classification algorithms output decision scores or uncalibrated probabilities that deviate substantially from empirical event frequencies, distorting real-world likelihoods.
-3. **Premature Binary Decision Thresholds:** Systems routinely apply arbitrary cutoff thresholds (e.g., $t = 0.50$) without clinical validation or health-economic utility justification, generating artificial positive/negative diagnoses.
-4. **Data Leakage & Target Inversion Hazards:** In biomedical machine learning, subtle dataset distortions—such as target column inversion, patient overlaps between training and evaluation splits, and silent schema mismatches—frequently undermine research credibility.
+Beyond stateless 13-feature risk estimation and dual-model feature attribution (`/assessment`), the repository implements:
+- Anonymous, token-authorized explanation feedback persisted in MongoDB (`/api/v1/feedback`, `explanation_feedback`, and `feedback_events`).
+- Research evaluation registries and dynamic Server-Side Rendered comparisons stored in normalized PostgreSQL tables (`/research`, `/research/evaluations`, `/api/v1/research/evaluations`) queried through both static SQL JOINs and Prisma Client ORM.
+- Authenticated researcher accounts, role-based access control (`viewer`, `researcher`, `admin`), Argon2id password hashing, HS256 JWT + rotating refresh sessions, and Google OpenID Connect linking (`/research/workspace`, `/api/v1/auth/*`).
+- Bounded CSV metric import batches with atomic PostgreSQL transactions, Redis cache invalidation, and live progress transport over ASGI WebSockets with an automatic HTTP polling fallback (`/api/v1/research/imports/*`).
+- Opt-in, capability-token-protected AI plain-language explanations backed by structured OpenAI outputs and atomic attempt budgets (`/api/v1/ai/*`, disabled by default and on Vercel).
+- Optional Stripe test-mode project support checkout and HMAC-verified webhooks (`/support`, `/api/v1/support/*`).
+- Operational monitoring, secret-gated daily maintenance cron (`/api/v1/maintenance/daily`), and prediction containment controls (`configs/prediction_service.json`).
 
-CardioVanta directly addresses these engineering and methodological challenges through a contract-driven, leakage-resistant, and fully auditable software architecture.
+### 1.2 Product Vision & Problem Statement
 
----
-
-## 2. Vision, Purpose & Core Objectives
-
-### 2.1 Product Vision
-To serve as an exemplary, auditable reference implementation of trustworthy, calibrated, and interpretable machine learning for cardiovascular risk analysis, emphasizing clinical safety guardrails, explicit provenance, and architectural rigor.
-
-### 2.2 Core Product Objectives
-* **Calibrated Probabilistic Estimation:** Deliver deterministic, reliable estimates of $P(\text{disease present})$ calibrated via 5-fold cross-validated sigmoid (Platt) scaling.
-* **Dual-Model Explainability:** Provide exact additive decompositions of the underlying logistic regression decision function (log-odds scale) alongside SHAP-equivalent linear attributions calculated relative to a frozen development baseline.
-* **Contract-Driven Consistency:** Enforce strict single-source-of-truth clinical input contracts across frontend interfaces, API serialization schemas, and backend runtime validators.
-* **Zero-Trust Model Registry:** Enforce cryptographic SHA-256 integrity checks prior to model artifact deserialization, eliminating arbitrary code execution and artifact corruption risks.
-* **Rigorous Safety Transparency:** Explicitly report mathematical operating points rather than unsupported clinical diagnoses, flagging out-of-distribution inputs with non-blocking guardrail warnings.
+Standard biomedical ML demonstrations often fail on reproducibility, calibration transparency, and engineering hygiene:
+1. **Model Opacity:** Unexplained risk percentages hinder inspection of feature contributions.
+2. **Probability Miscalibration:** Raw linear logits diverge from empirical event frequencies; `1.1.1` applies pooled out-of-fold sigmoid (Platt) calibration (`H2.1-pooled-calibration (portable)`).
+3. **Premature Thresholding:** No unvalidated clinical cutoff is applied by default (`threshold_applied: null`).
+4. **Target Inversion & Leakage Hazards:** Explicit model metadata pins disease-positive outcome semantics, and CI data quarantine physically strips locked Cleveland/external cohort datasets from default verification runs.
+5. **Architectural Disconnects:** Operational accounts, relational evaluation provenance, NoSQL feedback, rate limits, and optional integrations remain strictly decoupled from clinical inference so prediction serving runs without requiring database or third-party credentials.
 
 ---
 
-## 3. Target Audience & Stakeholder Personas
-
-| Persona | Role & Context | Primary User Goal | Key Value Delivered |
-|:---|:---|:---|:---|
-| **ML & Biomedical Researcher** | Investigates risk estimation, calibration behavior, and cross-cohort transportability. | Evaluate calibration curves, inspect feature importance, and assess model stability across subgroups. | Full methodological transparency, access to OOF metrics, Brier scores, and reproducible training provenance. |
-| **Clinical Decision-Support Auditor** | Evaluates software systems for safety, interpretability, and compliance with clinical evaluation standards. | Audit feature contribution logic, verify absence of unvalidated clinical claims, and review data boundaries. | Explicit clinical disclaimers, clear separation of log-odds vs. probabilities, and unvalidated threshold policy. |
-| **Engineering / DevOps Reviewer** | Verifies architectural reliability, deployment pipelines, and security hygiene. | Review CI/CD workflows, smoke test suites, contract synchronization, and API robustness. | Fully automated verification pipelines, strict dependency pinning, and secretless CI deployments. |
-| **Academic Evaluator (Kalvium)** | Assesses full-stack software architecture, ML engineering quality, and documentation fidelity. | Validate adherence to software design principles, API specifications, and architectural documentation. | Exhaustive PRD, HLD, and LLD artifacts reflecting the production codebase. |
-
----
-
-## 4. Scope and System Boundaries
+## 2. Scope & System Boundaries
 
 ```mermaid
 flowchart TD
-    subgraph IN_SCOPE["In-Scope (System Boundaries)"]
-        direction TB
-        F1["13-Feature Clinical Assessment Interface"]
-        F2["Calibrated Probability Inference Engine"]
-        F3["Dual-Model Linear & SHAP-Equivalent Attribution"]
-        F4["Cryptographic Model Registry (SHA-256 Verified)"]
-        F5["Development-Range Guardrails (Min/Max Warnings)"]
-        F6["Automated CI/CD Verification & Smoke Testing"]
+    subgraph IN_SCOPE["In-Scope Capabilities (Verified on main)"]
+        I1["13-Feature Assessment UI & Stateless Inference (/assessment, /api/v1/predict)"]
+        I2["Dual-Model Linear Log-Odds & SHAP-Equivalent Explanations"]
+        I3["PostgreSQL Research Evaluations & SSR (/research, /research/evaluations)"]
+        I4["Account Auth (Argon2id, JWT, Google OIDC, RBAC) & Workspace (/research/workspace)"]
+        I5["Bounded CSV Import Pipeline & Live Progress (WS + Polling Fallback)"]
+        I6["MongoDB Explanation Feedback CRUD & Aggregation (/api/v1/feedback)"]
+        I7["Capability-Gated AI Explanation (/api/v1/ai/explanation, non-Vercel opt-in)"]
+        I8["Stripe Test-Mode Support & Verified Webhooks (/support, /api/v1/support/*)"]
+        I9["Platform Status, Daily Maintenance Cron & Containment Switch"]
     end
 
-    subgraph OUT_OF_SCOPE["Out-of-Scope (Strict Exclusions)"]
-        direction TB
-        X1["Direct Clinical Diagnosis / Treatment Recommendations"]
-        X2["Autonomous Patient Triage or Emergency Alerting"]
-        X3["Real Patient Health Information (PHI) Storage / EHR Integration"]
-        X4["Continuous Online Re-training or Automated Model Tuning"]
-        X5["Arbitrary / Incomplete Clinical Input Profiles"]
+    subgraph OUT_OF_SCOPE["Strict Exclusions"]
+        X1["Clinical Diagnosis, Medical Triage, or Treatment Advice (Not SaMD)"]
+        X2["Storage of Real Patient Data (PHI/PII) in PostgreSQL, MongoDB, Redis, or Logs"]
+        X3["Online Re-training or Automated Model Weight Updates"]
+        X4["Live Money Collection or Production Card Processing (Stripe Test Mode Only)"]
+        X5["RAG / Vector Retrieval, Streaming SSE Responses, Function Calling, Multi-Step Agents"]
     end
 ```
 
-### 4.1 In-Scope Capabilities
-* Interactive web assessment interface collecting exactly 13 structured clinical measurements.
-* Stateless REST API endpoint (`POST /api/v1/predict`) accepting JSON payloads adhering to `feature_schema.v2.json`.
-* Probability inference executing against the registered `cardiovanta-lr13@1.0.0` artifact bundle.
-* Exact additive linear log-odds decomposition and SHAP-equivalent attribution against the frozen 242-sample Cleveland development background.
-* Development-range warning subsystem checking continuous variables against historical empirical limits.
-* End-to-end automated verification, synthetic test suites, and Vercel serverless continuous delivery.
+---
 
-### 4.2 Out-of-Scope Boundaries (Strict Exclusions)
-* **Medical Device Functionality:** CardioVanta is not a certified diagnostic medical device (Software as a Medical Device - SaMD). It does not provide clinical guidance or treatment pathways.
-* **Partial Profile Scoring:** Incomplete feature profiles (e.g., missing resting blood pressure or thallium stress test results) are rejected fail-closed; no server-side imputation is performed for missing production features.
-* **Prohibition of Real Patient Health Information (PHI):** CardioVanta does not integrate an external database, Electronic Health Record (EHR) system, or persistent cloud storage. However, because telemetry, serverless runtime logs, and network transports have not undergone independent clinical privacy audits (e.g., HIPAA, GDPR, HITECH), inputting real, identifiable patient data is strictly prohibited and out of scope.
-* **Online Learning:** The production model is immutable. Production traffic is never leveraged to auto-update model weights.
+## 3. Stakeholder Personas
+
+| Persona | Context | Primary Goal | Delivered Value |
+|---|---|---|---|
+| **Clinical / Biomedical Researcher (`researcher`)** | Inspects cohort evaluations and uploads new aggregated metric CSVs. | Compare model calibration/discrimination across cohorts and import verified benchmark rows. | Normalized PostgreSQL provenance tables, dynamic SSR `/research/evaluations`, authenticated CSV batch uploads, and live batch progress. |
+| **Platform Visitor / Evaluator (`viewer` / anonymous)** | Explores synthetic cardiac profiles, methodology, and platform status. | Test 13-feature inference, view dual-model attributions, and submit anonymous feedback on explanations. | Multi-step validated assessment UI, transparent limitations, optional one-time-token editable feedback, and `/platform-status`. |
+| **System Administrator (`admin`)** | Operates optional multi-user deployment and reviews access control. | List registered workspace accounts and promote/demote roles safely. | Database-authoritative RBAC routes (`/api/v1/admin/users`, `PATCH /api/v1/admin/users/{user_id}/role`) with self-lockout prevention and token revocation. |
+| **Platform / Security Reviewer** | Audits CI, data quarantine, secrets handling, and API contracts. | Verify zero PHI storage, secret masking, injection defenses, and pin-compatible builds. | Secretless prediction boot, `SecretStr` masking, SQL parameterization, `$jsonSchema` Mongo validators, and automated GitHub Actions verification. |
 
 ---
 
-## 5. Core Product Features
+## 4. Major Product Capabilities
 
-### 5.1 Structured Clinical Assessment Interface
-* Intuitive responsive input form dividing the 13 required clinical features into logical domains:
-  1. *Demographics & Baseline:* Age, Biological Sex.
-  2. *Symptom Presentation:* Chest Pain Type (`cp`).
-  3. *Resting Physiological Markers:* Resting Blood Pressure (`trestbps`), Serum Cholesterol (`chol`), Fasting Blood Sugar (`fbs`), Resting ECG (`restecg`).
-  4. *Exercise Tolerance & Stress Testing:* Maximum Heart Rate (`thalach`), Exercise-Induced Angina (`exang`), ST Depression (`oldpeak`), Peak Exercise ST Slope (`slope`).
-  5. *Diagnostic Fluoroscopy & Scintigraphy:* Major Vessels Colored (`ca`), Thallium Stress Test (`thal`).
-* Real-time client-side validation ensuring inputs conform to defined ranges and categorical domains before submission.
-
-### 5.2 Calibrated Risk Engine
-* Execution of the registered 5-member sigmoid-calibrated ensemble model (`model.joblib`).
-* Production of a calibrated estimate representing $P(\text{disease present})$ where disease is defined as angiographic coronary artery disease ($>50\%$ diameter stenosis in at least one major vessel, UCI `num` > 0).
-* Unvalidated decision threshold reporting: Returns `threshold_applied: null`, `class: null`, and `threshold_status: "no_validated_production_threshold_configured"` by default, preventing automated diagnosis.
-
-### 5.3 Dual-Model Explainability Suite
-* **Linear Log-Odds Decomposition:** Decomposes the uncalibrated Logistic Regression explanation model decision score into the sum of individual feature contributions plus intercept:
-  $$\text{Score} = \text{Intercept} + \sum_{i=1}^{13} \text{Contribution}_i$$
-* **SHAP-Equivalent Linear Attribution:** Computes exact closed-form SHAP attributions relative to the frozen 242-sample Cleveland development background expectations:
-  $$\phi_i = \beta_i (x_i - \mathbb{E}[x_i])$$
-* Visual attribution charts separating positive factors (increasing modeled disease log-odds) from negative factors (decreasing modeled disease log-odds).
-
-### 5.4 Development-Range Safety Guardrails
-* Non-blocking warning banner triggered whenever any continuous clinical input falls outside the empirical min/max bounds observed in the training cohort.
-* Transparent notification indicating that while the input was mathematically evaluated, model reliability outside training support cannot be guaranteed.
-
----
-
-## 6. User Workflows & Journey Mapping
-
-```mermaid
-sequenceDiagram
-    autonumber
-    actor User as Researcher / Clinician
-    participant UI as Next.js Web Client (/assessment)
-    participant API as FastAPI Backend (/api/v1/predict)
-    participant Reg as cardiovanta_ml Registry
-    participant Engine as InferenceEngine
-
-    User->>UI: Input 13 clinical measurements
-    UI->>UI: Client validation (types, bounds, completeness)
-    User->>UI: Submit "Generate Analysis"
-    UI->>API: POST /api/v1/predict (JSON payload)
-
-    rect rgb(240, 248, 255)
-        Note over API,Reg: Request Validation & Inference
-        API->>API: Pydantic schema validation (fails 422 if invalid)
-        API->>Engine: Run predict(payload)
-        Engine->>Engine: Calibrated predict_proba (label 0 = disease)
-        Engine->>Engine: Compute Range Warnings (min/max bounds)
-        API->>Engine: Run explain(payload) + explain_shap_equivalent()
-        Engine-->>API: Structured Prediction + Attribution + Range Warning
-    end
-
-    API-->>UI: 200 OK (PredictResponse JSON)
-    UI->>User: Render Calibrated Probability, Risk Waterfall & Guardrail Alerts
-```
-
-### 6.1 Standard Assessment Workflow
-1. **Navigation:** The user navigates to `/assessment`.
-2. **Form Entry:** The user enters all 13 required variables. Helper tooltips provide standard medical units (mm Hg, mg/dl, bpm, mm).
-3. **Execution:** The user clicks "Generate Analysis". The frontend dispatches `POST /api/v1/predict`.
-4. **Result Inspection:** The interface renders:
-   * Calibrated probability gauge ($P(\text{disease present})$).
-   * Threshold policy banner affirming that no clinical decision cutoff is established.
-   * Signed feature attribution breakdown identifying top protective and risk-elevating factors.
-   * Technical audit log displaying exact log-odds shifts.
-   * Development-range warning alerts if any measurement exceeds training bounds.
-
-### 6.2 Error & Exception Workflows
-* **Incomplete Submission:** If any of the 13 fields is omitted, the frontend blocks submission; direct API requests receive an HTTP 422 Unprocessable Entity.
-* **Categorical Domain Violation:** Submitting unauthorized codes (e.g., `cp: 5`) triggers an HTTP 422 with sanitized field-level error messages.
-* **Backend Runtime Fault:** Internal computation exceptions return HTTP 500 with scrubbed error messages that prevent stack trace or clinical data leakage.
+1. **Clinical Risk Assessment & Dual Explainability (`/assessment`, `POST /api/v1/predict`):**
+   - Multi-step React form enforcing contract `2.1.0` rules (`src/lib/assessmentValidation.ts`) with inline field-level errors and focus navigation (`goNext`, `handleSubmit`).
+   - Deterministic `portable_json` inference via `cardiovanta_ml` (`cardiovanta-lr13@1.1.1`) returning calibrated $P(\text{significant obstructive CAD present})$, development-range warnings, linear log-odds contributions, and closed-form linear SHAP-equivalent attributions relative to the frozen 242-sample Cleveland baseline.
+   - Controlled globally by `configs/prediction_service.json` (`predictions_enabled`) and inspected at `/api/v1/health` and `/platform-status`.
+2. **Optional Plain-Language AI Explanation (`/api/v1/ai/status`, `/api/v1/ai/explanation`):**
+   - Server issues a 5-minute HS256 capability JWT (`X-Explanation-Token`) containing only derived probability, outcome ID, and feature directions (zero raw clinical measurements).
+   - Opt-in client UI (`src/app/assessment/AIExplanation.tsx`) discloses external transmission to OpenAI and submits only `{token}`. Backend reserves bounded attempts (max 3 per token, global daily/minute limits) via Redis Lua scripts or SQLite `BEGIN IMMEDIATE`. Forcibly disabled when `VERCEL` is set or `LLM_ENABLED=false`.
+3. **Anonymous Explanation Feedback (MongoDB, `/api/v1/feedback`):**
+   - `ExplanationFeedback.tsx` creates (`201`), reads (`200`), updates (`200`), and deletes (`204`) anonymous votes (`helpful`, `section`, `model_version`) without personal or clinical fields (`extra="forbid"` + strict `$jsonSchema`).
+   - Mutating operations require a one-time `X-Edit-Token`; only its SHA-256 hash (`edit_token_hash`) is persisted. Every mutation appends an audit row to `feedback_events` inside a MongoDB replica-set transaction. `GET /api/v1/feedback/summary` runs a Mongo `$match` → `$group` → `$sort` aggregation pipeline.
+4. **Research Evaluations & SSR (`/research`, `/research/evaluations`, `/api/v1/research/evaluations`):**
+   - `/research` renders methodology statically at build time and hydrates live metrics client-side via `DatabaseEvaluations.tsx` (`useEffect` + `AbortController`).
+   - `/research/evaluations` (`export const dynamic = "force-dynamic"`) renders fresh server HTML on every request via `loadEvaluationsOnServer()`, querying either the Backend API (`cache: "no-store"`) or PostgreSQL directly through Prisma Client ORM (`loadEvaluationsWithPrisma()`).
+   - Backend read-through Redis cache (`cv:research:evaluations:v1`, TTL `RESEARCH_CACHE_TTL`) accelerates public reads and invalidates on successful CSV import.
+5. **Authenticated Accounts, RBAC & OAuth (`/research/workspace`, `/api/v1/auth/*`, `/api/v1/admin/*`):**
+   - Registration, login, refresh rotation, logout, and password change backed by PostgreSQL (`users`, `roles`, `user_roles`, `refresh_sessions`), Argon2id (`Type.ID`), short-lived HS256 access JWTs kept in browser memory, `HttpOnly; SameSite=Strict` refresh cookies with family replay revocation, and Redis Lua brute-force rate limits.
+   - Google OpenID Connect (`S256` PKCE, one-use hashed `oauth_flows` state, RS256 ID-token signature/nonce verification, explicit authenticated account linking via `POST /api/v1/auth/google/link`).
+6. **Research CSV Imports & Live Progress (`POST /api/v1/research/imports`, `/api/v1/research/imports/{batch_id}/live`):**
+   - `researcher` or `admin` users create a stateful `UploadBatch` and upload a bounded (`256 KiB`, `500 rows`) CSV with strict allowlists (`METRICS`, `METHODS`, `model_id == "cardiovanta-lr13"`, `reports/[a-z0-9_]+\.(md|json)`).
+   - CSV rows write atomically inside a single SQLAlchemy transaction (rollback sets batch to `failed`).
+   - `ImportLive.tsx` connects over WebSocket (first-frame JWT auth, Origin check, DB snapshot + heartbeat streaming on ASGI/Docker) and automatically switches to authenticated HTTP polling after 3 failures or server refusal (used on Vercel serverless).
+7. **Optional Stripe Test-Mode Support (`/support`, `/api/v1/support/*`):**
+   - Supports USD `$5`, `$10`, `$25` test-mode Checkout sessions with `request_key` idempotency, strict `livemode=False` checks, and HMAC-signed webhook verification (`stripe.Webhook.construct_event`, idempotent `payment_events`). Explicitly separated from clinical data and user accounts.
+8. **Scheduled Maintenance Cron (`/api/v1/maintenance/daily`):**
+   - `vercel.json` schedules daily `GET /api/v1/maintenance/daily` at `03:00 UTC`. Requires `Authorization: Bearer <CRON_SECRET>` ($\ge 32$ chars, constant-time `hmac.compare_digest`). Uses `pg_advisory_xact_lock(530051)` and `maintenance_runs` PK (`run_date`) so concurrent or duplicate runs are idempotent, purging expired sessions/OAuth flows and marking stale import batches failed.
 
 ---
 
-## 7. Functional Requirements (FR)
+## 5. User Journeys
 
-### 7.1 Input Processing & Contract Validation
-* **FR-1.1 (Exhaustive Input Contract):** The system shall accept exactly 13 predefined clinical features. Requests with missing or unexpected additional fields shall be rejected with HTTP 422.
-* **FR-1.2 (Type & Domain Conformance):** Numeric fields must be finite floats/integers. Categorical and binary features must strictly match permissible discrete sets defined in `feature_schema.v2.json`.
-* **FR-1.3 (Canonical Feature Ordering):** Preprocessing pipelines shall deterministically align inputs to the canonical contract sequence: `age`, `sex`, `cp`, `trestbps`, `chol`, `fbs`, `restecg`, `thalach`, `exang`, `oldpeak`, `slope`, `ca`, `thal`.
-
-### 7.2 Model Loading & Provenance Verification
-* **FR-2.1 (Explicit Version Pinning):** The runtime shall load model artifacts strictly by explicit ID (`cardiovanta-lr13`) and semantic version (`1.0.0`). Fallbacks to "latest" are forbidden.
-* **FR-2.2 (Cryptographic Integrity Verification):** The system shall verify the SHA-256 digest of all model artifacts against `checksums.sha256` prior to deserializing any binary `.joblib` file. Any mismatch shall immediately abort startup.
-* **FR-2.3 (Runtime Environment Verification):** The registry loader shall verify that the runtime `scikit-learn` version matches the artifact registration metadata (`1.9.1`).
-
-### 7.3 Probabilistic Inference & Outcome Semantics
-* **FR-3.1 (Calibrated Estimation):** Predictions shall be computed using the 5-fold sigmoid calibrated ensemble (`model.joblib`), outputting a continuous probability $p \in [0.0, 1.0]$.
-* **FR-3.2 (Correct Outcome Orientation):** The output probability shall strictly represent $P(\text{significant obstructive CAD present})$. For artifact `cardiovanta-lr13@1.0.0`, the system shall extract probability from model label `0` (derived from target inversion findings documented in Phase 17).
-* **FR-3.3 (Threshold Policy Enforcement):** When no threshold query parameter is provided, the API response shall explicitly populate `threshold_applied: null`, `class: null`, and set `threshold_status: "no_validated_production_threshold_configured"`. If a mathematical threshold $t$ is passed, the system shall classify $\hat{y} = 1$ if $p \ge t$, setting `threshold_status: "mathematical_model_operating_point"`.
-
-### 7.4 Feature Attribution & Guardrails
-* **FR-4.1 (Linear Log-Odds Decomposition):** The system shall compute exact additive contributions $\beta_i x_i$ using the uncalibrated explanation model (`explanation_model.joblib`), ensuring $\text{intercept} + \sum \text{contrib}_i = \text{decision\_function}$.
-* **FR-4.2 (SHAP-Equivalent Attribution):** The system shall compute closed-form linear SHAP attributions against the frozen development background expectations.
-* **FR-4.3 (Directional Alignment):** Attribution values shall be adjusted by `disease_log_odds_sign` (-1.0 for model v1.0.0) such that positive contributions indicate increased log-odds of disease presence.
-* **FR-4.4 (Development-Range Alerting):** The API shall inspect all continuous features against the training cohort extrema and return `outside_development_range: true` with a list of offending feature names when boundaries are exceeded.
+1. **Clinical Assessment + Feedback + Optional AI Explanation:**
+   - Open `/assessment` → complete 5 form stages → client validates per-step via `goNext` and full-form via `handleSubmit` → `POST /api/v1/predict` → view probability gauges, linear/SHAP explanations, and optional guardrail warnings → rate explanation (`POST /api/v1/feedback`, edit/withdraw via `X-Edit-Token`) → optionally request plain-English AI explanation (`POST /api/v1/ai/explanation`) when configured outside Vercel.
+2. **Researcher Workspace & Live CSV Import:**
+   - Open `/research/workspace` → sign in (`POST /api/v1/auth/login` or Google OIDC `/api/v1/auth/google`) → upload metric CSV (`POST /api/v1/research/imports` then `POST /api/v1/research/imports/{id}/file`) → watch `ImportLive` progress via WebSocket (Docker/Uvicorn) or polling fallback (Vercel) → reload `/research/evaluations` (SSR) to verify newly persisted metrics immediately.
+3. **Optional Support Checkout:**
+   - Open `/support` → `GET /api/v1/support/status` → choose `$5`/`$10`/`$25` → `POST /api/v1/support/checkout` redirects to `https://checkout.stripe.com/...` (test mode only) → signed `POST /api/v1/support/webhook` marks `SupportPayment.status = "paid"`.
 
 ---
 
-## 8. Non-Functional Requirements (NFR)
+## 6. Functional Requirements (FR)
 
-### 8.1 Performance & Responsiveness
-* **NFR-1.1 (Inference Responsiveness):** The inference engine shall execute statelessly without blocking network calls or external database queries during request processing. Model artifacts and schemas shall be loaded into process memory once during startup. (Note: While the frontend user interface references sub-millisecond local attribution, formal end-to-end latency benchmarks under production load remain undocumented and unverified; no specific millisecond latency SLA is asserted).
-* **NFR-1.2 (Cold-Start Efficiency):** The Python serverless function bundle shall include only production runtime dependencies to minimize initialization overhead and memory consumption during Vercel function cold starts.
-* **NFR-1.3 (Lightweight Bundle Footprint):** The deployment package shall strictly exclude heavy development, experiment, and research data dependencies from the production bundle (governed via `api/requirements.txt` and `vercel.json`).
-
-### 8.2 Security, Privacy & Compliance
-* **NFR-2.1 (Stateless Architecture & Input Data Handling Policy):** The platform operates statelessly without database persistence or cloud storage. Error handlers strip raw input values from validation error responses (HTTP 422), and internal exceptions log only exception types. However, because data flow and telemetry have not been formally audited for medical privacy compliance (e.g., HIPAA, GDPR, HITECH), the product strictly prohibits the entry of real patient data.
-* **NFR-2.2 (Error Sanitization):** Pydantic validation exceptions shall strip raw clinical input values from error responses and logs, preventing data leakage during client malformed request scenarios.
-* **NFR-2.3 (CORS & Browser Hardening):** Cross-Origin Resource Sharing (CORS) shall disallow credentials and restrict origins to approved frontend deployments. HTTP security headers (`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`) shall be enforced across all responses.
-* **NFR-2.4 (Deserialization Protection):** Joblib deserialization shall be strictly fenced behind SHA-256 manifest verification and directory traversal prevention checks.
-
-### 8.3 Reliability & Maintainability
-* **NFR-3.1 (Single Source of Truth):** All feature definitions, validation bounds, and categorical mappings shall be generated automatically from `cardiovanta_ml/contracts/feature_schema.v2.json`.
-* **NFR-3.2 (Fail-Closed Architecture):** Any configuration mismatch, missing model file, or contract divergence during startup shall fail immediately with descriptive exit codes rather than serving degraded predictions.
-* **NFR-3.3 (Auditability):** Every production release shall be traceable to a specific Git commit SHA and dataset SHA-256 hash recorded in immutable metadata.
+- **FR-1 (Canonical Input & Prediction Contract):** Enforce exact 13 clinical features from `feature_schema.v2.json` (`extra="forbid"`, finite numeric bounds, explicit categorical sets) and execute `cardiovanta-lr13@1.1.1` (`portable_json`) with SHA-256 checksum verification (`verify_manifest`).
+- **FR-2 (Outcome & Threshold Semantics):** Report $P(\text{disease present})$ where disease = significant obstructive CAD (`num > 0`), keeping `threshold_applied: null` unless `?threshold=` ($0.0 \le t \le 1.0$) is explicitly requested.
+- **FR-3 (Prediction Containment):** Block all prediction execution prior to request parsing with `503` (`predictions_temporarily_unavailable`) whenever `configs/prediction_service.json` sets `predictions_enabled != true`.
+- **FR-4 (Accounts, Sessions & RBAC):** Support optional authentication (`AUTH_ENABLED=true`) with Argon2id hashing, 60–900s HS256 JWTs, rotating hashed refresh cookies, OIDC login/linking, and server-side RBAC enforcement (`viewer`, `researcher`, `admin`).
+- **FR-5 (Research Evaluation Persistence & SSR):** Store only non-patient model metadata in PostgreSQL (`001_research_schema.sql`), expose static JOIN endpoints (`EVALUATION_TABLE_SQL`, `VERSION_COVERAGE_SQL`, `UNEVALUATED_COHORTS_SQL`), and serve dynamic SSR HTML at `/research/evaluations`.
+- **FR-6 (Transactional CSV Import & Cache Coherence):** Validate CSV structure/bounds/provenance (`parse_csv`), insert atomically (`write_rows`), track batch status in `upload_batches`, invalidate Redis research cache, and stream status via `/api/v1/research/imports/{batch_id}/live`.
+- **FR-7 (Anonymous MongoDB Feedback & Aggregation):** Persist feedback without clinical/PII fields, enforce `$jsonSchema` validation, store only `edit_token_hash`, maintain parent/event consistency across replica-set transactions, and aggregate counts server-side via `$match`/`$group`/`$sort`.
+- **FR-8 (Capability-Gated AI Explanation):** Issue derived-only `X-Explanation-Token` JWTs, enforce atomic attempt budgets, validate structured `ExplanationContent` outputs and exact feature/direction alignment, and fail closed (`503`) on Vercel or unconfigured hosts.
+- **FR-9 (Test-Mode Support Payments & Maintenance Cron):** Reject live Stripe keys/events (`livemode=False` required), verify webhook signatures with idempotent `payment_events`, and guard daily maintenance behind `CRON_SECRET` + advisory lock.
 
 ---
 
-## 9. Data & Clinical Contract Specifications
+## 7. Non-Functional Requirements (NFR)
 
-### 9.1 The 13 Canonical Clinical Features
-
-| # | Feature Identifier | Label | Type | Permissible Domain / Development Range | Unit | Clinical Semantic Meaning |
-|:---|:---|:---|:---:|:---|:---:|:---|
-| 1 | `age` | Age | Continuous | $29.0 \le \text{age} \le 77.0$ | years | Patient age at baseline assessment |
-| 2 | `sex` | Sex | Binary | `{0: Female, 1: Male}` | — | Biological sex recorded at intake |
-| 3 | `cp` | Chest Pain Type | Categorical | `{0, 1, 2, 3}` | — | Training encoding (Patient-matched: 0=Asymptomatic, 1=Atypical Angina, 2=Non-anginal, 3=Typical Angina) |
-| 4 | `trestbps` | Resting Blood Pressure | Continuous | $94.0 \le \text{trestbps} \le 200.0$ | mm Hg | Resting systemic arterial pressure on hospital admission |
-| 5 | `chol` | Serum Cholesterol | Continuous | $126.0 \le \text{chol} \le 564.0$ | mg/dl | Total circulating serum cholesterol |
-| 6 | `fbs` | Fasting Blood Sugar | Binary | `{0: False, 1: True}` | — | Fasting blood glucose $> 120\text{ mg/dl}$ |
-| 7 | `restecg` | Resting ECG Results | Categorical | `{0: Normal, 1: ST-T Abnormality, 2: LVH}` | — | Resting 12-lead electrocardiographic assessment |
-| 8 | `thalach` | Max Heart Rate Achieved | Continuous | $71.0 \le \text{thalach} \le 202.0$ | bpm | Maximum chronotropic response during exercise protocol |
-| 9 | `exang` | Exercise-Induced Angina | Binary | `{0: No, 1: Yes}` | — | Provocation of angina pectoris during physical stress |
-| 10 | `oldpeak` | ST Depression | Continuous | $0.0 \le \text{oldpeak} \le 6.2$ | mm | Exercise-induced ST-segment depression relative to resting baseline |
-| 11 | `slope` | ST Segment Slope | Categorical | `{0: Upsloping, 1: Flat, 2: Downsloping}` | — | Slope of the ST segment at peak exercise (Training encoding) |
-| 12 | `ca` | Major Vessels Colored | Categorical | `{0, 1, 2, 3, 4}` | — | Fluoroscopic vessel count colored by contrast media (Note: Code 4 undefined in UCI codebook) |
-| 13 | `thal` | Thallium Scintigraphy | Categorical | `{0, 1: Normal, 2: Fixed Defect, 3: Reversible Defect}` | — | Thallium-201 myocardial perfusion defect status (Note: Code 0 undefined in UCI codebook) |
+- **NFR-1 (Minimal Production Inference Footprint):** Vercel runtime (`api/requirements.txt`) ships `portable_json` inference without requiring `scikit-learn`, `scipy`, or `pandas` in `api/`, lazy-importing PostgreSQL, MongoDB, Redis, Stripe, Authlib, and OpenAI drivers only on routes that use them.
+- **NFR-2 (Fail-Closed Usage & Security Controls):** Optional features fail closed with `503` (and `Retry-After` headers where applicable) when disabled or backing stores are unreachable; prediction serving starts and succeeds without any database, Redis, or provider secret.
+- **NFR-3 (Deterministic Semantics & Data Quarantine):** Research datasets and locked test cohorts are excluded from default CI checkouts via `scripts/ci/data_quarantine.py`; runtime telemetry excludes raw clinical values and secret strings.
+- **NFR-4 (Strict Container & Browser Security):** Docker images run as non-root (`cardio`, `node`) with explicit `HEALTHCHECK` probes; Next.js enforces `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, and `poweredByHeader: false`.
 
 ---
 
-## 10. Known Constraints, Limitations & Risks
+## 8. Security & Privacy Requirements
 
-### 10.1 Dataset Sample Size & Demographics
-* The primary development dataset contains only **242 retrospective patients**, with a locked evaluation partition of **61 patients** (Cleveland Clinic Foundation cohort).
-* Because the dataset was collected between 1981 and 1984, diagnostic testing standards, surgical revascularization criteria, and pharmacological therapies differ significantly from modern cardiology practice.
-
-### 10.2 Cleveland Locked Partition Status
-* **Important Scientific Clarification:** The 61 locked observations must **not** be characterized as a pristine, independent holdout. They originate from the exact same institutional collection, clinician referral pipeline, and historical epoch as the development cohort, and share potential selection biases.
-
-### 10.3 Subgroup Estimability Limitations
-* Statistical estimation stability cannot be established for small patient subgroups ($N < 20$) or sparse class counts ($N < 5$). In particular:
-  * `cp = 3` (Typical Angina, $N = 15$)
-  * `restecg = 2` (Left Ventricular Hypertrophy, $N = 4$)
-  * `slope = 0` (Upsloping, $N = 17$)
-* Performance extrapolations to these clinical subgroups are unverified and statistically unreliable.
-
-### 10.4 Association vs. Medical Causality
-* Feature attributions (both linear log-odds decomposition and SHAP-equivalent values) quantify statistical associations within the fitted regression equation. They **do not** prove biological or clinical causality. A positive attribution does not imply that lowering that specific measurement will reduce cardiovascular risk.
+- **Secret Management:** Sensitive environment variables (`SECRET_SETTINGS` in `backend/app/core/config.py`) use `pydantic.SecretStr`, mask as `**********` in representations/logs, and are accessed solely via `settings.require_secret(...)`. No `NEXT_PUBLIC_*` variable carries a secret.
+- **Injection Defenses:** `WorkspaceBodyLimit` caps body sizes before parsing (`64 KiB` auth/admin/support, `270,000 B` imports; `8,192 B` streaming cap for AI); Pydantic `extra="forbid"` rejects unknown/operator keys; `_object_id` validates BSON `ObjectId` format before Mongo queries; SQL uses static strings or bound parameters (`%s` / `:param`); React renders API text safely without `dangerouslySetInnerHTML`.
+- **CSRF & Origin Enforcement:** Cookie-backed endpoints (`login`, `register`, `refresh`, `logout`, `change_password`, `set_role`, `upload`, `checkout`, `link`) validate exact `Origin == APP_ORIGIN`; WebSocket upgrades validate `Origin` before `accept()`.
+- **No Secret/Clinical Leakage:** `validation_exception_handler` strips `input` and `ctx` from `422` errors; DB, Redis, Mongo, AI, and Stripe error handlers suppress upstream credentials and clinical markers.
 
 ---
 
-## 11. Success Criteria & Acceptance Verification
+## 9. Database & Persistence Requirements
 
-| Criterion ID | Target Metric / Evaluation Method | Acceptance Threshold | Verification Mechanism |
-|:---|:---|:---|:---|
-| **SC-1: Contract Synchronization** | Agreement between JSON contract, Python schemas, and TypeScript interfaces. | $100\%$ zero-diff alignment on types, orders, and names. | `python contracts/codegen/generate.py --check` in CI |
-| **SC-2: Integrity Enforcement** | Detection of corrupted, altered, or unregistered model artifacts. | $100\%$ immediate fail-closed rejection prior to deserialization. | `test_r2_registry.py` & `scripts/verify_artifact_integrity.py` |
-| **SC-3: Calibration Fidelity** | Out-of-fold calibration performance across development folds. | Brier score $\le 0.1250$ with stable Log Loss ($\le 0.40$). | Sigmoid calibration protocol (`docs/calibration.md`) |
-| **SC-4: Explanatory Additivity** | Mathematical consistency of linear attribution decomposition. | Exact match ($|\text{diff}| < 10^{-5}$) for linear ($\text{Intercept} + \sum \text{contrib}_i = \text{Score}$) and SHAP ($\mathbb{E}[\text{Score}] + \sum \phi_i = \text{Score}$). | Automated assert checks in `cardiovanta_ml.inference.explain` |
-| **SC-5: CI/CD Pipeline Safety** | Automated gate execution on every PR and commit to `main`. | $100\%$ passing backend, frontend, security, and smoke tests. | GitHub Actions `.github/workflows/verify.yml` |
+| Store | Primary Purpose | Schema & Migrations | Transaction & Concurrency Guarantees | PII / Clinical Storage Policy |
+|---|---|---|---|---|
+| **PostgreSQL 16** | Research evaluations & operational accounts/batches/payments/cron | `backend/app/db/sql/001`–`003` via `migrate.py`; read-only `prisma/schema.prisma`; `orm.py` | Per-migration transactions in `schema_migrations`; atomic CSV upload rollback; `pg_advisory_xact_lock(530051)` for cron; `with_for_update()` on refresh/batch/payment rows | Strictly non-patient metadata only (`test_no_patient_data_columns` enforced in CI) |
+| **MongoDB 7 (Replica Set `rs0`)** | Anonymous explanation feedback & audit trail | `backend/app/db/mongo_setup.py` (`FEEDBACK_SCHEMA`, `EVENT_SCHEMA`, strict `$jsonSchema`) | Multi-document replica-set transactions updating `explanation_feedback` + `feedback_events` atomically | Forbids clinical fields and free-text comments (`additionalProperties: false`) |
+| **Redis 7** | Distributed rate limits, research response cache, AI quota | `backend/app/services/shared.py` (`LIMIT_SCRIPT`, `CACHE_KEY`), `backend/app/ai/security.py` (`RESERVE_SCRIPT`, `COMPLETE_SCRIPT`) | Atomic Lua script execution (`EVAL`); bounded key TTLs (`RESEARCH_CACHE_TTL`, rate window, 24h AI window) | Digests (`SHA-256`) and public evaluation aggregates only; zero clinical input or plaintext tokens |
 
 ---
 
-## 12. Mandatory Clinical & Regulatory Disclaimers
+## 10. Integration Requirements
+
+1. **Google OpenID Connect (`Authlib`):** Configured only when `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set; uses S256 PKCE, `cv_oauth` cookie + hashed `oauth_flows` DB record, and RS256 ID token validation. Unverified emails or unauthenticated email collisions are rejected.
+2. **OpenAI Chat Completions Structured Outputs (`openai==2.8.1`):** Lazy `AsyncOpenAI` client with `max_retries=0`, `timeout=20s` (25s outer deadline), `store=False`, fixed `SYSTEM` prompt (`explanation-v1`), `ExplanationContent` response schema, disabled on Vercel.
+3. **Stripe Test-Mode Checkout (`stripe`):** Requires `PAYMENTS_ENABLED=true` and `sk_test_*` + `whsec_*`. Rejects `livemode != False`, enforces `https://checkout.stripe.com/` redirect validation, uses `idempotency_key`, and verifies webhook signatures within `tolerance=300s`.
+4. **Vercel Serverless & Cron (`vercel.json`):** Rewrites `/api/(.*)` to `api/index.py`, packages `{artifacts/**,src/**,backend/**,configs/**,cardiovanta_ml/**}`, schedules `0 3 * * *` cron on `/api/v1/maintenance/daily`.
+
+---
+
+## 11. Clinical Feature Contract & Constraints
+
+The 13 canonical input features are defined once in `cardiovanta_ml/contracts/feature_schema.v2.json` (`v2.1.0`) and code-generated into `backend/app/schemas/generated_features.py` and `src/types/generated-features.ts`:
+
+- **Continuous (5):** `age` ($[29, 77]$ yrs dev range), `trestbps` ($[94, 200]$ mm Hg), `chol` ($[126, 564]$ mg/dl), `thalach` ($[71, 202]$ bpm), `oldpeak` ($[0.0, 6.2]$ mm). Out-of-range finite values are scored with `outside_development_range: true`.
+- **Binary (3):** `sex` (`{0, 1}`), `fbs` (`{0, 1}`), `exang` (`{0, 1}`).
+- **Categorical (5):** `cp` (`{0, 1, 2, 3}`), `restecg` (`{0, 1, 2}`), `slope` (`{0, 1, 2}`), `ca` (`{0, 1, 2, 3, 4}`; `4` undefined in UCI codebook, retained as unverified model input), `thal` (`{0, 1, 2, 3}`; `0` undefined in UCI codebook, `1`/`2`/`3` codebook-mapped via `CATEGORICAL_ENCODING_VERIFICATION_2026-11-15.md`).
+
+**Historical Cohort Constraints:** Trained on 242 retrospective Cleveland Clinic Foundation patients (1981–1984) with 61 locked Cleveland rows from the same institutional pipeline (`cp=3` $N=15$, `restecg=2` $N=4$, `slope=0` $N=17$ have limited statistical support). Explanations report statistical association in log-odds, not clinical causation.
+
+---
+
+## 12. Acceptance Criteria & Verification
+
+| Gate / Criterion | Acceptance Condition | Verification Mechanism |
+|---|---|---|
+| **Contract Synchronization** | Zero drift across `feature_schema.v2.json`, Python, and TypeScript | `python contracts/codegen/generate.py --check` (`test_r1_feature_contract.py`) |
+| **Portable Registry & Golden Parity** | `1.1.1` loads only via `verify_manifest`; zero `sklearn` runtime dependency in `api/` | `test_portable_model.py`, `test_r2_registry.py` |
+| **Security & Quarantine Boundaries** | `55` Python test modules cleanly classified; zero SQL string interpolation; zero PHI | `test_classification.py --check`, `test_data_quarantine.py`, `test_injection_defenses.py` |
+| **Full-Stack Database & Service Proof** | Verified against real PostgreSQL 16, MongoDB 7 `rs0`, and Redis 7 in CI | `.github/workflows/verify.yml` (`verify-backend`, `verify-frontend`, `compose`, `build-and-healthcheck`) |
+| **Assessor Evidence Integrity** | Referenced files, symbols, test functions, and generated docs stay synchronized | `python scripts/ci/verify_kalvium_evidence.py --report` (`tests/test_kalvium_evidence.py`) |
+
+---
+
+## 13. Mandatory Clinical & Regulatory Disclaimers
 
 > [!IMPORTANT]
 > **RESEARCH & EDUCATIONAL USE ONLY — NOT A CLINICAL MEDICAL DEVICE**
 >
-> 1. **No Clinical Validation:** CardioVanta has **not** undergone clinical validation, clinical trials, or formal evaluation in real-world patient cohorts. It is not approved, cleared, or registered with any health authority (e.g., FDA, EMA, CE-MDR) as Software as a Medical Device (SaMD).
-> 2. **Not Medical Advice or Diagnosis:** Outputs generated by this software represent mathematical modeled probabilities based on historical retrospective datasets. They must **never** be interpreted as medical advice, clinical diagnoses, treatment plans, or prognostic assurances.
-> 3. **Prohibition of Real Patient Data:** Users and researchers must **not** input real, identifiable Protected Health Information (PHI) or Personally Identifiable Information (PII) into this application.
-> 4. **No Validated Decision Threshold:** This system does not configure or endorse any clinical cutoff threshold. Any categorization (Class 0 vs Class 1) obtained via optional query parameters represents an unvalidated mathematical operating point, not a diagnosis.
-> 5. **Clinical Discretion Required:** Diagnostic and therapeutic decisions must always be made by qualified medical professionals using approved diagnostic modalities and established clinical guidelines.
+> 1. CardioVanta is not FDA-cleared, CE-marked, or validated as Software as a Medical Device (SaMD).
+> 2. Outputs are calibrated mathematical probability estimates on historical cohorts and must never be used for diagnosis, triage, or treatment.
+> 3. Users must never submit real Protected Health Information (PHI) or identifiable patient records into any route or database.
+> 4. Default responses leave clinical decision thresholds unconfigured (`threshold_applied: null`).
