@@ -282,12 +282,12 @@ describe('ImportLive: useEffect cleans up socket and timers on dependency change
     expect(TrackingSocket.instances).toHaveLength(1);
     act(() => TrackingSocket.instances[0].onclose?.({ code: 1008 }));
     await act(async () => { jest.advanceTimersByTime(0); await Promise.resolve(); });
-    expect(workspaceRequest).toHaveBeenCalledWith('/research/imports/b-poll-1');
+    expect(workspaceRequest).toHaveBeenCalledWith('/research/imports/b-poll-1', { signal: expect.any(AbortSignal) });
 
     workspaceRequest.mockResolvedValue({ id: 'b-poll-2', status: 'importing', row_count: 0 });
     rerender(<ImportLive batch={{ id: 'b-poll-2', status: 'ready', row_count: 0 }} onState={jest.fn()} />);
     await act(async () => { jest.advanceTimersByTime(POLL_MS); await Promise.resolve(); });
-    expect(workspaceRequest).toHaveBeenLastCalledWith('/research/imports/b-poll-2');
+    expect(workspaceRequest).toHaveBeenLastCalledWith('/research/imports/b-poll-2', { signal: expect.any(AbortSignal) });
 
     const countBeforeUnmount = workspaceRequest.mock.calls.length;
     unmount();

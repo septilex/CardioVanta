@@ -1689,6 +1689,10 @@
             {
               "name": "predict and fetchResearchEvaluations await responses and propagate ApiError on rejection",
               "line": 144
+            },
+            {
+              "name": "deduplicates concurrent refreshes and releases the pending request after failure and success",
+              "line": 166
             }
           ]
         },
@@ -1754,6 +1758,10 @@
             {
               "name": "socket authenticates in a message and accepts only valid batch status",
               "line": 23
+            },
+            {
+              "name": "cleanup ignores queued socket events from previous batches and after unmount",
+              "line": 138
             }
           ]
         },
@@ -1849,6 +1857,14 @@
             {
               "name": "polling errors back off and unmount stops all timers",
               "line": 90
+            },
+            {
+              "name": "cleanup ignores queued socket events from previous batches and after unmount",
+              "line": 138
+            },
+            {
+              "name": "cleanup aborts in-flight polling and ignores late async results",
+              "line": 167
             }
           ]
         }

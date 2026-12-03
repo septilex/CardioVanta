@@ -589,7 +589,7 @@
     "initial": "FULL",
     "evidence": "HTTP status codes are set explicitly in backend/app/main.py (validation_exception_handler returns 422, http_exception_handler passes each endpoint's status through, predictions_unavailable_handler returns 503) and in backend/app/api/endpoints/feedback.py, backend/app/api/endpoints/accounts.py, and backend/app/api/body_limit.py: 200 on read/health, 201 on create and registration, 204 on delete and logout, 400 on invalid webhook/malformed payloads, 401/403 for missing or insufficient credentials, 404 for unknown resources, 409 for conflicts, 413 for oversized bodies, 422 on validation errors, 429 for rate limits, 503 when an optional service is unavailable, and 504 on upstream AI timeouts.",
     "source": "backend/app/main.py",
-    "symbol": "http_exception_handler; account/import/feedback endpoint responses",
+    "symbol": "validation_exception_handler, http_exception_handler, predictions_unavailable_handler",
     "tests": "backend/tests/test_workspace_workflows.py; backend/tests/test_stage6_security.py; backend/tests/test_http_status_codes.py; backend/tests/test_feedback_crud.py; backend/tests/test_workspace_security.py",
     "meaning": "HTTP status codes communicate success, validation failure, missing identity, denied access, conflicts, rate limits and unavailable services consistently.",
     "demo": "Show 201 registration/import creation, 204 logout, 401 invalid JWT, 403 viewer import, 409 duplicate, 413 body cap, 422 invalid input, 429 quota and 503 unavailable integration.",
@@ -1513,7 +1513,8 @@
           "workspaceRequest awaits fetch and parses JSON on 200 and returns null on 204",
           "workspaceRequest rejects with parsed detail and Retry-After on 429",
           "sequential async operations await refreshAccount before dependent batch creation and upload",
-          "predict and fetchResearchEvaluations await responses and propagate ApiError on rejection"
+          "predict and fetchResearchEvaluations await responses and propagate ApiError on rejection",
+          "deduplicates concurrent refreshes and releases the pending request after failure and success"
         ]
       },
       {
@@ -1540,7 +1541,7 @@
     "initial": "FULL",
     "evidence": "JavaScript closures are explicit in src/components/research/ImportLive.tsx::createImportStatusHandler(batchId, onState), a factory returning a message handler that closes over its own batchId and onState callback so concurrent or sequential imports isolate batch updates and discard stale events from other batches.",
     "source": "src/components/research/ImportLive.tsx",
-    "symbol": "useEffect reconnect, polling and cleanup closures",
+    "symbol": "createImportStatusHandler, ImportLive",
     "tests": "__tests__/import-live.test.tsx; __tests__/useEffectBehaviour.test.tsx",
     "meaning": "Closures retain lexical state such as the current batch, reconnect delay and stopped flag across callbacks.",
     "demo": "Inspect reconnect and the cleanup callback; unmounting closes the captured socket and clears captured timers, proven by the test.",
@@ -1562,7 +1563,8 @@
         "path": "__tests__/import-live.test.tsx",
         "tests": [
           "createImportStatusHandler retains separate captured batchId and onState closures across batches",
-          "socket authenticates in a message and accepts only valid batch status"
+          "socket authenticates in a message and accepts only valid batch status",
+          "cleanup ignores queued socket events from previous batches and after unmount"
         ]
       },
       {
@@ -1847,9 +1849,9 @@
     "category": "Frontend —",
     "points": 0.2,
     "initial": "FULL",
-    "evidence": "React useEffect hooks synchronize component lifetimes with external side effects and always return cleanup functions: src/components/research/ImportLive.tsx ([batch.id, batch.status, batch.row_count, onState]) closes sockets and clears timers; src/components/research/DatabaseEvaluations.tsx ([]) aborts stale fetches on unmount or React StrictMode double-mount; src/app/assessment/AIExplanation.tsx ([result]) aborts in-flight explanation checks when result changes or unmounts.",
+    "evidence": "React useEffect hooks synchronize component lifetimes with external side effects and always return cleanup functions: src/components/research/ImportLive.tsx ([batch.id, batch.status, batch.row_count, onState]) closes sockets, clears timers, aborts in-flight polling and ignores queued socket events after cleanup; src/components/research/DatabaseEvaluations.tsx ([]) aborts stale fetches on unmount or React StrictMode double-mount; src/app/assessment/AIExplanation.tsx ([result]) aborts in-flight explanation checks when result changes or unmounts.",
     "source": "src/components/research/ImportLive.tsx",
-    "symbol": "useEffect socket lifecycle",
+    "symbol": "ImportLive, SOCKET_ATTEMPTS, POLL_MS",
     "tests": "__tests__/import-live.test.tsx; __tests__/useEffectBehaviour.test.tsx",
     "meaning": "Effects synchronize component lifetimes with external subscriptions and clean up sockets/timers on dependency changes or unmount.",
     "demo": "Run the socket cleanup and polling tests; navigate away during an import and verify the connection and every timer are cleared.",
@@ -1894,7 +1896,9 @@
         "path": "__tests__/import-live.test.tsx",
         "tests": [
           "a server refusal switches to authenticated status polling and keeps manual refresh",
-          "polling errors back off and unmount stops all timers"
+          "polling errors back off and unmount stops all timers",
+          "cleanup ignores queued socket events from previous batches and after unmount",
+          "cleanup aborts in-flight polling and ignores late async results"
         ]
       }
     ]

@@ -75,7 +75,7 @@ proof(10, "vercel.json", "rewrites, functions; api/index.py app export", "backen
 proof(11, "backend/app/api/endpoints/imports.py", "upload; parse_csv and write_rows in services/imports.py", FLOW+"; "+SERVICES+"; __tests__/workspace.test.tsx",
       "File handling bounds multipart input, validates every CSV row, and imports only research evaluation metadata inside one transaction.",
       "Sign in as researcher, create an import, submit the header template with approved metadata. Valid rows commit; unknown columns, invalid UTF-8, unsafe filenames and duplicate metrics fail without partial writes.", AUTH+"; existing model/cohort records", REAL+" End to end through the standalone Next.js proxy: upload 200, two rows committed.", FULL)
-proof(12, "backend/app/main.py", "http_exception_handler; account/import/feedback endpoint responses", FLOW+"; backend/tests/test_stage6_security.py",
+proof(12, "backend/app/main.py", "validation_exception_handler, http_exception_handler, predictions_unavailable_handler", FLOW+"; backend/tests/test_stage6_security.py",
       "HTTP status codes communicate success, validation failure, missing identity, denied access, conflicts, rate limits and unavailable services consistently.",
       "Show 201 registration/import creation, 204 logout, 401 invalid JWT, 403 viewer import, 409 duplicate, 413 body cap, 422 invalid input, 429 quota and 503 unavailable integration.")
 proof(13, "backend/app/api/middleware.py", "MonitoringMiddleware; WorkspaceBodyLimit", "tests/test_monitoring.py; "+FLOW,
@@ -499,6 +499,7 @@ def five_mandatory_ref(n, text, sources, checks, limitation="None."):
     tests = [p for p in item["tests"].split("; ") if p]
     tests += [path for path, _ in checks if path not in tests]
     item.update(
+        symbol=", ".join(sources[0][1]) if n in {12, 27, 28, 35, 38} else item["symbol"],
         tests="; ".join(tests),
         evidence=text,
         limitation=limitation,
@@ -522,6 +523,7 @@ five_mandatory_ref(
         "workspaceRequest rejects with parsed detail and Retry-After on 429",
         "sequential async operations await refreshAccount before dependent batch creation and upload",
         "predict and fetchResearchEvaluations await responses and propagate ApiError on rejection",
+        "deduplicates concurrent refreshes and releases the pending request after failure and success",
     ]),
      ("__tests__/workspace.test.tsx", [
          "controlled sign-in submits credentials and displays a safe error",
@@ -542,6 +544,7 @@ five_mandatory_ref(
     [("__tests__/import-live.test.tsx", [
         "createImportStatusHandler retains separate captured batchId and onState closures across batches",
         "socket authenticates in a message and accepts only valid batch status",
+        "cleanup ignores queued socket events from previous batches and after unmount",
     ]),
      ("__tests__/useEffectBehaviour.test.tsx", [
          "clears polling timers when batch dependency changes or component unmounts",
@@ -552,7 +555,8 @@ five_mandatory_ref(
     35,
     "React useEffect hooks synchronize component lifetimes with external side effects and always return cleanup "
     "functions: src/components/research/ImportLive.tsx ([batch.id, batch.status, batch.row_count, onState]) closes "
-    "sockets and clears timers; src/components/research/DatabaseEvaluations.tsx ([]) aborts stale fetches on unmount "
+    "sockets, clears timers, aborts in-flight polling and ignores queued socket events after cleanup; "
+    "src/components/research/DatabaseEvaluations.tsx ([]) aborts stale fetches on unmount "
     "or React StrictMode double-mount; src/app/assessment/AIExplanation.tsx ([result]) aborts in-flight explanation "
     "checks when result changes or unmounts.",
     [("src/components/research/ImportLive.tsx", ["ImportLive", "SOCKET_ATTEMPTS", "POLL_MS"]),
@@ -568,6 +572,8 @@ five_mandatory_ref(
      ("__tests__/import-live.test.tsx", [
          "a server refusal switches to authenticated status polling and keeps manual refresh",
          "polling errors back off and unmount stops all timers",
+         "cleanup ignores queued socket events from previous batches and after unmount",
+         "cleanup aborts in-flight polling and ignores late async results",
      ])],
 )
 

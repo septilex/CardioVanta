@@ -225,7 +225,7 @@ Read the status on each concept before claiming completion. Mocked tests are not
 
 **Meaning and purpose:** HTTP status codes communicate success, validation failure, missing identity, denied access, conflicts, rate limits and unavailable services consistently.
 
-**Open:** [backend/app/main.py](../../backend/app/main.py) — `http_exception_handler; account/import/feedback endpoint responses`.
+**Open:** [backend/app/main.py](../../backend/app/main.py) — `validation_exception_handler, http_exception_handler, predictions_unavailable_handler`.
 
 **Demonstration and expected behavior:** Show 201 registration/import creation, 204 logout, 401 invalid JWT, 403 viewer import, 409 duplicate, 413 body cap, 422 invalid input, 429 quota and 503 unavailable integration.
 
@@ -537,7 +537,7 @@ Read the status on each concept before claiming completion. Mocked tests are not
 
 **Meaning and purpose:** Closures retain lexical state such as the current batch, reconnect delay and stopped flag across callbacks.
 
-**Open:** [src/components/research/ImportLive.tsx](../../src/components/research/ImportLive.tsx) — `useEffect reconnect, polling and cleanup closures`.
+**Open:** [src/components/research/ImportLive.tsx](../../src/components/research/ImportLive.tsx) — `createImportStatusHandler, ImportLive`.
 
 **Demonstration and expected behavior:** Inspect reconnect and the cleanup callback; unmounting closes the captured socket and clears captured timers, proven by the test.
 
@@ -663,7 +663,7 @@ Read the status on each concept before claiming completion. Mocked tests are not
 
 **Meaning and purpose:** Effects synchronize component lifetimes with external subscriptions and clean up sockets/timers on dependency changes or unmount.
 
-**Open:** [src/components/research/ImportLive.tsx](../../src/components/research/ImportLive.tsx) — `useEffect socket lifecycle`.
+**Open:** [src/components/research/ImportLive.tsx](../../src/components/research/ImportLive.tsx) — `ImportLive, SOCKET_ATTEMPTS, POLL_MS`.
 
 **Demonstration and expected behavior:** Run the socket cleanup and polling tests; navigate away during an import and verify the connection and every timer are cleared.
 

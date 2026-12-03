@@ -43,7 +43,7 @@ test("a server refusal switches to authenticated status polling and keeps manual
   act(() => FakeSocket.instances[0].onclose?.({ code: 1008 }));
   expect(screen.getByText(/Live status is unavailable/)).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Refresh status" })).toBeInTheDocument();
-  await waitFor(() => expect(request).toHaveBeenCalledWith("/research/imports/batch"));
+  await waitFor(() => expect(request).toHaveBeenCalledWith("/research/imports/batch", { signal: expect.any(AbortSignal) }));
   await waitFor(() => expect(onState).toHaveBeenCalledWith(expect.objectContaining({ status: "importing" })));
   expect(FakeSocket.instances).toHaveLength(1); // no further socket attempts
 });
@@ -82,7 +82,7 @@ test("once sockets are known to fail, the next import polls immediately and igno
   first.unmount();
   const onState = jest.fn();
   render(<ImportLive batch={{ id: "next", status: "ready", row_count: 0 }} onState={onState} />);
-  await waitFor(() => expect(request).toHaveBeenCalledWith("/research/imports/next"));
+  await waitFor(() => expect(request).toHaveBeenCalledWith("/research/imports/next", { signal: expect.any(AbortSignal) }));
   expect(FakeSocket.instances).toHaveLength(1); // no new socket for the second import
   expect(onState).not.toHaveBeenCalled(); // a response for a different batch is never reported
 });
@@ -133,4 +133,60 @@ test("createImportStatusHandler retains separate captured batchId and onState cl
   expect(onHeartbeatA).toHaveBeenCalledTimes(1);
   expect(onHeartbeatB).toHaveBeenCalledTimes(1);
   expect(onMalformed).not.toHaveBeenCalled();
+});
+
+test("cleanup ignores queued socket events from previous batches and after unmount", async () => {
+  jest.useFakeTimers();
+  const onState = jest.fn();
+  const { rerender, unmount } = render(<ImportLive batch={{ id: "old", status: "ready", row_count: 0 }} onState={onState} />);
+  await flush();
+  const old = FakeSocket.instances[0];
+  rerender(<ImportLive batch={{ id: "new", status: "ready", row_count: 0 }} onState={onState} />);
+  await flush();
+  const current = FakeSocket.instances[1];
+  act(() => {
+    old.onopen?.();
+    old.onmessage?.({ data: JSON.stringify({ type: "status", id: "old", status: "completed", row_count: 1 }) });
+  });
+  expect(old.send).not.toHaveBeenCalled();
+  expect(onState).not.toHaveBeenCalled();
+  act(() => current.onmessage?.({ data: JSON.stringify({ type: "status", id: "new", status: "importing", row_count: 2 }) }));
+  expect(onState).toHaveBeenCalledTimes(1);
+  unmount();
+  act(() => {
+    current.onopen?.();
+    current.onmessage?.({ data: JSON.stringify({ type: "heartbeat" }) });
+    current.onmessage?.({ data: JSON.stringify({ type: "status", id: "new", status: "completed", row_count: 3 }) });
+  });
+  expect(current.send).not.toHaveBeenCalled();
+  expect(onState).toHaveBeenCalledTimes(1);
+  act(() => jest.runAllTicks()); // React queues microtasks separately from socket timers.
+  expect(jest.getTimerCount()).toBe(0);
+});
+
+test("cleanup aborts in-flight polling and ignores late async results", async () => {
+  jest.useFakeTimers();
+  let resolve!: (value: api.ImportState) => void;
+  request.mockImplementation(() => new Promise(done => { resolve = done; }));
+  const onState = jest.fn();
+  const { rerender, unmount } = render(<ImportLive batch={{ id: "old", status: "ready", row_count: 0 }} onState={onState} />);
+  await flush();
+  act(() => FakeSocket.instances[0].onclose?.({ code: 1008 }));
+  await act(async () => { jest.advanceTimersByTime(0); });
+  const oldSignal = request.mock.calls[0][1].signal as AbortSignal;
+  const resolveOld = resolve;
+  expect(oldSignal.aborted).toBe(false);
+  rerender(<ImportLive batch={{ id: "new", status: "ready", row_count: 0 }} onState={onState} />);
+  expect(oldSignal.aborted).toBe(true);
+  await act(async () => { jest.advanceTimersByTime(0); });
+  const newSignal = request.mock.calls[1][1].signal as AbortSignal;
+  expect(newSignal.aborted).toBe(false);
+  await act(async () => resolveOld({ id: "old", status: "completed", row_count: 5 }));
+  expect(onState).not.toHaveBeenCalled();
+  unmount();
+  expect(newSignal.aborted).toBe(true);
+  await act(async () => resolve({ id: "new", status: "completed", row_count: 6 }));
+  expect(onState).not.toHaveBeenCalled();
+  act(() => jest.runAllTicks());
+  expect(jest.getTimerCount()).toBe(0);
 });

@@ -43,7 +43,7 @@ Asynchronous API workflows use real async/await with try/catch/finally cleanup i
 | Source | [src/lib/workspace.ts](../../src/lib/workspace.ts): `workspaceRequest`, `refreshAccount` |
 | Source | [src/lib/api.ts](../../src/lib/api.ts): `predict`, `fetchResearchEvaluations`, `ApiError` |
 | Source | [src/app/assessment/page.tsx](../../src/app/assessment/page.tsx): `runPrediction`, `AssessmentForm` |
-| Tests | [__tests__/async.test.ts](../../__tests__/async.test.ts): “workspaceRequest awaits fetch and parses JSON on 200 and returns null on 204”, “workspaceRequest rejects with parsed detail and Retry-After on 429”, “sequential async operations await refreshAccount before dependent batch creation and upload”, “predict and fetchResearchEvaluations await responses and propagate ApiError on rejection” |
+| Tests | [__tests__/async.test.ts](../../__tests__/async.test.ts): “workspaceRequest awaits fetch and parses JSON on 200 and returns null on 204”, “workspaceRequest rejects with parsed detail and Retry-After on 429”, “sequential async operations await refreshAccount before dependent batch creation and upload”, “predict and fetchResearchEvaluations await responses and propagate ApiError on rejection”, “deduplicates concurrent refreshes and releases the pending request after failure and success” |
 | Tests | [__tests__/workspace.test.tsx](../../__tests__/workspace.test.tsx): “controlled sign-in submits credentials and displays a safe error”, “research CSV workflow creates a batch and submits multipart data” |
 | Tests | [__tests__/page.test.tsx](../../__tests__/page.test.tsx): “triggers POST /api/v1/predict with correct data and no threshold when Analyze is clicked”, “clears state when reset is clicked during loading” |
 | Manual demonstration | Walk through awaiting batch creation, a scheduling turn and multipart upload; a rejection reaches the visible error message. |
@@ -58,7 +58,7 @@ JavaScript closures are explicit in src/components/research/ImportLive.tsx::crea
 | Field | Reference |
 |---|---|
 | Source | [src/components/research/ImportLive.tsx](../../src/components/research/ImportLive.tsx): `createImportStatusHandler`, `ImportLive` |
-| Tests | [__tests__/import-live.test.tsx](../../__tests__/import-live.test.tsx): “createImportStatusHandler retains separate captured batchId and onState closures across batches”, “socket authenticates in a message and accepts only valid batch status” |
+| Tests | [__tests__/import-live.test.tsx](../../__tests__/import-live.test.tsx): “createImportStatusHandler retains separate captured batchId and onState closures across batches”, “socket authenticates in a message and accepts only valid batch status”, “cleanup ignores queued socket events from previous batches and after unmount” |
 | Tests | [__tests__/useEffectBehaviour.test.tsx](../../__tests__/useEffectBehaviour.test.tsx): “clears polling timers when batch dependency changes or component unmounts” |
 | Manual demonstration | Inspect reconnect and the cleanup callback; unmounting closes the captured socket and clears captured timers, proven by the test. |
 | Limitation | None. |
@@ -67,7 +67,7 @@ JavaScript closures are explicit in src/components/research/ImportLive.tsx::crea
 
 **Points:** 0.2 · **Catalog #35** · **Status:** `FULL`
 
-React useEffect hooks synchronize component lifetimes with external side effects and always return cleanup functions: src/components/research/ImportLive.tsx ([batch.id, batch.status, batch.row_count, onState]) closes sockets and clears timers; src/components/research/DatabaseEvaluations.tsx ([]) aborts stale fetches on unmount or React StrictMode double-mount; src/app/assessment/AIExplanation.tsx ([result]) aborts in-flight explanation checks when result changes or unmounts.
+React useEffect hooks synchronize component lifetimes with external side effects and always return cleanup functions: src/components/research/ImportLive.tsx ([batch.id, batch.status, batch.row_count, onState]) closes sockets, clears timers, aborts in-flight polling and ignores queued socket events after cleanup; src/components/research/DatabaseEvaluations.tsx ([]) aborts stale fetches on unmount or React StrictMode double-mount; src/app/assessment/AIExplanation.tsx ([result]) aborts in-flight explanation checks when result changes or unmounts.
 
 | Field | Reference |
 |---|---|
@@ -75,7 +75,7 @@ React useEffect hooks synchronize component lifetimes with external side effects
 | Source | [src/components/research/DatabaseEvaluations.tsx](../../src/components/research/DatabaseEvaluations.tsx): `DatabaseEvaluations` |
 | Source | [src/app/assessment/AIExplanation.tsx](../../src/app/assessment/AIExplanation.tsx): `AIExplanation` |
 | Tests | [__tests__/useEffectBehaviour.test.tsx](../../__tests__/useEffectBehaviour.test.tsx): “requests once per mount and aborts the request on unmount”, “under Strict Mode, ignores the discarded first request even if it answers last”, “aborts prior aiEnabled request when result dependency changes and on unmount”, “closes the previous socket when batch.id changes and leaves one active socket in StrictMode”, “clears polling timers when batch dependency changes or component unmounts” |
-| Tests | [__tests__/import-live.test.tsx](../../__tests__/import-live.test.tsx): “a server refusal switches to authenticated status polling and keeps manual refresh”, “polling errors back off and unmount stops all timers” |
+| Tests | [__tests__/import-live.test.tsx](../../__tests__/import-live.test.tsx): “a server refusal switches to authenticated status polling and keeps manual refresh”, “polling errors back off and unmount stops all timers”, “cleanup ignores queued socket events from previous batches and after unmount”, “cleanup aborts in-flight polling and ignores late async results” |
 | Manual demonstration | Run the socket cleanup and polling tests; navigate away during an import and verify the connection and every timer are cleared. |
 | Limitation | None. |
 

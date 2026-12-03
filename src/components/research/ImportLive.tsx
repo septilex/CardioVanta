@@ -43,6 +43,7 @@ export function ImportLive({ batch, onState }: { batch: ImportState; onState: (v
   useEffect(() => {
     if (TERMINAL.includes(batch.status)) return;
     let stopped = false, socket: WebSocket | undefined, timer: ReturnType<typeof setTimeout> | undefined;
+    const controller = new AbortController();
     let heartbeat: ReturnType<typeof setTimeout> | undefined, delay = 1000, failures = 0;
     const report = (value: ImportState) => {
       if (value.status !== batch.status || value.row_count !== batch.row_count) onState(value);
@@ -52,7 +53,7 @@ export function ImportLive({ batch, onState }: { batch: ImportState; onState: (v
     const poll = async (wait = POLL_MS) => {
       if (stopped) return;
       try {
-        const value = await workspaceRequest<ImportState>(`/research/imports/${batch.id}`);
+        const value = await workspaceRequest<ImportState>(`/research/imports/${batch.id}`, { signal: controller.signal });
         if (stopped) return;
         if (validState(value, batch.id)) {
           report(value);
@@ -101,8 +102,12 @@ export function ImportLive({ batch, onState }: { batch: ImportState; onState: (v
         failures = 0;
         onState(value);
       });
-      socket.onopen = () => { socket?.send(JSON.stringify({ token: getAccess() })); setConnection("Live status connected"); alive(); };
+      socket.onopen = () => {
+        if (stopped) return;
+        socket?.send(JSON.stringify({ token: getAccess() })); setConnection("Live status connected"); alive();
+      };
       socket.onmessage = event => {
+        if (stopped) return;
         handleMessage(event.data, alive, () => setConnection("Waiting for a valid status update…"));
       };
       socket.onclose = event => {
@@ -121,7 +126,7 @@ export function ImportLive({ batch, onState }: { batch: ImportState; onState: (v
 
     if (socketsUnavailable) startPolling("Checking status every few seconds.");
     else void connect();
-    return () => { stopped = true; clearTimeout(timer); clearTimeout(heartbeat); socket?.close(); };
+    return () => { stopped = true; controller.abort(); clearTimeout(timer); clearTimeout(heartbeat); socket?.close(); };
   }, [batch.id, batch.status, batch.row_count, onState]);
 
   return <div className="workspace-status" aria-live="polite">

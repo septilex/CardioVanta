@@ -158,3 +158,26 @@ describe('async/await production API and workflow flows', () => {
     await expect(fetchResearchEvaluations()).rejects.toBeInstanceOf(ApiError);
   });
 });
+
+describe('refreshAccount async shared request lifecycle', () => {
+  const originalFetch = global.fetch;
+  afterEach(() => { global.fetch = originalFetch; setAccess(''); });
+
+  it('deduplicates concurrent refreshes and releases the pending request after failure and success', async () => {
+    let reject!: (reason: Error) => void;
+    const fetchMock = jest.fn().mockImplementationOnce(() => new Promise((_, fail) => { reject = fail; }))
+      .mockResolvedValue({ ok: true, status: 200, json: async () => ({ access_token: 'new-token', user: { id: 'u1' } }) });
+    global.fetch = fetchMock as unknown as typeof fetch;
+    const first = refreshAccount();
+    const second = refreshAccount();
+    expect(first).toBe(second);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    reject(new Error('offline'));
+    await expect(first).resolves.toBeNull();
+    await expect(second).resolves.toBeNull();
+    await expect(refreshAccount()).resolves.toEqual({ id: 'u1' });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    await expect(refreshAccount()).resolves.toEqual({ id: 'u1' });
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+});
