@@ -104,6 +104,10 @@ def find_symbol(path: Path, symbol: str) -> Optional[int]:
         pattern = r"\"" + name + r"\"[ \t]*:"
     elif suffix in (".yml", ".yaml"):
         pattern = r"^[ \t]*" + name + r":"
+    elif suffix == ".css":
+        pattern = r"(?:^[ \t]*\.?" + name + r"\b|^\s*" + name + r"\b)"
+    elif path.name.lower().startswith("dockerfile"):
+        pattern = r"^[ \t]*" + name + r"\b"
     else:                                                                    # .env.example and similar
         pattern = r"^[ \t]*" + name + r"="
     match = re.search(pattern, text, re.M | re.I if suffix == ".sql" else re.M)
@@ -264,13 +268,16 @@ REQUIRED_README_DOCS = (
     "docs/viva/VIVA_DEMONSTRATION_GUIDE.md",
     "docs/viva/53-concept-implementation-matrix.md",
     "docs/viva/KALVIUM_FIVE_MANDATORY_EVIDENCE.md",
+    "docs/viva/KALVIUM_CONCEPT_TRACEABILITY.md",
+    "docs/viva/KALVIUM_ASSESSOR_SYNC_AUDIT.md",
 )
 
 FIVE_MANDATORY_CATALOG = (12, 27, 28, 35, 38)
 
 
 def _validate_single_record(tag: str, record: dict, root: Path, classes: Dict[str, str],
-                            problems: List[str], report: List[str]) -> None:
+                            problems: List[str], report: List[str],
+                            report_header: Optional[str] = None) -> None:
     status = record.get("final")
     if status not in STATUSES:
         problems.append(f"{tag}: unknown status {status!r}")
@@ -285,7 +292,7 @@ def _validate_single_record(tag: str, record: dict, root: Path, classes: Dict[st
     if record.get("source") and not (root / record["source"]).is_file():
         problems.append(f"{tag}: primary source {record['source']} does not exist")
 
-    report.append(f"{tag}  [{status}]  catalog #{record.get('number')}")
+    report.append(report_header or f"{tag}  [{status}]  catalog #{record.get('number')}")
     for ref in sources:
         path = root / ref.get("path", "")
         if not ref.get("path") or not path.is_file():
@@ -358,6 +365,41 @@ def check_five_mandatory(records: List[dict], root: Path = ROOT,
     return problems, report
 
 
+def check_catalog_evidence(records: List[dict], root: Path = ROOT,
+                           classes: Optional[Dict[str, str]] = None) -> Tuple[List[str], List[str]]:
+    """Verify source_refs, test_refs, symbols, and CI test links across all 53 catalog concepts."""
+    problems: List[str] = []
+    report: List[str] = []
+    classes = ci_python_classes(root) if classes is None else classes
+    if len(records) != 53:
+        problems.append(f"concepts.json: expected 53 records, found {len(records)}")
+    for record in records:
+        _validate_single_record(
+            f"Catalog #{record.get('number')} {record.get('concept')!r}",
+            record, root, classes, problems, report,
+        )
+    return problems, report
+
+
+def check_markdown_links(doc_path: Path, root: Path = ROOT) -> List[str]:
+    """Verify every local markdown link in ``doc_path`` resolves on disk."""
+    if not doc_path.is_file():
+        return [f"{doc_path.relative_to(root).as_posix()} does not exist"]
+    text = doc_path.read_text(encoding="utf-8")
+    rel_doc = doc_path.relative_to(root).as_posix()
+    problems: List[str] = []
+    for match in re.finditer(r"!?\[[^\]]*\]\(([^)]+)\)", text):
+        raw_target = match.group(1).strip()
+        if not raw_target or raw_target.startswith(("#", "http://", "https://", "mailto:")):
+            continue
+        target = raw_target.split("#", 1)[0].split("?", 1)[0].replace("%20", " ")
+        if not target:
+            continue
+        if not (doc_path.parent / target).resolve().exists():
+            problems.append(f"{rel_doc} has a broken local link: {raw_target}")
+    return problems
+
+
 def check_readme_links(root: Path = ROOT) -> List[str]:
     """Verify root README.md links all assessor evidence documents and has no broken local links."""
     readme = root / "README.md"
@@ -370,15 +412,7 @@ def check_readme_links(root: Path = ROOT) -> List[str]:
     for doc in REQUIRED_README_DOCS:
         if doc not in text:
             problems.append(f"README.md does not link required evidence document {doc}")
-    for match in re.finditer(r"!?\[[^\]]*\]\(([^)]+)\)", text):
-        raw_target = match.group(1).strip()
-        if not raw_target or raw_target.startswith(("#", "http://", "https://", "mailto:")):
-            continue
-        target = raw_target.split("#", 1)[0].split("?", 1)[0].replace("%20", " ")
-        if not target:
-            continue
-        if not (root / target).exists():
-            problems.append(f"README.md has a broken local link: {raw_target}")
+    problems += check_markdown_links(readme, root)
     return problems
 
 
@@ -391,10 +425,13 @@ def main(argv: Optional[List[str]] = None) -> int:
     records = json.loads(_text(ROOT / VIVA / "concepts.json"))
     problems, report = check_records(records, checklist)
     five_problems, five_report = check_five_mandatory(records)
-    problems += five_problems
-    report += five_report
+    cat_problems, cat_report = check_catalog_evidence(records)
+    problems += five_problems + cat_problems
+    report += five_report + cat_report
     problems += check_generated()
     problems += check_readme_links()
+    for rel in ("KALVIUM_CONCEPT_TRACEABILITY.md", "KALVIUM_ASSESSOR_SYNC_AUDIT.md"):
+        problems += check_markdown_links(ROOT / VIVA / rel, ROOT)
     if args.report:
         print("\n".join(report))
     if problems:

@@ -69,9 +69,9 @@ proof(8, "backend/app/services/shared.py", "LIMIT_SCRIPT, limit, anonymous_id; A
 proof(9, "backend/app/auth/security.py", "current_user, require_roles", SEC+"; "+FLOW,
       "RBAC checks authoritative database roles at the backend. Viewer reads, researcher imports/reviews feedback, and admin manages account roles.",
       "Call an import route anonymously (401), as viewer (403), then as researcher (allowed). A researcher cannot list admin users; a signed fabricated role claim cannot grant access.", AUTH)
-proof(10, "api/index.py", "app export; vercel.json rewrites", "backend/tests/test_r3_deployment.py; backend/tests/test_portable_model.py",
+proof(10, "vercel.json", "rewrites, functions; api/index.py app export", "backend/tests/test_r3_deployment.py; backend/tests/test_portable_model.py",
       "A serverless ASGI entry point serves FastAPI while packaging the immutable portable model and runtime dependencies.",
-      "Inspect /api rewrites, run deployment configuration and minimal-runtime tests, then GET /api/v1/health locally: status ok. No new Vercel deployment was performed.", "Vercel project settings for deployment")
+      "Inspect /api rewrites in vercel.json and api/index.py, run deployment configuration and minimal-runtime tests, then GET /api/v1/health locally: status ok. No new Vercel deployment was performed.", "Vercel project settings for deployment")
 proof(11, "backend/app/api/endpoints/imports.py", "upload; parse_csv and write_rows in services/imports.py", FLOW+"; "+SERVICES+"; __tests__/workspace.test.tsx",
       "File handling bounds multipart input, validates every CSV row, and imports only research evaluation metadata inside one transaction.",
       "Sign in as researcher, create an import, submit the header template with approved metadata. Valid rows commit; unknown columns, invalid UTF-8, unsafe filenames and duplicate metrics fail without partial writes.", AUTH+"; existing model/cohort records", REAL+" End to end through the standalone Next.js proxy: upload 200, two rows committed.", FULL)
@@ -98,7 +98,7 @@ proof(18, "backend/app/main.py", "router composition; src/lib/workspace.ts works
       "Follow one import from Workspace through JWT/RBAC to SQL, then its durable status to ImportLive. Explain why prediction serving still starts without database/provider secrets.", "See HLD.md and SETUP_AND_VERIFICATION.md for optional services")
 proof(19, ".github/workflows/verify.yml", "verify-backend, quarantined-research-tests, verify-frontend", "backend/tests/test_r3_deployment.py; "+SEC+"; "+FLOW+"; "+SERVICES,
       "Automated API tests exercise contracts and failure cases; CI provisions real PostgreSQL, a Mongo replica set and Redis for integration tests.",
-      "Run the classified safe pytest suite and Jest. Show local skips explicitly and the CI rules that fail rather than skip when service URLs are missing.", "Real-service suites verified locally (see 37-49); this branch's CI run happens when it is pushed")
+      "Run the classified safe pytest suite and Jest. Show local skips explicitly and the CI rules that fail rather than skip when service URLs are unset.", "Real-service suites verified locally (see 37-49); this branch's CI run happens when it is pushed")
 proof(20, "docker-compose.yml", "frontend/backend/postgres/mongo/redis/migrate services", ".github/workflows/workspace-containers.yml",
       "Containers package reproducible application runtimes; Compose supplies health-checked dependencies and persistent local volumes. App processes run as non-root users.",
       "Run scripts/workspace_setup.py, docker compose --env-file .env.docker config --quiet, then up --build --wait. Verify both health endpoints and import WebSocket behavior.", "Docker Engine and Compose",
@@ -612,6 +612,515 @@ def render_five_mandatory(records):
     return "\n".join(out)
 
 
+catalog_ref = five_mandatory_ref
+
+catalog_ref(
+    1,
+    "LLM API integration is implemented in backend/app/ai/client.py using the official AsyncOpenAI SDK "
+    "(chat.completions.parse with 20s SDK timeout, 25s outer asyncio deadline, max_retries=0, store=False) and "
+    "exposed via backend/app/api/endpoints/ai_explanation.py (status, explanation) behind signed HS256 capability "
+    "tokens and atomic reservation quotas.",
+    [("backend/app/ai/client.py", ["available", "provider_parse", "explain", "ExplanationError"]),
+     ("backend/app/api/endpoints/ai_explanation.py", ["status", "explanation"])],
+    [("backend/tests/test_ai_explanation.py", ["test_disabled", "test_missing_key", "test_success", "test_sdk_timeout_and_rate_limit_mapping"]),
+     ("__tests__/ai-explanation.test.tsx", ["disabled availability", "loading, failure, retry and success preserve result"])],
+    "Exercised with a mocked AsyncOpenAI transport; live provider calls require LLM_ENABLED=true, OPENAI_API_KEY, OPENAI_MODEL, and non-Vercel durable quota storage.",
+)
+catalog_ref(
+    2,
+    "Prompt engineering is implemented in backend/app/ai/prompts/explanation_v1.py (VERSION = explanation-v1 and "
+    "fixed SYSTEM role instructing plain-English educational explanations, separating untrusted JSON data from "
+    "instructions, prohibiting tool calls/diagnosis, and enforcing exact feature/direction alignment).",
+    [("backend/app/ai/prompts/explanation_v1.py", ["VERSION", "SYSTEM"]),
+     ("backend/app/ai/client.py", ["provider_parse"])],
+    [("backend/tests/test_ai_explanation.py", ["test_prompt", "test_invalid"])],
+    "Prompt controls reduce output drift but cannot alone prove medical accuracy of generated prose.",
+)
+catalog_ref(
+    3,
+    "Structured outputs are enforced in backend/app/ai/schemas.py (StrictModel, Factor, ExplainedFactor, "
+    "ExplanationContent passed as response_format, and ExplanationResponse adding fixed disclaimers and "
+    "prompt_version) alongside backend/app/ai/client.py::explain refusal and factor-order verification.",
+    [("backend/app/ai/schemas.py", ["StrictModel", "ExplanationRequest", "ExplanationContent", "ExplanationResponse"]),
+     ("backend/app/ai/client.py", ["explain"])],
+    [("backend/tests/test_ai_explanation.py", ["test_schema_constraints", "test_refusal", "test_success"])],
+    "Strict Pydantic validation establishes structural conformance, not independent clinical verification of generated prose.",
+)
+catalog_ref(
+    6,
+    "OAuth / 3rd-party login is implemented in backend/app/api/endpoints/oauth.py using Authlib OIDC: google_client "
+    "configures Google OpenID Connect with S256 PKCE; start stores a one-use hashed flow cookie; callback verifies "
+    "state, nonce, issuer, audience, expiry, and RS256 ID-token signature; resolve_account requires authenticated "
+    "linking for existing email accounts.",
+    [("backend/app/api/endpoints/oauth.py", ["google_client", "start", "login", "link", "resolve_account", "callback"])],
+    [("backend/tests/test_workspace_oauth.py", ["test_google_callback_real_claim_validation", "test_secure_linking_never_matches_email_implicitly"])],
+    "State, PKCE, nonce, and RS256 ID-token checks are verified with synthetic RSA fixtures; live Google sign-in requires GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET.",
+)
+catalog_ref(
+    8,
+    "Rate limiting is implemented in backend/app/services/shared.py using an atomic Redis Lua script (LIMIT_SCRIPT, "
+    "limit, anonymous_id) with fail-closed 503/429 behavior across auth, password, OAuth, imports, checkout, "
+    "WebSockets, and AI quotas (backend/app/ai/security.py::RESERVE_SCRIPT).",
+    [("backend/app/services/shared.py", ["LIMIT_SCRIPT", "limit", "anonymous_id"]),
+     ("backend/app/ai/security.py", ["RESERVE_SCRIPT", "reserve"])],
+    [("backend/tests/test_workspace_security.py", ["test_rate_limit_concurrency_ttl_and_outage", "test_client_identity_ignores_forwarded_headers_by_default"]),
+     ("backend/tests/test_workspace_services.py", ["test_real_redis_atomic_rate_cache_expiry_and_ai"])],
+    "Requires REDIS_URL; endpoints calling limit() fail closed with 503 when Redis is unavailable.",
+)
+catalog_ref(
+    9,
+    "Role-based authorization checks are implemented in backend/app/auth/security.py (current_user, require_roles) "
+    "enforcing authoritative PostgreSQL roles across endpoints in backend/app/api/endpoints/imports.py (researcher) "
+    "and backend/app/api/endpoints/accounts.py (users, set_role).",
+    [("backend/app/auth/security.py", ["current_user", "require_roles"]),
+     ("backend/app/api/endpoints/imports.py", ["researcher", "create_batch"]),
+     ("backend/app/api/endpoints/accounts.py", ["users", "set_role"])],
+    [("backend/tests/test_workspace_security.py", ["test_registration_refresh_replay_and_role_guard", "test_jwt_signature_algorithm_and_role_claims"]),
+     ("backend/tests/test_workspace_workflows.py", ["test_upload_auth_and_body_bound"])],
+    "Requires AUTH_ENABLED=true, DATABASE_URL, REDIS_URL, and JWT_SIGNING_KEY.",
+)
+catalog_ref(
+    10,
+    "Backend deployment is configured via vercel.json (rewriting /api/(.*) to api/index.py and packaging artifacts, "
+    "backend, configs, and cardiovanta_ml) serving FastAPI from backend/app/main.py with pinned runtime deps "
+    "verified by backend/tests/test_r3_deployment.py and backend/tests/test_portable_model.py.",
+    [("vercel.json", ["rewrites", "functions"]),
+     ("backend/app/main.py", ["app", "health_check"])],
+    [("backend/tests/test_r3_deployment.py", ["test_vercel_config_includes_runtime_resources", "test_bundle_resolves_registry_inside_function_and_serves_pinned_model", "test_production_python_runtime_is_pinned_and_vercel_supported"]),
+     ("backend/tests/test_portable_model.py", ["test_api_serves_without_scikit_learn_scipy_or_pandas"])],
+    "Deployment bundle configuration and local health/inference checks pass; live Vercel publication occurs via CD on main.",
+)
+catalog_ref(
+    11,
+    "File upload handling is implemented in backend/app/api/endpoints/imports.py (create_batch, batch_status, upload) "
+    "and backend/app/services/imports.py (parse_csv, write_rows): validates filenames, content types, UTF-8 decoding, "
+    "256 KiB / 500-row bounds, allowlisted metadata, and atomic transactional PostgreSQL writes.",
+    [("backend/app/api/endpoints/imports.py", ["create_batch", "batch_status", "upload"]),
+     ("backend/app/services/imports.py", ["parse_csv", "write_rows", "MAX_BYTES", "MAX_ROWS"])],
+    [("backend/tests/test_workspace_workflows.py", ["test_csv_security", "test_valid_csv", "test_upload_auth_and_body_bound", "test_upload_transaction_and_duplicate"]),
+     ("__tests__/workspace.test.tsx", ["research CSV workflow creates a batch and submits multipart data", "oversized uploads are rejected before a batch is created"])],
+    "Requires researcher or admin account with DATABASE_URL and REDIS_URL configured.",
+)
+catalog_ref(
+    13,
+    "Middleware is implemented in backend/app/api/middleware.py (MonitoringMiddleware injecting request_id and "
+    "latency tracking) and backend/app/api/body_limit.py (WorkspaceBodyLimit enforcing size limits before body "
+    "parsing), registered on app in backend/app/main.py.",
+    [("backend/app/api/middleware.py", ["MonitoringMiddleware"]),
+     ("backend/app/api/body_limit.py", ["WorkspaceBodyLimit"]),
+     ("backend/app/main.py", ["app"])],
+    [("tests/test_monitoring.py", ["test_prediction_event_schema", "test_telemetry_graceful_degradation"]),
+     ("backend/tests/test_http_status_codes.py", ["test_status_413_422_429_limits_validation_and_rate_limit"])],
+    "None.",
+)
+catalog_ref(
+    14,
+    "Problem modeling is grounded in backend/app/schemas/predict.py (PredictRequest, PredictResponse) and "
+    "cardiovanta_ml/contracts/feature_schema.v2.json defining the 13 clinical inputs, disease-positive CAD outcome, "
+    "and unvalidated decision threshold semantics.",
+    [("backend/app/schemas/predict.py", ["PredictRequest", "PredictResponse"]),
+     ("cardiovanta_ml/contracts/feature_schema.v2.json", ["contract", "outcome"])],
+    [("backend/tests/test_r1_feature_contract.py", ["test_all_13_production_features_present_in_order", "test_contract_matches_frozen_model_input_schema"]),
+     ("backend/tests/test_r0_outcome_semantics.py", ["test_api_outcome_semantics_are_disease_positive"])],
+    "None.",
+)
+catalog_ref(
+    16,
+    "RESTful endpoint design spans resource-oriented routes across backend/app/api/endpoints/accounts.py (register, "
+    "login, me, logout), feedback.py (create_feedback, read_feedback, update_feedback, delete_feedback), and "
+    "imports.py (create_batch, batch_status, upload) with standard HTTP verbs and status codes.",
+    [("backend/app/api/endpoints/accounts.py", ["register", "login", "me", "logout"]),
+     ("backend/app/api/endpoints/feedback.py", ["create_feedback", "read_feedback", "update_feedback", "delete_feedback"]),
+     ("backend/app/api/endpoints/imports.py", ["create_batch", "batch_status", "upload"])],
+    [("backend/tests/test_http_status_codes.py", ["test_status_200_201_204_success_paths_headers_and_bodies"]),
+     ("backend/tests/test_feedback_crud.py", ["test_full_crud_cycle"])],
+    "None.",
+)
+catalog_ref(
+    17,
+    "Server-side error handling is implemented in backend/app/main.py (validation_exception_handler, "
+    "http_exception_handler, predictions_unavailable_handler), backend/app/api/endpoints/feedback.py (_error, "
+    "_with_store), and research.py (_unavailable) mapping errors safely without secret or clinical leakage.",
+    [("backend/app/main.py", ["validation_exception_handler", "http_exception_handler", "predictions_unavailable_handler"]),
+     ("backend/app/api/endpoints/feedback.py", ["_error", "_with_store"]),
+     ("backend/app/api/endpoints/research.py", ["_unavailable"])],
+    [("backend/tests/test_http_status_codes.py", ["test_status_503_unavailable_services_and_504_upstream_timeout", "test_error_responses_never_leak_secrets_or_clinical_inputs"]),
+     ("backend/tests/test_research_db.py", ["test_not_configured_returns_503_and_predictions_still_work", "test_unreachable_database_returns_503_without_leaking_the_url"])],
+    "None.",
+)
+catalog_ref(
+    18,
+    "Full-stack systems integration connects backend/app/main.py (routers), backend/app/db/postgres.py (connect), "
+    "backend/app/db/mongo.py (collection), and backend/app/services/shared.py (redis), while keeping stateless "
+    "prediction serving operational without external DB credentials.",
+    [("backend/app/main.py", ["app", "health_check"]),
+     ("backend/app/db/postgres.py", ["connect"]),
+     ("backend/app/db/mongo.py", ["collection"]),
+     ("backend/app/services/shared.py", ["redis"])],
+    [("backend/tests/test_research_db.py", ["test_endpoint_returns_the_join_results", "test_not_configured_returns_503_and_predictions_still_work"]),
+     ("backend/tests/test_workspace_services.py", ["test_ci_provides_all_services"])],
+    "See HLD.md for optional database/provider configuration.",
+)
+catalog_ref(
+    19,
+    "Automated API and integration testing is orchestrated in .github/workflows/verify.yml (verify-backend, "
+    "quarantined-research-tests, verify-frontend) and scripts/ci/test_classification.py (CLASSIFICATION), exercising "
+    "unit suites alongside real PostgreSQL, MongoDB rs0, and Redis service containers.",
+    [(".github/workflows/verify.yml", ["jobs", "verify-backend", "verify-frontend"]),
+     ("scripts/ci/test_classification.py", ["CLASSIFICATION", "ci_safe"]),
+     ("backend/tests/test_http_status_codes.py", ["status_client"]),
+     ("backend/tests/test_workspace_services.py", ["test_ci_provides_all_services"])],
+    [("tests/test_data_quarantine.py", ["test_every_test_module_is_classified_once", "test_workflow_runs_only_classified_safe_tests_under_quarantine"]),
+     ("backend/tests/test_workspace_services.py", ["test_ci_provides_all_services"])],
+    "Real-database integration tests skip locally when TEST_DATABASE_URL/TEST_MONGODB_URI/TEST_REDIS_URL are unset, and fail in CI if missing.",
+)
+catalog_ref(
+    20,
+    "Containerization with Docker is implemented in docker-compose.yml (postgres, mongo, redis, migrate, backend, "
+    "frontend), backend/Dockerfile (non-root user cardio, HEALTHCHECK), and Dockerfile (Node standalone non-root user "
+    "node, HEALTHCHECK), verified in workspace-containers.yml.",
+    [("docker-compose.yml", ["services", "postgres", "mongo", "redis", "backend", "frontend"]),
+     ("backend/Dockerfile", ["FROM", "USER", "HEALTHCHECK", "CMD"]),
+     ("Dockerfile", ["FROM", "USER", "HEALTHCHECK", "CMD"])],
+    [("backend/tests/test_r3_deployment.py", ["test_ci_production_job_enforces_all_required_checks"]),
+     ("backend/tests/test_workspace_security.py", ["test_compose_stack_never_trusts_a_forwarded_ip_header"])],
+    "Container stack builds and passes healthchecks in GitHub Actions; Docker Engine is optional locally on developer workstations.",
+)
+catalog_ref(
+    22,
+    "Async data fetching from API routes uses fetch + AbortSignal in src/lib/api.ts (predict, fetchResearchEvaluations) "
+    "and src/lib/workspace.ts (workspaceRequest, refreshAccount), consumed by React components such as "
+    "src/components/research/DatabaseEvaluations.tsx.",
+    [("src/lib/api.ts", ["predict", "fetchResearchEvaluations"]),
+     ("src/lib/workspace.ts", ["workspaceRequest", "refreshAccount"]),
+     ("src/components/research/DatabaseEvaluations.tsx", ["DatabaseEvaluations"])],
+    [("__tests__/async.test.ts", ["workspaceRequest awaits fetch and parses JSON on 200 and returns null on 204", "predict and fetchResearchEvaluations await responses and propagate ApiError on rejection"]),
+     ("__tests__/databaseEvaluations.test.tsx", ["shows a loading state, then the joined rows and the gaps", "cancels the request when the reader leaves the page"])],
+    "None.",
+)
+catalog_ref(
+    23,
+    "Client-side routing uses Next.js Link navigation and usePathname active-state matching in "
+    "src/components/shell/AppNav.tsx (NAV_ITEMS, AppSidebar, MobileNav) across /, /assessment, /research, and /about.",
+    [("src/components/shell/AppNav.tsx", ["NAV_ITEMS", "AppSidebar", "MobileNav"])],
+    [("__tests__/navigation.test.tsx", ["links every section to its route (no inert items)", "does not mark Overview as current inside the app", "offers the same four sections on narrow screens"])],
+    "None.",
+)
+catalog_ref(
+    24,
+    "Controlled form inputs bind React state directly to input values and onChange handlers in "
+    "src/components/research/Workspace.tsx (Workspace), src/components/research/Support.tsx (Support), and "
+    "src/app/assessment/page.tsx (AssessmentForm).",
+    [("src/components/research/Workspace.tsx", ["Workspace"]),
+     ("src/components/research/Support.tsx", ["Support"]),
+     ("src/app/assessment/page.tsx", ["AssessmentForm"])],
+    [("__tests__/workspace.test.tsx", ["controlled sign-in submits credentials and displays a safe error"]),
+     ("__tests__/formValidation.test.tsx", ["accepts the form defaults", "clears the message once the value is corrected, then lets the person continue"])],
+    "None.",
+)
+catalog_ref(
+    26,
+    "Frontend deployment configuration in next.config.ts (nextConfig: standalone output, security headers, cache "
+    "control, API_PROXY_TARGET rewrites) and vercel.json builds Next.js static and dynamic SSR routes for Vercel or Docker.",
+    [("next.config.ts", ["nextConfig"]),
+     ("vercel.json", ["rewrites", "functions"])],
+    [("backend/tests/test_r3_deployment.py", ["test_vercel_config_includes_runtime_resources", "test_ci_research_suites_are_separate_and_frontend_checks_kept"])],
+    "Verified locally and in CI via next build; live Vercel deployment serves main via CI CD.",
+)
+catalog_ref(
+    29,
+    "JavaScript event loop ordering (synchronous execution, Promise microtask queue, macrotask timer continuation) is "
+    "explicit in src/lib/workspace.ts::afterStatusUpdate before file uploads start.",
+    [("src/lib/workspace.ts", ["afterStatusUpdate"])],
+    [("__tests__/event-loop.test.ts", ["import status runs synchronously, then as a microtask, then as a timer task"])],
+    "Timer continuation allows React state flush prior to transfer without guaranteeing a browser paint frame.",
+)
+catalog_ref(
+    30,
+    "JavaScript hoisting and temporal dead zone semantics are demonstrated in src/lib/clinicalFormat.ts "
+    "(NO_ESTIMATE calling hoisted describeEstimate before its declaration).",
+    [("src/lib/clinicalFormat.ts", ["NO_ESTIMATE", "describeEstimate"])],
+    [("__tests__/clinicalFormat.test.ts", ["lets the module build NO_ESTIMATE from a function declared further down the file", "throws for let read before its line (temporal dead zone), unlike an undeclared name"])],
+    "None.",
+)
+catalog_ref(
+    31,
+    "Promises vs callbacks and timer cancellation are implemented in src/lib/async.ts (delay wrapping setTimeout "
+    "callbacks in an abortable Promise, withTimeout racing work via Promise.race, TimeoutError).",
+    [("src/lib/async.ts", ["TimeoutError", "delay", "withTimeout"])],
+    [("__tests__/async.test.ts", ["a callback runs later but gives the caller nothing to wait on", "delay wraps the same timer in a promise the caller can await", "rejects with TimeoutError at the deadline and aborts the request"])],
+    "None.",
+)
+catalog_ref(
+    32,
+    "Loading and error UI states with explicit recovery actions are implemented in src/components/research/Workspace.tsx "
+    "(Workspace), src/app/assessment/AIExplanation.tsx (AIExplanation), src/components/research/DatabaseEvaluations.tsx "
+    "(DatabaseEvaluations), and src/components/research/Support.tsx (Support).",
+    [("src/components/research/Workspace.tsx", ["Workspace"]),
+     ("src/app/assessment/AIExplanation.tsx", ["AIExplanation"]),
+     ("src/components/research/DatabaseEvaluations.tsx", ["DatabaseEvaluations"]),
+     ("src/components/research/Support.tsx", ["Support"])],
+    [("__tests__/interactions.test.tsx", ["marks the form busy and announces that it is waiting, without inventing progress", 'keeps the message on screen and retries the same request on "Try again"']),
+     ("__tests__/workspace.test.tsx", ["support checkout failure keeps a retryable UI"]),
+     ("__tests__/ai-explanation.test.tsx", ["loading, failure, retry and success preserve result"])],
+    "None.",
+)
+catalog_ref(
+    33,
+    "React component composition reuses layout navigation in src/components/shell/DocShell.tsx (DocShell) and composes "
+    "src/components/research/Workspace.tsx with ImportLive and Support across application routes.",
+    [("src/components/shell/DocShell.tsx", ["DocShell"]),
+     ("src/components/research/Workspace.tsx", ["Workspace"]),
+     ("src/components/research/ImportLive.tsx", ["ImportLive"])],
+    [("__tests__/navigation.test.tsx", ["renders identity, workflow and the intended-use statement"]),
+     ("__tests__/workspace.test.tsx", ["disabled accounts preserve public assessment access"])],
+    "None.",
+)
+catalog_ref(
+    34,
+    "Responsive layout and styling uses CSS grid, Flexbox, fluid clamp typography, focus outlines, and mobile media "
+    "queries in src/app/workspace.css (workspace-page, workspace-form) and src/app/globals.css.",
+    [("src/app/workspace.css", ["workspace-page", "workspace-form", "workspace-users"]),
+     ("src/components/shell/AppNav.tsx", ["AppSidebar", "MobileNav"])],
+    [("__tests__/navigation.test.tsx", ["offers the same four sections on narrow screens"]),
+     ("__tests__/workspace.test.tsx", ["disabled accounts preserve public assessment access"])],
+    "Playwright visual overflow checks are scripted in scripts/verify_workspace_ui.cjs outside default Jest runs.",
+)
+catalog_ref(
+    36,
+    "State management with React useState drives multi-step clinical forms, authentication tabs, and import state "
+    "transitions in src/components/research/Workspace.tsx (Workspace), src/components/research/Support.tsx (Support), "
+    "and src/app/assessment/page.tsx (AssessmentForm).",
+    [("src/components/research/Workspace.tsx", ["Workspace"]),
+     ("src/components/research/Support.tsx", ["Support"]),
+     ("src/app/assessment/page.tsx", ["AssessmentForm"])],
+    [("__tests__/workspace.test.tsx", ["controlled sign-in submits credentials and displays a safe error", "research CSV workflow creates a batch and submits multipart data"]),
+     ("__tests__/interactions.test.tsx", ["returns to the form with the same inputs, and can reopen the last result"])],
+    "None.",
+)
+catalog_ref(
+    41,
+    "MongoDB schema modeling enforces strict $jsonSchema document validators in backend/app/db/mongo_setup.py "
+    "(FEEDBACK_SCHEMA, EVENT_SCHEMA, setup) paired with Pydantic extra=forbid schemas in "
+    "backend/app/api/endpoints/feedback.py (FeedbackCreate, FeedbackUpdate).",
+    [("backend/app/db/mongo_setup.py", ["FEEDBACK_SCHEMA", "EVENT_SCHEMA", "setup"]),
+     ("backend/app/api/endpoints/feedback.py", ["FeedbackCreate", "FeedbackUpdate"])],
+    [("backend/tests/test_feedback_crud.py", ["test_invalid_feedback_is_rejected_before_any_storage", "test_embedded_metadata_and_referenced_events_are_enforced_by_the_validators"]),
+     ("backend/tests/test_workspace_services.py", ["test_real_mongo_validator_indexes_relations_and_delete"])],
+    "Needs MONGODB_URI with replica-set support for database-side validator setup.",
+)
+catalog_ref(
+    42,
+    "Filtering, ordering, and grouping are implemented in SQL in backend/app/db/research.py (EVALUATION_TABLE_SQL, "
+    "VERSION_COVERAGE_SQL, UNEVALUATED_COHORTS_SQL) and in MongoDB in backend/app/api/endpoints/feedback.py "
+    "(research_feedback, feedback_summary).",
+    [("backend/app/db/research.py", ["EVALUATION_TABLE_SQL", "VERSION_COVERAGE_SQL", "UNEVALUATED_COHORTS_SQL"]),
+     ("backend/app/api/endpoints/feedback.py", ["research_feedback", "feedback_summary"])],
+    [("backend/tests/test_research_db.py", ["test_inner_join_returns_each_metric_with_its_version_and_cohort", "test_left_join_keeps_versions_without_evaluations", "test_anti_join_lists_cohorts_never_evaluated"]),
+     ("backend/tests/test_feedback_crud.py", ["test_filtered_summary_uses_match_before_group_and_counts_correctly"])],
+    "Needs DATABASE_URL for PostgreSQL queries and MONGODB_URI for feedback filtering/aggregation.",
+)
+catalog_ref(
+    43,
+    "SQL query-performance indexing is declared in backend/app/db/sql/001_research_schema.sql "
+    "(evaluations_model_version_idx, evaluations_cohort_idx), 003_accounts_operations.sql (refresh_sessions_expiry_idx, "
+    "upload_batches_owner_idx), and prisma/schema.prisma (Evaluation), verified with EXPLAIN on 20,000 synthetic PostgreSQL rows.",
+    [("backend/app/db/sql/001_research_schema.sql", ["evaluations_model_version_idx", "evaluations_cohort_idx"]),
+     ("backend/app/db/sql/003_accounts_operations.sql", ["refresh_sessions_expiry_idx", "upload_batches_owner_idx"]),
+     ("prisma/schema.prisma", ["Evaluation"])],
+    [("backend/tests/test_workspace_services.py", ["test_real_postgres_planner_uses_the_declared_indexes"])],
+    "Needs DATABASE_URL (PostgreSQL); patient/clinical indexes do not exist because zero clinical tables exist.",
+)
+catalog_ref(
+    46,
+    "Relational schema design with PK/FK constraints is defined in backend/app/db/sql/003_accounts_operations.sql "
+    "(users, roles, user_roles, oauth_accounts, refresh_sessions, upload_batches) and 001_research_schema.sql "
+    "(evaluations, metrics).",
+    [("backend/app/db/sql/003_accounts_operations.sql", ["users", "roles", "user_roles", "oauth_accounts", "refresh_sessions", "upload_batches"]),
+     ("backend/app/db/sql/001_research_schema.sql", ["evaluations", "metrics"])],
+    [("backend/tests/test_research_db.py", ["test_schema_declares_the_relationships", "test_foreign_keys_reject_orphan_rows", "test_unique_constraints_and_cascade_preserve_normalization"])],
+    "Requires PostgreSQL DATABASE_URL.",
+)
+catalog_ref(
+    47,
+    "SQL JOINs are implemented in backend/app/db/research.py (EVALUATION_TABLE_SQL INNER JOINs, VERSION_COVERAGE_SQL "
+    "LEFT JOIN + GROUP BY, UNEVALUATED_COHORTS_SQL anti-join, research_evaluations).",
+    [("backend/app/db/research.py", ["EVALUATION_TABLE_SQL", "VERSION_COVERAGE_SQL", "UNEVALUATED_COHORTS_SQL", "research_evaluations"])],
+    [("backend/tests/test_research_db.py", ["test_inner_join_returns_each_metric_with_its_version_and_cohort", "test_left_join_keeps_versions_without_evaluations", "test_anti_join_lists_cohorts_never_evaluated"])],
+    "Requires PostgreSQL DATABASE_URL.",
+)
+catalog_ref(
+    50,
+    "Payment gateway integration is implemented in backend/app/api/endpoints/payments.py (Stripe test-mode Checkout "
+    "session creation with idempotency_key, livemode=False enforcement, and HMAC webhook signature verification in "
+    "webhook/record_event) and src/components/research/Support.tsx.",
+    [("backend/app/api/endpoints/payments.py", ["enabled", "Checkout", "create_checkout", "checkout", "record_event", "webhook"]),
+     ("src/components/research/Support.tsx", ["Support"])],
+    [("backend/tests/test_workspace_workflows.py", ["test_checkout_and_verified_idempotent_webhook", "test_checkout_provider_failure"]),
+     ("__tests__/workspace.test.tsx", ["support checkout failure keeps a retryable UI", "support displays disabled configuration honestly"])],
+    "Stripe calls are exercised with signed webhook fixtures and mocked checkout responses; live test-mode checkout requires PAYMENTS_ENABLED=true, sk_test_ STRIPE_SECRET_KEY, and STRIPE_WEBHOOK_SECRET.",
+)
+catalog_ref(
+    53,
+    "WebSocket / real-time communication is implemented in backend/app/api/endpoints/realtime.py (live WebSocket "
+    "verifying Origin, first-frame JWT, rate limit, and batch ownership while streaming PostgreSQL snapshots and "
+    "heartbeats) and src/components/research/ImportLive.tsx (reconnect backoff and authenticated HTTP polling fallback).",
+    [("backend/app/api/endpoints/realtime.py", ["Hello", "snapshot", "live"]),
+     ("src/components/research/ImportLive.tsx", ["ImportLive", "createImportStatusHandler", "SOCKET_ATTEMPTS", "POLL_MS"])],
+    [("backend/tests/test_workspace_workflows.py", ["test_websocket_auth_and_durable_status"]),
+     ("__tests__/import-live.test.tsx", ["socket authenticates in a message and accepts only valid batch status", "a server refusal switches to authenticated status polling and keeps manual refresh", "polling errors back off and unmount stops all timers"])],
+    "Vercel serverless functions cannot host persistent WebSocket servers and automatically fall back to authenticated HTTP polling in ImportLive.tsx; live WS runs on ASGI/Docker hosts.",
+)
+
+
+# Mapping from catalog number -> (PRD, HLD, LLD) sections for end-to-end traceability.
+DOC_TRACE = {
+    1: ("PRD §4, §6, §10", "HLD §11", "LLD §1, §2, §13"),
+    2: ("PRD §4, §11", "HLD §11", "LLD §13"),
+    3: ("PRD §4, §6, §10", "HLD §11", "LLD §2, §13"),
+    4: ("PRD §8", "HLD §5, §18", "LLD §2, §7, §14"),
+    5: ("PRD §4, §6, §8", "HLD §6", "LLD §1, §4"),
+    6: ("PRD §4, §10", "HLD §6", "LLD §1, §4"),
+    7: ("PRD §4, §6, §8", "HLD §6", "LLD §4, §5"),
+    8: ("PRD §7, §8", "HLD §9", "LLD §8"),
+    9: ("PRD §3, §4, §6", "HLD §6", "LLD §1, §4"),
+    10: ("PRD §7", "HLD §4, §16", "LLD §1, §3"),
+    11: ("PRD §4, §6", "HLD §12", "LLD §1, §9"),
+    12: ("PRD §6, §7", "HLD §4", "LLD §1, §14"),
+    13: ("PRD §7, §8", "HLD §5", "LLD §14"),
+    14: ("PRD §1, §6, §11", "HLD §10", "LLD §2, §3"),
+    15: ("PRD §6, §8", "HLD §4, §5", "LLD §2, §14"),
+    16: ("PRD §4, §6", "HLD §4", "LLD §1"),
+    17: ("PRD §7, §8", "HLD §4, §18", "LLD §14"),
+    18: ("PRD §1, §2", "HLD §1, §2", "LLD §1"),
+    19: ("PRD §12", "HLD §17", "LLD §15"),
+    20: ("PRD §1, §7", "HLD §16", "LLD §10, §15"),
+    21: ("PRD §8", "HLD §18", "LLD §14"),
+    22: ("PRD §4, §5", "HLD §3", "LLD §1, §10"),
+    23: ("PRD §4", "HLD §3", "LLD §15"),
+    24: ("PRD §4, §5", "HLD §3", "LLD §2"),
+    25: ("PRD §4, §6", "HLD §3, §10", "LLD §2, §15"),
+    26: ("PRD §1, §7", "HLD §3, §16", "LLD §6"),
+    27: ("PRD §4, §5", "HLD §3", "LLD §9, §10"),
+    28: ("PRD §4", "HLD §3, §14", "LLD §10"),
+    29: ("PRD §4", "HLD §3, §12", "LLD §9"),
+    30: ("PRD §4", "HLD §3", "LLD §15"),
+    31: ("PRD §5, §7", "HLD §3", "LLD §15"),
+    32: ("PRD §4, §5", "HLD §3, §14", "LLD §10, §13"),
+    33: ("PRD §4", "HLD §3", "LLD §15"),
+    34: ("PRD §4", "HLD §3", "LLD §15"),
+    35: ("PRD §4", "HLD §3, §14", "LLD §10"),
+    36: ("PRD §4, §5", "HLD §3", "LLD §10"),
+    37: ("PRD §4, §6, §9", "HLD §8", "LLD §1, §7"),
+    38: ("PRD §4, §6, §9", "HLD §8", "LLD §1, §7"),
+    39: ("PRD §6, §9", "HLD §8", "LLD §7"),
+    40: ("PRD §9", "HLD §8", "LLD §7"),
+    41: ("PRD §8, §9", "HLD §8", "LLD §7"),
+    42: ("PRD §4, §9", "HLD §7, §8", "LLD §6, §7"),
+    43: ("PRD §9", "HLD §7", "LLD §6"),
+    44: ("PRD §4, §9", "HLD §7", "LLD §6"),
+    45: ("PRD §4, §9", "HLD §3, §7", "LLD §6"),
+    46: ("PRD §9", "HLD §7", "LLD §6"),
+    47: ("PRD §4, §9", "HLD §7", "LLD §6"),
+    48: ("PRD §6, §9", "HLD §7, §8, §12", "LLD §6, §7, §9"),
+    49: ("PRD §4, §9", "HLD §9", "LLD §8"),
+    50: ("PRD §4, §6, §10", "HLD §13", "LLD §1, §11"),
+    51: ("PRD §4, §6", "HLD §15", "LLD §1, §12"),
+    52: ("PRD §4, §6", "HLD §3, §7", "LLD §6"),
+    53: ("PRD §4, §6", "HLD §14, §16", "LLD §1, §10"),
+}
+
+# Additional concepts displayed by Kalvium Project Assessor beyond the 53-row concepts.json catalog.
+EXTRA_ASSESSOR_CONCEPTS = [
+    ("Git workflow", "—", FULL, ".github/workflows/verify.yml", "jobs, verify-backend, verify-frontend",
+     "tests/test_kalvium_evidence.py; tests/test_data_quarantine.py; .gitignore",
+     "test_repository_evidence_is_complete_and_current; test_workflow_runs_only_classified_safe_tests_under_quarantine",
+     "GitHub repository rules / Actions runner", "None.", "PRD §12", "HLD §17", "LLD §15"),
+    ("Streaming responses", "—", MISSING, "backend/app/ai/client.py", "provider_parse (non-streaming structured JSON)",
+     "backend/tests/test_ai_explanation.py",
+     "test_success (verifies single JSON ExplanationResponse, not HTTP SSE streaming)",
+     "N/A", "LLM HTTP/SSE streaming is not implemented (`chat.completions.parse` returns a single JSON response); WebSocket frames exist only for import progress in `realtime.py`.",
+     "PRD §2", "HLD §11, §14", "LLD §10, §13"),
+    ("Function calling / tool use", "—", MISSING, "backend/app/ai/prompts/explanation_v1.py", "SYSTEM (explicitly forbids tool use)",
+     "backend/tests/test_ai_explanation.py",
+     "test_prompt",
+     "N/A", "OpenAI function calling / tool definitions are not implemented; `explanation_v1.py` explicitly forbids tool execution.",
+     "PRD §2", "HLD §11", "LLD §13"),
+    ("RAG — embeddings and vector retrieval", "—", MISSING, "backend/app/ai/prompts/explanation_v1.py", "SYSTEM (fixed prompt only, no vector store)",
+     "backend/tests/test_ai_explanation.py",
+     "test_prompt",
+     "N/A", "Embeddings, vector indexes, and retrieval-augmented generation are not implemented.",
+     "PRD §2", "HLD §11", "LLD §13"),
+    ("LLM evaluation sets", "—", PARTIAL, "backend/tests/test_ai_explanation.py", "test_refusal, test_schema_constraints, test_sdk_timeout_and_rate_limit_mapping",
+     "backend/tests/test_ai_explanation.py; backend/tests/test_ai_security.py",
+     "test_success; test_refusal; test_schema_constraints; test_endpoint_rejects_before_provider",
+     "Mocked OpenAI SDK transport", "Contract, refusal, and schema tests pass against mocked transport, but no multi-prompt clinical prose benchmark dataset exists.",
+     "PRD §4, §12", "HLD §11", "LLD §13, §15"),
+    ("Prompt injection awareness and defenses", "—", FULL, "backend/app/ai/prompts/explanation_v1.py", "SYSTEM, VERSION; ai/schemas.py ExplanationRequest; ai/security.py verify",
+     "backend/tests/test_ai_explanation.py; backend/tests/test_ai_security.py",
+     "test_invalid; test_prompt; test_endpoint_rejects_before_provider; test_claim_validation",
+     "AI_SIGNING_KEY (>=32 chars), REDIS_URL or AI_USAGE_DB", "Unvalidated free text is never accepted; prompt injects untrusted derived JSON behind signed capability JWTs and checks output factor/direction parity.",
+     "PRD §4, §8", "HLD §11, §18", "LLD §4, §13"),
+    ("Token and cost monitoring", "—", PARTIAL, "backend/app/ai/security.py", "MAX_TOKEN_ATTEMPTS, reserve, complete; ai/client.py max_completion_tokens=1800",
+     "backend/tests/test_ai_security.py; backend/tests/test_ai_explanation.py",
+     "test_failed_attempt_can_retry_success_is_one_time_and_attempts_are_bounded; test_global_limit; test_provider_failure_does_not_bypass_global_quota",
+     "AI_DAILY_LIMIT, AI_MINUTE_LIMIT, REDIS_URL or AI_USAGE_DB", "Enforces atomic attempt caps and `max_completion_tokens=1800`, but does not aggregate OpenAI token-usage counters or USD cost telemetry.",
+     "PRD §4, §10", "HLD §9, §11", "LLD §8, §13"),
+    ("Multi-step agent", "—", MISSING, "backend/app/ai/client.py", "explain (single-shot structured parse only)",
+     "backend/tests/test_ai_explanation.py",
+     "test_success",
+     "N/A", "Multi-step agent loops, planners, and autonomous tool orchestration are not implemented; explanations execute a single-turn parse call.",
+     "PRD §2", "HLD §11", "LLD §13"),
+    ("Writing unit tests", "—", FULL, "scripts/ci/test_classification.py", "CLASSIFICATION, ci_safe",
+     "backend/tests/test_stage1.py; __tests__/clinicalFormat.test.ts; tests/test_kalvium_evidence.py",
+     "test_startup_validation_success; words a probability as people out of 100; test_repository_evidence_is_complete_and_current",
+     "pytest (backend/requirements-test.txt) & Jest (package.json)", "None.",
+     "PRD §12", "HLD §17", "LLD §15"),
+    ("3rd-party API integration", "—", CREDENTIALS, "backend/app/ai/client.py", "provider_parse; oauth.py google_client; payments.py create_checkout",
+     "backend/tests/test_ai_explanation.py; backend/tests/test_workspace_oauth.py; backend/tests/test_workspace_workflows.py",
+     "test_success; test_google_callback_real_claim_validation; test_checkout_and_verified_idempotent_webhook",
+     "OPENAI_API_KEY, GOOGLE_CLIENT_ID/SECRET, STRIPE_SECRET_KEY/WEBHOOK_SECRET", "OpenAI, Google OIDC, and Stripe are verified with mocked/synthetic transports and signatures; live external calls require owner credentials.",
+     "PRD §10", "HLD §6, §11, §13", "LLD §4, §11, §13"),
+]
+
+
+def render_traceability(records):
+    out = [
+        "# CardioVanta — Complete Kalvium Concept Traceability Matrix",
+        "",
+        "<!-- Generated by scripts/build_viva_docs.py from docs/viva/concepts.json. -->",
+        "",
+        "Complete audit mapping all **53 canonical catalog concepts** plus **10 additional Kalvium Project Assessor inventory items** (**63 concepts total**) directly to verified source code, symbols, named automated tests, configuration requirements, honest limitations, and `PRD.md`/`HLD.md`/`LLD.md` sections.",
+        "",
+        "> **Verification Boundary:** Statuses reflect the actual `main` codebase. `NEEDS_CREDENTIALS` items pass against synthetic/mocked transports without live third-party secrets; `DEPLOY_PENDING` items are verified locally/CI without claiming unverified external hosted execution; `PARTIAL` and `NOT_IMPLEMENTED` items reflect honest scope boundaries without fabricating features.",
+        "",
+        "| Concept | Points | Status | Primary source | Symbol | Supporting tests | Test names | Configuration | Limitations | PRD | HLD | LLD |",
+        "|---|---:|---|---|---|---|---|---|---|---|---|---|",
+    ]
+    for rec in records:
+        n = rec["number"]
+        first_src = rec["source_refs"][0]
+        src_link = link(first_src["path"])
+        syms = code_list(first_src["symbols"])
+        t_files = "; ".join(link(t["path"], t["path"].rsplit("/", 1)[-1]) for t in rec["test_refs"])
+        t_names = "; ".join(test_list(t["path"], t["tests"]) for t in rec["test_refs"])
+        prd_ref, hld_ref, lld_ref = DOC_TRACE[n]
+        cfg = rec["configuration"].replace("|", "/")
+        lim = rec["limitation"].replace("|", "/")
+        out.append(
+            f"| {rec['concept']} | {rec['points']} | `{rec['final']}` | {src_link} | {syms} | "
+            f"{t_files} | {t_names} | {cfg} | {lim} | [PRD](../../PRD.md) ({prd_ref}) | [HLD](../../HLD.md) ({hld_ref}) | [LLD](../../LLD.md) ({lld_ref}) |"
+        )
+    for name, pts, st, src, syms, t_files_raw, t_names_raw, cfg, lim, prd_ref, hld_ref, lld_ref in EXTRA_ASSESSOR_CONCEPTS:
+        src_link = link(src)
+        t_files = "; ".join(link(p.strip(), p.strip().rsplit("/", 1)[-1]) for p in t_files_raw.split(";"))
+        out.append(
+            f"| {name} | {pts} | `{st}` | {src_link} | `{syms}` | {t_files} | `{t_names_raw}` | {cfg} | {lim} | [PRD](../../PRD.md) ({prd_ref}) | [HLD](../../HLD.md) ({hld_ref}) | [LLD](../../LLD.md) ({lld_ref}) |"
+        )
+    out.append("")
+    return "\n".join(out)
+
+
 def link(path, text=None):
     if (ROOT / path).is_file():
         return f"[{text or path}](../../{path})"
@@ -774,6 +1283,7 @@ FULL does not mean this branch is deployed.
         categories[row['category']][row['final']] += 1
     files["ASSESSOR_EVIDENCE_MAP.md"] = render_evidence_map(records)
     files["KALVIUM_FIVE_MANDATORY_EVIDENCE.md"] = render_five_mandatory(records)
+    files["KALVIUM_CONCEPT_TRACEABILITY.md"] = render_traceability(records)
     audit = (DEST / "KALVIUM_17_CONCEPT_AUDIT.md").read_text(encoding="utf-8").replace("\r\n", "\n")
     files["KALVIUM_17_CONCEPT_AUDIT.md"] = splice_audit(audit, records)
     files["scorecard.json"] = json.dumps(dict(totals=dict(totals), labels=LABELS, categories=categories), indent=2) + "\n"
