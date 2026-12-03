@@ -331,7 +331,7 @@
     "category": "Backend & System Design —",
     "points": 0.2,
     "initial": "FULL",
-    "evidence": "HTTP status codes are set deliberately in backend/app/main.py (validation_exception_handler returns 422, http_exception_handler passes each endpoint's status through, predictions_unavailable_handler returns 503) and in the endpoints: 200 on read/health, 201 on create and registration, 204 on delete and logout, 400 on invalid webhook/live-mode payloads, 401/403 for missing or insufficient credentials, 404 for unknown resources, 409 for conflicts, 413 for oversized bodies, 429 for rate limits, 503 when an optional service is unavailable, and 504 on upstream AI timeouts.",
+    "evidence": "HTTP status codes are set explicitly in backend/app/main.py (validation_exception_handler returns 422, http_exception_handler passes each endpoint's status through, predictions_unavailable_handler returns 503) and in backend/app/api/endpoints/feedback.py, backend/app/api/endpoints/accounts.py, and backend/app/api/body_limit.py: 200 on read/health, 201 on create and registration, 204 on delete and logout, 400 on invalid webhook/malformed payloads, 401/403 for missing or insufficient credentials, 404 for unknown resources, 409 for conflicts, 413 for oversized bodies, 422 on validation errors, 429 for rate limits, 503 when an optional service is unavailable, and 504 on upstream AI timeouts.",
     "source": "backend/app/main.py",
     "symbol": "http_exception_handler; account/import/feedback endpoint responses",
     "tests": "backend/tests/test_workspace_workflows.py; backend/tests/test_stage6_security.py; backend/tests/test_http_status_codes.py; backend/tests/test_feedback_crud.py; backend/tests/test_workspace_security.py",
@@ -359,6 +359,8 @@
         "path": "backend/app/api/endpoints/feedback.py",
         "symbols": [
           "create_feedback",
+          "read_feedback",
+          "update_feedback",
           "delete_feedback",
           "_error"
         ]
@@ -383,7 +385,13 @@
       {
         "path": "backend/tests/test_http_status_codes.py",
         "tests": [
-          "test_http_status_codes_reflect_outcomes"
+          "test_status_200_201_204_success_paths_headers_and_bodies",
+          "test_status_400_bad_request_malformed_json_and_invalid_signature",
+          "test_status_401_403_authentication_and_authorization",
+          "test_status_404_missing_resource_and_409_conflict",
+          "test_status_413_422_429_limits_validation_and_rate_limit",
+          "test_status_503_unavailable_services_and_504_upstream_timeout",
+          "test_error_responses_never_leak_secrets_or_clinical_inputs"
         ]
       },
       {
@@ -802,15 +810,65 @@
     "category": "Frontend —",
     "points": 0.1,
     "initial": "FULL",
-    "evidence": "Async prediction flow and API calls.",
+    "evidence": "Asynchronous API workflows use real async/await with try/catch/finally cleanup in src/lib/workspace.ts (workspaceRequest awaits fetch and JSON parsing; refreshAccount deduplicates token refresh with async/await), src/lib/api.ts (predict and fetchResearchEvaluations await HTTP responses and throw structured ApiError on failure), and src/app/assessment/page.tsx (runPrediction awaits withTimeout(predict(...)) and always clears loading indicators in finally).",
     "source": "src/lib/workspace.ts",
     "symbol": "workspaceRequest, refreshAccount",
-    "tests": "__tests__/workspace.test.tsx; __tests__/async.test.ts",
+    "tests": "__tests__/workspace.test.tsx; __tests__/async.test.ts; __tests__/page.test.tsx",
     "meaning": "async/await expresses nonblocking request sequencing with ordinary try/catch handling.",
     "demo": "Walk through awaiting batch creation, a scheduling turn and multipart upload; a rejection reaches the visible error message.",
     "configuration": "None",
     "pending": "",
-    "final": "FULL"
+    "final": "FULL",
+    "limitation": "None.",
+    "source_refs": [
+      {
+        "path": "src/lib/workspace.ts",
+        "symbols": [
+          "workspaceRequest",
+          "refreshAccount"
+        ]
+      },
+      {
+        "path": "src/lib/api.ts",
+        "symbols": [
+          "predict",
+          "fetchResearchEvaluations",
+          "ApiError"
+        ]
+      },
+      {
+        "path": "src/app/assessment/page.tsx",
+        "symbols": [
+          "runPrediction",
+          "AssessmentForm"
+        ]
+      }
+    ],
+    "test_refs": [
+      {
+        "path": "__tests__/async.test.ts",
+        "tests": [
+          "workspaceRequest awaits fetch and parses JSON on 200 and returns null on 204",
+          "workspaceRequest rejects with parsed detail and Retry-After on 429",
+          "sequential async operations await refreshAccount before dependent batch creation and upload",
+          "predict and fetchResearchEvaluations await responses and propagate ApiError on rejection"
+        ]
+      },
+      {
+        "path": "__tests__/workspace.test.tsx",
+        "tests": [
+          "controlled sign-in submits credentials and displays a safe error",
+          "research CSV workflow creates a batch and submits multipart data"
+        ]
+      },
+      {
+        "path": "__tests__/page.test.tsx",
+        "tests": [
+          "triggers POST /api/v1/predict with correct data and no threshold when Analyze is clicked",
+          "clears state when reset is clicked during loading"
+        ]
+      }
+    ]
   },
   {
     "number": 28,
@@ -818,7 +876,7 @@
     "category": "Frontend —",
     "points": 0.1,
     "initial": "FULL",
-    "evidence": "Existing callback handlers and React hooks close over component state and values.",
+    "evidence": "JavaScript closures are explicit in src/components/research/ImportLive.tsx::createImportStatusHandler(batchId, onState), a factory returning a message handler that closes over its own batchId and onState callback so concurrent or sequential imports isolate batch updates and discard stale events from other batches.",
     "source": "src/components/research/ImportLive.tsx",
     "symbol": "useEffect reconnect, polling and cleanup closures",
     "tests": "__tests__/import-live.test.tsx; __tests__/useEffectBehaviour.test.tsx",
@@ -826,7 +884,32 @@
     "demo": "Inspect reconnect and the cleanup callback; unmounting closes the captured socket and clears captured timers, proven by the test.",
     "configuration": "None",
     "pending": "",
-    "final": "FULL"
+    "final": "FULL",
+    "limitation": "None.",
+    "source_refs": [
+      {
+        "path": "src/components/research/ImportLive.tsx",
+        "symbols": [
+          "createImportStatusHandler",
+          "ImportLive"
+        ]
+      }
+    ],
+    "test_refs": [
+      {
+        "path": "__tests__/import-live.test.tsx",
+        "tests": [
+          "createImportStatusHandler retains separate captured batchId and onState closures across batches",
+          "socket authenticates in a message and accepts only valid batch status"
+        ]
+      },
+      {
+        "path": "__tests__/useEffectBehaviour.test.tsx",
+        "tests": [
+          "clears polling timers when batch dependency changes or component unmounts"
+        ]
+      }
+    ]
   },
   {
     "number": 29,
@@ -930,7 +1013,7 @@
     "category": "Frontend —",
     "points": 0.2,
     "initial": "FULL",
-    "evidence": "Existing prediction warm-up, animation and research fetching effects with cleanup tests.",
+    "evidence": "React useEffect hooks synchronize component lifetimes with external side effects and always return cleanup functions: src/components/research/ImportLive.tsx ([batch.id, batch.status, batch.row_count, onState]) closes sockets and clears timers; src/components/research/DatabaseEvaluations.tsx ([]) aborts stale fetches on unmount or React StrictMode double-mount; src/app/assessment/AIExplanation.tsx ([result]) aborts in-flight explanation checks when result changes or unmounts.",
     "source": "src/components/research/ImportLive.tsx",
     "symbol": "useEffect socket lifecycle",
     "tests": "__tests__/import-live.test.tsx; __tests__/useEffectBehaviour.test.tsx",
@@ -938,7 +1021,49 @@
     "demo": "Run the socket cleanup and polling tests; navigate away during an import and verify the connection and every timer are cleared.",
     "configuration": "None",
     "pending": "",
-    "final": "FULL"
+    "final": "FULL",
+    "limitation": "None.",
+    "source_refs": [
+      {
+        "path": "src/components/research/ImportLive.tsx",
+        "symbols": [
+          "ImportLive",
+          "SOCKET_ATTEMPTS",
+          "POLL_MS"
+        ]
+      },
+      {
+        "path": "src/components/research/DatabaseEvaluations.tsx",
+        "symbols": [
+          "DatabaseEvaluations"
+        ]
+      },
+      {
+        "path": "src/app/assessment/AIExplanation.tsx",
+        "symbols": [
+          "AIExplanation"
+        ]
+      }
+    ],
+    "test_refs": [
+      {
+        "path": "__tests__/useEffectBehaviour.test.tsx",
+        "tests": [
+          "requests once per mount and aborts the request on unmount",
+          "under Strict Mode, ignores the discarded first request even if it answers last",
+          "aborts prior aiEnabled request when result dependency changes and on unmount",
+          "closes the previous socket when batch.id changes and leaves one active socket in StrictMode",
+          "clears polling timers when batch dependency changes or component unmounts"
+        ]
+      },
+      {
+        "path": "__tests__/import-live.test.tsx",
+        "tests": [
+          "a server refusal switches to authenticated status polling and keeps manual refresh",
+          "polling errors back off and unmount stops all timers"
+        ]
+      }
+    ]
   },
   {
     "number": 36,
@@ -1002,7 +1127,7 @@
     "category": "NoSQL (MongoDB) —",
     "points": 0.2,
     "initial": "FULL",
-    "evidence": "MongoDB CRUD is implemented in backend/app/api/endpoints/feedback.py: create_feedback inserts a feedback document (201), read_feedback fetches it by ObjectId (200), update_feedback applies a validated $set (200) and delete_feedback removes it (204). Changing or deleting requires the one-time edit token, of which only a SHA-256 digest is stored (backend/app/db/mongo.py).",
+    "evidence": "MongoDB CRUD is implemented in backend/app/api/endpoints/feedback.py: create_feedback inserts a feedback document (201 Created + Location), read_feedback fetches it by ObjectId (200), update_feedback applies a validated $set (200) and delete_feedback removes the document and its referenced events (204). Only a SHA-256 edit-token hash is persisted (backend/app/db/mongo.py), and strict $jsonSchema validators and indexes are enforced in backend/app/db/mongo_setup.py.",
     "source": "backend/app/api/endpoints/feedback.py",
     "symbol": "create_feedback, read_feedback, update_feedback, delete_feedback",
     "tests": "backend/tests/test_feedback_crud.py; backend/tests/test_workspace_services.py",
@@ -1037,6 +1162,14 @@
           "token_matches",
           "public_view"
         ]
+      },
+      {
+        "path": "backend/app/db/mongo_setup.py",
+        "symbols": [
+          "FEEDBACK_SCHEMA",
+          "EVENT_SCHEMA",
+          "setup"
+        ]
       }
     ],
     "test_refs": [
@@ -1047,7 +1180,8 @@
           "test_changes_need_the_right_token",
           "test_unknown_or_malformed_ids_are_404",
           "test_only_a_hash_of_the_edit_token_is_kept",
-          "test_empty_update_is_rejected"
+          "test_empty_update_is_rejected",
+          "test_embedded_metadata_and_referenced_events_are_enforced_by_the_validators"
         ]
       }
     ]

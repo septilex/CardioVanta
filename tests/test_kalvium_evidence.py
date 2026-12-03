@@ -30,9 +30,20 @@ def problems_after(change):
 def test_repository_evidence_is_complete_and_current():
     problems, report = verify.check_records(RECORDS, CHECKLIST, ROOT, CLASSES)
     assert problems == []
+    five_problems, five_report = verify.check_five_mandatory(RECORDS, ROOT, CLASSES)
+    assert five_problems == []
     assert verify.check_generated(ROOT) == []
     assert verify.check_readme_links(ROOT) == []
     assert sum(line.lstrip().startswith("test ") for line in report) >= 17
+    assert sum(line.lstrip().startswith("test ") for line in five_report) >= 5
+
+
+def test_five_mandatory_concepts_have_source_and_test_evidence():
+    by_number = {r["number"]: r for r in RECORDS}
+    for number in verify.FIVE_MANDATORY_CATALOG:
+        rec = by_number[number]
+        assert rec.get("source_refs"), f"#{number} missing source_refs"
+        assert rec.get("test_refs"), f"#{number} missing test_refs"
 
 
 def test_checklist_has_the_17_exact_concepts():

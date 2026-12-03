@@ -54,53 +54,98 @@ def status_client(monkeypatch):
         engine.dispose()
 
 
-def test_http_status_codes_reflect_outcomes(status_client, monkeypatch, tmp_path):
-    client, engine = status_client
+def _register(client, email="status@example.test"):
+    return client.post("/api/v1/auth/register", json={"email": email, "password": "synthetic-password-123"})
 
-    # 200: healthy service
-    assert client.get("/api/v1/health").status_code == 200
 
-    # 401: missing bearer token
-    assert client.get("/api/v1/auth/me").status_code == 401
+def test_status_200_201_204_success_paths_headers_and_bodies(status_client):
+    client, _ = status_client
 
-    # 201: resource creation (registration)
-    reg = client.post("/api/v1/auth/register", json={"email": "status@example.test", "password": "synthetic-password-123"})
-    assert reg.status_code == 201
-    token = reg.json()["access_token"]
-    headers = {"Authorization": f"Bearer {token}"}
+    health = client.get("/api/v1/health")
+    assert health.status_code == 200 and health.json()["status"] == "ok"
 
-    # 409: duplicate account conflict
-    dup = client.post("/api/v1/auth/register", json={"email": "status@example.test", "password": "synthetic-password-123"})
-    assert dup.status_code == 409
+    reg = _register(client, "success@example.test")
+    assert reg.status_code == 201 and "access_token" in reg.json()
+    headers = {"Authorization": f"Bearer {reg.json()['access_token']}"}
 
-    # 403: authenticated viewer denied admin route
-    assert client.get("/api/v1/admin/users", headers=headers).status_code == 403
+    me = client.get("/api/v1/auth/me", headers=headers)
+    assert me.status_code == 200 and me.json()["email"] == "success@example.test"
 
-    # 404: unknown import resource (after granting researcher role)
-    with Session(engine) as db:
-        user = db.scalar(select(User))
-        user.roles = [db.get(Role, "researcher")]
-        db.commit()
-    assert client.get(f"/api/v1/research/imports/{uuid.uuid4()}", headers=headers).status_code == 404
+    out = client.post("/api/v1/auth/logout", headers=headers)
+    assert out.status_code == 204 and out.content == b""
+    assert "cv_refresh=" in out.headers.get("set-cookie", "")
 
-    # 413: oversized body rejected before parsing
-    assert client.post("/api/v1/auth/login", content=b"x" * 65537).status_code == 413
 
-    # 422: schema validation failure
-    assert client.post("/api/v1/predict", json={"age": "not-a-number"}).status_code == 422
+def test_status_400_bad_request_malformed_json_and_invalid_signature(status_client, monkeypatch):
+    client, _ = status_client
 
-    # 400: invalid Stripe webhook signature
+    malformed = client.post("/api/v1/predict", content=b"{bad", headers={"Content-Type": "application/json"})
+    assert malformed.status_code in (400, 422)
+
     monkeypatch.setattr(settings, "PAYMENTS_ENABLED", True)
     monkeypatch.setattr(settings, "STRIPE_SECRET_KEY", SecretStr("sk_test_synthetic_only"))
     monkeypatch.setattr(settings, "STRIPE_WEBHOOK_SECRET", SecretStr("whsec_synthetic_only"))
-    assert client.post("/api/v1/support/webhook", content=b"{}", headers={"stripe-signature": "bad"}).status_code == 400
+    bad_sig = client.post("/api/v1/support/webhook", content=b"{}", headers={"stripe-signature": "bad"})
+    assert bad_sig.status_code == 400 and "detail" in bad_sig.json()
 
-    # 503: unconfigured optional feedback store & unconfigured cron secret
-    assert client.get("/api/v1/feedback/summary").status_code == 503
+
+def test_status_401_403_authentication_and_authorization(status_client):
+    client, _ = status_client
+
+    assert client.get("/api/v1/auth/me").status_code == 401
+    reg = _register(client, "viewer@example.test")
+    headers = {"Authorization": f"Bearer {reg.json()['access_token']}"}
+    bad_login = client.post("/api/v1/auth/login", json={"email": "viewer@example.test", "password": "wrong-password-123"})
+    assert bad_login.status_code == 401
+
+    assert client.get("/api/v1/admin/users", headers=headers).status_code == 403
+
+
+def test_status_404_missing_resource_and_409_conflict(status_client):
+    client, engine = status_client
+
+    reg = _register(client, "conflict@example.test")
+    headers = {"Authorization": f"Bearer {reg.json()['access_token']}"}
+    assert _register(client, "conflict@example.test").status_code == 409
+
+    with Session(engine) as db:
+        user = db.scalar(select(User))
+        user.roles = [db.get(Role, "researcher"), db.get(Role, "admin")]
+        user_id = user.id
+        db.commit()
+    assert client.get(f"/api/v1/research/imports/{uuid.uuid4()}", headers=headers).status_code == 404
+    assert client.patch(f"/api/v1/admin/users/{user_id}/role", json={"role": "viewer"}, headers=headers).status_code == 409
+
+
+def test_status_413_422_429_limits_validation_and_rate_limit(status_client):
+    client, _ = status_client
+
+    too_big = client.post("/api/v1/auth/login", content=b"x" * 65537)
+    assert too_big.status_code == 413
+
+    invalid = client.post("/api/v1/predict", json={"age": "not-a-number"})
+    assert invalid.status_code == 422 and isinstance(invalid.json()["detail"], list)
+
+    responses = [
+        client.post("/api/v1/auth/login", json={"email": f"lim{i}@example.test", "password": "wrong-password-123"})
+        for i in range(11)
+    ]
+    limited = [r for r in responses if r.status_code == 429]
+    assert limited and int(limited[-1].headers["retry-after"]) >= 1
+
+
+def test_status_503_unavailable_services_and_504_upstream_timeout(status_client, monkeypatch, tmp_path):
+    client, _ = status_client
+
+    fb = client.get("/api/v1/feedback/summary")
+    assert fb.status_code == 503
+    assert fb.json()["code"] == "feedback_store_not_configured"
+    assert fb.headers["retry-after"] == "60"
+    assert fb.headers["cache-control"] == "no-store"
+
     monkeypatch.setattr(settings, "CRON_SECRET", None)
     assert client.get("/api/v1/maintenance/daily").status_code == 503
 
-    # 504: upstream AI timeout mapped safely
     monkeypatch.setattr(settings, "AI_SIGNING_KEY", SecretStr("x" * 32))
     monkeypatch.setattr(settings, "AI_USAGE_DB", str(tmp_path / "ai.db"))
     monkeypatch.setattr(ai_client, "available", lambda: True)
@@ -112,15 +157,15 @@ def test_http_status_codes_reflect_outcomes(status_client, monkeypatch, tmp_path
             contributing_factors=[{"feature_name": "age", "contribution_direction": "increases"}],
         )
     )
-    assert client.post("/api/v1/ai/explanation", json={"token": ai_tok}).status_code == 504
+    timeout = client.post("/api/v1/ai/explanation", json={"token": ai_tok})
+    assert timeout.status_code == 504
 
-    # 204: logout succeeds with empty body
-    out = client.post("/api/v1/auth/logout", headers=headers)
-    assert out.status_code == 204 and out.content == b""
 
-    # 429: rate limit exceeded
-    statuses = [
-        client.post("/api/v1/auth/login", json={"email": f"lim{i}@example.test", "password": "wrong-password-123"}).status_code
-        for i in range(11)
-    ]
-    assert 429 in statuses
+def test_error_responses_never_leak_secrets_or_clinical_inputs(status_client, monkeypatch):
+    client, _ = status_client
+    monkeypatch.setattr(settings, "DATABASE_URL", SecretStr("postgresql://u:never-leak-db-secret@127.0.0.1:1/x"))
+    r_db = client.get("/api/v1/research/evaluations")
+    assert r_db.status_code == 503 and "never-leak-db-secret" not in r_db.text
+
+    r_val = client.post("/api/v1/predict", json={"age": "clinical-marker-991"})
+    assert r_val.status_code == 422 and "clinical-marker-991" not in r_val.text

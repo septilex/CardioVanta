@@ -234,26 +234,38 @@ def kalvium(n, text, sources, checks, limitation):
 
 
 kalvium(38, "MongoDB CRUD is implemented in backend/app/api/endpoints/feedback.py: create_feedback inserts a feedback "
-        "document (201), read_feedback fetches it by ObjectId (200), update_feedback applies a validated $set (200) and "
-        "delete_feedback removes it (204). Changing or deleting requires the one-time edit token, of which only a SHA-256 "
-        "digest is stored (backend/app/db/mongo.py).",
+        "document (201 Created + Location), read_feedback fetches it by ObjectId (200), update_feedback applies a "
+        "validated $set (200) and delete_feedback removes the document and its referenced events (204). Only a "
+        "SHA-256 edit-token hash is persisted (backend/app/db/mongo.py), and strict $jsonSchema validators and "
+        "indexes are enforced in backend/app/db/mongo_setup.py.",
         [(FEEDBACK, ["create_feedback", "read_feedback", "update_feedback", "delete_feedback", "_authorise"]),
-         ("backend/app/db/mongo.py", ["collection", "new_edit_token", "token_hash", "token_matches", "public_view"])],
+         ("backend/app/db/mongo.py", ["collection", "new_edit_token", "token_hash", "token_matches", "public_view"]),
+         ("backend/app/db/mongo_setup.py", ["FEEDBACK_SCHEMA", "EVENT_SCHEMA", "setup"])],
         [(CRUD, ["test_full_crud_cycle", "test_changes_need_the_right_token", "test_unknown_or_malformed_ids_are_404",
-                 "test_only_a_hash_of_the_edit_token_is_kept", "test_empty_update_is_rejected"])],
+                 "test_only_a_hash_of_the_edit_token_is_kept", "test_empty_update_is_rejected",
+                 "test_embedded_metadata_and_referenced_events_are_enforced_by_the_validators"])],
         "Needs MONGODB_URI; without it every feedback route returns 503.")
-kalvium(12, "HTTP status codes are set deliberately in backend/app/main.py (validation_exception_handler returns 422, "
+kalvium(12, "HTTP status codes are set explicitly in backend/app/main.py (validation_exception_handler returns 422, "
         "http_exception_handler passes each endpoint's status through, predictions_unavailable_handler returns 503) and "
-        "in the endpoints: 200 on read/health, 201 on create and registration, 204 on delete and logout, 400 on invalid "
-        "webhook/live-mode payloads, 401/403 for missing or insufficient credentials, 404 for unknown resources, 409 for "
-        "conflicts, 413 for oversized bodies, 429 for rate limits, 503 when an optional service is unavailable, and 504 "
-        "on upstream AI timeouts.",
+        "in backend/app/api/endpoints/feedback.py, backend/app/api/endpoints/accounts.py, and backend/app/api/body_limit.py: "
+        "200 on read/health, 201 on create and registration, 204 on delete and logout, 400 on invalid webhook/malformed "
+        "payloads, 401/403 for missing or insufficient credentials, 404 for unknown resources, 409 for conflicts, 413 for "
+        "oversized bodies, 422 on validation errors, 429 for rate limits, 503 when an optional service is unavailable, and "
+        "504 on upstream AI timeouts.",
         [("backend/app/main.py", ["validation_exception_handler", "http_exception_handler",
                                   "predictions_unavailable_handler"]),
-         (FEEDBACK, ["create_feedback", "delete_feedback", "_error"]),
+         (FEEDBACK, ["create_feedback", "read_feedback", "update_feedback", "delete_feedback", "_error"]),
          ("backend/app/api/endpoints/accounts.py", ["register", "login", "logout", "set_role"]),
          ("backend/app/api/body_limit.py", ["WorkspaceBodyLimit"])],
-        [("backend/tests/test_http_status_codes.py", ["test_http_status_codes_reflect_outcomes"]),
+        [("backend/tests/test_http_status_codes.py", [
+            "test_status_200_201_204_success_paths_headers_and_bodies",
+            "test_status_400_bad_request_malformed_json_and_invalid_signature",
+            "test_status_401_403_authentication_and_authorization",
+            "test_status_404_missing_resource_and_409_conflict",
+            "test_status_413_422_429_limits_validation_and_rate_limit",
+            "test_status_503_unavailable_services_and_504_upstream_timeout",
+            "test_error_responses_never_leak_secrets_or_clinical_inputs",
+        ]),
          (CRUD, ["test_every_operation_returns_503_when_not_configured", "test_unknown_or_malformed_ids_are_404",
                  "test_changes_need_the_right_token", "test_invalid_feedback_is_rejected_before_any_storage"]),
          (FLOW, ["test_upload_auth_and_body_bound"]),
@@ -469,6 +481,137 @@ kalvium(51, "Scheduled jobs are implemented with Vercel Cron: vercel.json schedu
         "A scheduled invocation by Vercel has not been observed: it needs a production deployment with CRON_SECRET set.")
 
 
+FIVE_MANDATORY_ORDER = [
+    (12, "HTTP status codes used correctly", 0.2),
+    (27, "JavaScript — async/await", 0.1),
+    (28, "JavaScript — Closures", 0.1),
+    (35, "Side effects with useEffect", 0.2),
+    (38, "CRUD operations (Mongo)", 0.2),
+]
+
+
+def five_mandatory_ref(n, text, sources, checks, limitation="None."):
+    """Populate machine-readable source_refs/test_refs for priority mandatory concepts."""
+    item = evidence[n]
+    if sources[0][0] != item["source"]:
+        raise ValueError(f"concept {n}: primary source {sources[0][0]} differs from {item['source']}")
+    tests = [p for p in item["tests"].split("; ") if p]
+    tests += [path for path, _ in checks if path not in tests]
+    item.update(
+        tests="; ".join(tests),
+        evidence=text,
+        limitation=limitation,
+        source_refs=[dict(path=p, symbols=s) for p, s in sources],
+        test_refs=[dict(path=p, tests=t) for p, t in checks],
+    )
+
+
+five_mandatory_ref(
+    27,
+    "Asynchronous API workflows use real async/await with try/catch/finally cleanup in src/lib/workspace.ts "
+    "(workspaceRequest awaits fetch and JSON parsing; refreshAccount deduplicates token refresh with async/await), "
+    "src/lib/api.ts (predict and fetchResearchEvaluations await HTTP responses and throw structured ApiError on "
+    "failure), and src/app/assessment/page.tsx (runPrediction awaits withTimeout(predict(...)) and always clears "
+    "loading indicators in finally).",
+    [("src/lib/workspace.ts", ["workspaceRequest", "refreshAccount"]),
+     ("src/lib/api.ts", ["predict", "fetchResearchEvaluations", "ApiError"]),
+     ("src/app/assessment/page.tsx", ["runPrediction", "AssessmentForm"])],
+    [("__tests__/async.test.ts", [
+        "workspaceRequest awaits fetch and parses JSON on 200 and returns null on 204",
+        "workspaceRequest rejects with parsed detail and Retry-After on 429",
+        "sequential async operations await refreshAccount before dependent batch creation and upload",
+        "predict and fetchResearchEvaluations await responses and propagate ApiError on rejection",
+    ]),
+     ("__tests__/workspace.test.tsx", [
+         "controlled sign-in submits credentials and displays a safe error",
+         "research CSV workflow creates a batch and submits multipart data",
+     ]),
+     ("__tests__/page.test.tsx", [
+         "triggers POST /api/v1/predict with correct data and no threshold when Analyze is clicked",
+         "clears state when reset is clicked during loading",
+     ])],
+)
+
+five_mandatory_ref(
+    28,
+    "JavaScript closures are explicit in src/components/research/ImportLive.tsx::createImportStatusHandler(batchId, "
+    "onState), a factory returning a message handler that closes over its own batchId and onState callback so concurrent "
+    "or sequential imports isolate batch updates and discard stale events from other batches.",
+    [("src/components/research/ImportLive.tsx", ["createImportStatusHandler", "ImportLive"])],
+    [("__tests__/import-live.test.tsx", [
+        "createImportStatusHandler retains separate captured batchId and onState closures across batches",
+        "socket authenticates in a message and accepts only valid batch status",
+    ]),
+     ("__tests__/useEffectBehaviour.test.tsx", [
+         "clears polling timers when batch dependency changes or component unmounts",
+     ])],
+)
+
+five_mandatory_ref(
+    35,
+    "React useEffect hooks synchronize component lifetimes with external side effects and always return cleanup "
+    "functions: src/components/research/ImportLive.tsx ([batch.id, batch.status, batch.row_count, onState]) closes "
+    "sockets and clears timers; src/components/research/DatabaseEvaluations.tsx ([]) aborts stale fetches on unmount "
+    "or React StrictMode double-mount; src/app/assessment/AIExplanation.tsx ([result]) aborts in-flight explanation "
+    "checks when result changes or unmounts.",
+    [("src/components/research/ImportLive.tsx", ["ImportLive", "SOCKET_ATTEMPTS", "POLL_MS"]),
+     ("src/components/research/DatabaseEvaluations.tsx", ["DatabaseEvaluations"]),
+     ("src/app/assessment/AIExplanation.tsx", ["AIExplanation"])],
+    [("__tests__/useEffectBehaviour.test.tsx", [
+        "requests once per mount and aborts the request on unmount",
+        "under Strict Mode, ignores the discarded first request even if it answers last",
+        "aborts prior aiEnabled request when result dependency changes and on unmount",
+        "closes the previous socket when batch.id changes and leaves one active socket in StrictMode",
+        "clears polling timers when batch dependency changes or component unmounts",
+    ]),
+     ("__tests__/import-live.test.tsx", [
+         "a server refusal switches to authenticated status polling and keeps manual refresh",
+         "polling errors back off and unmount stops all timers",
+     ])],
+)
+
+
+def render_five_mandatory(records):
+    by_number = {r["number"]: r for r in records}
+    out = [
+        "# CardioVanta — Five Priority Mandatory Concepts Evidence",
+        "",
+        "<!-- Generated by scripts/build_viva_docs.py from docs/viva/concepts.json. -->",
+        "",
+        "Focused implementation, automated test, and manual demonstration map for the **five mandatory Kalvium concepts** (**0.8 points** total).",
+        "",
+        "| # | Concept | Points | Catalog # | Primary source | Key symbols |",
+        "|---:|---|---:|---:|---|---|",
+    ]
+    for idx, (cat_num, exact_name, pts) in enumerate(FIVE_MANDATORY_ORDER, 1):
+        rec = by_number[cat_num]
+        first = rec["source_refs"][0]
+        out.append(
+            f"| {idx} | {exact_name} | {pts} | #{cat_num} | {link(first['path'])} | {code_list(first['symbols'])} |"
+        )
+    for idx, (cat_num, exact_name, pts) in enumerate(FIVE_MANDATORY_ORDER, 1):
+        rec = by_number[cat_num]
+        out += [
+            "",
+            f"## {idx}. {exact_name}",
+            "",
+            f"**Points:** {pts} · **Catalog #{cat_num}** · **Status:** `{rec['final']}`",
+            "",
+            rec["evidence"],
+            "",
+            "| Field | Reference |",
+            "|---|---|",
+        ]
+        for ref in rec["source_refs"]:
+            out.append(f"| Source | {link(ref['path'])}: {code_list(ref['symbols'])} |")
+        for ref in rec["test_refs"]:
+            out.append(f"| Tests | {link(ref['path'])}: {test_list(ref['path'], ref['tests'])} |")
+        out.append(f"| Manual demonstration | {rec['demo']} |")
+        out.append(f"| Limitation | {rec['limitation']} |")
+    out.append("")
+    return "\n".join(out)
+
+
 def link(path, text=None):
     if (ROOT / path).is_file():
         return f"[{text or path}](../../{path})"
@@ -630,6 +773,7 @@ FULL does not mean this branch is deployed.
         categories.setdefault(row['category'], Counter())['total'] += 1
         categories[row['category']][row['final']] += 1
     files["ASSESSOR_EVIDENCE_MAP.md"] = render_evidence_map(records)
+    files["KALVIUM_FIVE_MANDATORY_EVIDENCE.md"] = render_five_mandatory(records)
     audit = (DEST / "KALVIUM_17_CONCEPT_AUDIT.md").read_text(encoding="utf-8").replace("\r\n", "\n")
     files["KALVIUM_17_CONCEPT_AUDIT.md"] = splice_audit(audit, records)
     files["scorecard.json"] = json.dumps(dict(totals=dict(totals), labels=LABELS, categories=categories), indent=2) + "\n"

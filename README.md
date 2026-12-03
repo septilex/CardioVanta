@@ -425,6 +425,7 @@ Each assessed Kalvium concept maps directly to the source code that implements i
 - [docs/viva/ASSESSOR_EVIDENCE_MAP.md](docs/viva/ASSESSOR_EVIDENCE_MAP.md): per-concept map linking each Kalvium concept to exact source files, symbols, and named tests.
 - [docs/viva/VIVA_DEMONSTRATION_GUIDE.md](docs/viva/VIVA_DEMONSTRATION_GUIDE.md): step-by-step demonstration guide with verification boundaries.
 - [docs/viva/53-concept-implementation-matrix.md](docs/viva/53-concept-implementation-matrix.md): complete overview matrix across all 53 concepts.
+- [docs/viva/KALVIUM_FIVE_MANDATORY_EVIDENCE.md](docs/viva/KALVIUM_FIVE_MANDATORY_EVIDENCE.md): focused source, symbol, test, and manual demonstration evidence for the five priority mandatory concepts.
 
 `python scripts/ci/verify_kalvium_evidence.py --report` prints each concept with `file:line` for every symbol and test. CI runs it and fails if any referenced file, symbol, test, or README link is missing or a generated document is stale.
 
