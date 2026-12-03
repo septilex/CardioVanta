@@ -77,6 +77,7 @@ def test_real_redis_research_cache_miss_hit_invalidation_and_fallback(postgres_s
         second = client.get("/api/v1/research/evaluations")
         assert second.status_code == 200 and second.headers["x-cache"] == "HIT"
         assert second.json() == first.json()
+        assert 0 < store.ttl(shared.CACHE_KEY) <= settings.RESEARCH_CACHE_TTL
         raw_cached = store.get(shared.CACHE_KEY) or ""
         for forbidden in ("password", "access_token", "edit_token", "patient_id"):
             assert forbidden not in raw_cached

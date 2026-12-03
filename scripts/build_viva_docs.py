@@ -329,21 +329,21 @@ kalvium(5, "Standard JWT access tokens are issued and verified in backend/app/au
 kalvium(49, "Redis caching is implemented in backend/app/services/shared.py: cache_read and cache_write store the public "
         "research-evaluations response under the versioned key CACHE_KEY with a RESEARCH_CACHE_TTL expiry, "
         "get_research_evaluations reads through the cache, and a successful import calls invalidate_research. If Redis "
-        "is unavailable the endpoint falls back to PostgreSQL. Redis also backs the atomic Lua rate limiter "
-        "(LIMIT_SCRIPT, limit). Only public research metadata is cached; no prediction, clinical input or token is.",
-        [("backend/app/services/shared.py", ["CACHE_KEY", "cache_read", "cache_write", "invalidate_research",
-                                             "LIMIT_SCRIPT", "limit"]),
+        "is unavailable the endpoint falls back to PostgreSQL without failing closed. Only public research metadata is "
+        "cached; no prediction, clinical input, or token is ever cached in Redis.",
+        [("backend/app/services/shared.py", ["CACHE_KEY", "cache_read", "cache_write", "invalidate_research"]),
          ("backend/app/api/endpoints/research.py", ["get_research_evaluations"]),
          ("backend/app/api/endpoints/imports.py", ["upload"])],
-        [(SEC, ["test_cache_hit_invalidation_and_unavailable", "test_rate_limit_concurrency_ttl_and_outage"]),
-         (SERVICES, ["test_real_redis_atomic_rate_cache_expiry_and_ai",
-                     "test_real_redis_research_cache_miss_hit_invalidation_and_fallback"])],
+        [(SEC, ["test_cache_hit_invalidation_and_unavailable"]),
+         (SERVICES, ["test_real_redis_research_cache_miss_hit_invalidation_and_fallback"]),
+         (SQL, ["test_endpoint_returns_the_join_results"])],
         "Production Redis is optional and unused until REDIS_URL is set.")
 kalvium(52, "Server-side rendering is implemented in src/app/research/evaluations/page.tsx: the route exports "
         "dynamic = \"force-dynamic\", so the async Server Component ResearchEvaluationsPage runs on every request, loads "
         "the live evaluations through loadEvaluationsOnServer (via RESEARCH_API_ORIGIN with cache: \"no-store\", or "
         "directly from PostgreSQL via Prisma Client in src/lib/prismaResearch.ts) and sends a finished HTML table. "
-        "src/app/platform-status/page.tsx renders request-time service health the same way.",
+        "src/app/platform-status/page.tsx renders request-time service health the same way, whereas /research, /about, "
+        "/support, /, /assessment, and /research/workspace remain statically prerendered App Router pages.",
         [("src/app/research/evaluations/page.tsx", ["dynamic", "ResearchEvaluationsPage"]),
          ("src/lib/serverResearch.ts", ["loadEvaluationsOnServer"]),
          ("src/lib/prismaResearch.ts", ["loadEvaluationsWithPrisma"]),
@@ -440,6 +440,7 @@ kalvium(48, "Transactions are implemented in backend/app/db/migrate.py::apply_mi
          (FEEDBACK, ["create_feedback", "update_feedback", "delete_feedback"])],
         [(SQL, ["test_failed_migration_rolls_back_completely_and_is_not_recorded", "test_migrations_apply_once"]),
          (FLOW, ["test_upload_transaction_and_duplicate"]),
+         (CRUD, ["test_mongo_transaction_rolls_back_parent_when_event_insert_fails"]),
          (SERVICES, ["test_real_postgres_orm_upload_rollback_and_refresh",
                      "test_real_mongo_validator_indexes_relations_and_delete"])],
         "Needs DATABASE_URL; Mongo transactions need a replica set.")

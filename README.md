@@ -428,8 +428,9 @@ Each assessed Kalvium concept maps directly to the source code that implements i
 - [docs/viva/KALVIUM_FIVE_MANDATORY_EVIDENCE.md](docs/viva/KALVIUM_FIVE_MANDATORY_EVIDENCE.md): focused source, symbol, test, and manual demonstration evidence for the five priority mandatory concepts.
 - [docs/viva/KALVIUM_CONCEPT_TRACEABILITY.md](docs/viva/KALVIUM_CONCEPT_TRACEABILITY.md): complete 63-concept traceability matrix linking every Kalvium concept to verified code, symbols, tests, PRD/HLD/LLD references, and honest status boundaries.
 - [docs/viva/KALVIUM_ASSESSOR_SYNC_AUDIT.md](docs/viva/KALVIUM_ASSESSOR_SYNC_AUDIT.md): diagnostic assessor synchronization audit documenting portal discrepancies, extra AI concept boundaries, PLD/PRD distinction, and manual rescan steps.
+- [docs/viva/kalvium_validation_report.json](docs/viva/kalvium_validation_report.json): machine-readable validation report resolving every source symbol `file:line`, test `file:line`, and `PRD`/`HLD`/`LLD` section across all 53 concepts, the 12 previously missing items, and the 20 portal-corrected mappings.
 
-`python scripts/ci/verify_kalvium_evidence.py --report` prints each concept with `file:line` for every symbol and test. CI runs it and fails if any referenced file, symbol, test, or README link is missing or a generated document is stale.
+`python scripts/ci/verify_kalvium_evidence.py --report` prints each concept with `file:line` for every symbol and test (`--json` outputs the machine-readable report). CI runs it and fails if any referenced file, symbol, test, section reference, or README link is missing or stale.
 
 ## Deployment and monitoring
 

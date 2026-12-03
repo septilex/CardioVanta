@@ -2559,7 +2559,7 @@
     "evidence": "Transactions are implemented in backend/app/db/migrate.py::apply_migrations, which runs each SQL migration and its schema_migrations record inside one PostgreSQL transaction, so a failing file leaves no partial schema and is not recorded. Research imports (imports.upload with services/imports.write_rows) commit every row or roll back on any invalid or duplicate metric, and feedback.py writes a document and its events in one MongoDB multi-document transaction.",
     "source": "backend/app/db/migrate.py",
     "symbol": "apply_migrations (test_failed_migration_rolls_back_completely_and_is_not_recorded); imports.upload and services.imports.write_rows",
-    "tests": "backend/tests/test_research_db.py; backend/tests/test_workspace_services.py; backend/tests/test_workspace_workflows.py",
+    "tests": "backend/tests/test_research_db.py; backend/tests/test_workspace_services.py; backend/tests/test_workspace_workflows.py; backend/tests/test_feedback_crud.py",
     "meaning": "Transactions make migrations and multi-row imports atomic: either all intended writes commit or none survive.",
     "demo": "Run migrations twice, then import a file whose second metric duplicates an existing one. The first new metric must also roll back.",
     "configuration": "DATABASE_URL and migrations 001–003; TEST_DATABASE_URL for verification",
@@ -2615,6 +2615,12 @@
         ]
       },
       {
+        "path": "backend/tests/test_feedback_crud.py",
+        "tests": [
+          "test_mongo_transaction_rolls_back_parent_when_event_insert_fails"
+        ]
+      },
+      {
         "path": "backend/tests/test_workspace_services.py",
         "tests": [
           "test_real_postgres_orm_upload_rollback_and_refresh",
@@ -2629,10 +2635,10 @@
     "category": "System & Integration —",
     "points": 0.4,
     "initial": "MISSING",
-    "evidence": "Redis caching is implemented in backend/app/services/shared.py: cache_read and cache_write store the public research-evaluations response under the versioned key CACHE_KEY with a RESEARCH_CACHE_TTL expiry, get_research_evaluations reads through the cache, and a successful import calls invalidate_research. If Redis is unavailable the endpoint falls back to PostgreSQL. Redis also backs the atomic Lua rate limiter (LIMIT_SCRIPT, limit). Only public research metadata is cached; no prediction, clinical input or token is.",
+    "evidence": "Redis caching is implemented in backend/app/services/shared.py: cache_read and cache_write store the public research-evaluations response under the versioned key CACHE_KEY with a RESEARCH_CACHE_TTL expiry, get_research_evaluations reads through the cache, and a successful import calls invalidate_research. If Redis is unavailable the endpoint falls back to PostgreSQL without failing closed. Only public research metadata is cached; no prediction, clinical input, or token is ever cached in Redis.",
     "source": "backend/app/services/shared.py",
     "symbol": "cache_read, cache_write, invalidate_research",
-    "tests": "backend/tests/test_workspace_security.py; backend/tests/test_workspace_services.py",
+    "tests": "backend/tests/test_workspace_security.py; backend/tests/test_workspace_services.py; backend/tests/test_research_db.py",
     "meaning": "Read-through Redis caching avoids repeated public research SQL queries; TTL bounds staleness and successful imports invalidate the cache. No individual predictions are cached.",
     "demo": "GET research evaluations twice (MISS then HIT), import a metric (invalidation), and test expiration. Redis outage falls back to SQL for public reads, while security limits fail closed.",
     "configuration": "REDIS_URL, RESEARCH_CACHE_TTL; DATABASE_URL",
@@ -2651,9 +2657,7 @@
           "CACHE_KEY",
           "cache_read",
           "cache_write",
-          "invalidate_research",
-          "LIMIT_SCRIPT",
-          "limit"
+          "invalidate_research"
         ]
       },
       {
@@ -2673,15 +2677,19 @@
       {
         "path": "backend/tests/test_workspace_security.py",
         "tests": [
-          "test_cache_hit_invalidation_and_unavailable",
-          "test_rate_limit_concurrency_ttl_and_outage"
+          "test_cache_hit_invalidation_and_unavailable"
         ]
       },
       {
         "path": "backend/tests/test_workspace_services.py",
         "tests": [
-          "test_real_redis_atomic_rate_cache_expiry_and_ai",
           "test_real_redis_research_cache_miss_hit_invalidation_and_fallback"
+        ]
+      },
+      {
+        "path": "backend/tests/test_research_db.py",
+        "tests": [
+          "test_endpoint_returns_the_join_results"
         ]
       }
     ]
@@ -2810,7 +2818,7 @@
     "category": "System & Integration —",
     "points": 0.5,
     "initial": "FULL",
-    "evidence": "Server-side rendering is implemented in src/app/research/evaluations/page.tsx: the route exports dynamic = \"force-dynamic\", so the async Server Component ResearchEvaluationsPage runs on every request, loads the live evaluations through loadEvaluationsOnServer (via RESEARCH_API_ORIGIN with cache: \"no-store\", or directly from PostgreSQL via Prisma Client in src/lib/prismaResearch.ts) and sends a finished HTML table. src/app/platform-status/page.tsx renders request-time service health the same way.",
+    "evidence": "Server-side rendering is implemented in src/app/research/evaluations/page.tsx: the route exports dynamic = \"force-dynamic\", so the async Server Component ResearchEvaluationsPage runs on every request, loads the live evaluations through loadEvaluationsOnServer (via RESEARCH_API_ORIGIN with cache: \"no-store\", or directly from PostgreSQL via Prisma Client in src/lib/prismaResearch.ts) and sends a finished HTML table. src/app/platform-status/page.tsx renders request-time service health the same way, whereas /research, /about, /support, /, /assessment, and /research/workspace remain statically prerendered App Router pages.",
     "source": "src/app/research/evaluations/page.tsx",
     "symbol": "ResearchEvaluationsPage (dynamic = force-dynamic); lib/serverResearch.ts loadEvaluationsOnServer; lib/prismaResearch.ts loadEvaluationsWithPrisma; EvaluationsTable",
     "tests": "__tests__/ssr-evaluations.test.tsx; __tests__/prisma-postgres.integration.test.ts; npm run build; __tests__/platform-status.test.tsx",

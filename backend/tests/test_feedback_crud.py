@@ -230,3 +230,41 @@ def test_embedded_metadata_and_referenced_events_are_enforced_by_the_validators(
     assert patched.status_code == 200
     actions = [e["action"] for e in store.database[EVENTS].find({"feedback_id": parent["_id"]}).sort("created_at", 1)]
     assert actions == ["created", "updated"]
+
+
+@needs_db
+def test_mongo_transaction_rolls_back_parent_when_event_insert_fails(client, store, monkeypatch):
+    """MongoDB replica-set transaction rollback: if the secondary feedback_events insert fails,
+    the parent explanation_feedback write is aborted atomically."""
+    from backend.app.api.endpoints import feedback as fb_ep
+    from pymongo.errors import WriteError
+
+    class FailingEventsCollection:
+        def insert_one(self, *args, **kwargs):
+            raise WriteError("simulated event validator failure")
+
+    orig_col = fb_ep.mongo.collection
+
+    class WrappedDB(dict):
+        def __init__(self, real_db):
+            self._real_db = real_db
+            self.client = real_db.client
+
+        def __getitem__(self, name):
+            if name == fb_ep.EVENTS:
+                return FailingEventsCollection()
+            return self._real_db[name]
+
+    class WrappedCollection:
+        def __init__(self, real_col):
+            self._real_col = real_col
+            self.database = WrappedDB(real_col.database)
+
+        def insert_one(self, doc, session=None):
+            return self._real_col.insert_one(doc, session=session)
+
+    monkeypatch.setattr(fb_ep.mongo, "collection", lambda cfg=None: WrappedCollection(orig_col(cfg)))
+    r = client.post("/api/v1/feedback", json=VALID)
+    assert r.status_code == 503
+    assert store.count_documents({}) == 0
+    assert store.database[fb_ep.EVENTS].count_documents({}) == 0

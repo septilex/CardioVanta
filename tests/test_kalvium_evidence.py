@@ -119,3 +119,43 @@ def test_readme_link_checker_catches_missing_or_broken_links(tmp_path):
     problems = verify.check_readme_links(tmp_path)
     assert any("does not link required evidence document" in p for p in problems)
     assert any("broken local link: docs/missing.md" in p for p in problems)
+
+
+def test_validator_rejects_duplicates_misleading_refs_and_inflated_status():
+    records = copy.deepcopy(RECORDS)
+    # 1. Duplicate source path & symbol
+    rec49 = next(r for r in records if r["number"] == 49)
+    rec49["source_refs"][0]["symbols"].append("cache_read")
+    rec49["source_refs"].append({"path": "backend/app/services/shared.py", "symbols": ["CACHE_KEY"]})
+    # 2. Misleading markdown source ref & test file in source_refs
+    rec7 = next(r for r in records if r["number"] == 7)
+    rec7["source_refs"].append({"path": "LLD.md", "symbols": ["JWT"]})
+    # 3. Dishonest FULL status on cron without observed Vercel execution
+    rec51 = next(r for r in records if r["number"] == 51)
+    rec51["final"] = "FULL"
+    problems, _ = verify.check_catalog_evidence(records, ROOT, CLASSES)
+    assert any("duplicate symbol 'cache_read'" in p for p in problems)
+    assert any("duplicate source_refs path 'backend/app/services/shared.py'" in p for p in problems)
+    assert any("misleading documentation source 'LLD.md'" in p for p in problems)
+    assert any("status cannot be FULL without observed external deployment" in p for p in problems)
+
+
+def test_doc_sections_and_validation_report_are_current():
+    doc_problems, doc_sections = verify.check_doc_sections(ROOT)
+    assert doc_problems == []
+    assert 13 in doc_sections["PRD"] and 18 in doc_sections["HLD"] and 15 in doc_sections["LLD"]
+
+    report_path = ROOT / "docs/viva/kalvium_validation_report.json"
+    assert report_path.is_file(), "docs/viva/kalvium_validation_report.json missing"
+    committed = json.loads(report_path.read_text(encoding="utf-8"))
+    expected = verify.build_validation_report(RECORDS, CHECKLIST, ROOT, CLASSES)
+    assert committed == expected
+    assert committed["summary"]["problems_count"] == 0
+    assert committed["summary"]["previously_missing_12_total"] == 12
+    assert len(committed["previously_missing_12"]) == 12
+    assert all(
+        sym["line"] is not None
+        for entry in committed["previously_missing_12"]
+        for src in entry["sources"]
+        for sym in src["symbols"]
+    )

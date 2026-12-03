@@ -145,15 +145,16 @@ Standard JWT access tokens are issued and verified in backend/app/auth/security.
 
 **IMPLEMENTED** · 0.4 points · catalog #49 (`FULL`)
 
-Redis caching is implemented in backend/app/services/shared.py: cache_read and cache_write store the public research-evaluations response under the versioned key CACHE_KEY with a RESEARCH_CACHE_TTL expiry, get_research_evaluations reads through the cache, and a successful import calls invalidate_research. If Redis is unavailable the endpoint falls back to PostgreSQL. Redis also backs the atomic Lua rate limiter (LIMIT_SCRIPT, limit). Only public research metadata is cached; no prediction, clinical input or token is.
+Redis caching is implemented in backend/app/services/shared.py: cache_read and cache_write store the public research-evaluations response under the versioned key CACHE_KEY with a RESEARCH_CACHE_TTL expiry, get_research_evaluations reads through the cache, and a successful import calls invalidate_research. If Redis is unavailable the endpoint falls back to PostgreSQL without failing closed. Only public research metadata is cached; no prediction, clinical input, or token is ever cached in Redis.
 
 | | |
 |---|---|
-| Source | [backend/app/services/shared.py](../../backend/app/services/shared.py): `CACHE_KEY`, `cache_read`, `cache_write`, `invalidate_research`, `LIMIT_SCRIPT`, `limit` |
+| Source | [backend/app/services/shared.py](../../backend/app/services/shared.py): `CACHE_KEY`, `cache_read`, `cache_write`, `invalidate_research` |
 | Source | [backend/app/api/endpoints/research.py](../../backend/app/api/endpoints/research.py): `get_research_evaluations` |
 | Source | [backend/app/api/endpoints/imports.py](../../backend/app/api/endpoints/imports.py): `upload` |
-| Tests | [backend/tests/test_workspace_security.py](../../backend/tests/test_workspace_security.py): `test_cache_hit_invalidation_and_unavailable`, `test_rate_limit_concurrency_ttl_and_outage` |
-| Tests | [backend/tests/test_workspace_services.py](../../backend/tests/test_workspace_services.py): `test_real_redis_atomic_rate_cache_expiry_and_ai`, `test_real_redis_research_cache_miss_hit_invalidation_and_fallback` |
+| Tests | [backend/tests/test_workspace_security.py](../../backend/tests/test_workspace_security.py): `test_cache_hit_invalidation_and_unavailable` |
+| Tests | [backend/tests/test_workspace_services.py](../../backend/tests/test_workspace_services.py): `test_real_redis_research_cache_miss_hit_invalidation_and_fallback` |
+| Tests | [backend/tests/test_research_db.py](../../backend/tests/test_research_db.py): `test_endpoint_returns_the_join_results` |
 | Demonstration | GET research evaluations twice (MISS then HIT), import a metric (invalidation), and test expiration. Redis outage falls back to SQL for public reads, while security limits fail closed. |
 | Limitation | Production Redis is optional and unused until REDIS_URL is set. |
 
@@ -161,7 +162,7 @@ Redis caching is implemented in backend/app/services/shared.py: cache_read and c
 
 **IMPLEMENTED** · 0.5 points · catalog #52 (`FULL`)
 
-Server-side rendering is implemented in src/app/research/evaluations/page.tsx: the route exports dynamic = "force-dynamic", so the async Server Component ResearchEvaluationsPage runs on every request, loads the live evaluations through loadEvaluationsOnServer (via RESEARCH_API_ORIGIN with cache: "no-store", or directly from PostgreSQL via Prisma Client in src/lib/prismaResearch.ts) and sends a finished HTML table. src/app/platform-status/page.tsx renders request-time service health the same way.
+Server-side rendering is implemented in src/app/research/evaluations/page.tsx: the route exports dynamic = "force-dynamic", so the async Server Component ResearchEvaluationsPage runs on every request, loads the live evaluations through loadEvaluationsOnServer (via RESEARCH_API_ORIGIN with cache: "no-store", or directly from PostgreSQL via Prisma Client in src/lib/prismaResearch.ts) and sends a finished HTML table. src/app/platform-status/page.tsx renders request-time service health the same way, whereas /research, /about, /support, /, /assessment, and /research/workspace remain statically prerendered App Router pages.
 
 | | |
 |---|---|
@@ -269,6 +270,7 @@ Transactions are implemented in backend/app/db/migrate.py::apply_migrations, whi
 | Source | [backend/app/api/endpoints/feedback.py](../../backend/app/api/endpoints/feedback.py): `create_feedback`, `update_feedback`, `delete_feedback` |
 | Tests | [backend/tests/test_research_db.py](../../backend/tests/test_research_db.py): `test_failed_migration_rolls_back_completely_and_is_not_recorded`, `test_migrations_apply_once` |
 | Tests | [backend/tests/test_workspace_workflows.py](../../backend/tests/test_workspace_workflows.py): `test_upload_transaction_and_duplicate` |
+| Tests | [backend/tests/test_feedback_crud.py](../../backend/tests/test_feedback_crud.py): `test_mongo_transaction_rolls_back_parent_when_event_insert_fails` |
 | Tests | [backend/tests/test_workspace_services.py](../../backend/tests/test_workspace_services.py): `test_real_postgres_orm_upload_rollback_and_refresh`, `test_real_mongo_validator_indexes_relations_and_delete` |
 | Demonstration | Run migrations twice, then import a file whose second metric duplicates an existing one. The first new metric must also roll back. |
 | Limitation | Needs DATABASE_URL; Mongo transactions need a replica set. |
