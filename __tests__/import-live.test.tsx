@@ -1,5 +1,5 @@
 import { act, render, screen, waitFor } from "@testing-library/react";
-import { ImportLive, POLL_MS, SOCKET_ATTEMPTS, resetLiveTransport } from "../src/components/research/ImportLive";
+import { ImportLive, POLL_MS, SOCKET_ATTEMPTS, createImportStatusHandler, resetLiveTransport } from "../src/components/research/ImportLive";
 import * as api from "../src/lib/workspace";
 
 jest.mock("../src/lib/workspace", () => ({ workspaceBase: "", getAccess: () => "memory-token", refreshAccount: jest.fn().mockResolvedValue({ id: "researcher" }), workspaceRequest: jest.fn() }));
@@ -105,4 +105,32 @@ test("polling errors back off and unmount stops all timers", async () => {
   unmount();
   await act(async () => { jest.advanceTimersByTime(60000); });
   expect(request).toHaveBeenCalledTimes(2);
+});
+
+test("createImportStatusHandler retains separate captured batchId and onState closures across batches", () => {
+  const onBatchA = jest.fn();
+  const onBatchB = jest.fn();
+  const onHeartbeatA = jest.fn();
+  const onHeartbeatB = jest.fn();
+  const onMalformed = jest.fn();
+
+  const handlerA = createImportStatusHandler("batch-a", onBatchA);
+  const handlerB = createImportStatusHandler("batch-b", onBatchB);
+
+  // Stale or mismatched events for another batch must be ignored by each closure.
+  handlerA(JSON.stringify({ type: "status", id: "batch-b", status: "completed", row_count: 5 }), onHeartbeatA, onMalformed);
+  handlerB(JSON.stringify({ type: "status", id: "batch-a", status: "importing", row_count: 1 }), onHeartbeatB, onMalformed);
+  expect(onBatchA).not.toHaveBeenCalled();
+  expect(onBatchB).not.toHaveBeenCalled();
+
+  handlerA(JSON.stringify({ type: "status", id: "batch-a", status: "importing", row_count: 1 }), onHeartbeatA, onMalformed);
+  handlerB(JSON.stringify({ type: "status", id: "batch-b", status: "completed", row_count: 5 }), onHeartbeatB, onMalformed);
+
+  expect(onBatchA).toHaveBeenCalledTimes(1);
+  expect(onBatchA).toHaveBeenCalledWith(expect.objectContaining({ id: "batch-a", status: "importing" }));
+  expect(onBatchB).toHaveBeenCalledTimes(1);
+  expect(onBatchB).toHaveBeenCalledWith(expect.objectContaining({ id: "batch-b", status: "completed", row_count: 5 }));
+  expect(onHeartbeatA).toHaveBeenCalledTimes(1);
+  expect(onHeartbeatB).toHaveBeenCalledTimes(1);
+  expect(onMalformed).not.toHaveBeenCalled();
 });

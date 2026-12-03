@@ -23,10 +23,18 @@ export async function workspaceRequest<T>(path: string, options: RequestInit = {
 
 export function refreshAccount(): Promise<Account | null> {
   if (!refreshing) {
-    refreshing = workspaceRequest<{ access_token: string; user: Account }>("/auth/refresh", { method: "POST" })
-      .then(result => { setAccess(result.access_token); return result.user; })
-      .catch(() => { setAccess(""); return null; })
-      .finally(() => { refreshing = null; });
+    refreshing = (async () => {
+      try {
+        const result = await workspaceRequest<{ access_token: string; user: Account }>("/auth/refresh", { method: "POST" });
+        setAccess(result.access_token);
+        return result.user;
+      } catch {
+        setAccess("");
+        return null;
+      } finally {
+        refreshing = null;
+      }
+    })();
   }
   return refreshing;
 }

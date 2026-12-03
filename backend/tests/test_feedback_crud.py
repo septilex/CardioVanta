@@ -133,11 +133,15 @@ def test_full_crud_cycle(client, store):
     assert r.status_code == 200 and r.json()["helpful"] is False
     assert r.json()["updated_at"] >= created["updated_at"]
 
-    # Delete: 204, then the document is gone (404).
+    # Delete: 204, then the document and its referenced events are gone (404).
+    from bson import ObjectId
+    from backend.app.db.mongo_setup import EVENTS
+    assert store.database[EVENTS].count_documents({"feedback_id": ObjectId(fid)}) == 2
     r = client.delete(f"/api/v1/feedback/{fid}", headers={"X-Edit-Token": token})
     assert r.status_code == 204 and r.content == b""
     assert client.get(f"/api/v1/feedback/{fid}").status_code == 404
     assert store.count_documents({}) == 0
+    assert store.database[EVENTS].count_documents({"feedback_id": ObjectId(fid)}) == 0
 
 
 @needs_db

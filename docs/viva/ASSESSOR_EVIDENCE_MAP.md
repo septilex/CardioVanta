@@ -35,13 +35,14 @@ Each concept below links to the code that implements it and the tests that prove
 
 **IMPLEMENTED** · 0.2 points · catalog #38 (`FULL`)
 
-MongoDB CRUD is implemented in backend/app/api/endpoints/feedback.py: create_feedback inserts a feedback document (201), read_feedback fetches it by ObjectId (200), update_feedback applies a validated $set (200) and delete_feedback removes it (204). Changing or deleting requires the one-time edit token, of which only a SHA-256 digest is stored (backend/app/db/mongo.py).
+MongoDB CRUD is implemented in backend/app/api/endpoints/feedback.py: create_feedback inserts a feedback document (201 Created + Location), read_feedback fetches it by ObjectId (200), update_feedback applies a validated $set (200) and delete_feedback removes the document and its referenced events (204). Only a SHA-256 edit-token hash is persisted (backend/app/db/mongo.py), and strict $jsonSchema validators and indexes are enforced in backend/app/db/mongo_setup.py.
 
 | | |
 |---|---|
 | Source | [backend/app/api/endpoints/feedback.py](../../backend/app/api/endpoints/feedback.py): `create_feedback`, `read_feedback`, `update_feedback`, `delete_feedback`, `_authorise` |
 | Source | [backend/app/db/mongo.py](../../backend/app/db/mongo.py): `collection`, `new_edit_token`, `token_hash`, `token_matches`, `public_view` |
-| Tests | [backend/tests/test_feedback_crud.py](../../backend/tests/test_feedback_crud.py): `test_full_crud_cycle`, `test_changes_need_the_right_token`, `test_unknown_or_malformed_ids_are_404`, `test_only_a_hash_of_the_edit_token_is_kept`, `test_empty_update_is_rejected` |
+| Source | [backend/app/db/mongo_setup.py](../../backend/app/db/mongo_setup.py): `FEEDBACK_SCHEMA`, `EVENT_SCHEMA`, `setup` |
+| Tests | [backend/tests/test_feedback_crud.py](../../backend/tests/test_feedback_crud.py): `test_full_crud_cycle`, `test_changes_need_the_right_token`, `test_unknown_or_malformed_ids_are_404`, `test_only_a_hash_of_the_edit_token_is_kept`, `test_empty_update_is_rejected`, `test_embedded_metadata_and_referenced_events_are_enforced_by_the_validators` |
 | Demonstration | Create (201), read (200), update with X-Edit-Token (200), delete (204), then read (404). Incorrect tokens cannot modify the record. |
 | Limitation | Needs MONGODB_URI; without it every feedback route returns 503. |
 
@@ -49,15 +50,15 @@ MongoDB CRUD is implemented in backend/app/api/endpoints/feedback.py: create_fee
 
 **IMPLEMENTED** · 0.2 points · catalog #12 (`FULL`)
 
-HTTP status codes are set deliberately in backend/app/main.py (validation_exception_handler returns 422, http_exception_handler passes each endpoint's status through, predictions_unavailable_handler returns 503) and in the endpoints: 200 on read/health, 201 on create and registration, 204 on delete and logout, 400 on invalid webhook/live-mode payloads, 401/403 for missing or insufficient credentials, 404 for unknown resources, 409 for conflicts, 413 for oversized bodies, 429 for rate limits, 503 when an optional service is unavailable, and 504 on upstream AI timeouts.
+HTTP status codes are set explicitly in backend/app/main.py (validation_exception_handler returns 422, http_exception_handler passes each endpoint's status through, predictions_unavailable_handler returns 503) and in backend/app/api/endpoints/feedback.py, backend/app/api/endpoints/accounts.py, and backend/app/api/body_limit.py: 200 on read/health, 201 on create and registration, 204 on delete and logout, 400 on invalid webhook/malformed payloads, 401/403 for missing or insufficient credentials, 404 for unknown resources, 409 for conflicts, 413 for oversized bodies, 422 on validation errors, 429 for rate limits, 503 when an optional service is unavailable, and 504 on upstream AI timeouts.
 
 | | |
 |---|---|
 | Source | [backend/app/main.py](../../backend/app/main.py): `validation_exception_handler`, `http_exception_handler`, `predictions_unavailable_handler` |
-| Source | [backend/app/api/endpoints/feedback.py](../../backend/app/api/endpoints/feedback.py): `create_feedback`, `delete_feedback`, `_error` |
+| Source | [backend/app/api/endpoints/feedback.py](../../backend/app/api/endpoints/feedback.py): `create_feedback`, `read_feedback`, `update_feedback`, `delete_feedback`, `_error` |
 | Source | [backend/app/api/endpoints/accounts.py](../../backend/app/api/endpoints/accounts.py): `register`, `login`, `logout`, `set_role` |
 | Source | [backend/app/api/body_limit.py](../../backend/app/api/body_limit.py): `WorkspaceBodyLimit` |
-| Tests | [backend/tests/test_http_status_codes.py](../../backend/tests/test_http_status_codes.py): `test_http_status_codes_reflect_outcomes` |
+| Tests | [backend/tests/test_http_status_codes.py](../../backend/tests/test_http_status_codes.py): `test_status_200_201_204_success_paths_headers_and_bodies`, `test_status_400_bad_request_malformed_json_and_invalid_signature`, `test_status_401_403_authentication_and_authorization`, `test_status_404_missing_resource_and_409_conflict`, `test_status_413_422_429_limits_validation_and_rate_limit`, `test_status_503_unavailable_services_and_504_upstream_timeout`, `test_error_responses_never_leak_secrets_or_clinical_inputs` |
 | Tests | [backend/tests/test_feedback_crud.py](../../backend/tests/test_feedback_crud.py): `test_every_operation_returns_503_when_not_configured`, `test_unknown_or_malformed_ids_are_404`, `test_changes_need_the_right_token`, `test_invalid_feedback_is_rejected_before_any_storage` |
 | Tests | [backend/tests/test_workspace_workflows.py](../../backend/tests/test_workspace_workflows.py): `test_upload_auth_and_body_bound` |
 | Tests | [backend/tests/test_workspace_security.py](../../backend/tests/test_workspace_security.py): `test_rate_limit_concurrency_ttl_and_outage`, `test_registration_refresh_replay_and_role_guard` |

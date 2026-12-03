@@ -263,7 +263,99 @@ REQUIRED_README_DOCS = (
     "docs/viva/ASSESSOR_EVIDENCE_MAP.md",
     "docs/viva/VIVA_DEMONSTRATION_GUIDE.md",
     "docs/viva/53-concept-implementation-matrix.md",
+    "docs/viva/KALVIUM_FIVE_MANDATORY_EVIDENCE.md",
 )
+
+FIVE_MANDATORY_CATALOG = (12, 27, 28, 35, 38)
+
+
+def _validate_single_record(tag: str, record: dict, root: Path, classes: Dict[str, str],
+                            problems: List[str], report: List[str]) -> None:
+    status = record.get("final")
+    if status not in STATUSES:
+        problems.append(f"{tag}: unknown status {status!r}")
+    sources = record.get("source_refs") or []
+    tests = record.get("test_refs") or []
+    if not sources:
+        problems.append(f"{tag}: no source_refs")
+    if status in IMPLEMENTED and not tests:
+        problems.append(f"{tag}: status {status} without any test_refs")
+    if sources and record.get("source") != sources[0].get("path"):
+        problems.append(f"{tag}: primary source {record.get('source')!r} is not the first source_ref")
+    if record.get("source") and not (root / record["source"]).is_file():
+        problems.append(f"{tag}: primary source {record['source']} does not exist")
+
+    report.append(f"{tag}  [{status}]  catalog #{record.get('number')}")
+    for ref in sources:
+        path = root / ref.get("path", "")
+        if not ref.get("path") or not path.is_file():
+            problems.append(f"{tag}: source file {ref.get('path')!r} does not exist")
+            continue
+        if not ref.get("symbols"):
+            problems.append(f"{tag}: source {ref['path']} lists no symbols")
+        for symbol in ref.get("symbols", []):
+            try:
+                line = find_symbol(path, symbol)
+            except (SyntaxError, ValueError) as exc:
+                problems.append(f"{tag}: cannot parse {ref['path']}: {exc}")
+                break
+            if line is None:
+                problems.append(f"{tag}: symbol {symbol} is not defined in {ref['path']}")
+            else:
+                report.append(f"      source  {ref['path']}:{line}  {symbol}")
+
+    listed_tests = (record.get("tests") or "").split("; ")
+    for ref in tests:
+        rel = ref.get("path", "")
+        path = root / rel
+        if not rel or not path.is_file():
+            problems.append(f"{tag}: test file {rel!r} does not exist")
+            continue
+        if rel not in listed_tests:
+            problems.append(f"{tag}: test file {rel} is not listed in the record's `tests`")
+        if rel.endswith(".py") and classes.get(rel) not in CI_PYTHON_CLASSES:
+            problems.append(f"{tag}: {rel} is not classified ci_safe, so CI never runs it")
+        if not rel.endswith(".py") and not (rel.startswith("__tests__/") and ".test." in rel):
+            problems.append(f"{tag}: {rel} is not a Jest test file under __tests__/")
+        if not ref.get("tests"):
+            problems.append(f"{tag}: test file {rel} lists no test names")
+        for name in ref.get("tests", []):
+            line = find_test(path, name)
+            if line is None:
+                problems.append(f"{tag}: test {name!r} does not exist in {rel}")
+            else:
+                report.append(f"      test    {rel}:{line}  {name}")
+
+    text = record.get("evidence") or ""
+    if not text.strip():
+        problems.append(f"{tag}: empty evidence")
+    if record.get("source") and record["source"] not in text:
+        problems.append(f"{tag}: evidence does not name the primary source {record.get('source')}")
+    if TASK_OPENING.match(text):
+        problems.append(f"{tag}: evidence reads as a task, not an implementation: {text[:70]!r}")
+    for field in ("evidence", "demo"):
+        for pattern in STALE_CLAIMS:
+            match = pattern.search(record.get(field) or "")
+            if match:
+                problems.append(f"{tag}: {field} contains stale wording {match.group(0)!r}")
+    if not (record.get("limitation") or "").strip():
+        problems.append(f"{tag}: no limitation recorded (use 'None.' when there is none)")
+
+
+def check_five_mandatory(records: List[dict], root: Path = ROOT,
+                         classes: Optional[Dict[str, str]] = None) -> Tuple[List[str], List[str]]:
+    """Verify source_refs, test_refs, symbols, and CI test links for the five mandatory concepts."""
+    problems: List[str] = []
+    report: List[str] = []
+    classes = ci_python_classes(root) if classes is None else classes
+    by_number = {r.get("number"): r for r in records}
+    for number in FIVE_MANDATORY_CATALOG:
+        record = by_number.get(number)
+        if record is None:
+            problems.append(f"Five-mandatory catalog #{number} is missing from concepts.json")
+            continue
+        _validate_single_record(f"Five-mandatory #{number} {record.get('concept')!r}", record, root, classes, problems, report)
+    return problems, report
 
 
 def check_readme_links(root: Path = ROOT) -> List[str]:
@@ -298,6 +390,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     checklist = json.loads(_text(ROOT / VIVA / "kalvium_checklist.json"))["concepts"]
     records = json.loads(_text(ROOT / VIVA / "concepts.json"))
     problems, report = check_records(records, checklist)
+    five_problems, five_report = check_five_mandatory(records)
+    problems += five_problems
+    report += five_report
     problems += check_generated()
     problems += check_readme_links()
     if args.report:
