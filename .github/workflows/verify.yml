@@ -441,7 +441,7 @@ jobs:
 
       - name: Install Minimal Dependencies
         run: |
-          pip install requests urllib3
+          pip install requests certifi
 
       - name: Test Unique Deployment URL
         env:

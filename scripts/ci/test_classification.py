@@ -49,6 +49,7 @@ CLASSIFICATION: Dict[str, Dict[str, str]] = {
     "backend/tests/test_feedback_crud.py": {"class": "ci_safe", "reason": "anonymous feedback documents only; MongoDB CRUD against a throwaway database"},
     "backend/tests/test_ai_explanation.py": {"class": "ci_safe", "reason": "synthetic AI provider responses; temporary SQLite usage quota only"},
     "backend/tests/test_ai_safety.py": {"class": "ci_safe", "reason": "offline AI explanation safety evaluation over recorded synthetic responses; no provider call (CV-09)"},
+    "backend/tests/test_tls_verification.py": {"class": "ci_safe", "reason": "generated throwaway CA and certificates served on 127.0.0.1; scans tracked files for TLS bypasses (CV-10)"},
     "backend/tests/test_ai_security.py": {"class": "ci_safe", "reason": "synthetic signed tokens and temporary SQLite usage quota only"},
     "backend/tests/test_physical_inputs.py": {"class": "ci_safe", "reason": "synthetic prediction payloads only; no research data or external services"},
     # ---- tests/: safe ----
