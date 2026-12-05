@@ -50,6 +50,7 @@ class InferenceEngine:
         return OUTCOME_MAPPING_SOURCES[self.loaded.metadata.outcome.mapping_status]
 
     def _validate_input(self, raw_input: Mapping[str, Any]):
+        from cardiovanta_ml.contracts.physical_input import validate as validate_physical
         # 1. Missing or Extra features
         expected_features = set(self.schema["feature_order"])
         input_features = set(raw_input.keys())
@@ -61,6 +62,8 @@ class InferenceEngine:
             raise ValueError(f"Missing required features: {missing}")
         if extra:
             raise ValueError(f"Unexpected extra features: {extra}")
+
+        validate_physical(raw_input)
 
         validated = {}
         outside_range = False

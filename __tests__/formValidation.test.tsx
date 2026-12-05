@@ -6,7 +6,7 @@
  * browser's native required/min/max checks remain a separate, earlier layer).
  */
 import React from 'react';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import Page, { initialData } from '../src/app/assessment/page';
 import { predict } from '../src/lib/api';
 import { AGE_INPUT_LIMITS, firstInvalid, validateField, validateFields } from '../src/lib/assessmentValidation';
@@ -39,16 +39,19 @@ describe('validateField (contract-driven rules)', () => {
   });
 
   it('applies the age entry limit at its exact boundaries', () => {
-    expect(validateField('age', AGE_INPUT_LIMITS.min)).toBeNull();
-    expect(validateField('age', AGE_INPUT_LIMITS.max)).toBeNull();
-    expect(validateField('age', AGE_INPUT_LIMITS.min - 1)).toMatch(/from 1 to 110/);
-    expect(validateField('age', AGE_INPUT_LIMITS.max + 1)).toMatch(/from 1 to 110/);
+    expect(validateField('age', AGE_INPUT_LIMITS.min)).toMatch(/greater than 0/);
+    expect(validateField('age', 0.5)).toBeNull();
+    expect(validateField('age', 111)).toBeNull();
+    expect(validateField('age', AGE_INPUT_LIMITS.min - 1)).toMatch(/greater than 0/);
+    expect(validateField('age', 45.5)).toBeNull();
   });
 
   it('does not invent clinical limits the contract does not have', () => {
     // Out-of-development-range values are accepted by the contract and flagged by the API, not rejected here.
     expect(validateField('chol', 900)).toBeNull();
     expect(validateField('trestbps', 40)).toBeNull();
+    expect(validateField('chol', 0)).toMatch(/greater than 0/);
+    expect(validateField('oldpeak', -0.5)).toBeNull();
   });
 
   it('accepts exactly the contract codes for categorical inputs', () => {
@@ -90,17 +93,17 @@ describe('Assessment form', () => {
     const age = screen.getByLabelText('Age') as HTMLInputElement;
     fireEvent.change(age, { target: { value: '0' } });
     fireEvent.click(continueButton());
-    expect(screen.getByText(/from 1 to 110/)).toBeInTheDocument();
+    expect(screen.getByText(/greater than 0/)).toBeInTheDocument();
 
     fireEvent.change(age, { target: { value: '54' } });
-    expect(screen.queryByText(/from 1 to 110/)).toBeNull();
+    expect(screen.queryByText(/greater than 0/)).toBeNull();
     expect(age).toHaveAttribute('aria-invalid', 'false');
     fireEvent.click(continueButton());
     expect(stepEyebrow()).toMatch(/STEP 02/);
   });
 
   it('on submit, opens the step with the first problem, focuses it and sends nothing', async () => {
-    jest.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => { cb(0); return 0; });
+    jest.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => window.setTimeout(() => cb(0), 0));
     const { container } = render(<Page />);
     const chol = document.getElementById('chol') as HTMLInputElement;      // lives on step 2
     fireEvent.change(chol, { target: { value: '' } });
@@ -110,7 +113,7 @@ describe('Assessment form', () => {
     expect(mockPredict).not.toHaveBeenCalled();
     expect(stepEyebrow()).toMatch(/STEP 02/);
     expect(screen.getByText('Enter a value.')).toHaveAttribute('id', 'chol-error');
-    expect(document.activeElement).toBe(chol);
+    await waitFor(() => expect(document.activeElement).toBe(chol));
     (window.requestAnimationFrame as jest.Mock).mockRestore?.();
   });
 

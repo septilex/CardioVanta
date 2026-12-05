@@ -1,4 +1,4 @@
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 from typing import Literal, Optional, List
 
 from backend.app.schemas.generated_features import (
@@ -17,6 +17,12 @@ class PredictRequest(ClinicalFeaturesBase):
         extra='forbid',
         json_schema_serialization_defaults_required=True
     )
+
+    @model_validator(mode="after")
+    def physical_inputs(self):
+        from cardiovanta_ml.contracts.physical_input import validate
+        validate(self.model_dump())
+        return self
 
 class PredictionResult(BaseModel):
     probability: float = Field(

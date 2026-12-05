@@ -621,9 +621,25 @@ function AssessmentForm() {
       ? { "aria-invalid": true as const, "aria-describedby": `${field}-error` }
       : { "aria-invalid": false as const };
   // Focus a field once the step that holds it has rendered.
+  const pendingFieldFocus = useRef<AssessmentField | null>(null);
   const focusField = useCallback((field: AssessmentField) => {
-    requestAnimationFrame(() => document.getElementById(field)?.focus());
+    pendingFieldFocus.current = field;
+    requestAnimationFrame(() => {
+      const element = document.getElementById(field);
+      if (element && !element.closest("[inert]")) {
+        element.focus();
+        pendingFieldFocus.current = null;
+      }
+    });
   }, []);
+  useLayoutEffect(() => {
+    const field = pendingFieldFocus.current;
+    const element = field && document.getElementById(field);
+    if (element && !element.closest("[inert]")) {
+      element.focus();
+      pendingFieldFocus.current = null;
+    }
+  }, [currentStage, fieldErrors]);
 
   // Start the serverless model as soon as the page opens (no clinical data is sent).
   useEffect(() => {
@@ -1027,7 +1043,7 @@ function AssessmentForm() {
                       onChange={handleChange}
                       required
                       min={AGE_INPUT_LIMITS.min}
-                      max={AGE_INPUT_LIMITS.max}
+                      step="any"
                     />
                     <span className="ax-unit-badge">yrs</span>
                   </div>

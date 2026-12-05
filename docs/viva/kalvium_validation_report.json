@@ -1661,7 +1661,7 @@
           "symbols": [
             {
               "symbol": "runPrediction",
-              "line": 654
+              "line": 670
             },
             {
               "symbol": "AssessmentForm",
@@ -1718,7 +1718,7 @@
             },
             {
               "name": "clears state when reset is clicked during loading",
-              "line": 180
+              "line": 181
             }
           ]
         }
@@ -2323,7 +2323,7 @@
             },
             {
               "name": "clears the message once the value is corrected, then lets the person continue",
-              "line": 88
+              "line": 91
             }
           ]
         }
