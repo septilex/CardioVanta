@@ -100,6 +100,11 @@ def store(monkeypatch):
     if host not in ("localhost", "127.0.0.1") and not urlparse(TEST_MONGODB_URI).path.rstrip("/").endswith("_test"):
         pytest.fail("TEST_MONGODB_URI must point at localhost or a database whose name ends in _test")
     monkeypatch.setattr(settings, "MONGODB_URI", SecretStr(TEST_MONGODB_URI))
+    # Feedback writes go through the shared rate limiter (CV-06); a fresh in-process Redis per test.
+    import fakeredis
+    from backend.app.services import shared
+    limiter = fakeredis.FakeRedis(decode_responses=True)
+    monkeypatch.setattr(shared, "redis", lambda: limiter)
     mongo.reset_clients()
     col = mongo.collection()
     col.delete_many({})
@@ -120,7 +125,8 @@ def test_full_crud_cycle(client, store):
     fid, token = created["id"], created["edit_token"]
     assert r.headers["location"] == f"/api/v1/feedback/{fid}"
     stored = store.find_one()
-    assert set(stored) == {"_id", "helpful", "section", "model_version", "created_at", "updated_at", "edit_token_hash", "metadata"}
+    assert set(stored) == {"_id", "helpful", "section", "model_version", "created_at", "updated_at", "edit_token_hash", "metadata",
+                           "expires_at"}
     assert stored["edit_token_hash"] != token
 
     # Read: 200, never the token or its hash.

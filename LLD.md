@@ -178,7 +178,8 @@ Migrations run once per file inside explicit transactions in `backend/app/db/mig
 
 ## 13. AI Client, Prompt Construction & Structured Output Validation
 
-- **Prompt (`backend/app/ai/prompts/explanation_v1.py`):** `VERSION = "explanation-v1"`, fixed `SYSTEM` role marking user JSON as untrusted data, forbidding tool use, new predictions, diagnoses, or clinical inference.
+- **Prompt (`backend/app/ai/prompts/explanation_v2.py`):** `VERSION = "explanation-v2"`, fixed `SYSTEM` role marking user JSON as untrusted data, forbidding tool use, new predictions, diagnoses, or clinical inference.
+- **Output safety (`backend/app/ai/safety.py`, CV-09):** structural checks (strict schema, supplied features and directions in order) and deterministic semantic checks (no clinician persona, diagnosis, treatment, emergency decision, event prediction, validation claim, threshold, causal claim, citation, invented number or feature, direction contradiction; a caveat is required). Evaluated offline by `scripts/evaluate_ai_explanations.py` over `evals/ai_explanation/cases.json`; see `docs/ai-safety.md`.
 - **Invocation (`backend/app/ai/client.py`):** `provider_parse()` disables `openai._base_client` debug logging, uses `AsyncOpenAI(..., base_url="https://api.openai.com/v1", timeout=20, max_retries=0)` and `chat.completions.parse(..., response_format=ExplanationContent, max_completion_tokens=1800, store=False)` wrapped in 25s timeout.
 - **Post-Validation:** Rejects non-`stop` finish reasons, refusals, `None` parsed output, schema mismatches, or any deviation in `[(f.feature_name, f.contribution_direction)]` (`502 AI_INVALID_RESPONSE`).
 

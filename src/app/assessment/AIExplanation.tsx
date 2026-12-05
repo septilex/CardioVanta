@@ -9,9 +9,15 @@ export default function AIExplanation({ result }: { result: PredictResponse }) {
   const [error, setError] = useState(false);
   const [content, setContent] = useState<AIResponse | null>(null);
   const active = useRef<AbortController | null>(null);
+  // A new result starts from a clean slate. Resetting while rendering (rather than in an effect) avoids a
+  // second render pass: https://react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes
+  const [shownFor, setShownFor] = useState(result);
+  if (shownFor !== result) {
+    setShownFor(result);
+    setContent(null); setError(false); setLoading(false); setEnabled(false);
+  }
   useEffect(() => {
     const c = new AbortController();
-    setContent(null); setError(false); setLoading(false); setEnabled(false);
     aiEnabled(c.signal).then(v => { if (!c.signal.aborted) setEnabled(v && Boolean(result.explanation_token)); }).catch(() => {});
     return () => { c.abort(); active.current?.abort(); active.current = null; };
   }, [result]);

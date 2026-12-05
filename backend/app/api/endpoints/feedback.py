@@ -9,24 +9,31 @@ Anonymous explanation feedback: create, read, update and delete MongoDB document
 
 503 when MongoDB is not configured or unreachable. No personal or clinical data is accepted: the request models
 forbid any field outside the schema.
+
+Abuse protection (CV-06): writes are rate-limited per client through the shared Redis limiter, so the limits hold
+across serverless instances (429 with Retry-After; 503 if the limiter is unavailable: limits fail closed). Bodies are
+capped before parsing (WorkspaceBodyLimit). Every vote and its events carry expires_at, FEEDBACK_RETENTION_DAYS after
+submission, and a TTL index removes them (docs/privacy.md).
 """
 import logging
 from typing import Any, Callable, Literal, Optional
 
-from fastapi import APIRouter, Depends, Header, Query, Response, status as http_status
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, Response, status as http_status
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
-from backend.app.core.config import MissingSecretError
+from backend.app.core.config import MissingSecretError, settings
 from backend.app.db import mongo
 from backend.app.db.mongo_setup import EVENTS
 from backend.app.auth.security import require_roles
+from backend.app.services import shared
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
 
 Section = Literal["summary", "why", "audit"]
 NOT_CONFIGURED = "feedback_store_not_configured"
+MAX_EDIT_TOKEN_LENGTH = 128  # issued tokens are 32 characters; anything far longer is not one of ours
 UNAVAILABLE = "feedback_store_unavailable"
 
 
@@ -67,6 +74,23 @@ def _with_store(action: Callable[[Any], Any]) -> Any:
         return _error(http_status.HTTP_503_SERVICE_UNAVAILABLE, "The feedback store is temporarily unavailable.", UNAVAILABLE)
 
 
+def _limit_writes(request: Request, operation: str) -> None:
+    """Shared, per-client write limits. The client identity is hashed inside shared.limit and never logged."""
+    identity = shared.anonymous_id(request)
+    try:
+        if operation == "create":
+            shared.limit("feedback-create-minute", identity, settings.FEEDBACK_CREATE_PER_MINUTE, 60)
+            shared.limit("feedback-create-hour", identity, settings.FEEDBACK_CREATE_PER_HOUR, 3600)
+        else:
+            shared.limit("feedback-change-hour", identity, settings.FEEDBACK_CHANGE_PER_HOUR, 3600)
+    except HTTPException as refused:
+        # Counts for monitoring only: no client address, feedback id, token or content.
+        logger.warning("Feedback write refused", extra={
+            "event_type": "feedback_rate_limited" if refused.status_code == 429 else "feedback_limiter_unavailable",
+            "operation": operation, "status_code": refused.status_code})
+        raise
+
+
 def _object_id(feedback_id: str) -> Optional[Any]:
     from bson import ObjectId
 
@@ -81,22 +105,24 @@ def _authorise(col: Any, feedback_id: str, token: Optional[str]) -> Any:
         return _error(http_status.HTTP_404_NOT_FOUND, "Feedback not found.")
     if not token:
         return _error(http_status.HTTP_401_UNAUTHORIZED, "An X-Edit-Token header is required to change feedback.")
-    if not mongo.token_matches(token, doc["edit_token_hash"]):
+    if len(token) > MAX_EDIT_TOKEN_LENGTH or not mongo.token_matches(token, doc["edit_token_hash"]):
         return _error(http_status.HTTP_403_FORBIDDEN, "The edit token does not match this feedback.")
     return doc
 
 
 @router.post("/feedback", status_code=http_status.HTTP_201_CREATED)
-def create_feedback(payload: FeedbackCreate, response: Response):
+def create_feedback(payload: FeedbackCreate, request: Request, response: Response):
     def action(col):
+        _limit_writes(request, "create")
         token, digest = mongo.new_edit_token()
         stamp = mongo.now()
+        expires = mongo.expiry(stamp)
         doc = {**payload.model_dump(), "created_at": stamp, "updated_at": stamp, "edit_token_hash": digest,
-               "metadata": {"surface": "assessment", "schema_version": 1}}
+               "metadata": {"surface": "assessment", "schema_version": 1}, "expires_at": expires}
         with col.database.client.start_session() as session, session.start_transaction():
             doc["_id"] = col.insert_one(doc, session=session).inserted_id
             col.database[EVENTS].insert_one({"feedback_id": doc["_id"], "action": "created",
-                                             "fields": [], "created_at": stamp}, session=session)
+                                             "fields": [], "created_at": stamp, "expires_at": expires}, session=session)
         body = {**mongo.public_view(doc), "edit_token": token}
         return JSONResponse(status_code=http_status.HTTP_201_CREATED, content=body,
                             headers={"Location": f"/api/v1/feedback/{doc['_id']}", "Cache-Control": "no-store"})
@@ -155,13 +181,14 @@ def read_feedback(feedback_id: str):
 
 
 @router.patch("/feedback/{feedback_id}", status_code=http_status.HTTP_200_OK)
-def update_feedback(feedback_id: str, payload: FeedbackUpdate,
+def update_feedback(feedback_id: str, payload: FeedbackUpdate, request: Request,
                     x_edit_token: Optional[str] = Header(default=None)):
     changes = payload.model_dump(exclude_none=True)
     if not changes:
         return _error(http_status.HTTP_422_UNPROCESSABLE_CONTENT, "Provide at least one of: helpful, section.")
 
     def action(col):
+        _limit_writes(request, "change")
         doc = _authorise(col, feedback_id, x_edit_token)
         if isinstance(doc, JSONResponse):
             return doc
@@ -170,16 +197,19 @@ def update_feedback(feedback_id: str, payload: FeedbackUpdate,
             updated = col.find_one_and_update({"_id": doc["_id"]}, {"$set": changes}, return_document=True, session=session)
             if updated is None:
                 return _error(http_status.HTTP_404_NOT_FOUND, "Feedback not found.")
+            # An edit never extends retention: the event expires with the vote it describes.
             col.database[EVENTS].insert_one({"feedback_id": doc["_id"], "action": "updated",
-                                             "fields": sorted(set(changes)-{"updated_at"}), "created_at": changes["updated_at"]}, session=session)
+                                             "fields": sorted(set(changes)-{"updated_at"}), "created_at": changes["updated_at"],
+                                             "expires_at": doc.get("expires_at") or mongo.expiry(doc["created_at"])}, session=session)
         return mongo.public_view(updated)
 
     return _with_store(action)
 
 
 @router.delete("/feedback/{feedback_id}", status_code=http_status.HTTP_204_NO_CONTENT)
-def delete_feedback(feedback_id: str, x_edit_token: Optional[str] = Header(default=None)):
+def delete_feedback(feedback_id: str, request: Request, x_edit_token: Optional[str] = Header(default=None)):
     def action(col):
+        _limit_writes(request, "change")
         doc = _authorise(col, feedback_id, x_edit_token)
         if isinstance(doc, JSONResponse):
             return doc

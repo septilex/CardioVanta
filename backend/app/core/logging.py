@@ -25,9 +25,29 @@ class JSONFormatter(logging.Formatter):
         log_record.update(extra_attrs)
             
         if record.exc_info:
-            log_record["exception"] = "".join(traceback.format_exception(*record.exc_info))
-            
-        return json.dumps(log_record)
+            log_record["exception"] = redacted_exception(record.exc_info)
+
+        return json.dumps(log_record, default=str)
+
+
+def redacted_exception(exc_info) -> str:
+    """Exception type and stack frames (file, line, function) without any exception message.
+
+    Messages can carry request values (validation errors quote input, engine errors can embed clinical values),
+    and third-party loggers (Starlette, uvicorn) attach exc_info for unhandled errors. The frames are enough to
+    locate a fault; the message is never written (CV-05).
+    """
+    exc_type, exc_value, tb = exc_info
+    frames = traceback.extract_tb(tb)
+    lines = [f'  File "{f.filename}", line {f.lineno}, in {f.name}' for f in frames]
+    chain = []
+    cause = exc_value.__cause__ or exc_value.__context__ if exc_value is not None else None
+    while cause is not None and len(chain) < 5:
+        chain.append(type(cause).__name__)
+        cause = cause.__cause__ or cause.__context__
+    name = exc_type.__name__ if exc_type else "Exception"
+    suffix = f" (caused by {' <- '.join(chain)})" if chain else ""
+    return "Traceback (message redacted):\n" + "\n".join(lines) + f"\n{name}{suffix}"
 
 def setup_logging():
     logger = logging.getLogger()

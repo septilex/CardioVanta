@@ -147,6 +147,11 @@ needs_mongo = needs_database("TEST_MONGODB_URI")
 def test_operator_shaped_ids_cannot_match_or_delete_documents(client, monkeypatch):
     uri = require_database_url("TEST_MONGODB_URI")
     monkeypatch.setattr(settings, "MONGODB_URI", SecretStr(uri))
+    # Feedback writes go through the shared rate limiter (CV-06): an in-process Redis for this test.
+    import fakeredis
+    from backend.app.services import shared
+    _limiter = fakeredis.FakeRedis(decode_responses=True)
+    monkeypatch.setattr(shared, "redis", lambda: _limiter)
     mongo.reset_clients()
     col = mongo.collection()
     col.delete_many({})

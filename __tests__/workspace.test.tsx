@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { Workspace } from "../src/components/research/Workspace";
 import { Support } from "../src/components/research/Support";
 import * as api from "../src/lib/workspace";
@@ -6,6 +6,9 @@ import * as api from "../src/lib/workspace";
 jest.mock("../src/lib/workspace", () => ({
   workspaceBase: "", workspaceRequest: jest.fn(), refreshAccount: jest.fn(), setAccess: jest.fn(),
   afterStatusUpdate: () => Promise.resolve(),
+  SESSION_EXPIRED: "Your session expired. Sign in again.",
+  endSession: jest.fn(),
+  onSessionChange: jest.fn(() => () => {}),
 }));
 jest.mock("../src/components/research/ImportLive", () => ({ ImportLive: ({ batch }: { batch: api.ImportState }) => <p role="status">{batch.status}: {batch.row_count} rows</p> }));
 const request = api.workspaceRequest as jest.Mock;
@@ -119,5 +122,41 @@ describe("messages derived from the redirect URL (no effect copies the URL into 
     expect(await screen.findByRole("alert")).toHaveTextContent(/Google sign-in failed or was cancelled/);
     fireEvent.click(await screen.findByRole("button", { name: /Create a viewer account/ }));
     expect(screen.queryByText(/Google sign-in failed/)).not.toBeInTheDocument();
+  });
+});
+
+describe("session changes (CV-07)", () => {
+  const sessionListener = () => (api.onSessionChange as jest.Mock).mock.calls.at(-1)![0] as (e: string) => void;
+
+  test("an expired session returns to sign-in and says why", async () => {
+    request.mockResolvedValue({ enabled: true, google: false });
+    refresh.mockResolvedValue(researcher);
+    render(<Workspace />);
+    expect(await screen.findByLabelText("Research CSV")).toBeInTheDocument();
+    act(() => sessionListener()("expired"));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Your session expired. Sign in again.");
+    expect(screen.queryByLabelText("Research CSV")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Sign in" })).toBeInTheDocument();
+  });
+
+  test("a sign out (here or in another tab) returns to sign-in without an error", async () => {
+    request.mockResolvedValue({ enabled: true, google: false });
+    refresh.mockResolvedValue(researcher);
+    render(<Workspace />);
+    expect(await screen.findByLabelText("Research CSV")).toBeInTheDocument();
+    act(() => sessionListener()("signed-out"));
+    expect(await screen.findByRole("button", { name: "Sign in" })).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  test("signing out ends the session in every tab even if the logout request fails", async () => {
+    request.mockImplementation(async (path: string) => {
+      if (path === "/auth/logout") throw new Error("offline");
+      return { enabled: true, google: false };
+    });
+    refresh.mockResolvedValue(researcher);
+    render(<Workspace />);
+    fireEvent.click(await screen.findByRole("button", { name: "Sign out" }));
+    await waitFor(() => expect(api.endSession).toHaveBeenCalledWith("signed-out"));
   });
 });

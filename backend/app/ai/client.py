@@ -6,7 +6,10 @@ import logging
 import os
 from backend.app.core.config import settings
 from .schemas import ExplanationRequest, ExplanationContent, ExplanationResponse
-from .prompts.explanation_v1 import SYSTEM, VERSION
+from .prompts.explanation_v2 import SYSTEM, VERSION
+from . import safety
+
+logger = logging.getLogger(__name__)
 
 class ExplanationError(Exception):
     def __init__(self, status: int, code: str):
@@ -38,11 +41,15 @@ async def explain(data: ExplanationRequest) -> ExplanationResponse:
         choice = completion.choices[0]
         if choice.finish_reason != "stop" or choice.message.refusal or choice.message.parsed is None:
             raise ExplanationError(502, "AI_INVALID_RESPONSE")
-        content = ExplanationContent.model_validate(choice.message.parsed.model_dump())
-        expected = [(f.feature_name, f.contribution_direction) for f in data.contributing_factors]
-        actual = [(f.feature_name, f.contribution_direction) for f in content.contributing_factors]
-        if actual != expected:
+        content, problems = safety.structural_findings(choice.message.parsed.model_dump(), data)
+        if problems or content is None:
             raise ExplanationError(502, "AI_INVALID_RESPONSE")
+        unsafe = safety.semantic_findings(content, data)
+        if unsafe:
+            # Rule codes only: never the generated text, the probability or the features.
+            logger.warning("AI explanation withheld by safety checks",
+                           extra={"event_type": "ai_safety_rejection", "rules": sorted({f.rule for f in unsafe})})
+            raise ExplanationError(502, "AI_UNSAFE_RESPONSE")
         return ExplanationResponse(**content.model_dump(),
             recommended_next_step="Discuss personal medical decisions with a qualified healthcare professional.",
             disclaimer="AI-generated educational explanation. Not a diagnosis or a substitute for professional medical advice.",

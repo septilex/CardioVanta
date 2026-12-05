@@ -2,8 +2,10 @@ import fs from 'fs';
 import path from 'path';
 import { initialData } from '../src/app/assessment/page';
 
+type SchemaFeature = { name: string; type: string; allowed_values?: unknown[] };
+
 describe('Frontend Contract Verification', () => {
-  let schema: any;
+  let schema: { feature_count: number; features: SchemaFeature[] };
 
   beforeAll(() => {
     const schemaPath = path.resolve(__dirname, '../configs/feature_schema.json');
@@ -20,7 +22,7 @@ describe('Frontend Contract Verification', () => {
     const initialDataKeys = Object.keys(initialData);
     expect(initialDataKeys.length).toBe(13);
 
-    const schemaFeatureNames = schema.features.map((f: any) => f.name);
+    const schemaFeatureNames = schema.features.map((f) => f.name);
     
     // Check all keys in initialData are in schema
     initialDataKeys.forEach((key) => {
@@ -34,7 +36,7 @@ describe('Frontend Contract Verification', () => {
   });
 
   it('verifies that initialData default values are valid according to the schema', () => {
-    schema.features.forEach((feature: any) => {
+    schema.features.forEach((feature) => {
       const defaultValue = initialData[feature.name as keyof typeof initialData];
       
       if (feature.type === 'binary' || feature.type === 'categorical') {

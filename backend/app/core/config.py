@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 from typing import Dict, List, Optional, Union
 
-from pydantic import SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # Settings whose values must never be printed, logged or sent to the browser.
@@ -60,6 +60,18 @@ class Settings(BaseSettings):
     CRON_SECRET: Optional[SecretStr] = None
     REALTIME_ENABLED: bool = False
     RESEARCH_CACHE_TTL: int = 300
+    # Operational prediction logs carry no probability, outcome or health field names. Drift monitoring
+    # (scripts/detect_drift.py) needs the probability distribution, so it is an explicit opt-in that emits a
+    # separate record without the request ID (see docs/privacy.md).
+    DRIFT_TELEMETRY_ENABLED: bool = False
+    # Anonymous explanation feedback (CV-06; reasoning in docs/privacy.md). Votes are kept for 180 days from
+    # submission, then MongoDB's TTL monitor removes them and their audit events.
+    FEEDBACK_RETENTION_DAYS: int = Field(default=180, ge=1, le=730)
+    # Per-client write limits, shared across serverless instances through Redis. A result has three sections, so a
+    # reader casting a vote on each of a few results stays far below these.
+    FEEDBACK_CREATE_PER_MINUTE: int = Field(default=5, ge=1, le=100)
+    FEEDBACK_CREATE_PER_HOUR: int = Field(default=30, ge=1, le=1000)
+    FEEDBACK_CHANGE_PER_HOUR: int = Field(default=60, ge=1, le=1000)
     # Header that the deployment's edge OVERWRITES with the client address, for anonymous rate limits: "x-real-ip"
     # on Vercel. Leave unset behind proxies that pass a client-supplied value through: the Compose Next.js rewrite
     # forwards X-Forwarded-For unchanged (verified 2026-11-28), so a client could otherwise choose its own bucket.

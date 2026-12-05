@@ -153,12 +153,8 @@ describe('CardioVanta Page Skeleton', () => {
   });
 
   it('prevents multiple API calls on repeated clicks', async () => {
-    let resolvePredict: (val: any) => void;
-    mockPredict.mockImplementationOnce(() => {
-      return new Promise((resolve) => {
-        resolvePredict = resolve;
-      });
-    });
+    // A prediction that never settles keeps the form in its loading state.
+    mockPredict.mockImplementationOnce(() => new Promise(() => {}));
 
     render(<Page />);
     const analyzeButton = screen.getByRole('button', { name: /Generate Analysis/i });

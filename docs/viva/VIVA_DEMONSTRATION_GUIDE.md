@@ -27,7 +27,7 @@ Read the status on each concept before claiming completion. Mocked tests are not
 
 **Meaning and purpose:** Prompt engineering constrains tone, scope and trust boundaries so generated explanations do not become clinical advice.
 
-**Open:** [backend/app/ai/prompts/explanation_v1.py](../../backend/app/ai/prompts/explanation_v1.py) — `SYSTEM, VERSION`.
+**Open:** [backend/app/ai/prompts/explanation_v2.py](../../backend/app/ai/prompts/explanation_v2.py) — `SYSTEM, VERSION`.
 
 **Demonstration and expected behavior:** Open SYSTEM alongside provider_parse; inspect the separate system/user messages and the tests for invalid provider responses. Explain why user content cannot replace the system instructions.
 

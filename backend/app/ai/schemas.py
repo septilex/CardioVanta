@@ -37,4 +37,4 @@ class ExplanationContent(StrictModel):
 class ExplanationResponse(ExplanationContent):
     recommended_next_step: str
     disclaimer: str
-    prompt_version: Literal["explanation-v1"]
+    prompt_version: Literal["explanation-v2"]

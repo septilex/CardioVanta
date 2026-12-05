@@ -2,8 +2,6 @@
 // DO NOT EDIT BY HAND. Regenerate with: python contracts/codegen/generate.py
 // Contract: cardiovanta.clinical_feature_and_outcome_contract v2.1.0
 // Contract SHA-256 (canonical JSON): 4de4502061e859f8bef72a8f53f4437b64d23eece29cc2886146766cc0de74a2
-/* eslint-disable */
-
 export const CONTRACT_NAME = "cardiovanta.clinical_feature_and_outcome_contract" as const;
 export const CONTRACT_VERSION = "2.1.0" as const;
 export const CONTRACT_SHA256 = "4de4502061e859f8bef72a8f53f4437b64d23eece29cc2886146766cc0de74a2" as const;

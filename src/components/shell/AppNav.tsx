@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
@@ -87,8 +88,9 @@ export function AppSidebar() {
     <aside className="ax-sidebar">
       <div className="ax-sidebar-top">
         <Link href="/" transitionTypes={[NAV_BACK]} className="ax-sidebar-logo-link" title="CardioVanta Home">
-          <img
+          <Image
             src="/brand/cardiovanta-horizontal-transparent.webp"
+            loading="eager"
             width={640}
             height={192}
             decoding="async"
@@ -115,7 +117,7 @@ export function AppSidebar() {
         </nav>
       </div>
       <div className="ax-sidebar-heart-wrap" aria-hidden="true">
-        <img src="/images/anatomical-heart.webp" alt="" width={576} height={1024} decoding="async" className="ax-sidebar-heart-img" />
+        <Image src="/images/anatomical-heart.webp" alt="" width={576} height={1024} decoding="async" className="ax-sidebar-heart-img" />
       </div>
     </aside>
   );

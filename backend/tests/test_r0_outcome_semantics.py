@@ -354,4 +354,5 @@ def test_no_raw_inputs_in_logs(client, caplog, capsys):
     for raw in ("61.4375", "287.8125", "151.5625"):
         assert raw not in text
     events = [r for r in caplog.records if getattr(r, "event_type", None) == "prediction_event"]
-    assert events and events[0].prediction_outcome == OUTCOME_ID
+    # CV-05: the operational event is logged, but never with the outcome or probability (derived health data).
+    assert events and not hasattr(events[0], "prediction_outcome") and not hasattr(events[0], "prediction_probability")

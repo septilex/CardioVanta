@@ -77,7 +77,7 @@ export default function ExplanationFeedback({ section, modelVersion }: { section
           {state.kind === "idle" && state.note && <span className="ax-feedback-note" role="status">{state.note}</span>}
         </>
       )}
-      <span className="ax-feedback-fine">Anonymous. Only your answer, the tab and the model version are stored.</span>
+      <span className="ax-feedback-fine">Anonymous. Your answer, the tab, the model version and the time are stored, then deleted automatically after 180 days.</span>
     </div>
   );
 }

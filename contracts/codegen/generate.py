@@ -339,8 +339,6 @@ def render_typescript(contract: dict) -> str:
     discrete = [f for f in feats if f["type"] != "continuous"]
     out = _header("//", contract, digest)
     out += [
-        "/* eslint-disable */",
-        "",
         f"export const CONTRACT_NAME = {json.dumps(contract['contract'])} as const;",
         f"export const CONTRACT_VERSION = {json.dumps(contract['contract_version'])} as const;",
         f"export const CONTRACT_SHA256 = {json.dumps(digest)} as const;",
