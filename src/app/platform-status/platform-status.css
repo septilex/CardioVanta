@@ -94,6 +94,16 @@
 
 .platform-status-value.is-available { color: #326440; }
 .platform-status-value.is-unavailable { color: #842032; }
+/* Not verified: neutral and hollow, so an incomplete check never reads as an outage. */
+.platform-status-value.is-unknown { color: var(--cv-text-muted); }
+.platform-status-value.is-unknown .platform-status-dot { background: transparent; box-shadow: inset 0 0 0 2px currentColor; }
+
+.platform-status-unknown {
+  margin-top: 1.25rem;
+  max-width: 68ch;
+  color: var(--cv-text);
+  font-size: 0.9rem;
+}
 
 .platform-status-dot {
   width: 0.55rem;
