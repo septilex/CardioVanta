@@ -67,14 +67,14 @@ def test_operational_event_has_no_result_or_health_detail(json_log):
 
 
 def test_no_drift_sample_unless_explicitly_enabled(json_log, monkeypatch):
-    monkeypatch.setattr(settings, "PREDICTION_DRIFT_TELEMETRY", False)
+    monkeypatch.setattr(settings, "DRIFT_TELEMETRY_ENABLED", False)
     with TestClient(app) as client:
         client.post("/api/v1/predict", json=PAYLOAD)
     assert not [r for r in _records(json_log) if r.get("event_type") == "prediction_drift_sample"]
 
 
 def test_opt_in_drift_sample_is_unlinkable_and_minimal(json_log, monkeypatch):
-    monkeypatch.setattr(settings, "PREDICTION_DRIFT_TELEMETRY", True)
+    monkeypatch.setattr(settings, "DRIFT_TELEMETRY_ENABLED", True)
     with TestClient(app) as client:
         body = client.post("/api/v1/predict", json=OUT_OF_RANGE).json()
     samples = [r for r in _records(json_log) if r.get("event_type") == "prediction_drift_sample"]

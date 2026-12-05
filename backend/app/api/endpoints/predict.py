@@ -116,7 +116,7 @@ def predict_endpoint(
                 "status_code": 200,
                 "latency_ms": latency_ms,
             })
-            if settings.PREDICTION_DRIFT_TELEMETRY:
+            if settings.DRIFT_TELEMETRY_ENABLED:
                 # Opt-in drift sample: the model-output distribution only, rounded, with no request ID, outcome
                 # or field names, so it is not linkable to a request or a person.
                 logger.info("Prediction drift sample", extra={

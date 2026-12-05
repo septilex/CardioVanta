@@ -63,7 +63,7 @@ class Settings(BaseSettings):
     # Operational prediction logs carry no probability, outcome or health field names. Drift monitoring
     # (scripts/detect_drift.py) needs the probability distribution, so it is an explicit opt-in that emits a
     # separate record without the request ID (see docs/privacy.md).
-    PREDICTION_DRIFT_TELEMETRY: bool = False
+    DRIFT_TELEMETRY_ENABLED: bool = False
     # Anonymous explanation feedback (CV-06; reasoning in docs/privacy.md). Votes are kept for 180 days from
     # submission, then MongoDB's TTL monitor removes them and their audit events.
     FEEDBACK_RETENTION_DAYS: int = Field(default=180, ge=1, le=730)
