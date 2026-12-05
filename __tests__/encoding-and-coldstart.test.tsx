@@ -7,7 +7,8 @@
  */
 import React from 'react';
 import { render, within } from '@testing-library/react';
-import Page, { initialData } from '../src/app/assessment/page';
+import Page from '../src/app/assessment/page';
+import { SAMPLE_PROFILE as initialData } from '../src/features/assessment/fields';
 import { warmUpPredictionService } from '../src/lib/api';
 import { CATEGORICAL_LABELS } from '../src/types/generated-features';
 
@@ -24,7 +25,8 @@ jest.mock('../src/lib/api', () => ({
 
 const optionTexts = (id: string) =>
   within(document.getElementById(id) as HTMLElement)
-    .getAllByRole('option')
+    .getAllByRole('option', { hidden: true }) // inactive steps are hidden
+    .filter((o) => (o as HTMLOptionElement).value !== '') // the "Select…" placeholder is not a code
     .map((o) => o.textContent);
 
 describe('Categorical encoding (contract 2.1.0)', () => {
@@ -39,7 +41,7 @@ describe('Categorical encoding (contract 2.1.0)', () => {
     expect(optionTexts('restecg')).toEqual(['Normal', 'ST-T Wave Abnormality', 'Left Ventricular Hypertrophy']);
     expect(optionTexts('slope')).toEqual(['Upsloping', 'Flat', 'Downsloping']);
     expect(optionTexts('thal')).toEqual(['Normal', 'Fixed Defect', 'Reversible Defect']);
-    const normalEcg = within(document.getElementById('restecg') as HTMLElement).getByRole('option', { name: 'Normal' });
+    const normalEcg = within(document.getElementById('restecg') as HTMLElement).getByRole('option', { name: 'Normal', hidden: true });
     expect((normalEcg as HTMLOptionElement).value).toBe('1');
   });
 

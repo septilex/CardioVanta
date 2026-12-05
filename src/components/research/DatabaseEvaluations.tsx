@@ -38,10 +38,10 @@ export function DatabaseEvaluations() {
   }, []);
 
   if (state.kind === "loading") {
-    return <p className="doc-db-status" role="status">Loading evaluations from the research database…</p>;
+    return <p className="cv-state cv-db-status" role="status">Loading evaluations from the research database…</p>;
   }
   if (state.kind === "unavailable") {
-    return <p className="doc-db-status" role="status">{state.message}</p>;
+    return <p className="cv-state cv-db-status" role="status">{state.message}</p>;
   }
 
   return <EvaluationsTable data={state.data} />;

@@ -78,14 +78,14 @@ CardioVanta serves three distinct user/operator interactions cleanly separated f
 ```mermaid
 flowchart TB
     subgraph ClientTier["Browser Client Tier"]
-        AppNav["AppNav and DocShell"]
-        AssessmentUI["AssessmentPage, AIExplanation, ExplanationFeedback"]
+        Shell["SiteHeader, SiteFooter and ui primitives"]
+        AssessmentUI["features/assessment: AssessmentForm, ResultsView, AIExplanation, ExplanationFeedback"]
         WorkspaceUI["Workspace, ImportLive, Support"]
         ResearchClient["DatabaseEvaluations and EvaluationsTable"]
     end
 
     subgraph NextRuntime["Next.js 16 Runtime"]
-        StaticPages["SSG Pages: Landing, About, Research, Support"]
+        StaticPages["SSG Pages: Home, Assessment, Model, Learn, Research, About, Privacy, Support"]
         SSRPages["Dynamic SSR Pages: ResearchEvaluationsPage, PlatformStatusPage"]
         ServerLibs["serverResearch.ts and prismaResearch.ts"]
         ApiProxy["NextConfig Rewrites or Vercel Edge Rewrites"]
@@ -124,12 +124,12 @@ flowchart TB
 
 ## 3. Frontend Architecture
 
-Built on Next.js 16 (`src/app/`), React 19, and Tailwind CSS + custom CSS (`src/app/globals.css`, `src/app/workspace.css`):
+Built on Next.js 16 (`src/app/`), React 19 and plain CSS design tokens (`src/styles/tokens.css`, `base.css`, `components.css`, `shell.css`, `pages.css`, `workspace.css`). The V2 architecture is documented in `docs/v2/05-frontend-architecture.md`:
 - **Rendering Strategy Distinction:**
-  - **Statically Prerendered (SSG) at Build Time:** `/`, `/about`, `/assessment`, `/research`, `/research/workspace`, `/support`. `/research` mounts `DatabaseEvaluations.tsx` (`useEffect` + `AbortController`) to fetch `/api/v1/research/evaluations` client-side.
+  - **Statically Prerendered (SSG) at Build Time:** `/`, `/assessment`, `/model`, `/learn`, `/research`, `/research/workspace`, `/about`, `/privacy`, `/support`. `/research` mounts `DatabaseEvaluations.tsx` (`useEffect` + `AbortController`) to fetch `/api/v1/research/evaluations` client-side.
   - **Dynamic Server-Side Rendered (SSR) per Request:** `/research/evaluations` (`export const dynamic = "force-dynamic"`) executes `loadEvaluationsOnServer()` on every HTTP request via `RESEARCH_API_ORIGIN` (`cache: "no-store"`) or Prisma Client ORM (`loadEvaluationsWithPrisma()`), and `/platform-status` (`dynamic = "force-dynamic"`) checks backend health server-side on each request.
 - **State & Lifecycle Management:**
-  - `AssessmentForm` (`src/app/assessment/page.tsx`) coordinates 5-step client validation (`src/lib/assessmentValidation.ts`), `withTimeout` deadlines, `AbortController` cleanup, and dual-model visualization tabs.
+  - `AssessmentForm` (`src/features/assessment/AssessmentForm.tsx`) coordinates a four-step form plus a review step with client validation (`src/lib/assessmentValidation.ts`), `withTimeout` deadlines, `AbortController` cleanup, and dual-model visualization tabs.
   - `Workspace.tsx` keeps JWT access tokens exclusively in module memory (`src/lib/workspace.ts`), using `HttpOnly` refresh cookies (`refreshAccount`) and `afterStatusUpdate` event-loop scheduling before multipart uploads.
   - `ImportLive.tsx` manages live batch tracking via `createImportStatusHandler` closures and WebSocket/polling `useEffect` cleanup.
 - **Security Headers & Proxy (`next.config.ts`):** Sets `poweredByHeader: false`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, CDN headers on static assets, and optional Docker internal proxy rewrites when `API_PROXY_TARGET` is configured.

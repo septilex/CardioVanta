@@ -36,16 +36,16 @@ HTTP status codes are set explicitly in backend/app/main.py (validation_exceptio
 
 **Points:** 0.1 · **Catalog #27** · **Status:** `FULL`
 
-Asynchronous API workflows use real async/await with try/catch/finally cleanup in src/lib/workspace.ts (workspaceRequest awaits fetch and JSON parsing; refreshAccount deduplicates token refresh with async/await), src/lib/api.ts (predict and fetchResearchEvaluations await HTTP responses and throw structured ApiError on failure), and src/app/assessment/page.tsx (runPrediction awaits withTimeout(predict(...)) and always clears loading indicators in finally).
+Asynchronous API workflows use real async/await with try/catch/finally cleanup in src/lib/workspace.ts (workspaceRequest awaits fetch and JSON parsing; refreshAccount deduplicates token refresh with async/await), src/lib/api.ts (predict and fetchResearchEvaluations await HTTP responses and throw structured ApiError on failure), and src/features/assessment/AssessmentForm.tsx (runPrediction awaits withTimeout(predict(...)) and always clears loading indicators in finally).
 
 | Field | Reference |
 |---|---|
 | Source | [src/lib/workspace.ts](../../src/lib/workspace.ts): `workspaceRequest`, `refreshAccount` |
 | Source | [src/lib/api.ts](../../src/lib/api.ts): `predict`, `fetchResearchEvaluations`, `ApiError` |
-| Source | [src/app/assessment/page.tsx](../../src/app/assessment/page.tsx): `runPrediction`, `AssessmentForm` |
+| Source | [src/features/assessment/AssessmentForm.tsx](../../src/features/assessment/AssessmentForm.tsx): `runPrediction`, `AssessmentForm` |
 | Tests | [__tests__/async.test.ts](../../__tests__/async.test.ts): “workspaceRequest awaits fetch and parses JSON on 200 and returns null on 204”, “workspaceRequest rejects with parsed detail and Retry-After on 429”, “sequential async operations await refreshAccount before dependent batch creation and upload”, “predict and fetchResearchEvaluations await responses and propagate ApiError on rejection”, “deduplicates concurrent refreshes and releases the pending request after failure and success” |
 | Tests | [__tests__/workspace.test.tsx](../../__tests__/workspace.test.tsx): “controlled sign-in submits credentials and displays a safe error”, “research CSV workflow creates a batch and submits multipart data” |
-| Tests | [__tests__/page.test.tsx](../../__tests__/page.test.tsx): “triggers POST /api/v1/predict with correct data and no threshold when Analyze is clicked”, “clears state when reset is clicked during loading” |
+| Tests | [__tests__/page.test.tsx](../../__tests__/page.test.tsx): “triggers POST /api/v1/predict with correct data and no threshold when Generate estimate is clicked”, “clears state when reset is clicked during loading” |
 | Manual demonstration | Walk through awaiting batch creation, a scheduling turn and multipart upload; a rejection reaches the visible error message. |
 | Limitation | None. |
 
@@ -67,13 +67,13 @@ JavaScript closures are explicit in src/components/research/ImportLive.tsx::crea
 
 **Points:** 0.2 · **Catalog #35** · **Status:** `FULL`
 
-React useEffect hooks synchronize component lifetimes with external side effects and always return cleanup functions: src/components/research/ImportLive.tsx ([batch.id, batch.status, batch.row_count, onState]) closes sockets, clears timers, aborts in-flight polling and ignores queued socket events after cleanup; src/components/research/DatabaseEvaluations.tsx ([]) aborts stale fetches on unmount or React StrictMode double-mount; src/app/assessment/AIExplanation.tsx ([result]) aborts in-flight explanation checks when result changes or unmounts.
+React useEffect hooks synchronize component lifetimes with external side effects and always return cleanup functions: src/components/research/ImportLive.tsx ([batch.id, batch.status, batch.row_count, onState]) closes sockets, clears timers, aborts in-flight polling and ignores queued socket events after cleanup; src/components/research/DatabaseEvaluations.tsx ([]) aborts stale fetches on unmount or React StrictMode double-mount; src/features/assessment/AIExplanation.tsx ([result]) aborts in-flight explanation checks when result changes or unmounts.
 
 | Field | Reference |
 |---|---|
 | Source | [src/components/research/ImportLive.tsx](../../src/components/research/ImportLive.tsx): `ImportLive`, `SOCKET_ATTEMPTS`, `POLL_MS` |
 | Source | [src/components/research/DatabaseEvaluations.tsx](../../src/components/research/DatabaseEvaluations.tsx): `DatabaseEvaluations` |
-| Source | [src/app/assessment/AIExplanation.tsx](../../src/app/assessment/AIExplanation.tsx): `AIExplanation` |
+| Source | [src/features/assessment/AIExplanation.tsx](../../src/features/assessment/AIExplanation.tsx): `AIExplanation` |
 | Tests | [__tests__/useEffectBehaviour.test.tsx](../../__tests__/useEffectBehaviour.test.tsx): “requests once per mount and aborts the request on unmount”, “under Strict Mode, ignores the discarded first request even if it answers last”, “aborts prior aiEnabled request when result dependency changes and on unmount”, “closes the previous socket when batch.id changes and leaves one active socket in StrictMode”, “clears polling timers when batch dependency changes or component unmounts” |
 | Tests | [__tests__/import-live.test.tsx](../../__tests__/import-live.test.tsx): “a server refusal switches to authenticated status polling and keeps manual refresh”, “polling errors back off and unmount stops all timers”, “cleanup ignores queued socket events from previous batches and after unmount”, “cleanup aborts in-flight polling and ignores late async results” |
 | Manual demonstration | Run the socket cleanup and polling tests; navigate away during an import and verify the connection and every timer are cleared. |

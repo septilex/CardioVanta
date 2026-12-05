@@ -106,7 +106,7 @@ def test_symbol_finder_understands_each_source_kind():
     assert verify.find_symbol(ROOT / "backend/app/auth/security.py", "password_hash")
     assert verify.find_symbol(ROOT / "backend/app/auth/security.py", "hasher")           # module constant
     assert verify.find_symbol(ROOT / "backend/app/auth/security.py", "jwt") is None      # an import, not a definition
-    assert verify.find_symbol(ROOT / "src/app/assessment/page.tsx", "goNext")
+    assert verify.find_symbol(ROOT / "src/features/assessment/AssessmentForm.tsx", "goNext")
     assert verify.find_symbol(ROOT / "vercel.json", "crons")
     assert verify.find_symbol(ROOT / "vercel.json", "schedule") is None                  # nested, not top level
     assert verify.find_symbol(ROOT / ".env.example", "CRON_SECRET")

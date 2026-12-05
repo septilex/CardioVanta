@@ -264,7 +264,8 @@ def test_frontend_types_reuse_generated_definitions():
     assert 'export * from "./generated-features";' in idx
     assert "export type PredictRequest = ClinicalFeatures;" in idx
     assert "sex: 0 | 1" not in idx  # no hand-written feature interface
-    page = (ROOT / "src" / "app" / "assessment" / "page.tsx").read_text(encoding="utf-8")
+    feature = ROOT / "src" / "features" / "assessment"
+    page = "\n".join(p.read_text(encoding="utf-8") for p in sorted(feature.glob("*.ts*")))
     assert "CATEGORICAL_OPTIONS" in page and "CATEGORICAL_LABELS" in page
     assert '"Typical Angina"' not in page and '"Asymptomatic"' not in page  # no hand-copied option tables
 

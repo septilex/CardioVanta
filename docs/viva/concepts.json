@@ -1287,9 +1287,9 @@
     "category": "Frontend —",
     "points": 0.2,
     "initial": "FULL",
-    "evidence": "Client-side routing uses Next.js Link navigation and usePathname active-state matching in src/components/shell/AppNav.tsx (NAV_ITEMS, AppSidebar, MobileNav) across /, /assessment, /research, and /about.",
-    "source": "src/components/shell/AppNav.tsx",
-    "symbol": "AppSidebar, MobileNav",
+    "evidence": "Client-side routing uses Next.js Link navigation and usePathname active-state matching in src/components/shell/SiteHeader.tsx (NAV_ITEMS, SiteHeader, activeSection) across /, /assessment, /model, /research, /learn and /about.",
+    "source": "src/components/shell/SiteHeader.tsx",
+    "symbol": "SiteHeader, NAV_ITEMS",
     "tests": "__tests__/navigation.test.tsx",
     "meaning": "Client-side routing changes App Router pages through Next links while preserving the shared shell.",
     "demo": "Navigate Research → Workspace → Research or Heart Analysis; inspect active navigation and keyboard-accessible links.",
@@ -1299,11 +1299,16 @@
     "limitation": "None.",
     "source_refs": [
       {
-        "path": "src/components/shell/AppNav.tsx",
+        "path": "src/components/shell/SiteHeader.tsx",
+        "symbols": [
+          "SiteHeader"
+        ]
+      },
+      {
+        "path": "src/domain/navigation.ts",
         "symbols": [
           "NAV_ITEMS",
-          "AppSidebar",
-          "MobileNav"
+          "activeSection"
         ]
       }
     ],
@@ -1312,8 +1317,8 @@
         "path": "__tests__/navigation.test.tsx",
         "tests": [
           "links every section to its route (no inert items)",
-          "does not mark Overview as current inside the app",
-          "offers the same four sections on narrow screens"
+          "does not mark Home as current inside the app",
+          "offers the same sections on narrow screens, behind a labelled disclosure"
         ]
       }
     ]
@@ -1324,7 +1329,7 @@
     "category": "Frontend —",
     "points": 0.2,
     "initial": "FULL",
-    "evidence": "Controlled form inputs bind React state directly to input values and onChange handlers in src/components/research/Workspace.tsx (Workspace), src/components/research/Support.tsx (Support), and src/app/assessment/page.tsx (AssessmentForm).",
+    "evidence": "Controlled form inputs bind React state directly to input values and onChange handlers in src/components/research/Workspace.tsx (Workspace), src/components/research/Support.tsx (Support), and src/features/assessment/AssessmentForm.tsx (AssessmentForm).",
     "source": "src/components/research/Workspace.tsx",
     "symbol": "Workspace controlled email/password fields",
     "tests": "__tests__/workspace.test.tsx; __tests__/interactions.test.tsx; __tests__/formValidation.test.tsx",
@@ -1348,7 +1353,7 @@
         ]
       },
       {
-        "path": "src/app/assessment/page.tsx",
+        "path": "src/features/assessment/AssessmentForm.tsx",
         "symbols": [
           "AssessmentForm"
         ]
@@ -1364,7 +1369,7 @@
       {
         "path": "__tests__/formValidation.test.tsx",
         "tests": [
-          "accepts the form defaults",
+          "accepts the synthetic sample profile",
           "clears the message once the value is corrected, then lets the person continue"
         ]
       }
@@ -1376,7 +1381,7 @@
     "category": "Frontend —",
     "points": 0.2,
     "initial": "FULL",
-    "evidence": "Client-side form validation is implemented in src/lib/assessmentValidation.ts: validateField checks each assessment input against the generated clinical contract (required, finite, the age entry limit, contract bounds and categorical codes). src/app/assessment/page.tsx validates the current step on Continue (goNext) and every step on submit (handleSubmit), opens the first invalid step, focuses the field and shows an inline FieldError announced with role=\"alert\" and linked by aria-describedby. The API's Pydantic model stays authoritative.",
+    "evidence": "Client-side form validation is implemented in src/lib/assessmentValidation.ts: validateField checks each assessment input against the generated clinical contract (required, finite, the age entry limit, contract bounds and categorical codes). src/features/assessment/AssessmentForm.tsx validates the current step on Continue (goNext) and every step on submit (handleSubmit), opens the first invalid step, focuses the field and shows an inline FieldError announced with role=\"alert\" and linked by aria-describedby. The API's Pydantic model stays authoritative.",
     "source": "src/lib/assessmentValidation.ts",
     "symbol": "validateField, validateFields, firstInvalid; assessment page goNext/handleSubmit; Workspace.tsx forms",
     "tests": "__tests__/formValidation.test.tsx; __tests__/workspace.test.tsx; __tests__/contract.test.ts",
@@ -1402,7 +1407,7 @@
         ]
       },
       {
-        "path": "src/app/assessment/page.tsx",
+        "path": "src/features/assessment/AssessmentForm.tsx",
         "symbols": [
           "FieldError",
           "goNext",
@@ -1472,7 +1477,7 @@
     "category": "Frontend —",
     "points": 0.1,
     "initial": "FULL",
-    "evidence": "Asynchronous API workflows use real async/await with try/catch/finally cleanup in src/lib/workspace.ts (workspaceRequest awaits fetch and JSON parsing; refreshAccount deduplicates token refresh with async/await), src/lib/api.ts (predict and fetchResearchEvaluations await HTTP responses and throw structured ApiError on failure), and src/app/assessment/page.tsx (runPrediction awaits withTimeout(predict(...)) and always clears loading indicators in finally).",
+    "evidence": "Asynchronous API workflows use real async/await with try/catch/finally cleanup in src/lib/workspace.ts (workspaceRequest awaits fetch and JSON parsing; refreshAccount deduplicates token refresh with async/await), src/lib/api.ts (predict and fetchResearchEvaluations await HTTP responses and throw structured ApiError on failure), and src/features/assessment/AssessmentForm.tsx (runPrediction awaits withTimeout(predict(...)) and always clears loading indicators in finally).",
     "source": "src/lib/workspace.ts",
     "symbol": "workspaceRequest, refreshAccount",
     "tests": "__tests__/workspace.test.tsx; __tests__/async.test.ts; __tests__/page.test.tsx",
@@ -1499,7 +1504,7 @@
         ]
       },
       {
-        "path": "src/app/assessment/page.tsx",
+        "path": "src/features/assessment/AssessmentForm.tsx",
         "symbols": [
           "runPrediction",
           "AssessmentForm"
@@ -1527,7 +1532,7 @@
       {
         "path": "__tests__/page.test.tsx",
         "tests": [
-          "triggers POST /api/v1/predict with correct data and no threshold when Analyze is clicked",
+          "triggers POST /api/v1/predict with correct data and no threshold when Generate estimate is clicked",
           "clears state when reset is clicked during loading"
         ]
       }
@@ -1686,7 +1691,7 @@
     "category": "Frontend —",
     "points": 0.2,
     "initial": "FULL",
-    "evidence": "Loading and error UI states with explicit recovery actions are implemented in src/components/research/Workspace.tsx (Workspace), src/app/assessment/AIExplanation.tsx (AIExplanation), src/components/research/DatabaseEvaluations.tsx (DatabaseEvaluations), and src/components/research/Support.tsx (Support).",
+    "evidence": "Loading and error UI states with explicit recovery actions are implemented in src/components/research/Workspace.tsx (Workspace), src/features/assessment/AIExplanation.tsx (AIExplanation), src/components/research/DatabaseEvaluations.tsx (DatabaseEvaluations), and src/components/research/Support.tsx (Support).",
     "source": "src/components/research/Workspace.tsx",
     "symbol": "loading, busy, error and notice states",
     "tests": "__tests__/workspace.test.tsx; __tests__/encoding-and-coldstart.test.tsx; __tests__/interactions.test.tsx; __tests__/ai-explanation.test.tsx",
@@ -1704,7 +1709,7 @@
         ]
       },
       {
-        "path": "src/app/assessment/AIExplanation.tsx",
+        "path": "src/features/assessment/AIExplanation.tsx",
         "symbols": [
           "AIExplanation"
         ]
@@ -1750,21 +1755,22 @@
     "category": "Frontend —",
     "points": 0.2,
     "initial": "FULL",
-    "evidence": "React component composition reuses layout navigation in src/components/shell/DocShell.tsx (DocShell) and composes src/components/research/Workspace.tsx with ImportLive and Support across application routes.",
-    "source": "src/components/shell/DocShell.tsx",
-    "symbol": "DocShell composing Workspace, Support and ImportLive",
+    "evidence": "React component composition reuses design-system primitives in src/components/ui/index.tsx (PageHeader, Section) and composes src/components/research/Workspace.tsx with ImportLive and Support across application routes.",
+    "source": "src/components/ui/index.tsx",
+    "symbol": "PageHeader and Container composing Workspace, Support and ImportLive",
     "tests": "__tests__/workspace.test.tsx; __tests__/page.test.tsx; __tests__/navigation.test.tsx",
     "meaning": "Component composition reuses the navigation/layout frame while isolating interactive account, import and support behavior.",
-    "demo": "Open the server page wrapping Workspace in DocShell, then inspect ImportLive as a child receiving batch state and an update callback.",
+    "demo": "Open the server page composing PageHeader with Workspace, then inspect ImportLive as a child receiving batch state and an update callback.",
     "configuration": "None",
     "pending": "",
     "final": "FULL",
     "limitation": "None.",
     "source_refs": [
       {
-        "path": "src/components/shell/DocShell.tsx",
+        "path": "src/components/ui/index.tsx",
         "symbols": [
-          "DocShell"
+          "PageHeader",
+          "Section"
         ]
       },
       {
@@ -1784,7 +1790,7 @@
       {
         "path": "__tests__/navigation.test.tsx",
         "tests": [
-          "renders identity, workflow and the intended-use statement"
+          "renders identity, principles, roadmap and the intended-use statement"
         ]
       },
       {
@@ -1801,19 +1807,19 @@
     "category": "Frontend —",
     "points": 0.2,
     "initial": "FULL",
-    "evidence": "Responsive layout and styling uses CSS grid, Flexbox, fluid clamp typography, focus outlines, and mobile media queries in src/app/workspace.css (workspace-page, workspace-form) and src/app/globals.css.",
-    "source": "src/app/workspace.css",
+    "evidence": "Responsive layout and styling uses CSS grid, Flexbox, fluid clamp typography, focus outlines, and mobile media queries in src/styles/workspace.css (workspace-page, workspace-form) and the V2 design tokens in src/styles/tokens.css.",
+    "source": "src/styles/workspace.css",
     "symbol": "workspace-page, workspace-form, mobile media query",
-    "tests": "__tests__/workspace.test.tsx; scripts/verify_workspace_ui.cjs; docs/viva/evidence/visual-check.json; __tests__/navigation.test.tsx",
+    "tests": "__tests__/workspace.test.tsx; scripts/verify_layout.cjs; scripts/verify_workspace_ui.cjs; __tests__/navigation.test.tsx",
     "meaning": "Responsive layout adapts spacing, wrapping and form controls to screen size while preserving keyboard focus and readable content.",
     "demo": "Inspect desktop 1440px and mobile 390px screenshots; verify no horizontal overflow and usable input labels. Authenticated screenshots use explicitly synthetic browser fixtures.",
     "configuration": "None",
     "pending": "",
     "final": "FULL",
-    "limitation": "Playwright visual overflow checks are scripted in scripts/verify_workspace_ui.cjs outside default Jest runs.",
+    "limitation": "Playwright overflow and accessibility checks for every route and viewport are scripted in scripts/verify_layout.cjs outside default Jest runs.",
     "source_refs": [
       {
-        "path": "src/app/workspace.css",
+        "path": "src/styles/workspace.css",
         "symbols": [
           "workspace-page",
           "workspace-form",
@@ -1821,10 +1827,9 @@
         ]
       },
       {
-        "path": "src/components/shell/AppNav.tsx",
+        "path": "src/components/shell/SiteHeader.tsx",
         "symbols": [
-          "AppSidebar",
-          "MobileNav"
+          "SiteHeader"
         ]
       }
     ],
@@ -1832,7 +1837,7 @@
       {
         "path": "__tests__/navigation.test.tsx",
         "tests": [
-          "offers the same four sections on narrow screens"
+          "offers the same sections on narrow screens, behind a labelled disclosure"
         ]
       },
       {
@@ -1849,7 +1854,7 @@
     "category": "Frontend —",
     "points": 0.2,
     "initial": "FULL",
-    "evidence": "React useEffect hooks synchronize component lifetimes with external side effects and always return cleanup functions: src/components/research/ImportLive.tsx ([batch.id, batch.status, batch.row_count, onState]) closes sockets, clears timers, aborts in-flight polling and ignores queued socket events after cleanup; src/components/research/DatabaseEvaluations.tsx ([]) aborts stale fetches on unmount or React StrictMode double-mount; src/app/assessment/AIExplanation.tsx ([result]) aborts in-flight explanation checks when result changes or unmounts.",
+    "evidence": "React useEffect hooks synchronize component lifetimes with external side effects and always return cleanup functions: src/components/research/ImportLive.tsx ([batch.id, batch.status, batch.row_count, onState]) closes sockets, clears timers, aborts in-flight polling and ignores queued socket events after cleanup; src/components/research/DatabaseEvaluations.tsx ([]) aborts stale fetches on unmount or React StrictMode double-mount; src/features/assessment/AIExplanation.tsx ([result]) aborts in-flight explanation checks when result changes or unmounts.",
     "source": "src/components/research/ImportLive.tsx",
     "symbol": "ImportLive, SOCKET_ATTEMPTS, POLL_MS",
     "tests": "__tests__/import-live.test.tsx; __tests__/useEffectBehaviour.test.tsx",
@@ -1875,7 +1880,7 @@
         ]
       },
       {
-        "path": "src/app/assessment/AIExplanation.tsx",
+        "path": "src/features/assessment/AIExplanation.tsx",
         "symbols": [
           "AIExplanation"
         ]
@@ -1909,7 +1914,7 @@
     "category": "Frontend —",
     "points": 0.2,
     "initial": "FULL",
-    "evidence": "State management with React useState drives multi-step clinical forms, authentication tabs, and import state transitions in src/components/research/Workspace.tsx (Workspace), src/components/research/Support.tsx (Support), and src/app/assessment/page.tsx (AssessmentForm).",
+    "evidence": "State management with React useState drives multi-step clinical forms, authentication tabs, and import state transitions in src/components/research/Workspace.tsx (Workspace), src/components/research/Support.tsx (Support), and src/features/assessment/AssessmentForm.tsx (AssessmentForm).",
     "source": "src/components/research/Workspace.tsx",
     "symbol": "Workspace useState values",
     "tests": "__tests__/workspace.test.tsx; __tests__/interactions.test.tsx",
@@ -1933,7 +1938,7 @@
         ]
       },
       {
-        "path": "src/app/assessment/page.tsx",
+        "path": "src/features/assessment/AssessmentForm.tsx",
         "symbols": [
           "AssessmentForm"
         ]

@@ -1,15 +1,29 @@
-import Link from "next/link";
-import { DocShell } from "../../../components/shell/DocShell";
+import type { Metadata } from "next";
+import { ArrowLink, Container, PageHeader } from "../../../components/ui";
 import { Workspace } from "../../../components/research/Workspace";
-import "../../workspace.css";
+import "../../../styles/workspace.css";
 
-export const metadata = { title: "Research Workspace | CardioVanta" };
+export const metadata: Metadata = {
+  title: "Research workspace",
+  description: "Accounts, evaluation-metric imports and anonymous feedback review for CardioVanta researchers, where enabled.",
+};
 
 export default function ResearchWorkspace() {
-  return <DocShell section="Research workspace"><div className="workspace-page">
-    <Link href="/research" className="workspace-link">Back to research</Link>
-    <h1>Research workspace</h1>
-    <p className="workspace-intro">Manage evaluation metadata and review anonymous explanation feedback. Heart Analysis remains open to everyone.</p>
-    <Workspace />
-  </div></DocShell>;
+  return (
+    <>
+      <PageHeader
+        eyebrow="Research"
+        title="Research workspace"
+        lede="Manage evaluation metadata and review anonymous explanation feedback. Accounts are switched on per deployment; the assessment stays open to everyone."
+      />
+      <div className="workspace-page">
+        <Container>
+          <Workspace />
+          <div className="cv-actions cv-mt">
+            <ArrowLink href="/research">Back to research</ArrowLink>
+          </div>
+        </Container>
+      </div>
+    </>
+  );
 }

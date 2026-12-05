@@ -3,7 +3,7 @@
  */
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
-import ExplanationFeedback from '../src/app/assessment/ExplanationFeedback';
+import ExplanationFeedback from '../src/features/assessment/ExplanationFeedback';
 import { ApiError, createFeedback, deleteFeedback, updateFeedback } from '../src/lib/api';
 
 jest.mock('../src/lib/api', () => {
