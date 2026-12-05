@@ -354,8 +354,8 @@ kalvium(52, "Server-side rendering is implemented in src/app/research/evaluation
                                                  "each request renders again with fresh data and a new timestamp",
                                                  "network failure and timeout are reported without details"]),
          ("__tests__/prisma-postgres.integration.test.ts", ["renders /research/evaluations on the server using live PostgreSQL via Prisma"]),
-         ("__tests__/platform-status.test.tsx", ["server renders current status and a checked timestamp",
-                                                 "fails safely when the backend cannot be reached"])],
+         ("__tests__/platform-status.test.tsx", ["shows both services available and a request-time timestamp",
+                                                 "7. DNS or network failure is unknown and leaks nothing"])],
         "Needs RESEARCH_API_ORIGIN or server-only DATABASE_URL; without either the page renders a safe unavailable state.")
 kalvium(21, "Configuration comes from environment variables through backend/app/core/config.py: Settings reads them, every "
         "credential is typed SecretStr so it is masked in logs and reprs, require_secret is the only way to read a value "

@@ -173,7 +173,7 @@ Server-side rendering is implemented in src/app/research/evaluations/page.tsx: t
 | Source | [src/lib/platformStatus.ts](../../src/lib/platformStatus.ts): `getPlatformHealth` |
 | Tests | [__tests__/ssr-evaluations.test.tsx](../../__tests__/ssr-evaluations.test.tsx): “the route is rendered dynamically, on every request”, “the server reads the live API with no-store and renders the table into the HTML”, “each request renders again with fresh data and a new timestamp”, “network failure and timeout are reported without details” |
 | Tests | [__tests__/prisma-postgres.integration.test.ts](../../__tests__/prisma-postgres.integration.test.ts): “renders /research/evaluations on the server using live PostgreSQL via Prisma” |
-| Tests | [__tests__/platform-status.test.tsx](../../__tests__/platform-status.test.tsx): “server renders current status and a checked timestamp”, “fails safely when the backend cannot be reached” |
+| Tests | [__tests__/platform-status.test.tsx](../../__tests__/platform-status.test.tsx): “shows both services available and a request-time timestamp”, “7. DNS or network failure is unknown and leaks nothing” |
 | Demonstration | npm run build marks /research/evaluations as dynamic and writes no HTML for it. Start the server with RESEARCH_API_ORIGIN or DATABASE_URL, then request the page twice: two different server timestamps and the database rows in the raw HTML. |
 | Limitation | Needs RESEARCH_API_ORIGIN or server-only DATABASE_URL; without either the page renders a safe unavailable state. |
 

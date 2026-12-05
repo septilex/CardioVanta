@@ -1121,7 +1121,7 @@
           "symbols": [
             {
               "symbol": "getPlatformHealth",
-              "line": 29
+              "line": 125
             }
           ]
         }
@@ -1161,12 +1161,12 @@
           "path": "__tests__/platform-status.test.tsx",
           "tests": [
             {
-              "name": "server renders current status and a checked timestamp",
-              "line": 48
+              "name": "shows both services available and a request-time timestamp",
+              "line": 151
             },
             {
-              "name": "fails safely when the backend cannot be reached",
-              "line": 43
+              "name": "7. DNS or network failure is unknown and leaks nothing",
+              "line": 93
             }
           ]
         }

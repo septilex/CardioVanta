@@ -2890,8 +2890,8 @@
       {
         "path": "__tests__/platform-status.test.tsx",
         "tests": [
-          "server renders current status and a checked timestamp",
-          "fails safely when the backend cannot be reached"
+          "shows both services available and a request-time timestamp",
+          "7. DNS or network failure is unknown and leaks nothing"
         ]
       }
     ]
