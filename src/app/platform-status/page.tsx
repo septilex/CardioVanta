@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getPlatformHealth } from "../../lib/platformStatus";
+import { getPlatformHealth, type ServiceState } from "../../lib/platformStatus";
 import "./platform-status.css";
 
 export const metadata: Metadata = {
@@ -33,16 +33,24 @@ export default async function PlatformStatusPage() {
                 <h2>Backend API</h2>
                 <p>Responds to a health check request</p>
               </div>
-              <StatusValue available={health.backendAvailable} />
+              <StatusValue state={health.backend} />
             </div>
             <div className="platform-status-row">
               <div>
                 <h2>Model service</h2>
                 <p>Model package loaded and ready to serve</p>
               </div>
-              <StatusValue available={health.modelServiceAvailable} />
+              <StatusValue state={health.model} />
             </div>
           </div>
+
+          {(health.backend === "unknown" || health.model === "unknown") && (
+            <p className="platform-status-unknown" role="status">
+              {health.reason === "not_configured"
+                ? "Status checks are not configured for this deployment, so availability cannot be shown."
+                : "The status check could not be completed, so availability is not known. This does not mean the service is down; please try again shortly."}
+            </p>
+          )}
 
           <p className="platform-status-checked">
             Last checked <time dateTime={checkedAt}>{new Date(checkedAt).toLocaleString("en", { timeZone: "UTC", timeZoneName: "short" })}</time>
@@ -54,11 +62,17 @@ export default async function PlatformStatusPage() {
   );
 }
 
-function StatusValue({ available }: { available: boolean }) {
+const LABELS: Record<ServiceState, string> = {
+  available: "Available",
+  unavailable: "Unavailable",
+  unknown: "Unable to verify",
+};
+
+function StatusValue({ state }: { state: ServiceState }) {
   return (
-    <span className={`platform-status-value ${available ? "is-available" : "is-unavailable"}`}>
+    <span className={`platform-status-value is-${state}`}>
       <span className="platform-status-dot" aria-hidden="true" />
-      {available ? "Available" : "Unavailable"}
+      {LABELS[state]}
     </span>
   );
 }
