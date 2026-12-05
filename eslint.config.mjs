@@ -12,7 +12,15 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Vendored agent-tooling scripts (third-party bundles), not CardioVanta application code.
+    ".agents/**",
+    "coverage/**",
   ]),
+  {
+    // CommonJS scripts must load modules with require().
+    files: ["**/*.cjs"],
+    rules: { "@typescript-eslint/no-require-imports": "off" },
+  },
 ]);
 
 export default eslintConfig;

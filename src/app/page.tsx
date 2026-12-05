@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useRef, useState, useEffect } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import {
   LazyMotion,
@@ -36,13 +37,13 @@ const ease = EASE.out;
 /** Every link into the assessment is a forward navigation (see RouteTransition). */
 const FORWARD = [NAV_FORWARD];
 
-const barGrow = (width: string) => ({
+const barGrow = {
   hidden: { scaleX: 0 },
   visible: {
     scaleX: 1,
     transition: { duration: 1, ease },
   },
-});
+};
 
 /* ═══════════════════════════════════════════════════════
    Helper Components
@@ -616,7 +617,7 @@ export default function LandingPage() {
                       <span className="lp-explain-label">{f.name}</span>
                       <div className="lp-explain-bar-track">
                         <Reveal
-                          variants={barGrow(`${f.value * 100}%`)}
+                          variants={barGrow}
                           style={{
                             width: `${f.value * 100}%`,
                             transformOrigin: "left center",
@@ -649,7 +650,7 @@ export default function LandingPage() {
             ═══════════════════════════════════════════ */}
         <div className="lp-showcase">
           <Reveal variants={fadeIn}>
-            <img
+            <Image
               src="/images/landing/assessment-transition.webp"
               alt="Cardiovascular research"
               width={1376}
@@ -861,7 +862,7 @@ export default function LandingPage() {
         <div className="lp-footer-inner">
           <div className="lp-footer-top">
             <div>
-              <img
+              <Image
                 src="/brand/cardiovanta-horizontal-transparent.webp"
                 width={640}
                 height={192}

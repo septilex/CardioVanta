@@ -2,6 +2,8 @@
  * CV-07: workspace session recovery. Exercises the real src/lib/workspace.ts (fresh module per test) with a
  * scripted fetch, an in-memory BroadcastChannel and a Web Locks stand-in.
  */
+import { ReadableStream as NodeReadableStream } from "node:stream/web";
+
 type Workspace = typeof import("../src/lib/workspace");
 
 type Reply = { status: number; body?: unknown };
@@ -57,7 +59,7 @@ beforeEach(() => {
     calls.push(call);
     return respond(await script(call));
   }) as unknown as typeof fetch;
-  ws = require("../src/lib/workspace");
+  ws = jest.requireActual<Workspace>("../src/lib/workspace");
 });
 
 const of = (path: string) => calls.filter(c => c.path === path);
@@ -135,8 +137,7 @@ test.each(["/auth/login", "/auth/register", "/auth/refresh", "/auth/logout"])(
 
 test("a non-replayable stream body is not retried", async () => {
   ws.setAccess("T1");
-  const { ReadableStream: NodeStream } = require("node:stream/web");
-  if (typeof ReadableStream === "undefined") Object.defineProperty(globalThis, "ReadableStream", { configurable: true, value: NodeStream });
+  if (typeof ReadableStream === "undefined") Object.defineProperty(globalThis, "ReadableStream", { configurable: true, value: NodeReadableStream });
   script = () => ({ status: 401, body: { detail: "Invalid or expired session." } });
   await expect(ws.workspaceRequest("/research/imports", { method: "POST", body: new ReadableStream() })).rejects.toThrow("Invalid or expired session.");
   expect(calls).toHaveLength(1);
@@ -207,7 +208,7 @@ test("refreshes from two tabs are serialised, so the second presents the already
     return { ...REFRESHED, body: { ...(REFRESHED.body as object), access_token: `A-${used}` } };
   };
   const tabA = ws;
-  jest.isolateModules(() => { ws = require("../src/lib/workspace"); });
+  jest.isolateModules(() => { ws = jest.requireActual<Workspace>("../src/lib/workspace"); });
   const tabB = ws;
   await Promise.all([tabA.refreshAccount(), tabB.refreshAccount()]);
   expect(presented).toEqual(["R1", "R2"]); // never the same cookie twice, so no replay-triggered revocation

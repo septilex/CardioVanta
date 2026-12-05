@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { getPlatformHealth, type ServiceState } from "../../lib/platformStatus";
 import "./platform-status.css";
 
@@ -17,10 +18,10 @@ export default async function PlatformStatusPage() {
   return (
     <main className="platform-status-page">
       <div className="platform-status-wrap">
-        <a className="platform-status-brand" href="/" aria-label="CardioVanta home">
+        <Link className="platform-status-brand" href="/" aria-label="CardioVanta home">
           <span aria-hidden="true" className="platform-status-mark">C</span>
           <span>CardioVanta</span>
-        </a>
+        </Link>
 
         <section className="platform-status-content" aria-labelledby="platform-status-title">
           <p className="platform-status-kicker">Service availability</p>

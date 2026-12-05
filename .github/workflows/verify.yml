@@ -314,6 +314,10 @@ jobs:
         run: |
           npx tsc --noEmit
 
+      - name: Run ESLint (zero warnings allowed)
+        run: |
+          npm run lint
+
       - name: Seed Throwaway PostgreSQL for Prisma ORM & SSR Tests
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/cardiovanta_test

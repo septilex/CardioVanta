@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { NAV_BACK, NAV_LATERAL } from "../../lib/motion";
@@ -16,8 +17,9 @@ export default function PredictionsUnavailable({ notice }: { notice: string }) {
     <main className="ax-unavailable" aria-labelledby="ax-unavailable-title">
       <section className="ax-unavailable-card cv-rise" style={order(0)}>
         <Link href="/" transitionTypes={BACK} className="ax-unavailable-logo-link cv-rise" style={order(1)} title="CardioVanta Home">
-          <img
+          <Image
             src="/brand/cardiovanta-horizontal-transparent.webp"
+            loading="eager"
             width={640}
             height={192}
             alt="CardioVanta | Intelligent Cardiovascular Insight"

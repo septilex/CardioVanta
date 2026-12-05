@@ -6,7 +6,7 @@
  * - the page wakes the serverless model on open, without sending clinical data.
  */
 import React from 'react';
-import { render, screen, within } from '@testing-library/react';
+import { render, within } from '@testing-library/react';
 import Page, { initialData } from '../src/app/assessment/page';
 import { warmUpPredictionService } from '../src/lib/api';
 import { CATEGORICAL_LABELS } from '../src/types/generated-features';
