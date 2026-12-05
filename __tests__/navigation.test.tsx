@@ -116,7 +116,7 @@ describe('About page', () => {
   it('renders identity, workflow and the intended-use statement', () => {
     render(<AboutPage />);
     expect(screen.getByRole('heading', { level: 1, name: 'About CardioVanta' })).toBeInTheDocument();
-    expect(screen.getByText('Know the risk. Know the why. Know how far to trust it.')).toBeInTheDocument();
+    expect(screen.getByText('Understand the CAD estimate, its explanation and its limits.')).toBeInTheDocument();
     const flow = screen.getByRole('heading', { level: 2, name: 'From measurements to an explained estimate' }).closest('section')!;
     expect(within(flow).getAllByRole('listitem').map((li) => li.querySelector('h3')?.textContent)).toEqual([
       'Clinical inputs',

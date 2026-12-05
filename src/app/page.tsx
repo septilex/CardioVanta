@@ -276,7 +276,7 @@ export default function LandingPage() {
               style={{ transformOrigin: "left center" }}
               transition={{ duration: 0.9, delay: 0.5, ease }}
             >
-              Understand the signals behind cardiovascular risk.
+              Understand a research estimate of existing coronary artery disease.
             </m.h1>
 
             <m.p
@@ -385,7 +385,7 @@ export default function LandingPage() {
                 <div className="cv-sample-card-main">
                   <div className="cv-sample-score-wrap">
                     <div className="cv-sample-score">18.4%</div>
-                    <div className="cv-sample-score-sub">Modelled Probability</div>
+                    <div className="cv-sample-score-sub">Illustrative probability of existing significant obstructive CAD</div>
                   </div>
                   
                   <div className="cv-sample-scale">
@@ -393,9 +393,9 @@ export default function LandingPage() {
                       <div className="cv-sample-scale-indicator" style={{ left: '18.4%' }}></div>
                     </div>
                     <div className="cv-sample-scale-labels">
-                      <span>Low</span>
-                      <span>Moderate</span>
-                      <span>High</span>
+                      <span>0%</span>
+                      <span>No validated decision threshold</span>
+                      <span>100%</span>
                     </div>
                   </div>
                 </div>
@@ -445,8 +445,8 @@ export default function LandingPage() {
                 </div>
 
                 <div className="cv-sample-card-legend">
-                  <span className="cv-sample-legend-item cv-sample-legend-red">Raises risk</span>
-                  <span className="cv-sample-legend-item cv-sample-legend-green">Lowers risk</span>
+                  <span className="cv-sample-legend-item cv-sample-legend-red">Moves model output toward CAD present</span>
+                  <span className="cv-sample-legend-item cv-sample-legend-green">Moves model output away from CAD present</span>
                 </div>
               </div>
             </Reveal>
@@ -768,8 +768,8 @@ export default function LandingPage() {
                 </svg>
                 <h4>Not Clinically Validated</h4>
                 <p>
-                  CardioVanta is an ML-based cardiovascular risk assessment
-                  application intended for engineering and research use. It has
+                  CardioVanta is an ML-based application estimating the probability of existing significant obstructive CAD
+                  for engineering and research use. It has
                   not been clinically validated, is not a medical device, and is
                   not intended for diagnosis, treatment, or medical advice.
                 </p>

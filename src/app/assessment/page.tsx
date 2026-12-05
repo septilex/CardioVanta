@@ -364,8 +364,8 @@ function SummaryPanel({ result, active }: { result: PredictResponse; active: boo
               <span className="ax-res-big">{headline}</span> <span className="ax-res-of">in 100</span>
             </h3>
             <p className="ax-res-plain">
-              In the research records this model learned from, about <strong>{inHundred ?? "--"} out of every 100</strong>{" "}
-              people with measurements like yours had a significantly narrowed heart artery.
+              The model estimates a <strong>{percentText}%</strong> probability of existing significant obstructive CAD
+              for this input profile. This is not an observed count of similar patients.
             </p>
             <div className="ax-res-exact">
               <span className="ax-result-label">Modelled probability of significant obstructive CAD</span>
@@ -407,8 +407,8 @@ function SummaryPanel({ result, active }: { result: PredictResponse; active: boo
             </p>
             <p className="ax-result-info">
               Based on the provided profile, the research model estimates a <strong>{percentText}%</strong> probability
-              that significant obstructive coronary artery disease is present. This is a research estimate, not a
-              diagnosis, and the model is not clinically validated.
+              that significant obstructive coronary artery disease is currently present. This is a research and
+              educational estimate, not a diagnosis or a prediction of future cardiovascular events. The model is not clinically validated.
             </p>
             <p className="ax-res-note">
               <strong>Who the model learned from:</strong> 242 patients from a 1980s study at one US hospital, all of
@@ -885,7 +885,7 @@ function AssessmentForm() {
                 </div>
                 <h1 className="ax-intro-title cv-rise" style={{ "--cv-i": 1 } as React.CSSProperties}>Cardiovascular Assessment</h1>
                 <p className="ax-intro-sub cv-rise" style={{ "--cv-i": 2 } as React.CSSProperties}>
-                  Enter the available measurements to generate a modelled probability estimate from the trained diagnostic model.
+                  Enter the available measurements to generate a research estimate of existing significant obstructive CAD.
                 </p>
               </div>
               <EcgTrace className="ax-intro-ecg" />

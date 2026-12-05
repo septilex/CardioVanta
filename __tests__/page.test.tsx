@@ -137,6 +137,7 @@ describe('CardioVanta Page Skeleton', () => {
       expect(screen.getByText(/No threshold applied/i)).toBeInTheDocument();
       expect(screen.getByText(/Test explanation note/i)).toBeInTheDocument();
       expect(screen.getByText(/Features outside observed development-data range/i)).toBeInTheDocument();
+      expect(screen.getByText(/not a diagnosis or a prediction of future cardiovascular events/i)).toBeInTheDocument();
     });
   });
 

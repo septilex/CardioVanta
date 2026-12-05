@@ -9,7 +9,7 @@ import { NAV_BACK, NAV_LATERAL } from "../../lib/motion";
 export const metadata: Metadata = {
   title: "Research & Evidence | CardioVanta",
   description:
-    "What CardioVanta has investigated, measured and established about its cardiovascular risk model, with sources.",
+    "Evidence and limitations for a research model estimating existing significant obstructive CAD, with sources.",
 };
 
 /** Every source below is a tracked file on the project's GitHub branch. */
@@ -83,7 +83,7 @@ const ERAS: { name: string; items: Milestone[] }[] = [
         status: "done",
         body: (
           <>
-            The model&apos;s probability column had meant <em>no</em> disease: a textbook high-risk profile scored 1.4%.
+            The model&apos;s probability column had meant <em>no</em> disease: a synthetic profile with signs associated with CAD scored 1.4%.
             Disease orientation is now declared per model and mapped explicitly, and chest-pain labels were corrected.
           </>
         ),
@@ -418,7 +418,7 @@ export default function ResearchPage() {
               <h3>Why calibration matters</h3>
               <p>
                 A calibrated 30% should mean that about 30 in 100 similar patients had the disease. Without calibration a
-                number can rank patients well and still overstate or understate their risk.
+                number can rank patients well and still overstate or understate the frequency of CAD presence.
               </p>
             </article>
             <article className="doc-card reveal">

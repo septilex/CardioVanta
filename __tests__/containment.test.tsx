@@ -91,7 +91,7 @@ describe('Prediction containment (switch closed)', () => {
 
   it('keeps the landing page and its links working', () => {
     render(<LandingPage />);
-    expect(screen.getByText(/Understand the signals behind cardiovascular risk/i)).toBeInTheDocument();
+    expect(screen.getByText(/Understand a research estimate of existing coronary artery disease/i)).toBeInTheDocument();
     const links = screen.getAllByRole('link', { name: /HEART ANALYSIS/i });
     expect(links.length).toBeGreaterThan(0);
     links.forEach(link => expect(link.getAttribute('href')).toBe('/assessment'));
