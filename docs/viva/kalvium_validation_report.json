@@ -80,23 +80,23 @@
           "symbols": [
             {
               "symbol": "create_feedback",
-              "line": 90
+              "line": 114
             },
             {
               "symbol": "read_feedback",
-              "line": 146
+              "line": 172
             },
             {
               "symbol": "update_feedback",
-              "line": 158
+              "line": 184
             },
             {
               "symbol": "delete_feedback",
-              "line": 181
+              "line": 210
             },
             {
               "symbol": "_authorise",
-              "line": 76
+              "line": 100
             }
           ]
         },
@@ -121,7 +121,7 @@
             },
             {
               "symbol": "public_view",
-              "line": 84
+              "line": 95
             }
           ]
         },
@@ -130,15 +130,15 @@
           "symbols": [
             {
               "symbol": "FEEDBACK_SCHEMA",
-              "line": 5
+              "line": 12
             },
             {
               "symbol": "EVENT_SCHEMA",
-              "line": 19
+              "line": 27
             },
             {
               "symbol": "setup",
-              "line": 31
+              "line": 51
             }
           ]
         }
@@ -149,15 +149,15 @@
           "tests": [
             {
               "name": "test_full_crud_cycle",
-              "line": 115
+              "line": 120
             },
             {
               "name": "test_changes_need_the_right_token",
-              "line": 148
+              "line": 154
             },
             {
               "name": "test_unknown_or_malformed_ids_are_404",
-              "line": 159
+              "line": 165
             },
             {
               "name": "test_only_a_hash_of_the_edit_token_is_kept",
@@ -169,7 +169,7 @@
             },
             {
               "name": "test_embedded_metadata_and_referenced_events_are_enforced_by_the_validators",
-              "line": 202
+              "line": 208
             }
           ]
         }
@@ -206,23 +206,23 @@
           "symbols": [
             {
               "symbol": "create_feedback",
-              "line": 90
+              "line": 114
             },
             {
               "symbol": "read_feedback",
-              "line": 146
+              "line": 172
             },
             {
               "symbol": "update_feedback",
-              "line": 158
+              "line": 184
             },
             {
               "symbol": "delete_feedback",
-              "line": 181
+              "line": 210
             },
             {
               "symbol": "_error",
-              "line": 46
+              "line": 53
             }
           ]
         },
@@ -252,7 +252,7 @@
           "symbols": [
             {
               "symbol": "WorkspaceBodyLimit",
-              "line": 5
+              "line": 7
             }
           ]
         }
@@ -300,11 +300,11 @@
             },
             {
               "name": "test_unknown_or_malformed_ids_are_404",
-              "line": 159
+              "line": 165
             },
             {
               "name": "test_changes_need_the_right_token",
-              "line": 148
+              "line": 154
             },
             {
               "name": "test_invalid_feedback_is_rejected_before_any_storage",
@@ -363,19 +363,19 @@
           "symbols": [
             {
               "symbol": "FEEDBACK_SCHEMA",
-              "line": 5
+              "line": 12
             },
             {
               "symbol": "EVENT_SCHEMA",
-              "line": 19
+              "line": 27
             },
             {
               "symbol": "EVENTS",
-              "line": 4
+              "line": 10
             },
             {
               "symbol": "setup",
-              "line": 31
+              "line": 51
             }
           ]
         },
@@ -384,15 +384,15 @@
           "symbols": [
             {
               "symbol": "create_feedback",
-              "line": 90
+              "line": 114
             },
             {
               "symbol": "update_feedback",
-              "line": 158
+              "line": 184
             },
             {
               "symbol": "delete_feedback",
-              "line": 181
+              "line": 210
             }
           ]
         }
@@ -412,7 +412,7 @@
           "tests": [
             {
               "name": "test_embedded_metadata_and_referenced_events_are_enforced_by_the_validators",
-              "line": 202
+              "line": 208
             }
           ]
         }
@@ -432,7 +432,7 @@
           "symbols": [
             {
               "symbol": "feedback_summary",
-              "line": 108
+              "line": 134
             }
           ]
         }
@@ -443,15 +443,15 @@
           "tests": [
             {
               "name": "test_summary_aggregates_per_section",
-              "line": 165
+              "line": 171
             },
             {
               "name": "test_filtered_summary_uses_match_before_group_and_counts_correctly",
-              "line": 184
+              "line": 190
             },
             {
               "name": "test_invalid_summary_filter_is_rejected",
-              "line": 197
+              "line": 203
             }
           ]
         }
@@ -471,19 +471,19 @@
           "symbols": [
             {
               "symbol": "setup",
-              "line": 31
+              "line": 51
             },
             {
               "symbol": "\"feedback_section_created\"",
-              "line": 43
+              "line": 74
             },
             {
               "symbol": "\"feedback_version_created\"",
-              "line": 44
+              "line": 75
             },
             {
               "symbol": "\"events_parent_created\"",
-              "line": 45
+              "line": 76
             }
           ]
         },
@@ -516,11 +516,11 @@
           "tests": [
             {
               "name": "test_section_index_is_named_ascending_and_idempotent",
-              "line": 175
+              "line": 181
             },
             {
               "name": "test_filtered_summary_uses_match_before_group_and_counts_correctly",
-              "line": 184
+              "line": 190
             }
           ]
         }
@@ -639,15 +639,15 @@
           "symbols": [
             {
               "symbol": "create_feedback",
-              "line": 90
+              "line": 114
             },
             {
               "symbol": "update_feedback",
-              "line": 158
+              "line": 184
             },
             {
               "symbol": "delete_feedback",
-              "line": 181
+              "line": 210
             }
           ]
         }
@@ -680,7 +680,7 @@
           "tests": [
             {
               "name": "test_mongo_transaction_rolls_back_parent_when_event_insert_fails",
-              "line": 236
+              "line": 242
             }
           ]
         },
@@ -781,7 +781,7 @@
           "symbols": [
             {
               "symbol": "WorkspaceBodyLimit",
-              "line": 5
+              "line": 7
             }
           ]
         },
@@ -799,11 +799,11 @@
           "symbols": [
             {
               "symbol": "_object_id",
-              "line": 70
+              "line": 94
             },
             {
               "symbol": "FeedbackCreate",
-              "line": 33
+              "line": 40
             }
           ]
         },
@@ -864,7 +864,7 @@
             },
             {
               "name": "test_frontend_never_injects_raw_html",
-              "line": 167
+              "line": 172
             }
           ]
         },
@@ -1048,7 +1048,7 @@
           "tests": [
             {
               "name": "test_real_postgres_cron_is_idempotent_under_concurrent_invocations",
-              "line": 227
+              "line": 232
             }
           ]
         },
@@ -1108,11 +1108,11 @@
           "symbols": [
             {
               "symbol": "dynamic",
-              "line": 11
+              "line": 12
             },
             {
               "symbol": "PlatformStatusPage",
-              "line": 13
+              "line": 14
             }
           ]
         },
@@ -1205,11 +1205,11 @@
           "symbols": [
             {
               "symbol": "research_feedback",
-              "line": 123
+              "line": 149
             },
             {
               "symbol": "feedback_summary",
-              "line": 108
+              "line": 134
             }
           ]
         }
@@ -1237,7 +1237,7 @@
           "tests": [
             {
               "name": "test_filtered_summary_uses_match_before_group_and_counts_correctly",
-              "line": 184
+              "line": 190
             }
           ]
         }
@@ -1631,11 +1631,11 @@
           "symbols": [
             {
               "symbol": "workspaceRequest",
-              "line": 11
+              "line": 84
             },
             {
               "symbol": "refreshAccount",
-              "line": 24
+              "line": 118
             }
           ]
         },
@@ -1701,11 +1701,11 @@
           "tests": [
             {
               "name": "controlled sign-in submits credentials and displays a safe error",
-              "line": 25
+              "line": 28
             },
             {
               "name": "research CSV workflow creates a batch and submits multipart data",
-              "line": 53
+              "line": 56
             }
           ]
         },
@@ -1718,7 +1718,7 @@
             },
             {
               "name": "clears state when reset is clicked during loading",
-              "line": 181
+              "line": 177
             }
           ]
         }
@@ -1897,11 +1897,11 @@
           "symbols": [
             {
               "symbol": "workspaceRequest",
-              "line": 11
+              "line": 84
             },
             {
               "symbol": "refreshAccount",
-              "line": 24
+              "line": 118
             }
           ]
         },
@@ -1975,11 +1975,11 @@
           "symbols": [
             {
               "symbol": "_error",
-              "line": 46
+              "line": 53
             },
             {
               "symbol": "_with_store",
-              "line": 56
+              "line": 63
             }
           ]
         },
@@ -2036,15 +2036,15 @@
           "symbols": [
             {
               "symbol": "FEEDBACK_SCHEMA",
-              "line": 5
+              "line": 12
             },
             {
               "symbol": "EVENT_SCHEMA",
-              "line": 19
+              "line": 27
             },
             {
               "symbol": "setup",
-              "line": 31
+              "line": 51
             }
           ]
         },
@@ -2053,11 +2053,11 @@
           "symbols": [
             {
               "symbol": "FeedbackCreate",
-              "line": 33
+              "line": 40
             },
             {
               "symbol": "FeedbackUpdate",
-              "line": 40
+              "line": 47
             }
           ]
         }
@@ -2072,7 +2072,7 @@
             },
             {
               "name": "test_embedded_metadata_and_referenced_events_are_enforced_by_the_validators",
-              "line": 202
+              "line": 208
             }
           ]
         },
@@ -2166,18 +2166,18 @@
       "concept": "Prompt engineering",
       "points": 0.2,
       "status": "FULL",
-      "primary_source": "backend/app/ai/prompts/explanation_v1.py",
+      "primary_source": "backend/app/ai/prompts/explanation_v2.py",
       "sources": [
         {
-          "path": "backend/app/ai/prompts/explanation_v1.py",
+          "path": "backend/app/ai/prompts/explanation_v2.py",
           "symbols": [
             {
               "symbol": "VERSION",
-              "line": 2
+              "line": 8
             },
             {
               "symbol": "SYSTEM",
-              "line": 3
+              "line": 9
             }
           ]
         },
@@ -2186,7 +2186,7 @@
           "symbols": [
             {
               "symbol": "provider_parse",
-              "line": 20
+              "line": 23
             }
           ]
         }
@@ -2242,7 +2242,7 @@
           "symbols": [
             {
               "symbol": "explain",
-              "line": 33
+              "line": 36
             }
           ]
         }
@@ -2310,7 +2310,7 @@
           "tests": [
             {
               "name": "controlled sign-in submits credentials and displays a safe error",
-              "line": 25
+              "line": 28
             }
           ]
         },
@@ -2360,11 +2360,11 @@
           "symbols": [
             {
               "symbol": "AppSidebar",
-              "line": 84
+              "line": 85
             },
             {
               "symbol": "MobileNav",
-              "line": 125
+              "line": 127
             }
           ]
         }
@@ -2384,7 +2384,7 @@
           "tests": [
             {
               "name": "disabled accounts preserve public assessment access",
-              "line": 17
+              "line": 20
             }
           ]
         }
@@ -2578,11 +2578,11 @@
           "tests": [
             {
               "name": "research CSV workflow creates a batch and submits multipart data",
-              "line": 53
+              "line": 56
             },
             {
               "name": "oversized uploads are rejected before a batch is created",
-              "line": 69
+              "line": 72
             }
           ]
         }
@@ -2655,11 +2655,11 @@
           "tests": [
             {
               "name": "support checkout failure keeps a retryable UI",
-              "line": 85
+              "line": 88
             },
             {
               "name": "support displays disabled configuration honestly",
-              "line": 79
+              "line": 82
             }
           ]
         }

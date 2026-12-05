@@ -10,7 +10,7 @@ status implements GET /api/v1/ai/status. Disabled/missing configuration returns 
 Rate limits return 429, timeouts 504, unavailable provider 503, invalid output 502.
 
 ## Prompt engineering
-backend/app/ai/prompts/explanation_v1.py: SYSTEM and VERSION are version-controlled.
+backend/app/ai/prompts/explanation_v2.py: SYSTEM and VERSION are version-controlled.
 A fixed system role separates instructions from consistently serialized JSON data.
 No free-form user instructions, tools, clinical records or identifiers are accepted.
 Feature names and contribution directions are allowlisted. Inputs are bounded to 8 KiB,
@@ -53,7 +53,7 @@ Example POST body:
 ```
 Success returns summary, prediction_interpretation, contributing_factors (each with
 plain_language_explanation), limitations, recommended_next_step, disclaimer and
-prompt_version=explanation-v1. Error example: HTTP 503 with
+prompt_version=explanation-v2. Error example: HTTP 503 with
 {"code":"AI_UNAVAILABLE","detail":"AI explanation is unavailable."}.
 
 ## Tests and limitations

@@ -58,8 +58,8 @@
     "category": "AI App Engineering —",
     "points": 0.2,
     "initial": "FULL",
-    "evidence": "Prompt engineering is implemented in backend/app/ai/prompts/explanation_v1.py (VERSION = explanation-v1 and fixed SYSTEM role instructing plain-English educational explanations, separating untrusted JSON data from instructions, prohibiting tool calls/diagnosis, and enforcing exact feature/direction alignment).",
-    "source": "backend/app/ai/prompts/explanation_v1.py",
+    "evidence": "Prompt engineering is implemented in backend/app/ai/prompts/explanation_v2.py (VERSION = explanation-v2 and fixed SYSTEM role instructing plain-English educational explanations, separating untrusted JSON data from instructions, prohibiting tool calls/diagnosis, and enforcing exact feature/direction alignment).",
+    "source": "backend/app/ai/prompts/explanation_v2.py",
     "symbol": "SYSTEM, VERSION",
     "tests": "backend/tests/test_ai_explanation.py",
     "meaning": "Prompt engineering constrains tone, scope and trust boundaries so generated explanations do not become clinical advice.",
@@ -70,7 +70,7 @@
     "limitation": "Prompt controls reduce output drift but cannot alone prove medical accuracy of generated prose.",
     "source_refs": [
       {
-        "path": "backend/app/ai/prompts/explanation_v1.py",
+        "path": "backend/app/ai/prompts/explanation_v2.py",
         "symbols": [
           "VERSION",
           "SYSTEM"

@@ -43,7 +43,7 @@ proof(1, "backend/app/ai/client.py", "available, provider_parse, explain", "back
       "Run the mocked provider success, timeout and invalid-output tests; configure Redis and OpenAI, request a prediction token, then request its explanation. Replaying a completed token returns 429.",
       "LLM_ENABLED=true, OPENAI_API_KEY, OPENAI_MODEL, AI_SIGNING_KEY, REDIS_URL",
       "Shared Redis reservation verified against real Redis (one of 12 concurrent reservations wins). The OpenAI provider itself is mocked; a live call needs the owner's API key.", CREDENTIALS)
-proof(2, "backend/app/ai/prompts/explanation_v1.py", "SYSTEM, VERSION", "backend/tests/test_ai_explanation.py",
+proof(2, "backend/app/ai/prompts/explanation_v2.py", "SYSTEM, VERSION", "backend/tests/test_ai_explanation.py",
       "Prompt engineering constrains tone, scope and trust boundaries so generated explanations do not become clinical advice.",
       "Open SYSTEM alongside provider_parse; inspect the separate system/user messages and the tests for invalid provider responses. Explain why user content cannot replace the system instructions.")
 proof(3, "backend/app/ai/schemas.py", "ExplanationContent, ExplanationResponse", "backend/tests/test_ai_explanation.py",
@@ -635,10 +635,10 @@ catalog_ref(
 )
 catalog_ref(
     2,
-    "Prompt engineering is implemented in backend/app/ai/prompts/explanation_v1.py (VERSION = explanation-v1 and "
+    "Prompt engineering is implemented in backend/app/ai/prompts/explanation_v2.py (VERSION = explanation-v2 and "
     "fixed SYSTEM role instructing plain-English educational explanations, separating untrusted JSON data from "
     "instructions, prohibiting tool calls/diagnosis, and enforcing exact feature/direction alignment).",
-    [("backend/app/ai/prompts/explanation_v1.py", ["VERSION", "SYSTEM"]),
+    [("backend/app/ai/prompts/explanation_v2.py", ["VERSION", "SYSTEM"]),
      ("backend/app/ai/client.py", ["provider_parse"])],
     [("backend/tests/test_ai_explanation.py", ["test_prompt", "test_invalid"])],
     "Prompt controls reduce output drift but cannot alone prove medical accuracy of generated prose.",
@@ -1048,12 +1048,12 @@ EXTRA_ASSESSOR_CONCEPTS = [
      "test_success (verifies single JSON ExplanationResponse, not HTTP SSE streaming)",
      "N/A", "LLM HTTP/SSE streaming is not implemented (`chat.completions.parse` returns a single JSON response); WebSocket frames exist only for import progress in `realtime.py`.",
      "PRD §2", "HLD §11, §14", "LLD §10, §13"),
-    ("Function calling / tool use", "—", MISSING, "backend/app/ai/prompts/explanation_v1.py", "SYSTEM (explicitly forbids tool use)",
+    ("Function calling / tool use", "—", MISSING, "backend/app/ai/prompts/explanation_v2.py", "SYSTEM (explicitly forbids tool use)",
      "backend/tests/test_ai_explanation.py",
      "test_prompt",
-     "N/A", "OpenAI function calling / tool definitions are not implemented; `explanation_v1.py` explicitly forbids tool execution.",
+     "N/A", "OpenAI function calling / tool definitions are not implemented; `explanation_v2.py` explicitly forbids tool execution.",
      "PRD §2", "HLD §11", "LLD §13"),
-    ("RAG — embeddings and vector retrieval", "—", MISSING, "backend/app/ai/prompts/explanation_v1.py", "SYSTEM (fixed prompt only, no vector store)",
+    ("RAG — embeddings and vector retrieval", "—", MISSING, "backend/app/ai/prompts/explanation_v2.py", "SYSTEM (fixed prompt only, no vector store)",
      "backend/tests/test_ai_explanation.py",
      "test_prompt",
      "N/A", "Embeddings, vector indexes, and retrieval-augmented generation are not implemented.",
@@ -1063,7 +1063,7 @@ EXTRA_ASSESSOR_CONCEPTS = [
      "test_success; test_refusal; test_schema_constraints; test_endpoint_rejects_before_provider",
      "Mocked OpenAI SDK transport", "Contract, refusal, and schema tests pass against mocked transport, but no multi-prompt clinical prose benchmark dataset exists.",
      "PRD §4, §12", "HLD §11", "LLD §13, §15"),
-    ("Prompt injection awareness and defenses", "—", FULL, "backend/app/ai/prompts/explanation_v1.py", "SYSTEM, VERSION; ai/schemas.py ExplanationRequest; ai/security.py verify",
+    ("Prompt injection awareness and defenses", "—", FULL, "backend/app/ai/prompts/explanation_v2.py", "SYSTEM, VERSION; ai/schemas.py ExplanationRequest; ai/security.py verify",
      "backend/tests/test_ai_explanation.py; backend/tests/test_ai_security.py",
      "test_invalid; test_prompt; test_endpoint_rejects_before_provider; test_claim_validation",
      "AI_SIGNING_KEY (>=32 chars), REDIS_URL or AI_USAGE_DB", "Unvalidated free text is never accepted; prompt injects untrusted derived JSON behind signed capability JWTs and checks output factor/direction parity.",

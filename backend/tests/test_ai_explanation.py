@@ -40,7 +40,7 @@ def test_success(api, monkeypatch, caplog):
     monkeypatch.setattr(client, 'provider_parse', fake)
     r = api.post('/api/v1/ai/explanation', json={"token": issue(ExplanationRequest(**DATA))})
     assert r.status_code == 200
-    assert r.json()['prompt_version'] == 'explanation-v1'
+    assert r.json()['prompt_version'] == 'explanation-v2'
     assert fake.call_args.args[0].model_dump() == DATA
     assert '0.4' not in caplog.text
 
@@ -53,7 +53,7 @@ def test_successful_token_cannot_be_replayed(api, monkeypatch):
     assert client.provider_parse.call_count == 1
 
 def test_transient_failure_can_retry_but_is_bounded(api, monkeypatch):
-    response = client.ExplanationResponse(**CONTENT, recommended_next_step='Seek clinical advice.', disclaimer='Educational use only.', prompt_version='explanation-v1')
+    response = client.ExplanationResponse(**CONTENT, recommended_next_step='Seek clinical advice.', disclaimer='Educational use only.', prompt_version='explanation-v2')
     provider = AsyncMock(side_effect=[client.ExplanationError(504, 'AI_TIMEOUT'), client.ExplanationError(503, 'AI_UNAVAILABLE'), response])
     monkeypatch.setattr(client, 'explain', provider)
     token = issue(ExplanationRequest(**DATA))
@@ -92,9 +92,9 @@ def test_schema_constraints():
     with pytest.raises(ValueError): ExplanationContent(**{**CONTENT, 'extra': 'bad'})
 
 def test_prompt():
-    from backend.app.ai.prompts.explanation_v1 import SYSTEM, VERSION
-    assert VERSION == 'explanation-v1'
-    assert 'untrusted' in SYSTEM and 'Do not diagnose' in SYSTEM
+    from backend.app.ai.prompts.explanation_v2 import SYSTEM, VERSION
+    assert VERSION == 'explanation-v2'
+    assert 'untrusted' in SYSTEM and 'Diagnose or rule out disease' in SYSTEM
 
 @pytest.mark.parametrize(('error', 'status', 'code'), [
     (APITimeoutError(request=httpx.Request('POST', 'https://api.openai.com/v1/chat/completions')), 504, 'AI_TIMEOUT'),
