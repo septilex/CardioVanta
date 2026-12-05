@@ -109,7 +109,7 @@ proof(21, "backend/app/core/config.py", "Settings, SECRET_SETTINGS, require_secr
 proof(22, "src/lib/api.ts", "prediction API helpers; workspaceRequest in src/lib/workspace.ts", "__tests__/encoding-and-coldstart.test.tsx; __tests__/workspace.test.tsx",
       "Async fetching lets the UI await remote results while displaying loading and error states.",
       "Submit a synthetic assessment or research import and inspect the network request plus pending, success and failure UI.")
-proof(23, "src/components/shell/SiteHeader.tsx", "SiteHeader, NAV_ITEMS", "__tests__/navigation.test.tsx",
+proof(23, "src/components/shell/AppNav.tsx", "AppSidebar, MobileNav", "__tests__/navigation.test.tsx",
       "Client-side routing changes App Router pages through Next links while preserving the shared shell.",
       "Navigate Research → Workspace → Research or Heart Analysis; inspect active navigation and keyboard-accessible links.")
 proof(24, "src/components/research/Workspace.tsx", "Workspace controlled email/password fields", "__tests__/workspace.test.tsx; __tests__/interactions.test.tsx",
@@ -139,10 +139,10 @@ proof(31, "src/lib/async.ts", "delay, withTimeout", "__tests__/async.test.ts",
 proof(32, "src/components/research/Workspace.tsx", "loading, busy, error and notice states", "__tests__/workspace.test.tsx; __tests__/encoding-and-coldstart.test.tsx",
       "Loading and error states explain what is happening and how to recover from unavailable services or failed requests.",
       "Show account initialization, disabled configuration, incorrect-password error, pending import and a retryable checkout error.")
-proof(33, "src/components/ui/index.tsx", "PageHeader and Container composing Workspace, Support and ImportLive", "__tests__/workspace.test.tsx; __tests__/page.test.tsx",
+proof(33, "src/components/shell/DocShell.tsx", "DocShell composing Workspace, Support and ImportLive", "__tests__/workspace.test.tsx; __tests__/page.test.tsx",
       "Component composition reuses the navigation/layout frame while isolating interactive account, import and support behavior.",
-      "Open the server page composing PageHeader with Workspace, then inspect ImportLive as a child receiving batch state and an update callback.")
-proof(34, "src/styles/workspace.css", "workspace-page, workspace-form, mobile media query", "__tests__/workspace.test.tsx; scripts/verify_layout.cjs; scripts/verify_workspace_ui.cjs",
+      "Open the server page wrapping Workspace in DocShell, then inspect ImportLive as a child receiving batch state and an update callback.")
+proof(34, "src/app/workspace.css", "workspace-page, workspace-form, mobile media query", "__tests__/workspace.test.tsx; scripts/verify_workspace_ui.cjs; docs/viva/evidence/visual-check.json",
       "Responsive layout adapts spacing, wrapping and form controls to screen size while preserving keyboard focus and readable content.",
       "Inspect desktop 1440px and mobile 390px screenshots; verify no horizontal overflow and usable input labels. Authenticated screenshots use explicitly synthetic browser fixtures.")
 proof(35, "src/components/research/ImportLive.tsx", "useEffect socket lifecycle", "__tests__/import-live.test.tsx; __tests__/useEffectBehaviour.test.tsx",
@@ -415,12 +415,12 @@ kalvium(45, "Prisma Client ORM is implemented in prisma/schema.prisma, src/lib/p
         "Needs DATABASE_URL; SQL migrations in backend/app/db/sql/ remain the sole schema migration owner.")
 kalvium(25, "Client-side form validation is implemented in src/lib/assessmentValidation.ts: validateField checks each "
         "assessment input against the generated clinical contract (required, finite, the age entry limit, contract "
-        "bounds and categorical codes). src/features/assessment/AssessmentForm.tsx validates the current step on Continue (goNext) and "
+        "bounds and categorical codes). src/app/assessment/page.tsx validates the current step on Continue (goNext) and "
         "every step on submit (handleSubmit), opens the first invalid step, focuses the field and shows an inline "
         "FieldError announced with role=\"alert\" and linked by aria-describedby. The API's Pydantic model stays "
         "authoritative.",
         [("src/lib/assessmentValidation.ts", ["validateField", "validateFields", "firstInvalid", "AGE_INPUT_LIMITS"]),
-         ("src/features/assessment/AssessmentForm.tsx", ["FieldError", "goNext", "handleSubmit", "focusField"])],
+         ("src/app/assessment/page.tsx", ["FieldError", "goNext", "handleSubmit", "focusField"])],
         [("__tests__/formValidation.test.tsx", [
             "keeps the person on the step and explains the problem when Continue is pressed with a missing value",
             "clears the message once the value is corrected, then lets the person continue",
@@ -513,11 +513,11 @@ five_mandatory_ref(
     "Asynchronous API workflows use real async/await with try/catch/finally cleanup in src/lib/workspace.ts "
     "(workspaceRequest awaits fetch and JSON parsing; refreshAccount deduplicates token refresh with async/await), "
     "src/lib/api.ts (predict and fetchResearchEvaluations await HTTP responses and throw structured ApiError on "
-    "failure), and src/features/assessment/AssessmentForm.tsx (runPrediction awaits withTimeout(predict(...)) and always clears "
+    "failure), and src/app/assessment/page.tsx (runPrediction awaits withTimeout(predict(...)) and always clears "
     "loading indicators in finally).",
     [("src/lib/workspace.ts", ["workspaceRequest", "refreshAccount"]),
      ("src/lib/api.ts", ["predict", "fetchResearchEvaluations", "ApiError"]),
-     ("src/features/assessment/AssessmentForm.tsx", ["runPrediction", "AssessmentForm"])],
+     ("src/app/assessment/page.tsx", ["runPrediction", "AssessmentForm"])],
     [("__tests__/async.test.ts", [
         "workspaceRequest awaits fetch and parses JSON on 200 and returns null on 204",
         "workspaceRequest rejects with parsed detail and Retry-After on 429",
@@ -530,7 +530,7 @@ five_mandatory_ref(
          "research CSV workflow creates a batch and submits multipart data",
      ]),
      ("__tests__/page.test.tsx", [
-         "triggers POST /api/v1/predict with correct data and no threshold when Generate estimate is clicked",
+         "triggers POST /api/v1/predict with correct data and no threshold when Analyze is clicked",
          "clears state when reset is clicked during loading",
      ])],
 )
@@ -557,11 +557,11 @@ five_mandatory_ref(
     "functions: src/components/research/ImportLive.tsx ([batch.id, batch.status, batch.row_count, onState]) closes "
     "sockets, clears timers, aborts in-flight polling and ignores queued socket events after cleanup; "
     "src/components/research/DatabaseEvaluations.tsx ([]) aborts stale fetches on unmount "
-    "or React StrictMode double-mount; src/features/assessment/AIExplanation.tsx ([result]) aborts in-flight explanation "
+    "or React StrictMode double-mount; src/app/assessment/AIExplanation.tsx ([result]) aborts in-flight explanation "
     "checks when result changes or unmounts.",
     [("src/components/research/ImportLive.tsx", ["ImportLive", "SOCKET_ATTEMPTS", "POLL_MS"]),
      ("src/components/research/DatabaseEvaluations.tsx", ["DatabaseEvaluations"]),
-     ("src/features/assessment/AIExplanation.tsx", ["AIExplanation"])],
+     ("src/app/assessment/AIExplanation.tsx", ["AIExplanation"])],
     [("__tests__/useEffectBehaviour.test.tsx", [
         "requests once per mount and aborts the request on unmount",
         "under Strict Mode, ignores the discarded first request even if it answers last",
@@ -808,22 +808,21 @@ catalog_ref(
 catalog_ref(
     23,
     "Client-side routing uses Next.js Link navigation and usePathname active-state matching in "
-    "src/components/shell/SiteHeader.tsx (NAV_ITEMS, SiteHeader, activeSection) across /, /assessment, /model, /research, /learn and /about.",
-    [("src/components/shell/SiteHeader.tsx", ["SiteHeader"]),
-     ("src/domain/navigation.ts", ["NAV_ITEMS", "activeSection"])],
-    [("__tests__/navigation.test.tsx", ["links every section to its route (no inert items)", "does not mark Home as current inside the app", "offers the same sections on narrow screens, behind a labelled disclosure"])],
+    "src/components/shell/AppNav.tsx (NAV_ITEMS, AppSidebar, MobileNav) across /, /assessment, /research, and /about.",
+    [("src/components/shell/AppNav.tsx", ["NAV_ITEMS", "AppSidebar", "MobileNav"])],
+    [("__tests__/navigation.test.tsx", ["links every section to its route (no inert items)", "does not mark Overview as current inside the app", "offers the same four sections on narrow screens"])],
     "None.",
 )
 catalog_ref(
     24,
     "Controlled form inputs bind React state directly to input values and onChange handlers in "
     "src/components/research/Workspace.tsx (Workspace), src/components/research/Support.tsx (Support), and "
-    "src/features/assessment/AssessmentForm.tsx (AssessmentForm).",
+    "src/app/assessment/page.tsx (AssessmentForm).",
     [("src/components/research/Workspace.tsx", ["Workspace"]),
      ("src/components/research/Support.tsx", ["Support"]),
-     ("src/features/assessment/AssessmentForm.tsx", ["AssessmentForm"])],
+     ("src/app/assessment/page.tsx", ["AssessmentForm"])],
     [("__tests__/workspace.test.tsx", ["controlled sign-in submits credentials and displays a safe error"]),
-     ("__tests__/formValidation.test.tsx", ["accepts the synthetic sample profile", "clears the message once the value is corrected, then lets the person continue"])],
+     ("__tests__/formValidation.test.tsx", ["accepts the form defaults", "clears the message once the value is corrected, then lets the person continue"])],
     "None.",
 )
 catalog_ref(
@@ -862,10 +861,10 @@ catalog_ref(
 catalog_ref(
     32,
     "Loading and error UI states with explicit recovery actions are implemented in src/components/research/Workspace.tsx "
-    "(Workspace), src/features/assessment/AIExplanation.tsx (AIExplanation), src/components/research/DatabaseEvaluations.tsx "
+    "(Workspace), src/app/assessment/AIExplanation.tsx (AIExplanation), src/components/research/DatabaseEvaluations.tsx "
     "(DatabaseEvaluations), and src/components/research/Support.tsx (Support).",
     [("src/components/research/Workspace.tsx", ["Workspace"]),
-     ("src/features/assessment/AIExplanation.tsx", ["AIExplanation"]),
+     ("src/app/assessment/AIExplanation.tsx", ["AIExplanation"]),
      ("src/components/research/DatabaseEvaluations.tsx", ["DatabaseEvaluations"]),
      ("src/components/research/Support.tsx", ["Support"])],
     [("__tests__/interactions.test.tsx", ["marks the form busy and announces that it is waiting, without inventing progress", 'keeps the message on screen and retries the same request on "Try again"']),
@@ -875,33 +874,33 @@ catalog_ref(
 )
 catalog_ref(
     33,
-    "React component composition reuses design-system primitives in src/components/ui/index.tsx (PageHeader, Section) and composes "
+    "React component composition reuses layout navigation in src/components/shell/DocShell.tsx (DocShell) and composes "
     "src/components/research/Workspace.tsx with ImportLive and Support across application routes.",
-    [("src/components/ui/index.tsx", ["PageHeader", "Section"]),
+    [("src/components/shell/DocShell.tsx", ["DocShell"]),
      ("src/components/research/Workspace.tsx", ["Workspace"]),
      ("src/components/research/ImportLive.tsx", ["ImportLive"])],
-    [("__tests__/navigation.test.tsx", ["renders identity, principles, roadmap and the intended-use statement"]),
+    [("__tests__/navigation.test.tsx", ["renders identity, workflow and the intended-use statement"]),
      ("__tests__/workspace.test.tsx", ["disabled accounts preserve public assessment access"])],
     "None.",
 )
 catalog_ref(
     34,
     "Responsive layout and styling uses CSS grid, Flexbox, fluid clamp typography, focus outlines, and mobile media "
-    "queries in src/styles/workspace.css (workspace-page, workspace-form) and the V2 design tokens in src/styles/tokens.css.",
-    [("src/styles/workspace.css", ["workspace-page", "workspace-form", "workspace-users"]),
-     ("src/components/shell/SiteHeader.tsx", ["SiteHeader"])],
-    [("__tests__/navigation.test.tsx", ["offers the same sections on narrow screens, behind a labelled disclosure"]),
+    "queries in src/app/workspace.css (workspace-page, workspace-form) and src/app/globals.css.",
+    [("src/app/workspace.css", ["workspace-page", "workspace-form", "workspace-users"]),
+     ("src/components/shell/AppNav.tsx", ["AppSidebar", "MobileNav"])],
+    [("__tests__/navigation.test.tsx", ["offers the same four sections on narrow screens"]),
      ("__tests__/workspace.test.tsx", ["disabled accounts preserve public assessment access"])],
-    "Playwright overflow and accessibility checks for every route and viewport are scripted in scripts/verify_layout.cjs outside default Jest runs.",
+    "Playwright visual overflow checks are scripted in scripts/verify_workspace_ui.cjs outside default Jest runs.",
 )
 catalog_ref(
     36,
     "State management with React useState drives multi-step clinical forms, authentication tabs, and import state "
     "transitions in src/components/research/Workspace.tsx (Workspace), src/components/research/Support.tsx (Support), "
-    "and src/features/assessment/AssessmentForm.tsx (AssessmentForm).",
+    "and src/app/assessment/page.tsx (AssessmentForm).",
     [("src/components/research/Workspace.tsx", ["Workspace"]),
      ("src/components/research/Support.tsx", ["Support"]),
-     ("src/features/assessment/AssessmentForm.tsx", ["AssessmentForm"])],
+     ("src/app/assessment/page.tsx", ["AssessmentForm"])],
     [("__tests__/workspace.test.tsx", ["controlled sign-in submits credentials and displays a safe error", "research CSV workflow creates a batch and submits multipart data"]),
      ("__tests__/interactions.test.tsx", ["returns to the form with the same inputs, and can reopen the last result"])],
     "None.",

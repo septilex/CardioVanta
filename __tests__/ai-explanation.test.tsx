@@ -1,5 +1,5 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import AIExplanation from '../src/features/assessment/AIExplanation';
+import AIExplanation from '../src/app/assessment/AIExplanation';
 import { aiEnabled, explainResult, minimizeResult } from '../src/lib/aiExplanation';
 import type { PredictResponse } from '../src/types';
 jest.mock('../src/lib/aiExplanation', () => ({ ...jest.requireActual('../src/lib/aiExplanation'), aiEnabled: jest.fn(), explainResult: jest.fn() }));

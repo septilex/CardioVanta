@@ -1,26 +1,14 @@
-import type { Metadata } from "next";
-import { ArrowLink, Container, PageHeader } from "../../components/ui";
+import Link from "next/link";
+import { DocShell } from "../../components/shell/DocShell";
 import { Support } from "../../components/research/Support";
-import "../../styles/workspace.css";
+import "../workspace.css";
 
-export const metadata: Metadata = { title: "Support the project" };
-
+export const metadata = { title: "Support the Project | CardioVanta" };
 export default function SupportPage() {
-  return (
-    <>
-      <PageHeader
-        eyebrow="Project support"
-        title="Support the learning behind CardioVanta"
-        lede="A test checkout for voluntary project support. The assessment is free, and support is never connected to an assessment or a medical service."
-      />
-      <div className="workspace-page">
-        <Container>
-          <Support />
-          <div className="cv-actions cv-mt">
-            <ArrowLink href="/about">About CardioVanta</ArrowLink>
-          </div>
-        </Container>
-      </div>
-    </>
-  );
+  return <DocShell section="Project support"><div className="workspace-page">
+    <Link href="/research" className="workspace-link">Back to research</Link>
+    <h1>Support the learning behind CardioVanta</h1>
+    <p className="workspace-intro">Explore a test checkout for voluntary project support. Heart Analysis is free to access, and support is never connected to an assessment or medical service.</p>
+    <Support />
+  </div></DocShell>;
 }

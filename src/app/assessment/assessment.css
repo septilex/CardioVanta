@@ -1,0 +1,3194 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   CARDIOVANTA ASSESSMENT — Exact Reference-Driven UI Recreation
+   Targeting 1440-1680px Desktop Viewports with Full Responsiveness
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ─── Base Color Tokens ─── */
+/* Colour tokens live in src/app/app-shell.css. */
+
+/* ─── Outer Layout ─── */
+.ax-shell {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+  background-color: var(--ax-bg);
+  color: var(--ax-text-main);
+  font-family: var(--cv-font-body), system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+}
+
+/* The sidebar lives in src/app/app-shell.css. */
+/* ═══════════════════════════════════════════════════════════════════════════
+   B. MAIN COLUMN (Center Content + Top Nav)
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.ax-main-col {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--ax-bg);
+}
+
+/* Top Horizontal Header */
+.ax-topbar {
+  height: 52px;
+  padding: 0 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--ax-topbar-border);
+  background: rgba(248, 244, 239, 0.88);
+  backdrop-filter: blur(10px);
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+
+.ax-topbar-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--cv-font-syne), sans-serif;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ax-text-main);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.ax-topbar-back:hover {
+  color: var(--ax-burgundy);
+}
+
+.ax-topbar-back svg {
+  width: 14px;
+  height: 14px;
+}
+
+.ax-topbar-center {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ax-text-subtle);
+  font-weight: 500;
+}
+
+.ax-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.ax-topbar-datetime {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--cv-font-body), sans-serif;
+  font-size: 12px;
+  color: var(--ax-text-muted);
+}
+
+.ax-topbar-date {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.ax-topbar-date svg {
+  width: 13px;
+  height: 13px;
+  color: var(--ax-text-subtle);
+}
+
+.ax-topbar-time {
+  color: var(--ax-text-subtle);
+}
+
+.ax-topbar-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #1A1A1A;
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--cv-font-syne), sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   C. CONTENT BODY (Center Form Area + Right Summary Rail)
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.ax-body-grid {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+}
+
+.ax-center-area {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 18px 36px 24px;
+}
+
+/* ─── Page Introduction ─── */
+.ax-intro {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 12px;
+  gap: 24px;
+}
+
+.ax-intro-left {
+  flex: 1;
+  min-width: 0;
+}
+
+.ax-intro-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ax-crimson);
+  margin-bottom: 4px;
+}
+
+.ax-eyebrow-line {
+  color: var(--ax-crimson);
+  font-weight: bold;
+}
+
+.ax-intro-title {
+  font-family: var(--cv-font-display), Georgia, serif;
+  font-size: clamp(24px, 2.1vw, 30px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  color: var(--ax-text-main);
+  margin-bottom: 4px;
+  display: inline-block;
+  transform: scale(1.05, 0.96);
+  transform-origin: left center;
+  max-width: 98%;
+}
+
+.ax-intro-sub {
+  font-family: var(--cv-font-body), sans-serif;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ax-text-muted);
+  max-width: 820px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   D. FOUR-STAGE STEPPER
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.ax-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  margin-bottom: 14px;
+  gap: 12px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.ax-step-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px 6px;
+  text-align: left;
+  border-radius: 6px;
+  transition: opacity 0.15s ease;
+  white-space: nowrap;
+  outline: none;
+}
+
+.ax-step-btn:focus-visible {
+  outline: 2px solid var(--ax-burgundy);
+  outline-offset: 2px;
+}
+
+.ax-step-btn:hover {
+  opacity: 0.85;
+}
+
+.ax-step-circle {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+}
+
+/* Completed Step */
+.ax-step-btn[data-state="completed"] .ax-step-circle {
+  background-color: #1A1A1A;
+  color: #FFFFFF;
+}
+
+/* Active Step */
+.ax-step-btn[data-state="active"] .ax-step-circle {
+  background-color: var(--ax-burgundy);
+  color: #FFFFFF;
+  box-shadow: 0 0 0 3px rgba(125, 10, 20, 0.15);
+}
+
+/* Upcoming Step */
+.ax-step-btn[data-state="upcoming"] .ax-step-circle {
+  background-color: transparent;
+  border: 1.5px solid #D5CBC0;
+  color: var(--ax-text-subtle);
+}
+
+.ax-step-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.ax-step-name {
+  font-family: var(--cv-font-syne), sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ax-text-main);
+  line-height: 1.25;
+}
+
+.ax-step-btn[data-state="upcoming"] .ax-step-name {
+  color: var(--ax-text-muted);
+}
+
+.ax-step-sub {
+  font-family: var(--cv-font-body), sans-serif;
+  font-size: 11px;
+  color: var(--ax-text-subtle);
+}
+
+.ax-step-line {
+  flex: 1;
+  max-width: 44px;
+  min-width: 18px;
+  height: 1px;
+  background-color: #D9707C;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   E. PRIMARY FORM CARD PANEL
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.ax-form-card {
+  background-color: var(--ax-card-bg);
+  border: 1px solid var(--ax-card-border);
+  border-radius: 10px;
+  padding: 20px 28px 16px;
+  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.025);
+  position: relative;
+  width: 100%;
+}
+
+/* Card Header */
+.ax-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 16px;
+  gap: 20px;
+}
+
+.ax-card-header-left {
+  flex: 1;
+}
+
+.ax-card-step-eyebrow {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ax-crimson);
+  margin-bottom: 4px;
+}
+
+.ax-card-title {
+  font-family: var(--cv-font-display), Georgia, serif;
+  font-size: clamp(22px, 1.9vw, 26px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  color: var(--ax-text-main);
+  margin-bottom: 6px;
+  display: inline-block;
+  transform: scale(1.04, 0.96);
+  transform-origin: left center;
+  max-width: 98%;
+}
+
+.ax-card-desc {
+  font-family: var(--cv-font-body), sans-serif;
+  font-size: 13.5px;
+  color: var(--ax-text-muted);
+  line-height: 1.45;
+}
+
+/* Top-right Section Marker Badge */
+.ax-card-badge {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  flex-shrink: 0;
+  max-width: 300px;
+  text-align: left;
+}
+
+.ax-badge-icon {
+  width: 22px;
+  height: 22px;
+  color: var(--ax-crimson);
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.ax-badge-text-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ax-badge-count {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ax-crimson);
+}
+
+.ax-badge-desc {
+  font-family: var(--cv-font-body), sans-serif;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--ax-text-subtle);
+}
+
+/* ─── Field Grid ─── */
+.ax-fields-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 20px;
+  width: 100%;
+}
+
+/* Individual Field Container */
+.ax-field-box {
+  background-color: var(--ax-field-bg);
+  border: 1px solid var(--ax-field-border);
+  border-radius: 8px;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  transition: border-color 0.15s ease;
+}
+
+.ax-field-box:focus-within {
+  border-color: #D2C4B7;
+}
+
+.ax-field-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  gap: 8px;
+}
+
+.ax-field-label-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ax-field-icon {
+  width: 16px;
+  height: 16px;
+  color: var(--ax-crimson);
+  flex-shrink: 0;
+}
+
+.ax-field-label {
+  font-family: var(--cv-font-syne), sans-serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ax-text-main);
+  cursor: pointer;
+  margin: 0;
+}
+
+.ax-field-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  color: var(--ax-text-subtle);
+  letter-spacing: 0.04em;
+}
+
+/* Input Control & Unit */
+.ax-input-row {
+  display: flex;
+  align-items: center;
+  background-color: var(--ax-input-bg);
+  border: 1px solid var(--ax-input-border);
+  border-radius: 6px;
+  height: 42px;
+  overflow: hidden;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ax-input-row:focus-within {
+  border-color: var(--ax-burgundy);
+  box-shadow: 0 0 0 2px rgba(125, 10, 20, 0.08);
+}
+
+.ax-input-control {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: none;
+  background: transparent;
+  padding: 0 14px;
+  font-family: var(--cv-font-body), sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ax-text-main);
+  outline: none;
+}
+
+.ax-unit-badge {
+  padding: 0 14px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  color: var(--ax-text-muted);
+  border-left: 1px solid #ECE3DA;
+  background-color: #FCFAF7;
+  user-select: none;
+}
+
+/* Dropdown Select */
+.ax-select-wrap {
+  position: relative;
+  background-color: var(--ax-input-bg);
+  border: 1px solid var(--ax-input-border);
+  border-radius: 6px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  transition: border-color 0.15s ease;
+}
+
+.ax-select-wrap:focus-within {
+  border-color: var(--ax-burgundy);
+  box-shadow: 0 0 0 2px rgba(125, 10, 20, 0.08);
+}
+
+.ax-select-control {
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: transparent;
+  padding: 0 36px 0 14px;
+  font-family: var(--cv-font-body), sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ax-text-main);
+  outline: none;
+  cursor: pointer;
+  appearance: none;
+}
+
+.ax-select-chevron {
+  position: absolute;
+  right: 12px;
+  pointer-events: none;
+  width: 14px;
+  height: 14px;
+  color: var(--ax-text-subtle);
+}
+
+/* Helper Text */
+.ax-field-helper {
+  font-family: var(--cv-font-body), sans-serif;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--ax-text-subtle);
+  margin-top: 6px;
+}
+
+/* ─── Interactive Slider Component ─── */
+.ax-slider-container {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ax-slider-track-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 18px;
+}
+
+.ax-slider-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  background: #E8939C;
+  border-radius: 2px;
+  outline: none;
+  cursor: pointer;
+  margin: 0;
+}
+
+.ax-slider-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--ax-burgundy);
+  cursor: pointer;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  transition: transform 0.1s ease;
+}
+
+.ax-slider-range::-webkit-slider-thumb:hover {
+  transform: scale(1.18);
+}
+
+.ax-slider-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--ax-burgundy);
+  cursor: pointer;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+
+.ax-slider-labels {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 10.5px;
+  color: var(--ax-text-subtle);
+  padding: 0 2px;
+}
+
+.ax-slider-curr-val {
+  font-weight: 700;
+  color: var(--ax-text-main);
+  font-size: 11px;
+}
+
+/* ─── Card Footer Actions ─── */
+.ax-card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #ECE3DA;
+  gap: 16px;
+}
+
+.ax-btn-prev {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background-color: transparent;
+  border: 1px solid #D8CFC5;
+  border-radius: 6px;
+  padding: 9px 20px;
+  font-family: var(--cv-font-syne), sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ax-text-main);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.ax-btn-prev:hover:not(:disabled) {
+  background-color: #F5EFE7;
+  border-color: #C8BFB5;
+}
+
+.ax-btn-prev:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.ax-btn-continue {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background-color: var(--ax-burgundy);
+  border: none;
+  border-radius: 6px;
+  padding: 10px 28px;
+  font-family: var(--cv-font-syne), sans-serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #FFFFFF;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  box-shadow: 0 2px 8px rgba(125, 10, 20, 0.18);
+}
+
+.ax-btn-continue:hover {
+  background-color: var(--ax-burgundy-hover);
+  transform: translateY(-1px);
+}
+
+.ax-btn-continue:active {
+  transform: translateY(0);
+}
+
+.ax-final-btn-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ax-btn-reset {
+  background-color: transparent;
+  border: 1px solid #D8CFC5;
+  border-radius: 6px;
+  padding: 10px 20px;
+  font-family: var(--cv-font-syne), sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ax-text-muted);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.ax-btn-reset:hover {
+  background-color: #F5EFE7;
+  color: var(--ax-text-main);
+}
+
+.ax-btn-submit {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background-color: var(--ax-burgundy);
+  border: none;
+  border-radius: 6px;
+  padding: 10px 30px;
+  font-family: var(--cv-font-syne), sans-serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #FFFFFF;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  box-shadow: 0 2px 8px rgba(125, 10, 20, 0.18);
+}
+
+.ax-btn-submit:hover:not(:disabled) {
+  background-color: var(--ax-burgundy-hover);
+  transform: translateY(-1px);
+}
+
+.ax-btn-submit:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   F. RIGHT-HAND ASSESSMENT SUMMARY RAIL
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.ax-summary-rail {
+  width: 295px;
+  min-width: 295px;
+  max-width: 295px;
+  border-left: 1px solid var(--ax-rail-border);
+  background-color: var(--ax-bg);
+  padding: 26px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  position: sticky;
+  top: 52px;
+  height: calc(100vh - 52px);
+  overflow-y: auto;
+}
+
+.ax-rail-section-title {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ax-crimson);
+  margin-bottom: 12px;
+}
+
+/* Donut Progress Widget */
+.ax-progress-widget {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.ax-donut-wrap {
+  width: 62px;
+  height: 62px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ax-donut-svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.ax-donut-bg {
+  stroke: #E8939C;
+}
+
+.ax-donut-fg {
+  stroke: var(--ax-crimson);
+  transition: stroke-dashoffset var(--cv-dur-slow) var(--cv-ease-out);
+}
+
+.ax-donut-text {
+  position: absolute;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ax-text-main);
+}
+
+.ax-progress-counts {
+  display: flex;
+  flex-direction: column;
+}
+
+.ax-recorded-big {
+  font-family: var(--cv-font-syne), sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--ax-text-main);
+  line-height: 1.1;
+}
+
+.ax-recorded-label {
+  font-family: var(--cv-font-body), sans-serif;
+  font-size: 11.5px;
+  color: var(--ax-text-subtle);
+}
+
+/* Four-stage Completion List */
+.ax-rail-stages {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ax-rail-stage-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ax-rail-stage-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.ax-rail-status-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.ax-rail-stage-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ax-rail-stage-title {
+  font-family: var(--cv-font-syne), sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ax-text-main);
+  line-height: 1.25;
+}
+
+.ax-rail-stage-desc {
+  font-family: var(--cv-font-body), sans-serif;
+  font-size: 11px;
+  color: var(--ax-text-subtle);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ax-rail-stage-count {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  color: var(--ax-text-subtle);
+  flex-shrink: 0;
+}
+
+.ax-rail-divider {
+  height: 1px;
+  background-color: var(--ax-rail-border);
+  width: 100%;
+}
+
+/* Current Inputs Summary */
+.ax-inputs-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.ax-edit-link {
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: var(--cv-font-body), sans-serif;
+  font-size: 11.5px;
+  color: var(--ax-text-subtle);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.ax-edit-link:hover {
+  color: var(--ax-burgundy);
+}
+
+.ax-inputs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.ax-input-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+}
+
+.ax-input-item-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ax-text-muted);
+}
+
+.ax-input-item-icon {
+  width: 14px;
+  height: 14px;
+  color: var(--ax-text-subtle);
+  flex-shrink: 0;
+}
+
+.ax-input-item-val {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-weight: 600;
+  color: var(--ax-text-main);
+}
+
+/* Model Configuration */
+.ax-model-config {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ax-config-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 11.5px;
+  gap: 8px;
+}
+
+.ax-config-label {
+  color: var(--ax-text-subtle);
+}
+
+.ax-config-val {
+  font-family: var(--cv-font-syne), sans-serif;
+  font-weight: 600;
+  color: var(--ax-text-main);
+  text-align: right;
+}
+
+/* Medical Notice Card */
+.ax-medical-notice {
+  background-color: var(--ax-crimson-light);
+  border: 1px solid var(--ax-blush-border);
+  border-radius: 8px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ax-notice-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ax-notice-shield {
+  width: 18px;
+  height: 18px;
+  color: var(--ax-crimson);
+  flex-shrink: 0;
+}
+
+.ax-notice-quote {
+  font-family: var(--cv-font-display), Georgia, serif;
+  font-style: italic;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #4D3F37;
+}
+
+.ax-notice-tag {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ax-crimson);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   G. ACCESSIBILITY & TEST COMPATIBILITY
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.ax-stage-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+  padding: 0;
+  margin: -1px;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.ax-final-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+  padding: 0;
+  margin: -1px;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   H. RESULTS SECTIONS (SHAP Attribution & Technical Audit)
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.ax-result-section {
+  margin-top: 40px;
+  background: #FFFFFF;
+  border: 1px solid var(--ax-card-border);
+  border-radius: 10px;
+  padding: 36px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
+}
+
+.ax-result-container {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 36px;
+  align-items: center;
+}
+
+.ax-result-prob-block {
+  text-align: center;
+  padding: 28px;
+  background: var(--ax-field-bg);
+  border: 1px solid var(--ax-field-border);
+  border-radius: 8px;
+}
+
+.ax-result-prob-val {
+  font-family: var(--cv-font-display), Georgia, serif;
+  font-size: 54px;
+  font-weight: 700;
+  color: var(--ax-burgundy);
+  line-height: 1;
+}
+
+.ax-result-prob-val .ax-prob-unit {
+  font-size: 28px;
+  color: var(--ax-crimson);
+  margin-left: 2px;
+}
+
+.ax-result-label {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ax-text-subtle);
+  margin-top: 8px;
+}
+
+.ax-result-info {
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--ax-text-main);
+  margin-bottom: 16px;
+}
+
+.ax-result-threshold {
+  padding: 12px 16px;
+  background: #F8F5F0;
+  border-left: 3px solid var(--ax-burgundy);
+  border-radius: 0 4px 4px 0;
+  font-size: 13px;
+  color: var(--ax-text-muted);
+}
+
+.ax-warning {
+  margin-top: 16px;
+  background: rgba(217, 119, 6, 0.08);
+  border-left: 3px solid #D97706;
+  padding: 12px 16px;
+  border-radius: 0 4px 4px 0;
+  font-size: 13px;
+  color: #92400E;
+}
+
+.ax-shap-section,
+.ax-audit-section {
+  margin-top: 32px;
+  background: #FFFFFF;
+  border: 1px solid var(--ax-card-border);
+  border-radius: 10px;
+  padding: 32px;
+}
+
+.ax-shap-header h2,
+.exp-header h2 {
+  font-family: var(--cv-font-display), Georgia, serif;
+  font-size: 24px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  color: var(--ax-text-main);
+}
+
+.ax-shap-notice,
+.exp-header p {
+  font-size: 13px;
+  color: var(--ax-text-muted);
+  line-height: 1.5;
+  margin-bottom: 24px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   I. RESPONSIVENESS (Narrower Viewports & Mobile)
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@media (max-width: 1200px) {
+  .ax-summary-rail {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .ax-sidebar {
+    display: none;
+  }
+
+  .ax-center-area {
+    padding: 24px 20px 48px;
+  }
+
+  .ax-topbar {
+    padding: 0 20px;
+  }
+
+  .ax-fields-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ax-card-header {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .ax-result-container {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .ax-stepper {
+    gap: 6px;
+  }
+
+  .ax-step-name {
+    font-size: 11px;
+  }
+
+  .ax-step-sub {
+    display: none;
+  }
+
+  .ax-form-card {
+    padding: 20px 18px;
+  }
+
+  .ax-intro {
+    flex-direction: column;
+  }
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   J. ONE-SCREEN LAYOUT
+   On desktop the page is locked to the window: top bar, intro, step tabs and
+   both sidebars stay put. If the window is too short, only the card body
+   (or the results body) scrolls; the card's buttons stay visible.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.ax-panel-off {
+  display: none !important;
+}
+
+.ax-card-body {
+  position: relative;
+}
+
+@media (min-width: 901px) {
+  .ax-shell {
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .ax-main-col {
+    height: 100vh;
+    min-height: 0;
+  }
+
+  .ax-body-grid {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  .ax-center-area {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .ax-intro,
+  .ax-stepper {
+    flex: none;
+  }
+
+  .ax-form-card {
+    display: flex;
+    flex-direction: column;
+    flex: 0 1 auto;
+    min-height: 0;
+  }
+
+  .ax-card-header,
+  .ax-card-actions {
+    flex: none;
+  }
+
+  .ax-card-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    /* room for focus rings so they are not clipped by the scroll box */
+    padding: 3px;
+    margin: -3px;
+    scrollbar-width: thin;
+    scrollbar-color: #D8CFC5 transparent;
+  }
+
+  .ax-results-panel {
+    display: flex;
+    flex-direction: column;
+    flex: 0 1 auto;
+    min-height: 0;
+  }
+
+  .ax-results-head {
+    flex: none;
+  }
+
+  .ax-results-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #D8CFC5 transparent;
+  }
+}
+
+/* ─── Up-next strip (between Previous and Continue) ─── */
+.ax-strip {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--ax-text-muted);
+}
+
+.ax-strip-tag {
+  flex-shrink: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ax-crimson);
+  background-color: var(--ax-crimson-light);
+  border: 1px solid var(--ax-blush-border);
+  border-radius: 999px;
+  padding: 3px 8px;
+}
+
+.ax-strip-text {
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.ax-strip-step {
+  flex-shrink: 0;
+  font-family: var(--cv-font-syne), sans-serif;
+  font-weight: 600;
+  color: var(--ax-text-main);
+}
+
+.ax-strip-fields {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--ax-text-subtle);
+}
+
+.ax-strip-more {
+  flex-shrink: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 10.5px;
+  color: var(--ax-text-subtle);
+}
+
+.ax-strip-mark {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--ax-burgundy);
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.ax-strip--ready .ax-strip-text {
+  font-family: var(--cv-font-syne), sans-serif;
+  font-weight: 600;
+  color: var(--ax-text-main);
+}
+
+.ax-strip-link {
+  flex-shrink: 0;
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: var(--cv-font-body), sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ax-burgundy);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.ax-strip-link:hover {
+  color: var(--ax-burgundy-hover);
+}
+
+/* ─── Results panel (replaces the form card) ─── */
+.ax-results-panel {
+  background-color: var(--ax-card-bg);
+  border: 1px solid var(--ax-card-border);
+  border-radius: 10px;
+  padding: 14px 24px 20px;
+  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.025);
+  width: 100%;
+}
+
+.ax-results-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-bottom: 12px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid #ECE3DA;
+}
+
+.ax-results-back {
+  background-color: transparent;
+  border: 1px solid #D8CFC5;
+  border-radius: 6px;
+  padding: 7px 14px;
+  font-family: var(--cv-font-syne), sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ax-text-main);
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.ax-results-back:hover {
+  background-color: #F5EFE7;
+  border-color: #C8BFB5;
+}
+
+.ax-results-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  background-color: var(--ax-field-bg);
+  border: 1px solid var(--ax-field-border);
+  border-radius: 8px;
+}
+
+.ax-results-tab {
+  background: none;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 14px;
+  font-family: var(--cv-font-syne), sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ax-text-muted);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.ax-results-tab:hover {
+  color: var(--ax-text-main);
+}
+
+.ax-results-tab[aria-selected="true"] {
+  background-color: var(--ax-card-bg);
+  color: var(--ax-burgundy);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.ax-results-back:focus-visible,
+.ax-results-tab:focus-visible,
+.ax-results-new:focus-visible,
+.ax-strip-link:focus-visible {
+  outline: 2px solid var(--ax-burgundy);
+  outline-offset: 2px;
+}
+
+.ax-results-new {
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: var(--cv-font-body), sans-serif;
+  font-size: 12px;
+  color: var(--ax-text-subtle);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.ax-results-new:hover {
+  color: var(--ax-burgundy);
+}
+
+/* Inside the panel the result blocks lose their own card chrome */
+.ax-results-body .ax-result-section,
+.ax-results-body .ax-shap-section,
+.ax-results-body .ax-audit-section {
+  margin-top: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+}
+
+@media (max-width: 600px) {
+  .ax-card-actions {
+    flex-wrap: wrap;
+  }
+
+  .ax-strip {
+    order: -1;
+    flex-basis: 100%;
+    justify-content: flex-start;
+  }
+
+  .ax-results-panel {
+    padding: 14px 16px 18px;
+  }
+}
+
+/* Buttons in the card footer never wrap or shrink; the strip absorbs the squeeze */
+.ax-card-actions .ax-btn-prev,
+.ax-card-actions .ax-btn-continue,
+.ax-card-actions .ax-final-btn-group,
+.ax-card-actions .ax-btn-reset,
+.ax-card-actions .ax-btn-submit {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* Laptop widths: drop the connector lines so all four step tabs fit */
+@media (max-width: 1440px) {
+  .ax-stepper {
+    gap: 4px;
+    justify-content: space-between;
+  }
+
+  .ax-step-line {
+    display: none;
+  }
+}
+
+/* ─── Prediction containment notice (Phase 10; configs/prediction_service.json) ─── */
+.ax-unavailable {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
+  background: var(--ax-bg);
+  color: var(--ax-text-main);
+}
+
+.ax-unavailable-card {
+  width: 100%;
+  max-width: 560px;
+  padding: 40px 36px;
+  background: var(--ax-card-bg);
+  border: 1px solid var(--ax-card-border);
+  border-top: 4px solid var(--ax-crimson);
+  border-radius: 16px;
+  box-shadow: 0 12px 32px rgba(24, 21, 19, 0.06);
+}
+
+.ax-unavailable-logo {
+  display: block;
+  height: 36px;
+  width: auto;
+  margin-bottom: 28px;
+}
+
+.ax-unavailable-eyebrow {
+  margin: 0 0 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ax-crimson);
+}
+
+.ax-unavailable-title {
+  margin: 0 0 16px;
+  font-family: var(--cv-font-display), Georgia, serif;
+  font-size: 1.75rem;
+  line-height: 1.25;
+}
+
+.ax-unavailable-notice {
+  margin: 0 0 12px;
+  padding: 14px 16px;
+  background: var(--ax-crimson-light);
+  border: 1px solid var(--ax-blush-border);
+  border-radius: 10px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.ax-unavailable-detail {
+  margin: 0 0 24px;
+  color: var(--ax-text-muted);
+  line-height: 1.5;
+}
+
+.ax-unavailable-link {
+  display: inline-block;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--ax-burgundy);
+  color: #FFFFFF;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.ax-unavailable-link:hover {
+  background: var(--ax-burgundy-hover);
+}
+
+.ax-unavailable-link:focus-visible,
+.ax-unavailable-logo-link:focus-visible {
+  outline: 3px solid var(--cv-focus);
+  outline-offset: 3px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   K. MOTION & INTERACTION
+   Tokens: src/app/globals.css (--cv-*) mirrored in src/lib/motion.ts.
+   Rule of thumb: entrances use the individual translate/scale properties; hover and press
+   feedback uses transform, so the two always compose instead of overriding each other.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ─── Page entrance: the summary rail settles in just after the main column ─── */
+.ax-summary-rail > * {
+  animation: cv-rise var(--cv-dur-slow) var(--cv-ease-out) both;
+}
+.ax-summary-rail > :nth-child(1) { animation-delay: calc(2 * var(--cv-stagger)); }
+.ax-summary-rail > :nth-child(2) { animation-delay: calc(3 * var(--cv-stagger)); }
+.ax-summary-rail > :nth-child(3) { animation-delay: calc(4 * var(--cv-stagger)); }
+.ax-summary-rail > :nth-child(4) { animation-delay: calc(5 * var(--cv-stagger)); }
+.ax-summary-rail > :nth-child(5) { animation-delay: calc(6 * var(--cv-stagger)); }
+.ax-summary-rail > :nth-child(n + 6) { animation-delay: calc(7 * var(--cv-stagger)); }
+
+/* ─── Step change ───
+   The fields fade in with a stagger. They sit inside a scroll container (.ax-card-body), where any
+   movement makes the browser recompute the scrollable area on every frame (measured: 17 layout passes
+   per step change vs 5 without movement, 4x CPU), so the direction of travel is carried by the card
+   header instead, which is outside the scroller. */
+.ax-fields-grid:not(.ax-stage-hidden) > .ax-field-box {
+  animation: cv-fade var(--cv-dur-base) var(--cv-ease-out) both;
+}
+.ax-fields-grid:not(.ax-stage-hidden) > .ax-field-box:nth-child(2) { animation-delay: var(--cv-stagger-tight); }
+.ax-fields-grid:not(.ax-stage-hidden) > .ax-field-box:nth-child(3) { animation-delay: calc(2 * var(--cv-stagger-tight)); }
+.ax-fields-grid:not(.ax-stage-hidden) > .ax-field-box:nth-child(4) { animation-delay: calc(3 * var(--cv-stagger-tight)); }
+
+/* Card header and up-next strip are re-keyed per step, so this replays on every step change.
+   The header slides from the direction of travel (two fixed keyframe sets keep it on the compositor). */
+@keyframes ax-swap-in {
+  from { opacity: 0; translate: 0 6px; }
+}
+@keyframes ax-header-in {
+  from { opacity: 0; translate: 14px 0; }
+}
+@keyframes ax-header-in-back {
+  from { opacity: 0; translate: -14px 0; }
+}
+.ax-card-header.ax-swap-in {
+  animation: ax-header-in var(--cv-dur-base) var(--cv-ease-out) both;
+}
+.ax-form-card[data-dir="back"] .ax-card-header.ax-swap-in {
+  animation-name: ax-header-in-back;
+}
+.ax-strip,
+.ax-tabpanel:not(.ax-stage-hidden) {
+  animation: ax-swap-in var(--cv-dur-base) var(--cv-ease-out) both;
+}
+
+/* ─── Stepper ─── */
+.ax-step-circle {
+  transition:
+    background-color var(--cv-dur-base) var(--cv-ease-out),
+    border-color var(--cv-dur-base) var(--cv-ease-out),
+    color var(--cv-dur-base) var(--cv-ease-out),
+    transform var(--cv-dur-fast) var(--cv-ease-out);
+}
+.ax-step-btn:hover .ax-step-circle {
+  transform: translateY(-1px);
+}
+.ax-step-btn:active .ax-step-circle {
+  transform: scale(0.94);
+  transition-duration: var(--cv-dur-press);
+}
+.ax-step-check {
+  animation: cv-fade var(--cv-dur-base) var(--cv-ease-out) both;
+}
+.ax-step-line {
+  position: relative;
+  overflow: hidden;
+}
+.ax-step-line::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: var(--ax-text-main);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--cv-dur-slow) var(--cv-ease-out);
+}
+.ax-step-line[data-done="true"]::after {
+  transform: scaleX(1);
+}
+
+/* ─── Buttons ─── */
+.ax-btn-continue,
+.ax-btn-submit {
+  position: relative;
+  overflow: hidden;
+  transition:
+    background-color var(--cv-dur-fast) var(--cv-ease-out),
+    box-shadow var(--cv-dur-base) var(--cv-ease-out),
+    transform var(--cv-dur-fast) var(--cv-ease-out),
+    opacity var(--cv-dur-fast) var(--cv-ease-out);
+}
+.ax-btn-continue:hover,
+.ax-btn-submit:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(125, 10, 20, 0.26);
+}
+.ax-btn-continue:active,
+.ax-btn-submit:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
+  box-shadow: 0 1px 4px rgba(125, 10, 20, 0.2);
+  transition-duration: var(--cv-dur-press);
+}
+
+/* A single light sweep on hover (no loop): it travels once and resets while off-screen. */
+.ax-btn-continue::after,
+.ax-btn-submit::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.2) 50%, transparent 65%);
+  transform: translateX(-120%);
+  pointer-events: none;
+}
+.ax-btn-continue:hover::after,
+.ax-btn-submit:hover:not(:disabled)::after {
+  transform: translateX(120%);
+  transition: transform var(--cv-dur-reveal) var(--cv-ease-out);
+}
+
+.ax-btn-submit[aria-busy="true"] {
+  cursor: progress;
+}
+
+.ax-btn-prev,
+.ax-btn-reset,
+.ax-results-back {
+  transition:
+    background-color var(--cv-dur-fast) var(--cv-ease-out),
+    border-color var(--cv-dur-fast) var(--cv-ease-out),
+    color var(--cv-dur-fast) var(--cv-ease-out),
+    transform var(--cv-dur-fast) var(--cv-ease-out);
+}
+.ax-btn-prev:active:not(:disabled),
+.ax-btn-reset:active,
+.ax-results-back:active {
+  transform: scale(0.97);
+  transition-duration: var(--cv-dur-press);
+}
+
+/* Arrows nudge in the direction they point. */
+.ax-btn-arrow {
+  display: inline-block;
+  transition: translate var(--cv-dur-base) var(--cv-ease-out);
+}
+:is(button, a):hover > .ax-btn-arrow,
+:is(button, a):focus-visible > .ax-btn-arrow {
+  translate: 3px 0;
+}
+:is(button, a):hover > .ax-btn-arrow--back,
+:is(button, a):focus-visible > .ax-btn-arrow--back {
+  translate: -3px 0;
+}
+.ax-topbar-back svg {
+  transition: translate var(--cv-dur-base) var(--cv-ease-out);
+}
+.ax-topbar-back:hover svg,
+.ax-topbar-back:focus-visible svg {
+  translate: -3px 0;
+}
+
+/* One consistent, clearly visible keyboard focus ring across the page. */
+.ax-shell :is(button, a):focus-visible {
+  outline: 2px solid var(--ax-burgundy);
+  outline-offset: 2px;
+}
+
+/* Loading spinner: exists only while a request is in flight. */
+.ax-spinner {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #FFFFFF;
+  animation: cv-spin 0.7s linear infinite;
+}
+.ax-spinner--muted {
+  border-color: rgba(125, 10, 20, 0.16);
+  border-top-color: var(--ax-burgundy);
+}
+
+/* ─── Fields: focus, hover and selection feedback ─── */
+.ax-field-box {
+  transition:
+    border-color var(--cv-dur-fast) var(--cv-ease-out),
+    box-shadow var(--cv-dur-base) var(--cv-ease-out),
+    background-color var(--cv-dur-base) var(--cv-ease-out);
+}
+.ax-field-box:hover {
+  border-color: #DED3C7;
+}
+.ax-field-box:focus-within {
+  border-color: #D2C4B7;
+  background-color: #FFFDFB;
+  box-shadow: 0 4px 14px rgba(24, 21, 19, 0.05);
+}
+.ax-field-icon,
+.ax-field-label {
+  transition: color var(--cv-dur-fast) var(--cv-ease-out), transform var(--cv-dur-base) var(--cv-ease-out);
+}
+.ax-field-box:focus-within .ax-field-icon {
+  transform: scale(1.12);
+}
+.ax-field-box:focus-within .ax-field-label {
+  color: var(--ax-burgundy);
+}
+
+.ax-input-row,
+.ax-select-wrap {
+  transition:
+    border-color var(--cv-dur-fast) var(--cv-ease-out),
+    box-shadow var(--cv-dur-base) var(--cv-ease-out),
+    background-color var(--cv-dur-fast) var(--cv-ease-out);
+}
+.ax-input-row:hover,
+.ax-select-wrap:hover {
+  border-color: #CBBFB2;
+}
+.ax-input-row:focus-within,
+.ax-select-wrap:focus-within {
+  border-color: var(--ax-burgundy);
+  box-shadow: 0 0 0 3px rgba(125, 10, 20, 0.12);
+}
+.ax-select-chevron {
+  transition: color var(--cv-dur-fast) var(--cv-ease-out), transform var(--cv-dur-base) var(--cv-ease-out);
+}
+.ax-select-wrap:hover .ax-select-chevron {
+  color: var(--ax-text-main);
+  transform: translateY(1px);
+}
+.ax-select-wrap:focus-within .ax-select-chevron {
+  color: var(--ax-burgundy);
+}
+
+/* Validation: shown only after the person has interacted (:user-invalid), never on first paint.
+   It reflects the rules the inputs already carry (required, Age 1 to 110); no new limits are added. */
+.ax-input-row:has(.ax-input-control:user-invalid) {
+  border-color: var(--ax-crimson);
+  background-color: #FFF7F7;
+  box-shadow: 0 0 0 3px rgba(158, 27, 46, 0.12);
+}
+.ax-field-box:has(.ax-input-control:user-invalid) .ax-field-helper {
+  color: var(--ax-crimson);
+}
+.ax-field-box:has(.ax-input-control:user-invalid) .ax-field-label::after {
+  content: " · check this value";
+  font-family: var(--cv-font-body), sans-serif;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--ax-crimson);
+}
+
+/* Slider: the track fills up to the current value (--pct is set inline). */
+.ax-slider-range {
+  background: linear-gradient(
+    to right,
+    var(--ax-burgundy) 0 var(--pct, 0%),
+    #E8939C var(--pct, 0%) 100%
+  );
+}
+.ax-slider-range::-webkit-slider-thumb {
+  transition: transform var(--cv-dur-fast) var(--cv-ease-out), box-shadow var(--cv-dur-fast) var(--cv-ease-out);
+}
+.ax-slider-range:active::-webkit-slider-thumb {
+  transform: scale(1.3);
+  box-shadow: 0 0 0 6px rgba(125, 10, 20, 0.12), 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+.ax-slider-range:active::-moz-range-thumb {
+  transform: scale(1.3);
+  box-shadow: 0 0 0 6px rgba(125, 10, 20, 0.12), 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+
+/* ─── Loading: inputs rest while the request is in flight ─── */
+.ax-card-body {
+  transition: opacity var(--cv-dur-base) var(--cv-ease-out);
+}
+.ax-form-card[aria-busy="true"] .ax-card-body {
+  opacity: 0.55;
+  pointer-events: none;
+}
+/* Indeterminate activity line: the API reports no progress, so none is implied. */
+.ax-form-card[aria-busy="true"]::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 12px;
+  right: 12px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--ax-crimson), transparent) no-repeat;
+  background-size: 35% 100%;
+  animation: ax-activity 1.1s var(--cv-ease-in-out) infinite;
+}
+@keyframes ax-activity {
+  from { background-position: -40% 0; }
+  to { background-position: 140% 0; }
+}
+.ax-strip--busy .ax-strip-text {
+  color: var(--ax-text-muted);
+}
+
+/* ─── Error banner (expands into place; stays until the next attempt) ─── */
+.ax-error-wrap {
+  overflow: hidden;
+}
+.ax-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  background-color: var(--ax-crimson-light);
+  border: 1px solid var(--ax-blush-border);
+  border-left: 3px solid var(--ax-crimson);
+  border-radius: 8px;
+  color: #5C1019;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.ax-error svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: var(--ax-crimson);
+}
+.ax-error-text {
+  flex: 1;
+  min-width: 0;
+}
+/* The API containment response is a pause, not a failure: calmer tone, no retry. */
+.ax-error--paused {
+  background-color: #F5F1EB;
+  border-color: var(--ax-field-border);
+  border-left-color: var(--ax-text-subtle);
+  color: var(--ax-text-main);
+}
+.ax-error--paused svg {
+  color: var(--ax-text-subtle);
+}
+.ax-error-retry {
+  flex-shrink: 0;
+  align-self: center;
+  padding: 6px 12px;
+  background-color: var(--ax-card-bg);
+  border: 1px solid var(--ax-blush-border);
+  border-radius: 6px;
+  font-family: var(--cv-font-syne), sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ax-burgundy);
+  cursor: pointer;
+  transition:
+    border-color var(--cv-dur-fast) var(--cv-ease-out),
+    box-shadow var(--cv-dur-fast) var(--cv-ease-out),
+    transform var(--cv-dur-fast) var(--cv-ease-out);
+}
+.ax-error-retry:hover:not(:disabled) {
+  border-color: var(--ax-crimson);
+  box-shadow: 0 2px 8px rgba(125, 10, 20, 0.12);
+  transform: translateY(-1px);
+}
+.ax-error-retry:active:not(:disabled) {
+  transform: scale(0.97);
+  transition-duration: var(--cv-dur-press);
+}
+.ax-error-retry:disabled {
+  opacity: 0.5;
+  cursor: progress;
+}
+
+/* ─── Results ─── */
+.ax-gauge-wrap {
+  position: relative;
+  width: 168px;
+  height: 168px;
+  margin: 0 auto 6px;
+  display: grid;
+  place-items: center;
+}
+.ax-gauge {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.ax-gauge-track {
+  fill: none;
+  stroke: #E8939C;
+  stroke-width: 8;
+}
+.ax-gauge-fill {
+  fill: none;
+  stroke: var(--ax-burgundy);
+  stroke-width: 8;
+  stroke-linecap: round;
+}
+.ax-gauge-wrap .ax-result-prob-val {
+  position: relative;
+  font-size: 40px;
+  font-variant-numeric: tabular-nums;
+}
+.ax-gauge-wrap .ax-result-prob-val .ax-prob-unit {
+  font-size: 20px;
+}
+
+.ax-result-prob-block,
+.ax-insight-card {
+  transition: box-shadow var(--cv-dur-base) var(--cv-ease-out), transform var(--cv-dur-base) var(--cv-ease-out);
+}
+.ax-result-prob-block:hover {
+  box-shadow: 0 8px 24px rgba(24, 21, 19, 0.06);
+}
+.ax-insight-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(24, 21, 19, 0.06);
+}
+
+/* Bars grow with scaleX from their starting edge to their real width. CSS rather than JS: hidden tab
+   panels are display:none, so the growth replays each time a panel is shown, at no scripting cost. */
+@keyframes ax-bar-grow {
+  from { transform: scaleX(0); }
+}
+.ax-bar-fill {
+  transform-origin: left center;
+  animation: ax-bar-grow var(--cv-dur-count) var(--cv-ease-out) both;
+  animation-delay: calc(var(--i, 0) * var(--cv-stagger-tight));
+}
+
+/* Tabs: a single indicator slides to the active tab (positioned by ResultsPanel). */
+.ax-results-tabs {
+  position: relative;
+}
+.ax-results-tab {
+  position: relative;
+  z-index: 1;
+}
+.ax-results-tab-indicator {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 0;
+  width: 0;
+  border-radius: 6px;
+  background-color: var(--ax-card-bg);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform var(--cv-dur-base) var(--cv-ease-out),
+    width var(--cv-dur-base) var(--cv-ease-out),
+    opacity var(--cv-dur-fast) var(--cv-ease-out);
+}
+.ax-results-tab-indicator[data-ready="true"] {
+  opacity: 1;
+}
+.ax-results-tabs:has(.ax-results-tab-indicator[data-ready="true"]) .ax-results-tab[aria-selected="true"] {
+  background-color: transparent;
+  box-shadow: none;
+}
+.ax-results-new {
+  transition: color var(--cv-dur-fast) var(--cv-ease-out);
+}
+
+/* ─── Summary rail: new entries arrive, changed values briefly highlight ───
+   The rail scrolls, so these fade without moving (see the step-change note above). */
+@keyframes ax-value-flash {
+  from { opacity: 0.25; }
+}
+.ax-inputs-list .ax-input-item {
+  animation: cv-fade var(--cv-dur-base) var(--cv-ease-out) both;
+}
+.ax-input-item-val,
+.ax-recorded-big {
+  animation: ax-value-flash var(--cv-dur-slow) var(--cv-ease-out) both;
+}
+.ax-rail-status-icon {
+  animation: cv-fade var(--cv-dur-base) var(--cv-ease-out) both;
+}
+
+/* ─── Unavailable (containment) notice ─── */
+.ax-unavailable-logo-link {
+  display: inline-block;
+}
+.ax-unavailable-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background-color: var(--ax-crimson);
+  vertical-align: 1px;
+  animation: cv-pop var(--cv-dur-base) var(--cv-ease-out) both;
+  animation-delay: calc(3 * var(--cv-stagger));
+}
+.ax-unavailable-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition:
+    background-color var(--cv-dur-fast) var(--cv-ease-out),
+    box-shadow var(--cv-dur-base) var(--cv-ease-out),
+    transform var(--cv-dur-fast) var(--cv-ease-out);
+}
+.ax-unavailable-link:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(125, 10, 20, 0.22);
+}
+.ax-unavailable-link:active {
+  transform: scale(0.98);
+  transition-duration: var(--cv-dur-press);
+}
+
+/* ─── Reduced motion: every state change stays, movement goes ─── */
+@media (prefers-reduced-motion: reduce) {
+  .ax-summary-rail > *,
+  .ax-fields-grid:not(.ax-stage-hidden) > .ax-field-box,
+  .ax-swap-in,
+  .ax-strip,
+  .ax-tabpanel:not(.ax-stage-hidden),
+  .ax-inputs-list .ax-input-item,
+  .ax-input-item-val,
+  .ax-recorded-big,
+  .ax-rail-status-icon,
+  .ax-step-check,
+  .ax-card-header.ax-swap-in,
+  .ax-form-card[data-dir="back"] .ax-card-header.ax-swap-in,
+  .ax-unavailable-dot {
+    animation-name: cv-fade;
+    animation-duration: var(--cv-dur-fast);
+    animation-delay: 0ms;
+  }
+
+  .ax-btn-continue::after,
+  .ax-btn-submit::after {
+    display: none;
+  }
+
+  .ax-bar-fill {
+    animation: none;
+  }
+
+  .ax-btn-continue:hover,
+  .ax-btn-submit:hover:not(:disabled),
+  .ax-insight-card:hover,
+  .ax-unavailable-link:hover,
+  .ax-error-retry:hover:not(:disabled),
+  .ax-step-btn:hover .ax-step-circle,
+  .ax-select-wrap:hover .ax-select-chevron {
+    transform: none;
+  }
+
+  :is(button, a):hover > .ax-btn-arrow,
+  :is(button, a):focus-visible > .ax-btn-arrow,
+  .ax-topbar-back:hover svg,
+  .ax-topbar-back:focus-visible svg {
+    translate: none;
+  }
+
+  /* A static line still says "working"; a slower spinner keeps the busy cue without urgency. */
+  .ax-form-card[aria-busy="true"]::before {
+    animation: none;
+    background: var(--ax-crimson);
+    opacity: 0.4;
+  }
+  .ax-spinner {
+    animation-duration: 1.6s;
+  }
+}
+
+/* Links onward from the paused notice (links only: the notice must stay free of controls). */
+.ax-unavailable-more {
+  margin: 18px 0 0;
+  font-size: 13.5px;
+  color: var(--ax-text-muted);
+}
+.ax-unavailable-more a {
+  color: var(--ax-burgundy);
+  font-weight: 600;
+  text-underline-offset: 2px;
+}
+.ax-unavailable-more a:focus-visible {
+  outline: 2px solid var(--ax-burgundy);
+  outline-offset: 2px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   L. STEP OVERVIEW (below the form card; fills the remaining height)
+   ═══════════════════════════════════════════════════════════════════════════ */
+.ax-journey {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 18px;
+  animation: cv-fade var(--cv-dur-base) var(--cv-ease-out) both;
+}
+.ax-journey-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.ax-journey-title {
+  margin: 0;
+  font-family: var(--cv-font-display), Georgia, serif;
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--ax-text-main);
+}
+.ax-journey-meta {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ax-text-subtle);
+}
+.ax-journey-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.ax-journey-grid > li {
+  display: flex;
+  min-height: 0;
+}
+.ax-journey-card {
+  all: unset;
+  box-sizing: border-box;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 18px 16px;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--ax-card-bg);
+  border: 1px solid var(--ax-card-border);
+  border-radius: 12px;
+  cursor: pointer;
+  transition:
+    transform var(--cv-dur-base) var(--cv-ease-out),
+    box-shadow var(--cv-dur-base) var(--cv-ease-out),
+    border-color var(--cv-dur-fast) var(--cv-ease-out),
+    background-color var(--cv-dur-base) var(--cv-ease-out);
+}
+.ax-journey-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--ax-blush-border);
+  box-shadow: 0 12px 28px rgba(24, 21, 19, 0.07);
+}
+.ax-journey-card:active {
+  transform: translateY(-1px) scale(0.99);
+  transition-duration: var(--cv-dur-press);
+}
+.ax-journey-card:focus-visible {
+  outline: 2px solid var(--ax-burgundy);
+  outline-offset: 2px;
+}
+.ax-journey-card[data-state="current"] {
+  border-color: var(--ax-blush-border);
+  box-shadow: inset 0 3px 0 var(--ax-crimson), 0 6px 18px rgba(125, 10, 20, 0.06);
+}
+.ax-journey-card[data-state="done"] {
+  background: var(--ax-field-bg);
+}
+.ax-journey-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.ax-journey-num {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ax-crimson);
+}
+.ax-journey-state {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 999px;
+  color: var(--ax-text-subtle);
+  background: var(--ax-field-bg);
+  border: 1px solid var(--ax-field-border);
+}
+.ax-journey-card[data-state="current"] .ax-journey-state {
+  color: var(--ax-crimson);
+  background: var(--ax-crimson-light);
+  border-color: var(--ax-blush-border);
+}
+.ax-journey-card[data-state="done"] .ax-journey-state {
+  color: #2F6B3F;
+  background: #E6F0E7;
+  border-color: transparent;
+}
+.ax-journey-name {
+  font-family: var(--cv-font-display), Georgia, serif;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ax-text-main);
+}
+.ax-journey-fields {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px dashed var(--ax-field-border);
+  padding-top: 6px;
+  min-height: 0;
+}
+.ax-journey-field {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  padding: 6px 0;
+  font-size: 12.5px;
+  line-height: 1.35;
+  border-bottom: 1px solid rgba(234, 226, 216, 0.6);
+}
+.ax-journey-field:last-child {
+  border-bottom: 0;
+}
+.ax-journey-label {
+  color: var(--ax-text-muted);
+  min-width: 0;
+}
+.ax-journey-value {
+  flex-shrink: 0;
+  max-width: 55%;
+  text-align: right;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ax-text-main);
+}
+.ax-journey-card[data-state="next"] .ax-journey-value {
+  font-weight: 400;
+  color: var(--ax-text-subtle);
+}
+.ax-journey-go {
+  font-family: var(--cv-font-syne), sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ax-burgundy);
+  opacity: 0.8;
+}
+.ax-journey-card:hover .ax-journey-go {
+  opacity: 1;
+}
+.ax-journey-card:hover .ax-btn-arrow {
+  translate: 3px 0;
+}
+
+/* Desktop one-screen layout: the overview takes the remaining height under the card. */
+@media (min-width: 901px) {
+  .ax-journey {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+  .ax-journey-grid {
+    flex: 1 1 0;
+    min-height: 0;
+    grid-auto-rows: minmax(0, 1fr);
+  }
+}
+/* The panel adapts to the height it actually gets (it changes with each step and window):
+   full cards when there is room, a one-line summary per card when there is less, and nothing
+   when there is almost none. Cards are never squeezed below their content. */
+.ax-journey-summary {
+  display: none;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--ax-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ax-journey-go {
+  flex-shrink: 0;
+  margin-top: auto;
+}
+@media (min-width: 901px) {
+  .ax-journey {
+    container: journey / size;
+  }
+  /* Medium height: every field stays, in tighter single-line rows. */
+  @container journey (max-height: 340px) {
+    .ax-journey-card {
+      gap: 6px;
+      padding: 14px 16px 12px;
+    }
+    .ax-journey-name {
+      font-size: 15.5px;
+    }
+    .ax-journey-fields {
+      padding-top: 2px;
+    }
+    .ax-journey-field {
+      padding: 3px 0;
+      font-size: 11.5px;
+      border-bottom: 0;
+    }
+    .ax-journey-label {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+  /* Small height: one-line summary per card. */
+  @container journey (max-height: 245px) {
+    .ax-journey-fields {
+      display: none;
+    }
+    .ax-journey-summary {
+      display: block;
+    }
+  }
+  @container journey (max-height: 175px) {
+    .ax-journey-head,
+    .ax-journey-grid {
+      display: none;
+    }
+  }
+}
+@media (max-width: 1200px) {
+  .ax-journey-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .ax-journey-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ax-journey-card:hover,
+  .ax-journey-card:active {
+    transform: none;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   M. RESULT TAB, PLAIN-LANGUAGE LAYOUT
+   One headline people can picture ("about N in 100"), a 100-dot picture, then three short
+   cards. One colour for the dots whatever the value: no validated threshold exists, so
+   nothing may suggest "low" or "high" risk bands.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.ax-res {
+  display: grid;
+  gap: 16px;
+}
+.ax-res-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(220px, 300px);
+  align-items: center;
+  gap: 28px;
+  padding: 22px 26px;
+  border-radius: 14px;
+  background:
+    radial-gradient(70% 120% at 100% 0%, rgba(158, 27, 46, 0.07), transparent 60%),
+    var(--ax-field-bg);
+  border: 1px solid var(--ax-field-border);
+}
+.ax-res-figure {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.ax-res-kicker {
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ax-crimson);
+}
+.ax-res-headline {
+  margin: 0;
+  font-family: var(--cv-font-display), Georgia, serif;
+  line-height: 1;
+  color: var(--ax-text-main);
+}
+.ax-res-big {
+  font-size: clamp(40px, 4vw, 56px);
+  font-weight: 700;
+  color: var(--ax-burgundy);
+}
+.ax-res-of {
+  font-size: clamp(24px, 2.4vw, 32px);
+  font-weight: 700;
+}
+.ax-res-plain {
+  margin: 0;
+  max-width: 52ch;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--ax-text-main);
+}
+.ax-res-exact {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 4px;
+}
+.ax-res-exact .ax-result-label {
+  margin: 0;
+  font-size: 10px;
+}
+.ax-res-exact .ax-result-prob-val {
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.ax-res-exact .ax-result-prob-val .ax-prob-unit {
+  font-size: 13px;
+}
+
+/* 100 dots: filled ones show the estimate. */
+.ax-dots {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 5px;
+  width: 100%;
+  max-width: 280px;
+  justify-self: end;
+}
+.ax-dot {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #E7DDD2;
+}
+.ax-dot.is-on {
+  background: var(--ax-burgundy);
+  animation: cv-pop var(--cv-dur-base) var(--cv-ease-out) both;
+  animation-delay: calc(250ms + var(--d, 0) * 8ms);
+}
+
+.ax-res-caution {
+  display: grid;
+  gap: 4px;
+  padding: 12px 16px;
+  border-left: 3px solid #D97706;
+  border-radius: 0 10px 10px 0;
+  background: rgba(217, 119, 6, 0.08);
+  color: #6B3A08;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.ax-res-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.ax-res-card {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  padding: 18px 18px 16px;
+  border-radius: 12px;
+  background: var(--ax-card-bg);
+  border: 1px solid var(--ax-card-border);
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ax-text-muted);
+  transition: transform var(--cv-dur-base) var(--cv-ease-out), box-shadow var(--cv-dur-base) var(--cv-ease-out);
+}
+.ax-res-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(24, 21, 19, 0.06);
+}
+.ax-res-card h4 {
+  margin: 0;
+  font-family: var(--cv-font-display), Georgia, serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ax-text-main);
+}
+.ax-res-card p {
+  margin: 0;
+}
+.ax-res-card strong {
+  color: var(--ax-text-main);
+}
+.ax-res-card .ax-result-info {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ax-text-subtle);
+  margin: 0;
+}
+.ax-res-card.is-action {
+  border-color: var(--ax-blush-border);
+  background: linear-gradient(180deg, var(--ax-crimson-light), var(--ax-card-bg) 70%);
+}
+.ax-res-factors {
+  display: grid;
+  gap: 6px;
+}
+.ax-res-factors ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ax-res-factors li {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ax-text-main);
+  background: var(--ax-field-bg);
+  border: 1px solid var(--ax-field-border);
+}
+.ax-res-dir {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.ax-res-dir.is-up {
+  color: #9E1B2E;
+}
+.ax-res-dir.is-up::before {
+  content: "▲ ";
+}
+.ax-res-dir.is-down {
+  color: #4A72C8;
+}
+.ax-res-dir.is-down::before {
+  content: "▼ ";
+}
+.ax-res-note {
+  font-size: 12.5px;
+  color: var(--ax-text-subtle);
+}
+.ax-res-steps {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+  color: var(--ax-text-main);
+}
+.ax-res-fine {
+  display: block;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ax-text-subtle);
+}
+.ax-res-card .ax-result-threshold {
+  padding: 8px 10px;
+  margin: 0;
+  border-left-width: 2px;
+  background: rgba(255, 255, 255, 0.6);
+  font-size: 12px;
+  color: var(--ax-text-subtle);
+}
+
+@media (max-width: 1200px) {
+  .ax-res-cards {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 700px) {
+  .ax-res-hero {
+    grid-template-columns: 1fr;
+  }
+  .ax-dots {
+    justify-self: start;
+    max-width: 240px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ax-dot.is-on {
+    animation: none;
+  }
+  .ax-res-card:hover {
+    transform: none;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   N. SUMMARY RAIL REDESIGN
+   Glass cards, a 13-segment input meter, a step timeline with a live connector,
+   input tiles, and a notice anchored to the bottom. The rail scrolls, so the
+   one-off entrances use opacity/scale and hovers use transform only.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.ax-summary-rail {
+  gap: 18px;
+  background:
+    radial-gradient(130% 38% at 100% 0%, rgba(158, 27, 46, 0.07), transparent 62%),
+    radial-gradient(90% 30% at 0% 100%, rgba(158, 27, 46, 0.05), transparent 70%),
+    linear-gradient(180deg, #FBF7F2 0%, var(--ax-bg) 55%);
+}
+
+/* Section titles get a short accent bar that draws in */
+.ax-rail-section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ax-rail-section-title::before {
+  content: "";
+  width: 14px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--ax-crimson), var(--ax-burgundy));
+  transform-origin: left center;
+  animation: ax-bar-draw var(--cv-dur-slow) var(--cv-ease-out) both;
+  animation-delay: calc(4 * var(--cv-stagger));
+}
+@keyframes ax-bar-draw {
+  from { transform: scaleX(0); }
+}
+
+/* Glass card shared by the progress widget and model configuration */
+.ax-progress-widget,
+.ax-model-config {
+  position: relative;
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.42));
+  border: 1px solid rgba(232, 224, 214, 0.95);
+  border-radius: 14px;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.9) inset,
+    0 8px 22px -14px rgba(90, 30, 30, 0.28);
+  transition:
+    box-shadow var(--cv-dur-base) var(--cv-ease-out),
+    transform var(--cv-dur-base) var(--cv-ease-out),
+    border-color var(--cv-dur-base) var(--cv-ease-out);
+}
+.ax-progress-widget:hover,
+.ax-model-config:hover {
+  transform: translateY(-2px);
+  border-color: var(--ax-blush-border);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.9) inset,
+    0 14px 28px -14px rgba(125, 10, 20, 0.3);
+}
+.ax-progress-widget {
+  padding: 14px;
+  gap: 14px;
+}
+
+/* Donut: gradient arc with a soft glow */
+.ax-donut-bg {
+  stroke: #E8939C;
+}
+.ax-donut-fg {
+  stroke: url(#ax-donut-grad);
+  filter: drop-shadow(0 0 3px rgba(158, 27, 46, 0.35));
+}
+.ax-donut-text {
+  font-size: 11.5px;
+}
+
+/* Thirteen-segment input meter */
+.ax-progress-counts {
+  flex: 1;
+  min-width: 0;
+}
+.ax-rail-segments {
+  display: flex;
+  gap: 3px;
+  margin-top: 8px;
+}
+.ax-rail-seg {
+  flex: 1;
+  height: 5px;
+  border-radius: 3px;
+  background-color: #E8939C;
+  transition:
+    background-color var(--cv-dur-base) var(--cv-ease-out),
+    transform var(--cv-dur-base) var(--cv-ease-out);
+  transition-delay: calc(var(--i) * 28ms);
+}
+.ax-rail-seg[data-on] {
+  background-color: var(--ax-crimson);
+  background-image: linear-gradient(180deg, #C2293F, var(--ax-burgundy));
+  box-shadow: 0 0 6px rgba(158, 27, 46, 0.3);
+}
+.ax-progress-widget:hover .ax-rail-seg[data-on] {
+  transform: scaleY(1.35);
+}
+
+/* Step timeline */
+.ax-rail-stages {
+  gap: 4px;
+}
+.ax-rail-stage-row {
+  position: relative;
+  padding: 8px 10px;
+  border-radius: 11px;
+  border: 1px solid transparent;
+  transition:
+    background-color var(--cv-dur-base) var(--cv-ease-out),
+    border-color var(--cv-dur-base) var(--cv-ease-out),
+    box-shadow var(--cv-dur-base) var(--cv-ease-out),
+    opacity var(--cv-dur-base) var(--cv-ease-out);
+}
+/* Connector from each step marker down to the next one */
+.ax-rail-stage-row:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 18.5px;
+  top: calc(50% + 12px);
+  height: calc(100% + 4px - 24px);
+  width: 2px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(180deg, #D9CEC2 0 3px, transparent 3px 6px);
+}
+.ax-rail-stage-row.is-done:not(:last-child)::after {
+  background: linear-gradient(180deg, var(--ax-crimson), var(--ax-burgundy));
+  transform-origin: top center;
+  animation: ax-line-grow var(--cv-dur-slow) var(--cv-ease-out) both;
+}
+@keyframes ax-line-grow {
+  from { transform: scaleY(0); }
+}
+.ax-rail-stage-row.is-todo {
+  opacity: 0.68;
+}
+.ax-rail-stage-row.is-active {
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.5));
+  border-color: var(--ax-blush-border);
+  box-shadow: 0 8px 20px -14px rgba(125, 10, 20, 0.45);
+}
+.ax-rail-stage-row.is-active .ax-rail-stage-title {
+  color: var(--ax-burgundy);
+}
+.ax-rail-stage-row:not(.is-active):hover {
+  background-color: rgba(255, 255, 255, 0.55);
+  opacity: 1;
+}
+.ax-rail-status-icon {
+  border-radius: 50%;
+}
+.ax-rail-stage-row.is-active .ax-rail-status-icon {
+  animation:
+    cv-fade var(--cv-dur-base) var(--cv-ease-out) both,
+    ax-ring 2.4s var(--cv-ease-out) 0.6s infinite;
+}
+@keyframes ax-ring {
+  0% { box-shadow: 0 0 0 0 rgba(158, 27, 46, 0.35); }
+  70%, 100% { box-shadow: 0 0 0 7px rgba(158, 27, 46, 0); }
+}
+.ax-rail-stage-row.is-done .ax-rail-status-icon {
+  animation: cv-pop var(--cv-dur-base) var(--cv-ease-out) both;
+}
+.ax-rail-stage-count {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background-color: rgba(234, 225, 214, 0.6);
+}
+.ax-rail-stage-row.is-active .ax-rail-stage-count,
+.ax-rail-stage-row.is-done .ax-rail-stage-count {
+  color: var(--ax-crimson);
+  font-weight: 700;
+  background-color: var(--ax-crimson-light);
+}
+
+/* Dividers fade at the ends */
+.ax-rail-divider {
+  background: linear-gradient(90deg, transparent, var(--ax-rail-border) 18%, var(--ax-rail-border) 82%, transparent);
+}
+
+/* Edit becomes a small pill */
+.ax-edit-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--ax-rail-border);
+  background-color: rgba(255, 255, 255, 0.6);
+  text-decoration: none;
+  transition:
+    color var(--cv-dur-fast) var(--cv-ease-out),
+    border-color var(--cv-dur-fast) var(--cv-ease-out),
+    background-color var(--cv-dur-fast) var(--cv-ease-out),
+    transform var(--cv-dur-fast) var(--cv-ease-out);
+}
+.ax-edit-link svg {
+  width: 11px;
+  height: 11px;
+  transition: transform var(--cv-dur-base) var(--cv-ease-out);
+}
+.ax-edit-link:hover,
+.ax-edit-link:focus-visible {
+  color: var(--ax-burgundy);
+  border-color: var(--ax-blush-border);
+  background-color: var(--ax-crimson-light);
+}
+.ax-edit-link:hover svg {
+  transform: rotate(-14deg);
+}
+.ax-edit-link:active {
+  transform: scale(0.96);
+}
+
+/* Input tiles */
+.ax-inputs-list {
+  gap: 5px;
+}
+.ax-inputs-list .ax-input-item {
+  padding: 6px 10px 6px 6px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background-color: rgba(255, 255, 255, 0.5);
+  transition:
+    background-color var(--cv-dur-fast) var(--cv-ease-out),
+    border-color var(--cv-dur-fast) var(--cv-ease-out),
+    transform var(--cv-dur-base) var(--cv-ease-out);
+}
+.ax-inputs-list .ax-input-item:nth-child(even) {
+  animation-delay: 60ms;
+}
+.ax-inputs-list .ax-input-item:hover {
+  background-color: #FFFFFF;
+  border-color: var(--ax-blush-border);
+  transform: translateX(3px);
+}
+.ax-input-item-icon {
+  box-sizing: content-box;
+  width: 13px;
+  height: 13px;
+  padding: 5px;
+  border-radius: 8px;
+  color: var(--ax-crimson);
+  background-color: var(--ax-crimson-light);
+  transition:
+    background-color var(--cv-dur-fast) var(--cv-ease-out),
+    color var(--cv-dur-fast) var(--cv-ease-out),
+    transform var(--cv-dur-base) var(--cv-ease-out);
+}
+.ax-inputs-list .ax-input-item:hover .ax-input-item-icon {
+  color: #FFFFFF;
+  background-color: var(--ax-crimson);
+  transform: scale(1.08) rotate(-6deg);
+}
+@keyframes ax-val-flash {
+  from {
+    opacity: 0.25;
+    color: var(--ax-crimson);
+  }
+  40% {
+    color: var(--ax-crimson);
+  }
+}
+.ax-input-item-val {
+  animation-name: ax-val-flash;
+}
+
+/* Model configuration card */
+.ax-model-config {
+  padding: 6px 14px;
+  gap: 0;
+}
+.ax-config-row {
+  padding: 8px 0;
+  border-bottom: 1px dashed var(--ax-rail-border);
+}
+.ax-config-row:last-child {
+  border-bottom: 0;
+}
+.ax-config-label {
+  transition: color var(--cv-dur-fast) var(--cv-ease-out);
+}
+.ax-config-row:hover .ax-config-label {
+  color: var(--ax-crimson);
+}
+
+/* Use notice: anchored to the bottom of the rail, with a light sweep and a drawn shield */
+.ax-medical-notice {
+  margin-top: auto;
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  background: linear-gradient(150deg, #FBEFEF, var(--ax-crimson-light) 60%, #F5E2E2);
+  box-shadow: 0 10px 24px -16px rgba(125, 10, 20, 0.4);
+}
+.ax-medical-notice::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.65) 50%, transparent 65%);
+  transform: translateX(-110%);
+  animation: ax-sheen 1.4s var(--cv-ease-out) 0.9s both;
+  pointer-events: none;
+}
+.ax-medical-notice:hover::after {
+  animation: ax-sheen-again 1s var(--cv-ease-out) both;
+}
+@keyframes ax-sheen {
+  from { transform: translateX(-110%); }
+  to { transform: translateX(110%); }
+}
+@keyframes ax-sheen-again {
+  from { transform: translateX(-110%); }
+  to { transform: translateX(110%); }
+}
+.ax-notice-shield path,
+.ax-notice-shield polyline {
+  stroke-dasharray: 80;
+  stroke-dashoffset: 0;
+  animation: ax-draw 1.1s var(--cv-ease-out) 0.5s both;
+}
+.ax-notice-shield polyline {
+  animation-delay: 1.1s;
+}
+@keyframes ax-draw {
+  from { stroke-dashoffset: 80; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ax-rail-section-title::before,
+  .ax-rail-stage-row.is-done:not(:last-child)::after,
+  .ax-rail-stage-row.is-active .ax-rail-status-icon,
+  .ax-rail-stage-row.is-done .ax-rail-status-icon,
+  .ax-notice-shield path,
+  .ax-notice-shield polyline {
+    animation: none;
+  }
+  .ax-medical-notice::after {
+    display: none;
+  }
+  .ax-rail-seg {
+    transition-delay: 0ms;
+  }
+  .ax-progress-widget:hover,
+  .ax-model-config:hover,
+  .ax-inputs-list .ax-input-item:hover,
+  .ax-progress-widget:hover .ax-rail-seg[data-on],
+  .ax-inputs-list .ax-input-item:hover .ax-input-item-icon,
+  .ax-edit-link:hover svg {
+    transform: none;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   ROSE FIELD CARDS
+   Measurement cards carry a soft tint of the brand crimson with a crimson accent
+   edge, instead of the neutral off-white. Inputs stay white; the slider runs
+   crimson on a rose track.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.ax-fields-grid > .ax-field-box {
+  background-color: #FBF0F1;
+  background-image: linear-gradient(160deg, #FDF5F6 0%, #F8E6E8 100%);
+  border-color: #EFCFD4;
+  box-shadow: inset 3px 0 0 var(--ax-crimson);
+  overflow: hidden;
+}
+.ax-fields-grid > .ax-field-box:hover {
+  border-color: #E4B3BA;
+  box-shadow: inset 3px 0 0 var(--ax-crimson), 0 4px 14px rgba(158, 27, 46, 0.08);
+}
+.ax-fields-grid > .ax-field-box:focus-within {
+  background-color: #FBF0F1;
+  border-color: #D98C97;
+  box-shadow: inset 4px 0 0 var(--ax-burgundy), 0 6px 18px rgba(158, 27, 46, 0.12);
+}
+.ax-fields-grid > .ax-field-box .ax-field-label {
+  color: var(--ax-burgundy);
+}
+.ax-fields-grid > .ax-field-box .ax-field-code {
+  color: #B4747E;
+}
+.ax-fields-grid > .ax-field-box .ax-field-helper,
+.ax-fields-grid > .ax-field-box .ax-slider-labels {
+  color: #8A5A61;
+}
+.ax-fields-grid > .ax-field-box .ax-input-row,
+.ax-fields-grid > .ax-field-box .ax-select-wrap {
+  border-color: #EBC9CE;
+}
+.ax-fields-grid > .ax-field-box .ax-input-row:hover,
+.ax-fields-grid > .ax-field-box .ax-select-wrap:hover {
+  border-color: #D9A0A9;
+}
+.ax-fields-grid > .ax-field-box .ax-unit-badge {
+  background-color: #FCF3F4;
+  border-left-color: #EFCFD4;
+}
+.ax-fields-grid > .ax-field-box .ax-slider-range {
+  background: linear-gradient(
+    to right,
+    var(--ax-crimson) 0 var(--pct, 0%),
+    #EBC2C8 var(--pct, 0%) 100%
+  );
+}
+
+/* Cold-start note under the submit button (shown only after a few seconds of waiting). */
+.ax-slow-note {
+  flex-basis: 100%;
+  margin: 10px 0 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--ax-text-muted);
+  text-align: right;
+}
+.ax-final-btn-group:has(.ax-slow-note) {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+/* Explanation feedback (ExplanationFeedback.tsx). */
+.ax-feedback {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--ax-field-border);
+  font-size: 13.5px;
+  color: var(--ax-text-main);
+}
+.ax-feedback--note { color: var(--ax-text-muted); }
+.ax-feedback-q { font-weight: 600; }
+.ax-feedback-btn {
+  border: 1px solid var(--ax-field-border);
+  background: #FFFFFF;
+  color: var(--ax-burgundy);
+  font: inherit;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: border-color var(--cv-dur-fast) var(--cv-ease-out), background-color var(--cv-dur-fast) var(--cv-ease-out);
+}
+.ax-feedback-btn:hover:not(:disabled) { border-color: var(--ax-burgundy); background: #FBF0F1; }
+.ax-feedback-btn:focus-visible { outline: 2px solid var(--ax-burgundy); outline-offset: 2px; }
+.ax-feedback-btn:disabled { opacity: 0.55; cursor: progress; }
+.ax-feedback-btn--quiet { color: var(--ax-text-muted); }
+.ax-feedback-note { color: var(--ax-text-muted); }
+.ax-feedback-fine { flex-basis: 100%; font-size: 12px; color: var(--ax-text-muted); }
+
+/* Client-side validation (src/lib/assessmentValidation.ts): inline message under the control, linked by
+   aria-describedby, and the same invalid treatment the :user-invalid rules above give native checks. */
+.ax-field-error {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ax-crimson);
+}
+.ax-input-row:has(.ax-input-control[aria-invalid="true"]),
+.ax-select-wrap:has(.ax-select-control[aria-invalid="true"]) {
+  border-color: var(--ax-crimson);
+  box-shadow: 0 0 0 3px rgba(158, 27, 46, 0.12);
+}

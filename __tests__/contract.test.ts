@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { SAMPLE_PROFILE as initialData } from '../src/features/assessment/fields';
+import { initialData } from '../src/app/assessment/page';
 
 type SchemaFeature = { name: string; type: string; allowed_values?: unknown[] };
 

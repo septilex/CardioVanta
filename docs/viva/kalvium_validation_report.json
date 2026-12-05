@@ -1077,11 +1077,11 @@
           "symbols": [
             {
               "symbol": "dynamic",
-              "line": 12
+              "line": 13
             },
             {
               "symbol": "ResearchEvaluationsPage",
-              "line": 19
+              "line": 20
             }
           ]
         },
@@ -1108,11 +1108,11 @@
           "symbols": [
             {
               "symbol": "dynamic",
-              "line": 11
+              "line": 12
             },
             {
               "symbol": "PlatformStatusPage",
-              "line": 25
+              "line": 14
             }
           ]
         },
@@ -1657,15 +1657,15 @@
           ]
         },
         {
-          "path": "src/features/assessment/AssessmentForm.tsx",
+          "path": "src/app/assessment/page.tsx",
           "symbols": [
             {
               "symbol": "runPrediction",
-              "line": 212
+              "line": 670
             },
             {
               "symbol": "AssessmentForm",
-              "line": 85
+              "line": 599
             }
           ]
         }
@@ -1713,12 +1713,12 @@
           "path": "__tests__/page.test.tsx",
           "tests": [
             {
-              "name": "triggers POST /api/v1/predict with correct data and no threshold when Generate estimate is clicked",
-              "line": 58
+              "name": "triggers POST /api/v1/predict with correct data and no threshold when Analyze is clicked",
+              "line": 59
             },
             {
               "name": "clears state when reset is clicked during loading",
-              "line": 116
+              "line": 177
             }
           ]
         }
@@ -1770,7 +1770,7 @@
           "tests": [
             {
               "name": "clears polling timers when batch dependency changes or component unmounts",
-              "line": 162
+              "line": 273
             }
           ]
         }
@@ -1812,7 +1812,7 @@
           ]
         },
         {
-          "path": "src/features/assessment/AIExplanation.tsx",
+          "path": "src/app/assessment/AIExplanation.tsx",
           "symbols": [
             {
               "symbol": "AIExplanation",
@@ -1827,23 +1827,23 @@
           "tests": [
             {
               "name": "requests once per mount and aborts the request on unmount",
-              "line": 49
+              "line": 160
             },
             {
               "name": "under Strict Mode, ignores the discarded first request even if it answers last",
-              "line": 59
+              "line": 170
             },
             {
               "name": "aborts prior aiEnabled request when result dependency changes and on unmount",
-              "line": 106
+              "line": 217
             },
             {
               "name": "closes the previous socket when batch.id changes and leaves one active socket in StrictMode",
-              "line": 146
+              "line": 257
             },
             {
               "name": "clears polling timers when batch dependency changes or component unmounts",
-              "line": 162
+              "line": 273
             }
           ]
         },
@@ -2295,11 +2295,11 @@
           ]
         },
         {
-          "path": "src/features/assessment/AssessmentForm.tsx",
+          "path": "src/app/assessment/page.tsx",
           "symbols": [
             {
               "symbol": "AssessmentForm",
-              "line": 85
+              "line": 599
             }
           ]
         }
@@ -2318,12 +2318,12 @@
           "path": "__tests__/formValidation.test.tsx",
           "tests": [
             {
-              "name": "accepts the synthetic sample profile",
-              "line": 31
+              "name": "accepts the form defaults",
+              "line": 29
             },
             {
               "name": "clears the message once the value is corrected, then lets the person continue",
-              "line": 90
+              "line": 91
             }
           ]
         }
@@ -2336,31 +2336,35 @@
       "concept": "Responsive layout & styling competence",
       "points": 0.2,
       "status": "FULL",
-      "primary_source": "src/styles/workspace.css",
+      "primary_source": "src/app/workspace.css",
       "sources": [
         {
-          "path": "src/styles/workspace.css",
+          "path": "src/app/workspace.css",
           "symbols": [
             {
               "symbol": "workspace-page",
-              "line": 3
+              "line": 1
             },
             {
               "symbol": "workspace-form",
-              "line": 49
+              "line": 9
             },
             {
               "symbol": "workspace-users",
-              "line": 57
+              "line": 23
             }
           ]
         },
         {
-          "path": "src/components/shell/SiteHeader.tsx",
+          "path": "src/components/shell/AppNav.tsx",
           "symbols": [
             {
-              "symbol": "SiteHeader",
-              "line": 22
+              "symbol": "AppSidebar",
+              "line": 85
+            },
+            {
+              "symbol": "MobileNav",
+              "line": 127
             }
           ]
         }
@@ -2370,8 +2374,8 @@
           "path": "__tests__/navigation.test.tsx",
           "tests": [
             {
-              "name": "offers the same sections on narrow screens, behind a labelled disclosure",
-              "line": 67
+              "name": "offers the same four sections on narrow screens",
+              "line": 52
             }
           ]
         },
@@ -2385,7 +2389,7 @@
           ]
         }
       ],
-      "limitation": "Playwright overflow and accessibility checks for every route and viewport are scripted in scripts/verify_layout.cjs outside default Jest runs."
+      "limitation": "Playwright visual overflow checks are scripted in scripts/verify_workspace_ui.cjs outside default Jest runs."
     },
     {
       "catalog_number": 26,

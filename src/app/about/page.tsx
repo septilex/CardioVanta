@@ -1,197 +1,247 @@
 import type { Metadata } from "next";
+import type { CSSProperties, ReactNode } from "react";
 import Link from "next/link";
-import { ArrowLink, Callout, PageHeader, PageToc, Section, SectionHead, StatusTag } from "../../components/ui";
-import { CAPABILITIES, ROADMAP } from "../../domain/platform";
-import { SERVED_MODEL, sourceUrl } from "../../domain/model";
+import { DocShell } from "../../components/shell/DocShell";
+import { NAV_BACK, NAV_LATERAL } from "../../lib/motion";
 
 export const metadata: Metadata = {
-  title: "About",
+  title: "About | CardioVanta",
   description:
-    "What CardioVanta is, why it exists, the principles it is built on, and where the platform is going, with every planned capability clearly marked as not yet built.",
+    "What CardioVanta is, why it exists and how it turns 13 clinical measurements into an explained, calibrated probability.",
 };
 
-const PRINCIPLES = [
+const order = (i: number) => ({ "--cv-i": i }) as CSSProperties;
+
+const icon = (path: ReactNode) => (
+  <span className="doc-card-icon" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      {path}
+    </svg>
+  </span>
+);
+
+const FLOW: { title: string; body: ReactNode }[] = [
   {
-    title: "Say exactly what is estimated",
-    body: "Every result names its outcome (existing significant obstructive CAD), its population and its model version. No number appears without its meaning.",
+    title: "Clinical inputs",
+    body: (
+      <>
+        13 measurements entered in four steps. The API checks them against a model generated from the feature contract
+        and rejects unknown, missing or non-finite values.
+      </>
+    ),
   },
   {
-    title: "Calibrate before you explain",
-    body: "A probability is only useful if its size means something. Calibration is measured openly, and the served recipe was changed when a study showed it was under-confident.",
+    title: "Feature processing",
+    body: (
+      <>
+        Inputs are put in contract order. Five continuous values are standardised, three binary values pass through and
+        five categorical values are one-hot encoded.
+      </>
+    ),
   },
   {
-    title: "Explanations are not causes",
-    body: "Contributions show how the model reacted. They are never presented as what causes disease, or as advice to change anything.",
+    title: "Machine-learning model",
+    body: (
+      <>
+        Model <code>cardiovanta-lr13</code> 1.0.0: class-balanced logistic regression. The registry verifies every file&apos;s
+        SHA-256 before loading it.
+      </>
+    ),
   },
   {
-    title: "No threshold without validation",
-    body: "There is no validated cut-off, so the platform shows a probability on a continuous scale and nothing that looks like a risk band.",
+    title: "Probability estimation",
+    body: (
+      <>
+        Five sigmoid-calibrated members are averaged into the probability of significant obstructive coronary artery
+        disease, read from the disease label the model declares.
+      </>
+    ),
   },
   {
-    title: "Only claim what works",
-    body: "Features are labelled live, switched on per deployment, or planned. Nothing planned is presented as available, and nothing disabled pretends to work.",
-  },
-  {
-    title: "Store as little as possible",
-    body: "Assessment inputs and results are not saved, and operational logs carry no health values. Optional features store only what they need, on a schedule.",
+    title: "Explanation",
+    body: (
+      <>
+        Linear and SHAP-equivalent contributions show what moved the estimate, with warnings for inputs outside the
+        development range and no default decision threshold.
+      </>
+    ),
   },
 ];
 
-const TECH = [
-  { group: "Web application", items: ["Next.js 16 App Router", "React 19 server components", "TypeScript", "Plain CSS design tokens"] },
-  { group: "Prediction API", items: ["FastAPI and Pydantic 2", "Python 3.12", "NumPy-only model serving", "Vercel Python function"] },
-  { group: "Model and contract", items: ["cardiovanta_ml package", "SHA-256 verified registry", "Generated feature contract", "Pre-registered studies"] },
-  { group: "Quality", items: ["GitHub Actions on every change", "pytest and Jest", "Research-data quarantine in CI", "Privacy-minimal logging"] },
+const DIFFERENT: { title: string; body: string; icon: ReactNode }[] = [
+  {
+    title: "Probability transparency",
+    body: "Every result states exactly what the number estimates, and that no validated decision threshold exists.",
+    icon: <><path d="M3 3v18h18" /><path d="M7 15l4-4 3 3 5-6" /></>,
+  },
+  {
+    title: "Model calibration",
+    body: "Probabilities are calibrated so that their size means something, and calibration is studied openly.",
+    icon: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 3" /></>,
+  },
+  {
+    title: "Explainability",
+    body: "Each estimate comes with the inputs that pushed it up or down, labelled as model behaviour, not causes.",
+    icon: <><path d="M9 18h6" /><path d="M10 22h4" /><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z" /></>,
+  },
+  {
+    title: "Model versioning",
+    body: "A model is an immutable, explicitly versioned package. Changing it means releasing a new version.",
+    icon: <><path d="M12 2l9 5-9 5-9-5 9-5z" /><path d="M3 12l9 5 9-5" /><path d="M3 17l9 5 9-5" /></>,
+  },
+  {
+    title: "Research reproducibility",
+    body: "Studies are designed and hashed before they run, and their code, results and tests live in the repository.",
+    icon: <><path d="M4 4h16v16H4z" /><path d="M4 9h16" /><path d="M9 4v16" /></>,
+  },
+  {
+    title: "Honest uncertainty",
+    body: "Unverified inputs, development-range limits and open problems are shown rather than hidden.",
+    icon: <><path d="M12 9v4" /><path d="M12 17h.01" /><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" /></>,
+  },
 ];
 
-const TOC = [
-  { id: "purpose", label: "Purpose" },
-  { id: "principles", label: "Principles" },
-  { id: "platform", label: "Platform" },
-  { id: "roadmap", label: "Roadmap" },
-  { id: "use", label: "Intended use" },
+const TECH: { group: string; items: string[] }[] = [
+  { group: "Web application", items: ["Next.js 16 (App Router)", "React 19", "TypeScript", "Framer Motion", "Plain CSS"] },
+  { group: "Prediction API", items: ["FastAPI", "Pydantic 2", "Python 3.12", "Vercel Python function"] },
+  { group: "Machine learning", items: ["scikit-learn 1.9", "pandas and NumPy", "cardiovanta_ml package", "SHA-256 model registry"] },
+  { group: "Quality and process", items: ["GitHub Actions", "pytest and Jest", "OpenSpec pre-registration", "Research-data quarantine"] },
 ];
 
 export default function AboutPage() {
   return (
-    <>
-      <PageHeader
-        eyebrow="About"
-        title="About CardioVanta"
-        lede="Understand the CAD estimate, its explanation and its limits. CardioVanta is a cardiovascular machine-learning research platform: it starts with one auditable instrument and is built to grow, honestly."
-      />
-      <PageToc label="On this page" items={TOC} />
+    <DocShell section="About">
+      <section className="doc-hero" aria-labelledby="about-title">
+        <div className="doc-hero-inner">
+          <p className="doc-hero-eyebrow cv-rise" style={order(0)}>About</p>
+          <h1 id="about-title" className="cv-rise" style={order(1)}>About CardioVanta</h1>
+          <p className="doc-hero-tagline cv-rise" style={order(2)}>
+            Understand the CAD estimate, its explanation and its limits.
+          </p>
+          <p className="doc-hero-lede cv-rise" style={order(3)}>
+            CardioVanta is a cardiovascular machine-learning research and assessment platform. From 13 structured
+            measurements it estimates the probability of significant obstructive coronary artery disease, shows which
+            inputs moved that estimate, and says how far the estimate can be trusted.
+          </p>
+        </div>
+      </section>
 
-      <Section id="purpose" labelledBy="purpose-title">
-        <div className="cv-split">
-          <SectionHead id="purpose-title" eyebrow="Purpose" title="Making cardiovascular machine learning understandable" />
-          <div className="cv-prose">
+      <div className="doc-body">
+        <section className="doc-section" aria-labelledby="purpose">
+          <div className="reveal">
+            <p className="doc-eyebrow">Our purpose</p>
+            <h2 id="purpose">Making cardiovascular machine learning understandable</h2>
+            <div className="doc-prose">
+              <p>
+                Many heart-disease models publish a single accuracy figure and a yes-or-no answer. Behind it there is often
+                an uncalibrated score, no explanation, and sometimes an outcome pointing the wrong way. CardioVanta sets out
+                to do the opposite, in the open, so that each step from measurement to estimate can be inspected.
+              </p>
+            </div>
+          </div>
+          <div className="doc-grid">
+            <article className="doc-card reveal">
+              <h3>Know what is estimated</h3>
+              <p>A calibrated probability that disease is present, with its orientation taken from the model&apos;s own metadata.</p>
+            </article>
+            <article className="doc-card reveal">
+              <h3>Know the why</h3>
+              <p>The inputs that pushed the estimate up or down, with plain statements of what those explanations can and cannot mean.</p>
+            </article>
+            <article className="doc-card reveal">
+              <h3>Know how far to trust it</h3>
+              <p>Warnings for inputs outside the development data, the verification status of every input code, and no default threshold.</p>
+            </article>
+          </div>
+        </section>
+
+        <section className="doc-section" aria-labelledby="how">
+          <div className="reveal">
+            <p className="doc-eyebrow">How CardioVanta works</p>
+            <h2 id="how">From measurements to an explained estimate</h2>
+          </div>
+          <ol className="doc-flow">
+            {FLOW.map((step) => (
+              <li key={step.title} className="reveal">
+                <h3>{step.title}</h3>
+                <p>{step.body}</p>
+              </li>
+            ))}
+          </ol>
+          <div className="doc-callout is-info reveal">
             <p>
-              Many heart-disease models publish a single accuracy figure and a yes-or-no answer. Behind it there is often
-              an uncalibrated score, no explanation, and sometimes an outcome pointing the wrong way. CardioVanta was
-              itself one of those: its first model scored disease backwards until a study caught it.
-            </p>
-            <p>
-              The platform exists to do the opposite in the open: say what is estimated, measure how well, show what moved
-              each estimate, and publish where the evidence stops. Today it serves{" "}
-              <span className="cv-mono">
-                {SERVED_MODEL.id} {SERVED_MODEL.version}
-              </span>
-              ; every page that describes the model reads its facts from the registered artifact.
-            </p>
-            <p>
-              It is meant for people studying calibrated and explainable machine learning: researchers, reviewers,
-              students and curious readers.
+              Assessment inputs and results are not saved: the prediction API answers each request without writing it to
+              a database, and its operational logs record request IDs and timings, not health values or results. Optional
+              features, such as anonymous feedback or research accounts, store limited data only when they are switched on.
             </p>
           </div>
-        </div>
-      </Section>
+        </section>
 
-      <Section id="principles" tone="surface" labelledBy="principles-title">
-        <SectionHead id="principles-title" eyebrow="Principles" title="Built to be checked, not just believed" />
-        <ol className="cv-principles">
-          {PRINCIPLES.map((p) => (
-            <li key={p.title}>
-              <h3>{p.title}</h3>
-              <p>{p.body}</p>
-            </li>
-          ))}
-        </ol>
-      </Section>
+        <section className="doc-section" aria-labelledby="different">
+          <div className="reveal">
+            <p className="doc-eyebrow">What makes it different</p>
+            <h2 id="different">Built to be checked, not just believed</h2>
+          </div>
+          <div className="doc-grid">
+            {DIFFERENT.map((d) => (
+              <article key={d.title} className="doc-card reveal">
+                {icon(d.icon)}
+                <h3>{d.title}</h3>
+                <p>{d.body}</p>
+              </article>
+            ))}
+          </div>
+        </section>
 
-      <Section id="platform" labelledBy="platform-title">
-        <SectionHead id="platform-title" eyebrow="Platform" title="What exists today">
-          Live areas work on the public deployment. Areas marked &ldquo;When enabled&rdquo; are built and tested, and turn
-          on only where their services are configured.
-        </SectionHead>
-        <div className="cv-table-wrap">
-          <table className="cv-table">
-            <thead>
-              <tr>
-                <th scope="col">Area</th>
-                <th scope="col">Status</th>
-                <th scope="col">What it does</th>
-              </tr>
-            </thead>
-            <tbody>
-              {CAPABILITIES.map((c) => (
-                <tr key={c.id}>
-                  <th scope="row">{c.href ? <Link href={c.href}>{c.name}</Link> : c.name}</th>
-                  <td>
-                    <StatusTag status={c.status} />
-                  </td>
-                  <td>
-                    {c.summary}
-                    {c.requires && <span className="range">Needs {c.requires}.</span>}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <h3 className="cv-mt">What it is built with</h3>
-        <div className="cv-tech cv-mt">
-          {TECH.map((t) => (
-            <div key={t.group} className="cv-card cv-card--flat">
-              <h4>{t.group}</h4>
-              <ul>
-                {t.items.map((i) => (
-                  <li key={i}>{i}</li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-      </Section>
-
-      <Section id="roadmap" tone="tint" labelledBy="roadmap-title">
-        <SectionHead id="roadmap-title" eyebrow="Roadmap" title="Planned, and not built yet">
-          Three larger capabilities shape today&apos;s architecture. Each one has prerequisites that must be met before any
-          of it is shown as working. Architecture notes are public.
-        </SectionHead>
-        <div className="cv-roadmap-detail">
-          {ROADMAP.map((item) => (
-            <article key={item.id} aria-labelledby={`road-${item.id}`}>
-              <div>
-                <StatusTag status="planned" />
-                <h3 id={`road-${item.id}`} className="cv-mt-sm">
-                  {item.name}
-                </h3>
-                <p>{item.why}</p>
-              </div>
-              <div>
-                <h4>Before it can ship</h4>
-                <ul>
-                  {item.prerequisites.map((p) => (
-                    <li key={p}>{p}</li>
+        <section className="doc-section" aria-labelledby="tech">
+          <div className="reveal">
+            <p className="doc-eyebrow">Technology</p>
+            <h2 id="tech">What it is built with</h2>
+          </div>
+          <div className="doc-grid is-four">
+            {TECH.map((t) => (
+              <article key={t.group} className="doc-card reveal">
+                <h3>{t.group}</h3>
+                <ul className="doc-list">
+                  {t.items.map((i) => (
+                    <li key={i}>{i}</li>
                   ))}
                 </ul>
-                <p className="cv-mt-sm">
-                  <ArrowLink href={sourceUrl(item.doc)} external>
-                    Architecture note
-                  </ArrowLink>
-                </p>
-              </div>
-            </article>
-          ))}
-        </div>
-      </Section>
+              </article>
+            ))}
+          </div>
+        </section>
 
-      <Section id="use" labelledBy="use-title">
-        <SectionHead id="use-title" eyebrow="Intended use" title="A research prototype, not a medical device" />
-        <Callout tone="critical" role="note">
-          <strong>
-            CardioVanta is an educational and research prototype. It is not clinically validated and must not be used for
-            diagnosis, treatment decisions or emergency medical decisions.
-          </strong>{" "}
-          If you are worried about your heart, speak to a doctor or call your local emergency number.
-        </Callout>
-        <nav className="cv-actions cv-mt" aria-label="Continue">
-          <ArrowLink href="/research">Research &amp; Evidence</ArrowLink>
-          <ArrowLink href="/assessment">The assessment</ArrowLink>
-          <ArrowLink href="/privacy">Privacy</ArrowLink>
+        <section className="doc-disclaimer reveal" aria-labelledby="use">
+          <p className="doc-hero-eyebrow">Intended use</p>
+          <h2 id="use">A research prototype, not a medical device</h2>
+          <p>
+            <strong>
+              CardioVanta is an educational and research prototype. It is not clinically validated and must not be used
+              for diagnosis, treatment decisions or emergency medical decisions.
+            </strong>
+          </p>
+          <p>
+            It is meant for people studying calibrated and explainable machine learning: researchers, reviewers and
+            students. If you are worried about your heart, speak to a doctor or call your local emergency number.
+          </p>
+        </section>
+
+        <nav className="doc-section doc-next reveal" aria-label="Continue">
+          <Link href="/research" transitionTypes={[NAV_LATERAL]}>
+            <strong>Research &amp; Evidence</strong>
+            <span>What has been measured, and its limits</span>
+          </Link>
+          <Link href="/assessment" transitionTypes={[NAV_LATERAL]}>
+            <strong>Heart Analysis</strong>
+            <span>The 13-input assessment</span>
+          </Link>
+          <Link href="/" transitionTypes={[NAV_BACK]}>
+            <strong>Overview</strong>
+            <span>Back to the home page</span>
+          </Link>
         </nav>
-      </Section>
-    </>
+      </div>
+    </DocShell>
   );
 }

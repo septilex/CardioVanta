@@ -441,7 +441,7 @@ Read the status on each concept before claiming completion. Mocked tests are not
 
 **Meaning and purpose:** Client-side routing changes App Router pages through Next links while preserving the shared shell.
 
-**Open:** [src/components/shell/SiteHeader.tsx](../../src/components/shell/SiteHeader.tsx) — `SiteHeader, NAV_ITEMS`.
+**Open:** [src/components/shell/AppNav.tsx](../../src/components/shell/AppNav.tsx) — `AppSidebar, MobileNav`.
 
 **Demonstration and expected behavior:** Navigate Research → Workspace → Research or Heart Analysis; inspect active navigation and keyboard-accessible links.
 
@@ -489,9 +489,9 @@ Read the status on each concept before claiming completion. Mocked tests are not
 
 **Verification limit:** Local implementation proof passed; no new deployment claimed.
 
-**Kalvium checklist #14.** Client-side form validation is implemented in src/lib/assessmentValidation.ts: validateField checks each assessment input against the generated clinical contract (required, finite, the age entry limit, contract bounds and categorical codes). src/features/assessment/AssessmentForm.tsx validates the current step on Continue (goNext) and every step on submit (handleSubmit), opens the first invalid step, focuses the field and shows an inline FieldError announced with role="alert" and linked by aria-describedby. The API's Pydantic model stays authoritative.
+**Kalvium checklist #14.** Client-side form validation is implemented in src/lib/assessmentValidation.ts: validateField checks each assessment input against the generated clinical contract (required, finite, the age entry limit, contract bounds and categorical codes). src/app/assessment/page.tsx validates the current step on Continue (goNext) and every step on submit (handleSubmit), opens the first invalid step, focuses the field and shows an inline FieldError announced with role="alert" and linked by aria-describedby. The API's Pydantic model stays authoritative.
 
-**Source symbols:** [src/lib/assessmentValidation.ts](../../src/lib/assessmentValidation.ts): `validateField`, `validateFields`, `firstInvalid`, `AGE_INPUT_LIMITS`; [src/features/assessment/AssessmentForm.tsx](../../src/features/assessment/AssessmentForm.tsx): `FieldError`, `goNext`, `handleSubmit`, `focusField`.
+**Source symbols:** [src/lib/assessmentValidation.ts](../../src/lib/assessmentValidation.ts): `validateField`, `validateFields`, `firstInvalid`, `AGE_INPUT_LIMITS`; [src/app/assessment/page.tsx](../../src/app/assessment/page.tsx): `FieldError`, `goNext`, `handleSubmit`, `focusField`.
 
 **Named tests:** [__tests__/formValidation.test.tsx](../../__tests__/formValidation.test.tsx): “keeps the person on the step and explains the problem when Continue is pressed with a missing value”, “clears the message once the value is corrected, then lets the person continue”, “on submit, opens the step with the first problem, focuses it and sends nothing”, “rejects a categorical value outside the offered options”, “submits once every step is valid”, “applies the age entry limit at its exact boundaries”.
 
@@ -627,9 +627,9 @@ Read the status on each concept before claiming completion. Mocked tests are not
 
 **Meaning and purpose:** Component composition reuses the navigation/layout frame while isolating interactive account, import and support behavior.
 
-**Open:** [src/components/ui/index.tsx](../../src/components/ui/index.tsx) — `PageHeader and Container composing Workspace, Support and ImportLive`.
+**Open:** [src/components/shell/DocShell.tsx](../../src/components/shell/DocShell.tsx) — `DocShell composing Workspace, Support and ImportLive`.
 
-**Demonstration and expected behavior:** Open the server page composing PageHeader with Workspace, then inspect ImportLive as a child receiving batch state and an update callback.
+**Demonstration and expected behavior:** Open the server page wrapping Workspace in DocShell, then inspect ImportLive as a child receiving batch state and an update callback.
 
 **Automated evidence:** [__tests__/workspace.test.tsx](../../__tests__/workspace.test.tsx); [__tests__/page.test.tsx](../../__tests__/page.test.tsx); [__tests__/navigation.test.tsx](../../__tests__/navigation.test.tsx).
 
@@ -645,11 +645,11 @@ Read the status on each concept before claiming completion. Mocked tests are not
 
 **Meaning and purpose:** Responsive layout adapts spacing, wrapping and form controls to screen size while preserving keyboard focus and readable content.
 
-**Open:** [src/styles/workspace.css](../../src/styles/workspace.css) — `workspace-page, workspace-form, mobile media query`.
+**Open:** [src/app/workspace.css](../../src/app/workspace.css) — `workspace-page, workspace-form, mobile media query`.
 
 **Demonstration and expected behavior:** Inspect desktop 1440px and mobile 390px screenshots; verify no horizontal overflow and usable input labels. Authenticated screenshots use explicitly synthetic browser fixtures.
 
-**Automated evidence:** [__tests__/workspace.test.tsx](../../__tests__/workspace.test.tsx); [scripts/verify_layout.cjs](../../scripts/verify_layout.cjs); [scripts/verify_workspace_ui.cjs](../../scripts/verify_workspace_ui.cjs); [__tests__/navigation.test.tsx](../../__tests__/navigation.test.tsx).
+**Automated evidence:** [__tests__/workspace.test.tsx](../../__tests__/workspace.test.tsx); [scripts/verify_workspace_ui.cjs](../../scripts/verify_workspace_ui.cjs); [docs/viva/evidence/visual-check.json](../../docs/viva/evidence/visual-check.json); [__tests__/navigation.test.tsx](../../__tests__/navigation.test.tsx).
 
 **Viva explanation:** “Responsive layout adapts spacing, wrapping and form controls to screen size while preserving keyboard focus and readable content.”
 

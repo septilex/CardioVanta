@@ -39,7 +39,7 @@ export function Support() {
     }}>
       <fieldset className="workspace-amounts" disabled={busy}><legend>Choose a test amount (USD)</legend>{[500, 1000, 2500].map(value => <label key={value}><input type="radio" name="amount" checked={amount === value} value={value} onChange={() => { setAmount(value); setRequestKey(""); }} />${value / 100}</label>)}</fieldset>
       <p>Stripe test mode only. No real money is collected. Use Stripe&apos;s test payment details, never a real card.</p>
-      <button className="cv-btn cv-btn--primary" disabled={busy}>{busy ? "Opening Stripe…" : "Open test checkout"}</button>
+      <button className="btn-primary" disabled={busy}>{busy ? "Opening Stripe…" : "Open test checkout"}</button>
     </form>}
   </div>;
 }

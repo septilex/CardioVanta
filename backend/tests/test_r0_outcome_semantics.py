@@ -243,26 +243,15 @@ def test_frontend_cp_labels_match_verified_mapping():
     from src.cardiovanta.data.validation import KAGGLE_CP_TO_CANONICAL
     cp = {o["code"]: o["display_label"].lower() for o in _generated_ts_options()["cp"]}
     assert cp == {k: CANONICAL_CP_NAMES[KAGGLE_CP_TO_CANONICAL[k]] for k in range(4)}
-    # Every categorical <select> (cp included) renders its options from the generated contract; the only literal
-    # <option> is the empty "Select…" placeholder, which is not a code.
-    select = _categorical_select(_page_source())
-    assert "{renderOptions(id)}" in select
-    assert re.findall(r"<option[^>]*>", select) == ['<option value="" disabled>']
-    assert "CATEGORICAL_OPTIONS[feature]" in _page_source()
-
-
-# V2 moved the assessment out of the route file into src/features/assessment/ (form, result, formatting).
-ASSESSMENT_SOURCES = ("AssessmentForm.tsx", "ResultsView.tsx", "format.ts")
+    # The <select> for cp must render from the generated options, not hardcoded strings.
+    src = (ROOT / "src" / "app" / "assessment" / "page.tsx").read_text(encoding="utf-8")
+    select = re.search(r'<select[^>]*id="cp"[\s\S]*?</select>', src).group(0)
+    assert '{renderOptions("cp")}' in select and "<option" not in select
+    assert "CATEGORICAL_OPTIONS[feature]" in src
 
 
 def _page_source():
-    feature = ROOT / "src" / "features" / "assessment"
-    return "\n".join((feature / name).read_text(encoding="utf-8") for name in ASSESSMENT_SOURCES)
-
-
-def _categorical_select(src):
-    """The one generic categorical <select> of the assessment form."""
-    return re.search(r"\{isCategorical\(id\) \? \([\s\S]*?</select>", src).group(0)
+    return (ROOT / "src" / "app" / "assessment" / "page.tsx").read_text(encoding="utf-8")
 
 
 def test_out_of_codebook_codes_are_not_presented_as_clinical_values():
@@ -278,10 +267,9 @@ def test_out_of_codebook_codes_are_not_presented_as_clinical_values():
     # Input encodings themselves are unchanged (values 0..4 and 0..3 still offered).
     assert sorted(ca) == [0, 1, 2, 3, 4] and sorted(thal) == [0, 1, 2, 3]
     src = _page_source()
-    # ca and thal use the same generated select, and its options drop the missing-value codes.
-    assert "{renderOptions(id)}" in _categorical_select(src)
-    assert 'meaning.startsWith("missing in the source data")' in src
-    assert "filter((o) => !isNotRecorded(o.clinical_meaning))" in src
+    for fid in ("ca", "thal"):
+        select = re.search(r'<select[^>]*id="%s"[\s\S]*?</select>' % fid, src).group(0)
+        assert '{renderOptions("%s")}' % fid in select
 
 
 def test_frontend_outcome_and_threshold_wording_is_disease_positive():

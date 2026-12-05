@@ -246,12 +246,12 @@ Prisma Client ORM is implemented in prisma/schema.prisma, src/lib/prisma.ts (ser
 
 **IMPLEMENTED** · 0.2 points · catalog #25 (`FULL`)
 
-Client-side form validation is implemented in src/lib/assessmentValidation.ts: validateField checks each assessment input against the generated clinical contract (required, finite, the age entry limit, contract bounds and categorical codes). src/features/assessment/AssessmentForm.tsx validates the current step on Continue (goNext) and every step on submit (handleSubmit), opens the first invalid step, focuses the field and shows an inline FieldError announced with role="alert" and linked by aria-describedby. The API's Pydantic model stays authoritative.
+Client-side form validation is implemented in src/lib/assessmentValidation.ts: validateField checks each assessment input against the generated clinical contract (required, finite, the age entry limit, contract bounds and categorical codes). src/app/assessment/page.tsx validates the current step on Continue (goNext) and every step on submit (handleSubmit), opens the first invalid step, focuses the field and shows an inline FieldError announced with role="alert" and linked by aria-describedby. The API's Pydantic model stays authoritative.
 
 | | |
 |---|---|
 | Source | [src/lib/assessmentValidation.ts](../../src/lib/assessmentValidation.ts): `validateField`, `validateFields`, `firstInvalid`, `AGE_INPUT_LIMITS` |
-| Source | [src/features/assessment/AssessmentForm.tsx](../../src/features/assessment/AssessmentForm.tsx): `FieldError`, `goNext`, `handleSubmit`, `focusField` |
+| Source | [src/app/assessment/page.tsx](../../src/app/assessment/page.tsx): `FieldError`, `goNext`, `handleSubmit`, `focusField` |
 | Tests | [__tests__/formValidation.test.tsx](../../__tests__/formValidation.test.tsx): “keeps the person on the step and explains the problem when Continue is pressed with a missing value”, “clears the message once the value is corrected, then lets the person continue”, “on submit, opens the step with the first problem, focuses it and sends nothing”, “rejects a categorical value outside the offered options”, “submits once every step is valid”, “applies the age entry limit at its exact boundaries” |
 | Demonstration | Create-account inputs require an email and at least 12 password characters; oversized CSV is rejected before import creation. Repeat invalid input directly against the API. |
 | Limitation | Browser validation is a usability layer; the API re-validates every request. |

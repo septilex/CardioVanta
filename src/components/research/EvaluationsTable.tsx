@@ -19,9 +19,9 @@ const METRIC_LABEL: Record<string, string> = {
 export function EvaluationsTable({ data }: { data: ResearchEvaluations }) {
   const { evaluations, version_coverage, unevaluated_cohorts } = data;
   return (
-    <div className="cv-db">
-      <div className="cv-table-wrap">
-        <table className="cv-table">
+    <div className="doc-db">
+      <div className="doc-table-wrap">
+        <table className="doc-table">
           <caption>
             Every recorded metric, joined to the model version and patient cohort it belongs to. Each row names the
             report it was copied from.
@@ -50,7 +50,7 @@ export function EvaluationsTable({ data }: { data: ResearchEvaluations }) {
           </tbody>
         </table>
       </div>
-      <ul className="cv-db-notes cv-fine">
+      <ul className="doc-db-notes">
         {version_coverage
           .filter((v) => v.evaluation_count === 0)
           .map((v) => (
