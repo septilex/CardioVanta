@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { afterStatusUpdate, refreshAccount, setAccess, workspaceBase, workspaceRequest, type Account, type ImportState } from "../../lib/workspace";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { SESSION_EXPIRED, afterStatusUpdate, endSession, onSessionChange, refreshAccount, setAccess, workspaceBase, workspaceRequest, type Account, type ImportState } from "../../lib/workspace";
 import { ImportLive } from "./ImportLive";
 import { useQueryParam } from "../../lib/useQueryParam";
 
@@ -35,6 +35,16 @@ export function Workspace() {
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, []);
+
+  // CV-07: a session that ends in this or another tab (sign out, or a refresh that failed) clears the account here
+  // without a reload. Someone who was never signed in sees no "expired" message.
+  const signedIn = useRef(false);
+  useEffect(() => { signedIn.current = account !== null; }, [account]);
+  useEffect(() => onSessionChange(reason => {
+    if (reason === "expired" && signedIn.current) setError(SESSION_EXPIRED);
+    setAccount(null);
+    setBatch(null);
+  }), []);
 
   // The OAuth callback redirects here with ?login=failed. Shown until the reader does something else.
   const loginFailed = useQueryParam("login") === "failed";
@@ -76,7 +86,7 @@ export function Workspace() {
     </section>}
     {account && <>
       <section className="workspace-account" aria-label="Current account"><p><strong>{account.email}</strong><br />{account.roles.join(", ")}</p>
-        <button className="btn-secondary" disabled={busy} onClick={() => act(async () => { await workspaceRequest("/auth/logout", { method: "POST" }); setAccess(""); setAccount(null); setBatch(null); })}>Sign out</button>
+        <button className="btn-secondary" disabled={busy} onClick={() => act(async () => { try { await workspaceRequest("/auth/logout", { method: "POST" }); } finally { endSession("signed-out"); } })}>Sign out</button>
       </section>
       <p><Link href="/research">Browse published research and evaluations</Link></p>
       {!researcher && <p className="workspace-status">Your viewer account can browse research. Ask a project administrator for researcher access to import evaluation metrics.</p>}
@@ -111,7 +121,7 @@ export function Workspace() {
       </section>}
       <section aria-labelledby="security-heading"><h2 id="security-heading">Account security</h2>
         {available?.google && <button className="btn-secondary" disabled={busy} onClick={() => act(async () => { const result = await workspaceRequest<{ url: string }>("/auth/google/link", { method: "POST" }); window.location.assign(result.url); })}>Link your Google account</button>}
-        <form className="workspace-form" onSubmit={event => { event.preventDefault(); void act(async () => { await workspaceRequest("/auth/password", { method: "POST", body: JSON.stringify({ current_password: password, new_password: newPassword }) }); setAccess(""); setAccount(null); setPassword(""); setNewPassword(""); setNotice("Password changed. Sign in with your new password."); }); }}>
+        <form className="workspace-form" onSubmit={event => { event.preventDefault(); void act(async () => { await workspaceRequest("/auth/password", { method: "POST", body: JSON.stringify({ current_password: password, new_password: newPassword }) }); endSession("signed-out"); setPassword(""); setNewPassword(""); setNotice("Password changed. Sign in with your new password."); }); }}>
           <label>Current password<input type="password" value={password} onChange={e => setPassword(e.target.value)} required maxLength={128} autoComplete="current-password" /></label>
           <label>New password<input type="password" value={newPassword} onChange={e => setNewPassword(e.target.value)} required minLength={12} maxLength={128} autoComplete="new-password" /></label>
           <p>Use 12–128 characters with a letter and a number. Changing your password signs out all sessions.</p>
