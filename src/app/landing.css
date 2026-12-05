@@ -166,7 +166,9 @@
   letter-spacing: -0.03em;
   color: var(--cv-white);
   margin-bottom: 28px;
-  max-width: 820px;
+  /* The stretch below widens the painted glyphs by 15% from the left edge; size the box so they still fit the
+     column. Without this the title was clipped by up to 20px on phones and tablets (below ~1040px). */
+  max-width: min(820px, calc(100% / 1.15));
   transform: scale(1.15, 0.85);
   transform-origin: left center;
 }
@@ -276,7 +278,8 @@
 .lp-intro-text h2 {
   font-size: clamp(34px, 3.8vw, 52px);
   margin-bottom: 28px;
-  max-width: 500px;
+  /* 92% matches the global heading rule: headings are stretched 1.08x horizontally (globals.css). */
+  max-width: min(500px, 92%);
 }
 
 .lp-intro-text p {
@@ -352,7 +355,11 @@
   padding-bottom: 32px;
 }
 .cv-sample-score-wrap {
-  flex-shrink: 0;
+  /* The caption ("Illustrative probability of existing significant obstructive CAD") must wrap: as a no-shrink
+     flex item it kept its one-line width (341px), squeezing the scale to 95px on desktop and pushing it outside
+     the card on phones. */
+  flex: 0 1 15rem;
+  min-width: 0;
 }
 .cv-sample-score {
   font-size: 42px;
@@ -368,7 +375,8 @@
   color: var(--cv-text-muted);
 }
 .cv-sample-scale {
-  flex-grow: 1;
+  flex: 1 1 8rem;
+  min-width: 0;
   padding-top: 12px;
 }
 .cv-sample-scale-bar {
@@ -401,6 +409,9 @@
 }
 
 .cv-sample-scale-labels span { min-width: 0; }
+/* Keep "0%" and "100%" whole; only the middle caption wraps, so a narrow scale never splits a value. */
+.cv-sample-scale-labels span:first-child,
+.cv-sample-scale-labels span:last-child { flex: none; white-space: nowrap; }
 
 .cv-sample-card-features h4 {
   font-size: 13px;
@@ -610,7 +621,7 @@
   font-size: clamp(34px, 3.8vw, 52px);
   color: var(--cv-warm-white);
   margin-bottom: 28px;
-  max-width: 600px;
+  max-width: min(600px, 92%); /* see .lp-intro-text h2 */
 }
 
 .lp-model-content p {
@@ -656,6 +667,9 @@
 .lp-explain {
   padding: 140px 0;
   background-color: var(--cv-warm-white);
+  /* The feature panel enters from 40px to the right (slideRight). Until it scrolls into view that offset sat
+     beyond the viewport and widened the page; clip it to the section without creating a scroll container. */
+  overflow-x: clip;
 }
 
 .lp-explain-grid {
@@ -1086,6 +1100,10 @@
 
 .lp-footer-brand-logo {
   height: 30px;
+  /* The <img> carries width="640" height="192"; without width:auto that attribute kept it 640px wide (squashed
+     to 640x30), which set a 664px minimum page width on phones. */
+  width: auto;
+  max-width: 100%;
   filter: brightness(0) invert(1);
   margin-bottom: 20px;
 }
@@ -1250,6 +1268,22 @@
   .lp-footer-top {
     grid-template-columns: 1fr;
     gap: 40px;
+  }
+
+  /* Sample result card: stack the probability above its scale and use the narrower column fully. */
+  .cv-sample-card {
+    padding: 24px 20px;
+  }
+
+  .cv-sample-card-main {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 20px;
+  }
+
+  .cv-sample-score-wrap,
+  .cv-sample-scale {
+    flex: 0 0 auto;
   }
 
   .lp-hero-scroll {

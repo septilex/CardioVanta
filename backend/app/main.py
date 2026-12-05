@@ -137,9 +137,18 @@ app.include_router(feedback.router, prefix="/api/v1", tags=["feedback"])
 
 @app.get("/api/v1/health")
 def health_check():
-    """Minimal health check for Stage 1. Does not expose sensitive metadata."""
+    """Readiness of the API and the model package. Does not expose sensitive metadata.
+
+    200 {"status": "ok", "service": "CardioVanta"} is unchanged: Docker HEALTHCHECK and the smoke tests rely on it,
+    and it means the API answered and the model package is loaded. When the API answers but the model is not
+    loaded, the 503 body says so explicitly, so /platform-status can report "backend available, model unavailable".
+    """
     if model_package is None:
-        raise HTTPException(status_code=503, detail="Service Unavailable: Model package not loaded")
+        return JSONResponse(status_code=503, headers={"Cache-Control": "no-store"}, content={
+            "detail": "Service Unavailable: Model package not loaded",
+            "service": "CardioVanta",
+            "status": "model_unavailable",
+        })
     return {"status": "ok", "service": "CardioVanta"}
 
 app.include_router(ai_explanation.router, prefix="/api/v1", tags=["ai"])
