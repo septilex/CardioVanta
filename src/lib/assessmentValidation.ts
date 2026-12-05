@@ -2,13 +2,13 @@
  * Client-side form validation for the assessment, built from the generated clinical contract.
  *
  * The rules are the contract's, not a second set: every continuous input must be a finite number within the contract's
- * accepted bounds (currently unbounded: values outside the development range are accepted and flagged by the API), and
- * every categorical input must be one of the contract's codes. The only extra rule is the form's long-standing age entry
- * limit (AGE_INPUT_LIMITS), which the age input's min/max attributes also use, so it cannot drift.
+ * accepted bounds, the separate physical-input policy, and categorical codes. Development-range
+ * warnings remain separate from hard physical errors.
  *
  * The backend's Pydantic model stays authoritative; this gives the person immediate, specific feedback before a request.
  */
 import type { PredictRequest } from "../types";
+import physicalPolicy from "../../cardiovanta_ml/contracts/physical_input_policy.json";
 import {
   CATEGORICAL_OPTIONS,
   INPUT_CONSTRAINTS,
@@ -19,8 +19,8 @@ import {
 export type AssessmentField = keyof PredictRequest;
 export type FieldErrors = Partial<Record<AssessmentField, string>>;
 
-/** The form's age entry limit (years). Also rendered as the age input's min/max. */
-export const AGE_INPUT_LIMITS = { min: 1, max: 110 } as const;
+/** HTML minimum is inclusive; validation separately requires age > 0. */
+export const AGE_INPUT_LIMITS = { min: 0 } as const;
 
 const isContinuous = (field: AssessmentField): field is ContinuousFeatureId => field in INPUT_CONSTRAINTS;
 const isCategorical = (field: AssessmentField): field is CategoricalFeatureId => field in CATEGORICAL_OPTIONS;
@@ -32,9 +32,9 @@ export function validateField(field: AssessmentField, value: unknown): string | 
       return "Enter a value.";
     }
     if (typeof value !== "number" || !Number.isFinite(value)) return "Enter a number.";
-    if (field === "age" && (value < AGE_INPUT_LIMITS.min || value > AGE_INPUT_LIMITS.max)) {
-      return `Enter an age from ${AGE_INPUT_LIMITS.min} to ${AGE_INPUT_LIMITS.max} years.`;
-    }
+    const physical = physicalPolicy.continuous[field];
+    if (physical.integer && !Number.isInteger(value)) return "Enter a whole number of years.";
+    if (physical.min_exclusive !== null && value <= physical.min_exclusive) return `Enter a value greater than ${physical.min_exclusive}.`;
     const { min, max } = INPUT_CONSTRAINTS[field];
     if (min !== null && value < min) return `Enter ${min} or more.`;
     if (max !== null && value > max) return `Enter ${max} or less.`;

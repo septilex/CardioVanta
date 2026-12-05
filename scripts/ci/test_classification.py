@@ -46,6 +46,7 @@ CLASSIFICATION: Dict[str, Dict[str, str]] = {
     "backend/tests/test_feedback_crud.py": {"class": "ci_safe", "reason": "anonymous feedback documents only; MongoDB CRUD against a throwaway database"},
     "backend/tests/test_ai_explanation.py": {"class": "ci_safe", "reason": "synthetic AI provider responses; temporary SQLite usage quota only"},
     "backend/tests/test_ai_security.py": {"class": "ci_safe", "reason": "synthetic signed tokens and temporary SQLite usage quota only"},
+    "backend/tests/test_physical_inputs.py": {"class": "ci_safe", "reason": "synthetic prediction payloads only; no research data or external services"},
     # ---- tests/: safe ----
     "tests/test_artifact_integrity.py": {"class": "ci_safe", "reason": "hashes production artifacts (reference predictions are development rows)"},
     "tests/test_monitoring.py": {"class": "ci_safe", "reason": "synthetic telemetry tests"},

@@ -373,7 +373,7 @@
 }
 .cv-sample-scale-bar {
   height: 6px;
-  background: linear-gradient(90deg, var(--cv-success) 0%, var(--cv-warning) 50%, var(--cv-red) 100%);
+  background: var(--cv-text-muted);
   border-radius: 3px;
   position: relative;
   margin-bottom: 8px;
@@ -392,10 +392,15 @@
 .cv-sample-scale-labels {
   display: flex;
   justify-content: space-between;
+  gap: 8px;
+  text-align: center;
+  overflow-wrap: anywhere;
   font-size: 11px;
   font-weight: 500;
   color: var(--cv-text-muted);
 }
+
+.cv-sample-scale-labels span { min-width: 0; }
 
 .cv-sample-card-features h4 {
   font-size: 13px;

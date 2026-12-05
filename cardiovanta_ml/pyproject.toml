@@ -40,4 +40,4 @@ packages = [
 
 [tool.setuptools.package-data]
 cardiovanta_ml = ["py.typed"]
-"cardiovanta_ml.contracts" = ["feature_schema.v2.json"]
+"cardiovanta_ml.contracts" = ["feature_schema.v2.json", "physical_input_policy.json"]

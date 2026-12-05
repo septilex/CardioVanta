@@ -1,0 +1,10 @@
+{
+  "purpose": "Application input validity, separate from the frozen model development ranges. These are measurement semantics, not diagnostic cutoffs.",
+  "continuous": {
+    "age": {"min_exclusive": 0, "integer": false, "basis": "Age in years must be positive. The source recorded whole years, but synthetic perturbations and real ages can be fractional; no upper eligibility limit is asserted."},
+    "trestbps": {"min_exclusive": 0, "integer": false, "basis": "Resting systolic blood pressure in mm Hg is a positive measurement; this is not a hypertension threshold."},
+    "chol": {"min_exclusive": 0, "integer": false, "basis": "Serum cholesterol concentration in mg/dl must be positive; this is not a treatment threshold."},
+    "thalach": {"min_exclusive": 0, "integer": false, "basis": "Measured heart rate in beats per minute must be positive; this is not a clinical eligibility cutoff."},
+    "oldpeak": {"min_exclusive": null, "integer": false, "basis": "No physical bound asserted: ST change may be negative; finite numeric values remain required."}
+  }
+}

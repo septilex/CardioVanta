@@ -394,6 +394,13 @@ def _outcome_of(model, payload):
 
 @pytest.mark.parametrize("name,payload", _payload_matrix(), ids=[c[0] for c in _payload_matrix()])
 def test_request_validation_identical_to_pre_r1_schema(name, payload):
+    # Batch 1 intentionally strengthens physical validity without changing the
+    # historical model contract or any other request-schema behavior.
+    if any(name == f"{field}={value}" for field in ("age", "trestbps", "chol", "thalach")
+           for value in ("0", "-5")):
+        assert _outcome_of(LegacyPredictRequest, payload)[0] == "ok"
+        assert _outcome_of(PredictRequest, payload)[0] == "error"
+        return
     assert _outcome_of(PredictRequest, payload) == _outcome_of(LegacyPredictRequest, payload)
 
 

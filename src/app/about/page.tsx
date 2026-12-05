@@ -116,7 +116,7 @@ export default function AboutPage() {
           <p className="doc-hero-eyebrow cv-rise" style={order(0)}>About</p>
           <h1 id="about-title" className="cv-rise" style={order(1)}>About CardioVanta</h1>
           <p className="doc-hero-tagline cv-rise" style={order(2)}>
-            Know the risk. Know the why. Know how far to trust it.
+            Understand the CAD estimate, its explanation and its limits.
           </p>
           <p className="doc-hero-lede cv-rise" style={order(3)}>
             CardioVanta is a cardiovascular machine-learning research and assessment platform. From 13 structured
@@ -141,7 +141,7 @@ export default function AboutPage() {
           </div>
           <div className="doc-grid">
             <article className="doc-card reveal">
-              <h3>Know the risk</h3>
+              <h3>Know what is estimated</h3>
               <p>A calibrated probability that disease is present, with its orientation taken from the model&apos;s own metadata.</p>
             </article>
             <article className="doc-card reveal">
