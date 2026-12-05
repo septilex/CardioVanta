@@ -6,6 +6,7 @@ from backend.app.schemas.predict import (
     DevelopmentRangeWarning, ExplanationResult, MetadataResult
 )
 from backend.app.core.prediction_availability import require_predictions_available
+from backend.app.core.config import settings
 # ML logic lives in the cardiovanta_ml package; this module only translates HTTP <-> package results.
 from cardiovanta_ml.inference.predict import InferenceEngine
 
@@ -103,6 +104,8 @@ def predict_endpoint(
             start_time = getattr(request.state, "start_time", time.time())
             latency_ms = (time.time() - start_time) * 1000
             
+            # Operational telemetry only (CV-05): no probability, outcome, threshold status or health field
+            # names, so a request ID can never be joined to a health result in the logs.
             logger.info("Prediction event", extra={
                 "event_type": "prediction_event",
                 "request_id": getattr(request.state, "request_id", None),
@@ -112,14 +115,20 @@ def predict_endpoint(
                 "calibration_method": metadata.calibration_method,
                 "status_code": 200,
                 "latency_ms": latency_ms,
-                "prediction_probability": prediction.probability,
-                "prediction_outcome": prediction.outcome,
-                "threshold_status": prediction.threshold_status,
-                "outside_development_range": development_range_warning.outside_development_range,
-                "out_of_range_features": development_range_warning.features,
             })
+            if settings.PREDICTION_DRIFT_TELEMETRY:
+                # Opt-in drift sample: the model-output distribution only, rounded, with no request ID, outcome
+                # or field names, so it is not linkable to a request or a person.
+                logger.info("Prediction drift sample", extra={
+                    "event_type": "prediction_drift_sample",
+                    "package_version": metadata.package_version,
+                    "model_type": metadata.model_type,
+                    "prediction_probability": round(float(prediction.probability), 3),
+                    "outside_development_range": bool(development_range_warning.outside_development_range),
+                })
         except Exception as log_err:
-            logger.error(f"Telemetry logging failed: {log_err}", exc_info=True)
+            # The type only: the message or traceback could carry values from the response.
+            logger.error("Telemetry logging failed (%s)", type(log_err).__name__)
             
         # Optional capability header preserves the existing prediction JSON contract.
         from backend.app.ai.client import available

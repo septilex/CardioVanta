@@ -40,6 +40,8 @@ CLASSIFICATION: Dict[str, Dict[str, str]] = {
     "backend/tests/test_injection_defenses.py": {"class": "ci_safe", "reason": "synthetic hostile payloads only; validation, parameterised SQL, Mongo filter and output-encoding defences"},
     "backend/tests/test_http_status_codes.py": {"class": "ci_safe", "reason": "synthetic route-level HTTP status code verification with in-memory SQLite and FakeRedis"},
     "backend/tests/test_health_contract.py": {"class": "ci_safe", "reason": "health endpoint readiness contract (200 body and model-unavailable 503); no data access"},
+    "backend/tests/test_prediction_log_privacy.py": {"class": "ci_safe", "reason": "synthetic profiles; asserts prediction logs carry no results, health values or exception messages (CV-05)"},
+    "backend/tests/test_feedback_abuse_retention.py": {"class": "ci_safe", "reason": "anonymous feedback limits, size caps and TTL retention with FakeRedis, an in-memory collection and a throwaway MongoDB (CV-06)"},
     "backend/tests/test_prediction_containment.py": {"class": "ci_safe", "reason": "synthetic profiles; prediction-availability switch (Phase 10 containment)"},
     "backend/tests/test_portable_model.py": {"class": "ci_safe", "reason": "synthetic profiles; NumPy-only portable model parity and serving without scikit-learn"},
     "backend/tests/test_secrets_config.py": {"class": "ci_safe", "reason": "fake secret values only; environment-variable and secret-masking behaviour"},

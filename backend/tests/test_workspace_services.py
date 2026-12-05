@@ -167,6 +167,11 @@ def test_real_mongo_validator_indexes_relations_and_delete(monkeypatch):
     assert parsed.path.endswith("_test"), "Use a dedicated *_test Mongo database"
     uri = urlunparse(parsed._replace(path="/cv_"+uuid.uuid4().hex+"_test"))
     monkeypatch.setattr(settings, "MONGODB_URI", SecretStr(uri))
+    # Feedback writes go through the shared rate limiter (CV-06): an in-process Redis for this test.
+    import fakeredis
+    from backend.app.services import shared
+    _limiter = fakeredis.FakeRedis(decode_responses=True)
+    monkeypatch.setattr(shared, "redis", lambda: _limiter)
     col = mongo.collection()
     try:
         setup(); setup()

@@ -81,6 +81,17 @@ def now() -> datetime:
     return datetime.now(timezone.utc)
 
 
+def expiry(created_at: datetime, cfg: Optional[Settings] = None) -> datetime:
+    """When a vote (and its audit events) becomes eligible for deletion: FEEDBACK_RETENTION_DAYS after submission.
+
+    Stored per document and read by a TTL index with expireAfterSeconds=0. MongoDB's TTL monitor runs about once a
+    minute, so deletion happens shortly after this time, not at the exact second.
+    """
+    from datetime import timedelta
+
+    return created_at + timedelta(days=(cfg or default_settings).FEEDBACK_RETENTION_DAYS)
+
+
 def public_view(doc: Dict[str, Any]) -> Dict[str, Any]:
     """What the API returns for a document: never the token hash."""
     return {

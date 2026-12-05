@@ -170,8 +170,9 @@ export default function AboutPage() {
           </ol>
           <div className="doc-callout is-info reveal">
             <p>
-              The site and the prediction API are one stateless deployment: no accounts, no database and no stored health
-              data. Each request is answered and forgotten.
+              Assessment inputs and results are not saved: the prediction API answers each request without writing it to
+              a database, and its operational logs record request IDs and timings, not health values or results. Optional
+              features, such as anonymous feedback or research accounts, store limited data only when they are switched on.
             </p>
           </div>
         </section>

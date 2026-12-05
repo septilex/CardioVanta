@@ -70,7 +70,11 @@ def parse_production_logs(log_path, expected_package_version, expected_model_typ
                 rejections["invalid_json"] += 1
                 continue
                 
-            if record.get("event_type") == "prediction_event":
+            # prediction_drift_sample: the opt-in, request-unlinkable record (PREDICTION_DRIFT_TELEMETRY, CV-05).
+            # prediction_event records carry a probability only in logs written before CV-05.
+            if record.get("event_type") == "prediction_drift_sample" or (
+                record.get("event_type") == "prediction_event" and "prediction_probability" in record
+            ):
                 pkg_ver = record.get("package_version")
                 mod_type = record.get("model_type")
                 

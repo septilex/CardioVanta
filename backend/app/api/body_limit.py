@@ -1,6 +1,8 @@
 """Bound optional workflow bodies before JSON/multipart parsing or disk spooling."""
 from starlette.responses import JSONResponse
 
+FEEDBACK_MAX_BYTES = 2048
+
 
 class WorkspaceBodyLimit:
     def __init__(self, app):
@@ -8,10 +10,16 @@ class WorkspaceBodyLimit:
 
     async def __call__(self, scope, receive, send):
         path = scope.get("path", "")
-        protected = path.startswith(("/api/v1/auth/", "/api/v1/admin/", "/api/v1/research/imports", "/api/v1/support/"))
+        protected = path.startswith(("/api/v1/auth/", "/api/v1/admin/", "/api/v1/research/imports", "/api/v1/support/",
+                                     "/api/v1/feedback"))
         if scope["type"] != "http" or not protected or scope["method"] not in ("POST", "PATCH"):
             return await self.app(scope, receive, send)
-        maximum = 270000 if path.startswith("/api/v1/research/imports") else 65536
+        if path.startswith("/api/v1/research/imports"):
+            maximum = 270000
+        elif path.startswith("/api/v1/feedback"):
+            maximum = FEEDBACK_MAX_BYTES  # a vote is ~70 bytes of JSON (CV-06)
+        else:
+            maximum = 65536
         messages, size = [], 0
         while True:
             message = await receive()

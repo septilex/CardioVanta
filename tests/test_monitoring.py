@@ -43,11 +43,11 @@ def test_prediction_event_schema(caplog):
         assert hasattr(event, "package_version")
         assert hasattr(event, "model_type")
         assert hasattr(event, "calibration_method")
-        assert hasattr(event, "prediction_probability")
-        assert hasattr(event, "threshold_status")
-        assert hasattr(event, "outside_development_range")
-        assert hasattr(event, "out_of_range_features")
-        
+        # CV-05: the operational event never carries the result or health field names.
+        for sensitive in ("prediction_probability", "prediction_outcome", "threshold_status",
+                          "outside_development_range", "out_of_range_features"):
+            assert not hasattr(event, sensitive), sensitive
+
         assert not hasattr(event, "age")
         assert not hasattr(event, "chol")
         assert not hasattr(event, "trestbps")

@@ -796,10 +796,10 @@ export default function LandingPage() {
                 </svg>
                 <h4>Privacy by Design</h4>
                 <p>
-                  Raw physiological feature inputs are excluded from telemetry.
-                  Sensitive prediction-output telemetry remains subject to
-                  retention and access controls. No personally identifiable
-                  information is collected or stored.
+                  Assessment inputs and results are never written to a
+                  database or to operational logs. Optional features, such
+                  as anonymous feedback or research accounts, store only what
+                  they need and delete it on a defined schedule.
                 </p>
               </m.div>
 
