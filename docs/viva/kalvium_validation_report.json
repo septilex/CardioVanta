@@ -1661,11 +1661,11 @@
           "symbols": [
             {
               "symbol": "runPrediction",
-              "line": 590
+              "line": 609
             },
             {
               "symbol": "AssessmentForm",
-              "line": 520
+              "line": 534
             }
           ]
         }
@@ -1714,11 +1714,11 @@
           "tests": [
             {
               "name": "triggers POST /api/v1/predict with correct data and no threshold when Analyze is clicked",
-              "line": 74
+              "line": 79
             },
             {
               "name": "clears state when reset is clicked during loading",
-              "line": 129
+              "line": 134
             }
           ]
         }
@@ -2299,7 +2299,7 @@
           "symbols": [
             {
               "symbol": "AssessmentForm",
-              "line": 520
+              "line": 534
             }
           ]
         }

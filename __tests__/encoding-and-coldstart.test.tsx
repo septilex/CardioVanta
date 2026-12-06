@@ -24,11 +24,11 @@ jest.mock('../src/lib/api', () => ({
   ApiError: class ApiError extends Error {},
 }));
 
+// Each coded input is a radio group of choice cards; read the contract label of every card, in display order.
 const optionTexts = (id: string) =>
   within(document.getElementById(id) as HTMLElement)
-    .getAllByRole('option', { hidden: true }) // inactive stages are hidden
-    .filter((o) => (o as HTMLOptionElement).value !== '') // the "Select…" placeholder is not a code
-    .map((o) => o.textContent);
+    .getAllByRole('radio', { hidden: true }) // inactive stages are hidden
+    .map((r) => r.closest('label')?.querySelector('.st-choice-label')?.textContent);
 
 describe('Categorical encoding (contract 2.1.0)', () => {
   it('labels the training codes with their patient-matched meaning', () => {
@@ -43,8 +43,8 @@ describe('Categorical encoding (contract 2.1.0)', () => {
     expect(optionTexts('restecg')).toEqual(['Normal', 'ST-T Wave Abnormality', 'Left Ventricular Hypertrophy']);
     expect(optionTexts('slope')).toEqual(['Upsloping', 'Flat', 'Downsloping']);
     expect(optionTexts('thal')).toEqual(['Normal', 'Fixed Defect', 'Reversible Defect']);
-    const normalEcg = within(document.getElementById('restecg') as HTMLElement).getByRole('option', { name: 'Normal', hidden: true });
-    expect((normalEcg as HTMLOptionElement).value).toBe('1');
+    const normalEcg = within(document.getElementById('restecg') as HTMLElement).getByRole('radio', { name: /^Normal/, hidden: true });
+    expect((normalEcg as HTMLInputElement).value).toBe('1');
   });
 
   it('does not offer missing-value codes as findings', () => {
@@ -54,11 +54,12 @@ describe('Categorical encoding (contract 2.1.0)', () => {
     expect(optionTexts('thal')).not.toContain('Not recorded');
   });
 
-  it('pre-selects no finding: every coded input starts on the empty placeholder', () => {
+  it('pre-selects no finding: every coded input starts with no choice card chosen', () => {
     render(<Page />);
     begin();
     for (const id of ['sex', 'fbs', 'restecg', 'exang', 'slope', 'cp', 'ca', 'thal']) {
-      expect((document.getElementById(id) as HTMLSelectElement).value).toBe('');
+      expect(document.getElementById(id)).toHaveAttribute('role', 'radiogroup');
+      expect(document.querySelectorAll(`input[name="${id}"]:checked`)).toHaveLength(0);
     }
     expect(Object.values(EMPTY_VALUES).every((v) => Number.isNaN(v))).toBe(true);
   });

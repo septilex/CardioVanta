@@ -9,9 +9,9 @@
  * sent to POST /api/v1/predict, only from the review step and only when every value is valid.
  *
  * The result panel stays in this file on purpose: backend/tests/test_r0_outcome_semantics.py checks the
- * disease-positive outcome and threshold wording in this page source, and the categorical <select> markup.
+ * disease-positive outcome and threshold wording in this page source, and the categorical choice-card markup.
  */
-import React, { useCallback, useEffect, useLayoutEffect, useRef, useState, type ChangeEvent, type FormEvent, type KeyboardEvent } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { AnimatePresence, m } from "framer-motion";
 import { predict, ApiError, warmUpPredictionService } from "../../lib/api";
@@ -30,16 +30,27 @@ import { describeEstimate } from "../../lib/clinicalFormat";
 import { TimeoutError, withTimeout } from "../../lib/async";
 import { AGE_INPUT_LIMITS, firstInvalid, validateFields, type AssessmentField, type FieldErrors } from "../../lib/assessmentValidation";
 import { DiscoverScreen } from "./studio/DiscoverScreen";
-import { StudioProgress } from "./studio/StudioProgress";
 import { ReviewScreen } from "./studio/ReviewScreen";
+import { AssessmentJourney } from "./studio/components/AssessmentJourney";
+import { ClinicalChoiceGroup, type ChoiceOption } from "./studio/components/ClinicalChoiceCard";
+import { ContextualFieldGuide } from "./studio/components/ContextualFieldGuide";
+import { MeasurementCard } from "./studio/components/MeasurementCard";
+import { MeasurementSummary } from "./studio/components/MeasurementSummary";
+import { NumericMeasurementControl } from "./studio/components/NumericMeasurementControl";
+import { StageHeader } from "./studio/components/StageHeader";
+import { StSegmentDiagram } from "./studio/components/StSegmentDiagram";
 import {
   EMPTY_VALUES,
   FIELD_GUIDE,
   REVIEW_INDEX,
   STAGES,
+  STEP,
+  SYNTHETIC_SAMPLE,
   TOTAL_STEPS,
   answeredCount,
-  rangeNote,
+  developmentRange,
+  meaningText,
+  stageOf,
   unitOf,
   type FieldId,
   type FormValues,
@@ -84,21 +95,15 @@ const CLINICAL_ORDER: Partial<Record<CategoricalFeatureId, readonly number[]>> =
 // They are valid API inputs, but they are not clinical findings, so the form does not offer them.
 const isNotRecorded = (meaning: string | null) => meaning != null && meaning.startsWith("missing in the source data");
 
-/** A "Select…" placeholder (nothing is pre-selected) followed by the contract's options. */
-function renderOptions(feature: CategoricalFeatureId) {
+/**
+ * The contract's options for a coded input, as choice cards: missing-value codes dropped, clinical order applied,
+ * nothing pre-selected. Labels and meanings come from CATEGORICAL_OPTIONS[feature]; none is hand-written here.
+ */
+function choiceOptions(feature: CategoricalFeatureId): ChoiceOption[] {
   const options = CATEGORICAL_OPTIONS[feature].filter((o) => !isNotRecorded(o.clinical_meaning));
   const order = CLINICAL_ORDER[feature];
   const sorted = order ? [...options].sort((a, b) => order.indexOf(a.code) - order.indexOf(b.code)) : options;
-  return [
-    <option key="placeholder" value="" disabled>
-      Select…
-    </option>,
-    ...sorted.map((o) => (
-      <option key={o.code} value={o.code}>
-        {o.display_label}
-      </option>
-    )),
-  ];
+  return sorted.map((o) => ({ code: o.code, label: o.display_label, meaning: meaningText(o.clinical_meaning) }));
 }
 
 /** A value as a person reads it: the contract's option label for coded inputs, or the number with its unit. */
@@ -173,9 +178,10 @@ interface ResultsPanelProps {
   onTabChange: (tab: ResultTab) => void;
   onEdit: () => void;
   onNew: () => void;
+  sample: boolean;
 }
 
-function ResultsPanel({ result, tab, onTabChange, onEdit, onNew }: ResultsPanelProps) {
+function ResultsPanel({ result, tab, onTabChange, onEdit, onNew, sample }: ResultsPanelProps) {
   // When the result replaces the form, move keyboard focus (and the view) to its heading.
   const titleRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
@@ -202,6 +208,11 @@ function ResultsPanel({ result, tab, onTabChange, onEdit, onNew }: ResultsPanelP
           New assessment
         </button>
       </div>
+      {sample && (
+        <p className="st-sample-banner" role="note">
+          <strong>Sample data.</strong> This result was generated from synthetic sample values. It describes no real person.
+        </p>
+      )}
       <ResultTabs tabs={tabs.map(([id, label]) => [id, label] as const)} active={tab} onChange={onTabChange} />
       <div className="st-results-body">
         <SummaryPanel result={result} active={tab === "summary"} />
@@ -476,9 +487,6 @@ export default function Page() {
   );
 }
 
-/** A cleared or untouched field holds NaN; show it as empty, never as "NaN". */
-const shown = (value: number) => (Number.isNaN(value) ? "" : value);
-
 /** Inline, announced error for one field. Rendered only when the field has a problem. */
 function FieldError({ field, errors }: { field: AssessmentField; errors: FieldErrors }) {
   const message = errors[field];
@@ -490,40 +498,49 @@ function FieldError({ field, errors }: { field: AssessmentField; errors: FieldEr
   );
 }
 
-/** Label, source, explanation and unit around one control. */
-function Field({ id, errors, children }: { id: FieldId; errors: FieldErrors; children: React.ReactNode }) {
-  const guide = FIELD_GUIDE[id];
-  const unit = unitOf(id);
-  const range = rangeNote(id);
+const isCoded = (id: FieldId) => id in CATEGORICAL_OPTIONS;
+
+/** The element to focus for a field: the input itself, or the chosen (else first) card of a choice group. */
+function focusTarget(field: AssessmentField): HTMLElement | null {
+  const element = document.getElementById(field);
+  if (!element || element.closest("[hidden]")) return null;
+  if (element.getAttribute("role") === "radiogroup") {
+    return element.querySelector<HTMLInputElement>("input:checked") ?? element.querySelector<HTMLInputElement>("input");
+  }
+  return element;
+}
+
+/** Decorative glyph for a slope choice: the line shape the contract label names. */
+function SlopeGlyph({ code }: { code: number }) {
+  const y2 = code === 2 ? 6 : code === 0 ? 26 : 16;
   return (
-    <div className="st-field" data-invalid={errors[id] ? "true" : undefined}>
-      <div className="st-field-head">
-        <label className="st-label" htmlFor={id}>
-          {LABELS[id]}
-        </label>
-        {unit && <span className="st-unit">{unit}</span>}
-      </div>
-      <p className="st-source">
-        {guide.source}
-        {guide.specialist && <span className="st-specialist">Specialist test</span>}
-      </p>
-      {children}
-      <FieldError field={id} errors={errors} />
-      <p className="st-help" id={`${id}-help`}>
-        {guide.help}
-        {range && <span className="st-range"> {range}</span>}
-      </p>
-    </div>
+    <svg viewBox="0 0 40 32" width="40" height="32">
+      <path d={`M 2 16 L 10 16 L 30 ${y2} L 38 ${y2}`} fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/** Decorative count pips for a "number of major vessels" choice. A count, not a drawing of anyone's arteries. */
+function CountPips({ count }: { count: number }) {
+  return (
+    <span className="st-pips">
+      {[0, 1, 2].map((i) => (
+        <span key={i} data-on={i < count || undefined} />
+      ))}
+    </span>
   );
 }
 
 function AssessmentForm() {
   const [phase, setPhase] = useState<"discover" | "assess">("discover");
+  // "sample" is the clearly labelled synthetic exploration mode; "real" always starts empty.
+  const [mode, setMode] = useState<"real" | "sample">("real");
   const [formData, setFormData] = useState<FormValues>(EMPTY_VALUES);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<FormError | null>(null);
   const [result, setResult] = useState<PredictResponse | null>(null);
   const [currentStage, setCurrentStage] = useState(0);
+  const [activeField, setActiveField] = useState<FieldId>("age");
   const [showResults, setShowResults] = useState(false);
   const [resultTab, setResultTab] = useState<ResultTab>("summary");
   const abortControllerRef = useRef<AbortController | null>(null);
@@ -532,6 +549,7 @@ function AssessmentForm() {
   const [slow, setSlow] = useState(false);
   // Client-side validation messages, keyed by field (the API's Pydantic model stays authoritative).
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const sample = mode === "sample";
 
   // Accessibility wiring for one control: its explanation, and its error when there is one.
   const controlProps = (field: AssessmentField) =>
@@ -539,23 +557,24 @@ function AssessmentForm() {
       ? { "aria-invalid": true as const, "aria-describedby": `${field}-error ${field}-help` }
       : { "aria-invalid": false as const, "aria-describedby": `${field}-help` };
 
-  // Focus a field once the step that holds it has rendered.
+  // Focus a field once the stage that holds it has rendered.
   const pendingFieldFocus = useRef<AssessmentField | null>(null);
   const focusField = useCallback((field: AssessmentField) => {
     pendingFieldFocus.current = field;
+    setActiveField(field);
     requestAnimationFrame(() => {
-      const element = document.getElementById(field);
-      if (element && !element.closest("[hidden]")) {
-        element.focus();
+      const target = focusTarget(field);
+      if (target) {
+        target.focus();
         pendingFieldFocus.current = null;
       }
     });
   }, []);
   useLayoutEffect(() => {
     const field = pendingFieldFocus.current;
-    const element = field && document.getElementById(field);
-    if (element && !element.closest("[hidden]")) {
-      element.focus();
+    const target = field && focusTarget(field);
+    if (target) {
+      target.focus();
       pendingFieldFocus.current = null;
     }
   }, [currentStage, fieldErrors]);
@@ -568,20 +587,20 @@ function AssessmentForm() {
   /** Open a step and move keyboard focus to its heading, as a page change would. */
   const showStage = useCallback((index: number, focusHeading = true) => {
     setCurrentStage(index);
+    if (index < REVIEW_INDEX) setActiveField(STAGES[index].fieldKeys[0]);
     if (focusHeading) requestAnimationFrame(() => headingRef.current?.focus());
   }, []);
 
-  /* ─── Handlers ─── */
+  /* ─── Values ─── */
 
-  const handleChange = useCallback((e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    const { name, value } = e.target;
-    const parsed = value === "" ? Number.NaN : e.target.tagName === "SELECT" ? parseInt(value, 10) : parseFloat(value);
-    setFormData((prev) => ({ ...prev, [name]: parsed }));
+  const setValue = useCallback((field: FieldId, value: number) => {
+    setFormData((prev) => ({ ...prev, [field]: value }));
+    setActiveField(field);
     // An edited field is re-checked when the person next continues or submits; drop its stale message now.
     setFieldErrors((prev) => {
-      if (!(name in prev)) return prev;
+      if (!(field in prev)) return prev;
       const next = { ...prev };
-      delete next[name as AssessmentField];
+      delete next[field];
       return next;
     });
   }, []);
@@ -657,6 +676,16 @@ function AssessmentForm() {
     [showStage],
   );
 
+  /** Open the stage that holds a field and focus that field (from the summary). */
+  const openField = useCallback(
+    (field: FieldId) => {
+      setShowResults(false);
+      showStage(stageOf(field), false);
+      focusField(field);
+    },
+    [showStage, focusField],
+  );
+
   const handleSubmit = useCallback(
     (e: FormEvent) => {
       e.preventDefault();
@@ -690,14 +719,25 @@ function AssessmentForm() {
     setLoading(false);
     setSlow(false);
     setShowResults(false);
+    setMode("real");
     // Focusing the first stage's heading also brings it into view.
     showStage(0);
   }, [showStage]);
 
   const begin = useCallback(() => {
+    setMode("real");
+    setFormData(EMPTY_VALUES);
     setPhase("assess");
     requestAnimationFrame(() => headingRef.current?.focus());
   }, []);
+
+  const exploreSample = useCallback(() => {
+    setMode("sample");
+    setFormData({ ...SYNTHETIC_SAMPLE });
+    setFieldErrors({});
+    setPhase("assess");
+    showStage(0);
+  }, [showStage]);
 
   /* ─── Derived ─── */
 
@@ -712,8 +752,58 @@ function AssessmentForm() {
         ? "All 13 inputs ready. Nothing is sent until you confirm."
         : `${missing} of 13 inputs still need a value.`
       : "";
-  const stageTitle = onReview ? "Review your answers" : STAGES[currentStage].title;
-  const stageDesc = onReview ? "Check every value, grouped by stage, then confirm." : STAGES[currentStage].desc;
+
+  /* ─── Measurement building blocks ─── */
+
+  const card = (id: FieldId, control: ReactNode, options: { wide?: boolean; extra?: ReactNode } = {}) => (
+    <MeasurementCard
+      key={id}
+      id={id}
+      label={LABELS[id]}
+      readout={Number.isFinite(formData[id]) ? formatValue(id, formData[id]) : null}
+      active={activeField === id}
+      invalid={Boolean(fieldErrors[id])}
+      labelMode={isCoded(id) ? "heading" : "for"}
+      error={<FieldError field={id} errors={fieldErrors} />}
+      help={FIELD_GUIDE[id].help}
+      wide={options.wide}
+    >
+      {control}
+      {options.extra}
+    </MeasurementCard>
+  );
+
+  const numeric = (id: FieldId, size: "hero" | "standard" = "standard") => (
+    <NumericMeasurementControl
+      id={id}
+      label={LABELS[id]}
+      value={formData[id]}
+      unit={unitOf(id)}
+      step={STEP[id] ?? 1}
+      min={id === "oldpeak" ? undefined : AGE_INPUT_LIMITS.min}
+      range={developmentRange(id)}
+      onValue={(value) => setValue(id, value)}
+      onFocus={() => setActiveField(id)}
+      ariaProps={controlProps(id)}
+      size={size}
+    />
+  );
+
+  const choices = (id: CategoricalFeatureId, layout: "pair" | "row" | "grid", visualFor?: (code: number) => ReactNode) => (
+    <ClinicalChoiceGroup
+      id={id}
+      labelId={`${id}-label`}
+      options={choiceOptions(id)}
+      value={formData[id]}
+      onChoose={(code) => setValue(id, code)}
+      onFocus={() => setActiveField(id)}
+      layout={layout}
+      ariaProps={controlProps(id)}
+      visualFor={visualFor}
+    />
+  );
+
+  const label = (id: FieldId) => (Number.isFinite(formData[id]) ? formatValue(id, formData[id]) : null);
 
   /* ═══════════════════════════════════════════════════════════════════════════
      RENDER
@@ -727,6 +817,7 @@ function AssessmentForm() {
             Cardio<span>Vanta</span>
             <span className="st-brand-tag">Assessment Studio</span>
           </Link>
+          {sample && phase === "assess" && <span className="st-mode-chip">Sample data</span>}
           <nav className="st-nav" aria-label="Sections">
             {NAV_ITEMS.map((item) => (
               <Link key={item.href} href={item.href} aria-current={item.href === "/assessment" ? "page" : undefined}>
@@ -738,17 +829,29 @@ function AssessmentForm() {
 
         <main className="st-main">
           {phase === "discover" ? (
-            <DiscoverScreen onBegin={begin} />
+            <DiscoverScreen onBegin={begin} onExploreSample={exploreSample} />
           ) : (
-            <div className="st-assess">
-              <aside className="st-aside">
-                <StudioProgress current={showResults ? REVIEW_INDEX : currentStage} values={formData} onSelect={goToStep} />
-                <p className="st-aside-note">
-                  Research prototype. Not a diagnosis. Do not enter real patient information.
-                </p>
-              </aside>
+            <div className={showResults && result ? "st-workspace is-results" : "st-workspace"} data-stage={onReview ? "review" : STAGES[currentStage].id}>
+              <div className="st-area-journey">
+                <AssessmentJourney current={showResults ? REVIEW_INDEX : currentStage} values={formData} onSelect={goToStep} />
+              </div>
 
-              <div className="st-stage-area">
+              <div className="st-area-main">
+                <p className="st-guardrail">
+                  Research prototype · not a diagnosis · do not enter real patient information
+                </p>
+                {sample && (
+                  <div className="st-sample-banner" role="note">
+                    <p>
+                      <strong>Sample data.</strong> Every value here is synthetic and describes no real person. Change them
+                      freely to see how the model responds.
+                    </p>
+                    <button type="button" className="st-btn st-btn--secondary st-btn--sm" onClick={handleReset}>
+                      Exit sample mode
+                    </button>
+                  </div>
+                )}
+
                 <AnimatePresence mode="wait" initial={false}>
                   {showResults && result ? (
                     <ResultsPanel
@@ -758,13 +861,14 @@ function AssessmentForm() {
                       onTabChange={setResultTab}
                       onEdit={() => setShowResults(false)}
                       onNew={handleReset}
+                      sample={sample}
                     />
                   ) : (
                     <m.form
                       key="form"
                       onSubmit={handleSubmit}
                       noValidate
-                      className="st-card st-form"
+                      className="st-form"
                       aria-labelledby="st-stage-title"
                       aria-busy={loading}
                       variants={panelSwap}
@@ -772,15 +876,14 @@ function AssessmentForm() {
                       animate="animate"
                       exit="exit"
                     >
-                      <div className="st-form-head">
-                        <p className="st-eyebrow ax-card-step-eyebrow">
-                          STEP {String(currentStage + 1).padStart(2, "0")} OF {String(TOTAL_STEPS).padStart(2, "0")}
-                        </p>
-                        <h1 id="st-stage-title" ref={headingRef} tabIndex={-1} className="st-stage-title">
-                          {stageTitle}
-                        </h1>
-                        <p className="st-stage-desc">{stageDesc}</p>
-                      </div>
+                      <StageHeader
+                        step={currentStage + 1}
+                        total={TOTAL_STEPS}
+                        title={onReview ? "Review your answers" : STAGES[currentStage].title}
+                        desc={onReview ? "Check every value, grouped by stage, then confirm." : STAGES[currentStage].desc}
+                        answered={onReview ? undefined : { done: answeredCount(formData, STAGES[currentStage].fieldKeys), total: STAGES[currentStage].fieldKeys.length }}
+                        headingRef={headingRef}
+                      />
 
                       {error && (
                         <div className={error.kind === "unavailable" ? "st-alert st-alert--paused" : "st-alert"} role="alert">
@@ -794,82 +897,56 @@ function AssessmentForm() {
                       )}
 
                       {/* STAGE 01: PATIENT PROFILE */}
-                      <div className="st-fields ax-fields-grid" hidden={currentStage !== 0}>
-                        <Field id="age" errors={fieldErrors}>
-                          <input
-                            className="st-input"
-                            type="number"
-                            inputMode="decimal"
-                            id="age"
-                            name="age"
-                            value={shown(formData.age)}
-                            onChange={handleChange}
-                            required
-                            min={AGE_INPUT_LIMITS.min}
-                            step="any"
-                            placeholder="Years"
-                            {...controlProps("age")}
-                          />
-                        </Field>
-                        <Field id="sex" errors={fieldErrors}>
-                          <select className="st-select" id="sex" name="sex" value={shown(formData.sex)} onChange={handleChange} required {...controlProps("sex")}>{renderOptions("sex")}</select>
-                        </Field>
+                      <div className="st-stage st-stage--profile ax-fields-grid" hidden={currentStage !== 0}>
+                        {card("age", numeric("age", "hero"), { wide: true })}
+                        {card("sex", choices("sex", "pair"))}
+                        <section className="st-profile" aria-label="Profile so far">
+                          <p className="st-profile-kicker">Profile so far</p>
+                          <p className="st-profile-line">
+                            <span data-empty={!label("age") || undefined}>{label("age") ?? "Age not entered"}</span>
+                            <span aria-hidden="true">·</span>
+                            <span data-empty={!label("sex") || undefined}>{label("sex") ?? "Sex not chosen"}</span>
+                          </p>
+                        </section>
                       </div>
 
                       {/* STAGE 02: VITALS & LABORATORY */}
-                      <div className="st-fields ax-fields-grid" hidden={currentStage !== 1}>
-                        <Field id="trestbps" errors={fieldErrors}>
-                          <input className="st-input" type="number" inputMode="decimal" id="trestbps" name="trestbps" value={shown(formData.trestbps)} onChange={handleChange} required step="any" placeholder="mm Hg" {...controlProps("trestbps")} />
-                        </Field>
-                        <Field id="chol" errors={fieldErrors}>
-                          <input className="st-input" type="number" inputMode="decimal" id="chol" name="chol" value={shown(formData.chol)} onChange={handleChange} required step="any" placeholder="mg/dl" {...controlProps("chol")} />
-                        </Field>
-                        <Field id="fbs" errors={fieldErrors}>
-                          <select className="st-select" id="fbs" name="fbs" value={shown(formData.fbs)} onChange={handleChange} required {...controlProps("fbs")}>{renderOptions("fbs")}</select>
-                        </Field>
-                        <Field id="restecg" errors={fieldErrors}>
-                          <select className="st-select" id="restecg" name="restecg" value={shown(formData.restecg)} onChange={handleChange} required {...controlProps("restecg")}>{renderOptions("restecg")}</select>
-                        </Field>
+                      <div className="st-stage st-stage--vitals ax-fields-grid" hidden={currentStage !== 1}>
+                        {card("trestbps", numeric("trestbps"))}
+                        {card("chol", numeric("chol"), {
+                          extra: Number.isFinite(formData.chol) && formData.chol > 0 && (
+                            <p className="st-conversion">≈ {(formData.chol / 38.67).toFixed(2)} mmol/L (unit conversion only)</p>
+                          ),
+                        })}
+                        {card("fbs", choices("fbs", "pair"))}
+                        {card("restecg", choices("restecg", "grid"))}
                       </div>
 
                       {/* STAGE 03: EXERCISE RESPONSE */}
-                      <div className="st-fields ax-fields-grid" hidden={currentStage !== 2}>
-                        <Field id="thalach" errors={fieldErrors}>
-                          <input className="st-input" type="number" inputMode="decimal" id="thalach" name="thalach" value={shown(formData.thalach)} onChange={handleChange} required step="any" placeholder="bpm" {...controlProps("thalach")} />
-                        </Field>
-                        <Field id="exang" errors={fieldErrors}>
-                          <select className="st-select" id="exang" name="exang" value={shown(formData.exang)} onChange={handleChange} required {...controlProps("exang")}>{renderOptions("exang")}</select>
-                        </Field>
-                        <Field id="oldpeak" errors={fieldErrors}>
-                          <input className="st-input" type="number" inputMode="decimal" id="oldpeak" name="oldpeak" value={shown(formData.oldpeak)} onChange={handleChange} required step="0.1" placeholder="mm" {...controlProps("oldpeak")} />
-                        </Field>
-                        <Field id="slope" errors={fieldErrors}>
-                          <select className="st-select" id="slope" name="slope" value={shown(formData.slope)} onChange={handleChange} required {...controlProps("slope")}>{renderOptions("slope")}</select>
-                        </Field>
+                      <div className="st-stage st-stage--exercise ax-fields-grid" hidden={currentStage !== 2}>
+                        {card("thalach", numeric("thalach", "hero"))}
+                        {card("exang", choices("exang", "pair"))}
+                        {card("oldpeak", numeric("oldpeak"))}
+                        {card("slope", choices("slope", "row", (code) => <SlopeGlyph code={code} />))}
+                        <section className="st-ecg-panel" aria-label="ST segment diagram">
+                          <StSegmentDiagram oldpeak={formData.oldpeak} slope={formData.slope} slopeLabel={label("slope")} />
+                        </section>
                       </div>
 
                       {/* STAGE 04: DIAGNOSTIC MARKERS */}
-                      <div className="st-fields ax-fields-grid" hidden={currentStage !== 3}>
-                        <Field id="cp" errors={fieldErrors}>
-                          <select className="st-select" id="cp" name="cp" value={shown(formData.cp)} onChange={handleChange} required {...controlProps("cp")}>{renderOptions("cp")}</select>
-                        </Field>
-                        <Field id="ca" errors={fieldErrors}>
-                          <select className="st-select" id="ca" name="ca" value={shown(formData.ca)} onChange={handleChange} required {...controlProps("ca")}>{renderOptions("ca")}</select>
-                        </Field>
-                        <Field id="thal" errors={fieldErrors}>
-                          <select className="st-select" id="thal" name="thal" value={shown(formData.thal)} onChange={handleChange} required {...controlProps("thal")}>{renderOptions("thal")}</select>
-                        </Field>
+                      <div className="st-stage st-stage--diagnostic ax-fields-grid" hidden={currentStage !== 3}>
+                        <p className="st-specialist-note">
+                          Two of these results come from specialist investigations: coronary fluoroscopy and a thallium
+                          perfusion scan. Enter them only if you have the recorded results.
+                        </p>
+                        {card("cp", choices("cp", "grid"), { wide: true })}
+                        {card("ca", choices("ca", "row", (code) => <CountPips count={code} />))}
+                        {card("thal", choices("thal", "row"))}
                       </div>
 
                       {/* STEP 05: REVIEW */}
-                      <div hidden={!onReview}>
-                        <ReviewScreen
-                          values={formData}
-                          labels={LABELS}
-                          format={formatValue}
-                          outsideRange={(id) => outsideRange(id, formData[id])}
-                          onEdit={goToStep}
-                        />
+                      <div className="st-stage" hidden={!onReview}>
+                        <ReviewScreen values={formData} labels={LABELS} format={formatValue} outsideRange={(id) => outsideRange(id, formData[id])} onEdit={goToStep} />
                       </div>
 
                       <div className="st-actions">
@@ -910,6 +987,14 @@ function AssessmentForm() {
                   )}
                 </AnimatePresence>
               </div>
+
+              <div className="st-area-guide">
+                <ContextualFieldGuide field={activeField} label={LABELS[activeField]} />
+              </div>
+
+              <div className="st-area-summary">
+                <MeasurementSummary values={formData} labels={LABELS} format={formatValue} sample={sample} onOpen={openField} />
+              </div>
             </div>
           )}
         </main>
@@ -927,4 +1012,3 @@ function AssessmentForm() {
     </MotionProvider>
   );
 }
-

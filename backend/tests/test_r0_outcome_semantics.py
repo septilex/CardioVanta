@@ -243,11 +243,14 @@ def test_frontend_cp_labels_match_verified_mapping():
     from src.cardiovanta.data.validation import KAGGLE_CP_TO_CANONICAL
     cp = {o["code"]: o["display_label"].lower() for o in _generated_ts_options()["cp"]}
     assert cp == {k: CANONICAL_CP_NAMES[KAGGLE_CP_TO_CANONICAL[k]] for k in range(4)}
-    # The <select> for cp must render from the generated options, not hardcoded strings.
+    # The cp choice cards must render from the generated options, not hardcoded strings: the page builds every
+    # choice group with choiceOptions(feature), which reads CATEGORICAL_OPTIONS[feature], and has no <option> lists.
     src = (ROOT / "src" / "app" / "assessment" / "page.tsx").read_text(encoding="utf-8")
-    select = re.search(r'<select[^>]*id="cp"[\s\S]*?</select>', src).group(0)
-    assert '{renderOptions("cp")}' in select and "<option" not in select
+    assert 'choices("cp",' in src and "options={choiceOptions(id)}" in src
+    assert "<option" not in src and "<select" not in src
     assert "CATEGORICAL_OPTIONS[feature]" in src
+    card = (ROOT / "src" / "app" / "assessment" / "studio" / "components" / "ClinicalChoiceCard.tsx").read_text(encoding="utf-8")
+    assert "{option.label}" in card and 'type="radio"' in card
 
 
 def _page_source():
@@ -267,9 +270,10 @@ def test_out_of_codebook_codes_are_not_presented_as_clinical_values():
     # Input encodings themselves are unchanged (values 0..4 and 0..3 still offered).
     assert sorted(ca) == [0, 1, 2, 3, 4] and sorted(thal) == [0, 1, 2, 3]
     src = _page_source()
+    # Each is a choice group built by choiceOptions(), which drops the "missing in the source data" codes.
     for fid in ("ca", "thal"):
-        select = re.search(r'<select[^>]*id="%s"[\s\S]*?</select>' % fid, src).group(0)
-        assert '{renderOptions("%s")}' % fid in select
+        assert 'choices("%s",' % fid in src
+    assert "filter((o) => !isNotRecorded(o.clinical_meaning))" in src
 
 
 def test_frontend_outcome_and_threshold_wording_is_disease_positive():

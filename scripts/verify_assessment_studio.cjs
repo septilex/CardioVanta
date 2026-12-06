@@ -5,8 +5,9 @@
 // Needs playwright-core (not a project dependency): set PLAYWRIGHT_CORE to its directory, or keep the optional local
 // copy in .visual-tools/node_modules/playwright-core. Set CHROME to a Chrome/Chromium executable if needed.
 //
-// For each width it walks Discover → all four stages (entering synthetic test values) → Review, and fails on
-// horizontal overflow, clipped text or controls, a missing h1, unlabelled controls, or touch targets under 24px.
+// For each width it walks Discover → all four stages, each empty then filled with synthetic test values (numeric
+// fields typed, choice cards clicked) → Review → the labelled sample mode, and fails on horizontal overflow, clipped
+// text or controls, a missing h1, unlabelled controls, or touch targets under 24px.
 // It does not submit: no request reaches the prediction service.
 const path = require('path');
 const fs = require('fs');
@@ -46,8 +47,9 @@ async function audit(page) {
       .slice(0, 4)
       .map((e) => `${e.tagName.toLowerCase()}.${String(e.className).split(' ')[0]}`);
     const controls = [...document.querySelectorAll('.studio input, .studio select')].filter(visible);
-    const unlabelled = controls.filter((c) => !(c.labels && c.labels.length)).map((c) => c.id);
-    const targets = [...document.querySelectorAll('.studio button, .studio a, .studio input, .studio select')]
+    const unlabelled = controls.filter((c) => !(c.labels && c.labels.length) && !c.getAttribute('aria-label')).map((c) => c.id || c.name);
+    // A choice card's radio is visually hidden; the whole card (its <label>) is the touch target.
+    const targets = [...document.querySelectorAll('.studio button, .studio a, .studio input:not(.st-choice-input), .studio select, .studio label.st-choice')]
       .filter((e) => visible(e) && getComputedStyle(e).display !== 'inline');
     const small = targets.filter((e) => {
       const b = e.getBoundingClientRect();
@@ -83,9 +85,10 @@ async function audit(page) {
     await check('discover');
     await page.click('text=Begin Assessment');
     for (let i = 0; i < STAGE_VALUES.length; i++) {
+      await check(`stage${i + 1}-empty`);
       for (const [id, value] of Object.entries(STAGE_VALUES[i])) {
-        const tag = await page.$eval(`#${id}`, (el) => el.tagName);
-        if (tag === 'SELECT') await page.selectOption(`#${id}`, value);
+        const role = await page.$eval(`#${id}`, (el) => el.getAttribute('role'));
+        if (role === 'radiogroup') await page.click(`label.st-choice:has(input[name="${id}"][value="${value}"])`);
         else await page.fill(`#${id}`, value);
       }
       await check(`stage${i + 1}`);
@@ -93,8 +96,12 @@ async function audit(page) {
     }
     await page.waitForSelector('text=Review your answers');
     await check('review');
+    await page.goto(`${BASE}/assessment`, { waitUntil: 'networkidle' });
+    await page.click('text=Explore with Sample Data');
+    await page.waitForSelector('text=Exit sample mode');
+    await check('sample');
     const bad = phases.filter(Boolean);
-    console.log(`${String(width).padStart(4)}px ${bad.length ? 'FAIL ' + bad.join(' | ') : 'ok (discover, 4 stages, review)'}`);
+    console.log(`${String(width).padStart(4)}px ${bad.length ? 'FAIL ' + bad.join(' | ') : 'ok (discover, 4 stages empty and filled, review, sample)'}`);
     if (bad.length) failures.push(width);
     await context.close();
   }
@@ -103,7 +110,7 @@ async function audit(page) {
     console.error(`\nFailed at ${failures.join(', ')}px`);
     process.exit(1);
   }
-  console.log(`\nAll ${WIDTHS.length} widths passed across 6 screens each.`);
+  console.log(`\nAll ${WIDTHS.length} widths passed across 11 screens each.`);
 })().catch((e) => {
   console.error(e);
   process.exit(1);

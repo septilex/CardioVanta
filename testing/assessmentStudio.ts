@@ -16,9 +16,26 @@ export function begin() {
   fireEvent.click(screen.getByRole("button", { name: "Begin Assessment" }));
 }
 
-/** Type or select one value, exactly as a person would. */
+/** The choice card (radio input) for one code of a coded field, or null when that code is not offered. */
+export function choice(id: keyof PredictRequest, code: number | string) {
+  return document.querySelector<HTMLInputElement>(`input[type="radio"][name="${id}"][value="${code}"]`);
+}
+
+/** Type a measurement, or pick a choice card, exactly as a person would. */
 export function setField(id: keyof PredictRequest, value: number | string) {
-  fireEvent.change(document.getElementById(id) as HTMLInputElement | HTMLSelectElement, { target: { value: String(value) } });
+  const element = document.getElementById(id);
+  if (element?.getAttribute("role") === "radiogroup") {
+    const card = choice(id, value);
+    if (!card) throw new Error(`No choice card for ${id}=${value}`);
+    fireEvent.click(card);
+    return;
+  }
+  fireEvent.change(element as HTMLInputElement, { target: { value: String(value) } });
+}
+
+/** The code currently chosen in a choice group, or "" when nothing is chosen. */
+export function chosen(id: keyof PredictRequest) {
+  return document.querySelector<HTMLInputElement>(`input[type="radio"][name="${id}"]:checked`)?.value ?? "";
 }
 
 /** Enter every value of a profile (fields on inactive stages are in the DOM, only hidden). */

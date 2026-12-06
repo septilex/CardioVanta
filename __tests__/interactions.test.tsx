@@ -52,10 +52,10 @@ describe('Progress and review', () => {
     begin();
     const nav = screen.getByRole('navigation', { name: 'Assessment steps' });
     expect(nav).toHaveTextContent('Step 1 of 5');
-    expect(nav).toHaveTextContent('0 / 13 answered');
+    expect(nav).toHaveTextContent('0 / 13 entered');
     expect(screen.getByRole('button', { name: '01 Patient Profile' })).toHaveAttribute('aria-current', 'step');
     setField('age', 50);
-    expect(nav).toHaveTextContent('1 / 13 answered');
+    expect(nav).toHaveTextContent('1 / 13 entered');
     openStep(/^03 Exercise Response$/);
     expect(nav).toHaveTextContent('Step 3 of 5');
     expect(screen.getByRole('button', { name: '03 Exercise Response' })).toHaveAttribute('aria-current', 'step');
@@ -64,10 +64,12 @@ describe('Progress and review', () => {
   it('groups the review by the four stages and returns to a stage to edit it', () => {
     render(<Page />);
     prepareReview();
+    // The live measurement summary also groups by stage; this test is about the review itself.
+    const review = within(document.querySelector('.st-review') as HTMLElement);
     for (const title of ['Patient Profile', 'Vitals & Laboratory', 'Exercise Response', 'Diagnostic Markers']) {
-      expect(screen.getByRole('heading', { level: 3, name: new RegExp(title) })).toBeInTheDocument();
+      expect(review.getByRole('heading', { level: 3, name: new RegExp(title) })).toBeInTheDocument();
     }
-    const vitals = screen.getByRole('heading', { level: 3, name: /Vitals & Laboratory/ }).closest('section')!;
+    const vitals = review.getByRole('heading', { level: 3, name: /Vitals & Laboratory/ }).closest('section')!;
     expect(vitals).toHaveTextContent('Normal'); // the resting ECG code shown as its contract label
     expect(vitals).toHaveTextContent('200 mg/dl');
     expect(screen.getByText(/runs the existing CardioVanta research model/)).toBeInTheDocument();

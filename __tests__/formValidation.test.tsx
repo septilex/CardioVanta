@@ -10,7 +10,7 @@ import Page from '../src/app/assessment/page';
 import { predict } from '../src/lib/api';
 import { AGE_INPUT_LIMITS, firstInvalid, validateField, validateFields } from '../src/lib/assessmentValidation';
 import { CATEGORICAL_OPTIONS, FEATURE_ORDER } from '../src/types/generated-features';
-import { TEST_PROFILE, begin, confirmButton, fillAll, openReview, prepareReview, setField, stepEyebrow } from '../testing/assessmentStudio';
+import { TEST_PROFILE, begin, choice, confirmButton, fillAll, openReview, prepareReview, setField, stepEyebrow } from '../testing/assessmentStudio';
 
 jest.mock('../src/lib/predictionAvailability', () => ({
   ...jest.requireActual('../src/lib/predictionAvailability'),
@@ -124,7 +124,10 @@ describe('Assessment form', () => {
   it('rejects a categorical value outside the offered options', async () => {
     const { container } = render(<Page />);
     begin();
-    fillAll({ ...TEST_PROFILE, cp: '9' }); // not an option: no valid code
+    fillAll();
+    // Tamper with one choice card so it carries a code the contract does not offer, then choose it.
+    choice('cp', 1)!.setAttribute('value', '9');
+    setField('cp', '9'); // not an option: no valid code
     openReview();
     await act(async () => {
       fireEvent.submit(container.querySelector('form') as HTMLFormElement);

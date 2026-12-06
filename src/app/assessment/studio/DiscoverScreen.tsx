@@ -7,7 +7,7 @@
 import Image from "next/image";
 import { SPECIALIST_COUNT, STAGES } from "./fields";
 
-export function DiscoverScreen({ onBegin }: { onBegin: () => void }) {
+export function DiscoverScreen({ onBegin, onExploreSample }: { onBegin: () => void; onExploreSample: () => void }) {
   return (
     <section className="st-discover" aria-labelledby="st-discover-title">
       <div className="st-discover-copy">
@@ -59,6 +59,16 @@ export function DiscoverScreen({ onBegin }: { onBegin: () => void }) {
             <span aria-hidden="true">→</span>
           </button>
           <span className="st-discover-meta">4 stages · review before anything is sent</span>
+        </div>
+
+        <div className="st-discover-sample st-rise" style={{ "--i": 6 } as React.CSSProperties}>
+          <button type="button" className="st-btn st-btn--secondary" onClick={onExploreSample}>
+            Explore with Sample Data
+          </button>
+          <p>
+            Opens the studio filled with one synthetic profile that describes no real person, clearly marked as sample
+            data throughout. Begin Assessment always starts empty.
+          </p>
         </div>
       </div>
 

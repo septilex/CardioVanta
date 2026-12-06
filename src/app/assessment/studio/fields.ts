@@ -137,3 +137,26 @@ export function rangeNote(id: FieldId): string | null {
 /** How many of the given fields hold a value. */
 export const answeredCount = (values: FormValues, ids: readonly FieldId[] = FEATURE_ORDER) =>
   ids.filter((id) => Number.isFinite(values[id])).length;
+
+/** The contract's development-data span for a continuous field, or null for coded fields. */
+export function developmentRange(id: FieldId): { min: number; max: number } | null {
+  return id in DEVELOPMENT_RANGES ? DEVELOPMENT_RANGES[id as keyof typeof DEVELOPMENT_RANGES] : null;
+}
+
+/** Adjustment step for the +/- buttons and the slider. Typed values may be any finite number the contract accepts. */
+export const STEP: Partial<Record<FieldId, number>> = { age: 1, trestbps: 1, chol: 1, thalach: 1, oldpeak: 0.1 };
+
+/** Which stage holds a field. */
+export const stageOf = (id: FieldId) => STAGES.findIndex((s) => s.fieldKeys.includes(id));
+
+/**
+ * Synthetic sample values for "Explore with Sample Data". They describe no real person and are used only in the
+ * clearly labelled sample mode; the normal assessment always starts empty.
+ */
+export const SYNTHETIC_SAMPLE: FormValues = {
+  age: 58, sex: 1, trestbps: 140, chol: 260, fbs: 0, restecg: 2,
+  thalach: 132, exang: 1, oldpeak: 1.8, slope: 1, cp: 0, ca: 2, thal: 3,
+};
+
+/** The contract's clinical meaning without its UCI cross-reference ("flat; UCI slope 2" → "flat"). */
+export const meaningText = (meaning: string | null) => (meaning ? meaning.split(";")[0].trim() : null);

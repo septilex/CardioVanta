@@ -6,7 +6,7 @@ import React from 'react';
 import { act, render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import Page from '../src/app/assessment/page';
 import { predict, ApiError } from '../src/lib/api';
-import { RESPONSE, TEST_PROFILE, begin, confirmButton, fillAll, prepareReview } from '../testing/assessmentStudio';
+import { RESPONSE, TEST_PROFILE, begin, chosen, confirmButton, fillAll, prepareReview } from '../testing/assessmentStudio';
 
 jest.mock('../src/lib/predictionAvailability', () => ({
   ...jest.requireActual('../src/lib/predictionAvailability'),
@@ -55,8 +55,13 @@ describe('Assessment form', () => {
     render(<Page />);
     begin();
     for (const label of LABELS) {
-      const control = screen.getByLabelText(label) as HTMLInputElement | HTMLSelectElement;
-      expect(control.value).toBe('');
+      const control = screen.getByLabelText(label);
+      if (control.getAttribute('role') === 'radiogroup') {
+        // A coded input: a group of choice cards, none chosen.
+        expect(within(control).getAllByRole('radio', { hidden: true }).some((r) => (r as HTMLInputElement).checked)).toBe(false);
+      } else {
+        expect((control as HTMLInputElement).value).toBe('');
+      }
     }
   });
 
@@ -64,11 +69,11 @@ describe('Assessment form', () => {
     render(<Page />);
     begin();
     fireEvent.change(screen.getByLabelText('Age'), { target: { value: '55' } });
-    fireEvent.change(screen.getByLabelText('Sex'), { target: { value: '0' } });
+    fireEvent.click(screen.getByRole('radio', { name: /^Female/ }));
     fireEvent.click(screen.getByRole('button', { name: /^Continue/ }));
     fireEvent.click(screen.getByRole('button', { name: /^Previous/ }));
     expect(screen.getByLabelText('Age')).toHaveValue(55);
-    expect(screen.getByLabelText('Sex')).toHaveValue('0');
+    expect(chosen('sex')).toBe('0');
   });
 
   it('triggers POST /api/v1/predict with correct data and no threshold when Analyze is clicked', async () => {
