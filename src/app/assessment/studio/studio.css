@@ -790,6 +790,26 @@
   }
 }
 
+/* Tablet: the four stages as a 2×2 grid with Review as a full-width row, so every step and its count is visible
+   without scrolling sideways. */
+@media (min-width: 48rem) and (max-width: 74.99rem) {
+  .st-journey-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow: visible;
+  }
+
+  .st-journey-list li:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .st-journey-name,
+  .st-journey-sub {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
 @media (min-width: 75rem) {
   .st-journey-list {
     flex-direction: column;

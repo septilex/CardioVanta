@@ -7,7 +7,8 @@
 //
 // For each width it walks Discover → all four stages, each empty then filled with synthetic test values (numeric
 // fields typed, choice cards clicked) → Review → the labelled sample mode, and fails on horizontal overflow, clipped
-// text or controls, a missing h1, unlabelled controls, or touch targets under 24px.
+// text or controls, a missing h1, unlabelled controls, touch targets under 24px, or (from 768px) an assessment
+// journey that scrolls sideways or truncates a step name or count.
 // It does not submit: no request reaches the prediction service.
 const path = require('path');
 const fs = require('fs');
@@ -19,7 +20,7 @@ const args = process.argv.slice(2);
 const BASE = args.find((a) => /^https?:/.test(a)) || 'http://127.0.0.1:3300';
 const shotDir = args.includes('--screenshots') ? args[args.indexOf('--screenshots') + 1] : null;
 const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
-const WIDTHS = [320, 360, 390, 414, 600, 768, 1024, 1280, 1440, 1920];
+const WIDTHS = [320, 360, 390, 414, 600, 768, 820, 1024, 1280, 1440, 1920];
 // Synthetic test values (not a real person), entered stage by stage.
 const STAGE_VALUES = [
   { age: '58', sex: '1' },
@@ -55,7 +56,19 @@ async function audit(page) {
       const b = e.getBoundingClientRect();
       return b.width < 24 || b.height < 24;
     }).map((e) => (e.textContent || e.id || e.tagName).trim().slice(0, 24));
-    return { overflow: de.scrollWidth > cw ? `${de.scrollWidth}>${cw}` : '', clipped, h1: document.querySelectorAll('h1').length, unlabelled, small };
+    // From tablet up, every journey step must be fully visible: no sideways scrolling, no truncated name or count.
+    // (The clipping check above skips content inside scroll containers, so this is checked directly.)
+    const journey = [];
+    const list = document.querySelector('.st-journey-list');
+    if (list && cw >= 768) {
+      if (list.scrollWidth > list.clientWidth + 1) journey.push(`list scrolls ${list.scrollWidth}>${list.clientWidth}`);
+      const box = list.getBoundingClientRect();
+      for (const el of list.querySelectorAll('.st-journey-name, .st-journey-sub')) {
+        const b = el.getBoundingClientRect();
+        if (el.scrollWidth > el.clientWidth + 1 || b.right > box.right + 1 || b.width === 0) journey.push(`"${el.textContent}" clipped`);
+      }
+    }
+    return { overflow: de.scrollWidth > cw ? `${de.scrollWidth}>${cw}` : '', clipped, h1: document.querySelectorAll('h1').length, unlabelled, small, journey };
   });
 }
 
@@ -77,8 +90,9 @@ async function audit(page) {
       if (r.h1 !== 1) problems.push(`${r.h1} h1`);
       if (r.unlabelled.length) problems.push(`unlabelled ${r.unlabelled.join(',')}`);
       if (r.small.length) problems.push(`targets <24px ${r.small.join(',')}`);
+      if (r.journey.length) problems.push(`journey ${r.journey.join(',')}`);
       phases.push(problems.length ? `${name}: ${problems.join('; ')}` : null);
-      if (shotDir && [320, 390, 768, 1440].includes(width)) {
+      if (shotDir && [320, 390, 768, 820, 1024, 1440].includes(width)) {
         await page.screenshot({ path: path.join(shotDir, `${width}-${name}.png`), fullPage: true });
       }
     };
