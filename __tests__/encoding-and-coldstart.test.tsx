@@ -7,7 +7,9 @@
  */
 import React from 'react';
 import { render, within } from '@testing-library/react';
-import Page, { initialData } from '../src/app/assessment/page';
+import Page from '../src/app/assessment/page';
+import { EMPTY_VALUES } from '../src/app/assessment/studio/fields';
+import { begin } from '../testing/assessmentStudio';
 import { warmUpPredictionService } from '../src/lib/api';
 import { CATEGORICAL_LABELS } from '../src/types/generated-features';
 
@@ -24,7 +26,8 @@ jest.mock('../src/lib/api', () => ({
 
 const optionTexts = (id: string) =>
   within(document.getElementById(id) as HTMLElement)
-    .getAllByRole('option')
+    .getAllByRole('option', { hidden: true }) // inactive stages are hidden
+    .filter((o) => (o as HTMLOptionElement).value !== '') // the "Select…" placeholder is not a code
     .map((o) => o.textContent);
 
 describe('Categorical encoding (contract 2.1.0)', () => {
@@ -36,24 +39,28 @@ describe('Categorical encoding (contract 2.1.0)', () => {
 
   it('lists options in clinical order, normal finding first, and sends the training code', () => {
     render(<Page />);
+    begin();
     expect(optionTexts('restecg')).toEqual(['Normal', 'ST-T Wave Abnormality', 'Left Ventricular Hypertrophy']);
     expect(optionTexts('slope')).toEqual(['Upsloping', 'Flat', 'Downsloping']);
     expect(optionTexts('thal')).toEqual(['Normal', 'Fixed Defect', 'Reversible Defect']);
-    const normalEcg = within(document.getElementById('restecg') as HTMLElement).getByRole('option', { name: 'Normal' });
+    const normalEcg = within(document.getElementById('restecg') as HTMLElement).getByRole('option', { name: 'Normal', hidden: true });
     expect((normalEcg as HTMLOptionElement).value).toBe('1');
   });
 
   it('does not offer missing-value codes as findings', () => {
     render(<Page />);
+    begin();
     expect(optionTexts('ca')).toEqual(['0', '1', '2', '3']);
     expect(optionTexts('thal')).not.toContain('Not recorded');
   });
 
-  it('defaults to normal findings', () => {
-    expect(CATEGORICAL_LABELS.restecg[initialData.restecg]).toBe('Normal');
-    expect(CATEGORICAL_LABELS.slope[initialData.slope]).toBe('Upsloping');
-    expect(CATEGORICAL_LABELS.thal[initialData.thal]).toBe('Normal');
-    expect(initialData.oldpeak).toBe(0);
+  it('pre-selects no finding: every coded input starts on the empty placeholder', () => {
+    render(<Page />);
+    begin();
+    for (const id of ['sex', 'fbs', 'restecg', 'exang', 'slope', 'cp', 'ca', 'thal']) {
+      expect((document.getElementById(id) as HTMLSelectElement).value).toBe('');
+    }
+    expect(Object.values(EMPTY_VALUES).every((v) => Number.isNaN(v))).toBe(true);
   });
 });
 

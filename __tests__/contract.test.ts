@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { initialData } from '../src/app/assessment/page';
+import { EMPTY_VALUES, STAGES } from '../src/app/assessment/studio/fields';
 
 type SchemaFeature = { name: string; type: string; allowed_values?: unknown[] };
 
@@ -18,8 +18,8 @@ describe('Frontend Contract Verification', () => {
     expect(schema.features.length).toBe(13);
   });
 
-  it('verifies that initialData has exactly the 13 fields defined in the schema', () => {
-    const initialDataKeys = Object.keys(initialData);
+  it('verifies that the assessment form has exactly the 13 fields defined in the schema', () => {
+    const initialDataKeys = Object.keys(EMPTY_VALUES);
     expect(initialDataKeys.length).toBe(13);
 
     const schemaFeatureNames = schema.features.map((f) => f.name);
@@ -35,15 +35,13 @@ describe('Frontend Contract Verification', () => {
     });
   });
 
-  it('verifies that initialData default values are valid according to the schema', () => {
+  it('verifies that the four stages cover every schema feature exactly once and start empty', () => {
+    const staged = STAGES.flatMap((s) => s.fieldKeys);
+    expect([...staged].sort()).toEqual(schema.features.map((f) => f.name).sort());
+    expect(new Set(staged).size).toBe(13);
+    expect(STAGES.map((s) => s.fieldKeys.length)).toEqual([2, 4, 4, 3]);
     schema.features.forEach((feature) => {
-      const defaultValue = initialData[feature.name as keyof typeof initialData];
-      
-      if (feature.type === 'binary' || feature.type === 'categorical') {
-        expect(feature.allowed_values).toContain(defaultValue);
-      } else if (feature.type === 'continuous') {
-        expect(typeof defaultValue).toBe('number');
-      }
+      expect(Number.isNaN(EMPTY_VALUES[feature.name as keyof typeof EMPTY_VALUES])).toBe(true);
     });
   });
 });

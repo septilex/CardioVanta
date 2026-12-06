@@ -1364,7 +1364,7 @@
       {
         "path": "__tests__/formValidation.test.tsx",
         "tests": [
-          "accepts the form defaults",
+          "accepts a complete, contract-valid profile",
           "clears the message once the value is corrected, then lets the person continue"
         ]
       }

@@ -1661,11 +1661,11 @@
           "symbols": [
             {
               "symbol": "runPrediction",
-              "line": 670
+              "line": 590
             },
             {
               "symbol": "AssessmentForm",
-              "line": 599
+              "line": 520
             }
           ]
         }
@@ -1714,11 +1714,11 @@
           "tests": [
             {
               "name": "triggers POST /api/v1/predict with correct data and no threshold when Analyze is clicked",
-              "line": 59
+              "line": 74
             },
             {
               "name": "clears state when reset is clicked during loading",
-              "line": 177
+              "line": 129
             }
           ]
         }
@@ -2299,7 +2299,7 @@
           "symbols": [
             {
               "symbol": "AssessmentForm",
-              "line": 599
+              "line": 520
             }
           ]
         }
@@ -2318,12 +2318,12 @@
           "path": "__tests__/formValidation.test.tsx",
           "tests": [
             {
-              "name": "accepts the form defaults",
+              "name": "accepts a complete, contract-valid profile",
               "line": 29
             },
             {
               "name": "clears the message once the value is corrected, then lets the person continue",
-              "line": 91
+              "line": 89
             }
           ]
         }
