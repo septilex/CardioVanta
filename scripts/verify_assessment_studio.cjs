@@ -8,7 +8,7 @@
 // For each width it walks Discover → all four stages, each empty then filled with synthetic test values (numeric
 // fields typed, choice cards clicked) → Review → the labelled sample mode, and fails on horizontal overflow, clipped
 // text or controls, a missing h1, unlabelled controls, touch targets under 24px, or (from 768px) an assessment
-// journey that scrolls sideways or truncates a step name or count.
+// journey that scrolls sideways or truncates a step name or count, or a one-word choice label split across lines.
 // It does not submit: no request reaches the prediction service.
 const path = require('path');
 const fs = require('fs');
@@ -68,7 +68,16 @@ async function audit(page) {
         if (el.scrollWidth > el.clientWidth + 1 || b.right > box.right + 1 || b.width === 0) journey.push(`"${el.textContent}" clipped`);
       }
     }
-    return { overflow: de.scrollWidth > cw ? `${de.scrollWidth}>${cw}` : '', clipped, h1: document.querySelectorAll('h1').length, unlabelled, small, journey };
+    // A one-word choice label (e.g. "Downsloping") must never be split across lines.
+    const brokenWords = [...document.querySelectorAll('.studio .st-choice-label')]
+      .filter((el) => visible(el) && !/\s/.test(el.textContent.trim()))
+      .filter((el) => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        return new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size > 1;
+      })
+      .map((el) => el.textContent.trim());
+    return { overflow: de.scrollWidth > cw ? `${de.scrollWidth}>${cw}` : '', clipped, h1: document.querySelectorAll('h1').length, unlabelled, small, journey, brokenWords };
   });
 }
 
@@ -91,6 +100,7 @@ async function audit(page) {
       if (r.unlabelled.length) problems.push(`unlabelled ${r.unlabelled.join(',')}`);
       if (r.small.length) problems.push(`targets <24px ${r.small.join(',')}`);
       if (r.journey.length) problems.push(`journey ${r.journey.join(',')}`);
+      if (r.brokenWords.length) problems.push(`word broken across lines: ${r.brokenWords.join(',')}`);
       phases.push(problems.length ? `${name}: ${problems.join('; ')}` : null);
       if (shotDir && [320, 390, 768, 820, 1024, 1440].includes(width)) {
         await page.screenshot({ path: path.join(shotDir, `${width}-${name}.png`), fullPage: true });

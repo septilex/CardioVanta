@@ -1560,6 +1560,12 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr));
 }
 
+/* Cards with a drawing (slope shapes, vessel counts) need room for the drawing and a whole word such as
+   "Downsloping"; below that they stack one per line instead of breaking the word. */
+.st-choices--row:has(.st-choice-visual) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+}
+
 .st-choices--grid {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
 }
@@ -1628,7 +1634,8 @@
 }
 
 .st-choice-label {
-  overflow-wrap: anywhere;
+  /* Wrap between words; break inside a word only if it cannot fit a line on its own. */
+  overflow-wrap: break-word;
   font-weight: 600;
   color: var(--st-text);
 }
