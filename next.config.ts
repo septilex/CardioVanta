@@ -19,6 +19,11 @@ const nextConfig: NextConfig = {
       { source: "/images/:path*", headers: staticMedia },
       { source: "/brand/:path*", headers: staticMedia },
       { source: "/videos/:path*", headers: staticMedia },
+      // Explorer models carry a content hash in the file name, so they never change and can be cached for good.
+      {
+        source: "/models/explorer/:file*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
       {
         source: "/(.*)",
         headers: [

@@ -27,7 +27,12 @@ export const NAV_SECTIONS: NavSection[] = [
       { label: "How the Estimate Works", href: "/about" },
     ],
   },
-  { id: "explorer", label: "3D Heart Explorer", icon: Rotate3d, items: [] },
+  {
+    id: "explorer",
+    label: "3D Heart Explorer",
+    icon: Rotate3d,
+    items: [{ label: "Heart Explorer", href: "/explorer" }],
+  },
   { id: "knowledge", label: "Heart Health Knowledge Centre", icon: BookHeart, items: [] },
   { id: "assistant", label: "AI Heart Assistant", icon: MessageSquareHeart, items: [] },
   { id: "global", label: "Global Cardiovascular Intelligence", icon: Globe, items: [] },

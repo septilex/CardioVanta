@@ -1,0 +1,537 @@
+{
+  "asset": "/models/explorer/heart-male.90a8203eb7.glb",
+  "sha256": "90a8203eb72fb668e7a33a088560ed01c8754b54aa9abdf3f169908050743519",
+  "checks": {
+    "orientation": [
+      {
+        "a": "VH_M_heart_left_ventricle",
+        "axis": "X",
+        "b": "VH_M_heart_right_ventricle"
+      },
+      {
+        "a": "VH_M_left_cardiac_atrium",
+        "axis": "X",
+        "b": "VH_M_right_cardiac_atrium"
+      },
+      {
+        "a": "VH_M_right_cardiac_atrium",
+        "axis": "Y",
+        "b": "VH_M_heart_right_ventricle"
+      },
+      {
+        "a": "VH_M_left_cardiac_atrium",
+        "axis": "Y",
+        "b": "VH_M_heart_left_ventricle"
+      },
+      {
+        "a": "VH_M_heart_right_ventricle",
+        "axis": "Z",
+        "b": "VH_M_left_cardiac_atrium"
+      },
+      {
+        "a": "VH_M_superior_vena_cava",
+        "axis": "Y",
+        "b": "VH_M_right_cardiac_atrium"
+      },
+      {
+        "a": "VH_M_right_cardiac_atrium",
+        "axis": "Y",
+        "b": "VH_M_inferior_vena_cava_a"
+      },
+      {
+        "a": "VH_M_pulmonary_vein_L_sup",
+        "axis": "X",
+        "b": "VH_M_pulmonary_vein_R_sup"
+      },
+      {
+        "a": "VH_M_pulmonary_vein_L_inf",
+        "axis": "X",
+        "b": "VH_M_pulmonary_vein_R_inf"
+      },
+      {
+        "a": "VH_M_pulmonary_vein_R_sup",
+        "axis": "Y",
+        "b": "VH_M_pulmonary_vein_R_inf"
+      },
+      {
+        "a": "VH_M_pulmonary_vein_L_sup",
+        "axis": "Y",
+        "b": "VH_M_pulmonary_vein_L_inf"
+      },
+      {
+        "a": "VH_M_pulmonary_artery_L",
+        "axis": "X",
+        "b": "VH_M_pulmonary_artery_R"
+      },
+      {
+        "a": "VH_M_aortic_arch",
+        "axis": "Y",
+        "b": "VH_M_ascending_aorta"
+      },
+      {
+        "a": "VH_M_left_subclavian_artery_a",
+        "axis": "X",
+        "b": "VH_M_brachiocephalic_artery_a"
+      },
+      {
+        "a": "VH_M_heart_right_ventricle",
+        "axis": "Z",
+        "b": "VH_M_coronary_sinus"
+      }
+    ],
+    "junctions": [
+      {
+        "a": "VH_M_ascending_aorta",
+        "b": "VH_M_aortic_arch",
+        "gapMm": 0.0,
+        "limitMm": 0.5
+      },
+      {
+        "a": "VH_M_brachiocephalic_artery_a",
+        "b": "VH_M_aortic_arch",
+        "gapMm": 0.0,
+        "limitMm": 1.5
+      },
+      {
+        "a": "VH_M_left_common_carotid_artery_a",
+        "b": "VH_M_aortic_arch",
+        "gapMm": 0.0,
+        "limitMm": 1.5
+      },
+      {
+        "a": "VH_M_left_subclavian_artery_a",
+        "b": "VH_M_aortic_arch",
+        "gapMm": 0.0,
+        "limitMm": 1.5
+      },
+      {
+        "a": "VH_M_pulmonary_trunk",
+        "b": "VH_M_heart_right_ventricle",
+        "gapMm": 0.17,
+        "limitMm": 1.5
+      },
+      {
+        "a": "VH_M_pulmonary_artery_L",
+        "b": "VH_M_pulmonary_trunk",
+        "gapMm": 0.08,
+        "limitMm": 0.5
+      },
+      {
+        "a": "VH_M_pulmonary_artery_R",
+        "b": "VH_M_pulmonary_trunk",
+        "gapMm": 0.0,
+        "limitMm": 0.5
+      },
+      {
+        "a": "VH_M_pulmonary_vein_R_sup",
+        "b": "VH_M_left_cardiac_atrium",
+        "gapMm": 0.06,
+        "limitMm": 0.5
+      },
+      {
+        "a": "VH_M_pulmonary_vein_R_inf",
+        "b": "VH_M_left_cardiac_atrium",
+        "gapMm": 0.06,
+        "limitMm": 0.5
+      },
+      {
+        "a": "VH_M_pulmonary_vein_L_sup",
+        "b": "VH_M_left_cardiac_atrium",
+        "gapMm": 0.07,
+        "limitMm": 0.5
+      },
+      {
+        "a": "VH_M_pulmonary_vein_L_inf",
+        "b": "VH_M_left_cardiac_atrium",
+        "gapMm": 0.05,
+        "limitMm": 0.5
+      },
+      {
+        "a": "VH_M_superior_vena_cava",
+        "b": "VH_M_right_cardiac_atrium",
+        "gapMm": 0.09,
+        "limitMm": 0.5
+      },
+      {
+        "a": "VH_M_inferior_vena_cava_a",
+        "b": "VH_M_right_cardiac_atrium",
+        "gapMm": 0.05,
+        "limitMm": 0.5
+      },
+      {
+        "a": "VH_M_left_coronary_artery",
+        "b": "VH_M_left_anterior_descending_artery",
+        "gapMm": 0.0,
+        "limitMm": 0.5
+      },
+      {
+        "a": "VH_M_diagonal_branch_of_left_anterior_descending_artery",
+        "b": "VH_M_left_anterior_descending_artery",
+        "gapMm": 1.59,
+        "limitMm": 2.0
+      },
+      {
+        "a": "VH_M_diagonal_branch_of_anterior_descending_branch_of_left_coronary_artery",
+        "b": "VH_M_left_anterior_descending_artery",
+        "gapMm": 0.0,
+        "limitMm": 0.5
+      },
+      {
+        "a": "VH_M_right_marginal_artery",
+        "b": "VH_M_right_coronary_artery",
+        "gapMm": 0.04,
+        "limitMm": 0.5
+      },
+      {
+        "a": "VH_M_right_posterior_descending_artery",
+        "b": "VH_M_right_coronary_artery",
+        "gapMm": 0.0,
+        "limitMm": 0.5
+      },
+      {
+        "a": "VH_M_great_cardiac_vein",
+        "b": "VH_M_coronary_sinus",
+        "gapMm": 0.01,
+        "limitMm": 1.5
+      },
+      {
+        "a": "VH_M_middle_cardiac_vein",
+        "b": "VH_M_coronary_sinus",
+        "gapMm": 0.0,
+        "limitMm": 1.0
+      },
+      {
+        "a": "VH_M_small_cardiac_vein",
+        "b": "VH_M_coronary_sinus",
+        "gapMm": 0.11,
+        "limitMm": 1.0
+      },
+      {
+        "a": "VH_M_posterior_vein_of_left_ventricle",
+        "b": "VH_M_coronary_sinus",
+        "gapMm": 0.0,
+        "limitMm": 0.5
+      },
+      {
+        "a": "VH_M_oblique_vein_of_left_atrium",
+        "b": "VH_M_coronary_sinus",
+        "gapMm": 0.0,
+        "limitMm": 0.5
+      },
+      {
+        "a": "VH_M_coronary_sinus",
+        "b": "VH_M_right_cardiac_atrium",
+        "gapMm": 0.16,
+        "limitMm": 0.5
+      },
+      {
+        "a": "VH_M_anterior_cardiac_vein",
+        "b": "VH_M_right_cardiac_atrium",
+        "gapMm": 0.27,
+        "limitMm": 1.0
+      }
+    ],
+    "reportedGaps": [
+      {
+        "a": "VH_M_left_coronary_artery",
+        "b": "VH_M_ascending_aorta",
+        "gapMm": 2.1
+      },
+      {
+        "a": "VH_M_right_coronary_artery",
+        "b": "VH_M_ascending_aorta",
+        "gapMm": 2.63
+      }
+    ]
+  },
+  "quality": {
+    "VH_M_right_cardiac_atrium": {
+      "droppedZeroAreaTriangles": 1770,
+      "rebuiltNormals": 0,
+      "droppedUnusedVertices": 821,
+      "boundaryEdges": 183,
+      "nonManifoldEdges": 2,
+      "triangles": 46416,
+      "vertices": 23247
+    },
+    "VH_M_left_cardiac_atrium": {
+      "droppedZeroAreaTriangles": 0,
+      "rebuiltNormals": 0,
+      "droppedUnusedVertices": 0,
+      "boundaryEdges": 0,
+      "nonManifoldEdges": 0,
+      "triangles": 33946,
+      "vertices": 16967
+    },
+    "VH_M_heart_right_ventricle": {
+      "droppedZeroAreaTriangles": 0,
+      "rebuiltNormals": 0,
+      "droppedUnusedVertices": 0,
+      "boundaryEdges": 0,
+      "nonManifoldEdges": 0,
+      "triangles": 27622,
+      "vertices": 13761
+    },
+    "VH_M_heart_left_ventricle": {
+      "droppedZeroAreaTriangles": 0,
+      "rebuiltNormals": 0,
+      "droppedUnusedVertices": 0,
+      "boundaryEdges": 0,
+      "nonManifoldEdges": 0,
+      "triangles": 9350,
+      "vertices": 4677
+    },
+    "VH_M_ascending_aorta": {
+      "droppedZeroAreaTriangles": 0,
+      "rebuiltNormals": 0,
+      "droppedUnusedVertices": 0,
+      "boundaryEdges": 80,
+      "nonManifoldEdges": 0,
+      "triangles": 1600,
+      "vertices": 840
+    },
+    "VH_M_aortic_arch": {
+      "droppedZeroAreaTriangles": 0,
+      "rebuiltNormals": 0,
+      "droppedUnusedVertices": 0,
+      "boundaryEdges": 130,
+      "nonManifoldEdges": 0,
+      "triangles": 3076,
+      "vertices": 1600
+    },
+    "VH_M_brachiocephalic_artery_a": {
+      "droppedZeroAreaTriangles": 0,
+      "rebuiltNormals": 0,
+      "droppedUnusedVertices": 0,
+      "boundaryEdges": 40,
+      "nonManifoldEdges": 0,
+      "triangles": 446,
+      "vertices": 243
+    },
+    "VH_M_left_common_carotid_artery_a": {
+      "droppedZeroAreaTriangles": 0,
+      "rebuiltNormals": 0,
+      "droppedUnusedVertices": 0,
+      "boundaryEdges": 42,
+      "nonManifoldEdges": 0,
+      "triangles": 630,
+      "vertices": 336
+    },
+    "VH_M_left_subclavian_artery_a": {
+      "droppedZeroAreaTriangles": 0,
+      "rebuiltNormals": 0,
+      "droppedUnusedVertices": 0,
+      "boundaryEdges": 47,
+      "nonManifoldEdges": 0,
+      "triangles": 589,
+      "vertices": 317
+    },
+    "VH_M_pulmonary_trunk": {
+      "droppedZeroAreaTriangles": 0,
+      "rebuiltNormals": 0,
+      "droppedUnusedVertices": 0,
+      "boundaryEdges": 0,
+      "nonManifoldEdges": 0,
+      "triangles": 3126,
+      "vertices": 1561
+    },
+    "VH_M_pulmonary_artery_R": {
+      "droppedZeroAreaTriangles": 0,
+      "rebuiltNormals": 0,
+      "droppedUnusedVertices": 0,
+      "boundaryEdges": 0,
+      "nonManifoldEdges": 0,
+      "triangles": 3178,
+      "vertices": 1587
+    },
+    "VH_M_pulmonary_artery_L": {
+      "droppedZeroAreaTriangles": 0,
+      "rebuiltNormals": 0,
+      "droppedUnusedVertices": 0,
+      "boundaryEdges": 0,
+      "nonManifoldEdges": 0,
+      "triangles": 6132,
+      "vertices": 3056
+    },
+    "VH_M_pulmonary_vein_R_sup": {
+      "droppedZeroAreaTriangles": 0,
+      "rebuiltNormals": 0,
+      "droppedUnusedVertices": 0,
+      "boundaryEdges": 0,
+      "nonManifoldEdges": 0,
+      "triangles": 1868,
+      "vertices": 932
+    },
+    "VH_M_pulmonary_vein_R_inf": {
+      "droppedZeroAreaTriangles": 0,
+      "rebuiltNormals": 0,
+      "droppedUnusedVertices": 0,
+      "boundaryEdges": 0,
+      "nonManifoldEdges": 0,
+      "triangles": 4078,
+      "vertices": 2037
+    },
+    "VH_M_pulmonary_vein_L_sup": {
+      "droppedZeroAreaTriangles": 0,
+      "rebuiltNormals": 0,
+      "droppedUnusedVertices": 0,
+      "boundaryEdges": 0,
+      "nonManifoldEdges": 0,
+      "triangles": 1834,
+      "vertices": 915
+    },
+    "VH_M_pulmonary_vein_L_inf": {
+      "droppedZeroAreaTriangles": 0,
+      "rebuiltNormals": 0,
+      "droppedUnusedVertices": 0,
+      "boundaryEdges": 0,
+      "nonManifoldEdges": 0,
+      "triangles": 2026,
+      "vertices": 1011
+    },
+    "VH_M_superior_vena_cava": {
+      "droppedZeroAreaTriangles": 126,
+      "rebuiltNormals": 1,
+      "droppedUnusedVertices": 92,
+      "boundaryEdges": 0,
+      "nonManifoldEdges": 0,
+      "triangles": 11096,
+      "vertices": 5544
+    },
+    "VH_M_inferior_vena_cava_a": {
+      "droppedZeroAreaTriangles": 0,
+      "rebuiltNormals": 0,
+      "droppedUnusedVertices": 0,
+      "boundaryEdges": 56,
+      "nonManifoldEdges": 0,
+      "triangles": 5880,
+      "vertices": 2960
+    },
+    "VH_M_left_coronary_artery": {
+      "droppedZeroAreaTriangles": 3002,
+      "rebuiltNormals": 11,
+      "droppedUnusedVertices": 1150,
+      "boundaryEdges": 1300,
+      "nonManifoldEdges": 9,
+      "triangles": 9238,
+      "vertices": 5156
+    },
+    "VH_M_left_anterior_descending_artery": {
+      "droppedZeroAreaTriangles": 0,
+      "rebuiltNormals": 0,
+      "droppedUnusedVertices": 0,
+      "boundaryEdges": 42,
+      "nonManifoldEdges": 0,
+      "triangles": 8940,
+      "vertices": 4491
+    },
+    "VH_M_diagonal_branch_of_left_anterior_descending_artery": {
+      "droppedZeroAreaTriangles": 0,
+      "rebuiltNormals": 0,
+      "droppedUnusedVertices": 0,
+      "boundaryEdges": 45,
+      "nonManifoldEdges": 0,
+      "triangles": 3307,
+      "vertices": 1676
+    },
+    "VH_M_diagonal_branch_of_anterior_descending_branch_of_left_coronary_artery": {
+      "droppedZeroAreaTriangles": 0,
+      "rebuiltNormals": 0,
+      "droppedUnusedVertices": 0,
+      "boundaryEdges": 20,
+      "nonManifoldEdges": 0,
+      "triangles": 2010,
+      "vertices": 1016
+    },
+    "VH_M_right_coronary_artery": {
+      "droppedZeroAreaTriangles": 0,
+      "rebuiltNormals": 0,
+      "droppedUnusedVertices": 0,
+      "boundaryEdges": 40,
+      "nonManifoldEdges": 0,
+      "triangles": 11570,
+      "vertices": 5829
+    },
+    "VH_M_right_marginal_artery": {
+      "droppedZeroAreaTriangles": 0,
+      "rebuiltNormals": 0,
+      "droppedUnusedVertices": 0,
+      "boundaryEdges": 20,
+      "nonManifoldEdges": 0,
+      "triangles": 2120,
+      "vertices": 1071
+    },
+    "VH_M_right_posterior_descending_artery": {
+      "droppedZeroAreaTriangles": 0,
+      "rebuiltNormals": 0,
+      "droppedUnusedVertices": 0,
+      "boundaryEdges": 20,
+      "nonManifoldEdges": 0,
+      "triangles": 5028,
+      "vertices": 2525
+    },
+    "VH_M_coronary_sinus": {
+      "droppedZeroAreaTriangles": 0,
+      "rebuiltNormals": 0,
+      "droppedUnusedVertices": 0,
+      "boundaryEdges": 42,
+      "nonManifoldEdges": 0,
+      "triangles": 1334,
+      "vertices": 685
+    },
+    "VH_M_great_cardiac_vein": {
+      "droppedZeroAreaTriangles": 0,
+      "rebuiltNormals": 0,
+      "droppedUnusedVertices": 0,
+      "boundaryEdges": 6,
+      "nonManifoldEdges": 0,
+      "triangles": 556,
+      "vertices": 282
+    },
+    "VH_M_middle_cardiac_vein": {
+      "droppedZeroAreaTriangles": 0,
+      "rebuiltNormals": 0,
+      "droppedUnusedVertices": 0,
+      "boundaryEdges": 10,
+      "nonManifoldEdges": 0,
+      "triangles": 642,
+      "vertices": 327
+    },
+    "VH_M_small_cardiac_vein": {
+      "droppedZeroAreaTriangles": 0,
+      "rebuiltNormals": 0,
+      "droppedUnusedVertices": 0,
+      "boundaryEdges": 0,
+      "nonManifoldEdges": 0,
+      "triangles": 1802,
+      "vertices": 903
+    },
+    "VH_M_posterior_vein_of_left_ventricle": {
+      "droppedZeroAreaTriangles": 0,
+      "rebuiltNormals": 0,
+      "droppedUnusedVertices": 0,
+      "boundaryEdges": 10,
+      "nonManifoldEdges": 0,
+      "triangles": 608,
+      "vertices": 310
+    },
+    "VH_M_oblique_vein_of_left_atrium": {
+      "droppedZeroAreaTriangles": 0,
+      "rebuiltNormals": 0,
+      "droppedUnusedVertices": 0,
+      "boundaryEdges": 8,
+      "nonManifoldEdges": 0,
+      "triangles": 92,
+      "vertices": 51
+    },
+    "VH_M_anterior_cardiac_vein": {
+      "droppedZeroAreaTriangles": 0,
+      "rebuiltNormals": 0,
+      "droppedUnusedVertices": 0,
+      "boundaryEdges": 21,
+      "nonManifoldEdges": 0,
+      "triangles": 375,
+      "vertices": 201
+    }
+  }
+}

@@ -67,7 +67,7 @@ describe('Sidebar navigation', () => {
     }
   });
 
-  it.each(['3D Heart Explorer', 'Heart Health Knowledge Centre', 'AI Heart Assistant', 'Global Cardiovascular Intelligence'])(
+  it.each(['Heart Health Knowledge Centre', 'AI Heart Assistant', 'Global Cardiovascular Intelligence'])(
     'marks %s as coming soon without linking anywhere',
     (name) => {
       render(<AppSidebar />);
@@ -85,6 +85,7 @@ describe('Sidebar navigation', () => {
     ['/about', 'Cardiovascular Assessment', 'How the Estimate Works'],
     ['/research', 'Research Studio', 'Research & Evidence'],
     ['/research/evaluations', 'Research Studio', 'Model Evaluations'],
+    ['/explorer', '3D Heart Explorer', 'Heart Explorer'],
   ])('on %s opens %s and marks %s as the current page', (path, section, page) => {
     mockPath = path;
     render(<AppSidebar />);

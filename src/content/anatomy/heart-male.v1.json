@@ -1,0 +1,651 @@
+{
+  "schemaVersion": 1,
+  "id": "hra-v1.2-heart-male",
+  "title": "Adult male heart (Human Reference Atlas v1.2)",
+  "asset": {
+    "url": "/models/explorer/heart-male.90a8203eb7.glb",
+    "sha256": "90a8203eb72fb668e7a33a088560ed01c8754b54aa9abdf3f169908050743519",
+    "bytes": 3840124,
+    "units": "m",
+    "axes": {
+      "x": "body left",
+      "y": "superior",
+      "z": "anterior"
+    },
+    "sourceOffsetM": [
+      0.018727,
+      0.476089,
+      0.037581
+    ],
+    "triangles": 210515,
+    "vertices": 106114
+  },
+  "sources": [
+    {
+      "file": "VH_M_Heart.glb",
+      "url": "https://cdn.humanatlas.io/hra-releases/v1.2/models/VH_M_Heart.glb",
+      "sha256": "b1237e7e765178e9357fd2ea7ccf19d55d0bf9ca55e187886635febe28244c70",
+      "title": "3D Reference Organ for Heart, Male",
+      "version": "v1.2",
+      "creators": [
+        "Kristen Browne",
+        "Heidi Schlehlein"
+      ],
+      "sourceReviewers": [
+        "Shin Lin"
+      ],
+      "date": "2022-05-06",
+      "doi": "https://doi.org/10.48539/HBM373.VSTV.568",
+      "metadata": "https://github.com/hubmapconsortium/ccf-releases/blob/main/v2.0/markdown/ref-organs/3d-vh-m-heart.md",
+      "citation": "Kristen Browne; Heidi Schlehlein. 2022. 3D Reference Organ for Heart, Male v1.2. https://doi.org/10.48539/HBM373.VSTV.568",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "retrieved": "2026-12-10"
+    },
+    {
+      "file": "VH_M_Blood_Vasculature.glb",
+      "url": "https://cdn.humanatlas.io/hra-releases/v1.2/models/VH_M_Blood_Vasculature.glb",
+      "sha256": "a31ebed6d527b1cff31942e3e50d7c074c30b574337f68c4b89e9c88e4309d0d",
+      "title": "3D Reference Organ for Blood Vasculature, Male",
+      "version": "v1.2",
+      "creators": [
+        "Kristen Browne",
+        "Heidi Schlehlein"
+      ],
+      "sourceReviewers": [
+        "Marc Halushka",
+        "Shin Lin"
+      ],
+      "date": "2022-05-06",
+      "doi": "https://doi.org/10.48539/HBM686.LBDQ.998",
+      "metadata": "https://github.com/hubmapconsortium/ccf-releases/blob/main/v2.0/markdown/ref-organs/3d-vh-m-blood-vasculature.md",
+      "citation": "Kristen Browne; Heidi Schlehlein. 2022. 3D Reference Organ for Blood Vasculature, Male v1.2. https://doi.org/10.48539/HBM686.LBDQ.998",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "retrieved": "2026-12-10"
+    }
+  ],
+  "libraryCitation": "Kristen Browne, Heidi Schlehlein, Bruce W. Herr II, Ellen Quardokus, Andreas Bueckle, Katy Börner. 2022. HuBMAP CCF 3D Reference Object Library. https://humanatlas.io/3d-reference-library",
+  "modifications": [
+    "Extracted the listed structures from two HRA objects that share one coordinate frame (no registration).",
+    "Translated the model so the centre of the four chambers is at the origin (no rotation or scaling).",
+    "Removed zero-area triangles and unused vertices (this exposes zero-width seams counted as boundary edges; nothing visible changes); rebuilt zero-length normals from adjacent faces.",
+    "Dropped the source vertex colours (all white) and materials; the viewer assigns its own colours.",
+    "Excluded structures listed in the manifest's 'excluded' section."
+  ],
+  "review": {
+    "status": "not-reviewed",
+    "note": "Mesh-to-name mapping and geometry have not been reviewed by a qualified anatomist for CardioVanta. The source objects' own reviews do not cover this derived model."
+  },
+  "structures": [
+    {
+      "id": "right-atrium",
+      "name": "Right atrium",
+      "category": "chamber",
+      "meshes": [
+        "VH_M_right_cardiac_atrium"
+      ],
+      "source": "heart",
+      "liftMm": 2.0,
+      "centroid": [
+        -0.039998,
+        0.004301,
+        0.003235
+      ],
+      "radius": 0.049712
+    },
+    {
+      "id": "left-atrium",
+      "name": "Left atrium",
+      "category": "chamber",
+      "meshes": [
+        "VH_M_left_cardiac_atrium"
+      ],
+      "source": "heart",
+      "liftMm": 2.0,
+      "centroid": [
+        -0.006319,
+        0.020659,
+        -0.032877
+      ],
+      "radius": 0.045538
+    },
+    {
+      "id": "right-ventricle",
+      "name": "Right ventricle",
+      "category": "chamber",
+      "meshes": [
+        "VH_M_heart_right_ventricle"
+      ],
+      "source": "heart",
+      "liftMm": 2.0,
+      "centroid": [
+        0.002153,
+        -0.017415,
+        0.026861
+      ],
+      "radius": 0.065012
+    },
+    {
+      "id": "left-ventricle",
+      "name": "Left ventricle",
+      "category": "chamber",
+      "meshes": [
+        "VH_M_heart_left_ventricle"
+      ],
+      "source": "heart",
+      "liftMm": 2.0,
+      "centroid": [
+        0.026719,
+        -0.0145,
+        0.005823
+      ],
+      "radius": 0.054928
+    },
+    {
+      "id": "ascending-aorta",
+      "name": "Ascending aorta",
+      "category": "great-vessel",
+      "meshes": [
+        "VH_M_ascending_aorta"
+      ],
+      "source": "vasculature",
+      "liftMm": 1.2,
+      "centroid": [
+        -0.021955,
+        0.043195,
+        -0.009331
+      ],
+      "radius": 0.020536
+    },
+    {
+      "id": "aortic-arch",
+      "name": "Arch of aorta",
+      "category": "great-vessel",
+      "meshes": [
+        "VH_M_aortic_arch"
+      ],
+      "source": "vasculature",
+      "liftMm": 1.2,
+      "centroid": [
+        -0.011846,
+        0.073852,
+        -0.02782
+      ],
+      "radius": 0.036519,
+      "note": "Shown up to the start of the descending aorta, which is not included."
+    },
+    {
+      "id": "brachiocephalic-trunk",
+      "name": "Brachiocephalic trunk",
+      "category": "great-vessel",
+      "meshes": [
+        "VH_M_brachiocephalic_artery_a"
+      ],
+      "source": "vasculature",
+      "liftMm": 1.2,
+      "centroid": [
+        -0.025866,
+        0.094699,
+        -0.014833
+      ],
+      "radius": 0.010238,
+      "note": "Only its first segment is shown."
+    },
+    {
+      "id": "left-common-carotid-artery",
+      "name": "Left common carotid artery",
+      "category": "great-vessel",
+      "meshes": [
+        "VH_M_left_common_carotid_artery_a"
+      ],
+      "source": "vasculature",
+      "liftMm": 1.2,
+      "centroid": [
+        -0.008698,
+        0.100885,
+        -0.019883
+      ],
+      "radius": 0.009294,
+      "note": "Only its first segment is shown."
+    },
+    {
+      "id": "left-subclavian-artery",
+      "name": "Left subclavian artery",
+      "category": "great-vessel",
+      "meshes": [
+        "VH_M_left_subclavian_artery_a"
+      ],
+      "source": "vasculature",
+      "liftMm": 1.2,
+      "centroid": [
+        -0.002818,
+        0.099701,
+        -0.033489
+      ],
+      "radius": 0.010079,
+      "note": "Only its first segment is shown."
+    },
+    {
+      "id": "pulmonary-trunk",
+      "name": "Pulmonary trunk",
+      "category": "great-vessel",
+      "meshes": [
+        "VH_M_pulmonary_trunk"
+      ],
+      "source": "vasculature",
+      "liftMm": 1.2,
+      "centroid": [
+        -0.003271,
+        0.048814,
+        -0.011731
+      ],
+      "radius": 0.024774
+    },
+    {
+      "id": "right-pulmonary-artery",
+      "name": "Right pulmonary artery",
+      "category": "great-vessel",
+      "meshes": [
+        "VH_M_pulmonary_artery_R"
+      ],
+      "source": "vasculature",
+      "liftMm": 1.2,
+      "centroid": [
+        -0.031758,
+        0.047056,
+        -0.031658
+      ],
+      "radius": 0.025183
+    },
+    {
+      "id": "left-pulmonary-artery",
+      "name": "Left pulmonary artery",
+      "category": "great-vessel",
+      "meshes": [
+        "VH_M_pulmonary_artery_L"
+      ],
+      "source": "vasculature",
+      "liftMm": 1.2,
+      "centroid": [
+        0.023648,
+        0.050073,
+        -0.048509
+      ],
+      "radius": 0.039534
+    },
+    {
+      "id": "right-superior-pulmonary-vein",
+      "name": "Right superior pulmonary vein",
+      "category": "great-vessel",
+      "meshes": [
+        "VH_M_pulmonary_vein_R_sup"
+      ],
+      "source": "vasculature",
+      "liftMm": 1.2,
+      "centroid": [
+        -0.050807,
+        0.021185,
+        -0.032681
+      ],
+      "radius": 0.012027
+    },
+    {
+      "id": "right-inferior-pulmonary-vein",
+      "name": "Right inferior pulmonary vein",
+      "category": "great-vessel",
+      "meshes": [
+        "VH_M_pulmonary_vein_R_inf"
+      ],
+      "source": "vasculature",
+      "liftMm": 1.2,
+      "centroid": [
+        -0.042602,
+        0.013894,
+        -0.050439
+      ],
+      "radius": 0.014172
+    },
+    {
+      "id": "left-superior-pulmonary-vein",
+      "name": "Left superior pulmonary vein",
+      "category": "great-vessel",
+      "meshes": [
+        "VH_M_pulmonary_vein_L_sup"
+      ],
+      "source": "vasculature",
+      "liftMm": 1.2,
+      "centroid": [
+        0.020602,
+        0.048504,
+        -0.029776
+      ],
+      "radius": 0.011083
+    },
+    {
+      "id": "left-inferior-pulmonary-vein",
+      "name": "Left inferior pulmonary vein",
+      "category": "great-vessel",
+      "meshes": [
+        "VH_M_pulmonary_vein_L_inf"
+      ],
+      "source": "vasculature",
+      "liftMm": 1.2,
+      "centroid": [
+        0.013958,
+        0.018214,
+        -0.053013
+      ],
+      "radius": 0.012904
+    },
+    {
+      "id": "superior-vena-cava",
+      "name": "Superior vena cava",
+      "category": "great-vessel",
+      "meshes": [
+        "VH_M_superior_vena_cava"
+      ],
+      "source": "vasculature",
+      "liftMm": 1.2,
+      "centroid": [
+        -0.044948,
+        0.056835,
+        -0.017458
+      ],
+      "radius": 0.033942
+    },
+    {
+      "id": "inferior-vena-cava",
+      "name": "Inferior vena cava",
+      "category": "great-vessel",
+      "meshes": [
+        "VH_M_inferior_vena_cava_a"
+      ],
+      "source": "vasculature",
+      "liftMm": 1.2,
+      "centroid": [
+        -0.040278,
+        -0.045554,
+        -0.034115
+      ],
+      "radius": 0.037553,
+      "note": "Only the segment next to the heart is shown."
+    },
+    {
+      "id": "left-coronary-artery",
+      "name": "Left coronary artery (main stem)",
+      "category": "coronary-artery",
+      "meshes": [
+        "VH_M_left_coronary_artery"
+      ],
+      "source": "vasculature",
+      "liftMm": 0.0,
+      "centroid": [
+        -0.004225,
+        0.030075,
+        -0.011565
+      ],
+      "radius": 0.01118,
+      "note": "The short main stem before it divides. In this model it ends about 2.1 mm short of the aortic wall."
+    },
+    {
+      "id": "left-anterior-descending-artery",
+      "name": "Left anterior descending artery",
+      "category": "coronary-artery",
+      "meshes": [
+        "VH_M_left_anterior_descending_artery"
+      ],
+      "source": "vasculature",
+      "liftMm": 0.0,
+      "centroid": [
+        0.025344,
+        -0.000685,
+        0.023775
+      ],
+      "radius": 0.054316,
+      "note": "Also called the anterior interventricular branch."
+    },
+    {
+      "id": "diagonal-branches",
+      "name": "Diagonal branches of the left anterior descending artery",
+      "category": "coronary-artery",
+      "meshes": [
+        "VH_M_diagonal_branch_of_left_anterior_descending_artery",
+        "VH_M_diagonal_branch_of_anterior_descending_branch_of_left_coronary_artery"
+      ],
+      "source": "vasculature",
+      "liftMm": 0.0,
+      "centroid": [
+        0.022154,
+        0.013054,
+        -0.015421
+      ],
+      "radius": 0.035928,
+      "note": "Two diagonal branches, selected together."
+    },
+    {
+      "id": "right-coronary-artery",
+      "name": "Right coronary artery",
+      "category": "coronary-artery",
+      "meshes": [
+        "VH_M_right_coronary_artery"
+      ],
+      "source": "vasculature",
+      "liftMm": 0.0,
+      "centroid": [
+        -0.024615,
+        -0.016238,
+        0.005755
+      ],
+      "radius": 0.055615,
+      "note": "In this model it ends about 2.6 mm short of the aortic wall."
+    },
+    {
+      "id": "right-marginal-artery",
+      "name": "Right marginal artery",
+      "category": "coronary-artery",
+      "meshes": [
+        "VH_M_right_marginal_artery"
+      ],
+      "source": "vasculature",
+      "liftMm": 0.0,
+      "centroid": [
+        -0.035378,
+        -0.03396,
+        0.032892
+      ],
+      "radius": 0.015246
+    },
+    {
+      "id": "posterior-descending-artery",
+      "name": "Posterior descending artery",
+      "category": "coronary-artery",
+      "meshes": [
+        "VH_M_right_posterior_descending_artery"
+      ],
+      "source": "vasculature",
+      "liftMm": 0.0,
+      "centroid": [
+        0.016279,
+        -0.045261,
+        0.014823
+      ],
+      "radius": 0.036637,
+      "note": "In this model it arises from the right coronary artery. Which artery gives this branch varies between people."
+    },
+    {
+      "id": "coronary-sinus",
+      "name": "Coronary sinus",
+      "category": "cardiac-vein",
+      "meshes": [
+        "VH_M_coronary_sinus"
+      ],
+      "source": "vasculature",
+      "liftMm": 0.0,
+      "centroid": [
+        0.004886,
+        -0.008586,
+        -0.029129
+      ],
+      "radius": 0.03894
+    },
+    {
+      "id": "great-cardiac-vein",
+      "name": "Great cardiac vein",
+      "category": "cardiac-vein",
+      "meshes": [
+        "VH_M_great_cardiac_vein"
+      ],
+      "source": "vasculature",
+      "liftMm": 0.0,
+      "centroid": [
+        0.027671,
+        -0.00279,
+        0.025605
+      ],
+      "radius": 0.053736
+    },
+    {
+      "id": "middle-cardiac-vein",
+      "name": "Middle cardiac vein",
+      "category": "cardiac-vein",
+      "meshes": [
+        "VH_M_middle_cardiac_vein"
+      ],
+      "source": "vasculature",
+      "liftMm": 0.0,
+      "centroid": [
+        0.017116,
+        -0.045811,
+        0.013159
+      ],
+      "radius": 0.041312
+    },
+    {
+      "id": "small-cardiac-vein",
+      "name": "Small cardiac vein",
+      "category": "cardiac-vein",
+      "meshes": [
+        "VH_M_small_cardiac_vein"
+      ],
+      "source": "vasculature",
+      "liftMm": 0.0,
+      "centroid": [
+        -0.0295,
+        -0.038452,
+        0.013428
+      ],
+      "radius": 0.033087
+    },
+    {
+      "id": "posterior-vein-of-left-ventricle",
+      "name": "Posterior vein of the left ventricle",
+      "category": "cardiac-vein",
+      "meshes": [
+        "VH_M_posterior_vein_of_left_ventricle"
+      ],
+      "source": "vasculature",
+      "liftMm": 0.0,
+      "centroid": [
+        0.043962,
+        -0.009824,
+        -0.021885
+      ],
+      "radius": 0.035215
+    },
+    {
+      "id": "oblique-vein-of-left-atrium",
+      "name": "Oblique vein of the left atrium",
+      "category": "cardiac-vein",
+      "meshes": [
+        "VH_M_oblique_vein_of_left_atrium"
+      ],
+      "source": "vasculature",
+      "liftMm": 0.0,
+      "centroid": [
+        0.016199,
+        0.032729,
+        -0.016395
+      ],
+      "radius": 0.007592
+    },
+    {
+      "id": "anterior-cardiac-vein",
+      "name": "Anterior cardiac vein",
+      "category": "cardiac-vein",
+      "meshes": [
+        "VH_M_anterior_cardiac_vein"
+      ],
+      "source": "vasculature",
+      "liftMm": 0.0,
+      "centroid": [
+        -0.032874,
+        -0.008625,
+        0.030532
+      ],
+      "radius": 0.03252
+    }
+  ],
+  "excluded": [
+    {
+      "name": "Heart valves",
+      "meshes": [
+        "VH_M_mitral_valve",
+        "VH_M_tricuspid_valve",
+        "VH_M_aortic_valve",
+        "VH_M_pulmonary_valve"
+      ],
+      "reason": "Separate meshes in the source, but enclosed by the closed chamber walls, so they cannot be seen or clicked without a cut-away view."
+    },
+    {
+      "name": "Papillary muscles",
+      "meshes": [
+        "VH_M_papillary_muscle_of_heart_anterior",
+        "VH_M_papillary_muscle_of_heart_anterolateral",
+        "VH_M_papillary_muscle_of_heart_medial",
+        "VH_M_papillary_muscle_of_heart_posterior",
+        "VH_M_papillary_muscle_of_heart_posteromedial"
+      ],
+      "reason": "Inside the ventricles; not visible without a cut-away view."
+    },
+    {
+      "name": "Interventricular septum",
+      "meshes": [
+        "VH_M_interventricular_septum"
+      ],
+      "reason": "Inside the heart between the ventricles; not visible without a cut-away view."
+    },
+    {
+      "name": "Circumflex artery",
+      "meshes": [],
+      "reason": "The male source has no circumflex mesh. It is not drawn or approximated."
+    },
+    {
+      "name": "Left marginal branch",
+      "meshes": [
+        "VH_M_left_marginal_branch"
+      ],
+      "reason": "A branch of the missing circumflex artery. Without its parent it floats about 28 mm from the left coronary artery, which would misrepresent the anatomy."
+    },
+    {
+      "name": "Descending aorta",
+      "meshes": [
+        "VH_M_descending_aorta_a",
+        "VH_M_descending_aorta_b"
+      ],
+      "reason": "Outside the heart region."
+    },
+    {
+      "name": "Abdominal inferior vena cava",
+      "meshes": [
+        "VH_M_inferior_vena_cava_b"
+      ],
+      "reason": "Outside the heart region."
+    },
+    {
+      "name": "Other body vessels",
+      "meshes": [],
+      "reason": "The rest of the whole-body vasculature object is outside the scope of a heart model."
+    }
+  ]
+}
