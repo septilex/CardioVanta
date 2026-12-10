@@ -167,16 +167,109 @@ describe('HeartViewport', () => {
     rerender(<HeartViewport {...props} selectedId="left-ventricle" />);
     const label = screen.getByTestId('hx-label');
     expect(label).toHaveTextContent('Left ventricle');
-    act(() => viewers[0].options.callbacks.onAnchor({ x: 200, y: 150, centreX: 100, centreY: 150, occluded: false }));
+    const anchor = { x: 200, y: 150, centreX: 100, centreY: 150, marginPx: 3, settled: true };
+    act(() => viewers[0].options.callbacks.onAnchor({ ...anchor, state: 'visible' }));
     expect(label).toBeVisible();
-    expect(label).toHaveAttribute('data-anchor-x', '200.0');
-    const line = document.querySelector('.hx-leader line')!;
+    expect(label).toHaveAttribute('data-anchor-x', '200');
+    expect(label).toHaveAttribute('data-anchor-state', 'visible');
+    expect(label).toHaveAttribute('data-anchor-margin', '3');
+    expect(label).toHaveAttribute('data-anchor-settled', 'true');
+    const line = document.querySelector<SVGLineElement>('.hx-leader line')!;
     expect(line.getAttribute('x1')).toBe('200.0');
     expect(label).not.toHaveClass('is-occluded');
-    act(() => viewers[0].options.callbacks.onAnchor({ x: 200, y: 150, centreX: 100, centreY: 150, occluded: true }));
+    act(() => viewers[0].options.callbacks.onAnchor({ ...anchor, state: 'occluded', marginPx: 0 }));
     expect(label).toHaveClass('is-occluded');
+    expect(label).not.toHaveClass('is-unavailable');
+    expect(label).toHaveAttribute('data-anchor-state', 'occluded');
+    expect(line.style.display).toBe('');
     act(() => viewers[0].options.callbacks.onAnchor(null));
     expect(label).not.toBeVisible();
+  });
+
+  it('keeps the anchor at full precision for tools while drawing it rounded', () => {
+    const { rerender, props } = renderViewport();
+    rerender(<HeartViewport {...props} selectedId="small-cardiac-vein" />);
+    const label = screen.getByTestId('hx-label');
+    // The Phase 2A failure: 393.2205 hit the vein but the rounded 393.2 hit the inferior vena cava.
+    act(() =>
+      viewers[0].options.callbacks.onAnchor({
+        x: 393.2204689581793,
+        y: 492.93190621591845,
+        centreX: 468,
+        centreY: 310,
+        state: 'visible',
+        marginPx: 1.5,
+        settled: false,
+      })
+    );
+    expect(Number(label.dataset.anchorX)).toBe(393.2204689581793);
+    expect(Number(label.dataset.anchorY)).toBe(492.93190621591845);
+    expect(label).toHaveAttribute('data-anchor-settled', 'false');
+    expect(document.querySelector('.hx-leader line')!.getAttribute('x1')).toBe('393.2');
+  });
+
+  it('says when the selected structure is outside the view and drops the leader line', () => {
+    const { rerender, props } = renderViewport();
+    rerender(<HeartViewport {...props} selectedId="left-ventricle" />);
+    const label = screen.getByTestId('hx-label');
+    act(() =>
+      viewers[0].options.callbacks.onAnchor({
+        x: -400,
+        y: 150,
+        centreX: 100,
+        centreY: 150,
+        state: 'unavailable',
+        marginPx: 0,
+        settled: true,
+      })
+    );
+    expect(label).toBeVisible();
+    expect(label).toHaveClass('is-unavailable');
+    expect(label).not.toHaveClass('is-occluded');
+    expect(within(label).getByText('Outside the current view')).toBeInTheDocument();
+    expect(document.querySelector<SVGLineElement>('.hx-leader line')!.style.display).toBe('none');
+    expect(document.querySelector<SVGCircleElement>('.hx-leader circle')!.style.display).toBe('none');
+  });
+
+  it('says a sliver is not clearly visible instead of marking it, and keeps the selection', () => {
+    const { rerender, props } = renderViewport();
+    rerender(<HeartViewport {...props} selectedId="left-inferior-pulmonary-vein" />);
+    const label = screen.getByTestId('hx-label');
+    const line = document.querySelector<SVGLineElement>('.hx-leader line')!;
+    const dot = document.querySelector<SVGCircleElement>('.hx-leader circle')!;
+    const base = { x: 521.5, y: 288.5, centreX: 468, centreY: 310, settled: true };
+    // A zero-margin anchor (the review's front view of this vein): no marker that would sit on another vessel.
+    act(() => viewers[0].options.callbacks.onAnchor({ ...base, state: 'unclear', marginPx: 0, home: null }));
+    expect(label).toBeVisible();
+    expect(label).toHaveTextContent('Left inferior pulmonary vein');
+    expect(label).toHaveClass('is-unclear');
+    expect(label).not.toHaveClass('is-occluded');
+    expect(label).not.toHaveClass('is-unavailable');
+    expect(label).toHaveAttribute('data-anchor-state', 'unclear');
+    expect(
+      within(label).getByText('Not clearly visible from this angle. Rotate the heart to locate it.')
+    ).toBeInTheDocument();
+    expect(line.style.display).toBe('none');
+    expect(dot.style.display).toBe('none');
+    expect(label).not.toHaveAttribute('data-home-x');
+    // The selection itself is untouched: nothing was cleared or reported.
+    expect(props.onSelect).not.toHaveBeenCalled();
+
+    // The same structure from an angle where it is clearly visible: marker and line come back, the hint goes.
+    const home = { x: 325.25, y: 276.5, marginPx: 6 };
+    act(() =>
+      viewers[0].options.callbacks.onAnchor({ ...base, x: 325.8, y: 276.4, state: 'visible', marginPx: 6, home })
+    );
+    expect(label).not.toHaveClass('is-unclear');
+    expect(label).toHaveAttribute('data-anchor-state', 'visible');
+    expect(line.style.display).toBe('');
+    expect(dot.style.display).toBe('');
+    // The click target for an empty selection is published separately from the (lifted) label anchor.
+    expect(label).toHaveAttribute('data-home-x', '325.25');
+    expect(label).toHaveAttribute('data-home-y', '276.5');
+    expect(label).toHaveAttribute('data-home-margin', '6');
+    act(() => viewers[0].options.callbacks.onAnchor({ ...base, state: 'visible', marginPx: 6, settled: false }));
+    expect(label).not.toHaveAttribute('data-home-x');
   });
 
   it('reports selections made in the 3D view', () => {

@@ -124,7 +124,9 @@
   color: var(--cv-ink-3);
   font-size: 0.75rem;
 }
-.hx-label.is-occluded .hx-label-hint {
+.hx-label.is-occluded .hx-label-hint--occluded,
+.hx-label.is-unclear .hx-label-hint--unclear,
+.hx-label.is-unavailable .hx-label-hint--unavailable {
   display: block;
 }
 .hx-viewport:has(.hx-label.is-occluded) .hx-leader line {

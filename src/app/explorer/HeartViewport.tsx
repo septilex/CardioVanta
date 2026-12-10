@@ -63,8 +63,14 @@ export default function HeartViewport({
       return;
     }
     label.hidden = false;
-    line.style.display = dot.style.display = "";
-    label.classList.toggle("is-occluded", anchor.occluded);
+    // No marker or leader line unless there is something to point at: an unavailable anchor is outside the view, and an
+    // unclear one is a sliver thinner than the marker, which would look as if it marked whatever surrounds it. (An
+    // occluded anchor keeps its dashed line to where the structure is hidden.)
+    const pointable = anchor.state === "visible" || anchor.state === "occluded";
+    line.style.display = dot.style.display = pointable ? "" : "none";
+    label.classList.toggle("is-occluded", anchor.state === "occluded");
+    label.classList.toggle("is-unclear", anchor.state === "unclear");
+    label.classList.toggle("is-unavailable", anchor.state === "unavailable");
     const width = stage.clientWidth;
     const height = stage.clientHeight;
     let dx = anchor.x - anchor.centreX;
@@ -105,8 +111,22 @@ export default function HeartViewport({
     line.setAttribute("y2", lineY.toFixed(1));
     dot.setAttribute("cx", anchor.x.toFixed(1));
     dot.setAttribute("cy", anchor.y.toFixed(1));
-    label.dataset.anchorX = anchor.x.toFixed(1);
-    label.dataset.anchorY = anchor.y.toFixed(1);
+    // Full precision for tools that need to hit the anchor exactly; the drawing above is rounded for display only.
+    label.dataset.anchorX = String(anchor.x);
+    label.dataset.anchorY = String(anchor.y);
+    label.dataset.anchorState = anchor.state;
+    label.dataset.anchorMargin = String(anchor.marginPx);
+    label.dataset.anchorSettled = String(anchor.settled);
+    // At rest only: where a click selects this structure from an empty selection (it is not lifted then).
+    if (anchor.home) {
+      label.dataset.homeX = String(anchor.home.x);
+      label.dataset.homeY = String(anchor.home.y);
+      label.dataset.homeMargin = String(anchor.home.marginPx);
+    } else {
+      delete label.dataset.homeX;
+      delete label.dataset.homeY;
+      delete label.dataset.homeMargin;
+    }
   }, []);
 
   useEffect(() => {
@@ -161,7 +181,11 @@ export default function HeartViewport({
         </svg>
         <div ref={labelRef} className="hx-label" hidden aria-hidden="true" data-testid="hx-label">
           <span className="hx-label-name">{selected?.name}</span>
-          <span className="hx-label-hint">Hidden behind other structures from this angle</span>
+          <span className="hx-label-hint hx-label-hint--occluded">Hidden behind other structures from this angle</span>
+          <span className="hx-label-hint hx-label-hint--unclear">
+            Not clearly visible from this angle. Rotate the heart to locate it.
+          </span>
+          <span className="hx-label-hint hx-label-hint--unavailable">Outside the current view</span>
         </div>
       </div>
 

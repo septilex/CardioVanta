@@ -13,17 +13,18 @@ import {
   DoubleSide,
   Group,
   HemisphereLight,
+  LinearSRGBColorSpace,
   Mesh,
+  MeshBasicMaterial,
   MeshPhysicalMaterial,
   PMREMGenerator,
   PerspectiveCamera,
-  Raycaster,
   SRGBColorSpace,
   Scene,
   Sphere,
   Spherical,
-  Vector2,
   Vector3,
+  WebGLRenderTarget,
   WebGLRenderer,
   type Object3D,
   type Texture,
@@ -32,6 +33,15 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import type { AnatomyStructure, HeartViewer, LabelAnchor, ViewerOptions } from "../types";
+import {
+  AnchorFinder,
+  SelectionAnchor,
+  structureOf,
+  type AnchorTarget,
+  type CoverageMap,
+  type ScreenRect,
+} from "./anchors";
+import { CameraRestTracker } from "./cameraRest";
 
 const FOV = 30;
 const CLICK_SLOP_PX = 5;
@@ -40,6 +50,7 @@ const RESET_MS = 600;
 const KEY_ROTATE = Math.PI / 18;
 const ZOOM_STEP = 0.8;
 const MAX_PIXELS = 2_600_000;
+const DAMPING = 0.12;
 const HOME_DIRECTION = new Vector3(0.12, 0.1, 1).normalize();
 
 /*
@@ -72,6 +83,9 @@ interface Part {
   outward: Vector3;
   /** Up to ~1500 vertices in group space, used to choose a visible label anchor. */
   samples: Vector3[];
+  target: AnchorTarget;
+  /** Flat colour that encodes the structure in the ID render used to find label anchors. */
+  idMaterial: MeshBasicMaterial;
   selected: number;
   dimmed: number;
 }
@@ -106,14 +120,21 @@ export class HeartViewerEngine implements HeartViewer {
   private environment?: Texture;
   private parts = new Map<string, Part>();
   private pickables: Mesh[] = [];
-  private raycaster = new Raycaster();
+  private finder?: AnchorFinder;
+  /** Off-screen target for the ID render; one pixel per CSS pixel. */
+  private idTarget?: WebGLRenderTarget;
+  private idOrder: string[] = [];
+  private anchor?: SelectionAnchor;
+  private cameraRest?: CameraRestTracker;
   private bounds?: Sphere;
   private reset?: { from: CameraPose; to: CameraPose; start: number };
   private selectedId: string | null = null;
   /** A selection requested before the model finished loading. */
   private pendingId: string | null = null;
-  private anchorLocal: Vector3 | null = null;
-  private anchorOccluded = false;
+  /** A pointer or wheel gesture is in progress on the controls. */
+  private interacting = false;
+  /** Incremented every time the view comes to rest; exposed as data-rest-seq for tests and tooling. */
+  private restSeq = 0;
   private reducedMotion: boolean;
   private frame = 0;
   private lastTime = 0;
@@ -153,6 +174,8 @@ export class HeartViewerEngine implements HeartViewer {
   resetView(): void {
     const home = this.homePose();
     if (!this.controls || !home) return;
+    // Apply any damped motion still pending now, so it cannot nudge the camera after it reaches home.
+    this.cameraRest?.flush();
     if (this.reducedMotion) {
       this.applyPose(home);
     } else {
@@ -186,7 +209,11 @@ export class HeartViewerEngine implements HeartViewer {
     this.scene.traverse((object: Object3D) => {
       if (object instanceof Mesh) object.geometry.dispose();
     });
-    for (const part of this.parts.values()) part.material.dispose();
+    for (const part of this.parts.values()) {
+      part.material.dispose();
+      part.idMaterial.dispose();
+    }
+    this.idTarget?.dispose();
     this.environment?.dispose();
     this.parts.clear();
     this.pickables = [];
@@ -198,6 +225,8 @@ export class HeartViewerEngine implements HeartViewer {
     delete this.container.dataset.state;
     delete this.container.dataset.selectedId;
     delete this.container.dataset.hitMesh;
+    delete this.container.dataset.camera;
+    delete this.container.dataset.restSeq;
   }
 
   // ─── Set-up ───
@@ -238,15 +267,30 @@ export class HeartViewerEngine implements HeartViewer {
 
     const controls = new OrbitControls(this.camera, canvas);
     controls.enableDamping = !this.reducedMotion;
-    controls.dampingFactor = 0.12;
+    controls.dampingFactor = DAMPING;
     controls.rotateSpeed = 0.8;
     controls.zoomSpeed = 0.9;
     controls.screenSpacePanning = true;
     controls.addEventListener("change", () => this.requestRender());
     controls.addEventListener("start", () => {
       this.reset = undefined;
+      this.interacting = true;
+      this.requestRender();
+    });
+    controls.addEventListener("end", () => {
+      this.interacting = false;
+      this.requestRender();
     });
     this.controls = controls;
+    this.cameraRest = new CameraRestTracker(controls, DAMPING);
+    this.finder = new AnchorFinder(
+      this.camera,
+      this.scene,
+      () => this.pickables,
+      () => this.viewportSize(),
+      (area) => this.coverage(area)
+    );
+    this.anchor = new SelectionAnchor(this.finder);
 
     this.listen(canvas, "wheel", (event) => event.preventDefault(), { passive: false });
     this.listenPicking(canvas);
@@ -354,7 +398,25 @@ export class HeartViewerEngine implements HeartViewer {
       const outward = new Vector3(...structure.centroid);
       if (outward.lengthSq() > 0) outward.normalize();
       model.add(group);
-      this.parts.set(structure.id, { structure, group, material, base, muted, outward, samples, selected: 0, dimmed: 0 });
+      // The group sits at the origin while not selected; stepParts() lifts it along `outward` while selected.
+      const target: AnchorTarget = { id: structure.id, group, samples, home: new Vector3() };
+      // Index k is written as red = 8k / 255, which survives 8-bit storage exactly (31 structures fit below 256).
+      this.idOrder.push(structure.id);
+      const idMaterial = new MeshBasicMaterial({ side: DoubleSide, toneMapped: false });
+      idMaterial.color.setRGB((this.idOrder.length * 8) / 255, 0, 0, LinearSRGBColorSpace);
+      this.parts.set(structure.id, {
+        structure,
+        group,
+        material,
+        base,
+        muted,
+        outward,
+        samples,
+        target,
+        idMaterial,
+        selected: 0,
+        dimmed: 0,
+      });
     }
     this.scene.add(model);
 
@@ -389,17 +451,97 @@ export class HeartViewerEngine implements HeartViewer {
     this.frame = requestAnimationFrame((time) => this.renderFrame(time));
   }
 
+  /**
+   * One frame: advance the reset animation, the selection animations and the damped camera by the time that actually
+   * passed, render, then either keep going or, when nothing moves any more, settle the label anchor and stop.
+   */
   private renderFrame(time: number) {
     this.frame = 0;
-    const dt = this.lastTime ? Math.min(time - this.lastTime, 100) : 16;
+    const dt = this.lastTime ? Math.min(time - this.lastTime, 100) : 1000 / 60;
     this.lastTime = time;
-    let animating = this.stepReset(time);
-    animating = this.stepParts(dt) || animating;
-    this.controls?.update();
+    const resetting = this.stepReset(time);
+    const partsMoving = this.stepParts(dt);
+    const camera = this.cameraRest!.step(dt, this.interacting, this.pixelsPerRadian());
     this.renderer!.render(this.scene, this.camera);
-    this.emitAnchor();
-    if (animating) this.requestRender();
-    else this.lastTime = 0;
+    this.container.dataset.camera = !resetting && camera === "rest" ? "rest" : "moving";
+    if (resetting || partsMoving || camera === "moving") {
+      this.emitAnchor();
+      this.requestRender();
+      return;
+    }
+    // Nothing is animating. While a drag is held still, wait for the next pointer event instead of spinning.
+    this.lastTime = 0;
+    if (camera === "rest") {
+      const part = this.selectedId ? this.parts.get(this.selectedId) : undefined;
+      if (part) this.anchor!.settle(part.target);
+    }
+    this.emitAnchor(camera === "rest");
+    if (camera === "rest") {
+      this.restSeq += 1;
+      this.container.dataset.restSeq = String(this.restSeq);
+    }
+  }
+
+  /** On-screen pixels per radian of view angle, used to judge when camera motion is too small to see. */
+  private pixelsPerRadian(): number {
+    return this.viewportSize().height / 2 / Math.tan(((FOV / 2) * Math.PI) / 180);
+  }
+
+  /**
+   * Which structure each pixel in `area` shows, from one flat-colour render of the scene into an off-screen target at
+   * one pixel per CSS pixel. Only the requested block is read back. The click ray confirms whatever this suggests.
+   */
+  private coverage(area: ScreenRect): CoverageMap {
+    const renderer = this.renderer!;
+    const { width, height } = this.viewportSize();
+    const w = Math.max(1, Math.round(width));
+    const h = Math.max(1, Math.round(height));
+    if (!this.idTarget || this.idTarget.width !== w || this.idTarget.height !== h) {
+      this.idTarget?.dispose();
+      this.idTarget = new WebGLRenderTarget(w, h);
+    }
+    const scaleX = width / w;
+    const scaleY = height / h;
+    const x0 = Math.max(0, Math.floor(area.left / scaleX));
+    const y0 = Math.max(0, Math.floor(area.top / scaleY));
+    const x1 = Math.min(w, Math.ceil(area.right / scaleX));
+    const y1 = Math.min(h, Math.ceil(area.bottom / scaleY));
+    const bw = Math.max(0, x1 - x0);
+    const bh = Math.max(0, y1 - y0);
+    const ids: (string | null)[] = new Array(bw * bh).fill(null);
+    if (!bw || !bh) return { x: x0, y: y0, width: bw, height: bh, scaleX, scaleY, ids };
+
+    const parts = [...this.parts.values()];
+    for (const part of parts) for (const mesh of part.group.children as Mesh[]) mesh.material = part.idMaterial;
+    const previousTarget = renderer.getRenderTarget();
+    const previousClear = renderer.getClearColor(new Color());
+    const previousAlpha = renderer.getClearAlpha();
+    try {
+      renderer.setRenderTarget(this.idTarget);
+      renderer.setClearColor(0x000000, 0);
+      renderer.clear();
+      renderer.render(this.scene, this.camera);
+      const pixels = new Uint8Array(bw * bh * 4);
+      // Render targets are stored bottom row first.
+      renderer.readRenderTargetPixels(this.idTarget, x0, h - y1, bw, bh, pixels);
+      for (let row = 0; row < bh; row++) {
+        for (let col = 0; col < bw; col++) {
+          const k = Math.round(pixels[((bh - 1 - row) * bw + col) * 4] / 8);
+          if (k > 0) ids[row * bw + col] = this.idOrder[k - 1] ?? null;
+        }
+      }
+    } finally {
+      for (const part of parts) for (const mesh of part.group.children as Mesh[]) mesh.material = part.material;
+      renderer.setRenderTarget(previousTarget);
+      renderer.setClearColor(previousClear, previousAlpha);
+    }
+    return { x: x0, y: y0, width: bw, height: bh, scaleX, scaleY, ids };
+  }
+
+  /** The canvas's CSS size. Picking and label projection both use this one rectangle, so they always agree. */
+  private viewportSize() {
+    const rect = this.renderer?.domElement.getBoundingClientRect();
+    return { width: rect?.width ?? 0, height: rect?.height ?? 0 };
   }
 
   private stepReset(time: number): boolean {
@@ -472,74 +614,46 @@ export class HeartViewerEngine implements HeartViewer {
 
   // ─── Selection and labels ───
 
-  private applySelection(id: string | null, anchorWorld: Vector3 | null) {
+  /**
+   * Changes the selection. The anchor found here is provisional (the camera or the lift may still be moving); the frame
+   * that finds the view at rest re-verifies it and marks it settled. Anchors are kept in the structure's own space so
+   * the label follows it while it lifts.
+   */
+  private applySelection(id: string | null, clickedWorld: Vector3 | null) {
     this.selectedId = id;
     const part = id ? this.parts.get(id) : undefined;
     if (part) {
-      // Anchors are kept in the structure's own space so the label follows it while it lifts.
-      this.anchorLocal = anchorWorld ? part.group.worldToLocal(anchorWorld.clone()) : this.findAnchor(part);
-      this.anchorOccluded = false;
+      this.anchor!.select(part.target, clickedWorld);
       this.container.dataset.selectedId = part.structure.id;
     } else {
-      this.anchorLocal = null;
+      this.anchor!.clear();
       delete this.container.dataset.selectedId;
     }
     this.requestRender();
   }
 
-  /** The sampled vertex that faces the camera most directly and is not hidden behind another structure. */
-  private findAnchor(part: Part): Vector3 {
-    const centre = new Vector3(...part.structure.centroid);
-    const toCamera = this.camera.position.clone().sub(part.group.localToWorld(centre.clone())).normalize();
-    const ranked = part.samples
-      .map((point) => ({ point, score: point.clone().sub(centre).dot(toCamera) }))
-      .sort((a, b) => b.score - a.score);
-    const step = Math.max(1, Math.floor(ranked.length / 24));
-    for (let i = 0; i < Math.min(ranked.length, step * 12); i += step) {
-      if (this.isVisible(part, ranked[i].point)) return ranked[i].point.clone();
-    }
-    this.anchorOccluded = true;
-    return ranked[0]?.point.clone() ?? new Vector3();
-  }
-
-  private isVisible(part: Part, local: Vector3): boolean {
-    const world = part.group.localToWorld(local.clone());
-    const direction = world.clone().sub(this.camera.position);
-    const distance = direction.length();
-    this.raycaster.set(this.camera.position, direction.normalize());
-    this.raycaster.far = distance + 0.002;
-    const [hit] = this.raycaster.intersectObjects(this.pickables, false);
-    this.raycaster.far = Infinity;
-    return hit?.object.userData.structureId === part.structure.id;
-  }
-
-  private emitAnchor() {
+  /** Sends the label its anchor. `atRest`: this frame found the view at rest (so the click target is current). */
+  private emitAnchor(atRest = false) {
     const { onAnchor } = this.options.callbacks;
+    const anchor = this.anchor!;
     const part = this.selectedId ? this.parts.get(this.selectedId) : undefined;
-    if (!part || !this.anchorLocal) {
+    if (!part || anchor.id !== part.structure.id) {
       onAnchor(null);
       return;
     }
-    const width = this.container.clientWidth;
-    const height = this.container.clientHeight;
-    const project = (world: Vector3) => {
-      const ndc = world.project(this.camera);
-      return { x: ((ndc.x + 1) / 2) * width, y: ((1 - ndc.y) / 2) * height };
+    const centre = this.finder!.project(this.controls!.target);
+    const point = anchor.local ? this.finder!.project(part.group.localToWorld(anchor.local.clone())) : centre;
+    const label: LabelAnchor = {
+      x: point.x,
+      y: point.y,
+      centreX: centre.x,
+      centreY: centre.y,
+      state: anchor.state,
+      marginPx: anchor.marginPx,
+      settled: anchor.settled,
+      home: atRest && anchor.home ? { ...anchor.home } : null,
     };
-    const anchor = project(part.group.localToWorld(this.anchorLocal.clone()));
-    const centre = project(this.controls!.target.clone());
-    const label: LabelAnchor = { ...anchor, centreX: centre.x, centreY: centre.y, occluded: this.anchorOccluded };
     onAnchor(label);
-  }
-
-  /** After the camera stops, move the label anchor if the structure turned away or went behind another one. */
-  private refreshAnchor() {
-    const part = this.selectedId ? this.parts.get(this.selectedId) : undefined;
-    if (!part || !this.anchorLocal) return;
-    const visible = this.isVisible(part, this.anchorLocal);
-    this.anchorOccluded = false;
-    if (!visible) this.anchorLocal = this.findAnchor(part);
-    this.requestRender();
   }
 
   // ─── Input ───
@@ -580,20 +694,18 @@ export class HeartViewerEngine implements HeartViewer {
       hoverAt = e.timeStamp;
       canvas.style.cursor = this.hit(e.clientX, e.clientY) ? "pointer" : "grab";
     });
-    this.controls!.addEventListener("end", () => this.refreshAnchor());
   }
 
+  /** What a click at this client position hits, using the same rectangle and ray as the label anchors. */
   private hit(clientX: number, clientY: number) {
     const rect = this.renderer!.domElement.getBoundingClientRect();
-    const ndc = new Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
-    this.raycaster.setFromCamera(ndc, this.camera);
-    return this.raycaster.intersectObjects(this.pickables, false)[0];
+    return this.finder!.pickAt(clientX - rect.left, clientY - rect.top);
   }
 
   private pick(clientX: number, clientY: number) {
     if (this.parts.size === 0) return;
     const hit = this.hit(clientX, clientY);
-    const id = hit ? (hit.object.userData.structureId as string) : null;
+    const id = structureOf(hit);
     this.container.dataset.hitMesh = hit ? hit.object.name : "";
     this.applySelection(id, hit ? hit.point : null);
     this.options.callbacks.onSelect(id);
@@ -638,14 +750,12 @@ export class HeartViewerEngine implements HeartViewer {
     event.preventDefault();
     event.stopPropagation();
     controls.update();
+    // The frame loop runs until the damped rotation is genuinely finished, then re-checks the label anchor.
     this.requestRender();
-    if (event.key.startsWith("Arrow")) {
-      // Keyboard rotation does not fire the controls' end event, so recheck the label once the motion settles.
-      window.setTimeout(() => !this.disposed && this.refreshAnchor(), this.reducedMotion ? 0 : 400);
-    }
   }
 
   private setState(state: "loading" | "ready" | "error" | "unsupported", detail?: string) {
+    if (state === "ready") this.container.dataset.camera = "moving";
     this.container.dataset.state = state;
     this.options.callbacks.onState(state, detail);
   }

@@ -1,15 +1,30 @@
 // Rendered check of the 3D Heart Explorer in real Chrome with WebGL.
 //
 // Usage: build and start the site (npm run build && npx next start -p 3300), then
-//   node scripts/verify_heart_explorer.cjs [baseUrl] [--screenshots dir]
+//   node scripts/verify_heart_explorer.cjs [baseUrl] [--passes 3] [--screenshots dir] [--require-clean-browser]
 // Needs playwright-core (not a project dependency): set PLAYWRIGHT_CORE to its directory, or keep the optional local
 // copy in .visual-tools/node_modules/playwright-core. Set CHROME to a Chrome/Chromium executable if needed.
 //
-// Checks: the model loads; every mapped structure can be selected from the list, and clicking the 3D model where its
-// label points selects the same structure (the hit mesh must be one of that structure's source meshes, the label
-// must show its manifest name); selection changes and clears (empty space, Escape, list); zoom, rotate, pan and reset;
-// wheel does not scroll the page; keyboard control; reduced motion; the narrow layout; the WebGL-unavailable
-// fallback; a failed download with retry; no console errors; and every WebGL context is released on navigation.
+// Checks: the model loads; every mapped structure can be selected from the list (each pass, every structure); its
+// label anchor reports a settled state, the label's message and marker match it, and the state is true: an occluded
+// anchor's pixel must show something else; an unclear one (a sliver too thin to see) has no marker. Model clicks are
+// tested separately from list selection: the selection is cleared first and the click goes to the anchor's click
+// target for the unselected structure (data-home-x/y: a selected structure lifts outward, so the label anchor is not
+// where the structure is once the selection is cleared). The click must resolve to one of that structure's own meshes
+// (a hit on an overlapping structure is a failure). Every structure must be clicked successfully from at least one
+// view, and every pass must produce the same click targets. Also: selection changes and
+// clears (empty space, Escape, list); zoom, rotate, pan and reset; wheel does not scroll the page; keyboard control;
+// reduced motion; the narrow layout; the WebGL-unavailable fallback; a failed download with retry; no console errors;
+// and every WebGL context is released on navigation.
+//
+// Timing: nothing waits a fixed time for the camera. The viewer exposes data-camera ("moving" | "rest") and
+// data-rest-seq (incremented whenever the view comes to rest) on .hx-stage, and data-anchor-settled on the label;
+// every action waits for the next rest after it. Clicks use full-precision coordinates, measured against the stage
+// only once the page itself has stopped scrolling (the site scrolls smoothly, so the stage can still be sliding).
+//
+// Browser isolation: each run uses fresh temporary profiles with extensions disabled. The run also lists any script
+// the browser host injects into the page from outside the site (some machines inject one into every Chromium
+// process); with --require-clean-browser that is a failure, otherwise a warning.
 const path = require('path');
 const fs = require('fs');
 
@@ -17,15 +32,28 @@ const core = process.env.PLAYWRIGHT_CORE || path.join(__dirname, '..', '.visual-
 const { chromium } = require(core);
 
 const args = process.argv.slice(2);
+const option = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
 const BASE = args.find((a) => /^https?:/.test(a)) || 'http://127.0.0.1:3300';
-const shotDir = args.includes('--screenshots') ? args[args.indexOf('--screenshots') + 1] : null;
+const shotDir = option('--screenshots', null);
+const PASSES = Number(option('--passes', 3));
+const REQUIRE_CLEAN = args.includes('--require-clean-browser');
 const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+const ISOLATION_ARGS = [
+  '--disable-extensions',
+  '--disable-component-extensions-with-background-pages',
+  '--no-first-run',
+  '--no-default-browser-check',
+];
 const manifest = JSON.parse(
   fs.readFileSync(path.join(__dirname, '..', 'src', 'content', 'anatomy', 'heart-male.v1.json'), 'utf8')
 );
+/** Smallest anchor margin (CSS px) trusted for a click: every pixel within it was confirmed to show the structure. */
+const MIN_CLICK_MARGIN = 0.75;
+const REST_TIMEOUT = 20000;
 
 const failures = [];
 const notes = [];
+const warnings = [];
 const check = (ok, message) => {
   if (!ok) failures.push(message);
   return ok;
@@ -43,16 +71,51 @@ const trackContexts = () => {
   };
 };
 
+// ─── Camera rest ───
+
+const restSeq = async (page) => Number((await page.locator('.hx-stage').getAttribute('data-rest-seq')) || 0);
+
+/** Waits until the view has come to rest after `before` and the label (if any) is settled. */
+async function untilRest(page, before, what) {
+  try {
+    await page.waitForFunction(
+      (seq) => {
+        const stage = document.querySelector('.hx-stage');
+        const label = document.querySelector('.hx-label');
+        return (
+          Number(stage.dataset.restSeq || 0) > seq &&
+          stage.dataset.camera === 'rest' &&
+          (label.hidden || label.dataset.anchorSettled === 'true')
+        );
+      },
+      before,
+      { timeout: REST_TIMEOUT }
+    );
+  } catch {
+    throw new Error(`the view did not come to rest after ${what}`);
+  }
+}
+
+/** Runs an action that changes the view and waits for the view to settle again. */
+async function act(page, what, action) {
+  const before = await restSeq(page);
+  await action();
+  await untilRest(page, before, what);
+}
+
 async function open(page, url = `${BASE}/explorer`) {
   await page.goto(url, { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('.hx-viewport[data-viewer-state="ready"]', { timeout: 30000 });
-  await pause(400);
+  await page.waitForFunction(() => document.querySelector('.hx-stage').dataset.camera === 'rest', null, {
+    timeout: REST_TIMEOUT,
+  });
 }
 
 const stageBox = (page) => page.locator('.hx-stage').boundingBox();
 const selectedId = (page) => page.locator('.hx-stage').getAttribute('data-selected-id');
 const hitMesh = (page) => page.locator('.hx-stage').getAttribute('data-hit-mesh');
 const listButton = (page, id) => page.locator(`.hx-list button[data-structure-id="${id}"]`);
+const resetButton = (page) => page.locator('.hx-controls button[aria-label="Reset view"]');
 
 async function anchor(page) {
   return page.evaluate(() => {
@@ -64,14 +127,35 @@ async function anchor(page) {
     const box = label.getBoundingClientRect();
     const lx = x + stage.left;
     const ly = y + stage.top;
+    const shown = (selector) => getComputedStyle(label.querySelector(selector)).display !== 'none';
+    const drawn = (selector) => getComputedStyle(document.querySelector(selector)).display !== 'none';
+    const home = label.dataset.homeX === undefined ? null : label.dataset;
     return {
       x,
       y,
+      state: label.dataset.anchorState,
+      margin: Number(label.dataset.anchorMargin),
+      settled: label.dataset.anchorSettled === 'true',
       covered: lx > box.left && lx < box.right && ly > box.top && ly < box.bottom,
-      occluded: label.classList.contains('is-occluded'),
+      hiddenHint: shown('.hx-label-hint--occluded'),
+      unclearHint: shown('.hx-label-hint--unclear'),
+      outsideHint: shown('.hx-label-hint--unavailable'),
+      marker: drawn('.hx-leader circle') && drawn('.hx-leader line'),
+      home: home && { x: Number(home.homeX), y: Number(home.homeY), margin: Number(home.homeMargin) },
       name: label.querySelector('.hx-label-name').textContent,
     };
   });
+}
+
+/**
+ * Clears and re-selects a structure from the list and returns its anchor. The anchor search is deterministic for a
+ * given camera pose, so two such anchors coincide exactly when the camera pose is the same. (A kept anchor cannot be
+ * used for this: once the camera moves, an anchor that becomes unstable is legitimately replaced.)
+ */
+async function freshAnchor(page, id) {
+  if ((await selectedId(page)) === id) await act(page, `clearing ${id}`, () => listButton(page, id).click());
+  await act(page, `selecting ${id}`, () => listButton(page, id).click());
+  return anchor(page);
 }
 
 async function shot(page, name) {
@@ -82,168 +166,292 @@ async function shot(page, name) {
 
 async function rotateBy(page, presses) {
   await page.locator('.hx-canvas').focus();
-  for (let i = 0; i < presses; i++) await page.keyboard.press('ArrowLeft');
-  await pause(700);
+  await act(page, `${presses} arrow presses`, async () => {
+    for (let i = 0; i < presses; i++) await page.keyboard.press('ArrowLeft');
+  });
 }
 
-async function checkStructures(page) {
-  // Views tried in turn until the structure's label anchor is visible: front, left side, back, right side, below.
+/**
+ * Resolves once the page has not scrolled for three consecutive animation frames. The site scrolls smoothly (CSS
+ * scroll-behavior and an eased wheel scroller), so after Playwright scrolls a list entry into view the stage can still
+ * be sliding for a moment; a smooth scroll moves every frame, so three unchanged frames mean it has finished.
+ */
+const scrollAtRest = (page) =>
+  page.evaluate(
+    () =>
+      new Promise((done) => {
+        let last = `${window.scrollX},${window.scrollY}`;
+        let same = 0;
+        const tick = () => {
+          const now = `${window.scrollX},${window.scrollY}`;
+          same = now === last ? same + 1 : 0;
+          last = now;
+          if (same >= 3) done();
+          else requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      })
+  );
+
+async function clickStage(page, x, y, what) {
+  await scrollAtRest(page);
+  const box = await stageBox(page);
+  await act(page, what, () => page.mouse.click(box.x + x, box.y + y));
+}
+
+/** Clears the selection with Escape on the canvas (only when something is selected; otherwise nothing renders). */
+async function clearSelection(page) {
+  if (!(await selectedId(page))) return;
+  await page.locator('.hx-canvas').focus();
+  await act(page, 'Escape', () => page.keyboard.press('Escape'));
+}
+
+// ─── Every structure, from the list and on the model ───
+
+async function checkStructures(page, pass) {
+  // Views tried in turn until the structure can be clicked: front, left side, back, right side.
   const views = [
     { name: 'front', presses: 0 },
     { name: 'left', presses: 9 },
     { name: 'back', presses: 9 },
     { name: 'right', presses: 9 },
   ];
+  const record = {};
+  const counts = { clicked: 0, occludedConfirmed: 0, unclear: 0, thin: 0, unavailable: 0 };
   for (const s of manifest.structures) {
     let verified = false;
-    await page.locator('.hx-controls button[aria-label="Reset view"]').click();
-    await pause(800);
+    const seen = [];
+    await clearSelection(page);
+    await act(page, 'reset view', () => resetButton(page).click());
     for (const view of views) {
       if (view.presses) await rotateBy(page, view.presses);
-      await listButton(page, s.id).click();
-      await pause(450);
+      await act(page, `selecting ${s.id} from the list`, () => listButton(page, s.id).click());
       const a = await anchor(page);
-      check(a && a.name === s.name, `${s.id}: label shows "${a && a.name}" instead of "${s.name}"`);
-      check(a && !a.covered, `${s.id}: the label covers its own anchor in the ${view.name} view`);
-      check((await selectedId(page)) === s.id, `${s.id}: list selection did not reach the 3D view`);
-      await listButton(page, s.id).click(); // clear
-      await pause(450);
-      if (!a || a.occluded) continue;
-      const box = await stageBox(page);
-      await page.mouse.click(box.x + a.x, box.y + a.y);
-      await pause(350);
+      const where = `pass ${pass}, ${s.id}, ${view.name} view`;
+      if (!check(a, `${where}: no label after selecting from the list`)) continue;
+      check(a.name === s.name, `${where}: label shows "${a.name}" instead of "${s.name}"`);
+      check((await selectedId(page)) === s.id, `${where}: list selection did not reach the 3D view`);
+      check(a.settled, `${where}: anchor not settled although the view is at rest`);
+      check(['visible', 'unclear', 'occluded', 'unavailable'].includes(a.state), `${where}: unknown anchor state "${a.state}"`);
+      check(a.hiddenHint === (a.state === 'occluded'), `${where}: hidden-behind message does not match state ${a.state}`);
+      check(a.unclearHint === (a.state === 'unclear'), `${where}: not-clearly-visible message does not match ${a.state}`);
+      check(a.outsideHint === (a.state === 'unavailable'), `${where}: outside-view message does not match ${a.state}`);
+      const pointable = a.state === 'visible' || a.state === 'occluded';
+      check(a.marker === pointable, `${where}: marker ${a.marker ? 'drawn' : 'missing'} for a ${a.state} anchor`);
+      if (pointable) check(!a.covered, `${where}: the label covers its own anchor`);
+      check(a.state === 'visible' ? a.margin >= MIN_CLICK_MARGIN : a.margin === 0, `${where}: ${a.state} anchor has margin ${a.margin}px`);
+      check(Boolean(a.home) === (a.state === 'visible'), `${where}: click target ${a.home ? 'given' : 'missing'} for a ${a.state} anchor`);
+      seen.push(`${view.name}:${a.state}${a.state === 'visible' ? `/${a.margin}px` : ''}`);
+
+      if (a.state === 'occluded') {
+        // Independent check of the reported state: the anchor's pixel must show some other structure (or nothing).
+        await clickStage(page, a.x, a.y, `clicking ${s.id}'s occluded anchor`);
+        const picked = await selectedId(page);
+        check(picked !== s.id, `${where}: anchor reported occluded, but clicking it selected ${s.id}`);
+        counts.occludedConfirmed += 1;
+        await clearSelection(page);
+        continue;
+      }
+      if (a.state === 'unavailable' || a.state === 'unclear') {
+        // Nothing to point at or click from this angle; the label says so (checked above). Try the next view.
+        counts[a.state] += 1;
+        await act(page, `clearing ${s.id}`, () => listButton(page, s.id).click());
+        continue;
+      }
+      if (a.home.margin < MIN_CLICK_MARGIN) {
+        // Clearly visible while lifted, but with the selection cleared this point is only an edge: not a stable click
+        // target from this angle. Try the next view.
+        counts.thin += 1;
+        seen[seen.length - 1] += `(home ${a.home.margin}px)`;
+        await act(page, `clearing ${s.id}`, () => listButton(page, s.id).click());
+        continue;
+      }
+      // Model click, tested apart from the list selection: clear the selection, so the structure is back in its
+      // unselected position, then click its click target (full precision) as a user would.
+      await clearSelection(page);
+      check((await anchor(page)) === null && !(await selectedId(page)), `${where}: selection not cleared before the click`);
+      await page.evaluate(() => {
+        document.querySelector('.hx-stage').dataset.hitMesh = '';
+      });
+      await clickStage(page, a.home.x, a.home.y, `clicking ${s.id} on the model`);
       const picked = await selectedId(page);
       const mesh = await hitMesh(page);
       const after = await anchor(page);
-      if (picked === s.id && s.meshes.includes(mesh) && after && after.name === s.name) {
-        const pressed = await listButton(page, s.id).getAttribute('aria-pressed');
-        const heading = await page.locator('#hx-details-title').textContent();
-        check(pressed === 'true', `${s.id}: canvas click did not mark the list entry`);
-        check(heading === s.name, `${s.id}: details show "${heading}"`);
-        notes.push(`${s.id}: clicked in ${view.name} view, hit ${mesh}`);
+      const ok = [
+        check(picked === s.id, `${where}: clicking it (margin ${a.home.margin}px) selected ${picked || 'nothing'} (hit ${mesh || 'nothing'})`),
+        check(s.meshes.includes(mesh), `${where}: click hit mesh ${mesh || 'nothing'}, not one of ${s.id}'s meshes`),
+        check(after && after.name === s.name, `${where}: label after the click shows "${after && after.name}"`),
+        check(after && after.state === 'visible', `${where}: the clicked point is reported ${after && after.state}`),
+      ].every(Boolean);
+      if (ok) {
+        check((await listButton(page, s.id).getAttribute('aria-pressed')) === 'true', `${where}: list entry not marked`);
+        check((await page.locator('#hx-details-title').textContent()) === s.name, `${where}: details do not show it`);
+        counts.clicked += 1;
+        record[s.id] = { view: view.name, x: a.home.x, y: a.home.y, margin: a.home.margin, mesh };
         verified = true;
-      } else {
-        notes.push(`${s.id}: ${view.name} view click hit ${mesh || 'nothing'} (selected ${picked || 'none'})`);
       }
-      await page.keyboard.press('Escape');
-      await pause(300);
+      await clearSelection(page);
       if (verified) break;
     }
-    check(verified, `${s.id}: could not be selected by clicking the model in any view`);
+    check(verified, `pass ${pass}, ${s.id}: no view gave a click target that a click resolved to it (${seen.join(', ')})`);
+    notes.push(`pass ${pass} ${s.id}: ${seen.join(' ')}${verified ? ` -> clicked in ${record[s.id].view}, hit ${record[s.id].mesh}` : ''}`);
   }
+  notes.push(
+    `pass ${pass}: ${counts.clicked}/${manifest.structures.length} clicked on the model from an empty selection; ` +
+      `${counts.occludedConfirmed} occluded anchors confirmed hidden; ${counts.unclear} not clearly visible; ` +
+      `${counts.thin} click targets below ${MIN_CLICK_MARGIN}px skipped; ${counts.unavailable} outside the view`
+  );
+  return record;
 }
+
+function compareRecords(passes) {
+  const [first, ...rest] = passes;
+  rest.forEach((record, i) => {
+    for (const id of new Set([...Object.keys(first), ...Object.keys(record)])) {
+      const a = first[id];
+      const b = record[id];
+      const same = a && b && a.view === b.view && Math.hypot(a.x - b.x, a.y - b.y) < 1e-3 && a.mesh === b.mesh;
+      check(same, `pass ${i + 2}, ${id}: result differs from pass 1 (${JSON.stringify(a)} vs ${JSON.stringify(b)})`);
+    }
+  });
+}
+
+// ─── Selection and camera ───
 
 async function checkSelectionAndCamera(page) {
   await page.evaluate(() => window.scrollTo(0, 0));
-  let box = await stageBox(page);
-  await page.locator('.hx-controls button[aria-label="Reset view"]').click();
-  await pause(800);
+  await act(page, 'reset view', () => resetButton(page).click());
 
   // Change selection by clicking one structure then another, then clear by clicking empty space.
-  await listButton(page, 'left-ventricle').click();
-  await pause(450);
+  await act(page, 'select LV', () => listButton(page, 'left-ventricle').click());
   const lv = await anchor(page);
-  await listButton(page, 'left-ventricle').click();
-  await listButton(page, 'right-ventricle').click();
-  await pause(450);
+  await act(page, 'clear LV', () => listButton(page, 'left-ventricle').click());
+  await act(page, 'select RV', () => listButton(page, 'right-ventricle').click());
   const rv = await anchor(page);
-  await listButton(page, 'right-ventricle').click();
-  await pause(450);
-  box = await stageBox(page);
-  await page.mouse.click(box.x + lv.x, box.y + lv.y);
-  await pause(300);
+  await act(page, 'clear RV', () => listButton(page, 'right-ventricle').click());
+  check(lv.state === 'visible' && lv.home && lv.home.margin >= 3, `left ventricle click target not clear (${lv.state}, ${JSON.stringify(lv.home)})`);
+  check(rv.state === 'visible' && rv.home && rv.home.margin >= 3, `right ventricle click target not clear (${rv.state}, ${JSON.stringify(rv.home)})`);
+  // Click targets for the unselected structures (both selections were cleared above).
+  await clickStage(page, lv.home.x, lv.home.y, 'clicking the left ventricle');
   check((await selectedId(page)) === 'left-ventricle', 'click on the left ventricle did not select it');
-  await page.mouse.click(box.x + rv.x, box.y + rv.y);
-  await pause(300);
+  await clickStage(page, rv.home.x, rv.home.y, 'clicking the right ventricle');
   check((await selectedId(page)) === 'right-ventricle', 'clicking another structure did not change the selection');
   await shot(page, 'desktop-selected-right-ventricle');
-  await page.mouse.click(box.x + 24, box.y + box.height - 24);
-  await pause(300);
+  let box = await stageBox(page);
+  await clickStage(page, 24, box.height - 24, 'clicking empty space');
   check(!(await selectedId(page)), 'clicking empty space did not clear the selection');
   check((await anchor(page)) === null, 'label still shown after clearing');
   check((await page.locator('#hx-details-title').textContent()) === 'No structure selected', 'details not cleared');
 
   // Camera: zoom, rotate (drag), pan (right-drag), reset; measured through the label anchor's screen position.
-  await listButton(page, 'left-ventricle').click();
-  await pause(600);
+  await act(page, 'select LV', () => listButton(page, 'left-ventricle').click());
   box = await stageBox(page);
   const home = await anchor(page);
   const moved = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-  await page.locator('.hx-controls button[aria-label="Zoom in"]').click();
-  await pause(500);
+  await act(page, 'zoom in', () => page.locator('.hx-controls button[aria-label="Zoom in"]').click());
   const zoomed = await anchor(page);
   check(moved(home, zoomed) > 10, 'zoom in did not change the view');
-  await page.locator('.hx-controls button[aria-label="Zoom out"]').click();
-  await page.locator('.hx-controls button[aria-label="Zoom out"]').click();
-  await pause(500);
+  await act(page, 'zoom out twice', async () => {
+    await page.locator('.hx-controls button[aria-label="Zoom out"]').click();
+    await page.locator('.hx-controls button[aria-label="Zoom out"]').click();
+  });
   check(moved(zoomed, await anchor(page)) > 10, 'zoom out did not change the view');
 
   const cx = box.x + box.width / 2;
   const cy = box.y + box.height / 2;
-  await page.mouse.move(cx, cy);
-  await page.mouse.down();
-  await page.mouse.move(cx + 180, cy + 20, { steps: 12 });
-  await page.mouse.up();
-  await pause(900);
+  await act(page, 'drag', async () => {
+    await page.mouse.move(cx, cy);
+    await page.mouse.down();
+    await page.mouse.move(cx + 180, cy + 20, { steps: 12 });
+    await page.mouse.up();
+  });
   check((await selectedId(page)) === 'left-ventricle', 'a drag changed the selection (drag treated as a click)');
   const rotated = await anchor(page);
   check(moved(home, rotated) > 20, 'dragging did not rotate the model');
   await shot(page, 'desktop-rotated');
 
-  await page.mouse.move(cx, cy);
-  await page.mouse.down({ button: 'right' });
-  await page.mouse.move(cx + 80, cy + 40, { steps: 8 });
-  await page.mouse.up({ button: 'right' });
-  await pause(700);
+  await act(page, 'right-drag', async () => {
+    await page.mouse.move(cx, cy);
+    await page.mouse.down({ button: 'right' });
+    await page.mouse.move(cx + 80, cy + 40, { steps: 8 });
+    await page.mouse.up({ button: 'right' });
+  });
   check(moved(rotated, await anchor(page)) > 20, 'right-drag did not pan the view');
 
-  await page.locator('.hx-controls button[aria-label="Reset view"]').click();
-  await pause(1000);
-  const back = await anchor(page);
-  check(moved(home, back) < 3, `reset view did not return to the start (${moved(home, back).toFixed(1)} px off)`);
+  await act(page, 'reset view', () => resetButton(page).click());
+  const back = await freshAnchor(page, 'left-ventricle');
+  check(moved(home, back) < 0.01, `reset view did not return to the start (${moved(home, back).toFixed(3)} px off)`);
 
   // Wheel over the model zooms it and never scrolls the page, even at the zoom limit.
   const scrollBefore = await page.evaluate(() => window.scrollY);
-  await page.mouse.move(cx, cy);
-  for (let i = 0; i < 25; i++) await page.mouse.wheel(0, 400);
-  await pause(500);
+  await act(page, 'wheel', async () => {
+    await page.mouse.move(cx, cy);
+    for (let i = 0; i < 25; i++) await page.mouse.wheel(0, 400);
+  });
   check((await page.evaluate(() => window.scrollY)) === scrollBefore, 'wheel over the model scrolled the page');
-  await page.locator('.hx-controls button[aria-label="Reset view"]').click();
-  await pause(1000);
+  await act(page, 'reset view', () => resetButton(page).click());
 
   // Keyboard on the canvas.
   await page.locator('.hx-canvas').focus();
-  await page.keyboard.press('ArrowLeft');
-  await page.keyboard.press('ArrowLeft');
-  await pause(700);
+  await act(page, 'two arrow presses', async () => {
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowLeft');
+  });
   check(moved(home, await anchor(page)) > 10, 'arrow keys did not rotate the model');
-  await page.keyboard.press('+');
-  await pause(300);
-  await page.keyboard.press('0');
-  await pause(1000);
-  check(moved(home, await anchor(page)) < 3, '0 did not reset the view');
-  await page.keyboard.press('Escape');
-  await pause(300);
+  await act(page, '+', () => page.keyboard.press('+'));
+  await act(page, '0', () => page.keyboard.press('0'));
+  const reset = await freshAnchor(page, 'left-ventricle');
+  check(moved(home, reset) < 0.01, `0 did not reset the view (${moved(home, reset).toFixed(3)} px off)`);
+  await page.locator('.hx-canvas').focus();
+  await act(page, 'Escape', () => page.keyboard.press('Escape'));
   check(!(await selectedId(page)), 'Escape did not clear the selection');
 
   // Keyboard on the list: Tab to an entry and press Enter / Space.
   await listButton(page, 'aortic-arch').focus();
-  await page.keyboard.press('Enter');
-  await pause(300);
+  await act(page, 'Enter on a list entry', () => page.keyboard.press('Enter'));
   check((await selectedId(page)) === 'aortic-arch', 'Enter on a list entry did not select it');
   const live = await page.locator('.hx [role="status"][aria-live="polite"]').textContent();
   check(live === 'Selected: Arch of aorta', `live region says "${live}"`);
-  await page.keyboard.press('Space');
-  await pause(300);
+  await act(page, 'Space on a list entry', () => page.keyboard.press('Space'));
   check(!(await selectedId(page)), 'Space on the selected list entry did not clear it');
+
+  // A selection changed while the camera is still turning is re-checked once it stops.
+  await act(page, 'reset view', () => resetButton(page).click());
+  await page.locator('.hx-canvas').focus();
+  const before = await restSeq(page);
+  for (let i = 0; i < 9; i++) await page.keyboard.press('ArrowLeft');
+  await listButton(page, 'left-ventricle').click();
+  await listButton(page, 'posterior-vein-of-left-ventricle').click();
+  const early = await anchor(page);
+  check(!early || early.settled === false || (await page.locator('.hx-stage').getAttribute('data-camera')) === 'rest',
+    'an anchor chosen while the camera was turning was reported settled');
+  await untilRest(page, before, 'turning while changing the selection');
+  const late = await anchor(page);
+  check(late && late.settled && late.name === 'Posterior vein of the left ventricle', 'selection during motion did not settle');
+  await clearSelection(page);
 }
 
 async function overflow(page) {
   return page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 }
 
+/** Lists scripts in the page that did not come from the site itself (injected by the browser host). */
+async function watchForeignScripts(context, page) {
+  const cdp = await context.newCDPSession(page);
+  const foreign = new Set();
+  const origin = new URL(BASE).origin;
+  cdp.on('Debugger.scriptParsed', (event) => {
+    if (event.url && !event.url.startsWith(origin) && !event.url.startsWith('debugger://')) foreign.add(event.url);
+  });
+  await cdp.send('Debugger.enable');
+  return async () => {
+    await cdp.send('Debugger.disable').catch(() => {});
+    return [...foreign];
+  };
+}
+
 (async () => {
-  const browser = await chromium.launch({ executablePath: CHROME, args: ['--enable-unsafe-swiftshader'] });
+  const browser = await chromium.launch({ executablePath: CHROME, args: [...ISOLATION_ARGS, '--enable-unsafe-swiftshader'] });
   const errors = [];
   // Installed Chrome builds try to frame gemini.google.com for their own side panel; that is not this page.
   const browserNoise = (text) => /Refused to display 'https:\/\/gemini\.google\.com\/'/.test(text);
@@ -252,6 +460,12 @@ async function overflow(page) {
       if (msg.type() === 'error' && !allow(msg.text()) && !browserNoise(msg.text())) errors.push(`${label}: ${msg.text()}`);
     });
     page.on('pageerror', (err) => errors.push(`${label}: ${err.message}`));
+    // Console 404 messages do not say which resource; record the URL alongside.
+    page.on('response', (response) => {
+      if (response.status() >= 400 && !allow(`Failed to load resource: the server responded with a status of ${response.status()}`)) {
+        errors.push(`${label}: HTTP ${response.status()} ${response.url()}`);
+      }
+    });
   };
 
   // ─── Desktop ───
@@ -259,37 +473,43 @@ async function overflow(page) {
   await desktop.addInitScript(trackContexts);
   const page = await desktop.newPage();
   watch(page, 'desktop');
+  const foreignScripts = await watchForeignScripts(desktop, page);
   const t0 = Date.now();
   await open(page);
-  notes.push(`desktop: model ready in ${Date.now() - t0} ms`);
+  notes.push(`desktop: model ready and at rest in ${Date.now() - t0} ms`);
+  const injected = await foreignScripts();
+  if (injected.length) {
+    const message = `browser host injected ${injected.length} script(s) not from the site: ${injected.map(decodeURIComponent).join(', ')}`;
+    if (REQUIRE_CLEAN) failures.push(message);
+    else warnings.push(message);
+  }
   await shot(page, 'desktop-default');
   check((await overflow(page)) <= 0, 'desktop: horizontal overflow');
   check((await page.locator('h1').count()) === 1, 'desktop: expected one h1');
-  await listButton(page, 'left-anterior-descending-artery').click();
-  await pause(600);
+  await act(page, 'select LAD', () => listButton(page, 'left-anterior-descending-artery').click());
   await shot(page, 'desktop-selected-lad');
-  await listButton(page, 'left-anterior-descending-artery').click();
+  await act(page, 'clear LAD', () => listButton(page, 'left-anterior-descending-artery').click());
   await rotateBy(page, 18);
-  await listButton(page, 'coronary-sinus').click();
-  await pause(600);
+  await act(page, 'select coronary sinus', () => listButton(page, 'coronary-sinus').click());
   await shot(page, 'desktop-back-coronary-sinus');
-  await listButton(page, 'coronary-sinus').click();
+  await act(page, 'clear coronary sinus', () => listButton(page, 'coronary-sinus').click());
 
-  await checkStructures(page);
+  const records = [];
+  for (let pass = 1; pass <= PASSES; pass++) records.push(await checkStructures(page, pass));
+  compareRecords(records);
   await checkSelectionAndCamera(page);
 
   // Cleanup: leave the page with client-side navigation, come back, leave again; every context must be released.
   for (let i = 0; i < 3; i++) {
     await page.locator('header a[href="/assessment"]').first().click();
     await page.waitForURL(/\/assessment$/);
-    await pause(500);
     await page.goBack();
     await page.waitForSelector('.hx-viewport[data-viewer-state="ready"]', { timeout: 30000 });
-    await pause(300);
   }
   await page.locator('header a[href="/assessment"]').first().click();
   await page.waitForURL(/\/assessment$/);
-  await pause(800);
+  await page.waitForFunction(() => !document.querySelector('canvas.hx-canvas'));
+  await pause(500); // context release is asynchronous after the canvas is removed
   const contexts = await page.evaluate(() => ({
     total: window.__glContexts.length,
     live: window.__glContexts.filter((gl) => !gl.isContextLost()).length,
@@ -300,6 +520,7 @@ async function overflow(page) {
   await desktop.close();
 
   // ─── Reduced motion: reset and selection take effect without animation ───
+  // These deliberately sample over time: the check is that nothing moves after the first frame.
   const reduced = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
   const rpage = await reduced.newPage();
   watch(rpage, 'reduced-motion');
@@ -335,21 +556,19 @@ async function overflow(page) {
   check(panel.y >= vp.y + vp.height, 'phone: list is not below the model');
   check(await ppage.locator('.hx-hint-touch').isVisible(), 'phone: touch hint not shown');
   await shot(ppage, 'phone-default');
-  await listButton(ppage, 'right-atrium').tap();
-  await pause(500);
+  await act(ppage, 'tap right atrium in the list', () => listButton(ppage, 'right-atrium').tap());
   const pa = await anchor(ppage);
   check(pa && pa.name === 'Right atrium', 'phone: list tap did not label the right atrium');
+  check(pa && pa.state === 'visible' && pa.margin >= 3, `phone: right atrium anchor not clearly visible`);
+  check(pa && pa.home && pa.home.margin >= 3, `phone: right atrium click target not clear (${JSON.stringify(pa && pa.home)})`);
   check(pa && !pa.covered, 'phone: the label covers its own anchor');
   await ppage.evaluate(() => window.scrollTo(0, 0));
-  await pause(200);
   await shot(ppage, 'phone-selected-right-atrium');
-  await listButton(ppage, 'right-atrium').tap();
-  await pause(500);
+  await act(ppage, 'tap right atrium again to clear', () => listButton(ppage, 'right-atrium').tap());
   await ppage.evaluate(() => window.scrollTo(0, 0));
-  await pause(200);
+  await scrollAtRest(ppage);
   const pbox = await stageBox(ppage);
-  await ppage.touchscreen.tap(pbox.x + pa.x, pbox.y + pa.y);
-  await pause(400);
+  await act(ppage, 'tap the model', () => ppage.touchscreen.tap(pbox.x + pa.home.x, pbox.y + pa.home.y));
   check((await selectedId(ppage)) === 'right-atrium', 'phone: tapping the model did not select the right atrium');
   const sizes = await ppage.evaluate(() =>
     [...document.querySelectorAll('.hx-controls button, .hx-list button')].map((b) => b.getBoundingClientRect().height)
@@ -402,11 +621,15 @@ async function overflow(page) {
 
   for (const e of errors) failures.push(`console: ${e}`);
   console.log(notes.join('\n'));
+  for (const w of warnings) console.warn(`\nWARNING: ${w}`);
   if (failures.length) {
     console.error(`\nFAILED (${failures.length}):\n${failures.join('\n')}`);
     process.exit(1);
   }
-  console.log(`\nAll checks passed: ${manifest.structures.length} structures selected by list and by clicking the model.`);
+  console.log(
+    `\nAll checks passed: ${manifest.structures.length} structures selected from the list and clicked on the model, ` +
+      `${PASSES} identical passes.`
+  );
 })().catch((err) => {
   console.error(err);
   process.exit(1);

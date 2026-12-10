@@ -47,15 +47,37 @@ export interface AnatomyManifest {
 
 export type ViewerState = "loading" | "ready" | "error" | "unsupported";
 
-/** Where the selection label should point, in CSS pixels relative to the viewport element. */
+/**
+ * Whether the selected structure can be pointed at from the current camera angle:
+ * - visible: the anchor is on a part of the structure that is in front of everything else at that pixel, with a
+ *   measurable margin of the structure around it (or it is the point the user just clicked);
+ * - unclear: some of the structure is in front at some pixels, but only as a sliver too thin to see or point at;
+ * - occluded: the structure is inside the view but every part of it is behind other structures;
+ * - unavailable: no part of the structure is inside the view (or it has no geometry), so there is nothing to point at.
+ */
+export type AnchorState = "visible" | "unclear" | "occluded" | "unavailable";
+
+/** Where the selection label should point, in CSS pixels relative to the viewport element (full precision). */
 export interface LabelAnchor {
   x: number;
   y: number;
   /** Screen position of the model's centre, so the label can sit on the outside of the heart. */
   centreX: number;
   centreY: number;
-  /** True when the structure is hidden behind other structures from the current angle. */
-  occluded: boolean;
+  state: AnchorState;
+  /**
+   * For a visible anchor, the largest tested radius (CSS px) around it where every sampled pixel still shows the same
+   * structure; 0 when only the anchor pixel itself is known to show it.
+   */
+  marginPx: number;
+  /** True once the anchor has been checked with the camera and every selection animation at rest. */
+  settled: boolean;
+  /**
+   * Only while the view is at rest, for a visible anchor: the same surface point with the structure in its unselected
+   * position (a selected structure lifts outward), and the margin (CSS px) a click there has when nothing is selected.
+   * Tools use it to click the model from an empty selection; null otherwise.
+   */
+  home?: { x: number; y: number; marginPx: number } | null;
 }
 
 export interface ViewerCallbacks {
