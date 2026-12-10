@@ -1,6 +1,6 @@
 {
-  "asset": "/models/explorer/heart-male.90a8203eb7.glb",
-  "sha256": "90a8203eb72fb668e7a33a088560ed01c8754b54aa9abdf3f169908050743519",
+  "asset": "/models/explorer/heart-male.016ff701e8.glb",
+  "sha256": "016ff701e8debcfb448cdc56451264d9f8737db8ff3b48f27a1fc26eb95635ad",
   "checks": {
     "orientation": [
       {
@@ -80,6 +80,30 @@
       }
     ],
     "junctions": [
+      {
+        "a": "VH_M_aortic_valve",
+        "b": "VH_M_ascending_aorta",
+        "gapMm": 0.0,
+        "limitMm": 0.5
+      },
+      {
+        "a": "VH_M_aortic_valve",
+        "b": "VH_M_heart_left_ventricle",
+        "gapMm": 0.23,
+        "limitMm": 0.5
+      },
+      {
+        "a": "VH_M_left_coronary_artery",
+        "b": "VH_M_aortic_valve",
+        "gapMm": 0.11,
+        "limitMm": 0.5
+      },
+      {
+        "a": "VH_M_right_coronary_artery",
+        "b": "VH_M_aortic_valve",
+        "gapMm": 0.14,
+        "limitMm": 0.5
+      },
       {
         "a": "VH_M_ascending_aorta",
         "b": "VH_M_aortic_arch",
@@ -241,6 +265,41 @@
         "a": "VH_M_right_coronary_artery",
         "b": "VH_M_ascending_aorta",
         "gapMm": 2.63
+      },
+      {
+        "a": "VH_M_ascending_aorta",
+        "b": "VH_M_heart_left_ventricle",
+        "gapMm": 12.57
+      }
+    ],
+    "preservedMeshes": [
+      {
+        "mesh": "VH_M_aortic_valve",
+        "structureId": "aortic-root",
+        "sourceFile": "VH_M_Heart.glb",
+        "sourceSha256": "b1237e7e765178e9357fd2ea7ccf19d55d0bf9ca55e187886635febe28244c70",
+        "source": {
+          "vertices": 1372,
+          "triangles": 2680,
+          "positionsSha256": "2d58e194151d76ece02a96ad7634340f9bad55b3d89a9aa53e0a7e2ac7f1c555",
+          "indicesSha256": "ef92ab945ffd487054e50aa6e4416b9fefbf6737a8ce436c18e0a6dddb108de4"
+        },
+        "derivedIndicesSha256": "ef92ab945ffd487054e50aa6e4416b9fefbf6737a8ce436c18e0a6dddb108de4",
+        "maxPositionChangeAfterTranslationM": 9.313225746154785e-10,
+        "boundaryEdges": 72,
+        "nonManifoldEdges": 0,
+        "sourceBoundsM": {
+          "min": [
+            -0.0055209,
+            0.4865162,
+            0.0179098
+          ],
+          "max": [
+            0.0191531,
+            0.5119267,
+            0.0393669
+          ]
+        }
       }
     ]
   },
@@ -280,6 +339,15 @@
       "nonManifoldEdges": 0,
       "triangles": 9350,
       "vertices": 4677
+    },
+    "VH_M_aortic_valve": {
+      "droppedZeroAreaTriangles": 0,
+      "rebuiltNormals": 0,
+      "droppedUnusedVertices": 0,
+      "boundaryEdges": 72,
+      "nonManifoldEdges": 0,
+      "triangles": 2680,
+      "vertices": 1372
     },
     "VH_M_ascending_aorta": {
       "droppedZeroAreaTriangles": 0,

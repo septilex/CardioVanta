@@ -42,6 +42,7 @@ import {
   type ScreenRect,
 } from "./anchors";
 import { CameraRestTracker } from "./cameraRest";
+import { decodePickId, encodePickId } from "./pickId";
 
 const FOV = 30;
 const CLICK_SLOP_PX = 5;
@@ -400,10 +401,10 @@ export class HeartViewerEngine implements HeartViewer {
       model.add(group);
       // The group sits at the origin while not selected; stepParts() lifts it along `outward` while selected.
       const target: AnchorTarget = { id: structure.id, group, samples, home: new Vector3() };
-      // Index k is written as red = 8k / 255, which survives 8-bit storage exactly (31 structures fit below 256).
+      // Index k gets one exact 8-bit colour (pickId.ts); red alone held only 31 structures.
       this.idOrder.push(structure.id);
       const idMaterial = new MeshBasicMaterial({ side: DoubleSide, toneMapped: false });
-      idMaterial.color.setRGB((this.idOrder.length * 8) / 255, 0, 0, LinearSRGBColorSpace);
+      idMaterial.color.setRGB(...encodePickId(this.idOrder.length), LinearSRGBColorSpace);
       this.parts.set(structure.id, {
         structure,
         group,
@@ -526,7 +527,8 @@ export class HeartViewerEngine implements HeartViewer {
       renderer.readRenderTargetPixels(this.idTarget, x0, h - y1, bw, bh, pixels);
       for (let row = 0; row < bh; row++) {
         for (let col = 0; col < bw; col++) {
-          const k = Math.round(pixels[((bh - 1 - row) * bw + col) * 4] / 8);
+          const at = ((bh - 1 - row) * bw + col) * 4;
+          const k = decodePickId(pixels[at], pixels[at + 1]);
           if (k > 0) ids[row * bw + col] = this.idOrder[k - 1] ?? null;
         }
       }

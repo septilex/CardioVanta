@@ -43,8 +43,10 @@ export function HeartExplorer({ manifest = HEART_MANIFEST, Viewport = DynamicVie
   const reducedMotion = usePrefersReducedMotion();
   const { structures } = manifest;
   const selected = structures.find((s) => s.id === selectedId) ?? null;
+  const corrections = selected ? manifest.displayCorrections.filter((c) => c.structureId === selected.id) : [];
   const groups = groupByCategory(structures);
   const [heart, vessels] = manifest.sources;
+  const colours = manifest.limitations.find((entry) => entry.name === "Illustrative colours");
 
   const select = useCallback(
     (id: string | null) => {
@@ -89,6 +91,16 @@ export function HeartExplorer({ manifest = HEART_MANIFEST, Viewport = DynamicVie
                     <code key={mesh}>{mesh}</code>
                   ))}
                 </p>
+                {corrections.length > 0 && (
+                  <p className="hx-details-source" data-source-label="">
+                    Source label{corrections.length > 1 ? "s" : ""}:{" "}
+                    {corrections.map((c) => (
+                      <span key={c.mesh}>
+                        “{c.label}” ({c.ontologyId}), shown here as “{c.displayName}”.{" "}
+                      </span>
+                    ))}
+                  </p>
+                )}
                 <button type="button" className="hx-clear" onClick={() => select(null)}>
                   Clear selection
                 </button>
@@ -137,21 +149,30 @@ export function HeartExplorer({ manifest = HEART_MANIFEST, Viewport = DynamicVie
       <footer className="hx-credit">
         <p>
           <strong>Illustrative reference anatomy</strong> from one adult male donor (the Visible Human Male). It is not
-          your heart and not a diagnosis. Selected structures move slightly outward so they are easier to see. The
-          names and mesh mapping used here have not been reviewed by an anatomy expert for CardioVanta.
+          your heart and not a diagnosis. Selected chambers and great vessels move slightly outward so they are easier
+          to see; the aortic root and the surface vessels stay in place. The names and mesh mapping used here have not
+          been reviewed by an anatomy expert for CardioVanta.
+          {colours && <> {colours.text}</>}
         </p>
         <p>
           Model: <a href={heart.doi}>{heart.title} {heart.version}</a> and{" "}
           <a href={vessels.doi}>{vessels.title} {vessels.version}</a> by {heart.creators.join(" and ")}, Human
           Reference Atlas (HuBMAP), licensed under <a href={heart.licenseUrl}>{heart.license}</a>. Modified for
-          CardioVanta: structures extracted, recentred and cleaned, and colours added.
+          CardioVanta: structures extracted, recentred and cleaned, the source&apos;s &ldquo;aortic valve&rdquo; mesh
+          shown unchanged as the aortic root, two display names corrected, and colours added. The Human Reference
+          Atlas does not endorse CardioVanta.
         </p>
         <details>
-          <summary>What this model does not show</summary>
+          <summary>Model limitations: what this model does not show</summary>
           <ul>
             {manifest.excluded.map((entry) => (
               <li key={entry.name}>
                 <strong>{entry.name}.</strong> {entry.reason}
+              </li>
+            ))}
+            {manifest.limitations.map((entry) => (
+              <li key={entry.name}>
+                <strong>{entry.name}.</strong> {entry.text}
               </li>
             ))}
           </ul>

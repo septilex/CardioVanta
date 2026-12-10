@@ -9,10 +9,13 @@ writes:
   scripts/explorer/heart-male.v1.build-report.json  identity and junction checks, per-mesh geometry report
 
 Usage:
-  python scripts/explorer/build_heart_asset.py --source-dir <dir> [--download]
+  python scripts/explorer/build_heart_asset.py --source-dir <dir> [--download] [--check]
 
 --download fetches missing source files from the official HRA CDN into --source-dir (keep it outside the repo).
-The build fails if a source hash, an orientation check or a junction check does not match.
+--check rebuilds into a temporary directory and compares the model, manifest and report byte for byte with the
+committed files; nothing in the repository is written. It exits non-zero if anything differs.
+The build fails if a source hash, an orientation check, a junction check or a geometry-preservation check does not
+match.
 """
 from __future__ import annotations
 
@@ -21,6 +24,7 @@ import hashlib
 import json
 import struct
 import sys
+import tempfile
 import urllib.request
 from pathlib import Path
 
@@ -69,12 +73,23 @@ LIBRARY_CITATION = (
 # off the heart would show a gap that does not exist.
 CHAMBER, GREAT, CORONARY, VEIN = "chamber", "great-vessel", "coronary-artery", "cardiac-vein"
 LIFT = {CHAMBER: 2.0, GREAT: 1.2, CORONARY: 0.0, VEIN: 0.0}
+# The aortic root joins the left ventricle, the ascending aorta and both coronary stems. Lifting it would open gaps at
+# all of those contacts that the source does not have, so it stays where the source puts it, like the surface vessels.
+LIFT_OVERRIDE = {"aortic-root": 0.0}
+
+AORTIC_ROOT_NOTE = (
+    "Our educational interpretation of the source mesh labelled \"aortic valve\": the aortic-root region between the "
+    "left ventricle and the ascending aorta. Individual valve cusps and sinuses are not separately resolved. The two "
+    "openings in its wall are part of the source mesh; whether they are the openings of the coronary arteries has not "
+    "been confirmed. Not reviewed by a qualified anatomist."
+)
 
 STRUCTURES = [
     ("right-atrium", "Right atrium", CHAMBER, "heart", ["VH_M_right_cardiac_atrium"], None),
     ("left-atrium", "Left atrium", CHAMBER, "heart", ["VH_M_left_cardiac_atrium"], None),
     ("right-ventricle", "Right ventricle", CHAMBER, "heart", ["VH_M_heart_right_ventricle"], None),
     ("left-ventricle", "Left ventricle", CHAMBER, "heart", ["VH_M_heart_left_ventricle"], None),
+    ("aortic-root", "Aortic root", GREAT, "heart", ["VH_M_aortic_valve"], AORTIC_ROOT_NOTE),
     ("ascending-aorta", "Ascending aorta", GREAT, "vasculature", ["VH_M_ascending_aorta"], None),
     ("aortic-arch", "Arch of aorta", GREAT, "vasculature", ["VH_M_aortic_arch"],
      "Shown up to the start of the descending aorta, which is not included."),
@@ -100,20 +115,25 @@ STRUCTURES = [
      "Only the segment next to the heart is shown."),
     ("left-coronary-artery", "Left coronary artery (main stem)", CORONARY, "vasculature",
      ["VH_M_left_coronary_artery"],
-     "The short main stem before it divides. In this model it ends about 2.1 mm short of the aortic wall."),
+     "The short main stem. In this model it ends within 0.2 mm of the aortic root. Only its anterior descending "
+     "branch is present: the circumflex artery is not represented in this male reference model."),
     ("left-anterior-descending-artery", "Left anterior descending artery", CORONARY, "vasculature",
-     ["VH_M_left_anterior_descending_artery"], "Also called the anterior interventricular branch."),
+     ["VH_M_left_anterior_descending_artery"],
+     "Also called the anterior interventricular branch. The source labels this mesh differently; see the source "
+     "details."),
     ("diagonal-branches", "Diagonal branches of the left anterior descending artery", CORONARY, "vasculature",
      ["VH_M_diagonal_branch_of_left_anterior_descending_artery",
       "VH_M_diagonal_branch_of_anterior_descending_branch_of_left_coronary_artery"],
      "Two diagonal branches, selected together."),
     ("right-coronary-artery", "Right coronary artery", CORONARY, "vasculature", ["VH_M_right_coronary_artery"],
-     "In this model it ends about 2.6 mm short of the aortic wall."),
+     "In this model it ends within 0.2 mm of the aortic root."),
     ("right-marginal-artery", "Right marginal artery", CORONARY, "vasculature", ["VH_M_right_marginal_artery"],
      None),
     ("posterior-descending-artery", "Posterior descending artery", CORONARY, "vasculature",
      ["VH_M_right_posterior_descending_artery"],
-     "In this model it arises from the right coronary artery. Which artery gives this branch varies between people."),
+     "In this model it arises from the right coronary artery. Which artery gives this branch varies between people. "
+     "Because the circumflex artery is not represented, this model does not show a complete coronary dominance "
+     "pattern."),
     ("coronary-sinus", "Coronary sinus", VEIN, "vasculature", ["VH_M_coronary_sinus"], None),
     ("great-cardiac-vein", "Great cardiac vein", VEIN, "vasculature", ["VH_M_great_cardiac_vein"], None),
     ("middle-cardiac-vein", "Middle cardiac vein", VEIN, "vasculature", ["VH_M_middle_cardiac_vein"], None),
@@ -125,24 +145,66 @@ STRUCTURES = [
     ("anterior-cardiac-vein", "Anterior cardiac vein", VEIN, "vasculature", ["VH_M_anterior_cardiac_vein"], None),
 ]
 
+CIRCUMFLEX_DISCLOSURE = (
+    "The circumflex artery is not represented in this male reference model. No replacement geometry has been added."
+)
+COLOUR_DISCLOSURE = (
+    "Colours are illustrative educational conventions, not the natural tissue colours of a living heart."
+)
+
 EXCLUDED = [
-    ("Heart valves", ["VH_M_mitral_valve", "VH_M_tricuspid_valve", "VH_M_aortic_valve", "VH_M_pulmonary_valve"],
+    ("Mitral, tricuspid and pulmonary valves",
+     ["VH_M_mitral_valve", "VH_M_tricuspid_valve", "VH_M_pulmonary_valve"],
      "Separate meshes in the source, but enclosed by the closed chamber walls, so they cannot be seen or clicked "
      "without a cut-away view."),
     ("Papillary muscles", ["VH_M_papillary_muscle_of_heart_anterior", "VH_M_papillary_muscle_of_heart_anterolateral",
                            "VH_M_papillary_muscle_of_heart_medial", "VH_M_papillary_muscle_of_heart_posterior",
                            "VH_M_papillary_muscle_of_heart_posteromedial"],
-     "Inside the ventricles; not visible without a cut-away view."),
+     "Inside the ventricles; not visible without a cut-away view. Their mapping to individual papillary muscles is "
+     "uncertain and has not been reviewed."),
     ("Interventricular septum", ["VH_M_interventricular_septum"],
-     "Inside the heart between the ventricles; not visible without a cut-away view."),
-    ("Circumflex artery", [],
-     "The male source has no circumflex mesh. It is not drawn or approximated."),
+     "Inside the heart between the ventricles; not visible without a cut-away view. In the source it overlaps the "
+     "ventricle walls."),
+    ("Circumflex artery", [], CIRCUMFLEX_DISCLOSURE),
     ("Left marginal branch", ["VH_M_left_marginal_branch"],
      "A branch of the missing circumflex artery. Without its parent it floats about 28 mm from the left coronary "
      "artery, which would misrepresent the anatomy."),
     ("Descending aorta", ["VH_M_descending_aorta_a", "VH_M_descending_aorta_b"], "Outside the heart region."),
     ("Abdominal inferior vena cava", ["VH_M_inferior_vena_cava_b"], "Outside the heart region."),
     ("Other body vessels", [], "The rest of the whole-body vasculature object is outside the scope of a heart model."),
+    ("Epicardial fat", [],
+     "Epicardial fat is not represented in the source model, so the grooves around the coronary vessels look emptier "
+     "than in a living heart. None has been added."),
+]
+
+# Limits of what the model can show, beyond structures that are left out.
+LIMITATIONS = [
+    ("Post-mortem reference geometry",
+     "The model comes from one post-mortem donor. Its cardiac phase and preservation state are unknown, so wall "
+     "thickness and vessel calibre are shown as in the source and may differ from a living heart."),
+    ("Illustrative colours", COLOUR_DISCLOSURE),
+]
+
+# Display names that differ from the source node's own label. The source label is kept in the manifest and shown in
+# the structure's source details; each correction is recorded as a modification.
+DISPLAY_CORRECTIONS = {
+    "VH_M_aortic_valve": "The source labels this mesh \"aortic valve\". Its geometry covers the aortic-root region "
+                         "between the left ventricle and the ascending aorta, so it is shown as \"Aortic root\".",
+    "VH_M_left_anterior_descending_artery": "The source labels this coronary branch \"Anterior descending branch of "
+                                            "left pulmonary artery\" (FMA:8636), which does not match its position on "
+                                            "the heart; it is shown as \"Left anterior descending artery\".",
+}
+
+# Meshes restored as they are in the source: the build fails if extraction would change a vertex or a triangle.
+PRESERVED_MESHES = ["VH_M_aortic_valve"]
+
+# Earlier derived models, kept in Git history only (the build removes them from public/).
+PREVIOUS_ASSETS = [
+    {"url": "/models/explorer/heart-male.90a8203eb7.glb",
+     "sha256": "90a8203eb72fb668e7a33a088560ed01c8754b54aa9abdf3f169908050743519", "bytes": 3840124,
+     "structures": 31, "introducedIn": "ea99c45cb19800dc8ee38b0f4521fc62d3b33f07",
+     "lastIn": "2e7e065c65e25ee7b2927040e2f4c0558aececd3",
+     "note": "31-structure model without the aortic root; recover it with git show <commit>:public<url>."},
 ]
 
 # Expected anatomical relations used as automated identity checks: (mesh A, axis, ">" , mesh B) means the centroid
@@ -167,6 +229,10 @@ RELATIONS = [
 
 # Junctions that must be closed (within the tolerance) for the structures to read as connected.
 JUNCTIONS = [
+    ("VH_M_aortic_valve", "VH_M_ascending_aorta", 0.5),
+    ("VH_M_aortic_valve", "VH_M_heart_left_ventricle", 0.5),
+    ("VH_M_left_coronary_artery", "VH_M_aortic_valve", 0.5),
+    ("VH_M_right_coronary_artery", "VH_M_aortic_valve", 0.5),
     ("VH_M_ascending_aorta", "VH_M_aortic_arch", 0.5),
     ("VH_M_brachiocephalic_artery_a", "VH_M_aortic_arch", 1.5),
     ("VH_M_left_common_carotid_artery_a", "VH_M_aortic_arch", 1.5),
@@ -194,10 +260,12 @@ JUNCTIONS = [
     ("VH_M_coronary_sinus", "VH_M_right_cardiac_atrium", 0.5),
     ("VH_M_anterior_cardiac_vein", "VH_M_right_cardiac_atrium", 1.0),
 ]
-# Reported, not enforced: known gaps that the UI notes rather than hides or repairs.
+# Reported, not enforced: distances that are recorded rather than hidden or repaired. With the aortic root restored the
+# ascending aorta still does not touch the left ventricle or the coronary stems; the root sits between them.
 REPORTED_GAPS = [
     ("VH_M_left_coronary_artery", "VH_M_ascending_aorta"),
     ("VH_M_right_coronary_artery", "VH_M_ascending_aorta"),
+    ("VH_M_ascending_aorta", "VH_M_heart_left_ventricle"),
 ]
 
 CTYPE = {5120: np.int8, 5121: np.uint8, 5122: np.int16, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}
@@ -244,17 +312,39 @@ def load_meshes(path: Path):
     for node in doc["nodes"]:
         if any(k in node for k in ("matrix", "translation", "rotation", "scale")):
             raise SystemExit(f"{path}: node transforms present; the alignment check assumes none")
+    # The source's own label and ontology term for each mesh, from the node that instances it.
+    node_extras = {}
+    for node in doc["nodes"]:
+        if "mesh" in node:
+            mesh_name = doc["meshes"][node["mesh"]]["name"]
+            if node.get("name") != mesh_name:
+                raise SystemExit(f"{path}: node {node.get('name')} instances mesh {mesh_name}; names must match")
+            node_extras[mesh_name] = node.get("extras") or {}
     meshes = {}
     for mesh in doc["meshes"]:
         if len(mesh["primitives"]) != 1 or mesh["primitives"][0].get("mode", 4) != 4:
             raise SystemExit(f"{mesh['name']}: expected one triangle primitive")
         prim = mesh["primitives"][0]
+        extras = node_extras.get(mesh["name"], {})
         meshes[mesh["name"]] = {
             "positions": accessor(doc, binary, prim["attributes"]["POSITION"]).astype(np.float64),
             "normals": accessor(doc, binary, prim["attributes"]["NORMAL"]).astype(np.float64),
             "indices": accessor(doc, binary, prim["indices"]).reshape(-1, 3).astype(np.int64),
+            "rawPositions": accessor(doc, binary, prim["attributes"]["POSITION"]).astype("<f4"),
+            "label": extras.get("label"),
+            "ontologyId": extras.get("ontologyid"),
         }
     return meshes
+
+
+def geometry_fingerprint(positions_f32: np.ndarray, indices: np.ndarray) -> dict:
+    """Identity of a mesh as stored: SHA-256 of its float32 positions and of its indices as uint32 (little-endian)."""
+    return {
+        "vertices": int(len(positions_f32)),
+        "triangles": int(len(indices)),
+        "positionsSha256": hashlib.sha256(np.ascontiguousarray(positions_f32, dtype="<f4").tobytes()).hexdigest(),
+        "indicesSha256": hashlib.sha256(np.ascontiguousarray(indices, dtype="<u4").tobytes()).hexdigest(),
+    }
 
 
 def repair(name, mesh):
@@ -350,8 +440,34 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--source-dir", required=True, type=Path)
     parser.add_argument("--download", action="store_true")
+    parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
 
+    if args.check:
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            build(args, out / "models", out / "manifest.json", out / "report.json")
+            built = sorted((out / "models").glob("heart-male.*.glb"))
+            committed = sorted(OUT_MODEL_DIR.glob("heart-male.*.glb"))
+            pairs = [(built[0] if built else None, committed[0] if len(committed) == 1 else None),
+                     (out / "manifest.json", OUT_MANIFEST), (out / "report.json", OUT_REPORT)]
+            problems = []
+            for new, old in pairs:
+                if new is None or old is None:
+                    problems.append(f"expected exactly one model file, found {[p.name for p in committed]}")
+                elif new.name != old.name and new.suffix == ".glb":
+                    problems.append(f"model name differs: rebuilt {new.name}, committed {old.name}")
+                elif new.read_bytes() != old.read_bytes():
+                    problems.append(f"{old.relative_to(ROOT)} differs from the rebuild")
+            if problems:
+                raise SystemExit("reproducibility check failed:\n  " + "\n  ".join(problems))
+            print(f"reproducibility check passed: {built[0].name}, manifest and report match the committed files")
+        return 0
+    build(args, OUT_MODEL_DIR, OUT_MANIFEST, OUT_REPORT)
+    return 0
+
+
+def build(args, model_dir: Path, manifest_path: Path, report_path: Path):
     files = {}
     for key, src in SOURCES.items():
         path = args.source_dir / src["file"]
@@ -380,6 +496,8 @@ def main():
             raise SystemExit(f"excluded entry '{label}' names meshes not in the sources: {missing}")
     if any(m in raw for _, mesh_names, _ in EXCLUDED for m in mesh_names):
         raise SystemExit("a mesh is both selected and excluded")
+    if any(m not in raw for m in list(DISPLAY_CORRECTIONS) + PRESERVED_MESHES):
+        raise SystemExit("a display correction or preserved mesh names a mesh that is not selected")
 
     centroids = {n: m["positions"].mean(0) for n, m in raw.items()}
     for a, axis, b in RELATIONS:
@@ -400,27 +518,60 @@ def main():
     chambers = np.vstack([raw[n]["positions"] for s in STRUCTURES if s[2] == CHAMBER for n in s[4]])
     origin = (chambers.min(0) + chambers.max(0)) / 2
 
-    quality, out_meshes, structures = {}, [], []
+    quality, out_meshes, structures, preserved = {}, [], [], []
     for sid, label, category, source, mesh_names, note in STRUCTURES:
-        pts = []
+        pts, source_labels = [], []
         for name in mesh_names:
             fixed, report = repair(name, raw[name])
+            if name in PRESERVED_MESHES:
+                # Restored unchanged: extraction may not drop or reorder a vertex or a triangle.
+                if report["droppedZeroAreaTriangles"] or report["droppedUnusedVertices"] or report["rebuiltNormals"] \
+                        or not np.array_equal(fixed["positions"], raw[name]["positions"]) \
+                        or not np.array_equal(fixed["indices"], raw[name]["indices"]):
+                    raise SystemExit(f"geometry-preservation check failed for {name}: {report}")
             fixed["positions"] = fixed["positions"] - origin
             report.update(topology(fixed))
             report.update({"triangles": int(len(fixed["indices"])), "vertices": int(len(fixed["positions"]))})
             quality[name] = report
             pts.append(fixed["positions"])
-            out_meshes.append((name, fixed, {"sourceFile": SOURCES[source]["file"], "sourceVersion": "v1.2",
-                                             "sourceMesh": name, "structureId": sid}))
+            source_labels.append({"mesh": name, "label": raw[name]["label"], "ontologyId": raw[name]["ontologyId"]})
+            extras = {"sourceFile": SOURCES[source]["file"], "sourceVersion": "v1.2", "sourceMesh": name,
+                      "sourceLabel": raw[name]["label"], "sourceOntologyId": raw[name]["ontologyId"],
+                      "structureId": sid}
+            if name in PRESERVED_MESHES:
+                written = fixed["positions"].astype(np.float32)
+                deviation = float(np.abs(written.astype(np.float64) + origin - raw[name]["positions"]).max())
+                if deviation > 1e-6:
+                    raise SystemExit(f"geometry-preservation check failed for {name}: {deviation} m after translation")
+                fingerprint = geometry_fingerprint(raw[name]["rawPositions"], raw[name]["indices"])
+                extras["sourceGeometry"] = fingerprint
+                preserved.append({
+                    "mesh": name, "structureId": sid, "sourceFile": SOURCES[source]["file"],
+                    "sourceSha256": SOURCES[source]["sha256"], "source": fingerprint,
+                    "derivedIndicesSha256": geometry_fingerprint(written, fixed["indices"])["indicesSha256"],
+                    "maxPositionChangeAfterTranslationM": deviation,
+                    "boundaryEdges": report["boundaryEdges"], "nonManifoldEdges": report["nonManifoldEdges"],
+                    "sourceBoundsM": {"min": [round(float(v), 7) for v in raw[name]["positions"].min(0)],
+                                      "max": [round(float(v), 7) for v in raw[name]["positions"].max(0)]},
+                })
+            out_meshes.append((name, fixed, extras))
         allp = np.vstack(pts)
         centre = allp.mean(0)
         structures.append({
             "id": sid, "name": label, "category": category, "meshes": mesh_names,
-            "source": source, "liftMm": LIFT[category],
+            "source": source, "liftMm": LIFT_OVERRIDE.get(sid, LIFT[category]),
             "centroid": [round(float(v), 6) for v in centre],
             "radius": round(float(np.linalg.norm(allp - centre, axis=1).max()), 6),
+            "sourceLabels": source_labels,
             **({"note": note} if note else {}),
         })
+
+    display_corrections = []
+    for s in structures:
+        for entry in s["sourceLabels"]:
+            if entry["mesh"] in DISPLAY_CORRECTIONS:
+                display_corrections.append({"structureId": s["id"], "displayName": s["name"], **entry,
+                                            "reason": DISPLAY_CORRECTIONS[entry["mesh"]]})
 
     modifications = [
         "Extracted the listed structures from two HRA objects that share one coordinate frame (no registration).",
@@ -429,17 +580,23 @@ def main():
         "nothing visible changes); rebuilt zero-length normals from adjacent faces.",
         "Dropped the source vertex colours (all white) and materials; the viewer assigns its own colours.",
         "Excluded structures listed in the manifest's 'excluded' section.",
+        "Restored the heart object's mesh VH_M_aortic_valve unchanged (no vertex or triangle added, removed or moved "
+        "other than the whole-model translation) as the selectable structure \"Aortic root\".",
+        "Display names differ from the source labels for VH_M_aortic_valve (\"aortic valve\" shown as \"Aortic root\") "
+        "and VH_M_left_anterior_descending_artery (\"Anterior descending branch of left pulmonary artery\" shown as "
+        "\"Left anterior descending artery\"); the source labels are kept in the manifest and the model file.",
     ]
     asset_extras = {"sources": [{k: v for k, v in s.items() if k not in ("file",)} | {"retrieved": RETRIEVED}
                                 for s in SOURCES.values()],
                     "license": "CC BY 4.0", "modifications": modifications}
 
-    OUT_MODEL_DIR.mkdir(parents=True, exist_ok=True)
-    tmp = OUT_MODEL_DIR / "heart-male.tmp.glb"
+    model_dir.mkdir(parents=True, exist_ok=True)
+    tmp = model_dir / "heart-male.tmp.glb"
     write_glb(tmp, out_meshes, asset_extras)
     digest = sha256(tmp)
-    final = OUT_MODEL_DIR / f"heart-male.{digest[:10]}.glb"
-    for old in OUT_MODEL_DIR.glob("heart-male.*.glb"):
+    final = model_dir / f"heart-male.{digest[:10]}.glb"
+    # Earlier models stay recoverable from Git history (PREVIOUS_ASSETS); only the current one is served.
+    for old in model_dir.glob("heart-male.*.glb"):
         if old != tmp and old != final:
             old.unlink()
     tmp.replace(final)
@@ -465,18 +622,22 @@ def main():
                            "CardioVanta. The source objects' own reviews do not cover this derived model."},
         "structures": structures,
         "excluded": [{"name": n, "meshes": m, "reason": r} for n, m, r in EXCLUDED],
+        "limitations": [{"name": n, "text": t} for n, t in LIMITATIONS],
+        "displayCorrections": display_corrections,
+        "preservedMeshes": preserved,
+        "previousAssets": PREVIOUS_ASSETS,
     }
     report = {
         "asset": manifest["asset"]["url"], "sha256": digest,
         "checks": {"orientation": [{"a": a, "axis": "XYZ"[ax], "b": b} for a, ax, b in RELATIONS],
-                   "junctions": junctions, "reportedGaps": reported},
+                   "junctions": junctions, "reportedGaps": reported, "preservedMeshes": preserved},
         "quality": quality,
     }
-    OUT_MANIFEST.parent.mkdir(parents=True, exist_ok=True)
-    OUT_MANIFEST.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    OUT_REPORT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    print(f"wrote {final.relative_to(ROOT)} ({final.stat().st_size:,} bytes, {manifest['asset']['triangles']:,} "
-          f"triangles), {OUT_MANIFEST.relative_to(ROOT)} and {OUT_REPORT.relative_to(ROOT)}")
+    manifest_path.parent.mkdir(parents=True, exist_ok=True)
+    manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    print(f"wrote {final.name} ({final.stat().st_size:,} bytes, {manifest['asset']['triangles']:,} triangles), "
+          f"{manifest_path.name} and {report_path.name} in {model_dir.parent}")
 
 
 if __name__ == "__main__":

@@ -3,9 +3,9 @@
   "id": "hra-v1.2-heart-male",
   "title": "Adult male heart (Human Reference Atlas v1.2)",
   "asset": {
-    "url": "/models/explorer/heart-male.90a8203eb7.glb",
-    "sha256": "90a8203eb72fb668e7a33a088560ed01c8754b54aa9abdf3f169908050743519",
-    "bytes": 3840124,
+    "url": "/models/explorer/heart-male.016ff701e8.glb",
+    "sha256": "016ff701e8debcfb448cdc56451264d9f8737db8ff3b48f27a1fc26eb95635ad",
+    "bytes": 3893252,
     "units": "m",
     "axes": {
       "x": "body left",
@@ -17,8 +17,8 @@
       0.476089,
       0.037581
     ],
-    "triangles": 210515,
-    "vertices": 106114
+    "triangles": 213195,
+    "vertices": 107486
   },
   "sources": [
     {
@@ -71,7 +71,9 @@
     "Translated the model so the centre of the four chambers is at the origin (no rotation or scaling).",
     "Removed zero-area triangles and unused vertices (this exposes zero-width seams counted as boundary edges; nothing visible changes); rebuilt zero-length normals from adjacent faces.",
     "Dropped the source vertex colours (all white) and materials; the viewer assigns its own colours.",
-    "Excluded structures listed in the manifest's 'excluded' section."
+    "Excluded structures listed in the manifest's 'excluded' section.",
+    "Restored the heart object's mesh VH_M_aortic_valve unchanged (no vertex or triangle added, removed or moved other than the whole-model translation) as the selectable structure \"Aortic root\".",
+    "Display names differ from the source labels for VH_M_aortic_valve (\"aortic valve\" shown as \"Aortic root\") and VH_M_left_anterior_descending_artery (\"Anterior descending branch of left pulmonary artery\" shown as \"Left anterior descending artery\"); the source labels are kept in the manifest and the model file."
   ],
   "review": {
     "status": "not-reviewed",
@@ -92,7 +94,14 @@
         0.004301,
         0.003235
       ],
-      "radius": 0.049712
+      "radius": 0.049712,
+      "sourceLabels": [
+        {
+          "mesh": "VH_M_right_cardiac_atrium",
+          "label": "right cardiac atrium",
+          "ontologyId": "UBERON:0002078"
+        }
+      ]
     },
     {
       "id": "left-atrium",
@@ -108,7 +117,14 @@
         0.020659,
         -0.032877
       ],
-      "radius": 0.045538
+      "radius": 0.045538,
+      "sourceLabels": [
+        {
+          "mesh": "VH_M_left_cardiac_atrium",
+          "label": "left cardiac atrium",
+          "ontologyId": "UBERON:0002079"
+        }
+      ]
     },
     {
       "id": "right-ventricle",
@@ -124,7 +140,14 @@
         -0.017415,
         0.026861
       ],
-      "radius": 0.065012
+      "radius": 0.065012,
+      "sourceLabels": [
+        {
+          "mesh": "VH_M_heart_right_ventricle",
+          "label": "heart right ventricle",
+          "ontologyId": "UBERON:0002080"
+        }
+      ]
     },
     {
       "id": "left-ventricle",
@@ -140,7 +163,38 @@
         -0.0145,
         0.005823
       ],
-      "radius": 0.054928
+      "radius": 0.054928,
+      "sourceLabels": [
+        {
+          "mesh": "VH_M_heart_left_ventricle",
+          "label": "heart left ventricle",
+          "ontologyId": "UBERON:0002084"
+        }
+      ]
+    },
+    {
+      "id": "aortic-root",
+      "name": "Aortic root",
+      "category": "great-vessel",
+      "meshes": [
+        "VH_M_aortic_valve"
+      ],
+      "source": "heart",
+      "liftMm": 0.0,
+      "centroid": [
+        -0.009819,
+        0.021055,
+        -0.00966
+      ],
+      "radius": 0.01725,
+      "sourceLabels": [
+        {
+          "mesh": "VH_M_aortic_valve",
+          "label": "aortic valve",
+          "ontologyId": "UBERON:0002137"
+        }
+      ],
+      "note": "Our educational interpretation of the source mesh labelled \"aortic valve\": the aortic-root region between the left ventricle and the ascending aorta. Individual valve cusps and sinuses are not separately resolved. The two openings in its wall are part of the source mesh; whether they are the openings of the coronary arteries has not been confirmed. Not reviewed by a qualified anatomist."
     },
     {
       "id": "ascending-aorta",
@@ -156,7 +210,14 @@
         0.043195,
         -0.009331
       ],
-      "radius": 0.020536
+      "radius": 0.020536,
+      "sourceLabels": [
+        {
+          "mesh": "VH_M_ascending_aorta",
+          "label": "ascending aorta",
+          "ontologyId": "UBERON:0001496"
+        }
+      ]
     },
     {
       "id": "aortic-arch",
@@ -173,6 +234,13 @@
         -0.02782
       ],
       "radius": 0.036519,
+      "sourceLabels": [
+        {
+          "mesh": "VH_M_aortic_arch",
+          "label": "arch of aorta",
+          "ontologyId": "UBERON:0001508"
+        }
+      ],
       "note": "Shown up to the start of the descending aorta, which is not included."
     },
     {
@@ -190,6 +258,13 @@
         -0.014833
       ],
       "radius": 0.010238,
+      "sourceLabels": [
+        {
+          "mesh": "VH_M_brachiocephalic_artery_a",
+          "label": "brachiocephalic artery",
+          "ontologyId": "UBERON:0001529"
+        }
+      ],
       "note": "Only its first segment is shown."
     },
     {
@@ -207,6 +282,13 @@
         -0.019883
       ],
       "radius": 0.009294,
+      "sourceLabels": [
+        {
+          "mesh": "VH_M_left_common_carotid_artery_a",
+          "label": "left common carotid artery plus branches",
+          "ontologyId": "UBERON:0001536"
+        }
+      ],
       "note": "Only its first segment is shown."
     },
     {
@@ -224,6 +306,13 @@
         -0.033489
       ],
       "radius": 0.010079,
+      "sourceLabels": [
+        {
+          "mesh": "VH_M_left_subclavian_artery_a",
+          "label": "left subclavian artery",
+          "ontologyId": "UBERON:0001584"
+        }
+      ],
       "note": "Only its first segment is shown."
     },
     {
@@ -240,7 +329,14 @@
         0.048814,
         -0.011731
       ],
-      "radius": 0.024774
+      "radius": 0.024774,
+      "sourceLabels": [
+        {
+          "mesh": "VH_M_pulmonary_trunk",
+          "label": "pulmonary trunk",
+          "ontologyId": "UBERON:0002333"
+        }
+      ]
     },
     {
       "id": "right-pulmonary-artery",
@@ -256,7 +352,14 @@
         0.047056,
         -0.031658
       ],
-      "radius": 0.025183
+      "radius": 0.025183,
+      "sourceLabels": [
+        {
+          "mesh": "VH_M_pulmonary_artery_R",
+          "label": "right pulmonary artery",
+          "ontologyId": "UBERON:0001651"
+        }
+      ]
     },
     {
       "id": "left-pulmonary-artery",
@@ -272,7 +375,14 @@
         0.050073,
         -0.048509
       ],
-      "radius": 0.039534
+      "radius": 0.039534,
+      "sourceLabels": [
+        {
+          "mesh": "VH_M_pulmonary_artery_L",
+          "label": "left pulmonary artery",
+          "ontologyId": "UBERON:0001652"
+        }
+      ]
     },
     {
       "id": "right-superior-pulmonary-vein",
@@ -288,7 +398,14 @@
         0.021185,
         -0.032681
       ],
-      "radius": 0.012027
+      "radius": 0.012027,
+      "sourceLabels": [
+        {
+          "mesh": "VH_M_pulmonary_vein_R_sup",
+          "label": "right superior pulmonary vein",
+          "ontologyId": "FMA:49914"
+        }
+      ]
     },
     {
       "id": "right-inferior-pulmonary-vein",
@@ -304,7 +421,14 @@
         0.013894,
         -0.050439
       ],
-      "radius": 0.014172
+      "radius": 0.014172,
+      "sourceLabels": [
+        {
+          "mesh": "VH_M_pulmonary_vein_R_inf",
+          "label": "right inferior pulmonary vein",
+          "ontologyId": "FMA:49911"
+        }
+      ]
     },
     {
       "id": "left-superior-pulmonary-vein",
@@ -320,7 +444,14 @@
         0.048504,
         -0.029776
       ],
-      "radius": 0.011083
+      "radius": 0.011083,
+      "sourceLabels": [
+        {
+          "mesh": "VH_M_pulmonary_vein_L_sup",
+          "label": "left superior pulmonary vein",
+          "ontologyId": "FMA:49916"
+        }
+      ]
     },
     {
       "id": "left-inferior-pulmonary-vein",
@@ -336,7 +467,14 @@
         0.018214,
         -0.053013
       ],
-      "radius": 0.012904
+      "radius": 0.012904,
+      "sourceLabels": [
+        {
+          "mesh": "VH_M_pulmonary_vein_L_inf",
+          "label": "left inferior pulmonary vein",
+          "ontologyId": "FMA:49913"
+        }
+      ]
     },
     {
       "id": "superior-vena-cava",
@@ -352,7 +490,14 @@
         0.056835,
         -0.017458
       ],
-      "radius": 0.033942
+      "radius": 0.033942,
+      "sourceLabels": [
+        {
+          "mesh": "VH_M_superior_vena_cava",
+          "label": "superior vena cava",
+          "ontologyId": "FMA:4720"
+        }
+      ]
     },
     {
       "id": "inferior-vena-cava",
@@ -369,6 +514,13 @@
         -0.034115
       ],
       "radius": 0.037553,
+      "sourceLabels": [
+        {
+          "mesh": "VH_M_inferior_vena_cava_a",
+          "label": "inferior vena cava",
+          "ontologyId": "FMA:10951"
+        }
+      ],
       "note": "Only the segment next to the heart is shown."
     },
     {
@@ -386,7 +538,14 @@
         -0.011565
       ],
       "radius": 0.01118,
-      "note": "The short main stem before it divides. In this model it ends about 2.1 mm short of the aortic wall."
+      "sourceLabels": [
+        {
+          "mesh": "VH_M_left_coronary_artery",
+          "label": "left coronary artery",
+          "ontologyId": "UBERON:0001626"
+        }
+      ],
+      "note": "The short main stem. In this model it ends within 0.2 mm of the aortic root. Only its anterior descending branch is present: the circumflex artery is not represented in this male reference model."
     },
     {
       "id": "left-anterior-descending-artery",
@@ -403,7 +562,14 @@
         0.023775
       ],
       "radius": 0.054316,
-      "note": "Also called the anterior interventricular branch."
+      "sourceLabels": [
+        {
+          "mesh": "VH_M_left_anterior_descending_artery",
+          "label": "Anterior descending branch of left pulmonary artery",
+          "ontologyId": "FMA:8636"
+        }
+      ],
+      "note": "Also called the anterior interventricular branch. The source labels this mesh differently; see the source details."
     },
     {
       "id": "diagonal-branches",
@@ -421,6 +587,18 @@
         -0.015421
       ],
       "radius": 0.035928,
+      "sourceLabels": [
+        {
+          "mesh": "VH_M_diagonal_branch_of_left_anterior_descending_artery",
+          "label": "Diagonal branch of anterior descending branch of left coronary artery",
+          "ontologyId": "FMA:3860"
+        },
+        {
+          "mesh": "VH_M_diagonal_branch_of_anterior_descending_branch_of_left_coronary_artery",
+          "label": "Diagonal branch of anterior descending branch of left coronary artery",
+          "ontologyId": "FMA:3860"
+        }
+      ],
       "note": "Two diagonal branches, selected together."
     },
     {
@@ -438,7 +616,14 @@
         0.005755
       ],
       "radius": 0.055615,
-      "note": "In this model it ends about 2.6 mm short of the aortic wall."
+      "sourceLabels": [
+        {
+          "mesh": "VH_M_right_coronary_artery",
+          "label": "right coronary artery",
+          "ontologyId": "UBERON:0001625"
+        }
+      ],
+      "note": "In this model it ends within 0.2 mm of the aortic root."
     },
     {
       "id": "right-marginal-artery",
@@ -454,7 +639,14 @@
         -0.03396,
         0.032892
       ],
-      "radius": 0.015246
+      "radius": 0.015246,
+      "sourceLabels": [
+        {
+          "mesh": "VH_M_right_marginal_artery",
+          "label": "marginal branch of right coronary artery",
+          "ontologyId": "FMA:3818"
+        }
+      ]
     },
     {
       "id": "posterior-descending-artery",
@@ -471,7 +663,14 @@
         0.014823
       ],
       "radius": 0.036637,
-      "note": "In this model it arises from the right coronary artery. Which artery gives this branch varies between people."
+      "sourceLabels": [
+        {
+          "mesh": "VH_M_right_posterior_descending_artery",
+          "label": "Posterior interventricular branch of right coronary artery",
+          "ontologyId": "FMA:3840"
+        }
+      ],
+      "note": "In this model it arises from the right coronary artery. Which artery gives this branch varies between people. Because the circumflex artery is not represented, this model does not show a complete coronary dominance pattern."
     },
     {
       "id": "coronary-sinus",
@@ -487,7 +686,14 @@
         -0.008586,
         -0.029129
       ],
-      "radius": 0.03894
+      "radius": 0.03894,
+      "sourceLabels": [
+        {
+          "mesh": "VH_M_coronary_sinus",
+          "label": "coronary sinus",
+          "ontologyId": "UBERON:0005438"
+        }
+      ]
     },
     {
       "id": "great-cardiac-vein",
@@ -503,7 +709,14 @@
         -0.00279,
         0.025605
       ],
-      "radius": 0.053736
+      "radius": 0.053736,
+      "sourceLabels": [
+        {
+          "mesh": "VH_M_great_cardiac_vein",
+          "label": "great vein of heart",
+          "ontologyId": "UBERON:0006958"
+        }
+      ]
     },
     {
       "id": "middle-cardiac-vein",
@@ -519,7 +732,14 @@
         -0.045811,
         0.013159
       ],
-      "radius": 0.041312
+      "radius": 0.041312,
+      "sourceLabels": [
+        {
+          "mesh": "VH_M_middle_cardiac_vein",
+          "label": "middle cardiac vein",
+          "ontologyId": "UBERON:0009687"
+        }
+      ]
     },
     {
       "id": "small-cardiac-vein",
@@ -535,7 +755,14 @@
         -0.038452,
         0.013428
       ],
-      "radius": 0.033087
+      "radius": 0.033087,
+      "sourceLabels": [
+        {
+          "mesh": "VH_M_small_cardiac_vein",
+          "label": "small cardiac vein",
+          "ontologyId": "UBERON:0035374"
+        }
+      ]
     },
     {
       "id": "posterior-vein-of-left-ventricle",
@@ -551,7 +778,14 @@
         -0.009824,
         -0.021885
       ],
-      "radius": 0.035215
+      "radius": 0.035215,
+      "sourceLabels": [
+        {
+          "mesh": "VH_M_posterior_vein_of_left_ventricle",
+          "label": "Posterior vein of left ventricle",
+          "ontologyId": "FMA:4712"
+        }
+      ]
     },
     {
       "id": "oblique-vein-of-left-atrium",
@@ -567,7 +801,14 @@
         0.032729,
         -0.016395
       ],
-      "radius": 0.007592
+      "radius": 0.007592,
+      "sourceLabels": [
+        {
+          "mesh": "VH_M_oblique_vein_of_left_atrium",
+          "label": "Oblique vein of left atrium",
+          "ontologyId": "FMA:4715"
+        }
+      ]
     },
     {
       "id": "anterior-cardiac-vein",
@@ -583,16 +824,22 @@
         -0.008625,
         0.030532
       ],
-      "radius": 0.03252
+      "radius": 0.03252,
+      "sourceLabels": [
+        {
+          "mesh": "VH_M_anterior_cardiac_vein",
+          "label": "Anterior cardiac vein",
+          "ontologyId": "FMA:76767"
+        }
+      ]
     }
   ],
   "excluded": [
     {
-      "name": "Heart valves",
+      "name": "Mitral, tricuspid and pulmonary valves",
       "meshes": [
         "VH_M_mitral_valve",
         "VH_M_tricuspid_valve",
-        "VH_M_aortic_valve",
         "VH_M_pulmonary_valve"
       ],
       "reason": "Separate meshes in the source, but enclosed by the closed chamber walls, so they cannot be seen or clicked without a cut-away view."
@@ -606,19 +853,19 @@
         "VH_M_papillary_muscle_of_heart_posterior",
         "VH_M_papillary_muscle_of_heart_posteromedial"
       ],
-      "reason": "Inside the ventricles; not visible without a cut-away view."
+      "reason": "Inside the ventricles; not visible without a cut-away view. Their mapping to individual papillary muscles is uncertain and has not been reviewed."
     },
     {
       "name": "Interventricular septum",
       "meshes": [
         "VH_M_interventricular_septum"
       ],
-      "reason": "Inside the heart between the ventricles; not visible without a cut-away view."
+      "reason": "Inside the heart between the ventricles; not visible without a cut-away view. In the source it overlaps the ventricle walls."
     },
     {
       "name": "Circumflex artery",
       "meshes": [],
-      "reason": "The male source has no circumflex mesh. It is not drawn or approximated."
+      "reason": "The circumflex artery is not represented in this male reference model. No replacement geometry has been added."
     },
     {
       "name": "Left marginal branch",
@@ -646,6 +893,80 @@
       "name": "Other body vessels",
       "meshes": [],
       "reason": "The rest of the whole-body vasculature object is outside the scope of a heart model."
+    },
+    {
+      "name": "Epicardial fat",
+      "meshes": [],
+      "reason": "Epicardial fat is not represented in the source model, so the grooves around the coronary vessels look emptier than in a living heart. None has been added."
+    }
+  ],
+  "limitations": [
+    {
+      "name": "Post-mortem reference geometry",
+      "text": "The model comes from one post-mortem donor. Its cardiac phase and preservation state are unknown, so wall thickness and vessel calibre are shown as in the source and may differ from a living heart."
+    },
+    {
+      "name": "Illustrative colours",
+      "text": "Colours are illustrative educational conventions, not the natural tissue colours of a living heart."
+    }
+  ],
+  "displayCorrections": [
+    {
+      "structureId": "aortic-root",
+      "displayName": "Aortic root",
+      "mesh": "VH_M_aortic_valve",
+      "label": "aortic valve",
+      "ontologyId": "UBERON:0002137",
+      "reason": "The source labels this mesh \"aortic valve\". Its geometry covers the aortic-root region between the left ventricle and the ascending aorta, so it is shown as \"Aortic root\"."
+    },
+    {
+      "structureId": "left-anterior-descending-artery",
+      "displayName": "Left anterior descending artery",
+      "mesh": "VH_M_left_anterior_descending_artery",
+      "label": "Anterior descending branch of left pulmonary artery",
+      "ontologyId": "FMA:8636",
+      "reason": "The source labels this coronary branch \"Anterior descending branch of left pulmonary artery\" (FMA:8636), which does not match its position on the heart; it is shown as \"Left anterior descending artery\"."
+    }
+  ],
+  "preservedMeshes": [
+    {
+      "mesh": "VH_M_aortic_valve",
+      "structureId": "aortic-root",
+      "sourceFile": "VH_M_Heart.glb",
+      "sourceSha256": "b1237e7e765178e9357fd2ea7ccf19d55d0bf9ca55e187886635febe28244c70",
+      "source": {
+        "vertices": 1372,
+        "triangles": 2680,
+        "positionsSha256": "2d58e194151d76ece02a96ad7634340f9bad55b3d89a9aa53e0a7e2ac7f1c555",
+        "indicesSha256": "ef92ab945ffd487054e50aa6e4416b9fefbf6737a8ce436c18e0a6dddb108de4"
+      },
+      "derivedIndicesSha256": "ef92ab945ffd487054e50aa6e4416b9fefbf6737a8ce436c18e0a6dddb108de4",
+      "maxPositionChangeAfterTranslationM": 9.313225746154785e-10,
+      "boundaryEdges": 72,
+      "nonManifoldEdges": 0,
+      "sourceBoundsM": {
+        "min": [
+          -0.0055209,
+          0.4865162,
+          0.0179098
+        ],
+        "max": [
+          0.0191531,
+          0.5119267,
+          0.0393669
+        ]
+      }
+    }
+  ],
+  "previousAssets": [
+    {
+      "url": "/models/explorer/heart-male.90a8203eb7.glb",
+      "sha256": "90a8203eb72fb668e7a33a088560ed01c8754b54aa9abdf3f169908050743519",
+      "bytes": 3840124,
+      "structures": 31,
+      "introducedIn": "ea99c45cb19800dc8ee38b0f4521fc62d3b33f07",
+      "lastIn": "2e7e065c65e25ee7b2927040e2f4c0558aececd3",
+      "note": "31-structure model without the aortic root; recover it with git show <commit>:public<url>."
     }
   ]
 }

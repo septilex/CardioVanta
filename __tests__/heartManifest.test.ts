@@ -33,6 +33,23 @@ describe('heart explorer manifest', () => {
     expect(path.basename(file)).toContain(HEART_MANIFEST.asset.sha256.slice(0, 10));
   });
 
+  it('keeps the 31 earlier structures and adds the aortic root, 32 in all', () => {
+    const earlier = [
+      'right-atrium', 'left-atrium', 'right-ventricle', 'left-ventricle', 'ascending-aorta', 'aortic-arch',
+      'brachiocephalic-trunk', 'left-common-carotid-artery', 'left-subclavian-artery', 'pulmonary-trunk',
+      'right-pulmonary-artery', 'left-pulmonary-artery', 'right-superior-pulmonary-vein',
+      'right-inferior-pulmonary-vein', 'left-superior-pulmonary-vein', 'left-inferior-pulmonary-vein',
+      'superior-vena-cava', 'inferior-vena-cava', 'left-coronary-artery', 'left-anterior-descending-artery',
+      'diagonal-branches', 'right-coronary-artery', 'right-marginal-artery', 'posterior-descending-artery',
+      'coronary-sinus', 'great-cardiac-vein', 'middle-cardiac-vein', 'small-cardiac-vein',
+      'posterior-vein-of-left-ventricle', 'oblique-vein-of-left-atrium', 'anterior-cardiac-vein',
+    ];
+    expect(earlier).toHaveLength(31);
+    const ids = HEART_MANIFEST.structures.map((s) => s.id);
+    expect(ids).toHaveLength(32);
+    expect([...ids].sort()).toEqual([...earlier, 'aortic-root'].sort());
+  });
+
   it('gives every structure a unique id and name', () => {
     const ids = HEART_MANIFEST.structures.map((s) => s.id);
     const names = HEART_MANIFEST.structures.map((s) => s.name);
@@ -80,10 +97,11 @@ describe('heart explorer manifest', () => {
     expect(HEART_MANIFEST.review.status).toBe('not-reviewed');
   });
 
-  it('does not lift surface vessels away from the heart', () => {
+  it('does not lift surface vessels or the aortic root away from the heart', () => {
     for (const s of HEART_MANIFEST.structures) {
-      if (s.category === 'coronary-artery' || s.category === 'cardiac-vein') expect(s.liftMm).toBe(0);
-      else expect(s.liftMm).toBeLessThanOrEqual(2);
+      if (s.category === 'coronary-artery' || s.category === 'cardiac-vein' || s.id === 'aortic-root') {
+        expect(s.liftMm).toBe(0);
+      } else expect(s.liftMm).toBeLessThanOrEqual(2);
     }
   });
 });

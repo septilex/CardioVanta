@@ -15,7 +15,47 @@ export interface AnatomyStructure {
   /** Centre of the structure's vertices in model space (metres). */
   centroid: [number, number, number];
   radius: number;
+  /** The source node's own label and ontology term for each mesh, kept for traceability. */
+  sourceLabels: SourceLabel[];
   note?: string;
+}
+
+export interface SourceLabel {
+  mesh: string;
+  label: string;
+  ontologyId: string;
+}
+
+/** A display name that differs from the source label, with the reason. */
+export interface DisplayCorrection extends SourceLabel {
+  structureId: string;
+  displayName: string;
+  reason: string;
+}
+
+/** A source mesh restored unchanged, with its source fingerprint (see build_heart_asset.py). */
+export interface PreservedMesh {
+  mesh: string;
+  structureId: string;
+  sourceFile: string;
+  sourceSha256: string;
+  source: { vertices: number; triangles: number; positionsSha256: string; indicesSha256: string };
+  derivedIndicesSha256: string;
+  maxPositionChangeAfterTranslationM: number;
+  boundaryEdges: number;
+  nonManifoldEdges: number;
+  sourceBoundsM: { min: [number, number, number]; max: [number, number, number] };
+}
+
+/** An earlier derived model that is no longer served but stays recoverable from Git history. */
+export interface PreviousAsset {
+  url: string;
+  sha256: string;
+  bytes: number;
+  structures: number;
+  introducedIn: string;
+  lastIn: string;
+  note: string;
 }
 
 export interface AnatomySource {
@@ -37,12 +77,18 @@ export interface AnatomyManifest {
   schemaVersion: number;
   id: string;
   title: string;
-  asset: { url: string; sha256: string; bytes: number };
+  asset: { url: string; sha256: string; bytes: number; sourceOffsetM: [number, number, number] };
   sources: AnatomySource[];
   libraryCitation: string;
+  modifications: string[];
   review: { status: "not-reviewed" | "reviewed"; note: string };
   structures: AnatomyStructure[];
   excluded: { name: string; meshes: string[]; reason: string }[];
+  /** Limits of what the model can show, beyond structures left out. */
+  limitations: { name: string; text: string }[];
+  displayCorrections: DisplayCorrection[];
+  preservedMeshes: PreservedMesh[];
+  previousAssets: PreviousAsset[];
 }
 
 export type ViewerState = "loading" | "ready" | "error" | "unsupported";

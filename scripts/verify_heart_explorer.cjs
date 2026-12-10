@@ -15,7 +15,10 @@
 // view, and every pass must produce the same click targets. Also: selection changes and
 // clears (empty space, Escape, list); zoom, rotate, pan and reset; wheel does not scroll the page; keyboard control;
 // reduced motion; the narrow layout; the WebGL-unavailable fallback; a failed download with retry; no console errors;
-// and every WebGL context is released on navigation.
+// and every WebGL context is released on navigation. Anatomy content: exactly 32 structures with unique ids, the
+// aortic root listed under Great vessels with its source mesh, source label and limits, the LAD's corrected name with
+// its source label, and the circumflex, epicardial fat, post-mortem and colour disclosures. With --screenshots it
+// also saves the anterior, patient-right, posterior and patient-left views, plain and with the aortic root selected.
 //
 // Timing: nothing waits a fixed time for the camera. The viewer exposes data-camera ("moving" | "rest") and
 // data-rest-seq (incremented whenever the view comes to rest) on .hx-stage, and data-anchor-settled on the label;
@@ -92,7 +95,24 @@ async function untilRest(page, before, what) {
       { timeout: REST_TIMEOUT }
     );
   } catch {
-    throw new Error(`the view did not come to rest after ${what}`);
+    // Record why, so a failure can be diagnosed: which of the three conditions never held.
+    const state = await page
+      .evaluate(() => {
+        const stage = document.querySelector('.hx-stage');
+        const label = document.querySelector('.hx-label');
+        return JSON.stringify({
+          camera: stage.dataset.camera,
+          restSeq: stage.dataset.restSeq,
+          selectedId: stage.dataset.selectedId || null,
+          hitMesh: stage.dataset.hitMesh,
+          labelHidden: label.hidden,
+          anchorSettled: label.dataset.anchorSettled,
+          labelText: label.textContent.slice(0, 80),
+        });
+      })
+      .catch((e) => `unavailable (${e.message})`);
+    if (shotDir) await page.screenshot({ path: path.join(shotDir, 'failure-not-at-rest.png') }).catch(() => {});
+    throw new Error(`the view did not come to rest after ${what} (rest sequence before: ${before}; now: ${state})`);
   }
 }
 
@@ -209,12 +229,14 @@ async function clearSelection(page) {
 // ─── Every structure, from the list and on the model ───
 
 async function checkStructures(page, pass) {
-  // Views tried in turn until the structure can be clicked: front, left side, back, right side.
+  // Views tried in turn until the structure can be clicked, named by the patient's side that faces the camera
+  // (checked against the screenshots: after the first 9 presses the venae cavae face the camera, so that is the
+  // patient's right side).
   const views = [
-    { name: 'front', presses: 0 },
-    { name: 'left', presses: 9 },
-    { name: 'back', presses: 9 },
-    { name: 'right', presses: 9 },
+    { name: 'anterior', presses: 0 },
+    { name: 'patient-right', presses: 9 },
+    { name: 'posterior', presses: 9 },
+    { name: 'patient-left', presses: 9 },
   ];
   const record = {};
   const counts = { clicked: 0, occludedConfirmed: 0, unclear: 0, thin: 0, unavailable: 0 };
@@ -431,6 +453,65 @@ async function checkSelectionAndCamera(page) {
   await clearSelection(page);
 }
 
+// ─── Structure count, aortic root, corrected labels and model limitations ───
+
+const EXPECTED_STRUCTURES = 32;
+const CIRCUMFLEX_TEXT =
+  'The circumflex artery is not represented in this male reference model. No replacement geometry has been added.';
+const COLOUR_TEXT = 'Colours are illustrative educational conventions, not the natural tissue colours of a living heart.';
+
+/** Expects the LAD to be selected on entry and leaves it selected. */
+async function checkLabelsAndDisclosures(page) {
+  check(manifest.structures.length === EXPECTED_STRUCTURES, `manifest has ${manifest.structures.length} structures, not ${EXPECTED_STRUCTURES}`);
+  const listed = await page.locator('.hx-list button[data-structure-id]').count();
+  check(listed === EXPECTED_STRUCTURES, `list shows ${listed} structures, not ${EXPECTED_STRUCTURES}`);
+  const ids = await page.locator('.hx-list button[data-structure-id]').evaluateAll((els) => els.map((e) => e.dataset.structureId));
+  check(new Set(ids).size === ids.length, 'list has duplicate structure ids');
+
+  const lad = (await page.locator('.hx-details').textContent()) || '';
+  check(lad.includes('Left anterior descending artery'), 'LAD details: display name missing');
+  check(
+    lad.includes('“Anterior descending branch of left pulmonary artery” (FMA:8636), shown here as “Left anterior descending artery”.'),
+    'LAD details: source label not traceable'
+  );
+
+  const group = await listButton(page, 'aortic-root').evaluate((el) => el.closest('section').querySelector('h3').textContent);
+  check(group === 'Great vessels', `aortic root is listed under "${group}", not Great vessels`);
+  await act(page, 'select aortic root', () => listButton(page, 'aortic-root').click());
+  const root = (await page.locator('.hx-details').textContent()) || '';
+  check((await page.locator('#hx-details-title').textContent()) === 'Aortic root', 'aortic root: details title wrong');
+  check(root.includes('VH_M_aortic_valve'), 'aortic root: source mesh name missing');
+  check(root.includes('“aortic valve” (UBERON:0002137), shown here as “Aortic root”.'), 'aortic root: source label missing');
+  check(root.includes('not separately resolved') && root.includes('Not reviewed by a qualified anatomist'), 'aortic root: limits missing');
+  await shot(page, 'desktop-selected-aortic-root');
+  await act(page, 'select LAD again', () => listButton(page, 'left-anterior-descending-artery').click());
+
+  const footer = (await page.locator('footer.hx-credit').textContent()) || '';
+  check(footer.includes(`Circumflex artery. ${CIRCUMFLEX_TEXT}`), 'limitations: circumflex disclosure missing');
+  check(footer.includes('Epicardial fat is not represented in the source model'), 'limitations: epicardial fat disclosure missing');
+  check(footer.includes('Its cardiac phase and preservation state are unknown'), 'limitations: post-mortem disclosure missing');
+  const credit = page.locator('footer.hx-credit > p').first();
+  check((await credit.isVisible()) && ((await credit.textContent()) || '').includes(COLOUR_TEXT), 'colour statement not visible');
+  check(!/circumflex|marginal branch/i.test(ids.join(' ')), 'a circumflex or left marginal structure is selectable');
+}
+
+/** Screenshots of the four standard views (the same views the structure check uses), plain and with the root selected. */
+async function anatomyViews(page) {
+  if (!shotDir) return;
+  const views = [['anterior', 0], ['patient-right', 9], ['posterior', 9], ['patient-left', 9]];
+  for (const selected of [null, 'aortic-root']) {
+    await clearSelection(page);
+    await act(page, 'reset view', () => resetButton(page).click());
+    if (selected) await act(page, `select ${selected}`, () => listButton(page, selected).click());
+    for (const [name, presses] of views) {
+      if (presses) await rotateBy(page, presses);
+      await shot(page, `view-${name}${selected ? `-${selected}` : ''}`);
+    }
+  }
+  await clearSelection(page);
+  await act(page, 'reset view', () => resetButton(page).click());
+}
+
 async function overflow(page) {
   return page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 }
@@ -488,7 +569,9 @@ async function watchForeignScripts(context, page) {
   check((await page.locator('h1').count()) === 1, 'desktop: expected one h1');
   await act(page, 'select LAD', () => listButton(page, 'left-anterior-descending-artery').click());
   await shot(page, 'desktop-selected-lad');
+  await checkLabelsAndDisclosures(page);
   await act(page, 'clear LAD', () => listButton(page, 'left-anterior-descending-artery').click());
+  await anatomyViews(page);
   await rotateBy(page, 18);
   await act(page, 'select coronary sinus', () => listButton(page, 'coronary-sinus').click());
   await shot(page, 'desktop-back-coronary-sinus');

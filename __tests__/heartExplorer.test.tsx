@@ -75,7 +75,7 @@ describe('HeartExplorer', () => {
 
     act(() => viewportProps!.onSelect('right-coronary-artery'));
     expect(item('Right coronary artery')).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByText(/ends about 2\.6 mm short of the aortic wall/)).toBeInTheDocument();
+    expect(screen.getByText(/ends within 0\.2 mm of the aortic root/)).toBeInTheDocument();
     act(() => viewportProps!.onSelect(null));
     expect(item('Right coronary artery')).toHaveAttribute('aria-pressed', 'false');
   });
@@ -100,6 +100,81 @@ describe('HeartExplorer', () => {
       'https://creativecommons.org/licenses/by/4.0/'
     );
     expect(credit).toHaveTextContent('Circumflex artery.');
+    expect(credit).toHaveTextContent('The Human Reference Atlas does not endorse CardioVanta.');
+  });
+
+  it('lists 32 structures with the aortic root among the great vessels', () => {
+    render(<HeartExplorer Viewport={FakeViewport} />);
+    expect(within(list()).getAllByRole('button')).toHaveLength(32);
+    const great = screen.getByRole('heading', { level: 3, name: 'Great vessels' }).closest('section')!;
+    expect(within(great).getByRole('button', { name: 'Aortic root' })).toHaveAttribute('data-structure-id', 'aortic-root');
+  });
+
+  it('selects the aortic root from the list and shows its source and limits', () => {
+    render(<HeartExplorer Viewport={FakeViewport} />);
+    fireEvent.click(item('Aortic root'));
+    expect(item('Aortic root')).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('heading', { level: 2, name: 'Aortic root' })).toBeInTheDocument();
+    expect(screen.getByText('Great vessel')).toBeInTheDocument();
+    expect(screen.getByText('VH_M_aortic_valve')).toBeInTheDocument();
+    const details = screen.getByRole('heading', { level: 2, name: 'Aortic root' }).closest('section')!;
+    expect(details).toHaveTextContent('“aortic valve” (UBERON:0002137), shown here as “Aortic root”.');
+    expect(details).toHaveTextContent('Individual valve cusps and sinuses are not separately resolved');
+    expect(details).toHaveTextContent('has not been confirmed');
+    expect(details).toHaveTextContent('Not reviewed by a qualified anatomist');
+    expect(live()).toHaveTextContent('Selected: Aortic root');
+    expect(screen.getByTestId('viewport')).toHaveAttribute('data-selected', 'aortic-root');
+  });
+
+  it('follows an aortic-root selection made in the 3D view', () => {
+    render(<HeartExplorer Viewport={FakeViewport} />);
+    act(() => viewportProps!.onSelect('aortic-root'));
+    expect(item('Aortic root')).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('heading', { level: 2, name: 'Aortic root' })).toBeInTheDocument();
+    act(() => viewportProps!.onSelect(null));
+    expect(item('Aortic root')).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('shows the corrected LAD name and keeps the source label traceable', () => {
+    render(<HeartExplorer Viewport={FakeViewport} />);
+    fireEvent.click(item('Left anterior descending artery'));
+    const details = screen.getByRole('heading', { level: 2, name: 'Left anterior descending artery' }).closest('section')!;
+    expect(details).toHaveTextContent('VH_M_left_anterior_descending_artery');
+    expect(details).toHaveTextContent(
+      '“Anterior descending branch of left pulmonary artery” (FMA:8636), shown here as “Left anterior descending artery”.'
+    );
+    // Structures whose display name matches the source carry no correction line.
+    fireEvent.click(item('Left ventricle'));
+    expect(screen.getByRole('heading', { level: 2, name: 'Left ventricle' }).closest('section')!).not.toHaveTextContent(
+      'shown here as'
+    );
+  });
+
+  it('discloses the missing circumflex, epicardial fat, post-mortem geometry and illustrative colours', () => {
+    render(<HeartExplorer Viewport={FakeViewport} />);
+    const credit = screen.getByRole('contentinfo');
+    const circumflex =
+      'The circumflex artery is not represented in this male reference model. No replacement geometry has been added.';
+    expect(within(credit).getByText('Circumflex artery.').closest('li')).toHaveTextContent(circumflex);
+    expect(within(credit).getByText('Epicardial fat.').closest('li')).toHaveTextContent(
+      'Epicardial fat is not represented in the source model'
+    );
+    expect(within(credit).getByText('Post-mortem reference geometry.').closest('li')).toHaveTextContent(
+      'Its cardiac phase and preservation state are unknown'
+    );
+    const colours = 'Colours are illustrative educational conventions, not the natural tissue colours of a living heart.';
+    expect(within(credit).getByText('Illustrative colours.').closest('li')).toHaveTextContent(colours);
+    // The colour statement is also shown outside the collapsed limitations list.
+    expect(credit.querySelector('p')).toHaveTextContent(colours);
+    expect(within(credit).getByText(/Model limitations/)).toBeInTheDocument();
+    // The coronary entries point at the same limit without implying the donor lacked the artery.
+    fireEvent.click(item('Left coronary artery (main stem)'));
+    const lca = screen.getByRole('heading', { level: 2, name: 'Left coronary artery (main stem)' }).closest('section')!;
+    expect(lca).toHaveTextContent('the circumflex artery is not represented in this male reference model');
+    fireEvent.click(item('Posterior descending artery'));
+    const pda = screen.getByRole('heading', { level: 2, name: 'Posterior descending artery' }).closest('section')!;
+    expect(pda).toHaveTextContent('does not show a complete coronary dominance pattern');
+    expect(credit).not.toHaveTextContent(/donor (had|lacked) no circumflex/i);
   });
 });
 
