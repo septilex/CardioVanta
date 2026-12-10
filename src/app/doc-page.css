@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════════════════════
    Document pages (/research, /about)
-   Layout: app sidebar + one reading column; a dark clinical hero band (the landing
+   Layout: the shared app shell (app-shell.css) + one reading column; a dark clinical hero band (the landing
    page's palette) opens each page, cream sections (the app shell's palette) follow.
    Colour tokens --ax-* come from app-shell.css; motion tokens --cv-* from globals.css.
    ═══════════════════════════════════════════════════════════════════════════ */
@@ -19,71 +19,8 @@
   --doc-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-.cv-doc-shell {
-  display: flex;
-  min-height: 100vh;
-  width: 100%;
-  background: var(--ax-bg);
-  color: var(--ax-text-main);
-  font-family: var(--cv-font-body), system-ui, -apple-system, sans-serif;
-}
-.ax-sidebar {
-  position: sticky;
-  top: 0;
-}
 .cv-doc-main {
-  flex: 1 1 0;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-/* ─── Top bar ─── */
-.doc-topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 14px clamp(16px, 4vw, 48px);
-  border-bottom: 1px solid var(--ax-topbar-border);
-  background: var(--ax-bg);
-}
-.doc-crumbs {
-  font-family: var(--doc-mono);
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ax-text-subtle);
-}
-.doc-crumbs a {
-  color: inherit;
-  text-decoration: none;
-}
-.doc-crumbs a:hover {
-  color: var(--ax-burgundy);
-}
-.doc-cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 16px;
-  border-radius: 6px;
-  background: var(--ax-burgundy);
-  color: #FFFFFF;
-  font-family: var(--cv-font-syne), sans-serif;
-  font-size: 12.5px;
-  font-weight: 600;
-  text-decoration: none;
-  transition: background-color var(--cv-dur-fast) var(--cv-ease-out), transform var(--cv-dur-fast) var(--cv-ease-out),
-    box-shadow var(--cv-dur-base) var(--cv-ease-out);
-}
-.doc-cta:hover {
-  background: var(--ax-burgundy-hover);
-  transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(125, 10, 20, 0.22);
-}
-.doc-cta:active {
-  transform: scale(0.98);
+  flex: 1 0 auto;
 }
 
 /* ─── Hero band ─── */
@@ -599,11 +536,6 @@
   color: var(--ax-text-subtle);
 }
 
-.cv-doc-shell a:focus-visible {
-  outline: 2px solid var(--ax-burgundy);
-  outline-offset: 2px;
-}
-
 /* ─── Scroll reveals: CSS scroll-driven, compositor-only, opt-in ───
    Only where the browser supports view timelines and the reader has not asked for
    reduced motion; everywhere else content is simply there. */
@@ -640,9 +572,6 @@
     width: 2px;
     height: 12px;
   }
-  .doc-topbar .doc-crumbs {
-    display: none;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -651,7 +580,6 @@
   .doc-flow > li:hover,
   .doc-links a:hover,
   .doc-next a:hover,
-  .doc-cta:hover,
   .doc-card:hover .doc-card-icon,
   .doc-links a:hover .doc-arrow {
     transform: none;
@@ -736,7 +664,7 @@
       display: block;
       position: fixed;
       top: 0;
-      left: 255px;
+      left: var(--cv-rail-w);
       right: 0;
       height: 3px;
       z-index: 40;
@@ -827,7 +755,7 @@
   }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 63.99rem), (hover: none) {
   .doc-progress {
     left: 0 !important;
   }
