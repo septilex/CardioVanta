@@ -280,7 +280,7 @@ const DOCS: { href: string; title: string; note: string }[] = [
 
 export default function ResearchPage() {
   return (
-    <DocShell section="Research">
+    <DocShell>
       <section className="doc-hero" aria-labelledby="research-title">
         <div className="doc-hero-inner">
           <p className="doc-hero-eyebrow cv-rise" style={order(0)}>Research · model cardiovanta-lr13 1.0.0</p>

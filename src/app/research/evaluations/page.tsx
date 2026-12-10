@@ -21,7 +21,7 @@ export default async function ResearchEvaluationsPage() {
   const result = await loadEvaluationsOnServer();
   const renderedAt = new Date().toISOString();
   return (
-    <DocShell section="Research">
+    <DocShell>
       <section className="doc-section" aria-labelledby="evaluations-title">
         <div>
           <p className="doc-eyebrow">Research database</p>

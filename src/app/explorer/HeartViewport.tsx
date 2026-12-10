@@ -1,0 +1,238 @@
+"use client";
+
+import { RotateCcw, ZoomIn, ZoomOut } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { createHeartViewer } from "../../lib/explorer/engine/HeartViewerEngine";
+import type {
+  AnatomyStructure,
+  HeartViewer,
+  HeartViewerFactory,
+  LabelAnchor,
+  ViewerState,
+} from "../../lib/explorer/types";
+
+export interface HeartViewportProps {
+  modelUrl: string;
+  structures: AnatomyStructure[];
+  selectedId: string | null;
+  onSelect(id: string | null): void;
+  onStateChange?(state: ViewerState): void;
+  reducedMotion: boolean;
+  /** Replaces the three.js engine; used by tests. */
+  createViewer?: HeartViewerFactory;
+}
+
+const LABEL_GAP = 64;
+const EDGE = 12;
+
+/** The 3D view: mounts the engine, owns the selection label and the camera buttons. */
+export default function HeartViewport({
+  modelUrl,
+  structures,
+  selectedId,
+  onSelect,
+  onStateChange,
+  reducedMotion,
+  createViewer = createHeartViewer,
+}: HeartViewportProps) {
+  const stageRef = useRef<HTMLDivElement>(null);
+  const labelRef = useRef<HTMLDivElement>(null);
+  const lineRef = useRef<SVGLineElement>(null);
+  const dotRef = useRef<SVGCircleElement>(null);
+  const viewerRef = useRef<HeartViewer | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const [state, setState] = useState<ViewerState>("loading");
+  const [detail, setDetail] = useState<string>();
+  const [progress, setProgress] = useState<number | null>(0);
+
+  // Latest values for the engine callbacks, which are created once per engine instance.
+  const latest = useRef({ onSelect, onStateChange, reducedMotion, selectedId });
+  useEffect(() => {
+    latest.current = { onSelect, onStateChange, reducedMotion, selectedId };
+  });
+
+  const placeLabel = useCallback((anchor: LabelAnchor | null) => {
+    const stage = stageRef.current;
+    const label = labelRef.current;
+    const line = lineRef.current;
+    const dot = dotRef.current;
+    if (!stage || !label || !line || !dot) return;
+    if (!anchor) {
+      label.hidden = true;
+      line.style.display = dot.style.display = "none";
+      return;
+    }
+    label.hidden = false;
+    // No marker or leader line unless there is something to point at: an unavailable anchor is outside the view, and an
+    // unclear one is a sliver thinner than the marker, which would look as if it marked whatever surrounds it. (An
+    // occluded anchor keeps its dashed line to where the structure is hidden.)
+    const pointable = anchor.state === "visible" || anchor.state === "occluded";
+    line.style.display = dot.style.display = pointable ? "" : "none";
+    label.classList.toggle("is-occluded", anchor.state === "occluded");
+    label.classList.toggle("is-unclear", anchor.state === "unclear");
+    label.classList.toggle("is-unavailable", anchor.state === "unavailable");
+    const width = stage.clientWidth;
+    const height = stage.clientHeight;
+    let dx = anchor.x - anchor.centreX;
+    let dy = anchor.y - anchor.centreY;
+    const length = Math.hypot(dx, dy);
+    if (length < 8) {
+      dx = 0.92;
+      dy = -0.4;
+    } else {
+      dx /= length;
+      dy /= length;
+    }
+    const boxW = label.offsetWidth;
+    const boxH = label.offsetHeight;
+    const endX = anchor.x + dx * LABEL_GAP;
+    const endY = anchor.y + dy * LABEL_GAP;
+    const clampX = (x: number) => Math.min(Math.max(x, EDGE), width - boxW - EDGE);
+    const clampY = (y: number) => Math.min(Math.max(y, EDGE), height - boxH - EDGE);
+    let left = clampX(dx >= 0 ? endX : endX - boxW);
+    let top = clampY(endY - boxH / 2);
+    let lineX = dx >= 0 ? left : left + boxW;
+    let lineY = Math.min(Math.max(endY, top + 6), top + boxH - 6);
+    const covers = (l: number, t: number) =>
+      anchor.x > l - 8 && anchor.x < l + boxW + 8 && anchor.y > t - 8 && anchor.y < t + boxH + 8;
+    if (covers(left, top)) {
+      // Not enough room beside the anchor (narrow screens): put the label above or below it instead.
+      const below = clampY(anchor.y + LABEL_GAP * 0.6);
+      const above = clampY(anchor.y - LABEL_GAP * 0.6 - boxH);
+      left = clampX(anchor.x - boxW / 2);
+      top = dy >= 0 && !covers(left, below) ? below : covers(left, above) ? below : above;
+      lineX = Math.min(Math.max(anchor.x, left + 6), left + boxW - 6);
+      lineY = top > anchor.y ? top : top + boxH;
+    }
+    label.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px)`;
+    line.setAttribute("x1", anchor.x.toFixed(1));
+    line.setAttribute("y1", anchor.y.toFixed(1));
+    line.setAttribute("x2", lineX.toFixed(1));
+    line.setAttribute("y2", lineY.toFixed(1));
+    dot.setAttribute("cx", anchor.x.toFixed(1));
+    dot.setAttribute("cy", anchor.y.toFixed(1));
+    // Full precision for tools that need to hit the anchor exactly; the drawing above is rounded for display only.
+    label.dataset.anchorX = String(anchor.x);
+    label.dataset.anchorY = String(anchor.y);
+    label.dataset.anchorState = anchor.state;
+    label.dataset.anchorMargin = String(anchor.marginPx);
+    label.dataset.anchorSettled = String(anchor.settled);
+    // At rest only: where a click selects this structure from an empty selection (it is not lifted then).
+    if (anchor.home) {
+      label.dataset.homeX = String(anchor.home.x);
+      label.dataset.homeY = String(anchor.home.y);
+      label.dataset.homeMargin = String(anchor.home.marginPx);
+    } else {
+      delete label.dataset.homeX;
+      delete label.dataset.homeY;
+      delete label.dataset.homeMargin;
+    }
+  }, []);
+
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    setState("loading");
+    setProgress(0);
+    const viewer = createViewer(stage, {
+      modelUrl,
+      structures,
+      reducedMotion: latest.current.reducedMotion,
+      callbacks: {
+        onState(next, message) {
+          setState(next);
+          setDetail(message);
+          latest.current.onStateChange?.(next);
+        },
+        onProgress(fraction) {
+          setProgress(fraction === null ? null : Math.round(fraction * 100) / 100);
+        },
+        onSelect(id) {
+          latest.current.onSelect(id);
+        },
+        onAnchor: placeLabel,
+      },
+    });
+    viewerRef.current = viewer;
+    viewer.select(latest.current.selectedId);
+    return () => {
+      viewer.dispose();
+      viewerRef.current = null;
+    };
+  }, [attempt, createViewer, modelUrl, structures, placeLabel]);
+
+  useEffect(() => {
+    viewerRef.current?.select(selectedId);
+  }, [selectedId]);
+
+  useEffect(() => {
+    viewerRef.current?.setReducedMotion(reducedMotion);
+  }, [reducedMotion]);
+
+  const selected = structures.find((s) => s.id === selectedId);
+  const ready = state === "ready";
+
+  return (
+    <div className="hx-viewport" data-viewer-state={state}>
+      <div ref={stageRef} className="hx-stage">
+        <svg className="hx-leader" aria-hidden="true">
+          <line ref={lineRef} style={{ display: "none" }} />
+          <circle ref={dotRef} r="3.5" style={{ display: "none" }} />
+        </svg>
+        <div ref={labelRef} className="hx-label" hidden aria-hidden="true" data-testid="hx-label">
+          <span className="hx-label-name">{selected?.name}</span>
+          <span className="hx-label-hint hx-label-hint--occluded">Hidden behind other structures from this angle</span>
+          <span className="hx-label-hint hx-label-hint--unclear">
+            Not clearly visible from this angle. Rotate the heart to locate it.
+          </span>
+          <span className="hx-label-hint hx-label-hint--unavailable">Outside the current view</span>
+        </div>
+      </div>
+
+      {ready && (
+        <>
+          <p className="hx-hint" aria-hidden="true">
+            <span className="hx-hint-pointer">Drag to rotate · Scroll to zoom · Right-drag to pan</span>
+            <span className="hx-hint-touch">Drag to rotate · Pinch to zoom · Two fingers to pan</span>
+          </p>
+          <div className="hx-controls" role="group" aria-label="View controls">
+            <button type="button" onClick={() => viewerRef.current?.resetView()} aria-label="Reset view" title="Reset view">
+              <RotateCcw aria-hidden="true" size={18} strokeWidth={1.75} />
+            </button>
+            <button type="button" onClick={() => viewerRef.current?.zoom(1)} aria-label="Zoom in" title="Zoom in">
+              <ZoomIn aria-hidden="true" size={18} strokeWidth={1.75} />
+            </button>
+            <button type="button" onClick={() => viewerRef.current?.zoom(-1)} aria-label="Zoom out" title="Zoom out">
+              <ZoomOut aria-hidden="true" size={18} strokeWidth={1.75} />
+            </button>
+          </div>
+        </>
+      )}
+
+      {state === "loading" && (
+        <div className="hx-overlay" role="status">
+          <p>Loading the heart model{progress !== null && progress > 0 ? ` (${Math.round(progress * 100)}%)` : ""}…</p>
+          <div className="hx-progress" aria-hidden="true">
+            <span style={{ transform: `scaleX(${progress ?? 0.3})` }} />
+          </div>
+        </div>
+      )}
+      {state === "error" && (
+        <div className="hx-overlay" role="alert">
+          <p className="hx-overlay-title">The 3D model could not be shown.</p>
+          {detail && <p>{detail}</p>}
+          <p>The list of structures still works.</p>
+          <button type="button" className="cv-btn cv-btn--secondary" onClick={() => setAttempt((n) => n + 1)}>
+            Try again
+          </button>
+        </div>
+      )}
+      {state === "unsupported" && (
+        <div className="hx-overlay" role="status">
+          <p className="hx-overlay-title">This browser cannot show the 3D view.</p>
+          <p>It needs WebGL 2, which is turned off or not available here. You can still browse the structures in the list.</p>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -17,7 +17,7 @@ import { PREDICTION_AVAILABILITY, UNAVAILABLE_CODE } from "../../lib/predictionA
 import { MotionProvider } from "../../components/motion/MotionProvider";
 import { AnimatedNumber } from "../../components/motion/AnimatedNumber";
 import { RouteTransition } from "../../components/motion/RouteTransition";
-import { AppSidebar, MobileNav } from "../../components/shell/AppNav";
+import { AppShell } from "../../components/shell/AppNav";
 import { NAV_BACK, collapse, panelSwap, revealGroup, revealItem } from "../../lib/motion";
 import { describeEstimate } from "../../lib/clinicalFormat";
 import { TimeoutError, withTimeout } from "../../lib/async";
@@ -845,17 +845,12 @@ function AssessmentForm() {
 
   return (
     <MotionProvider>
+    <AppShell>
     <div className="ax-shell">
       {/* ═══════════════════════════════════════════════════════════════════════
-          1. LEFT SIDEBAR (Reference Layout + Reference Image 2 Artwork)
-          ═══════════════════════════════════════════════════════════════════════ */}
-      <AppSidebar />
-
-      {/* ═══════════════════════════════════════════════════════════════════════
-          2. MAIN COLUMN (Center Area + Right Summary Rail)
+          MAIN COLUMN (Center Area + Right Summary Rail); navigation comes from the shared AppShell
           ═══════════════════════════════════════════════════════════════════════ */}
       <main className="ax-main-col">
-        <MobileNav />
         {/* Top Navigation Bar */}
         <header className="ax-topbar">
           <Link href="/" transitionTypes={BACK} className="ax-topbar-back">
@@ -1794,6 +1789,7 @@ function AssessmentForm() {
         </div>
       </main>
     </div>
+    </AppShell>
     </MotionProvider>
   );
 }

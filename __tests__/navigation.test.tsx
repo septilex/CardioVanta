@@ -1,10 +1,11 @@
 /**
- * The four app sections are real, linked pages: the sidebar and mobile bar link to each one,
- * the active section is marked, and the Research and About pages render their content.
+ * The sidebar shows the six main sections. Available modules link to real pages; planned ones are marked
+ * "Coming Soon" and are not links. The current section and page are marked, and the Research and About pages render.
  */
 import React from 'react';
-import { render, screen, within } from '@testing-library/react';
-import { AppSidebar, MobileNav, NAV_ITEMS } from '../src/components/shell/AppNav';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { AppShell, AppSidebar } from '../src/components/shell/AppNav';
+import { NAV_SECTIONS } from '../src/components/shell/navigation';
 import ResearchPage from '../src/app/research/page';
 import AboutPage from '../src/app/about/page';
 
@@ -14,52 +15,141 @@ jest.mock('next/navigation', () => ({
   usePathname: () => mockPath,
 }));
 
-const EXPECTED = [
-  ['Overview', '/'],
-  ['Heart Analysis', '/assessment'],
-  ['Research', '/research'],
-  ['About', '/about'],
-] as const;
+const SECTIONS = [
+  'Cardiovascular Assessment',
+  '3D Heart Explorer',
+  'Heart Health Knowledge Centre',
+  'AI Heart Assistant',
+  'Global Cardiovascular Intelligence',
+  'Research Studio',
+];
+
+const nav = () => screen.getByRole('navigation', { name: 'Main Navigation' });
+const toggle = (name: string) => within(nav()).getByRole('button', { name: new RegExp(`^${name}`) });
 
 describe('Sidebar navigation', () => {
-  it('links every section to its route (no inert items)', () => {
-    render(<AppSidebar />);
-    const nav = screen.getByRole('navigation', { name: 'Main Navigation' });
-    const links = within(nav).getAllByRole('link');
-    expect(links.map((l) => [l.textContent, l.getAttribute('href')])).toEqual(EXPECTED);
-    expect(nav.querySelectorAll('div.ax-nav-item')).toHaveLength(0);
+  beforeEach(() => {
+    mockPath = '/';
   });
+
+  it('shows the six main sections in order, each as an expandable control', () => {
+    render(<AppSidebar />);
+    const toggles = within(nav()).getAllByRole('button');
+    expect(toggles.map((b) => b.querySelector('.cv-nav-label')?.textContent)).toEqual(SECTIONS);
+    for (const b of toggles) expect(b).toHaveAttribute('aria-expanded', 'false');
+    expect(NAV_SECTIONS.map((s) => s.label)).toEqual(SECTIONS);
+  });
+
+  it('expands and collapses a section', () => {
+    render(<AppSidebar />);
+    const research = toggle('Research Studio');
+    fireEvent.click(research);
+    expect(research).toHaveAttribute('aria-expanded', 'true');
+    const panel = document.getElementById(research.getAttribute('aria-controls')!)!;
+    expect(panel).toBeVisible();
+    fireEvent.click(research);
+    expect(research).toHaveAttribute('aria-expanded', 'false');
+    expect(panel).not.toBeVisible();
+  });
+
+  it('links only the modules that exist; planned ones say Coming Soon', () => {
+    render(<AppSidebar />);
+    fireEvent.click(toggle('Research Studio'));
+    const panel = document.getElementById('cv-nav-research')!;
+    expect(within(panel).getAllByRole('link').map((l) => [l.textContent, l.getAttribute('href')])).toEqual([
+      ['Research & Evidence', '/research'],
+      ['Model Evaluations', '/research/evaluations'],
+    ]);
+    for (const name of ['Dataset Explorer', 'Model Laboratory', 'Research Projects', 'Literature Library', 'Publications']) {
+      const item = within(panel).getByText(name);
+      expect(item.closest('a')).toBeNull();
+      expect(item).toHaveTextContent('Coming Soon');
+    }
+  });
+
+  it.each(['Heart Health Knowledge Centre', 'AI Heart Assistant', 'Global Cardiovascular Intelligence'])(
+    'marks %s as coming soon without linking anywhere',
+    (name) => {
+      render(<AppSidebar />);
+      const button = toggle(name);
+      expect(button).toHaveTextContent('Soon');
+      fireEvent.click(button);
+      const panel = document.getElementById(button.getAttribute('aria-controls')!)!;
+      expect(panel).toHaveTextContent('Coming Soon');
+      expect(within(panel).queryAllByRole('link')).toHaveLength(0);
+    }
+  );
 
   it.each([
-    ['/assessment', 'Heart Analysis'],
-    ['/research', 'Research'],
-    ['/about', 'About'],
-  ])('marks %s as the current page', (path, label) => {
+    ['/assessment', 'Cardiovascular Assessment', 'Assessment Studio'],
+    ['/about', 'Cardiovascular Assessment', 'How the Estimate Works'],
+    ['/research', 'Research Studio', 'Research & Evidence'],
+    ['/research/evaluations', 'Research Studio', 'Model Evaluations'],
+    ['/explorer', '3D Heart Explorer', 'Heart Explorer'],
+  ])('on %s opens %s and marks %s as the current page', (path, section, page) => {
     mockPath = path;
     render(<AppSidebar />);
-    const nav = screen.getByRole('navigation', { name: 'Main Navigation' });
-    const current = within(nav).getAllByRole('link').filter((l) => l.getAttribute('aria-current') === 'page');
-    expect(current.map((l) => l.textContent)).toEqual([label]);
-    expect(current[0]).toHaveClass('ax-nav-active');
+    expect(toggle(section)).toHaveAttribute('aria-expanded', 'true');
+    expect(toggle(section).closest('li')).toHaveClass('is-active');
+    const current = within(nav()).getAllByRole('link').filter((l) => l.getAttribute('aria-current') === 'page');
+    expect(current.map((l) => l.textContent)).toEqual([page]);
   });
 
-  it('does not mark Overview as current inside the app', () => {
-    mockPath = '/research';
+  it('shows the section and page in the header and opens the drawer from the menu button', () => {
+    mockPath = '/research/evaluations';
+    render(<AppShell>content</AppShell>);
+    expect(screen.getByRole('banner')).toHaveTextContent('Research Studio/Model Evaluations');
+    const menu = screen.getByRole('button', { name: 'Open navigation' });
+    fireEvent.click(menu);
+    expect(menu).toHaveAttribute('aria-expanded', 'true');
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Close navigation' }), { key: 'Escape' });
+    expect(menu).toHaveAttribute('aria-expanded', 'false');
+  });
+});
+
+describe('Expandable sidebar', () => {
+  beforeEach(() => {
+    mockPath = '/';
+    localStorage.clear();
+    jest.useFakeTimers();
+  });
+  afterEach(() => jest.useRealTimers());
+
+  const rail = () => document.querySelector('.cv-rail')!;
+
+  it('expands after the pointer rests on it and collapses when it leaves', () => {
     render(<AppSidebar />);
-    expect(screen.getByRole('link', { name: 'Overview' })).not.toHaveAttribute('aria-current');
+    expect(rail()).toHaveAttribute('data-expanded', 'false');
+    fireEvent.mouseEnter(rail());
+    expect(rail()).toHaveAttribute('data-expanded', 'false');
+    act(() => { jest.advanceTimersByTime(400); });
+    expect(rail()).toHaveAttribute('data-expanded', 'true');
+    fireEvent.mouseLeave(rail());
+    act(() => { jest.advanceTimersByTime(400); });
+    expect(rail()).toHaveAttribute('data-expanded', 'false');
   });
 
-  it('offers the same four sections on narrow screens', () => {
-    mockPath = '/about';
-    render(<MobileNav />);
-    const nav = screen.getByRole('navigation', { name: 'Sections' });
-    const links = within(nav).getAllByRole('link');
-    expect(links.map((l) => [l.textContent, l.getAttribute('href')])).toEqual(EXPECTED);
-    expect(within(nav).getByRole('link', { name: 'About' })).toHaveAttribute('aria-current', 'page');
+  it('shows a tooltip for a collapsed icon, naming unfinished sections as Coming Soon', () => {
+    render(<AppSidebar />);
+    fireEvent.mouseEnter(toggle('AI Heart Assistant'));
+    expect(screen.getByText('AI Heart Assistant (Coming Soon)')).toHaveClass('cv-tip');
+    fireEvent.mouseLeave(toggle('AI Heart Assistant'));
+    expect(document.querySelector('.cv-tip')).toBeNull();
   });
 
-  it('keeps the section list in one place', () => {
-    expect(NAV_ITEMS.map((i) => [i.label, i.href])).toEqual(EXPECTED);
+  it('keeps itself open while pinned and remembers the choice', () => {
+    render(<AppShell>content</AppShell>);
+    const pin = screen.getByRole('button', { name: 'Pin sidebar open' });
+    expect(pin).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(pin);
+    expect(screen.getByRole('button', { name: 'Unpin sidebar' })).toHaveAttribute('aria-pressed', 'true');
+    expect(rail()).toHaveAttribute('data-expanded', 'true');
+    expect(localStorage.getItem('cv-sidebar-pinned')).toBe('1');
+    fireEvent.mouseLeave(rail());
+    act(() => { jest.advanceTimersByTime(400); });
+    expect(rail()).toHaveAttribute('data-expanded', 'true');
+    fireEvent.click(screen.getByRole('button', { name: 'Unpin sidebar' }));
+    expect(rail()).toHaveAttribute('data-expanded', 'false');
   });
 });
 
@@ -130,7 +220,7 @@ describe('About page', () => {
     ).toBeInTheDocument();
   });
 
-  it('links on to Research, Heart Analysis and Overview', () => {
+  it('links on to Research, the assessment and Overview', () => {
     render(<AboutPage />);
     const next = screen.getByRole('navigation', { name: 'Continue' });
     expect(within(next).getAllByRole('link').map((l) => l.getAttribute('href'))).toEqual(['/research', '/assessment', '/']);

@@ -1,0 +1,375 @@
+/**
+ * The 3D Heart Explorer works without the canvas: the structure list selects and clears, the details and the live
+ * region follow, and selections made in the 3D view flow back. The viewport mounts the engine, places the label,
+ * offers camera buttons, and recovers from a failed load. WebGL itself is exercised in the browser check
+ * (scripts/verify_heart_explorer.cjs), not in jsdom.
+ */
+import React from 'react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { HeartExplorer } from '../src/app/explorer/HeartExplorer';
+import type { HeartViewportProps } from '../src/app/explorer/HeartViewport';
+import HeartViewport from '../src/app/explorer/HeartViewport';
+import { HEART_MANIFEST } from '../src/lib/explorer/manifest';
+import type { HeartViewer, ViewerOptions } from '../src/lib/explorer/types';
+
+jest.mock('../src/lib/explorer/engine/HeartViewerEngine', () => ({
+  createHeartViewer: () => {
+    throw new Error('the real engine must not run in jsdom');
+  },
+}));
+
+let viewportProps: HeartViewportProps | null = null;
+function FakeViewport(props: HeartViewportProps) {
+  React.useEffect(() => {
+    viewportProps = props;
+  });
+  return <div data-testid="viewport" data-selected={props.selectedId ?? ''} />;
+}
+
+const structures = HEART_MANIFEST.structures;
+const list = () => screen.getByRole('navigation', { name: 'Heart structures' });
+const item = (name: string) => within(list()).getByRole('button', { name });
+const live = () => screen.getByRole('status');
+
+describe('HeartExplorer', () => {
+  beforeEach(() => {
+    viewportProps = null;
+  });
+
+  it('lists every mapped structure once, grouped by category', () => {
+    render(<HeartExplorer Viewport={FakeViewport} />);
+    expect(within(list()).getAllByRole('button')).toHaveLength(structures.length);
+    expect(within(list()).getAllByRole('heading').map((h) => h.textContent)).toEqual([
+      'Chambers',
+      'Great vessels',
+      'Coronary arteries',
+      'Cardiac veins',
+    ]);
+    for (const s of structures) expect(item(s.name)).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('selects from the list, shows the details, announces it and tells the viewport', () => {
+    render(<HeartExplorer Viewport={FakeViewport} />);
+    fireEvent.click(item('Left ventricle'));
+    expect(item('Left ventricle')).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('heading', { level: 2, name: 'Left ventricle' })).toBeInTheDocument();
+    expect(screen.getByText('VH_M_heart_left_ventricle')).toBeInTheDocument();
+    expect(live()).toHaveTextContent('Selected: Left ventricle');
+    expect(screen.getByTestId('viewport')).toHaveAttribute('data-selected', 'left-ventricle');
+  });
+
+  it('changes the selection and clears it from the list, the button and the 3D view', () => {
+    render(<HeartExplorer Viewport={FakeViewport} />);
+    fireEvent.click(item('Right atrium'));
+    fireEvent.click(item('Pulmonary trunk'));
+    expect(item('Right atrium')).toHaveAttribute('aria-pressed', 'false');
+    expect(item('Pulmonary trunk')).toHaveAttribute('aria-pressed', 'true');
+
+    fireEvent.click(item('Pulmonary trunk'));
+    expect(screen.getByRole('heading', { level: 2, name: 'No structure selected' })).toBeInTheDocument();
+    expect(live()).toHaveTextContent('Selection cleared');
+
+    fireEvent.click(item('Coronary sinus'));
+    fireEvent.click(screen.getByRole('button', { name: 'Clear selection' }));
+    expect(screen.getByTestId('viewport')).toHaveAttribute('data-selected', '');
+
+    act(() => viewportProps!.onSelect('right-coronary-artery'));
+    expect(item('Right coronary artery')).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText(/ends within 0\.2 mm of the aortic root/)).toBeInTheDocument();
+    act(() => viewportProps!.onSelect(null));
+    expect(item('Right coronary artery')).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('keeps the list usable when the 3D view is unavailable', () => {
+    render(<HeartExplorer Viewport={FakeViewport} />);
+    act(() => viewportProps!.onStateChange!('unsupported'));
+    expect(screen.getByText(/3D view is not available/)).toBeInTheDocument();
+    fireEvent.click(item('Arch of aorta'));
+    expect(screen.getByRole('heading', { level: 2, name: 'Arch of aorta' })).toBeInTheDocument();
+  });
+
+  it('credits the source under CC BY 4.0, states the limits and lists what is left out', () => {
+    render(<HeartExplorer Viewport={FakeViewport} />);
+    const credit = screen.getByRole('contentinfo');
+    expect(credit).toHaveTextContent('CC BY 4.0');
+    expect(credit).toHaveTextContent('Kristen Browne and Heidi Schlehlein');
+    expect(credit).toHaveTextContent('not a diagnosis');
+    expect(credit).toHaveTextContent('have not been reviewed by an anatomy expert');
+    expect(within(credit).getByRole('link', { name: 'CC BY 4.0' })).toHaveAttribute(
+      'href',
+      'https://creativecommons.org/licenses/by/4.0/'
+    );
+    expect(credit).toHaveTextContent('Circumflex artery.');
+    expect(credit).toHaveTextContent('The Human Reference Atlas does not endorse CardioVanta.');
+  });
+
+  it('lists 32 structures with the aortic root among the great vessels', () => {
+    render(<HeartExplorer Viewport={FakeViewport} />);
+    expect(within(list()).getAllByRole('button')).toHaveLength(32);
+    const great = screen.getByRole('heading', { level: 3, name: 'Great vessels' }).closest('section')!;
+    expect(within(great).getByRole('button', { name: 'Aortic root' })).toHaveAttribute('data-structure-id', 'aortic-root');
+  });
+
+  it('selects the aortic root from the list and shows its source and limits', () => {
+    render(<HeartExplorer Viewport={FakeViewport} />);
+    fireEvent.click(item('Aortic root'));
+    expect(item('Aortic root')).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('heading', { level: 2, name: 'Aortic root' })).toBeInTheDocument();
+    expect(screen.getByText('Great vessel')).toBeInTheDocument();
+    expect(screen.getByText('VH_M_aortic_valve')).toBeInTheDocument();
+    const details = screen.getByRole('heading', { level: 2, name: 'Aortic root' }).closest('section')!;
+    expect(details).toHaveTextContent('“aortic valve” (UBERON:0002137), shown here as “Aortic root”.');
+    expect(details).toHaveTextContent('Individual valve cusps and sinuses are not separately resolved');
+    expect(details).toHaveTextContent('has not been confirmed');
+    expect(details).toHaveTextContent('Not reviewed by a qualified anatomist');
+    expect(live()).toHaveTextContent('Selected: Aortic root');
+    expect(screen.getByTestId('viewport')).toHaveAttribute('data-selected', 'aortic-root');
+  });
+
+  it('follows an aortic-root selection made in the 3D view', () => {
+    render(<HeartExplorer Viewport={FakeViewport} />);
+    act(() => viewportProps!.onSelect('aortic-root'));
+    expect(item('Aortic root')).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('heading', { level: 2, name: 'Aortic root' })).toBeInTheDocument();
+    act(() => viewportProps!.onSelect(null));
+    expect(item('Aortic root')).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('shows the corrected LAD name and keeps the source label traceable', () => {
+    render(<HeartExplorer Viewport={FakeViewport} />);
+    fireEvent.click(item('Left anterior descending artery'));
+    const details = screen.getByRole('heading', { level: 2, name: 'Left anterior descending artery' }).closest('section')!;
+    expect(details).toHaveTextContent('VH_M_left_anterior_descending_artery');
+    expect(details).toHaveTextContent(
+      '“Anterior descending branch of left pulmonary artery” (FMA:8636), shown here as “Left anterior descending artery”.'
+    );
+    // Structures whose display name matches the source carry no correction line.
+    fireEvent.click(item('Left ventricle'));
+    expect(screen.getByRole('heading', { level: 2, name: 'Left ventricle' }).closest('section')!).not.toHaveTextContent(
+      'shown here as'
+    );
+  });
+
+  it('discloses the missing circumflex, epicardial fat, post-mortem geometry and illustrative colours', () => {
+    render(<HeartExplorer Viewport={FakeViewport} />);
+    const credit = screen.getByRole('contentinfo');
+    const circumflex =
+      'The circumflex artery is not represented in this male reference model. No replacement geometry has been added.';
+    expect(within(credit).getByText('Circumflex artery.').closest('li')).toHaveTextContent(circumflex);
+    expect(within(credit).getByText('Epicardial fat.').closest('li')).toHaveTextContent(
+      'Epicardial fat is not represented in the source model'
+    );
+    expect(within(credit).getByText('Post-mortem reference geometry.').closest('li')).toHaveTextContent(
+      'Its cardiac phase and preservation state are unknown'
+    );
+    const colours = 'Colours are illustrative educational conventions, not the natural tissue colours of a living heart.';
+    expect(within(credit).getByText('Illustrative colours.').closest('li')).toHaveTextContent(colours);
+    // The colour statement is also shown outside the collapsed limitations list.
+    expect(credit.querySelector('p')).toHaveTextContent(colours);
+    expect(within(credit).getByText(/Model limitations/)).toBeInTheDocument();
+    // The coronary entries point at the same limit without implying the donor lacked the artery.
+    fireEvent.click(item('Left coronary artery (main stem)'));
+    const lca = screen.getByRole('heading', { level: 2, name: 'Left coronary artery (main stem)' }).closest('section')!;
+    expect(lca).toHaveTextContent('the circumflex artery is not represented in this male reference model');
+    fireEvent.click(item('Posterior descending artery'));
+    const pda = screen.getByRole('heading', { level: 2, name: 'Posterior descending artery' }).closest('section')!;
+    expect(pda).toHaveTextContent('does not show a complete coronary dominance pattern');
+    expect(credit).not.toHaveTextContent(/donor (had|lacked) no circumflex/i);
+  });
+});
+
+describe('HeartViewport', () => {
+  type FakeViewer = HeartViewer & { options: ViewerOptions; [k: string]: unknown };
+  let viewers: FakeViewer[];
+  const factory = (container: HTMLElement, options: ViewerOptions): HeartViewer => {
+    const viewer = {
+      options,
+      container,
+      select: jest.fn(),
+      resetView: jest.fn(),
+      zoom: jest.fn(),
+      setReducedMotion: jest.fn(),
+      dispose: jest.fn(),
+    } as unknown as FakeViewer;
+    viewers.push(viewer);
+    return viewer;
+  };
+  const renderViewport = (overrides: Partial<HeartViewportProps> = {}) => {
+    const props: HeartViewportProps = {
+      modelUrl: HEART_MANIFEST.asset.url,
+      structures,
+      selectedId: null,
+      onSelect: jest.fn(),
+      reducedMotion: false,
+      createViewer: factory,
+      ...overrides,
+    };
+    const result = render(<HeartViewport {...props} />);
+    return { ...result, props };
+  };
+
+  beforeEach(() => {
+    viewers = [];
+  });
+
+  it('mounts one engine, passes selection and motion preference, and disposes it on unmount', () => {
+    const { rerender, unmount, props } = renderViewport({ reducedMotion: true });
+    expect(viewers).toHaveLength(1);
+    expect(viewers[0].options.modelUrl).toBe(HEART_MANIFEST.asset.url);
+    expect(viewers[0].options.reducedMotion).toBe(true);
+    rerender(<HeartViewport {...props} selectedId="left-atrium" reducedMotion={false} />);
+    expect(viewers[0].select).toHaveBeenLastCalledWith('left-atrium');
+    expect(viewers[0].setReducedMotion).toHaveBeenLastCalledWith(false);
+    expect(viewers).toHaveLength(1);
+    unmount();
+    expect(viewers[0].dispose).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows camera buttons once ready and sends them to the engine', () => {
+    renderViewport();
+    expect(screen.queryByRole('button', { name: 'Reset view' })).toBeNull();
+    act(() => viewers[0].options.callbacks.onState('ready'));
+    fireEvent.click(screen.getByRole('button', { name: 'Zoom in' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Zoom out' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Reset view' }));
+    expect(viewers[0].zoom).toHaveBeenNthCalledWith(1, 1);
+    expect(viewers[0].zoom).toHaveBeenNthCalledWith(2, -1);
+    expect(viewers[0].resetView).toHaveBeenCalledTimes(1);
+  });
+
+  it('places the label at the anchor with a leader line and hides it when the selection clears', () => {
+    const { rerender, props } = renderViewport();
+    rerender(<HeartViewport {...props} selectedId="left-ventricle" />);
+    const label = screen.getByTestId('hx-label');
+    expect(label).toHaveTextContent('Left ventricle');
+    const anchor = { x: 200, y: 150, centreX: 100, centreY: 150, marginPx: 3, settled: true };
+    act(() => viewers[0].options.callbacks.onAnchor({ ...anchor, state: 'visible' }));
+    expect(label).toBeVisible();
+    expect(label).toHaveAttribute('data-anchor-x', '200');
+    expect(label).toHaveAttribute('data-anchor-state', 'visible');
+    expect(label).toHaveAttribute('data-anchor-margin', '3');
+    expect(label).toHaveAttribute('data-anchor-settled', 'true');
+    const line = document.querySelector<SVGLineElement>('.hx-leader line')!;
+    expect(line.getAttribute('x1')).toBe('200.0');
+    expect(label).not.toHaveClass('is-occluded');
+    act(() => viewers[0].options.callbacks.onAnchor({ ...anchor, state: 'occluded', marginPx: 0 }));
+    expect(label).toHaveClass('is-occluded');
+    expect(label).not.toHaveClass('is-unavailable');
+    expect(label).toHaveAttribute('data-anchor-state', 'occluded');
+    expect(line.style.display).toBe('');
+    act(() => viewers[0].options.callbacks.onAnchor(null));
+    expect(label).not.toBeVisible();
+  });
+
+  it('keeps the anchor at full precision for tools while drawing it rounded', () => {
+    const { rerender, props } = renderViewport();
+    rerender(<HeartViewport {...props} selectedId="small-cardiac-vein" />);
+    const label = screen.getByTestId('hx-label');
+    // The Phase 2A failure: 393.2205 hit the vein but the rounded 393.2 hit the inferior vena cava.
+    act(() =>
+      viewers[0].options.callbacks.onAnchor({
+        x: 393.2204689581793,
+        y: 492.93190621591845,
+        centreX: 468,
+        centreY: 310,
+        state: 'visible',
+        marginPx: 1.5,
+        settled: false,
+      })
+    );
+    expect(Number(label.dataset.anchorX)).toBe(393.2204689581793);
+    expect(Number(label.dataset.anchorY)).toBe(492.93190621591845);
+    expect(label).toHaveAttribute('data-anchor-settled', 'false');
+    expect(document.querySelector('.hx-leader line')!.getAttribute('x1')).toBe('393.2');
+  });
+
+  it('says when the selected structure is outside the view and drops the leader line', () => {
+    const { rerender, props } = renderViewport();
+    rerender(<HeartViewport {...props} selectedId="left-ventricle" />);
+    const label = screen.getByTestId('hx-label');
+    act(() =>
+      viewers[0].options.callbacks.onAnchor({
+        x: -400,
+        y: 150,
+        centreX: 100,
+        centreY: 150,
+        state: 'unavailable',
+        marginPx: 0,
+        settled: true,
+      })
+    );
+    expect(label).toBeVisible();
+    expect(label).toHaveClass('is-unavailable');
+    expect(label).not.toHaveClass('is-occluded');
+    expect(within(label).getByText('Outside the current view')).toBeInTheDocument();
+    expect(document.querySelector<SVGLineElement>('.hx-leader line')!.style.display).toBe('none');
+    expect(document.querySelector<SVGCircleElement>('.hx-leader circle')!.style.display).toBe('none');
+  });
+
+  it('says a sliver is not clearly visible instead of marking it, and keeps the selection', () => {
+    const { rerender, props } = renderViewport();
+    rerender(<HeartViewport {...props} selectedId="left-inferior-pulmonary-vein" />);
+    const label = screen.getByTestId('hx-label');
+    const line = document.querySelector<SVGLineElement>('.hx-leader line')!;
+    const dot = document.querySelector<SVGCircleElement>('.hx-leader circle')!;
+    const base = { x: 521.5, y: 288.5, centreX: 468, centreY: 310, settled: true };
+    // A zero-margin anchor (the review's front view of this vein): no marker that would sit on another vessel.
+    act(() => viewers[0].options.callbacks.onAnchor({ ...base, state: 'unclear', marginPx: 0, home: null }));
+    expect(label).toBeVisible();
+    expect(label).toHaveTextContent('Left inferior pulmonary vein');
+    expect(label).toHaveClass('is-unclear');
+    expect(label).not.toHaveClass('is-occluded');
+    expect(label).not.toHaveClass('is-unavailable');
+    expect(label).toHaveAttribute('data-anchor-state', 'unclear');
+    expect(
+      within(label).getByText('Not clearly visible from this angle. Rotate the heart to locate it.')
+    ).toBeInTheDocument();
+    expect(line.style.display).toBe('none');
+    expect(dot.style.display).toBe('none');
+    expect(label).not.toHaveAttribute('data-home-x');
+    // The selection itself is untouched: nothing was cleared or reported.
+    expect(props.onSelect).not.toHaveBeenCalled();
+
+    // The same structure from an angle where it is clearly visible: marker and line come back, the hint goes.
+    const home = { x: 325.25, y: 276.5, marginPx: 6 };
+    act(() =>
+      viewers[0].options.callbacks.onAnchor({ ...base, x: 325.8, y: 276.4, state: 'visible', marginPx: 6, home })
+    );
+    expect(label).not.toHaveClass('is-unclear');
+    expect(label).toHaveAttribute('data-anchor-state', 'visible');
+    expect(line.style.display).toBe('');
+    expect(dot.style.display).toBe('');
+    // The click target for an empty selection is published separately from the (lifted) label anchor.
+    expect(label).toHaveAttribute('data-home-x', '325.25');
+    expect(label).toHaveAttribute('data-home-y', '276.5');
+    expect(label).toHaveAttribute('data-home-margin', '6');
+    act(() => viewers[0].options.callbacks.onAnchor({ ...base, state: 'visible', marginPx: 6, settled: false }));
+    expect(label).not.toHaveAttribute('data-home-x');
+  });
+
+  it('reports selections made in the 3D view', () => {
+    const { props } = renderViewport();
+    act(() => viewers[0].options.callbacks.onSelect('superior-vena-cava'));
+    expect(props.onSelect).toHaveBeenCalledWith('superior-vena-cava');
+  });
+
+  it('shows load progress, then an error with a retry that starts a fresh engine', () => {
+    renderViewport();
+    act(() => viewers[0].options.callbacks.onProgress(0.42));
+    expect(screen.getByRole('status')).toHaveTextContent('Loading the heart model (42%)');
+    act(() => viewers[0].options.callbacks.onState('error', 'The model could not be downloaded (HTTP 404).'));
+    const alert = screen.getByRole('alert');
+    expect(alert).toHaveTextContent('HTTP 404');
+    expect(alert).toHaveTextContent('The list of structures still works.');
+    fireEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
+    expect(viewers[0].dispose).toHaveBeenCalledTimes(1);
+    expect(viewers).toHaveLength(2);
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('explains when WebGL 2 is unavailable', () => {
+    renderViewport();
+    act(() => viewers[0].options.callbacks.onState('unsupported'));
+    expect(screen.getByRole('status')).toHaveTextContent('This browser cannot show the 3D view');
+  });
+});

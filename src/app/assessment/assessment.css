@@ -40,9 +40,7 @@
   border-bottom: 1px solid var(--ax-topbar-border);
   background: rgba(248, 244, 239, 0.88);
   backdrop-filter: blur(10px);
-  position: sticky;
-  top: 0;
-  z-index: 30;
+  /* Scrolls with the page, under the shared AppShell header, which is the sticky one. */
 }
 
 .ax-topbar-back {

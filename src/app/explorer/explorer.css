@@ -1,0 +1,391 @@
+/* 3D Heart Explorer. Shell tokens come from app-shell.css; the viewport keeps its own deep, warm background. */
+.hx-main {
+  flex: 1 0 auto;
+}
+.hx {
+  --hx-stage-bg: radial-gradient(ellipse 70% 65% at 50% 44%, #2f2629 0%, #1f191b 58%, #151113 100%);
+  --hx-on-stage: #efe9e1;
+  --hx-on-stage-2: rgb(239 233 225 / 68%);
+  --hx-chamber: #8b4039;
+  --hx-great-vessel: #c4675d;
+  --hx-coronary-artery: #cf4538;
+  --hx-cardiac-vein: #6d64a6;
+  display: grid;
+  gap: 1.25rem;
+  padding: clamp(1.25rem, 1rem + 1vw, 2rem) var(--cv-page-x) 3rem;
+}
+
+/* ─── Intro ─── */
+.hx-intro {
+  display: grid;
+  gap: 0.4rem;
+  max-width: 46rem;
+}
+.hx-eyebrow {
+  margin: 0;
+  color: var(--cv-burgundy);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.hx-intro h1 {
+  margin: 0;
+  color: var(--cv-charcoal);
+  font-family: var(--cv-font-display), Georgia, serif;
+  font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.4rem);
+  line-height: 1.1;
+}
+.hx-intro p:last-child {
+  margin: 0;
+  color: var(--cv-ink-2);
+  line-height: 1.6;
+}
+
+/* ─── Layout ─── */
+.hx-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(17rem, 21rem);
+  gap: 1rem;
+  align-items: start;
+}
+
+/* ─── Viewport ─── */
+.hx-viewport {
+  position: relative;
+  height: clamp(26rem, calc(100dvh - 17.5rem), 54rem);
+  overflow: hidden;
+  border-radius: var(--cv-radius);
+  background: var(--hx-stage-bg);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 4%), var(--cv-shadow-md);
+  color: var(--hx-on-stage);
+}
+.hx-stage {
+  position: absolute;
+  inset: 0;
+}
+.hx-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  outline: none;
+}
+.hx-canvas:active {
+  cursor: grabbing;
+}
+.hx-canvas:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--cv-focus, #c94a5b);
+  border-radius: var(--cv-radius);
+}
+.hx-leader {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.hx-leader line {
+  stroke: var(--hx-on-stage);
+  stroke-width: 1;
+  stroke-opacity: 0.75;
+}
+.hx-leader circle {
+  fill: #1f191b;
+  stroke: var(--hx-on-stage);
+  stroke-width: 1.5;
+}
+.hx-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  gap: 0.1rem;
+  max-width: min(16rem, 60%);
+  padding: 0.45rem 0.7rem;
+  border-radius: var(--cv-radius-sm);
+  background: var(--cv-ivory);
+  box-shadow: 0 6px 18px -8px rgb(0 0 0 / 55%);
+  color: var(--cv-charcoal);
+  pointer-events: none;
+  will-change: transform;
+}
+.hx-label[hidden] {
+  display: none;
+}
+.hx-label-name {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.hx-label-hint {
+  display: none;
+  color: var(--cv-ink-3);
+  font-size: 0.75rem;
+}
+.hx-label.is-occluded .hx-label-hint--occluded,
+.hx-label.is-unclear .hx-label-hint--unclear,
+.hx-label.is-unavailable .hx-label-hint--unavailable {
+  display: block;
+}
+.hx-viewport:has(.hx-label.is-occluded) .hx-leader line {
+  stroke-dasharray: 3 3;
+}
+
+.hx-hint {
+  position: absolute;
+  top: 0.85rem;
+  left: 1rem;
+  margin: 0;
+  color: var(--hx-on-stage-2);
+  font-size: 0.75rem;
+  pointer-events: none;
+}
+.hx-hint-touch {
+  display: none;
+}
+@media (hover: none) {
+  .hx-hint-pointer {
+    display: none;
+  }
+  .hx-hint-touch {
+    display: inline;
+  }
+}
+
+.hx-controls {
+  position: absolute;
+  right: 0.85rem;
+  bottom: 0.85rem;
+  display: flex;
+  gap: 0.35rem;
+}
+.hx-controls button {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid rgb(239 233 225 / 16%);
+  border-radius: var(--cv-radius-sm);
+  background: rgb(20 16 18 / 62%);
+  color: var(--hx-on-stage);
+  cursor: pointer;
+  transition: background-color var(--cv-dur-fast, 150ms) ease, border-color var(--cv-dur-fast, 150ms) ease;
+}
+.hx-controls button:hover {
+  border-color: rgb(239 233 225 / 34%);
+  background: rgb(46 38 41 / 85%);
+}
+.hx-controls button:focus-visible {
+  outline: 2px solid var(--hx-on-stage);
+  outline-offset: 2px;
+}
+
+.hx-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.6rem;
+  padding: 1.5rem;
+  text-align: center;
+}
+.hx-overlay p {
+  max-width: 28rem;
+  margin: 0;
+  color: var(--hx-on-stage-2);
+  line-height: 1.5;
+}
+.hx-overlay .hx-overlay-title {
+  color: var(--hx-on-stage);
+  font-weight: 600;
+}
+.hx-progress {
+  width: 10rem;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 1px;
+  background: rgb(239 233 225 / 14%);
+}
+.hx-progress span {
+  display: block;
+  height: 100%;
+  background: var(--hx-on-stage);
+  transform-origin: left;
+  transition: transform 120ms linear;
+}
+
+/* ─── Side panel ─── */
+.hx-panel {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+.hx-details {
+  display: grid;
+  gap: 0.45rem;
+  padding: 1.1rem 1.2rem;
+  border: 1px solid var(--cv-line);
+  border-radius: var(--cv-radius);
+  background: var(--cv-paper);
+}
+.hx-details-kind {
+  margin: 0;
+  color: var(--cv-burgundy);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.hx-details h2 {
+  margin: 0;
+  color: var(--cv-charcoal);
+  font-family: var(--cv-font-display), Georgia, serif;
+  font-size: 1.35rem;
+  line-height: 1.2;
+}
+.hx-details-note {
+  margin: 0;
+  color: var(--cv-ink-2);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+.hx-details-source {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.4rem;
+  margin: 0;
+  color: var(--cv-ink-3);
+  font-size: 0.75rem;
+}
+.hx-details-source code {
+  overflow-wrap: anywhere;
+  font-size: 0.72rem;
+}
+.hx-clear {
+  justify-self: start;
+  margin-top: 0.2rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cv-burgundy);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.hx-list {
+  display: grid;
+  gap: 0.9rem;
+  max-height: calc(clamp(26rem, calc(100dvh - 17.5rem), 54rem) - 10rem);
+  overflow-y: auto;
+  padding: 0.9rem 0.6rem 0.9rem 0.9rem;
+  border: 1px solid var(--cv-line);
+  border-radius: var(--cv-radius);
+  background: var(--cv-paper);
+  overscroll-behavior: contain;
+}
+.hx-list h3 {
+  margin: 0 0 0.3rem 0.4rem;
+  color: var(--cv-ink-3);
+  font-family: var(--cv-font-body), system-ui, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.hx-list ul {
+  display: grid;
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hx-list button {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.42rem 0.5rem;
+  border: 0;
+  border-radius: var(--cv-radius-sm);
+  background: none;
+  color: var(--cv-charcoal);
+  font: inherit;
+  font-size: 0.875rem;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+}
+.hx-list button:hover {
+  background: var(--cv-hover);
+}
+.hx-list button[aria-pressed="true"] {
+  background: var(--cv-active);
+  color: var(--cv-burgundy-strong);
+  font-weight: 600;
+}
+.hx-swatch {
+  flex: none;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+}
+.hx-swatch--chamber { background: var(--hx-chamber); }
+.hx-swatch--great-vessel { background: var(--hx-great-vessel); }
+.hx-swatch--coronary-artery { background: var(--hx-coronary-artery); }
+.hx-swatch--cardiac-vein { background: var(--hx-cardiac-vein); }
+
+/* ─── Credit ─── */
+.hx-credit {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 62rem;
+  color: var(--cv-ink-3);
+  font-size: 0.8rem;
+  line-height: 1.55;
+}
+.hx-credit p {
+  margin: 0;
+}
+.hx-credit strong {
+  color: var(--cv-ink-2);
+}
+.hx-credit a {
+  color: var(--cv-ink-2);
+  text-underline-offset: 2px;
+}
+.hx-credit summary {
+  color: var(--cv-ink-2);
+  font-weight: 600;
+  cursor: pointer;
+}
+.hx-credit ul {
+  margin: 0.4rem 0 0;
+  padding-left: 1.1rem;
+}
+
+/* ─── Narrow screens: model on top, list below ─── */
+@media (max-width: 63.99rem) {
+  .hx-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hx-viewport {
+    height: clamp(20rem, 62svh, 34rem);
+  }
+  .hx-list {
+    max-height: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hx-progress span,
+  .hx-controls button {
+    transition: none;
+  }
+}

@@ -69,7 +69,9 @@ describe('Prediction containment (switch closed)', () => {
     // no form, no inputs, no submit control: nothing can be entered or submitted
     expect(container.querySelector('form')).toBeNull();
     expect(container.querySelectorAll('input, select, textarea')).toHaveLength(0);
-    expect(screen.queryByRole('button')).toBeNull();
+    // The shared app sidebar and header carry their own navigation buttons; the page itself has none.
+    const pageButtons = Array.from(container.querySelectorAll('button')).filter((b) => !b.closest('#cv-sidebar, .cv-header'));
+    expect(pageButtons).toHaveLength(0);
     expect(screen.queryByLabelText(/Age/i)).toBeNull();
     expect(screen.queryByLabelText(/Chest Pain Type/i)).toBeNull();
   });

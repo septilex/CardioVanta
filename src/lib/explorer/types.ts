@@ -1,0 +1,156 @@
+/** Shared types for the 3D Heart Explorer. The engine and the React layer only meet through these. */
+
+export type StructureCategory = "chamber" | "great-vessel" | "coronary-artery" | "cardiac-vein";
+
+/** One selectable structure, as written by scripts/explorer/build_heart_asset.py. */
+export interface AnatomyStructure {
+  id: string;
+  name: string;
+  category: StructureCategory;
+  /** Mesh (and node) names in the GLB; these are the original HRA mesh names. */
+  meshes: string[];
+  source: "heart" | "vasculature";
+  /** How far the structure moves outward while selected, in millimetres. */
+  liftMm: number;
+  /** Centre of the structure's vertices in model space (metres). */
+  centroid: [number, number, number];
+  radius: number;
+  /** The source node's own label and ontology term for each mesh, kept for traceability. */
+  sourceLabels: SourceLabel[];
+  note?: string;
+}
+
+export interface SourceLabel {
+  mesh: string;
+  label: string;
+  ontologyId: string;
+}
+
+/** A display name that differs from the source label, with the reason. */
+export interface DisplayCorrection extends SourceLabel {
+  structureId: string;
+  displayName: string;
+  reason: string;
+}
+
+/** A source mesh restored unchanged, with its source fingerprint (see build_heart_asset.py). */
+export interface PreservedMesh {
+  mesh: string;
+  structureId: string;
+  sourceFile: string;
+  sourceSha256: string;
+  source: { vertices: number; triangles: number; positionsSha256: string; indicesSha256: string };
+  derivedIndicesSha256: string;
+  maxPositionChangeAfterTranslationM: number;
+  boundaryEdges: number;
+  nonManifoldEdges: number;
+  sourceBoundsM: { min: [number, number, number]; max: [number, number, number] };
+}
+
+/** An earlier derived model that is no longer served but stays recoverable from Git history. */
+export interface PreviousAsset {
+  url: string;
+  sha256: string;
+  bytes: number;
+  structures: number;
+  introducedIn: string;
+  lastIn: string;
+  note: string;
+}
+
+export interface AnatomySource {
+  title: string;
+  version: string;
+  creators: string[];
+  sourceReviewers: string[];
+  date: string;
+  doi: string;
+  url: string;
+  metadata: string;
+  citation: string;
+  license: string;
+  licenseUrl: string;
+  retrieved: string;
+}
+
+export interface AnatomyManifest {
+  schemaVersion: number;
+  id: string;
+  title: string;
+  asset: { url: string; sha256: string; bytes: number; sourceOffsetM: [number, number, number] };
+  sources: AnatomySource[];
+  libraryCitation: string;
+  modifications: string[];
+  review: { status: "not-reviewed" | "reviewed"; note: string };
+  structures: AnatomyStructure[];
+  excluded: { name: string; meshes: string[]; reason: string }[];
+  /** Limits of what the model can show, beyond structures left out. */
+  limitations: { name: string; text: string }[];
+  displayCorrections: DisplayCorrection[];
+  preservedMeshes: PreservedMesh[];
+  previousAssets: PreviousAsset[];
+}
+
+export type ViewerState = "loading" | "ready" | "error" | "unsupported";
+
+/**
+ * Whether the selected structure can be pointed at from the current camera angle:
+ * - visible: the anchor is on a part of the structure that is in front of everything else at that pixel, with a
+ *   measurable margin of the structure around it (or it is the point the user just clicked);
+ * - unclear: some of the structure is in front at some pixels, but only as a sliver too thin to see or point at;
+ * - occluded: the structure is inside the view but every part of it is behind other structures;
+ * - unavailable: no part of the structure is inside the view (or it has no geometry), so there is nothing to point at.
+ */
+export type AnchorState = "visible" | "unclear" | "occluded" | "unavailable";
+
+/** Where the selection label should point, in CSS pixels relative to the viewport element (full precision). */
+export interface LabelAnchor {
+  x: number;
+  y: number;
+  /** Screen position of the model's centre, so the label can sit on the outside of the heart. */
+  centreX: number;
+  centreY: number;
+  state: AnchorState;
+  /**
+   * For a visible anchor, the largest tested radius (CSS px) around it where every sampled pixel still shows the same
+   * structure; 0 when only the anchor pixel itself is known to show it.
+   */
+  marginPx: number;
+  /** True once the anchor has been checked with the camera and every selection animation at rest. */
+  settled: boolean;
+  /**
+   * Only while the view is at rest, for a visible anchor: the same surface point with the structure in its unselected
+   * position (a selected structure lifts outward), and the margin (CSS px) a click there has when nothing is selected.
+   * Tools use it to click the model from an empty selection; null otherwise.
+   */
+  home?: { x: number; y: number; marginPx: number } | null;
+}
+
+export interface ViewerCallbacks {
+  onState(state: ViewerState, detail?: string): void;
+  /** Download progress from 0 to 1, or null when the size is unknown. */
+  onProgress(fraction: number | null): void;
+  /** The user selected a structure (or cleared the selection) inside the 3D view. */
+  onSelect(id: string | null): void;
+  /** Called after every rendered frame while a structure is selected; null when nothing is selected. */
+  onAnchor(anchor: LabelAnchor | null): void;
+}
+
+export interface ViewerOptions {
+  modelUrl: string;
+  structures: AnatomyStructure[];
+  reducedMotion: boolean;
+  callbacks: ViewerCallbacks;
+}
+
+/** The 3D engine as React sees it. Implemented with plain three.js in engine/HeartViewerEngine.ts. */
+export interface HeartViewer {
+  select(id: string | null): void;
+  resetView(): void;
+  /** Positive zooms in, negative zooms out. */
+  zoom(direction: 1 | -1): void;
+  setReducedMotion(reduce: boolean): void;
+  dispose(): void;
+}
+
+export type HeartViewerFactory = (container: HTMLElement, options: ViewerOptions) => HeartViewer;
