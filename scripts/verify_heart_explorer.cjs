@@ -20,6 +20,12 @@
 // its source label, and the circumflex, epicardial fat, post-mortem and colour disclosures. With --screenshots it
 // also saves the anterior, patient-right, posterior and patient-left views, plain and with the aortic root selected.
 //
+// Selection look, measured on canvas screenshots (same camera with and without a selection): a thin ivory outline
+// appears around the selected structure (its line width in CSS pixels at three zoom levels and at a high pixel ratio),
+// encloses the selected structure, and is absent for a structure hidden behind others; the selected structure keeps its
+// own colour; dimmed chambers and thin vessels keep their hue and most of their chroma and stay distinct; clearing the
+// selection restores exactly the never-selected image; and selecting and clearing repeatedly creates no GPU objects.
+//
 // Timing: nothing waits a fixed time for the camera. The viewer exposes data-camera ("moving" | "rest") and
 // data-rest-seq (incremented whenever the view comes to rest) on .hx-stage, and data-anchor-settled on the label;
 // every action waits for the next rest after it. Clicks use full-precision coordinates, measured against the stage
@@ -72,6 +78,22 @@ const trackContexts = () => {
     if (ctx && /webgl/.test(type) && !window.__glContexts.includes(ctx)) window.__glContexts.push(ctx);
     return ctx;
   };
+  // Live GPU object counts (created minus deleted), for the selection leak check.
+  window.__glLive = {};
+  const proto = WebGL2RenderingContext.prototype;
+  for (const kind of ['Texture', 'Framebuffer', 'Renderbuffer', 'Program', 'Buffer']) {
+    const create = proto[`create${kind}`];
+    const remove = proto[`delete${kind}`];
+    window.__glLive[kind] = 0;
+    proto[`create${kind}`] = function (...a) {
+      window.__glLive[kind] += 1;
+      return create.apply(this, a);
+    };
+    proto[`delete${kind}`] = function (object, ...a) {
+      if (object) window.__glLive[kind] -= 1;
+      return remove.call(this, object, ...a);
+    };
+  }
 };
 
 // ─── Camera rest ───
@@ -453,6 +475,222 @@ async function checkSelectionAndCamera(page) {
   await clearSelection(page);
 }
 
+// ─── Selection look: outline, colour and dimming, measured on the canvas ───
+
+/**
+ * The canvas as PNG (base64), taken once the page has stopped scrolling. An element screenshot also captures whatever
+ * HTML sits over the canvas (the label card, its leader line, the hint, the buttons and the canvas focus ring), so those
+ * are hidden for the screenshot only: the comparison is of the WebGL rendering itself.
+ */
+const CANVAS_ONLY =
+  '.hx-label, .hx-leader, .hx-hint, .hx-controls, .hx-overlay { visibility: hidden !important; } ' +
+  '.hx-canvas { outline: none !important; }';
+async function canvasShot(page) {
+  await scrollAtRest(page);
+  // A focused canvas also gets rounded corners (explorer.css), which would differ between shots; focus has no effect on
+  // the rendering, so it is released for the screenshot.
+  await page.evaluate(() => document.activeElement?.blur());
+  return (await page.locator('.hx-canvas').screenshot({ style: CANVAS_ONLY })).toString('base64');
+}
+
+/** Stage coordinates (label anchors) to canvas coordinates. */
+async function canvasOffset(page) {
+  const stage = await stageBox(page);
+  const canvas = await page.locator('.hx-canvas').boundingBox();
+  return { x: canvas.x - stage.x, y: canvas.y - stage.y };
+}
+
+/**
+ * Compares a canvas screenshot with a selection against one of the same view without it, in a blank page (`tool`).
+ * Outline pixels: light warm-neutral pixels (the outline's colour at nearly full coverage) that the reference does not
+ * have. Returns their count, their bounding box and median line width (CSS px: per pixel the shorter of its horizontal
+ * and vertical run), the share of pixels that differ at all, and CIELAB values at the given points (CSS px).
+ */
+async function compareShots(tool, selected, reference, points = [], dpr = 1) {
+  return tool.evaluate(
+    async ({ selected, reference, points, dpr }) => {
+      const decode = async (b64) => {
+        const blob = await (await fetch(`data:image/png;base64,${b64}`)).blob();
+        const bitmap = await createImageBitmap(blob);
+        const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(bitmap, 0, 0);
+        return ctx.getImageData(0, 0, bitmap.width, bitmap.height);
+      };
+      const a = await decode(selected);
+      const b = await decode(reference);
+      const { width: w, height: h } = a;
+      const ivory = (d, i) => {
+        const r = d[i], g = d[i + 1], bl = d[i + 2];
+        return r >= 200 && g >= 188 && bl >= 160 && r >= g - 3 && g >= bl - 3 && r - bl >= 4 && r - bl <= 50;
+      };
+      const added = new Uint8Array(w * h);
+      let count = 0, changed = 0;
+      let x0 = w, y0 = h, x1 = -1, y1 = -1;
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const i = (y * w + x) * 4;
+          if (Math.max(Math.abs(a.data[i] - b.data[i]), Math.abs(a.data[i + 1] - b.data[i + 1]), Math.abs(a.data[i + 2] - b.data[i + 2])) > 2) changed++;
+          if (ivory(a.data, i) && !ivory(b.data, i)) {
+            added[y * w + x] = 1;
+            count++;
+            x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y);
+          }
+        }
+      }
+      const runs = [];
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          if (!added[y * w + x]) continue;
+          let l = x, r = x, t = y, bt = y;
+          while (l > 0 && added[y * w + l - 1]) l--;
+          while (r < w - 1 && added[y * w + r + 1]) r++;
+          while (t > 0 && added[(t - 1) * w + x]) t--;
+          while (bt < h - 1 && added[(bt + 1) * w + x]) bt++;
+          runs.push(Math.min(r - l + 1, bt - t + 1));
+        }
+      }
+      runs.sort((p, q) => p - q);
+      const lab = (d, x, y) => {
+        const i = (Math.round(y * dpr) * w + Math.round(x * dpr)) * 4;
+        const lin = [0, 1, 2].map((k) => { const c = d[i + k] / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
+        const f = (t) => (t > 216 / 24389 ? Math.cbrt(t) : ((24389 / 27) * t + 16) / 116);
+        const X = f((0.4124 * lin[0] + 0.3576 * lin[1] + 0.1805 * lin[2]) / 0.95047);
+        const Y = f(0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]);
+        const Z = f((0.0193 * lin[0] + 0.1192 * lin[1] + 0.9505 * lin[2]) / 1.08883);
+        return [116 * Y - 16, 500 * (X - Y), 200 * (Y - Z)];
+      };
+      return {
+        added: count,
+        width: runs.length ? runs[Math.floor(runs.length / 2)] / dpr : 0,
+        box: count ? { x0: x0 / dpr, y0: y0 / dpr, x1: (x1 + 1) / dpr, y1: (y1 + 1) / dpr } : null,
+        changed: changed / (w * h),
+        samples: points.map((p) => ({ selected: lab(a.data, p.x, p.y), reference: lab(b.data, p.x, p.y) })),
+      };
+    },
+    { selected, reference, points, dpr }
+  );
+}
+
+const chromaOf = (lab) => Math.hypot(lab[1], lab[2]);
+const deltaE76 = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+const inBox = (box, p, pad = 2) => box && p.x >= box.x0 - pad && p.x <= box.x1 + pad && p.y >= box.y0 - pad && p.y <= box.y1 + pad;
+/** Outline line width bounds in CSS px (the line is ~1.75 px; its fully covered core is ~1–1.5 px). */
+const LINE_MIN = 0.75;
+const LINE_MAX = 2.5;
+
+async function checkSelectionLook(page, tool) {
+  await clearSelection(page);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await act(page, 'reset view', () => resetButton(page).click());
+  const offset = await canvasOffset(page);
+  const at = (p) => ({ x: p.x - offset.x, y: p.y - offset.y });
+  const plain = await canvasShot(page);
+
+  // Click targets of unselected structures (home points), for colour samples while something else is selected.
+  const homes = {};
+  for (const id of ['left-ventricle', 'left-anterior-descending-artery', 'great-cardiac-vein', 'right-coronary-artery']) {
+    const a = await freshAnchor(page, id);
+    check(a && a.home && a.home.margin >= 1, `selection look: no clear click target for ${id}`);
+    if (a && a.home) homes[id] = at(a.home);
+  }
+  await clearSelection(page);
+
+  // A selected chamber: outlined, thin line, around the structure.
+  await act(page, 'select LV', () => listButton(page, 'left-ventricle').click());
+  const lvAnchor = await anchor(page);
+  const lv = await compareShots(tool, await canvasShot(page), plain);
+  notes.push(`outline, left ventricle: ${lv.added} px, line ${lv.width.toFixed(2)} CSS px`);
+  check(lv.added >= 150, `outline: left ventricle shows only ${lv.added} outline pixels`);
+  check(lv.width >= LINE_MIN && lv.width <= LINE_MAX, `outline: left ventricle line is ${lv.width} CSS px wide`);
+  check(inBox(lv.box, at(lvAnchor)), 'outline: the left ventricle outline does not enclose the left ventricle');
+
+  // Clearing restores the never-selected image exactly (no outline, dimming or lift left behind).
+  await clearSelection(page);
+  const cleared = await compareShots(tool, await canvasShot(page), plain);
+  check(cleared.changed <= 0.0005 && cleared.added === 0,
+    `clearing: ${(cleared.changed * 100).toFixed(3)}% of pixels differ from the never-selected view (${cleared.added} outline pixels left)`);
+
+  // A selected thin vessel (no lift): outlined, and its own pixels keep exactly their unselected colour.
+  await act(page, 'select LAD', () => listButton(page, 'left-anterior-descending-artery').click());
+  const ladAnchor = await anchor(page);
+  const lad = await compareShots(tool, await canvasShot(page), plain, [at(ladAnchor), homes['left-ventricle']]);
+  notes.push(`outline, LAD: ${lad.added} px, line ${lad.width.toFixed(2)} CSS px`);
+  check(lad.added >= 60, `outline: LAD shows only ${lad.added} outline pixels`);
+  check(lad.width >= LINE_MIN && lad.width <= LINE_MAX, `outline: LAD line is ${lad.width} CSS px wide`);
+  check(inBox(lad.box, at(ladAnchor)), 'outline: the LAD outline does not enclose the LAD');
+  const [ladOwn, lvDimmed] = lad.samples;
+  check(deltaE76(ladOwn.selected, ladOwn.reference) <= 3,
+    `selected colour: the LAD changes by ΔE ${deltaE76(ladOwn.selected, ladOwn.reference).toFixed(1)} when selected`);
+  // A dimmed chamber is darker but not grey.
+  check(lvDimmed.selected[0] < lvDimmed.reference[0] - 3, 'dimming: the left ventricle is not darker while the LAD is selected');
+  check(chromaOf(lvDimmed.selected) >= 0.5 * chromaOf(lvDimmed.reference),
+    `dimming: the left ventricle keeps only ${(100 * chromaOf(lvDimmed.selected) / chromaOf(lvDimmed.reference)).toFixed(0)}% of its chroma`);
+
+  // Thin vessels while dimmed: keep their chroma and stay clearly distinct from the dimmed left ventricle (ΔE76 ≥ 10,
+  // about four just-noticeable differences; a pair already closer than that undimmed must keep 90% of its difference).
+  // Darkening both colours shrinks absolute differences, so a share of the undimmed difference is not required. The
+  // old HSL mute failed this: it lightened as it desaturated, which brought the dimmed RCA to ΔE76 ≈ 3 from the LV.
+  await act(page, 'select RV', () => listButton(page, 'right-ventricle').click());
+  const rv = await compareShots(tool, await canvasShot(page), plain,
+    [homes['left-anterior-descending-artery'], homes['great-cardiac-vein'], homes['right-coronary-artery'], homes['left-ventricle']]);
+  const [ladDim, gcvDim, rcaDim, lvDim] = rv.samples;
+  const separations = [];
+  for (const [name, s] of [['LAD', ladDim], ['great cardiac vein', gcvDim], ['RCA', rcaDim]]) {
+    const kept = chromaOf(s.selected) / chromaOf(s.reference);
+    const plainDe = deltaE76(s.reference, lvDim.reference);
+    const dimDe = deltaE76(s.selected, lvDim.selected);
+    separations.push(`${name}–LV ΔE76 ${plainDe.toFixed(1)} → ${dimDe.toFixed(1)}, chroma kept ${(100 * kept).toFixed(0)}%`);
+    check(kept >= 0.5, `dimming: the ${name} keeps only ${(100 * kept).toFixed(0)}% of its chroma`);
+    check(dimDe >= Math.min(10, 0.9 * plainDe), `dimming: the ${name} is ΔE76 ${plainDe.toFixed(1)} from the left ventricle, but only ${dimDe.toFixed(1)} when both are dimmed`);
+  }
+  notes.push(`dimmed (RV selected): ${separations.join('; ')}`);
+
+  // Zoom: the same apparent line width close up and far away.
+  for (const [what, button, presses] of [['zoomed in', 'Zoom in', 2], ['zoomed out', 'Zoom out', 2]]) {
+    await clearSelection(page);
+    await act(page, 'reset view', () => resetButton(page).click());
+    await act(page, what, async () => {
+      for (let i = 0; i < presses; i++) await page.locator(`.hx-controls button[aria-label="${button}"]`).click();
+    });
+    const reference = await canvasShot(page);
+    await act(page, 'select LAD', () => listButton(page, 'left-anterior-descending-artery').click());
+    const z = await compareShots(tool, await canvasShot(page), reference);
+    notes.push(`outline, LAD ${what}: ${z.added} px, line ${z.width.toFixed(2)} CSS px`);
+    check(z.added >= 30, `outline: LAD ${what} shows only ${z.added} outline pixels`);
+    check(z.width >= LINE_MIN && z.width <= LINE_MAX, `outline: LAD ${what} line is ${z.width} CSS px wide`);
+  }
+
+  // Occlusion: a structure hidden behind others gets no outline.
+  for (const [id, presses] of [['posterior-vein-of-left-ventricle', 0], ['aortic-root', 18]]) {
+    await clearSelection(page);
+    await act(page, 'reset view', () => resetButton(page).click());
+    if (presses) await rotateBy(page, presses);
+    const reference = await canvasShot(page);
+    await act(page, `select ${id}`, () => listButton(page, id).click());
+    const a = await anchor(page);
+    const o = await compareShots(tool, await canvasShot(page), reference);
+    notes.push(`outline, ${id} (${presses ? 'posterior' : 'anterior'} view, anchor ${a.state}): ${o.added} px`);
+    if (id === 'posterior-vein-of-left-ventricle') check(a.state === 'occluded', `occlusion: ${id} is not reported hidden from the front`);
+    if (a.state === 'occluded') check(o.added <= 12, `occlusion: hidden ${id} still shows ${o.added} outline pixels`);
+  }
+
+  // Repeated select and clear: no GPU objects created after the first selection.
+  await clearSelection(page);
+  await act(page, 'reset view', () => resetButton(page).click());
+  const live = () => page.evaluate(() => ({ ...window.__glLive }));
+  const before = await live();
+  for (let i = 0; i < 6; i++) {
+    for (const id of ['left-ventricle', 'left-anterior-descending-artery', 'aortic-arch']) {
+      await act(page, `select ${id}`, () => listButton(page, id).click());
+    }
+    await clearSelection(page);
+  }
+  const after = await live();
+  check(JSON.stringify(before) === JSON.stringify(after), `selection leak: GPU objects ${JSON.stringify(before)} became ${JSON.stringify(after)}`);
+  notes.push(`selection churn (18 selections): GPU objects unchanged ${JSON.stringify(after)}`);
+}
+
 // ─── Structure count, aortic root, corrected labels and model limitations ───
 
 const EXPECTED_STRUCTURES = 32;
@@ -607,6 +845,9 @@ async function watchForeignScripts(context, page) {
   await act(page, 'select coronary sinus', () => listButton(page, 'coronary-sinus').click());
   await shot(page, 'desktop-back-coronary-sinus');
   await act(page, 'clear coronary sinus', () => listButton(page, 'coronary-sinus').click());
+  const tool = await desktop.newPage(); // blank page for screenshot analysis
+  await checkSelectionLook(page, tool);
+  await tool.close();
 
   const records = [];
   for (let pass = 1; pass <= PASSES; pass++) records.push(await checkStructures(page, pass));
@@ -688,6 +929,16 @@ async function watchForeignScripts(context, page) {
     [...document.querySelectorAll('.hx-controls button, .hx-list button')].map((b) => b.getBoundingClientRect().height)
   );
   check(Math.min(...sizes) >= 24, `phone: a control is under 24px tall (${Math.min(...sizes)})`);
+  // The outline at a high pixel ratio (device scale 3, drawing buffer capped at 2): the same apparent width.
+  await act(ppage, 'tap right atrium again to clear', () => listButton(ppage, 'right-atrium').tap());
+  const phoneTool = await phone.newPage();
+  const phonePlain = await canvasShot(ppage);
+  await act(ppage, 'tap LAD in the list', () => listButton(ppage, 'left-anterior-descending-artery').tap());
+  const pz = await compareShots(phoneTool, await canvasShot(ppage), phonePlain, [], 3);
+  notes.push(`outline, LAD on the phone (device scale 3): ${pz.added} device px, line ${pz.width.toFixed(2)} CSS px`);
+  check(pz.added >= 60, `phone: LAD shows only ${pz.added} outline pixels`);
+  check(pz.width >= LINE_MIN && pz.width <= LINE_MAX, `phone: LAD outline is ${pz.width} CSS px wide`);
+  await phoneTool.close();
   await phone.close();
 
   // ─── Tablet width ───

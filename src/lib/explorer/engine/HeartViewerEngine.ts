@@ -25,6 +25,7 @@ import {
   Scene,
   Sphere,
   Spherical,
+  Vector2,
   Vector3,
   WebGLRenderTarget,
   WebGLRenderer,
@@ -47,6 +48,8 @@ import { CameraRestTracker } from "./cameraRest";
 import { structureColour } from "./palette";
 import { decodePickId, encodePickId } from "./pickId";
 import { LOOK, darkensInnerWalls, keyLightDirection, materialSettings } from "./look";
+import { SelectionOutline } from "./outline";
+import { SELECTION, dimmedLinear, outlineRadiusPx, outlineRect, outlineWidthPx } from "./selection";
 
 const FOV = 30;
 const CLICK_SLOP_PX = 5;
@@ -78,6 +81,7 @@ interface Part {
   group: Group;
   material: MeshPhysicalMaterial;
   base: Color;
+  /** The colour while another structure is selected (selection.ts): mostly darker, slightly less saturated. */
   muted: Color;
   /** Outward unit direction from the heart centre, used for the selection lift. */
   outward: Vector3;
@@ -130,6 +134,11 @@ export class HeartViewerEngine implements HeartViewer {
   /** The model's bounds with room for the selection lift; the key light's shadow frustum is fitted to these. */
   private shadowBox?: Box3;
   private keyLight?: DirectionalLight;
+  /** Draws the thin line around the selected structure (outline.ts); created on the first selection. */
+  private outline?: SelectionOutline;
+  private readonly outlineBox = new Box3();
+  private readonly outlineCorner = new Vector3();
+  private readonly bufferSize = new Vector2();
   private reset?: { from: CameraPose; to: CameraPose; start: number };
   private selectedId: string | null = null;
   /** A selection requested before the model finished loading. */
@@ -217,6 +226,7 @@ export class HeartViewerEngine implements HeartViewer {
       part.idMaterial.dispose();
     }
     this.idTarget?.dispose();
+    this.outline?.dispose(); // its render targets, shaders and quad
     this.keyLight?.dispose(); // frees its shadow map
     this.environment?.dispose();
     this.parts.clear();
@@ -380,9 +390,8 @@ export class HeartViewerEngine implements HeartViewer {
         throw new Error(`The model does not contain every mesh for ${structure.name}.`);
       }
       const base = new Color(structureColour(structure));
-      const hsl = { h: 0, s: 0, l: 0 };
-      base.getHSL(hsl);
-      const muted = new Color().setHSL(hsl.h, hsl.s * 0.35, hsl.l * 0.72);
+      // Color components are linear-light, which is what dimmedLinear works in.
+      const muted = new Color().setRGB(...dimmedLinear([base.r, base.g, base.b]), LinearSRGBColorSpace);
       const material = new MeshPhysicalMaterial({
         color: base.clone(),
         ...materialSettings(structure.category),
@@ -485,6 +494,7 @@ export class HeartViewerEngine implements HeartViewer {
     const camera = this.cameraRest!.step(dt, this.interacting, this.pixelsPerRadian());
     this.aimKeyLight();
     this.renderer!.render(this.scene, this.camera);
+    this.renderOutline();
     this.container.dataset.camera = !resetting && camera === "rest" ? "rest" : "moving";
     if (resetting || partsMoving || camera === "moving") {
       this.emitAnchor();
@@ -543,6 +553,64 @@ export class HeartViewerEngine implements HeartViewer {
     shadowCamera.near = Math.max(bounds.radius * 0.01, -max.z - margin);
     shadowCamera.far = -min.z + margin;
     shadowCamera.updateProjectionMatrix();
+  }
+
+  /**
+   * The outline around the selected structure, drawn onto the frame just rendered (outline.ts). While a selection is
+   * cleared or changed, the outgoing structure's line fades with its selection; the incoming one fades in.
+   */
+  private renderOutline() {
+    const part = this.outlinedPart();
+    const renderer = this.renderer!;
+    if (!part) return;
+    const ratio = renderer.getPixelRatio();
+    const radius = outlineRadiusPx(ratio);
+    const { x: width, y: height } = renderer.getDrawingBufferSize(this.bufferSize);
+    const bounds = this.projectedBounds(part.group);
+    if (bounds === undefined) return;
+    const rect = outlineRect(bounds, width, height, radius + 1);
+    if (!rect) return;
+    this.outline ??= new SelectionOutline();
+    const opacity = SELECTION.outline.opacity * part.selected;
+    const tolerance = SELECTION.outline.depthToleranceMm / 1000; // the model is in metres
+    this.outline.render(renderer, this.camera, part.group, part.idMaterial, rect, outlineWidthPx(ratio), radius, opacity, tolerance);
+  }
+
+  /** The selected structure, or while nothing is selected the one whose selection is still fading out. */
+  private outlinedPart(): Part | undefined {
+    const current = this.selectedId ? this.parts.get(this.selectedId) : undefined;
+    if (current) return current.selected > 0.004 ? current : undefined;
+    let fading: Part | undefined;
+    for (const part of this.parts.values()) {
+      if (part.selected > 0.004 && (!fading || part.selected > fading.selected)) fading = part;
+    }
+    return fading;
+  }
+
+  /**
+   * The group's bounds projected to normalised device coordinates: null when part of it is behind the camera's near
+   * plane (then the whole buffer is covered), undefined when the group has no geometry.
+   */
+  private projectedBounds(group: Group) {
+    const box = this.outlineBox.setFromObject(group);
+    if (box.isEmpty()) return undefined;
+    const camera = this.camera;
+    const corner = this.outlineCorner;
+    let minX = Infinity;
+    let minY = Infinity;
+    let maxX = -Infinity;
+    let maxY = -Infinity;
+    for (let i = 0; i < 8; i++) {
+      corner.set(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z);
+      corner.applyMatrix4(camera.matrixWorldInverse);
+      if (corner.z > -camera.near) return null;
+      corner.applyMatrix4(camera.projectionMatrix);
+      minX = Math.min(minX, corner.x);
+      minY = Math.min(minY, corner.y);
+      maxX = Math.max(maxX, corner.x);
+      maxY = Math.max(maxY, corner.y);
+    }
+    return { minX, minY, maxX, maxY };
   }
 
   /** On-screen pixels per radian of view angle, used to judge when camera motion is too small to see. */
@@ -644,8 +712,8 @@ export class HeartViewerEngine implements HeartViewer {
       else moving = true;
       if (Math.abs(wantDimmed - part.dimmed) < 0.002) part.dimmed = wantDimmed;
       else moving = true;
+      // The selected structure keeps its own colour (no added glow); the others move toward their dimmed colour.
       part.material.color.copy(part.base).lerp(part.muted, part.dimmed);
-      part.material.emissive.copy(part.base).multiplyScalar(0.14 * part.selected);
       part.group.position.copy(part.outward).multiplyScalar((part.structure.liftMm / 1000) * part.selected);
     }
     return moving;
