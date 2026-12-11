@@ -9,6 +9,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { HeartExplorer } from '../src/app/explorer/HeartExplorer';
 import type { HeartViewportProps } from '../src/app/explorer/HeartViewport';
 import HeartViewport from '../src/app/explorer/HeartViewport';
+import { structureColour } from '../src/lib/explorer/engine/palette';
 import { HEART_MANIFEST } from '../src/lib/explorer/manifest';
 import type { HeartViewer, ViewerOptions } from '../src/lib/explorer/types';
 
@@ -103,6 +104,25 @@ describe('HeartExplorer', () => {
     expect(credit).toHaveTextContent('The Human Reference Atlas does not endorse CardioVanta.');
   });
 
+  it("colours every list dot with the structure's model colour from the shared palette", () => {
+    render(<HeartExplorer Viewport={FakeViewport} />);
+    const hex = (h: string) => {
+      const n = parseInt(h.slice(1), 16);
+      return `rgb(${n >> 16}, ${(n >> 8) & 255}, ${n & 255})`;
+    };
+    for (const s of structures) {
+      const dot = item(s.name).querySelector('.hx-swatch') as HTMLElement;
+      expect(dot).toHaveAttribute('aria-hidden', 'true');
+      // structureColour() is what HeartViewerEngine builds the structure's material from.
+      expect(dot.style.background).toBe(hex(structureColour(s)));
+      expect(dot).toHaveAttribute('data-colour', structureColour(s));
+    }
+    // The five great vessels that carry deoxygenated blood show blue in the list, as they do in the model.
+    for (const name of ['Pulmonary trunk', 'Right pulmonary artery', 'Left pulmonary artery', 'Superior vena cava', 'Inferior vena cava']) {
+      expect((item(name).querySelector('.hx-swatch') as HTMLElement).style.background).toBe('rgb(92, 111, 158)');
+    }
+  });
+
   it('lists 32 structures with the aortic root among the great vessels', () => {
     render(<HeartExplorer Viewport={FakeViewport} />);
     expect(within(list()).getAllByRole('button')).toHaveLength(32);
@@ -164,8 +184,10 @@ describe('HeartExplorer', () => {
     );
     const colours = 'Colours are illustrative educational conventions, not the natural tissue colours of a living heart.';
     expect(within(credit).getByText('Illustrative colours.').closest('li')).toHaveTextContent(colours);
-    // The colour statement is also shown outside the collapsed limitations list.
-    expect(credit.querySelector('p')).toHaveTextContent(colours);
+    // The colour statement is also shown outside the collapsed limitations list: next to the colour dots it explains.
+    const note = within(list()).getByText(colours);
+    expect(note.tagName).toBe('P');
+    expect(note.closest('details')).toBeNull();
     expect(within(credit).getByText(/Model limitations/)).toBeInTheDocument();
     // The coronary entries point at the same limit without implying the donor lacked the artery.
     fireEvent.click(item('Left coronary artery (main stem)'));

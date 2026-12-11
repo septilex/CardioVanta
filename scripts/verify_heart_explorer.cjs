@@ -490,9 +490,40 @@ async function checkLabelsAndDisclosures(page) {
   check(footer.includes(`Circumflex artery. ${CIRCUMFLEX_TEXT}`), 'limitations: circumflex disclosure missing');
   check(footer.includes('Epicardial fat is not represented in the source model'), 'limitations: epicardial fat disclosure missing');
   check(footer.includes('Its cardiac phase and preservation state are unknown'), 'limitations: post-mortem disclosure missing');
-  const credit = page.locator('footer.hx-credit > p').first();
-  check((await credit.isVisible()) && ((await credit.textContent()) || '').includes(COLOUR_TEXT), 'colour statement not visible');
+  // The colour statement sits with the colour dots it explains, at the top of the structure list.
+  const colourNote = page.locator('.hx-list .hx-list-note');
+  check((await colourNote.isVisible()) && (await colourNote.textContent()) === COLOUR_TEXT, 'colour statement not visible next to the list');
+  check(((await page.locator('footer.hx-credit > p').nth(1).textContent()) || '').includes('does not endorse CardioVanta'), 'no-endorsement statement missing');
   check(!/circumflex|marginal branch/i.test(ids.join(' ')), 'a circumflex or left marginal structure is selectable');
+  await checkListColours(page);
+}
+
+// Palette colours (src/lib/explorer/engine/palette.ts) for the structures whose list dot used to disagree with the model.
+const DEOXYGENATED = 'rgb(92, 111, 158)'; // #5c6f9e
+const PULMONARY_VEIN = 'rgb(185, 90, 80)'; // #b95a50
+const EXPECTED_DOTS = {
+  'pulmonary-trunk': DEOXYGENATED, 'right-pulmonary-artery': DEOXYGENATED, 'left-pulmonary-artery': DEOXYGENATED,
+  'superior-vena-cava': DEOXYGENATED, 'inferior-vena-cava': DEOXYGENATED,
+  'right-superior-pulmonary-vein': PULMONARY_VEIN, 'right-inferior-pulmonary-vein': PULMONARY_VEIN,
+  'left-superior-pulmonary-vein': PULMONARY_VEIN, 'left-inferior-pulmonary-vein': PULMONARY_VEIN,
+  'right-atrium': 'rgb(157, 81, 73)', 'left-atrium': 'rgb(148, 71, 63)', 'left-ventricle': 'rgb(126, 55, 50)',
+};
+
+/** Every list dot shows its structure's palette colour (the colour the model's material is built from). */
+async function checkListColours(page) {
+  const dots = await page.locator('.hx-list button[data-structure-id]').evaluateAll((els) =>
+    els.map((el) => {
+      const dot = el.querySelector('.hx-swatch');
+      const hex = dot.dataset.colour || '';
+      const n = parseInt(hex.slice(1), 16);
+      return { id: el.dataset.structureId, shown: getComputedStyle(dot).backgroundColor, expected: `rgb(${n >> 16}, ${(n >> 8) & 255}, ${n & 255})` };
+    })
+  );
+  check(dots.length === EXPECTED_STRUCTURES, `list has ${dots.length} colour dots`);
+  for (const d of dots) {
+    check(/^rgb\(/.test(d.expected) && d.shown === d.expected, `${d.id}: list dot shows ${d.shown}, palette colour is ${d.expected}`);
+    if (EXPECTED_DOTS[d.id]) check(d.shown === EXPECTED_DOTS[d.id], `${d.id}: list dot shows ${d.shown}, expected ${EXPECTED_DOTS[d.id]}`);
+  }
 }
 
 /** Screenshots of the four standard views (the same views the structure check uses), plain and with the root selected. */

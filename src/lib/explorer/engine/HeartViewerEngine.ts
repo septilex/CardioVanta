@@ -15,8 +15,10 @@ import {
   HemisphereLight,
   LinearSRGBColorSpace,
   Mesh,
+  BackSide,
   MeshBasicMaterial,
   MeshPhysicalMaterial,
+  PCFShadowMap,
   PMREMGenerator,
   PerspectiveCamera,
   SRGBColorSpace,
@@ -42,7 +44,9 @@ import {
   type ScreenRect,
 } from "./anchors";
 import { CameraRestTracker } from "./cameraRest";
+import { structureColour } from "./palette";
 import { decodePickId, encodePickId } from "./pickId";
+import { LOOK, darkensInnerWalls, keyLightDirection, materialSettings } from "./look";
 
 const FOV = 30;
 const CLICK_SLOP_PX = 5;
@@ -53,26 +57,21 @@ const ZOOM_STEP = 0.8;
 const MAX_PIXELS = 2_600_000;
 const DAMPING = 0.12;
 const HOME_DIRECTION = new Vector3(0.12, 0.1, 1).normalize();
+const KEY_DIRECTION = new Vector3(...keyLightDirection());
 
-/*
- * Colours follow the usual teaching convention: oxygenated vessels red, deoxygenated vessels blue, cardiac veins
- * blue-violet and heart muscle a muted red-brown. They are illustrative, not tissue colours.
+// Colours come from palette.ts (shared with the structure list); lighting and material values from look.ts.
+
+/**
+ * Darkens the inside of chamber and great-vessel walls (seen through vessel openings) so openings read as openings.
+ * The source meshes are wound outward (front faces outside), so gl_FrontFacing separates outer and inner surfaces;
+ * look.ts limits this to structures whose winding was checked to be consistent.
  */
-const MUSCLE: Record<string, string> = {
-  "right-atrium": "#9d5149",
-  "left-atrium": "#94473f",
-  "right-ventricle": "#8b4039",
-  "left-ventricle": "#7e3732",
+const darkenInnerWalls = (shader: { fragmentShader: string }) => {
+  shader.fragmentShader = shader.fragmentShader.replace(
+    "#include <color_fragment>",
+    `#include <color_fragment>\n\tdiffuseColor.rgb *= gl_FrontFacing ? 1.0 : ${LOOK.innerWallShade.toFixed(3)};`
+  );
 };
-function baseColour(structure: AnatomyStructure): string {
-  const { id, category } = structure;
-  if (category === "chamber") return MUSCLE[id] ?? "#8b4039";
-  if (category === "coronary-artery") return "#cf4538";
-  if (category === "cardiac-vein") return "#6d64a6";
-  if (id === "pulmonary-trunk" || id.endsWith("pulmonary-artery") || id.endsWith("vena-cava")) return "#5c6f9e";
-  if (id.endsWith("pulmonary-vein")) return "#b95a50";
-  return "#c4675d";
-}
 
 interface Part {
   structure: AnatomyStructure;
@@ -128,6 +127,9 @@ export class HeartViewerEngine implements HeartViewer {
   private anchor?: SelectionAnchor;
   private cameraRest?: CameraRestTracker;
   private bounds?: Sphere;
+  /** The model's bounds with room for the selection lift; the key light's shadow frustum is fitted to these. */
+  private shadowBox?: Box3;
+  private keyLight?: DirectionalLight;
   private reset?: { from: CameraPose; to: CameraPose; start: number };
   private selectedId: string | null = null;
   /** A selection requested before the model finished loading. */
@@ -215,6 +217,7 @@ export class HeartViewerEngine implements HeartViewer {
       part.idMaterial.dispose();
     }
     this.idTarget?.dispose();
+    this.keyLight?.dispose(); // frees its shadow map
     this.environment?.dispose();
     this.parts.clear();
     this.pickables = [];
@@ -236,8 +239,10 @@ export class HeartViewerEngine implements HeartViewer {
     const renderer = this.renderer!;
     renderer.outputColorSpace = SRGBColorSpace;
     renderer.toneMapping = ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
+    renderer.toneMappingExposure = LOOK.exposure;
     renderer.setClearColor(0x000000, 0);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = PCFShadowMap;
     const canvas = renderer.domElement;
     canvas.className = "hx-canvas";
     canvas.tabIndex = 0;
@@ -255,16 +260,24 @@ export class HeartViewerEngine implements HeartViewer {
     room.dispose();
     pmrem.dispose();
     this.scene.environment = this.environment;
-    this.scene.environmentIntensity = 0.32;
+    this.scene.environmentIntensity = LOOK.environmentIntensity;
 
-    // Key and rim lights ride with the camera so every side of the heart is lit the same way.
-    const key = new DirectionalLight(0xfff4ea, 2.3);
-    key.position.set(-1.2, 1.4, 1.6);
-    const rim = new DirectionalLight(0xe8ecff, 1.4);
-    rim.position.set(1.6, 0.8, -1.4);
-    const fill = new HemisphereLight(0xf4ece6, 0x2a2225, 0.55);
-    this.camera.add(key, key.target, rim, rim.target);
-    this.scene.add(this.camera, fill);
+    // The key and rim lights ride with the camera so every side of the heart is lit the same way. The key light is the
+    // only one that casts shadows; it lives in the scene and is re-aimed every frame (aimKeyLight) so its shadow frustum
+    // can be fitted to the heart rather than to the camera.
+    const key = new DirectionalLight(LOOK.key.colour, LOOK.key.intensity);
+    key.castShadow = true;
+    key.shadow.mapSize.set(LOOK.shadow.mapSize, LOOK.shadow.mapSize);
+    key.shadow.radius = LOOK.shadow.radius;
+    key.shadow.bias = LOOK.shadow.bias;
+    key.shadow.intensity = LOOK.shadow.intensity;
+    key.shadow.autoUpdate = true;
+    this.keyLight = key;
+    const rim = new DirectionalLight(LOOK.rim.colour, LOOK.rim.intensity);
+    rim.position.set(...LOOK.rim.position);
+    const fill = new HemisphereLight(LOOK.fill.sky, LOOK.fill.ground, LOOK.fill.intensity);
+    this.camera.add(rim, rim.target);
+    this.scene.add(this.camera, fill, key, key.target);
 
     const controls = new OrbitControls(this.camera, canvas);
     controls.enableDamping = !this.reducedMotion;
@@ -366,25 +379,27 @@ export class HeartViewerEngine implements HeartViewer {
       if (meshes.some((mesh) => !mesh)) {
         throw new Error(`The model does not contain every mesh for ${structure.name}.`);
       }
-      const base = new Color(baseColour(structure));
+      const base = new Color(structureColour(structure));
       const hsl = { h: 0, s: 0, l: 0 };
       base.getHSL(hsl);
       const muted = new Color().setHSL(hsl.h, hsl.s * 0.35, hsl.l * 0.72);
-      const vessel = structure.category !== "chamber";
       const material = new MeshPhysicalMaterial({
         color: base.clone(),
-        roughness: vessel ? 0.42 : 0.55,
+        ...materialSettings(structure.category),
         metalness: 0,
-        clearcoat: vessel ? 0.4 : 0.25,
-        clearcoatRoughness: 0.45,
         side: DoubleSide,
+        // Only back faces go into the shadow map, which keeps lit outer surfaces free of shadow acne.
+        shadowSide: BackSide,
       });
+      if (darkensInnerWalls(structure)) material.onBeforeCompile = darkenInnerWalls;
       const group = new Group();
       group.name = structure.id;
       const samples: Vector3[] = [];
       for (const mesh of meshes as Mesh[]) {
         mesh.removeFromParent();
         mesh.material = material;
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
         mesh.userData.structureId = structure.id;
         mesh.geometry.computeBoundingBox();
         mesh.geometry.computeBoundingSphere();
@@ -421,8 +436,13 @@ export class HeartViewerEngine implements HeartViewer {
     }
     this.scene.add(model);
 
-    const bounds = new Box3().setFromObject(model).getBoundingSphere(new Sphere());
+    const box = new Box3().setFromObject(model);
+    const bounds = box.getBoundingSphere(new Sphere());
     this.bounds = bounds;
+    // Selected structures lift by up to liftMm; leave room for that in the shadow frustum.
+    const maxLift = Math.max(0, ...this.options.structures.map((s) => s.liftMm)) / 1000;
+    this.shadowBox = box.clone().expandByScalar(maxLift);
+    this.keyLight!.shadow.normalBias = bounds.radius * LOOK.shadow.normalBiasPerRadius;
     this.camera.near = bounds.radius * 0.02;
     this.camera.far = bounds.radius * 20;
     this.camera.updateProjectionMatrix();
@@ -463,6 +483,7 @@ export class HeartViewerEngine implements HeartViewer {
     const resetting = this.stepReset(time);
     const partsMoving = this.stepParts(dt);
     const camera = this.cameraRest!.step(dt, this.interacting, this.pixelsPerRadian());
+    this.aimKeyLight();
     this.renderer!.render(this.scene, this.camera);
     this.container.dataset.camera = !resetting && camera === "rest" ? "rest" : "moving";
     if (resetting || partsMoving || camera === "moving") {
@@ -481,6 +502,47 @@ export class HeartViewerEngine implements HeartViewer {
       this.restSeq += 1;
       this.container.dataset.restSeq = String(this.restSeq);
     }
+  }
+
+  /**
+   * Points the key light at the heart from its fixed camera-relative direction (LOOK.key) and fits its orthographic
+   * shadow frustum to the heart's bounds as seen from the light, so the 1024 shadow map covers the heart and nothing
+   * else. Eight corner transforms per frame; the shadow camera is aimed exactly as three.js aims it before rendering.
+   */
+  private aimKeyLight() {
+    const key = this.keyLight;
+    const box = this.shadowBox;
+    const bounds = this.bounds;
+    if (!key || !box || !bounds) return;
+    const centre = box.getCenter(new Vector3());
+    const direction = KEY_DIRECTION.clone().applyQuaternion(this.camera.quaternion);
+    key.target.position.copy(centre);
+    key.position.copy(centre).addScaledVector(direction, bounds.radius * 3);
+    key.updateMatrixWorld();
+    key.target.updateMatrixWorld();
+    const shadowCamera = key.shadow.camera;
+    shadowCamera.position.copy(key.position);
+    shadowCamera.lookAt(centre);
+    shadowCamera.updateMatrixWorld();
+    const min = new Vector3(Infinity, Infinity, Infinity);
+    const max = new Vector3(-Infinity, -Infinity, -Infinity);
+    const corner = new Vector3();
+    for (let i = 0; i < 8; i++) {
+      corner
+        .set(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z)
+        .applyMatrix4(shadowCamera.matrixWorldInverse);
+      min.min(corner);
+      max.max(corner);
+    }
+    const margin = bounds.radius * LOOK.shadow.marginPerRadius;
+    shadowCamera.left = min.x - margin;
+    shadowCamera.right = max.x + margin;
+    shadowCamera.bottom = min.y - margin;
+    shadowCamera.top = max.y + margin;
+    // The light looks down its -Z axis: nearer points have larger (less negative) z.
+    shadowCamera.near = Math.max(bounds.radius * 0.01, -max.z - margin);
+    shadowCamera.far = -min.z + margin;
+    shadowCamera.updateProjectionMatrix();
   }
 
   /** On-screen pixels per radian of view angle, used to judge when camera motion is too small to see. */
@@ -517,6 +579,9 @@ export class HeartViewerEngine implements HeartViewer {
     const previousTarget = renderer.getRenderTarget();
     const previousClear = renderer.getClearColor(new Color());
     const previousAlpha = renderer.getClearAlpha();
+    // Flat ID colours ignore lighting, so this pass must not pay for (or disturb) the key light's shadow map.
+    const shadowAutoUpdate = renderer.shadowMap.autoUpdate;
+    renderer.shadowMap.autoUpdate = false;
     try {
       renderer.setRenderTarget(this.idTarget);
       renderer.setClearColor(0x000000, 0);
@@ -536,6 +601,7 @@ export class HeartViewerEngine implements HeartViewer {
       for (const part of parts) for (const mesh of part.group.children as Mesh[]) mesh.material = part.material;
       renderer.setRenderTarget(previousTarget);
       renderer.setClearColor(previousClear, previousAlpha);
+      renderer.shadowMap.autoUpdate = shadowAutoUpdate;
     }
     return { x: x0, y: y0, width: bw, height: bh, scaleX, scaleY, ids };
   }

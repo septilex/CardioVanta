@@ -6,10 +6,6 @@
   --hx-stage-bg: radial-gradient(ellipse 70% 65% at 50% 44%, #2f2629 0%, #1f191b 58%, #151113 100%);
   --hx-on-stage: #efe9e1;
   --hx-on-stage-2: rgb(239 233 225 / 68%);
-  --hx-chamber: #8b4039;
-  --hx-great-vessel: #c4675d;
-  --hx-coronary-artery: #cf4538;
-  --hx-cardiac-vein: #6d64a6;
   display: grid;
   gap: 1.25rem;
   padding: clamp(1.25rem, 1rem + 1vw, 2rem) var(--cv-page-x) 3rem;
@@ -335,11 +331,14 @@
   width: 0.6rem;
   height: 0.6rem;
   border-radius: 50%;
+  /* Colour set inline per structure from palette.ts, the same source as the 3D model. */
 }
-.hx-swatch--chamber { background: var(--hx-chamber); }
-.hx-swatch--great-vessel { background: var(--hx-great-vessel); }
-.hx-swatch--coronary-artery { background: var(--hx-coronary-artery); }
-.hx-swatch--cardiac-vein { background: var(--hx-cardiac-vein); }
+.hx-list-note {
+  margin: 0 0.4rem;
+  color: var(--cv-ink-3);
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
 
 /* ─── Credit ─── */
 .hx-credit {

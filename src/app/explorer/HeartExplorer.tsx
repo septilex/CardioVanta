@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useState, type ComponentType } from "react";
+import { structureColour } from "../../lib/explorer/engine/palette";
 import { CATEGORY_LABELS, CATEGORY_SINGULAR, HEART_MANIFEST, groupByCategory } from "../../lib/explorer/manifest";
 import type { AnatomyManifest, ViewerState } from "../../lib/explorer/types";
 import type { HeartViewportProps } from "./HeartViewport";
@@ -118,6 +119,7 @@ export function HeartExplorer({ manifest = HEART_MANIFEST, Viewport = DynamicVie
           </section>
 
           <nav className="hx-list" aria-label="Heart structures">
+            {colours && <p className="hx-list-note">{colours.text}</p>}
             {groups.map(({ category, items }) => (
               <section key={category} aria-labelledby={`hx-group-${category}`}>
                 <h3 id={`hx-group-${category}`}>{CATEGORY_LABELS[category]}</h3>
@@ -130,7 +132,12 @@ export function HeartExplorer({ manifest = HEART_MANIFEST, Viewport = DynamicVie
                         data-structure-id={item.id}
                         onClick={() => select(item.id === selectedId ? null : item.id)}
                       >
-                        <span className={`hx-swatch hx-swatch--${category}`} aria-hidden="true" />
+                        <span
+                          className="hx-swatch"
+                          data-colour={structureColour(item)}
+                          style={{ background: structureColour(item) }}
+                          aria-hidden="true"
+                        />
                         {item.name}
                       </button>
                     </li>
@@ -152,7 +159,6 @@ export function HeartExplorer({ manifest = HEART_MANIFEST, Viewport = DynamicVie
           your heart and not a diagnosis. Selected chambers and great vessels move slightly outward so they are easier
           to see; the aortic root and the surface vessels stay in place. The names and mesh mapping used here have not
           been reviewed by an anatomy expert for CardioVanta.
-          {colours && <> {colours.text}</>}
         </p>
         <p>
           Model: <a href={heart.doi}>{heart.title} {heart.version}</a> and{" "}
