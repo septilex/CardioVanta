@@ -150,6 +150,73 @@
   }
 }
 
+/* Provenance: one badge on every view, saying where what is on screen comes from. */
+.hx-provenance {
+  position: absolute;
+  top: 0.7rem;
+  right: 0.85rem;
+  margin: 0;
+  padding: 0.22rem 0.6rem;
+  border: 1px solid rgb(239 233 225 / 18%);
+  border-radius: 999px;
+  background: rgb(20 16 18 / 55%);
+  color: var(--hx-on-stage);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+}
+
+/* Inspect: where you are (Heart / Group / Structure); "Heart" steps back to the whole heart. */
+.hx-crumbs {
+  position: absolute;
+  top: 0.6rem;
+  left: 0.85rem;
+  max-width: calc(100% - 14rem);
+}
+.hx-crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.15rem 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--hx-on-stage-2);
+  font-size: 0.8rem;
+}
+.hx-crumbs li + li::before {
+  content: "/";
+  margin-right: 0.45rem;
+  color: rgb(239 233 225 / 38%);
+}
+.hx-crumbs li[aria-current="page"] {
+  color: var(--hx-on-stage);
+  font-weight: 600;
+}
+.hx-crumbs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.28rem 0.6rem 0.28rem 0.45rem;
+  border: 1px solid rgb(239 233 225 / 18%);
+  border-radius: var(--cv-radius-sm);
+  background: rgb(20 16 18 / 62%);
+  color: var(--hx-on-stage);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--cv-dur-fast, 150ms) ease, border-color var(--cv-dur-fast, 150ms) ease;
+}
+.hx-crumbs button:hover {
+  border-color: rgb(239 233 225 / 34%);
+  background: rgb(46 38 41 / 85%);
+}
+.hx-crumbs button:focus-visible {
+  outline: 2px solid var(--hx-on-stage);
+  outline-offset: 2px;
+}
+
 .hx-controls {
   position: absolute;
   right: 0.85rem;
@@ -260,6 +327,36 @@
   overflow-wrap: anywhere;
   font-size: 0.72rem;
 }
+/* Inspect / Back to whole heart: one button that changes role, so keyboard focus never jumps. */
+.hx-action {
+  justify-self: start;
+  margin-top: 0.35rem;
+  padding: 0.5rem 1.05rem;
+  border: 1px solid var(--cv-burgundy);
+  border-radius: var(--cv-radius-sm);
+  background: var(--cv-burgundy);
+  color: var(--cv-ivory);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--cv-dur-fast, 150ms) ease, color var(--cv-dur-fast, 150ms) ease;
+}
+.hx-action:hover {
+  background: var(--cv-burgundy-strong, var(--cv-burgundy));
+}
+.hx-action--back {
+  background: transparent;
+  color: var(--cv-burgundy);
+}
+.hx-action--back:hover {
+  background: var(--cv-hover);
+}
+.hx-action:focus-visible {
+  outline: 2px solid var(--cv-focus, #c94a5b);
+  outline-offset: 2px;
+}
+
 .hx-clear {
   justify-self: start;
   margin-top: 0.2rem;
@@ -382,9 +479,25 @@
   }
 }
 
+/* Phones: the breadcrumb takes the whole top row; the provenance badge moves beside the camera buttons. */
+@media (max-width: 39.99rem) {
+  .hx-crumbs {
+    right: 0.85rem;
+    max-width: none;
+  }
+  .hx-provenance {
+    top: auto;
+    right: auto;
+    bottom: 1.15rem;
+    left: 0.85rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hx-progress span,
-  .hx-controls button {
+  .hx-controls button,
+  .hx-crumbs button,
+  .hx-action {
     transition: none;
   }
 }

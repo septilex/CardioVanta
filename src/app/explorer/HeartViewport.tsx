@@ -1,6 +1,6 @@
 "use client";
 
-import { RotateCcw, ZoomIn, ZoomOut } from "lucide-react";
+import { ArrowLeft, RotateCcw, ZoomIn, ZoomOut } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createHeartViewer } from "../../lib/explorer/engine/HeartViewerEngine";
 import type {
@@ -18,9 +18,20 @@ export interface HeartViewportProps {
   onSelect(id: string | null): void;
   onStateChange?(state: ViewerState): void;
   reducedMotion: boolean;
+  /** The structure inspected in place (Inspect mode), or null. */
+  inspectedId?: string | null;
+  /** The user asked to inspect a structure from the 3D view (Enter or double-click). */
+  onInspect?(id: string): void;
+  /** Leave the inspection (the breadcrumb's "Heart"). */
+  onExitInspect?(): void;
+  /** The inspected structure's group name for the breadcrumb, for example "Chambers". */
+  inspectedGroupLabel?: string;
   /** Replaces the three.js engine; used by tests. */
   createViewer?: HeartViewerFactory;
 }
+
+/** Provenance of everything the 3D view shows: the donor's own geometry, nothing generated or borrowed. */
+export const PROVENANCE_DONOR = "Donor geometry · HRA/VHM";
 
 const LABEL_GAP = 64;
 const EDGE = 12;
@@ -33,6 +44,10 @@ export default function HeartViewport({
   onSelect,
   onStateChange,
   reducedMotion,
+  inspectedId = null,
+  onInspect,
+  onExitInspect,
+  inspectedGroupLabel,
   createViewer = createHeartViewer,
 }: HeartViewportProps) {
   const stageRef = useRef<HTMLDivElement>(null);
@@ -46,9 +61,9 @@ export default function HeartViewport({
   const [progress, setProgress] = useState<number | null>(0);
 
   // Latest values for the engine callbacks, which are created once per engine instance.
-  const latest = useRef({ onSelect, onStateChange, reducedMotion, selectedId });
+  const latest = useRef({ onSelect, onStateChange, onInspect, reducedMotion, selectedId, inspectedId });
   useEffect(() => {
-    latest.current = { onSelect, onStateChange, reducedMotion, selectedId };
+    latest.current = { onSelect, onStateChange, onInspect, reducedMotion, selectedId, inspectedId };
   });
 
   const placeLabel = useCallback((anchor: LabelAnchor | null) => {
@@ -151,15 +166,25 @@ export default function HeartViewport({
           latest.current.onSelect(id);
         },
         onAnchor: placeLabel,
+        onInspect(id) {
+          latest.current.onInspect?.(id);
+        },
       },
     });
     viewerRef.current = viewer;
     viewer.select(latest.current.selectedId);
+    viewer.inspect(latest.current.inspectedId);
     return () => {
       viewer.dispose();
       viewerRef.current = null;
     };
   }, [attempt, createViewer, modelUrl, structures, placeLabel]);
+
+  // Inspection before selection: leaving an inspection for another structure must end the inspection first, so the
+  // newly selected structure is never shown as a ghost for a frame.
+  useEffect(() => {
+    viewerRef.current?.inspect(inspectedId);
+  }, [inspectedId]);
 
   useEffect(() => {
     viewerRef.current?.select(selectedId);
@@ -170,10 +195,11 @@ export default function HeartViewport({
   }, [reducedMotion]);
 
   const selected = structures.find((s) => s.id === selectedId);
+  const inspected = structures.find((s) => s.id === inspectedId);
   const ready = state === "ready";
 
   return (
-    <div className="hx-viewport" data-viewer-state={state}>
+    <div className="hx-viewport" data-viewer-state={state} data-mode={inspected ? "inspecting" : "overview"}>
       <div ref={stageRef} className="hx-stage">
         <svg className="hx-leader" aria-hidden="true">
           <line ref={lineRef} style={{ display: "none" }} />
@@ -191,9 +217,27 @@ export default function HeartViewport({
 
       {ready && (
         <>
-          <p className="hx-hint" aria-hidden="true">
-            <span className="hx-hint-pointer">Drag to rotate · Scroll to zoom · Right-drag to pan</span>
-            <span className="hx-hint-touch">Drag to rotate · Pinch to zoom · Two fingers to pan</span>
+          {inspected ? (
+            <nav className="hx-crumbs" aria-label="Inspect location">
+              <ol>
+                <li>
+                  <button type="button" onClick={onExitInspect} title="Back to the whole heart (Escape)">
+                    <ArrowLeft aria-hidden="true" size={14} strokeWidth={2} />
+                    Heart
+                  </button>
+                </li>
+                {inspectedGroupLabel && <li>{inspectedGroupLabel}</li>}
+                <li aria-current="page">{inspected.name}</li>
+              </ol>
+            </nav>
+          ) : (
+            <p className="hx-hint" aria-hidden="true">
+              <span className="hx-hint-pointer">Drag to rotate · Scroll to zoom · Right-drag to pan</span>
+              <span className="hx-hint-touch">Drag to rotate · Pinch to zoom · Two fingers to pan</span>
+            </p>
+          )}
+          <p className="hx-provenance" data-testid="hx-provenance">
+            {PROVENANCE_DONOR}
           </p>
           <div className="hx-controls" role="group" aria-label="View controls">
             <button type="button" onClick={() => viewerRef.current?.resetView()} aria-label="Reset view" title="Reset view">

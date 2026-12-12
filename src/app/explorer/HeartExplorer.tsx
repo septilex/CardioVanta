@@ -1,8 +1,14 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useState, type ComponentType } from "react";
+import { useCallback, useEffect, useReducer, useState, type ComponentType } from "react";
 import { structureColour } from "../../lib/explorer/engine/palette";
+import {
+  INITIAL_EXPLORER_STATE,
+  canInspect,
+  explorerMode,
+  explorerReducer,
+} from "../../lib/explorer/explorerState";
 import { CATEGORY_LABELS, CATEGORY_SINGULAR, HEART_MANIFEST, groupByCategory } from "../../lib/explorer/manifest";
 import type { AnatomyManifest, ViewerState } from "../../lib/explorer/types";
 import type { HeartViewportProps } from "./HeartViewport";
@@ -38,7 +44,10 @@ export interface HeartExplorerProps {
 }
 
 export function HeartExplorer({ manifest = HEART_MANIFEST, Viewport = DynamicViewport }: HeartExplorerProps) {
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  // The single source of truth for what the explorer shows (explorerState.ts); the 3D engine mirrors it.
+  const [view, dispatch] = useReducer(explorerReducer, INITIAL_EXPLORER_STATE);
+  const { selectedId, inspectedId } = view;
+  const mode = explorerMode(view);
   const [viewerState, setViewerState] = useState<ViewerState>("loading");
   const [announcement, setAnnouncement] = useState("");
   const reducedMotion = usePrefersReducedMotion();
@@ -48,18 +57,52 @@ export function HeartExplorer({ manifest = HEART_MANIFEST, Viewport = DynamicVie
   const groups = groupByCategory(structures);
   const [heart, vessels] = manifest.sources;
   const colours = manifest.limitations.find((entry) => entry.name === "Illustrative colours");
+  const nameOf = useCallback((id: string | null) => structures.find((s) => s.id === id)?.name, [structures]);
 
   const select = useCallback(
     (id: string | null) => {
-      setSelectedId(id);
-      const name = structures.find((s) => s.id === id)?.name;
+      // Selecting the structure being inspected again (a click on it in the model) changes nothing.
+      if (inspectedId && id === inspectedId) return;
+      dispatch({ type: "select", id });
+      const name = nameOf(id);
       setAnnouncement(name ? `Selected: ${name}` : "Selection cleared");
     },
-    [structures]
+    [inspectedId, nameOf]
   );
 
+  const inspect = useCallback(
+    (id: string | null) => {
+      if (!canInspect(id) || id === inspectedId) return;
+      dispatch({ type: "inspect", id });
+      setAnnouncement(
+        `Inspecting ${nameOf(id)} in place. The other structures are faded. Press Escape to return to the whole heart.`
+      );
+    },
+    [inspectedId, nameOf]
+  );
+
+  const exitInspect = useCallback(() => {
+    if (!inspectedId) return;
+    dispatch({ type: "exitInspect" });
+    setAnnouncement(`Returned to the whole heart. ${nameOf(inspectedId)} is still selected.`);
+  }, [inspectedId, nameOf]);
+
+  // Escape anywhere on the page steps back out of Inspect (the canvas lets it through while inspecting).
+  useEffect(() => {
+    if (!inspectedId) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+      event.preventDefault();
+      exitInspect();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [inspectedId, exitInspect]);
+
+  const inspectable = selected !== null && canInspect(selected.id);
+
   return (
-    <div className="hx" data-selected-id={selectedId ?? ""}>
+    <div className="hx" data-selected-id={selectedId ?? ""} data-mode={mode}>
       <header className="hx-intro">
         <p className="hx-eyebrow">3D Heart Explorer</p>
         <h1>The adult heart</h1>
@@ -77,15 +120,37 @@ export function HeartExplorer({ manifest = HEART_MANIFEST, Viewport = DynamicVie
           onSelect={select}
           onStateChange={setViewerState}
           reducedMotion={reducedMotion}
+          inspectedId={inspectedId}
+          onInspect={inspect}
+          onExitInspect={exitInspect}
+          inspectedGroupLabel={selected && inspectedId ? CATEGORY_LABELS[selected.category] : undefined}
         />
 
         <aside className="hx-panel" aria-label="Structures">
           <section className="hx-details" aria-labelledby="hx-details-title">
             {selected ? (
               <>
-                <p className="hx-details-kind">{CATEGORY_SINGULAR[selected.category]}</p>
+                <p className="hx-details-kind">
+                  {mode === "inspecting" ? `Inspecting · ${CATEGORY_SINGULAR[selected.category]}` : CATEGORY_SINGULAR[selected.category]}
+                </p>
                 <h2 id="hx-details-title">{selected.name}</h2>
+                {mode === "inspecting" && (
+                  <p className="hx-details-note" data-inspect-note="">
+                    Shown in place, exactly where it sits in the donor heart; the other structures are faded so you can
+                    see it whole. Rotate and zoom to examine it.
+                  </p>
+                )}
                 {selected.note && <p className="hx-details-note">{selected.note}</p>}
+                {inspectable && (
+                  <button
+                    type="button"
+                    className={mode === "inspecting" ? "hx-action hx-action--back" : "hx-action"}
+                    onClick={() => (mode === "inspecting" ? exitInspect() : inspect(selected.id))}
+                    aria-keyshortcuts={mode === "inspecting" ? "Escape" : undefined}
+                  >
+                    {mode === "inspecting" ? "Back to whole heart" : "Inspect"}
+                  </button>
+                )}
                 <p className="hx-details-source">
                   Source {selected.meshes.length > 1 ? "meshes" : "mesh"}:{" "}
                   {selected.meshes.map((mesh) => (
@@ -157,8 +222,9 @@ export function HeartExplorer({ manifest = HEART_MANIFEST, Viewport = DynamicVie
         <p>
           <strong>Illustrative reference anatomy</strong> from one adult male donor (the Visible Human Male). It is not
           your heart and not a diagnosis. Selected chambers and great vessels move slightly outward so they are easier
-          to see; the aortic root and the surface vessels stay in place. The names and mesh mapping used here have not
-          been reviewed by an anatomy expert for CardioVanta.
+          to see; the aortic root and the surface vessels stay in place. Inspect shows the left ventricle in its original
+          position with the other structures faded; nothing is added to, cut from or reshaped in the donor geometry.
+          The names and mesh mapping used here have not been reviewed by an anatomy expert for CardioVanta.
         </p>
         <p>
           Model: <a href={heart.doi}>{heart.title} {heart.version}</a> and{" "}

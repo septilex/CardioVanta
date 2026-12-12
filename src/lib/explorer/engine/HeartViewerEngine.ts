@@ -8,9 +8,12 @@
 import {
   ACESFilmicToneMapping,
   Box3,
+  BufferGeometry,
   Color,
   DirectionalLight,
   DoubleSide,
+  Float32BufferAttribute,
+  FrontSide,
   Group,
   HemisphereLight,
   LinearSRGBColorSpace,
@@ -44,7 +47,9 @@ import {
   type CoverageMap,
   type ScreenRect,
 } from "./anchors";
+import { CameraDirector, DIRECTOR, framePose, type CameraPose } from "./cameraDirector";
 import { CameraRestTracker } from "./cameraRest";
+import { ghostLook, ghostTarget, isInteractive } from "./ghost";
 import { structureColour } from "./palette";
 import { decodePickId, encodePickId } from "./pickId";
 import { LOOK, darkensInnerWalls, keyLightDirection, materialSettings } from "./look";
@@ -54,7 +59,8 @@ import { SELECTION, dimmedLinear, outlineRadiusPx, outlineRect, outlineWidthPx }
 const FOV = 30;
 const CLICK_SLOP_PX = 5;
 const SETTLE_MS = 280;
-const RESET_MS = 600;
+/** Home framing: distance as a multiple of the one that just fits the heart's (loose) bounding sphere. */
+const HOME_FIT = 0.86;
 const KEY_ROTATE = Math.PI / 18;
 const ZOOM_STEP = 0.8;
 const MAX_PIXELS = 2_600_000;
@@ -92,14 +98,15 @@ interface Part {
   idMaterial: MeshBasicMaterial;
   selected: number;
   dimmed: number;
+  /** 0–1: how far the selection lift is applied (selected and not inspected). */
+  lift: number;
+  /** 0–1: how faded the structure is while another one is inspected (ghost.ts). */
+  ghost: number;
+  /** Whether the material is currently set up for the transparent pass (changing it recompiles the shader). */
+  transparent: boolean;
+  /** Bounding sphere in its unlifted (anatomical) position, used to frame the structure for Inspect. */
+  sphere: Sphere;
 }
-
-interface CameraPose {
-  target: Vector3;
-  spherical: Spherical;
-}
-
-const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
 export function supportsWebGL2(): boolean {
   try {
@@ -139,10 +146,21 @@ export class HeartViewerEngine implements HeartViewer {
   private readonly outlineBox = new Box3();
   private readonly outlineCorner = new Vector3();
   private readonly bufferSize = new Vector2();
-  private reset?: { from: CameraPose; to: CameraPose; start: number };
+  /** Every scripted camera move (Reset view, entering and leaving Inspect) goes through the director. */
+  private readonly director = new CameraDirector();
   private selectedId: string | null = null;
+  /** The structure being inspected in place (Inspect mode), or null. */
+  private inspectedId: string | null = null;
   /** A selection requested before the model finished loading. */
   private pendingId: string | null = null;
+  /** An inspection requested before the model finished loading. */
+  private pendingInspectId: string | null = null;
+  /** Orbit limits for the whole heart, restored when an inspection ends. */
+  private homeMinDistance = 0;
+  /** How many structures are fully faded (exposed as data-ghosted for tests and tooling). */
+  private ghostedCount = -1;
+  /** Material copies that keep the precompiled ghost shader variants alive (warmGhostShaders). */
+  private warmMaterials: MeshPhysicalMaterial[] = [];
   /** A pointer or wheel gesture is in progress on the controls. */
   private interacting = false;
   /** Incremented every time the view comes to rest; exposed as data-rest-seq for tests and tooling. */
@@ -183,16 +201,43 @@ export class HeartViewerEngine implements HeartViewer {
     this.applySelection(id && this.parts.has(id) ? id : null, null);
   }
 
-  resetView(): void {
-    const home = this.homePose();
-    if (!this.controls || !home) return;
-    // Apply any damped motion still pending now, so it cannot nudge the camera after it reaches home.
-    this.cameraRest?.flush();
-    if (this.reducedMotion) {
-      this.applyPose(home);
-    } else {
-      this.reset = { from: this.currentPose(), to: home, start: performance.now() };
+  inspect(id: string | null): void {
+    if (this.parts.size === 0) {
+      this.pendingInspectId = id;
+      return;
     }
+    const next = id && this.parts.has(id) ? id : null;
+    if (next === this.inspectedId) return;
+    const controls = this.controls;
+    if (!controls || !this.bounds) return;
+    this.inspectedId = next;
+    const part = next ? this.parts.get(next)! : undefined;
+    if (part) {
+      // Inspecting selects the structure (React keeps both in step; this covers a direct call).
+      if (this.selectedId !== part.structure.id) this.applySelection(part.structure.id, null);
+      this.container.dataset.inspectedId = part.structure.id;
+      const c = part.sphere.center;
+      this.container.dataset.focusCentre = [c.x, c.y, c.z].map((v) => (v * 1000).toFixed(2)).join(",");
+      // Let the student come closer to one chamber than to the whole heart.
+      controls.minDistance = Math.min(this.homeMinDistance, part.sphere.radius * 1.05);
+      this.moveCamera(this.framing(part, this.viewDirection()), DIRECTOR.inspectMs);
+    } else {
+      delete this.container.dataset.inspectedId;
+      delete this.container.dataset.focusCentre;
+      controls.minDistance = this.homeMinDistance;
+      // Back to the whole heart from the direction the student is looking now, so they keep their bearings.
+      const whole = this.wholeHeartPose(this.viewDirection());
+      if (whole) this.moveCamera(whole, DIRECTOR.inspectMs);
+    }
+    this.requestRender();
+  }
+
+  resetView(): void {
+    const part = this.inspectedId ? this.parts.get(this.inspectedId) : undefined;
+    // While inspecting, Reset view re-frames the inspected structure from the standard anterior direction.
+    const pose = part ? this.framing(part, HOME_DIRECTION) : this.homePose();
+    if (!this.controls || !pose) return;
+    this.moveCamera(pose, DIRECTOR.resetMs);
     this.requestRender();
   }
 
@@ -207,6 +252,12 @@ export class HeartViewerEngine implements HeartViewer {
   setReducedMotion(reduce: boolean): void {
     this.reducedMotion = reduce;
     if (this.controls) this.controls.enableDamping = !reduce;
+    // A move already under way finishes at once rather than animating on.
+    const destination = reduce ? this.director.destination : undefined;
+    if (destination) {
+      this.director.cancel();
+      this.applyPose(destination);
+    }
     this.requestRender();
   }
 
@@ -225,6 +276,7 @@ export class HeartViewerEngine implements HeartViewer {
       part.material.dispose();
       part.idMaterial.dispose();
     }
+    for (const material of this.warmMaterials.splice(0)) material.dispose();
     this.idTarget?.dispose();
     this.outline?.dispose(); // its render targets, shaders and quad
     this.keyLight?.dispose(); // frees its shadow map
@@ -241,6 +293,11 @@ export class HeartViewerEngine implements HeartViewer {
     delete this.container.dataset.hitMesh;
     delete this.container.dataset.camera;
     delete this.container.dataset.restSeq;
+    delete this.container.dataset.inspectedId;
+    delete this.container.dataset.focusCentre;
+    delete this.container.dataset.ghosted;
+    delete this.container.dataset.orbitTarget;
+    delete this.container.dataset.cameraDistance;
   }
 
   // ─── Set-up ───
@@ -260,7 +317,8 @@ export class HeartViewerEngine implements HeartViewer {
     canvas.setAttribute(
       "aria-label",
       "3D model of the heart. Drag to rotate, scroll or pinch to zoom. With the keyboard: arrow keys rotate, " +
-        "plus and minus zoom, 0 resets the view and Escape clears the selection."
+        "plus and minus zoom, 0 resets the view, Enter inspects the selected left ventricle, and Escape leaves the " +
+        "inspection or clears the selection."
     );
     this.container.prepend(canvas);
 
@@ -297,7 +355,8 @@ export class HeartViewerEngine implements HeartViewer {
     controls.screenSpacePanning = true;
     controls.addEventListener("change", () => this.requestRender());
     controls.addEventListener("start", () => {
-      this.reset = undefined;
+      // The user took over the camera: any scripted move stops where it is.
+      this.director.cancel();
       this.interacting = true;
       this.requestRender();
     });
@@ -310,7 +369,7 @@ export class HeartViewerEngine implements HeartViewer {
     this.finder = new AnchorFinder(
       this.camera,
       this.scene,
-      () => this.pickables,
+      () => this.interactivePickables(),
       () => this.viewportSize(),
       (area) => this.coverage(area)
     );
@@ -318,6 +377,13 @@ export class HeartViewerEngine implements HeartViewer {
 
     this.listen(canvas, "wheel", (event) => event.preventDefault(), { passive: false });
     this.listenPicking(canvas);
+    // Double-click a structure to inspect it (the first click of the pair has already selected it).
+    this.listen(canvas, "dblclick", (event) => {
+      const e = event as MouseEvent;
+      if (this.parts.size === 0 || e.button !== 0) return;
+      const id = structureOf(this.hit(e.clientX, e.clientY));
+      if (id) this.options.callbacks.onInspect?.(id);
+    });
     this.listen(canvas, "keydown", (event) => this.onKey(event as KeyboardEvent));
     this.listen(canvas, "webglcontextlost", (event) => {
       event.preventDefault();
@@ -345,7 +411,9 @@ export class HeartViewerEngine implements HeartViewer {
       callbacks.onProgress(1);
       this.setState("ready");
       if (this.pendingId) this.select(this.pendingId);
+      if (this.pendingInspectId) this.inspect(this.pendingInspectId);
       this.requestRender();
+      this.warmGhostShaders();
     } catch (error) {
       if (this.disposed || (error instanceof DOMException && error.name === "AbortError")) return;
       this.setState("error", error instanceof Error ? error.message : "The model could not be loaded.");
@@ -422,6 +490,8 @@ export class HeartViewerEngine implements HeartViewer {
       }
       const outward = new Vector3(...structure.centroid);
       if (outward.lengthSq() > 0) outward.normalize();
+      // The group is still at the origin here, so this is the structure's anatomical (unlifted) bounding sphere.
+      const sphere = new Box3().setFromObject(group).getBoundingSphere(new Sphere());
       model.add(group);
       // The group sits at the origin while not selected; stepParts() lifts it along `outward` while selected.
       const target: AnchorTarget = { id: structure.id, group, samples, home: new Vector3() };
@@ -441,6 +511,10 @@ export class HeartViewerEngine implements HeartViewer {
         idMaterial,
         selected: 0,
         dimmed: 0,
+        lift: 0,
+        ghost: 0,
+        transparent: false,
+        sphere,
       });
     }
     this.scene.add(model);
@@ -456,22 +530,48 @@ export class HeartViewerEngine implements HeartViewer {
     this.camera.far = bounds.radius * 20;
     this.camera.updateProjectionMatrix();
     const controls = this.controls!;
-    controls.minDistance = bounds.radius * 0.9;
+    this.homeMinDistance = bounds.radius * 0.9;
+    controls.minDistance = this.homeMinDistance;
     controls.maxDistance = bounds.radius * 12;
     this.applyPose(this.homePose()!);
   }
 
   /** The starting view: anterior, slightly from the left and above, sized to the viewport's narrower side. */
   private homePose(): CameraPose | undefined {
+    return this.wholeHeartPose(HOME_DIRECTION);
+  }
+
+  /** The whole heart framed from `direction` (target toward camera), as the home view frames it. */
+  private wholeHeartPose(direction: Vector3): CameraPose | undefined {
     if (!this.bounds) return undefined;
-    const halfV = ((FOV / 2) * Math.PI) / 180;
-    const halfH = Math.atan(Math.tan(halfV) * Math.max(this.camera.aspect, 0.1));
     // The bounding sphere is loose around this elongated shape, so the model fits comfortably inside it.
-    const distance = (this.bounds.radius / Math.sin(Math.min(halfV, halfH))) * 0.86;
-    return {
-      target: this.bounds.center.clone(),
-      spherical: new Spherical().setFromVector3(HOME_DIRECTION.clone().multiplyScalar(distance)),
-    };
+    return framePose(this.bounds.center, this.bounds.radius, direction, FOV, this.camera.aspect, HOME_FIT);
+  }
+
+  /** One structure framed from `direction`, centred on its anatomical position (Inspect). */
+  private framing(part: Part, direction: Vector3): CameraPose {
+    return framePose(part.sphere.center, part.sphere.radius, direction, FOV, this.camera.aspect, DIRECTOR.inspectFit);
+  }
+
+  /** The current viewing direction, from the orbit target toward the camera. */
+  private viewDirection(): Vector3 {
+    const controls = this.controls!;
+    return this.camera.position.clone().sub(controls.target);
+  }
+
+  /** Starts a scripted camera move; with reduced motion the camera cuts straight to `to`. */
+  private moveCamera(to: CameraPose, duration: number) {
+    // Apply any damped motion still pending now, so it cannot nudge the camera after the move ends.
+    this.cameraRest?.flush();
+    const cut = this.director.start(this.currentPose(), to, performance.now(), duration, this.reducedMotion);
+    if (cut) this.applyPose(cut);
+  }
+
+  /** The meshes a click, the hover cursor and the label may land on: only the inspected structure while inspecting. */
+  private interactivePickables(): Mesh[] {
+    const inspected = this.inspectedId;
+    if (!inspected) return this.pickables;
+    return this.pickables.filter((mesh) => isInteractive(mesh.userData.structureId as string, inspected));
   }
 
   // ─── Rendering ───
@@ -489,7 +589,7 @@ export class HeartViewerEngine implements HeartViewer {
     this.frame = 0;
     const dt = this.lastTime ? Math.min(time - this.lastTime, 100) : 1000 / 60;
     this.lastTime = time;
-    const resetting = this.stepReset(time);
+    const resetting = this.stepCamera(time);
     const partsMoving = this.stepParts(dt);
     const camera = this.cameraRest!.step(dt, this.interacting, this.pixelsPerRadian());
     this.aimKeyLight();
@@ -509,6 +609,10 @@ export class HeartViewerEngine implements HeartViewer {
     }
     this.emitAnchor(camera === "rest");
     if (camera === "rest") {
+      // Where the orbit is centred and how far away the camera is (mm), for tests and tooling; written at rest only.
+      const target = this.controls!.target;
+      this.container.dataset.orbitTarget = [target.x, target.y, target.z].map((v) => (v * 1000).toFixed(2)).join(",");
+      this.container.dataset.cameraDistance = (this.camera.position.distanceTo(target) * 1000).toFixed(2);
       this.restSeq += 1;
       this.container.dataset.restSeq = String(this.restSeq);
     }
@@ -644,6 +748,9 @@ export class HeartViewerEngine implements HeartViewer {
 
     const parts = [...this.parts.values()];
     for (const part of parts) for (const mesh of part.group.children as Mesh[]) mesh.material = part.idMaterial;
+    // While inspecting, ghosts are see-through context: they must not count as covering the inspected structure.
+    const hidden = parts.filter((part) => !isInteractive(part.structure.id, this.inspectedId));
+    for (const part of hidden) part.group.visible = false;
     const previousTarget = renderer.getRenderTarget();
     const previousClear = renderer.getClearColor(new Color());
     const previousAlpha = renderer.getClearAlpha();
@@ -666,6 +773,7 @@ export class HeartViewerEngine implements HeartViewer {
         }
       }
     } finally {
+      for (const part of hidden) part.group.visible = true;
       for (const part of parts) for (const mesh of part.group.children as Mesh[]) mesh.material = part.material;
       renderer.setRenderTarget(previousTarget);
       renderer.setClearColor(previousClear, previousAlpha);
@@ -680,43 +788,112 @@ export class HeartViewerEngine implements HeartViewer {
     return { width: rect?.width ?? 0, height: rect?.height ?? 0 };
   }
 
-  private stepReset(time: number): boolean {
-    if (!this.reset) return false;
-    const t = Math.min((time - this.reset.start) / RESET_MS, 1);
-    const k = easeInOut(t);
-    const { from } = this.reset;
-    const to = this.reset.to.spherical;
-    let dTheta = to.theta - from.spherical.theta;
-    dTheta = Math.atan2(Math.sin(dTheta), Math.cos(dTheta));
-    this.applyPose({
-      target: from.target.clone().lerp(this.reset.to.target, k),
-      spherical: new Spherical(
-        from.spherical.radius + (to.radius - from.spherical.radius) * k,
-        from.spherical.phi + (to.phi - from.spherical.phi) * k,
-        from.spherical.theta + dTheta * k
-      ),
-    });
-    if (t >= 1) this.reset = undefined;
-    return t < 1;
+  /** Advances the director's scripted move, if any; true while it is still moving. */
+  private stepCamera(time: number): boolean {
+    const step = this.director.step(time);
+    if (!step) return false;
+    this.applyPose(step.pose);
+    return !step.done;
   }
 
   private stepParts(dt: number): boolean {
     const blend = this.reducedMotion ? 1 : 1 - Math.exp(-dt / (SETTLE_MS / 4));
+    // Ghosting fades over about the same time as the Inspect camera move, so both arrive together.
+    const ghostBlend = this.reducedMotion ? 1 : 1 - Math.exp(-dt / (DIRECTOR.inspectMs / 4));
+    const settle = (value: number, want: number, k: number): [number, boolean] => {
+      const next = value + (want - value) * k;
+      return Math.abs(want - next) < 0.002 ? [want, false] : [next, true];
+    };
     let moving = false;
+    let ghosted = 0;
     for (const part of this.parts.values()) {
-      const wantSelected = part.structure.id === this.selectedId ? 1 : 0;
+      const id = part.structure.id;
+      const wantSelected = id === this.selectedId ? 1 : 0;
       const wantDimmed = this.selectedId && !wantSelected ? 1 : 0;
-      part.selected += (wantSelected - part.selected) * blend;
-      part.dimmed += (wantDimmed - part.dimmed) * blend;
-      if (Math.abs(wantSelected - part.selected) < 0.002) part.selected = wantSelected;
-      else moving = true;
-      if (Math.abs(wantDimmed - part.dimmed) < 0.002) part.dimmed = wantDimmed;
-      else moving = true;
+      // An inspected structure is shown exactly where it sits in the donor heart: no selection lift.
+      const wantLift = wantSelected && !this.inspectedId ? 1 : 0;
+      const wantGhost = ghostTarget(id, this.inspectedId);
+      let m: boolean;
+      [part.selected, m] = settle(part.selected, wantSelected, blend);
+      moving ||= m;
+      [part.dimmed, m] = settle(part.dimmed, wantDimmed, blend);
+      moving ||= m;
+      [part.lift, m] = settle(part.lift, wantLift, blend);
+      moving ||= m;
+      [part.ghost, m] = settle(part.ghost, wantGhost, ghostBlend);
+      moving ||= m;
+      if (part.ghost === 1) ghosted += 1;
       // The selected structure keeps its own colour (no added glow); the others move toward their dimmed colour.
       part.material.color.copy(part.base).lerp(part.muted, part.dimmed);
-      part.group.position.copy(part.outward).multiplyScalar((part.structure.liftMm / 1000) * part.selected);
+      part.group.position.copy(part.outward).multiplyScalar((part.structure.liftMm / 1000) * part.lift);
+      this.applyGhost(part);
+    }
+    if (ghosted !== this.ghostedCount) {
+      this.ghostedCount = ghosted;
+      this.container.dataset.ghosted = String(ghosted);
     }
     return moving;
+  }
+
+  /** Applies a part's ghost amount to its material and shadows (ghost.ts). */
+  private applyGhost(part: Part) {
+    // Structures whose winding was checked (chambers, great vessels) fade as a single outer shell.
+    const look = ghostLook(part.ghost, darkensInnerWalls(part.structure));
+    const material = part.material;
+    const side = look.doubleSided ? DoubleSide : FrontSide;
+    if (look.transparent !== part.transparent || material.side !== side) {
+      // Opaque/transparent and double/single-sided materials compile to different shader variants; three.js caches
+      // them, and warmGhostShaders() compiles the ghost variants ahead of time so the first inspection does not stall.
+      part.transparent = look.transparent;
+      material.transparent = look.transparent;
+      material.side = side;
+      material.needsUpdate = true;
+    }
+    material.opacity = look.opacity;
+    material.depthWrite = look.depthWrite;
+    for (const mesh of part.group.children as Mesh[]) mesh.castShadow = look.castShadow;
+  }
+
+  /**
+   * Compiles the shader variants ghosts use (transparent, and single-sided where applicable) in the background after
+   * the model loads, using throwaway copies of the structures' materials on a tiny triangle, so the first inspection
+   * does not pause for shader compilation. three.js reuses the cached programs when a real material switches over.
+   */
+  private warmGhostShaders() {
+    const renderer = this.renderer;
+    if (!renderer) return;
+    const scene = new Scene();
+    const geometry = new BufferGeometry();
+    geometry.setAttribute("position", new Float32BufferAttribute([0, 0, 0, 1e-4, 0, 0, 0, 1e-4, 0], 3));
+    geometry.setAttribute("normal", new Float32BufferAttribute([0, 0, 1, 0, 0, 1, 0, 0, 1], 3));
+    const materials: MeshPhysicalMaterial[] = [];
+    const seen = new Set<string>();
+    for (const part of this.parts.values()) {
+      const outerShellOnly = darkensInnerWalls(part.structure);
+      const key = `${part.structure.category}:${outerShellOnly}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      for (const amount of [0.3, 1]) {
+        const look = ghostLook(amount, outerShellOnly);
+        const material = part.material.clone();
+        material.onBeforeCompile = part.material.onBeforeCompile;
+        material.transparent = look.transparent;
+        material.side = look.doubleSided ? DoubleSide : FrontSide;
+        material.depthWrite = look.depthWrite;
+        material.opacity = look.opacity;
+        const mesh = new Mesh(geometry, material);
+        mesh.castShadow = look.castShadow;
+        mesh.receiveShadow = true;
+        scene.add(mesh);
+        materials.push(material);
+      }
+    }
+    // The copies stay alive until dispose(): three.js deletes a program as soon as no material uses it, so disposing
+    // them now would throw the compiled variants away again. The triangle's buffers are released once compiled.
+    this.warmMaterials = materials;
+    const release = () => geometry.dispose();
+    // Lights and environment come from the real scene, so the compiled programs match the ones a ghost will ask for.
+    renderer.compileAsync(scene, this.camera, this.scene).then(release, release);
   }
 
   private resize() {
@@ -843,6 +1020,9 @@ export class HeartViewerEngine implements HeartViewer {
     const hit = this.hit(clientX, clientY);
     const id = structureOf(hit);
     this.container.dataset.hitMesh = hit ? hit.object.name : "";
+    // While inspecting only the inspected structure can be hit; a click on empty space or on a ghost keeps the
+    // inspection (leaving is always explicit: Escape, Back, or choosing another structure in the list).
+    if (this.inspectedId && id !== this.inspectedId) return;
     this.applySelection(id, hit ? hit.point : null);
     this.options.callbacks.onSelect(id);
   }
@@ -875,8 +1055,15 @@ export class HeartViewerEngine implements HeartViewer {
       case "Home":
         this.resetView();
         break;
+      case "Enter":
+        // Inspect the selected structure; React decides whether it can be inspected.
+        if (!this.selectedId || this.inspectedId) return;
+        this.options.callbacks.onInspect?.(this.selectedId);
+        break;
       case "Escape":
-        if (!this.selectedId) return;
+        // While inspecting, Escape steps back to the whole heart; the page handles that (React owns the state), so
+        // let the event through.
+        if (this.inspectedId || !this.selectedId) return;
         this.applySelection(null, null);
         this.options.callbacks.onSelect(null);
         break;

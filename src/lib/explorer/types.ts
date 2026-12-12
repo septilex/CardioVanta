@@ -134,6 +134,11 @@ export interface ViewerCallbacks {
   onSelect(id: string | null): void;
   /** Called after every rendered frame while a structure is selected; null when nothing is selected. */
   onAnchor(anchor: LabelAnchor | null): void;
+  /**
+   * The user asked to inspect a structure from inside the 3D view (Enter on the canvas, or a double-click on the
+   * structure). React decides whether it can be inspected and, if so, calls HeartViewer.inspect.
+   */
+  onInspect?(id: string): void;
 }
 
 export interface ViewerOptions {
@@ -146,6 +151,12 @@ export interface ViewerOptions {
 /** The 3D engine as React sees it. Implemented with plain three.js in engine/HeartViewerEngine.ts. */
 export interface HeartViewer {
   select(id: string | null): void;
+  /**
+   * Inspect a structure in place (null: back to the whole heart). Every other structure fades to a ghost, the inspected
+   * one stays exactly where it sits in the donor heart, and the camera frames it and orbits around it. Inspecting also
+   * selects the structure; leaving keeps the selection.
+   */
+  inspect(id: string | null): void;
   resetView(): void;
   /** Positive zooms in, negative zooms out. */
   zoom(direction: 1 | -1): void;

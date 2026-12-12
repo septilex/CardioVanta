@@ -24,7 +24,9 @@ function FakeViewport(props: HeartViewportProps) {
   React.useEffect(() => {
     viewportProps = props;
   });
-  return <div data-testid="viewport" data-selected={props.selectedId ?? ''} />;
+  return (
+    <div data-testid="viewport" data-selected={props.selectedId ?? ''} data-inspected={props.inspectedId ?? ''} />
+  );
 }
 
 const structures = HEART_MANIFEST.structures;
@@ -200,6 +202,135 @@ describe('HeartExplorer', () => {
   });
 });
 
+describe('HeartExplorer Inspect mode (B4)', () => {
+  const viewport = () => screen.getByTestId('viewport');
+  const details = () => screen.getByRole('heading', { level: 2 }).closest('section')!;
+
+  beforeEach(() => {
+    viewportProps = null;
+  });
+
+  it('offers Inspect for the selected left ventricle only', () => {
+    render(<HeartExplorer Viewport={FakeViewport} />);
+    expect(screen.queryByRole('button', { name: 'Inspect' })).toBeNull();
+    for (const s of structures.filter((s) => s.id !== 'left-ventricle')) {
+      fireEvent.click(item(s.name));
+      expect(within(details()).queryByRole('button', { name: 'Inspect' })).toBeNull();
+    }
+    fireEvent.click(item('Left ventricle'));
+    expect(within(details()).getByRole('button', { name: 'Inspect' })).toBeInTheDocument();
+  });
+
+  it('inspects the left ventricle, tells the viewport, announces it and explains what is shown', () => {
+    const { container } = render(<HeartExplorer Viewport={FakeViewport} />);
+    fireEvent.click(item('Left ventricle'));
+    fireEvent.click(screen.getByRole('button', { name: 'Inspect' }));
+    expect(viewport()).toHaveAttribute('data-inspected', 'left-ventricle');
+    expect(viewport()).toHaveAttribute('data-selected', 'left-ventricle');
+    expect(container.querySelector('.hx')).toHaveAttribute('data-mode', 'inspecting');
+    expect(details()).toHaveTextContent('Inspecting · Chamber');
+    expect(details()).toHaveTextContent('exactly where it sits in the donor heart');
+    expect(live()).toHaveTextContent('Inspecting Left ventricle in place');
+    expect(live()).toHaveTextContent('Press Escape to return to the whole heart');
+    expect(viewportProps!.inspectedGroupLabel).toBe('Chambers');
+    expect(item('Left ventricle')).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('keeps focus on the same button, which becomes "Back to whole heart" and returns, keeping the selection', () => {
+    const { container } = render(<HeartExplorer Viewport={FakeViewport} />);
+    fireEvent.click(item('Left ventricle'));
+    const button = screen.getByRole('button', { name: 'Inspect' });
+    button.focus();
+    fireEvent.click(button);
+    const back = screen.getByRole('button', { name: 'Back to whole heart' });
+    expect(back).toBe(button);
+    expect(document.activeElement).toBe(back);
+    expect(back).toHaveAttribute('aria-keyshortcuts', 'Escape');
+    fireEvent.click(back);
+    expect(viewport()).toHaveAttribute('data-inspected', '');
+    expect(viewport()).toHaveAttribute('data-selected', 'left-ventricle');
+    expect(container.querySelector('.hx')).toHaveAttribute('data-mode', 'selected');
+    expect(live()).toHaveTextContent('Returned to the whole heart. Left ventricle is still selected.');
+    expect(screen.getByRole('button', { name: 'Inspect' })).toBe(button);
+  });
+
+  it('steps back with Escape anywhere on the page, and Escape does nothing extra afterwards', () => {
+    render(<HeartExplorer Viewport={FakeViewport} />);
+    fireEvent.click(item('Left ventricle'));
+    fireEvent.click(screen.getByRole('button', { name: 'Inspect' }));
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(viewport()).toHaveAttribute('data-inspected', '');
+    expect(viewport()).toHaveAttribute('data-selected', 'left-ventricle');
+    // Outside Inspect the page-level handler is gone (the canvas owns Escape for clearing a selection).
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(viewport()).toHaveAttribute('data-selected', 'left-ventricle');
+  });
+
+  it('does not step back when Escape was already handled, or with a modifier', () => {
+    render(<HeartExplorer Viewport={FakeViewport} />);
+    fireEvent.click(item('Left ventricle'));
+    fireEvent.click(screen.getByRole('button', { name: 'Inspect' }));
+    const handled = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+    handled.preventDefault();
+    act(() => {
+      document.body.dispatchEvent(handled);
+    });
+    fireEvent.keyDown(document.body, { key: 'Escape', ctrlKey: true });
+    expect(viewport()).toHaveAttribute('data-inspected', 'left-ventricle');
+  });
+
+  it('returns through the viewport breadcrumb ("Heart")', () => {
+    render(<HeartExplorer Viewport={FakeViewport} />);
+    fireEvent.click(item('Left ventricle'));
+    fireEvent.click(screen.getByRole('button', { name: 'Inspect' }));
+    act(() => viewportProps!.onExitInspect!());
+    expect(viewport()).toHaveAttribute('data-inspected', '');
+    expect(viewport()).toHaveAttribute('data-selected', 'left-ventricle');
+  });
+
+  it('accepts Inspect requests from the 3D view (Enter, double-click) for the left ventricle only', () => {
+    render(<HeartExplorer Viewport={FakeViewport} />);
+    act(() => viewportProps!.onInspect!('right-atrium'));
+    expect(viewport()).toHaveAttribute('data-inspected', '');
+    act(() => viewportProps!.onInspect!('left-ventricle'));
+    expect(viewport()).toHaveAttribute('data-inspected', 'left-ventricle');
+    expect(viewport()).toHaveAttribute('data-selected', 'left-ventricle');
+    expect(item('Left ventricle')).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('keeps the inspection when the inspected structure is clicked again in the model', () => {
+    render(<HeartExplorer Viewport={FakeViewport} />);
+    act(() => viewportProps!.onInspect!('left-ventricle'));
+    act(() => viewportProps!.onSelect('left-ventricle'));
+    expect(viewport()).toHaveAttribute('data-inspected', 'left-ventricle');
+    expect(live()).toHaveTextContent('Inspecting Left ventricle in place');
+  });
+
+  it('ends the inspection when another structure is chosen from the list', () => {
+    render(<HeartExplorer Viewport={FakeViewport} />);
+    act(() => viewportProps!.onInspect!('left-ventricle'));
+    fireEvent.click(item('Right ventricle'));
+    expect(viewport()).toHaveAttribute('data-inspected', '');
+    expect(viewport()).toHaveAttribute('data-selected', 'right-ventricle');
+    expect(within(details()).queryByRole('button', { name: /Inspect|Back to whole heart/ })).toBeNull();
+  });
+
+  it('ends the inspection when the selection is cleared', () => {
+    render(<HeartExplorer Viewport={FakeViewport} />);
+    act(() => viewportProps!.onInspect!('left-ventricle'));
+    fireEvent.click(screen.getByRole('button', { name: 'Clear selection' }));
+    expect(viewport()).toHaveAttribute('data-inspected', '');
+    expect(viewport()).toHaveAttribute('data-selected', '');
+  });
+
+  it('states in the credit that Inspect adds, cuts and reshapes nothing', () => {
+    render(<HeartExplorer Viewport={FakeViewport} />);
+    expect(screen.getByRole('contentinfo')).toHaveTextContent(
+      'nothing is added to, cut from or reshaped in the donor geometry'
+    );
+  });
+});
+
 describe('HeartViewport', () => {
   type FakeViewer = HeartViewer & { options: ViewerOptions; [k: string]: unknown };
   let viewers: FakeViewer[];
@@ -208,6 +339,7 @@ describe('HeartViewport', () => {
       options,
       container,
       select: jest.fn(),
+      inspect: jest.fn(),
       resetView: jest.fn(),
       zoom: jest.fn(),
       setReducedMotion: jest.fn(),
@@ -393,5 +525,57 @@ describe('HeartViewport', () => {
     renderViewport();
     act(() => viewers[0].options.callbacks.onState('unsupported'));
     expect(screen.getByRole('status')).toHaveTextContent('This browser cannot show the 3D view');
+    expect(screen.queryByTestId('hx-provenance')).toBeNull();
+  });
+
+  it('shows the donor-geometry provenance badge whenever the model is on view', () => {
+    const { rerender, props } = renderViewport();
+    expect(screen.queryByTestId('hx-provenance')).toBeNull();
+    act(() => viewers[0].options.callbacks.onState('ready'));
+    expect(screen.getByTestId('hx-provenance')).toHaveTextContent('Donor geometry · HRA/VHM');
+    rerender(<HeartViewport {...props} selectedId="left-ventricle" inspectedId="left-ventricle" />);
+    expect(screen.getByTestId('hx-provenance')).toHaveTextContent('Donor geometry · HRA/VHM');
+  });
+
+  it('passes Inspect to the engine, ending an inspection before changing the selection', () => {
+    const { rerender, props } = renderViewport();
+    const calls: string[] = [];
+    viewers[0].inspect = jest.fn((id: string | null) => calls.push(`inspect:${id}`));
+    viewers[0].select = jest.fn((id: string | null) => calls.push(`select:${id}`));
+    rerender(<HeartViewport {...props} selectedId="left-ventricle" inspectedId="left-ventricle" />);
+    expect(viewers[0].inspect).toHaveBeenLastCalledWith('left-ventricle');
+    calls.length = 0;
+    rerender(<HeartViewport {...props} selectedId="right-ventricle" inspectedId={null} />);
+    expect(calls).toEqual(['inspect:null', 'select:right-ventricle']);
+  });
+
+  it('gives a new engine the current inspection (after a retry)', () => {
+    renderViewport({ selectedId: 'left-ventricle', inspectedId: 'left-ventricle' });
+    expect(viewers[0].select).toHaveBeenCalledWith('left-ventricle');
+    expect(viewers[0].inspect).toHaveBeenCalledWith('left-ventricle');
+  });
+
+  it('shows a breadcrumb while inspecting, whose "Heart" button leaves the inspection', () => {
+    const onExitInspect = jest.fn();
+    const { rerender, props } = renderViewport({ onExitInspect });
+    act(() => viewers[0].options.callbacks.onState('ready'));
+    expect(screen.queryByRole('navigation', { name: 'Inspect location' })).toBeNull();
+    rerender(
+      <HeartViewport {...props} selectedId="left-ventricle" inspectedId="left-ventricle" inspectedGroupLabel="Chambers" />
+    );
+    const crumbs = screen.getByRole('navigation', { name: 'Inspect location' });
+    expect(crumbs).toHaveTextContent('Heart');
+    expect(crumbs).toHaveTextContent('Chambers');
+    expect(within(crumbs).getByText('Left ventricle')).toHaveAttribute('aria-current', 'page');
+    expect(document.querySelector('.hx-viewport')).toHaveAttribute('data-mode', 'inspecting');
+    fireEvent.click(within(crumbs).getByRole('button', { name: 'Heart' }));
+    expect(onExitInspect).toHaveBeenCalledTimes(1);
+  });
+
+  it('forwards Inspect requests made in the 3D view', () => {
+    const onInspect = jest.fn();
+    renderViewport({ onInspect });
+    act(() => viewers[0].options.callbacks.onInspect!('left-ventricle'));
+    expect(onInspect).toHaveBeenCalledWith('left-ventricle');
   });
 });

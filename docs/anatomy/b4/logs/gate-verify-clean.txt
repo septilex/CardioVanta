@@ -1,0 +1,114 @@
+desktop: model ready and at rest in 1140 ms
+outline, left ventricle: 423 px, line 2.00 CSS px
+outline, LAD: 580 px, line 2.00 CSS px
+dimmed (RV selected): LAD–LV ΔE76 15.5 → 13.6, chroma kept 62%; great cardiac vein–LV ΔE76 56.7 → 37.9, chroma kept 75%; RCA–LV ΔE76 16.6 → 11.2, chroma kept 60%
+outline, LAD zoomed in: 851 px, line 2.00 CSS px
+outline, LAD zoomed out: 339 px, line 1.00 CSS px
+outline, posterior-vein-of-left-ventricle (anterior view, anchor occluded): 0 px
+outline, aortic-root (posterior view, anchor occluded): 0 px
+selection churn (18 selections): GPU objects unchanged {"Texture":12,"Framebuffer":43,"Renderbuffer":1,"Program":6,"Buffer":104}
+pass 1 right-atrium: anterior:visible/6px -> clicked in anterior, hit VH_M_right_cardiac_atrium
+pass 1 left-atrium: anterior:visible/6px -> clicked in anterior, hit VH_M_left_cardiac_atrium
+pass 1 right-ventricle: anterior:visible/6px -> clicked in anterior, hit VH_M_heart_right_ventricle
+pass 1 left-ventricle: anterior:visible/6px -> clicked in anterior, hit VH_M_heart_left_ventricle
+pass 1 aortic-root: anterior:visible/3px -> clicked in anterior, hit VH_M_aortic_valve
+pass 1 ascending-aorta: anterior:visible/6px -> clicked in anterior, hit VH_M_ascending_aorta
+pass 1 aortic-arch: anterior:visible/6px -> clicked in anterior, hit VH_M_aortic_arch
+pass 1 brachiocephalic-trunk: anterior:visible/6px -> clicked in anterior, hit VH_M_brachiocephalic_artery_a
+pass 1 left-common-carotid-artery: anterior:visible/6px -> clicked in anterior, hit VH_M_left_common_carotid_artery_a
+pass 1 left-subclavian-artery: anterior:visible/6px -> clicked in anterior, hit VH_M_left_subclavian_artery_a
+pass 1 pulmonary-trunk: anterior:visible/6px -> clicked in anterior, hit VH_M_pulmonary_trunk
+pass 1 right-pulmonary-artery: anterior:visible/0.75px(home 0px) patient-right:visible/6px -> clicked in patient-right, hit VH_M_pulmonary_artery_R
+pass 1 left-pulmonary-artery: anterior:visible/6px -> clicked in anterior, hit VH_M_pulmonary_artery_L
+pass 1 right-superior-pulmonary-vein: anterior:occluded patient-right:visible/6px -> clicked in patient-right, hit VH_M_pulmonary_vein_R_sup
+pass 1 right-inferior-pulmonary-vein: anterior:occluded patient-right:visible/6px -> clicked in patient-right, hit VH_M_pulmonary_vein_R_inf
+pass 1 left-superior-pulmonary-vein: anterior:visible/6px -> clicked in anterior, hit VH_M_pulmonary_vein_L_sup
+pass 1 left-inferior-pulmonary-vein: anterior:unclear patient-right:visible/6px -> clicked in patient-right, hit VH_M_pulmonary_vein_L_inf
+pass 1 superior-vena-cava: anterior:visible/6px -> clicked in anterior, hit VH_M_superior_vena_cava
+pass 1 inferior-vena-cava: anterior:visible/6px -> clicked in anterior, hit VH_M_inferior_vena_cava_a
+pass 1 left-coronary-artery: anterior:occluded patient-right:occluded posterior:occluded patient-left:visible/1.5px -> clicked in patient-left, hit VH_M_left_coronary_artery
+pass 1 left-anterior-descending-artery: anterior:visible/1.5px -> clicked in anterior, hit VH_M_left_anterior_descending_artery
+pass 1 diagonal-branches: anterior:visible/1.5px -> clicked in anterior, hit VH_M_diagonal_branch_of_anterior_descending_branch_of_left_coronary_artery
+pass 1 right-coronary-artery: anterior:visible/1.5px -> clicked in anterior, hit VH_M_right_coronary_artery
+pass 1 right-marginal-artery: anterior:visible/1.5px -> clicked in anterior, hit VH_M_right_marginal_artery
+pass 1 posterior-descending-artery: anterior:visible/0.75px -> clicked in anterior, hit VH_M_right_posterior_descending_artery
+pass 1 coronary-sinus: anterior:visible/1.5px -> clicked in anterior, hit VH_M_coronary_sinus
+pass 1 great-cardiac-vein: anterior:visible/1.5px -> clicked in anterior, hit VH_M_great_cardiac_vein
+pass 1 middle-cardiac-vein: anterior:visible/1.5px -> clicked in anterior, hit VH_M_middle_cardiac_vein
+pass 1 small-cardiac-vein: anterior:visible/0.75px -> clicked in anterior, hit VH_M_small_cardiac_vein
+pass 1 posterior-vein-of-left-ventricle: anterior:occluded patient-right:occluded posterior:visible/3px -> clicked in posterior, hit VH_M_posterior_vein_of_left_ventricle
+pass 1 oblique-vein-of-left-atrium: anterior:visible/0.75px -> clicked in anterior, hit VH_M_oblique_vein_of_left_atrium
+pass 1 anterior-cardiac-vein: anterior:visible/1.5px -> clicked in anterior, hit VH_M_anterior_cardiac_vein
+pass 1: 32/32 clicked on the model from an empty selection; 7 occluded anchors confirmed hidden; 1 not clearly visible; 1 click targets below 0.75px skipped; 0 outside the view
+pass 2 right-atrium: anterior:visible/6px -> clicked in anterior, hit VH_M_right_cardiac_atrium
+pass 2 left-atrium: anterior:visible/6px -> clicked in anterior, hit VH_M_left_cardiac_atrium
+pass 2 right-ventricle: anterior:visible/6px -> clicked in anterior, hit VH_M_heart_right_ventricle
+pass 2 left-ventricle: anterior:visible/6px -> clicked in anterior, hit VH_M_heart_left_ventricle
+pass 2 aortic-root: anterior:visible/3px -> clicked in anterior, hit VH_M_aortic_valve
+pass 2 ascending-aorta: anterior:visible/6px -> clicked in anterior, hit VH_M_ascending_aorta
+pass 2 aortic-arch: anterior:visible/6px -> clicked in anterior, hit VH_M_aortic_arch
+pass 2 brachiocephalic-trunk: anterior:visible/6px -> clicked in anterior, hit VH_M_brachiocephalic_artery_a
+pass 2 left-common-carotid-artery: anterior:visible/6px -> clicked in anterior, hit VH_M_left_common_carotid_artery_a
+pass 2 left-subclavian-artery: anterior:visible/6px -> clicked in anterior, hit VH_M_left_subclavian_artery_a
+pass 2 pulmonary-trunk: anterior:visible/6px -> clicked in anterior, hit VH_M_pulmonary_trunk
+pass 2 right-pulmonary-artery: anterior:visible/0.75px(home 0px) patient-right:visible/6px -> clicked in patient-right, hit VH_M_pulmonary_artery_R
+pass 2 left-pulmonary-artery: anterior:visible/6px -> clicked in anterior, hit VH_M_pulmonary_artery_L
+pass 2 right-superior-pulmonary-vein: anterior:occluded patient-right:visible/6px -> clicked in patient-right, hit VH_M_pulmonary_vein_R_sup
+pass 2 right-inferior-pulmonary-vein: anterior:occluded patient-right:visible/6px -> clicked in patient-right, hit VH_M_pulmonary_vein_R_inf
+pass 2 left-superior-pulmonary-vein: anterior:visible/6px -> clicked in anterior, hit VH_M_pulmonary_vein_L_sup
+pass 2 left-inferior-pulmonary-vein: anterior:unclear patient-right:visible/6px -> clicked in patient-right, hit VH_M_pulmonary_vein_L_inf
+pass 2 superior-vena-cava: anterior:visible/6px -> clicked in anterior, hit VH_M_superior_vena_cava
+pass 2 inferior-vena-cava: anterior:visible/6px -> clicked in anterior, hit VH_M_inferior_vena_cava_a
+pass 2 left-coronary-artery: anterior:occluded patient-right:occluded posterior:occluded patient-left:visible/1.5px -> clicked in patient-left, hit VH_M_left_coronary_artery
+pass 2 left-anterior-descending-artery: anterior:visible/1.5px -> clicked in anterior, hit VH_M_left_anterior_descending_artery
+pass 2 diagonal-branches: anterior:visible/1.5px -> clicked in anterior, hit VH_M_diagonal_branch_of_anterior_descending_branch_of_left_coronary_artery
+pass 2 right-coronary-artery: anterior:visible/1.5px -> clicked in anterior, hit VH_M_right_coronary_artery
+pass 2 right-marginal-artery: anterior:visible/1.5px -> clicked in anterior, hit VH_M_right_marginal_artery
+pass 2 posterior-descending-artery: anterior:visible/0.75px -> clicked in anterior, hit VH_M_right_posterior_descending_artery
+pass 2 coronary-sinus: anterior:visible/1.5px -> clicked in anterior, hit VH_M_coronary_sinus
+pass 2 great-cardiac-vein: anterior:visible/1.5px -> clicked in anterior, hit VH_M_great_cardiac_vein
+pass 2 middle-cardiac-vein: anterior:visible/1.5px -> clicked in anterior, hit VH_M_middle_cardiac_vein
+pass 2 small-cardiac-vein: anterior:visible/0.75px -> clicked in anterior, hit VH_M_small_cardiac_vein
+pass 2 posterior-vein-of-left-ventricle: anterior:occluded patient-right:occluded posterior:visible/3px -> clicked in posterior, hit VH_M_posterior_vein_of_left_ventricle
+pass 2 oblique-vein-of-left-atrium: anterior:visible/0.75px -> clicked in anterior, hit VH_M_oblique_vein_of_left_atrium
+pass 2 anterior-cardiac-vein: anterior:visible/1.5px -> clicked in anterior, hit VH_M_anterior_cardiac_vein
+pass 2: 32/32 clicked on the model from an empty selection; 7 occluded anchors confirmed hidden; 1 not clearly visible; 1 click targets below 0.75px skipped; 0 outside the view
+pass 3 right-atrium: anterior:visible/6px -> clicked in anterior, hit VH_M_right_cardiac_atrium
+pass 3 left-atrium: anterior:visible/6px -> clicked in anterior, hit VH_M_left_cardiac_atrium
+pass 3 right-ventricle: anterior:visible/6px -> clicked in anterior, hit VH_M_heart_right_ventricle
+pass 3 left-ventricle: anterior:visible/6px -> clicked in anterior, hit VH_M_heart_left_ventricle
+pass 3 aortic-root: anterior:visible/3px -> clicked in anterior, hit VH_M_aortic_valve
+pass 3 ascending-aorta: anterior:visible/6px -> clicked in anterior, hit VH_M_ascending_aorta
+pass 3 aortic-arch: anterior:visible/6px -> clicked in anterior, hit VH_M_aortic_arch
+pass 3 brachiocephalic-trunk: anterior:visible/6px -> clicked in anterior, hit VH_M_brachiocephalic_artery_a
+pass 3 left-common-carotid-artery: anterior:visible/6px -> clicked in anterior, hit VH_M_left_common_carotid_artery_a
+pass 3 left-subclavian-artery: anterior:visible/6px -> clicked in anterior, hit VH_M_left_subclavian_artery_a
+pass 3 pulmonary-trunk: anterior:visible/6px -> clicked in anterior, hit VH_M_pulmonary_trunk
+pass 3 right-pulmonary-artery: anterior:visible/0.75px(home 0px) patient-right:visible/6px -> clicked in patient-right, hit VH_M_pulmonary_artery_R
+pass 3 left-pulmonary-artery: anterior:visible/6px -> clicked in anterior, hit VH_M_pulmonary_artery_L
+pass 3 right-superior-pulmonary-vein: anterior:occluded patient-right:visible/6px -> clicked in patient-right, hit VH_M_pulmonary_vein_R_sup
+pass 3 right-inferior-pulmonary-vein: anterior:occluded patient-right:visible/6px -> clicked in patient-right, hit VH_M_pulmonary_vein_R_inf
+pass 3 left-superior-pulmonary-vein: anterior:visible/6px -> clicked in anterior, hit VH_M_pulmonary_vein_L_sup
+pass 3 left-inferior-pulmonary-vein: anterior:unclear patient-right:visible/6px -> clicked in patient-right, hit VH_M_pulmonary_vein_L_inf
+pass 3 superior-vena-cava: anterior:visible/6px -> clicked in anterior, hit VH_M_superior_vena_cava
+pass 3 inferior-vena-cava: anterior:visible/6px -> clicked in anterior, hit VH_M_inferior_vena_cava_a
+pass 3 left-coronary-artery: anterior:occluded patient-right:occluded posterior:occluded patient-left:visible/1.5px -> clicked in patient-left, hit VH_M_left_coronary_artery
+pass 3 left-anterior-descending-artery: anterior:visible/1.5px -> clicked in anterior, hit VH_M_left_anterior_descending_artery
+pass 3 diagonal-branches: anterior:visible/1.5px -> clicked in anterior, hit VH_M_diagonal_branch_of_anterior_descending_branch_of_left_coronary_artery
+pass 3 right-coronary-artery: anterior:visible/1.5px -> clicked in anterior, hit VH_M_right_coronary_artery
+pass 3 right-marginal-artery: anterior:visible/1.5px -> clicked in anterior, hit VH_M_right_marginal_artery
+pass 3 posterior-descending-artery: anterior:visible/0.75px -> clicked in anterior, hit VH_M_right_posterior_descending_artery
+pass 3 coronary-sinus: anterior:visible/1.5px -> clicked in anterior, hit VH_M_coronary_sinus
+pass 3 great-cardiac-vein: anterior:visible/1.5px -> clicked in anterior, hit VH_M_great_cardiac_vein
+pass 3 middle-cardiac-vein: anterior:visible/1.5px -> clicked in anterior, hit VH_M_middle_cardiac_vein
+pass 3 small-cardiac-vein: anterior:visible/0.75px -> clicked in anterior, hit VH_M_small_cardiac_vein
+pass 3 posterior-vein-of-left-ventricle: anterior:occluded patient-right:occluded posterior:visible/3px -> clicked in posterior, hit VH_M_posterior_vein_of_left_ventricle
+pass 3 oblique-vein-of-left-atrium: anterior:visible/0.75px -> clicked in anterior, hit VH_M_oblique_vein_of_left_atrium
+pass 3 anterior-cardiac-vein: anterior:visible/1.5px -> clicked in anterior, hit VH_M_anterior_cardiac_vein
+pass 3: 32/32 clicked on the model from an empty selection; 7 occluded anchors confirmed hidden; 1 not clearly visible; 1 click targets below 0.75px skipped; 0 outside the view
+cleanup: 8 WebGL contexts created over 4 visits, 0 still live after leaving
+outline, LAD on the phone (device scale 3): 3118 device px, line 1.33 CSS px
+
+FAILED (2):
+console: desktop: HTTP 404 http://127.0.0.1:3380/api/v1/health
+console: desktop: Failed to load resource: the server responded with a status of 404 (Not Found)
