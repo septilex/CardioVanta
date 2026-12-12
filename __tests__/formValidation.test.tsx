@@ -77,7 +77,7 @@ describe('Assessment form', () => {
     begin();
     fireEvent.click(continueButton());
 
-    expect(stepEyebrow()).toMatch(/STEP 01/);
+    expect(stepEyebrow()).toMatch(/Question 1 of 9/);
     const message = (await screen.findAllByText('Enter a value.')).find((m) => m.id === 'age-error')!;
     expect(message).toHaveAttribute('role', 'alert');
     const age = screen.getByLabelText('Age');
@@ -99,14 +99,14 @@ describe('Assessment form', () => {
     expect(screen.queryByText(/greater than 0/)).toBeNull();
     expect(age).toHaveAttribute('aria-invalid', 'false');
     fireEvent.click(continueButton());
-    expect(stepEyebrow()).toMatch(/STEP 02/);
+    expect(stepEyebrow()).toMatch(/Question 2 of 9/);
   });
 
   it('on submit, opens the step with the first problem, focuses it and sends nothing', async () => {
     jest.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => window.setTimeout(() => cb(0), 0));
     const { container } = render(<Page />);
     begin();
-    fillAll({ ...TEST_PROFILE, chol: '' }); // chol lives on stage 2
+    fillAll({ ...TEST_PROFILE, chol: '' }); // chol is asked on guided question 3 (blood tests)
     openReview();
 
     await act(async () => {
@@ -114,7 +114,7 @@ describe('Assessment form', () => {
     });
 
     expect(mockPredict).not.toHaveBeenCalled();
-    expect(stepEyebrow()).toMatch(/STEP 02/);
+    expect(stepEyebrow()).toMatch(/Question 3 of 9/);
     const chol = document.getElementById('chol');
     expect(screen.getByText('Enter a value.')).toHaveAttribute('id', 'chol-error');
     await waitFor(() => expect(document.activeElement).toBe(chol));
@@ -149,7 +149,7 @@ describe('Assessment form', () => {
       fireEvent.submit(container.querySelector('form') as HTMLFormElement);
     });
     expect(mockPredict).not.toHaveBeenCalled();
-    expect(stepEyebrow()).toMatch(/STEP 01/);
+    expect(stepEyebrow()).toMatch(/Question 1 of 9/);
   });
 
   it('submits once every step is valid', async () => {

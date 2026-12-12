@@ -1,12 +1,15 @@
 "use client";
 
 /**
- * CardioVanta Assessment Studio (Phase 1).
+ * CardioVanta Assessment Studio.
  *
- * Discover → four guided stages (Patient Profile, Vitals & Laboratory, Exercise Response, Diagnostic Markers) →
- * Review → result. All 13 inputs keep the names, codes, units and validation of the generated clinical contract
- * (contracts/feature_schema.v2.json). The form starts empty: no measurement is defaulted or guessed. One request is
- * sent to POST /api/v1/predict, only from the review step and only when every value is valid.
+ * Discover → Guided Assessment (the default: one measurement or a small related group per step, in the four stages
+ * Patient Profile, Vitals & Laboratory, Exercise Response, Diagnostic Markers) or Research / Advanced Assessment (all
+ * 13 inputs on one compact page) → the same Review → result. Both modes edit the same values and send the same request. All 13 inputs keep the names, codes, units and validation of the generated clinical contract
+ * (contracts/feature_schema.v2.json). The assessment opens with the 13 synthetic demo values (clearly labelled, with their
+ * provenance tracked in studio/assessmentState.ts); Start Blank Assessment starts empty, and nothing is ever defaulted
+ * or guessed. A request is sent to POST /api/v1/predict only from the review step and only when every value is valid.
+ * Each result is stored with the exact values it was calculated from and is shown as current only while they match.
  *
  * The result panel stays in this file on purpose: backend/tests/test_r0_outcome_semantics.py checks the
  * disease-positive outcome and threshold wording in this page source, and the categorical choice-card markup.
@@ -14,44 +17,48 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { AnimatePresence, m } from "framer-motion";
-import { predict, ApiError, warmUpPredictionService } from "../../lib/api";
+import { predict, warmUpPredictionService } from "../../lib/api";
+import { normalizeError, type ApiErrorKind } from "../../lib/apiErrors";
 import type { PredictRequest, PredictResponse } from "../../types";
-import { CATEGORICAL_LABELS, CATEGORICAL_OPTIONS, DEVELOPMENT_RANGES, type CategoricalFeatureId } from "../../types/generated-features";
+import { CATEGORICAL_LABELS, CATEGORICAL_OPTIONS, DEVELOPMENT_RANGES, FEATURE_ORDER, type CategoricalFeatureId } from "../../types/generated-features";
 import AIExplanation from "./AIExplanation";
 import ExplanationFeedback from "./ExplanationFeedback";
 import PredictionsUnavailable from "./PredictionsUnavailable";
-import { PREDICTION_AVAILABILITY, UNAVAILABLE_CODE } from "../../lib/predictionAvailability";
+import { PREDICTION_AVAILABILITY } from "../../lib/predictionAvailability";
 import { MotionProvider } from "../../components/motion/MotionProvider";
-import { AnimatedNumber } from "../../components/motion/AnimatedNumber";
 import { RouteTransition } from "../../components/motion/RouteTransition";
-import { NAV_ITEMS } from "../../components/shell/AppNav";
+import { AppShell } from "../../components/shell/AppNav";
 import { panelSwap } from "../../lib/motion";
 import { describeEstimate } from "../../lib/clinicalFormat";
-import { TimeoutError, withTimeout } from "../../lib/async";
+import { withTimeout } from "../../lib/async";
 import { AGE_INPUT_LIMITS, firstInvalid, validateFields, type AssessmentField, type FieldErrors } from "../../lib/assessmentValidation";
 import { DiscoverScreen } from "./studio/DiscoverScreen";
 import { ReviewScreen } from "./studio/ReviewScreen";
-import { AssessmentJourney } from "./studio/components/AssessmentJourney";
 import { ClinicalChoiceGroup, type ChoiceOption } from "./studio/components/ClinicalChoiceCard";
-import { ContextualFieldGuide } from "./studio/components/ContextualFieldGuide";
-import { MeasurementCard } from "./studio/components/MeasurementCard";
-import { MeasurementSummary } from "./studio/components/MeasurementSummary";
-import { NumericMeasurementControl } from "./studio/components/NumericMeasurementControl";
-import { StageHeader } from "./studio/components/StageHeader";
-import { StSegmentDiagram } from "./studio/components/StSegmentDiagram";
+import { FieldDetails } from "./studio/components/FieldDetails";
+import { NumberField } from "./studio/components/NumberField";
+import {
+  changedFields,
+  makeResult,
+  provenanceOf,
+  sampleValueState,
+  staleFields,
+  type Origin,
+  type Provenance,
+  type ResultRecord,
+} from "./studio/assessmentState";
 import {
   EMPTY_VALUES,
   FIELD_GUIDE,
-  REVIEW_INDEX,
+  GUIDED_STEPS,
   STAGES,
-  STEP,
   SYNTHETIC_SAMPLE,
-  TOTAL_STEPS,
   answeredCount,
-  developmentRange,
+  firstGuidedStepOf,
+  guidedStepOf,
   meaningText,
-  stageOf,
   unitOf,
+  type EntryMode,
   type FieldId,
   type FormValues,
 } from "./studio/fields";
@@ -84,7 +91,7 @@ const LABELS: Record<FieldId, string> = {
    ═══════════════════════════════════════════════════════════════════════════ */
 
 // The contract records each code's verification status. Contract 2.1.0 (patient-matched): the training codes are
-// not in clinical order, so a few selects list their options in the usual clinical order. Codes are unchanged.
+// not in clinical order, so a few choice groups list their options in the usual clinical order. Codes are unchanged.
 const CLINICAL_ORDER: Partial<Record<CategoricalFeatureId, readonly number[]>> = {
   restecg: [1, 2, 0], // Normal, ST-T wave abnormality, LVH
   slope: [2, 1, 0], // Upsloping, Flat, Downsloping
@@ -122,12 +129,15 @@ function outsideRange(id: FieldId, value: number): boolean {
 }
 
 /**
- * An error shown in the form. "unavailable" is the API's structured containment response (predictions switched
- * off server-side): retrying cannot help, so no retry is offered.
+ * An error shown in the form, always plain text (see src/lib/apiErrors.ts). "unavailable" is the API's structured
+ * containment response (predictions switched off server-side): retrying cannot help, so no retry is offered.
  */
 interface FormError {
   message: string;
-  kind: "unavailable" | "retryable";
+  kind: ApiErrorKind;
+  retryable: boolean;
+  /** Inputs the prediction service rejected, in model order. */
+  fields: FieldId[];
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -135,9 +145,6 @@ interface FormError {
    ═══════════════════════════════════════════════════════════════════════════ */
 
 type ResultTab = "summary" | "why" | "audit";
-
-const COUNT_DELAY = 0.25;
-const formatPercentFrame = (n: number) => n.toFixed(1);
 
 // Human-readable threshold status. The API's class is disease-positive:
 // class 1 = P(CAD present) >= threshold, class 0 = below it. Unknown statuses fall back to the raw text.
@@ -173,15 +180,77 @@ function describeOutcomeMapping(mapping: string | undefined): string | null {
 const nameOf = (feature: string) => LABELS[feature as FieldId] ?? feature;
 
 interface ResultsPanelProps {
-  result: PredictResponse;
+  record: ResultRecord;
+  /** The values in the form now; the result is current only while they equal the values it was calculated from. */
+  current: FormValues;
   tab: ResultTab;
   onTabChange: (tab: ResultTab) => void;
   onEdit: () => void;
   onNew: () => void;
-  sample: boolean;
+  onAnalyzeCurrent: () => void;
 }
 
-function ResultsPanel({ result, tab, onTabChange, onEdit, onNew, sample }: ResultsPanelProps) {
+/** Where the values behind a result came from, stated on the result itself. Nothing for a blank research assessment. */
+function ResultProvenance({ provenance }: { provenance: Provenance }) {
+  if (provenance.kind === "SYNTHETIC_SAMPLE") {
+    return (
+      <p className="st-sample-banner" role="note">
+        <strong>SYNTHETIC DEMO DATA.</strong> This is a demonstration result generated from synthetic sample values. It is
+        not a real patient&apos;s prediction and describes no real person.
+      </p>
+    );
+  }
+  if (provenance.kind === "EDITED_SAMPLE") {
+    const n = provenance.edited.length;
+    return (
+      <p className="st-sample-banner st-sample-banner--edited" role="note">
+        <strong>Edited sample scenario.</strong> This result comes from the synthetic sample scenario with {n} modified{" "}
+        {n === 1 ? "value" : "values"} ({provenance.edited.map((id) => LABELS[id]).join(", ")}); the other {13 - n} are
+        still synthetic demo values. It is a demonstration of the research model, not an assessment of a real patient.
+      </p>
+    );
+  }
+  return null;
+}
+
+/** Shown when a result is opened after the values have changed: it must never pass for the current result. */
+function StaleResultNotice({ record, current, changed, onAnalyzeCurrent }: { record: ResultRecord; current: FormValues; changed: FieldId[]; onAnalyzeCurrent: () => void }) {
+  return (
+    <div className="st-callout st-callout--stale" role="note">
+      <p>
+        <strong>Result from previous inputs — the current assessment has changed.</strong> This result was calculated for
+        the earlier values below, not for the values now in the form.
+      </p>
+      <table className="st-compare">
+        <caption className="sr-only">Inputs that changed since this result was calculated</caption>
+        <thead>
+          <tr>
+            <th scope="col">Input</th>
+            <th scope="col">Used for this result</th>
+            <th scope="col">Now in the form</th>
+          </tr>
+        </thead>
+        <tbody>
+          {changed.map((id) => (
+            <tr key={id}>
+              <th scope="row">{LABELS[id]}</th>
+              <td className="st-num">{formatValue(id, record.inputs[id])}</td>
+              <td className="st-num">{formatValue(id, current[id])}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <button type="button" className="st-btn st-btn--primary st-btn--sm" onClick={onAnalyzeCurrent}>
+        Review and analyze the current values
+      </button>
+    </div>
+  );
+}
+
+function ResultsPanel({ record, current, tab, onTabChange, onEdit, onNew, onAnalyzeCurrent }: ResultsPanelProps) {
+  const result = record.response;
+  const changed = staleFields(record, current);
+  const stale = changed.length > 0;
   // When the result replaces the form, move keyboard focus (and the view) to its heading.
   const titleRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
@@ -199,7 +268,7 @@ function ResultsPanel({ result, tab, onTabChange, onEdit, onNew, sample }: Resul
     <m.section id="result-section" className="st-results" aria-label="Analysis results" variants={panelSwap} initial="initial" animate="animate" exit="exit">
       <div className="st-results-bar">
         <h1 className="st-results-title" ref={titleRef} tabIndex={-1}>
-          Your result
+          {stale ? "Previous result" : "Your result"}
         </h1>
         <button type="button" className="st-btn st-btn--ghost st-btn--sm" onClick={onEdit}>
           <span aria-hidden="true">←</span> Edit inputs
@@ -208,11 +277,8 @@ function ResultsPanel({ result, tab, onTabChange, onEdit, onNew, sample }: Resul
           New assessment
         </button>
       </div>
-      {sample && (
-        <p className="st-sample-banner" role="note">
-          <strong>Sample data.</strong> This result was generated from synthetic sample values. It describes no real person.
-        </p>
-      )}
+      {stale && <StaleResultNotice record={record} current={current} changed={changed} onAnalyzeCurrent={onAnalyzeCurrent} />}
+      <ResultProvenance provenance={record.provenance} />
       <ResultTabs tabs={tabs.map(([id, label]) => [id, label] as const)} active={tab} onChange={onTabChange} />
       <div className="st-results-body">
         <SummaryPanel result={result} active={tab === "summary"} />
@@ -295,9 +361,12 @@ function SummaryPanel({ result, active }: { result: PredictResponse; active: boo
           Modelled probability of significant obstructive CAD
         </p>
         <p className="st-res-figure">
-          {probability != null ? (
+          {position !== null ? (
             <>
-              <AnimatedNumber className="st-res-number" value={probability * 100} format={formatPercentFrame} delay={COUNT_DELAY} />
+              {/* A stable number, readable at once: no count-up. */}
+              <span className="st-res-number st-num" aria-hidden="true">
+                {percentText}
+              </span>
               <span className="st-res-unit" aria-hidden="true">%</span>
               <span className="sr-only">{percentText}%</span>
             </>
@@ -306,8 +375,9 @@ function SummaryPanel({ result, active }: { result: PredictResponse; active: boo
           )}
         </p>
         <p className="st-res-sentence">
-          The model estimates a <strong>{percentText}%</strong> probability of existing significant obstructive coronary
-          artery disease for this input profile.
+          This is the research model&apos;s output for these 13 values: an estimated <strong>{percentText}%</strong>{" "}
+          probability of existing significant obstructive coronary artery disease among patients like those the model was
+          developed on.
         </p>
         {position !== null && (
           <div className="st-scale" aria-hidden="true">
@@ -322,6 +392,35 @@ function SummaryPanel({ result, active }: { result: PredictResponse; active: boo
           </div>
         )}
         <p className="st-res-threshold ax-result-threshold">{describeThreshold(result.prediction)}</p>
+        {/* What the number is and what is (and is not) known about it. Only statements backed by the model card and
+            the project's evaluation reports; no interval, threshold or validation figure is invented. */}
+        <dl className="st-evidence" aria-label="How to read this number">
+          <div>
+            <dt>Model output</dt>
+            <dd>
+              A probability calculated by the research model{result.metadata?.package_version ? ` (package ${result.metadata.package_version})` : ""}{" "}
+              from these 13 values. It is not a personal risk assessment.
+            </dd>
+          </div>
+          <div>
+            <dt>Calibration evidence</dt>
+            <dd>
+              Checked only within the model&apos;s development data (242 patients, internal cross-validation). How well it is
+              calibrated at very high or very low values has not been established.
+            </dd>
+          </div>
+          <div>
+            <dt>External validation</dt>
+            <dd>
+              Not established for this 13-input model. Results reported for other hospitals concern different 9- and
+              11-input models.
+            </dd>
+          </div>
+          <div>
+            <dt>Clinical validity</dt>
+            <dd>Not clinically validated. Not a diagnosis, and not for treatment or emergency decisions.</dd>
+          </div>
+        </dl>
       </section>
 
       {outside && (
@@ -354,17 +453,20 @@ function SummaryPanel({ result, active }: { result: PredictResponse; active: boo
           <h3>What moved this estimate</h3>
           {up.length > 0 && (
             <div className="st-factors">
-              <span className="st-chip st-chip--up">Pushed it up</span>
+              <span className="st-chip st-chip--up">Toward a higher estimate</span>
               <ul>{up.map((f) => <li key={f}>{f}</li>)}</ul>
             </div>
           )}
           {down.length > 0 && (
             <div className="st-factors">
-              <span className="st-chip st-chip--down">Pushed it down</span>
+              <span className="st-chip st-chip--down">Toward a lower estimate</span>
               <ul>{down.map((f) => <li key={f}>{f}</li>)}</ul>
             </div>
           )}
-          <p className="st-fine">This shows how the model reacted to these numbers. It does not show what causes heart disease.</p>
+          <p className="st-fine">
+            Compared with an average patient in the model&apos;s development data. These are model attributions: they show how
+            the model&apos;s calculation responded to these values, not what causes heart disease.
+          </p>
         </article>
         <article className="st-card st-card--action">
           <h3>What to do with it</h3>
@@ -397,7 +499,15 @@ function SummaryPanel({ result, active }: { result: PredictResponse; active: boo
   );
 }
 
-function ContributionRows({ entries, max, digits }: { entries: [string, number][]; max: number; digits: number }) {
+/**
+ * One bar per input. `directional` rows (Why tab: relative to the development average) are read as "toward CAD
+ * present / absent"; linear terms (Technical audit: relative to the intercept) are only positive or negative terms.
+ */
+function ContributionRows({ entries, max, digits, directional = true }: { entries: [string, number][]; max: number; digits: number; directional?: boolean }) {
+  const spoken = (value: number) =>
+    directional
+      ? value > 0 ? ", toward CAD present" : value < 0 ? ", toward CAD absent" : ", no effect"
+      : value > 0 ? ", positive term" : value < 0 ? ", negative term" : ", zero term";
   return (
     <ol className="st-bars">
       {entries.map(([feature, value]) => {
@@ -412,7 +522,7 @@ function ContributionRows({ entries, max, digits }: { entries: [string, number][
             <span className="st-bar-value st-num">
               {up ? "+" : ""}
               {value.toFixed(digits)}
-              <span className="sr-only">{up ? ", toward CAD present" : value < 0 ? ", toward CAD absent" : ", no effect"}</span>
+              <span className="sr-only">{spoken(value)}</span>
             </span>
           </li>
         );
@@ -424,16 +534,18 @@ function ContributionRows({ entries, max, digits }: { entries: [string, number][
 function WhyPanel({ shap, active }: { shap: NonNullable<PredictResponse["shap_equivalent_explanation"]>; active: boolean }) {
   const entries = Object.entries(shap.contributions) as [string, number][];
   const increasing = entries.filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
-  const decreasing = entries.filter(([, v]) => v <= 0).sort((a, b) => a[1] - b[1]);
+  // A zero contribution moves nothing, so it is listed under neither direction.
+  const decreasing = entries.filter(([, v]) => v < 0).sort((a, b) => a[1] - b[1]);
   const max = Math.max(...entries.map(([, v]) => Math.abs(v)), 1e-9);
   return (
     <div role="tabpanel" id="ax-tabpanel-why" aria-labelledby="ax-tab-why" hidden={!active} className="st-panel">
       <div className="st-panel-head">
         <h2>Why the model responded this way</h2>
         <p>
-          <strong>Important notice:</strong> these are model-attribution signals, not medical causes or a diagnosis. They
-          show how the uncalibrated explanation model weighted each input toward or away from CAD presence, relative to its
-          baseline (log-odds). They do not exactly decompose the calibrated probability above.
+          <strong>Important notice:</strong> these are model attributions, not medical causes or a diagnosis. Each value
+          shows how far one input moved the model&apos;s log-odds, before calibration, compared with the average patient in
+          the development data (SHAP-equivalent attribution). With that baseline they add up exactly to those log-odds;
+          they do not exactly decompose the calibrated probability above, and percentages cannot be added up from them.
         </p>
       </div>
       <div className="st-why-grid">
@@ -462,9 +574,14 @@ function AuditPanel({ explanation, active }: { explanation: PredictResponse["exp
       <div className="st-panel-head">
         <h2>Technical Audit (Logistic Regression)</h2>
         <p>{explanation.note || "Linear feature contributions moving the underlying decision function log-odds."}</p>
+        <p className="st-fine">
+          Each row is the coefficient multiplied by the encoded input. These terms are measured from the model intercept
+          (an all-zero encoded input: the development mean for measurements and no category for coded inputs), not from an
+          average patient, so their signs are not directions relative to typical patients. The Why tab gives those.
+        </p>
       </div>
       <section className="st-card">
-        <ContributionRows entries={entries} max={max} digits={4} />
+        <ContributionRows entries={entries} max={max} digits={4} directional={false} />
         <p className="st-fine">
           Intercept {explanation.intercept.toFixed(4)} · decision function {explanation.decision_function_log_odds.toFixed(4)} log-odds.
         </p>
@@ -482,7 +599,13 @@ function AuditPanel({ explanation, active }: { explanation: PredictResponse["exp
 export default function Page() {
   return (
     <RouteTransition>
-      {PREDICTION_AVAILABILITY.enabled ? <AssessmentForm /> : <PredictionsUnavailable notice={PREDICTION_AVAILABILITY.notice} />}
+      {PREDICTION_AVAILABILITY.enabled ? (
+        <AssessmentForm />
+      ) : (
+        <AppShell>
+          <PredictionsUnavailable notice={PREDICTION_AVAILABILITY.notice} />
+        </AppShell>
+      )}
     </RouteTransition>
   );
 }
@@ -510,58 +633,70 @@ function focusTarget(field: AssessmentField): HTMLElement | null {
   return element;
 }
 
-/** Decorative glyph for a slope choice: the line shape the contract label names. */
-function SlopeGlyph({ code }: { code: number }) {
-  const y2 = code === 2 ? 6 : code === 0 ? 26 : 16;
-  return (
-    <svg viewBox="0 0 40 32" width="40" height="32">
-      <path d={`M 2 16 L 10 16 L 30 ${y2} L 38 ${y2}`} fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
+/** Guided choice layout: two short options side by side, longer lists one per row with their meanings. */
+const guidedLayout = (id: CategoricalFeatureId) => (choiceOptions(id).length === 2 ? "pair" : "list");
 
-/** Decorative count pips for a "number of major vessels" choice. A count, not a drawing of anyone's arteries. */
-function CountPips({ count }: { count: number }) {
-  return (
-    <span className="st-pips">
-      {[0, 1, 2].map((i) => (
-        <span key={i} data-on={i < count || undefined} />
-      ))}
-    </span>
-  );
-}
+const MODE_NAME: Record<EntryMode, string> = {
+  guided: "Guided Assessment",
+  advanced: "Research / Advanced Assessment",
+};
+
+type View = "entry" | "review";
 
 function AssessmentForm() {
   const [phase, setPhase] = useState<"discover" | "assess">("discover");
-  // "sample" is the clearly labelled synthetic exploration mode; "real" always starts empty.
-  const [mode, setMode] = useState<"real" | "sample">("real");
-  const [formData, setFormData] = useState<FormValues>(EMPTY_VALUES);
+  // How values are entered. Both modes edit the same formData, so switching never loses a value.
+  const [entry, setEntry] = useState<EntryMode>("guided");
+  const [view, setView] = useState<View>("entry");
+  const [guidedStep, setGuidedStep] = useState(0);
+  // True after "Edit" on the review, so the person can go straight back to it.
+  const [fromReview, setFromReview] = useState(false);
+  // The assessment opens with the existing synthetic demo profile already in all 13 fields, clearly labelled. It is only
+  // ever replaced by an explicit action (Start Blank Assessment, Exit sample mode or Reset), never by navigation.
+  // `origin` records which of those explicit actions came last; the label shown (synthetic sample, edited sample or
+  // blank research assessment) is derived from it and the values, so the two can never disagree.
+  const [origin, setOrigin] = useState<Origin>("sample");
+  const [formData, setFormData] = useState<FormValues>(() => ({ ...SYNTHETIC_SAMPLE }));
+  const [confirmExit, setConfirmExit] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<FormError | null>(null);
-  const [result, setResult] = useState<PredictResponse | null>(null);
-  const [currentStage, setCurrentStage] = useState(0);
-  const [activeField, setActiveField] = useState<FieldId>("age");
+  // The last result, with a copy of the exact values it was calculated from (see studio/assessmentState.ts).
+  const [result, setResult] = useState<ResultRecord | null>(null);
   const [showResults, setShowResults] = useState(false);
   const [resultTab, setResultTab] = useState<ResultTab>("summary");
+  const [notice, setNotice] = useState("");
   const abortControllerRef = useRef<AbortController | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   // True once a request has been pending long enough that the service is probably cold-starting.
   const [slow, setSlow] = useState(false);
-  // Client-side validation messages, keyed by field (the API's Pydantic model stays authoritative).
+  // Client-side validation messages, keyed by field (the API's Pydantic model stays authoritative), plus any value the
+  // prediction service rejected.
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
-  const sample = mode === "sample";
+  const provenance = provenanceOf(origin, formData);
+  // The values in the form now, for a response that arrives after the person has edited something.
+  const latestValues = useRef(formData);
+  useEffect(() => {
+    latestValues.current = formData;
+  }, [formData]);
+  const exitConfirmRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (confirmExit) exitConfirmRef.current?.focus();
+  }, [confirmExit]);
 
-  // Accessibility wiring for one control: its explanation, and its error when there is one.
-  const controlProps = (field: AssessmentField) =>
-    fieldErrors[field]
-      ? { "aria-invalid": true as const, "aria-describedby": `${field}-error ${field}-help` }
-      : { "aria-invalid": false as const, "aria-describedby": `${field}-help` };
+  // Accessibility wiring for one control: its unit, and its error when there is one.
+  const controlProps = (field: FieldId) => {
+    const describedBy = [fieldErrors[field] && `${field}-error`, unitOf(field) && `${field}-unit`].filter(Boolean).join(" ");
+    return { "aria-invalid": Boolean(fieldErrors[field]), ...(describedBy ? { "aria-describedby": describedBy } : {}) };
+  };
 
-  // Focus a field once the stage that holds it has rendered.
+  const focusHeading = useCallback(() => {
+    requestAnimationFrame(() => headingRef.current?.focus());
+  }, []);
+
+  // Focus a field once the step that holds it has rendered.
   const pendingFieldFocus = useRef<AssessmentField | null>(null);
   const focusField = useCallback((field: AssessmentField) => {
     pendingFieldFocus.current = field;
-    setActiveField(field);
     requestAnimationFrame(() => {
       const target = focusTarget(field);
       if (target) {
@@ -577,25 +712,79 @@ function AssessmentForm() {
       target.focus();
       pendingFieldFocus.current = null;
     }
-  }, [currentStage, fieldErrors]);
+  }, [view, entry, guidedStep, fieldErrors]);
 
   // Start the serverless model as soon as the page opens (no clinical data is sent).
   useEffect(() => {
     warmUpPredictionService();
   }, []);
 
-  /** Open a step and move keyboard focus to its heading, as a page change would. */
-  const showStage = useCallback((index: number, focusHeading = true) => {
-    setCurrentStage(index);
-    if (index < REVIEW_INDEX) setActiveField(STAGES[index].fieldKeys[0]);
-    if (focusHeading) requestAnimationFrame(() => headingRef.current?.focus());
-  }, []);
+  /* ─── Navigation ─── */
+
+  const showGuided = useCallback(
+    (index: number) => {
+      setGuidedStep(index);
+      setView("entry");
+      focusHeading();
+    },
+    [focusHeading],
+  );
+
+  const openReview = useCallback(() => {
+    setShowResults(false);
+    setView("review");
+    setFromReview(false);
+    setNotice("");
+    focusHeading();
+  }, [focusHeading]);
+
+  /** Open the place where a field is entered, in the current mode, and focus it. */
+  const openField = useCallback(
+    (field: FieldId) => {
+      setShowResults(false);
+      setView("entry");
+      if (entry === "guided") setGuidedStep(guidedStepOf(field));
+      focusField(field);
+    },
+    [entry, focusField],
+  );
+
+  /** "Edit" on a review group: back into that group, in the current mode. */
+  const editStage = useCallback(
+    (stage: number) => {
+      setFromReview(true);
+      setNotice("");
+      if (entry === "guided") {
+        showGuided(firstGuidedStepOf(stage));
+        return;
+      }
+      setView("entry");
+      requestAnimationFrame(() => document.getElementById(`as-group-${STAGES[stage].id}`)?.focus());
+    },
+    [entry, showGuided],
+  );
+
+  /** Change between Guided and Research / Advanced entry. Values, errors and any result are kept. */
+  const switchEntry = useCallback(
+    (next: EntryMode) => {
+      const entered = answeredCount(formData);
+      setEntry(next);
+      setView("entry");
+      setFromReview(false);
+      if (next === "guided") {
+        const firstOpen = GUIDED_STEPS.findIndex((s) => s.fieldKeys.some((id) => !Number.isFinite(formData[id])));
+        setGuidedStep(firstOpen === -1 ? 0 : firstOpen);
+      }
+      setNotice(`Switched to ${MODE_NAME[next]}. ${entered === 1 ? "Your 1 entered value is" : `Your ${entered} entered values are`} kept.`);
+      focusHeading();
+    },
+    [formData, focusHeading],
+  );
 
   /* ─── Values ─── */
 
   const setValue = useCallback((field: FieldId, value: number) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
-    setActiveField(field);
     // An edited field is re-checked when the person next continues or submits; drop its stale message now.
     setFieldErrors((prev) => {
       if (!(field in prev)) return prev;
@@ -605,8 +794,9 @@ function AssessmentForm() {
     });
   }, []);
 
-  // Sends the current inputs. Shared by the form's submit and the error banner's "Try again".
-  const runPrediction = useCallback(async () => {
+  // Sends the given inputs (by default the current ones). Shared by the form's submit and the error banner's "Try again".
+  // `from` is the origin of those values when they are sent, so the result keeps the right provenance.
+  const runPrediction = useCallback(async (values: FormValues = formData, from: Origin = origin) => {
     abortControllerRef.current?.abort();
     const controller = new AbortController();
     abortControllerRef.current = controller;
@@ -619,27 +809,24 @@ function AssessmentForm() {
 
     try {
       // The request races a deadline; on timeout it is aborted. A serverless cold start can be slow.
-      const response = await withTimeout(predict(formData as PredictRequest, controller.signal), REQUEST_TIMEOUT_MS, controller);
-      setResult(response);
+      const response = await withTimeout(predict(values as PredictRequest, controller.signal), REQUEST_TIMEOUT_MS, controller);
+      const record = makeResult(response, values, from);
+      setResult(record);
       setResultTab("summary");
-      setShowResults(true);
+      // Open it only if it still describes the values in the form; if they were edited while waiting, it is kept as a
+      // previous result and never shown as the current one.
+      setShowResults(changedFields(record.inputs, latestValues.current).length === 0);
     } catch (err: unknown) {
-      if (err instanceof TimeoutError) {
-        setError({
-          message: "The prediction service took too long to respond. It may still be starting up, so please try again.",
-          kind: "retryable",
-        });
-        return;
-      }
       // Aborted because the person reset the form or sent a newer request: not an error to show.
       if (err instanceof Error && err.name === "AbortError") return;
-      if (err instanceof ApiError) {
-        setError({ message: err.message, kind: err.code === UNAVAILABLE_CODE ? "unavailable" : "retryable" });
-      } else {
-        setError({
-          message: "An unexpected error occurred while communicating with the backend. Please check your connection.",
-          kind: "retryable",
-        });
+      // Every failure is plain text plus the rejected inputs; the draft is never touched.
+      const problem = normalizeError(err);
+      const fields = FEATURE_ORDER.filter((id) => problem.fieldErrors[id]);
+      setError({ message: problem.message, kind: problem.kind, retryable: problem.retryable, fields });
+      if (fields.length > 0) {
+        setFieldErrors((prev) => ({ ...prev, ...problem.fieldErrors }));
+        // Take the person to the first rejected value, focused, with its message beside it.
+        openField(fields[0]);
       }
     } finally {
       clearTimeout(slowId);
@@ -648,12 +835,11 @@ function AssessmentForm() {
         setSlow(false);
       }
     }
-  }, [formData]);
+  }, [formData, origin, openField]);
 
+  /** Guided Assessment: leave a step only once its own fields are valid. */
   const goNext = useCallback(() => {
-    if (currentStage >= REVIEW_INDEX) return;
-    // A stage is only left once its own fields are valid.
-    const fields = STAGES[currentStage].fieldKeys;
+    const fields = GUIDED_STEPS[guidedStep].fieldKeys;
     const errors = validateFields(fields, formData as PredictRequest);
     const first = fields.find((f) => errors[f]);
     if (first) {
@@ -661,194 +847,306 @@ function AssessmentForm() {
       focusField(first);
       return;
     }
-    showStage(currentStage + 1);
-  }, [currentStage, formData, focusField, showStage]);
+    if (guidedStep === GUIDED_STEPS.length - 1) openReview();
+    else showGuided(guidedStep + 1);
+  }, [guidedStep, formData, focusField, openReview, showGuided]);
 
   const goPrev = useCallback(() => {
-    if (currentStage > 0) showStage(currentStage - 1);
-  }, [currentStage, showStage]);
-
-  const goToStep = useCallback(
-    (index: number) => {
-      setShowResults(false);
-      showStage(index);
-    },
-    [showStage],
-  );
-
-  /** Open the stage that holds a field and focus that field (from the summary). */
-  const openField = useCallback(
-    (field: FieldId) => {
-      setShowResults(false);
-      showStage(stageOf(field), false);
-      focusField(field);
-    },
-    [showStage, focusField],
-  );
+    if (guidedStep > 0) showGuided(guidedStep - 1);
+  }, [guidedStep, showGuided]);
 
   const handleSubmit = useCallback(
     (e: FormEvent) => {
       e.preventDefault();
       if (loading) return;
-      // Enter inside a stage moves on; only the review step sends anything.
-      if (currentStage < REVIEW_INDEX) {
-        goNext();
+      // Enter while entering values moves on; only the review sends anything.
+      if (view === "entry") {
+        if (entry === "guided") goNext();
+        else openReview();
         return;
       }
-      // Validate every stage before sending; open the stage with the first problem and focus that field.
+      // Validate all 13 values before sending; open the first problem in the current mode and focus it.
       const problem = firstInvalid(STAGES.map((s) => s.fieldKeys), formData as PredictRequest);
       if (problem) {
         setFieldErrors(problem.errors);
-        showStage(problem.step, false);
-        focusField(problem.field);
+        openField(problem.field);
         return;
       }
       setFieldErrors({});
       void runPrediction();
     },
-    [loading, currentStage, goNext, formData, showStage, focusField, runPrediction],
+    [loading, view, entry, goNext, openReview, formData, openField, runPrediction],
   );
 
   const handleReset = useCallback(() => {
     abortControllerRef.current?.abort();
     abortControllerRef.current = null;
+    // Blank research assessment: every value cleared, and any result (which belonged to the cleared values) dropped.
+    setOrigin("blank");
     setFormData(EMPTY_VALUES);
+    setConfirmExit(false);
     setFieldErrors({});
     setResult(null);
     setError(null);
     setLoading(false);
     setSlow(false);
     setShowResults(false);
-    setMode("real");
-    // Focusing the first stage's heading also brings it into view.
-    showStage(0);
-  }, [showStage]);
+    setFromReview(false);
+    setNotice("");
+    setGuidedStep(0);
+    setView("entry");
+    focusHeading();
+  }, [focusHeading]);
 
-  const begin = useCallback(() => {
-    setMode("real");
-    setFormData(EMPTY_VALUES);
-    setPhase("assess");
-    requestAnimationFrame(() => headingRef.current?.focus());
-  }, []);
+  /** Exit sample mode. Clearing edited values asks first; untouched synthetic values are cleared at once. */
+  const requestExitSample = useCallback(() => {
+    if (provenance.kind === "EDITED_SAMPLE") setConfirmExit(true);
+    else handleReset();
+  }, [provenance.kind, handleReset]);
 
-  const exploreSample = useCallback(() => {
-    setMode("sample");
-    setFormData({ ...SYNTHETIC_SAMPLE });
+  const begin = useCallback(
+    (mode: EntryMode) => {
+      setOrigin("blank");
+      setFormData(EMPTY_VALUES);
+      setResult(null);
+      setError(null);
+      setShowResults(false);
+      setFieldErrors({});
+      setEntry(mode);
+      setGuidedStep(0);
+      setView("entry");
+      setPhase("assess");
+      focusHeading();
+    },
+    [focusHeading],
+  );
+
+  /** Open an assessment mode with the demo values already in the fields, ready to inspect and edit. */
+  const beginDemo = useCallback(
+    (mode: EntryMode) => {
+      setOrigin("sample");
+      setFormData({ ...SYNTHETIC_SAMPLE });
+      setResult(null);
+      setError(null);
+      setShowResults(false);
+      setFieldErrors({});
+      setEntry(mode);
+      setGuidedStep(0);
+      setView("entry");
+      setPhase("assess");
+      focusHeading();
+    },
+    [focusHeading],
+  );
+
+  /** Send the preloaded demo values through the normal prediction flow and show the result. */
+  const runDemo = useCallback(() => {
+    const demo: FormValues = { ...SYNTHETIC_SAMPLE };
+    setOrigin("sample");
+    setFormData(demo);
+    setError(null);
     setFieldErrors({});
+    setEntry("guided");
+    setGuidedStep(0);
+    setResult(null);
+    setShowResults(false);
+    setNotice("");
     setPhase("assess");
-    showStage(0);
-  }, [showStage]);
+    const problem = firstInvalid(STAGES.map((s) => s.fieldKeys), demo as PredictRequest);
+    if (problem) {
+      // Never expected: the demo profile is contract-valid. If it ever is not, show the problem instead of sending.
+      setFieldErrors(problem.errors);
+      setView("entry");
+      return;
+    }
+    // The review is where a failure and "Try again" appear, so the person is never left without feedback.
+    setView("review");
+    void runPrediction(demo, "sample");
+  }, [runPrediction]);
 
   /* ─── Derived ─── */
 
-  const onReview = currentStage === REVIEW_INDEX;
-  const missing = 13 - answeredCount(formData);
+  const onReview = view === "review";
+  const answered = answeredCount(formData);
+  const missing = FEATURE_ORDER.length - answered;
+  // Values the prediction service rejected and the person has not changed since.
+  const rejected = error ? error.fields.filter((id) => fieldErrors[id]) : [];
+  const clientProblems = onReview ? validateFields(FEATURE_ORDER, formData as PredictRequest) : {};
+  const problems: FieldErrors = onReview ? { ...Object.fromEntries(rejected.map((id) => [id, fieldErrors[id]])), ...clientProblems } : {};
+  const invalidCount = Object.keys(clientProblems).length;
+  // The last result is current only while the form holds exactly the values it was calculated from.
+  const resultIsCurrent = result !== null && changedFields(result.inputs, formData).length === 0;
+  const viewResultLabel = resultIsCurrent ? "View last result" : "View previous result (inputs changed)";
+  const step = GUIDED_STEPS[guidedStep];
   const statusText = loading
     ? slow
       ? "The prediction service is waking up after a quiet period. The first result can take up to a minute; later ones are almost instant."
       : "Waiting for the model…"
     : onReview
-      ? missing === 0
-        ? "All 13 inputs ready. Nothing is sent until you confirm."
-        : `${missing} of 13 inputs still need a value.`
-      : "";
+      ? missing > 0
+        ? `${missing} of 13 inputs still need a value.`
+        : invalidCount > 0
+          ? `${invalidCount} of 13 inputs need correcting before anything is sent.`
+          : rejected.length > 0
+            ? `${rejected.length} of 13 values ${rejected.length === 1 ? "was" : "were"} not accepted by the prediction service. Correct ${rejected.length === 1 ? "it" : "them"}, then confirm again.`
+            : "All 13 inputs ready. Nothing is sent until you confirm."
+      : notice;
 
   /* ─── Measurement building blocks ─── */
 
-  const card = (id: FieldId, control: ReactNode, options: { wide?: boolean; extra?: ReactNode } = {}) => (
-    <MeasurementCard
-      key={id}
+  const numeric = (id: FieldId) => (
+    <NumberField
       id={id}
-      label={LABELS[id]}
-      readout={Number.isFinite(formData[id]) ? formatValue(id, formData[id]) : null}
-      active={activeField === id}
-      invalid={Boolean(fieldErrors[id])}
-      labelMode={isCoded(id) ? "heading" : "for"}
-      error={<FieldError field={id} errors={fieldErrors} />}
-      help={FIELD_GUIDE[id].help}
-      wide={options.wide}
-    >
-      {control}
-      {options.extra}
-    </MeasurementCard>
-  );
-
-  const numeric = (id: FieldId, size: "hero" | "standard" = "standard") => (
-    <NumericMeasurementControl
-      id={id}
-      label={LABELS[id]}
       value={formData[id]}
       unit={unitOf(id)}
-      step={STEP[id] ?? 1}
       min={id === "oldpeak" ? undefined : AGE_INPUT_LIMITS.min}
-      range={developmentRange(id)}
       onValue={(value) => setValue(id, value)}
-      onFocus={() => setActiveField(id)}
       ariaProps={controlProps(id)}
-      size={size}
     />
   );
 
-  const choices = (id: CategoricalFeatureId, layout: "pair" | "row" | "grid", visualFor?: (code: number) => ReactNode) => (
+  const choices = (id: CategoricalFeatureId, layout: "pair" | "list" | "compact") => (
     <ClinicalChoiceGroup
       id={id}
       labelId={`${id}-label`}
       options={choiceOptions(id)}
       value={formData[id]}
       onChoose={(code) => setValue(id, code)}
-      onFocus={() => setActiveField(id)}
       layout={layout}
       ariaProps={controlProps(id)}
-      visualFor={visualFor}
     />
   );
 
-  const label = (id: FieldId) => (Number.isFinite(formData[id]) ? formatValue(id, formData[id]) : null);
+  /** The control for one input. Coded inputs are listed explicitly so each choice group's source is easy to audit. */
+  const control = (id: FieldId, density: "guided" | "compact"): ReactNode => {
+    const layout = (coded: CategoricalFeatureId) => (density === "compact" ? "compact" : guidedLayout(coded));
+    switch (id) {
+      case "sex":
+        return choices("sex", layout("sex"));
+      case "fbs":
+        return choices("fbs", layout("fbs"));
+      case "restecg":
+        return choices("restecg", layout("restecg"));
+      case "exang":
+        return choices("exang", layout("exang"));
+      case "slope":
+        return choices("slope", layout("slope"));
+      case "cp":
+        return choices("cp", layout("cp"));
+      case "ca":
+        return choices("ca", layout("ca"));
+      case "thal":
+        return choices("thal", layout("thal"));
+      default:
+        return numeric(id);
+    }
+  };
+
+  const field = (id: FieldId, density: "guided" | "compact") => (
+    <div key={id} className={`as-field as-field--${density}`} data-invalid={fieldErrors[id] ? true : undefined}>
+      <div className="as-field-head">
+        {isCoded(id) ? (
+          <p className="as-field-label" id={`${id}-label`}>
+            {LABELS[id]}
+          </p>
+        ) : (
+          <label className="as-field-label" id={`${id}-label`} htmlFor={id}>
+            {LABELS[id]}
+          </label>
+        )}
+        {density === "compact" && FIELD_GUIDE[id].specialist && <span className="as-tag">Specialist test</span>}
+      </div>
+      {control(id, density)}
+      <FieldError field={id} errors={fieldErrors} />
+      <FieldDetails
+        id={id}
+        variant={density === "guided" ? "why" : "technical"}
+        options={isCoded(id) ? choiceOptions(id as CategoricalFeatureId) : undefined}
+      />
+    </div>
+  );
+
+  const specialistSource = step.fieldKeys.map((id) => FIELD_GUIDE[id]).find((g) => g.specialist)?.source;
 
   /* ═══════════════════════════════════════════════════════════════════════════
      RENDER
      ═══════════════════════════════════════════════════════════════════════════ */
 
+  const heading = onReview
+    ? { eyebrow: "Review", title: "Review your answers", lead: "Check each group, edit anything that needs it, then confirm." }
+    : entry === "guided"
+      ? { eyebrow: `Question ${guidedStep + 1} of ${GUIDED_STEPS.length} · ${STAGES[step.stage].title}`, title: step.title, lead: step.lead }
+      : {
+          eyebrow: MODE_NAME.advanced,
+          title: "Enter all 13 measurements",
+          lead:
+            provenance.kind === "SYNTHETIC_SAMPLE"
+              ? "These fields hold synthetic demo values. Inspect or edit any of them. Every field is required."
+              : provenance.kind === "EDITED_SAMPLE"
+                ? "These fields hold the synthetic demo values with your edits. Every field is required."
+                : "For documented results you already have. Every field is required, and nothing is filled in for you.",
+        };
+
   return (
     <MotionProvider>
-      <div className="studio">
-        <header className="st-header">
-          <Link href="/" className="st-brand" aria-label="CardioVanta home">
-            Cardio<span>Vanta</span>
-            <span className="st-brand-tag">Assessment Studio</span>
-          </Link>
-          {sample && phase === "assess" && <span className="st-mode-chip">Sample data</span>}
-          <nav className="st-nav" aria-label="Sections">
-            {NAV_ITEMS.map((item) => (
-              <Link key={item.href} href={item.href} aria-current={item.href === "/assessment" ? "page" : undefined}>
-                {item.label}
-              </Link>
-            ))}
-          </nav>
-        </header>
-
-        <main className="st-main">
-          {phase === "discover" ? (
-            <DiscoverScreen onBegin={begin} onExploreSample={exploreSample} />
-          ) : (
-            <div className={showResults && result ? "st-workspace is-results" : "st-workspace"} data-stage={onReview ? "review" : STAGES[currentStage].id}>
-              <div className="st-area-journey">
-                <AssessmentJourney current={showResults ? REVIEW_INDEX : currentStage} values={formData} onSelect={goToStep} />
-              </div>
-
-              <div className="st-area-main">
-                <p className="st-guardrail">
-                  Research prototype · not a diagnosis · do not enter real patient information
-                </p>
-                {sample && (
-                  <div className="st-sample-banner" role="note">
-                    <p>
-                      <strong>Sample data.</strong> Every value here is synthetic and describes no real person. Change them
-                      freely to see how the model responds.
-                    </p>
-                    <button type="button" className="st-btn st-btn--secondary st-btn--sm" onClick={handleReset}>
-                      Exit sample mode
-                    </button>
+      <AppShell
+        actions={
+          phase === "assess" && provenance.kind !== "BLANK_RESEARCH" ? (
+            <span className="cv-chip">{provenance.kind === "SYNTHETIC_SAMPLE" ? "SYNTHETIC DEMO DATA" : "EDITED SAMPLE SCENARIO"}</span>
+          ) : undefined
+        }
+      >
+        <div className="studio">
+          <main className="st-main">
+            {phase === "discover" ? (
+              <DiscoverScreen
+                onRunDemo={runDemo}
+                onBegin={() => beginDemo("guided")}
+                onAdvanced={() => beginDemo("advanced")}
+                onBlank={() => begin("guided")}
+              />
+            ) : (
+              <div className="as-shell" data-view={showResults && result ? "results" : onReview ? "review" : entry}>
+                <p className="st-guardrail">Research prototype · not a diagnosis · do not enter real patient information</p>
+                {provenance.kind !== "BLANK_RESEARCH" && (
+                  // aria-live: a change of state (synthetic → edited sample) is announced without moving focus.
+                  <div
+                    className={provenance.kind === "EDITED_SAMPLE" ? "st-sample-banner st-sample-banner--edited" : "st-sample-banner"}
+                    role="note"
+                    aria-live="polite"
+                  >
+                    {provenance.kind === "SYNTHETIC_SAMPLE" ? (
+                      <p>
+                        <strong>SYNTHETIC DEMO DATA.</strong> Every value here is synthetic and describes no real person.
+                        Inspect or change them freely to see how the model responds.
+                      </p>
+                    ) : (
+                      <p>
+                        <strong>Edited sample scenario — this assessment includes modified values.</strong>{" "}
+                        {provenance.edited.length} of 13 values differ from the synthetic sample (
+                        {provenance.edited.map((id) => LABELS[id]).join(", ")}); the other {13 - provenance.edited.length} are
+                        still synthetic demo values. Treat it as a demonstration scenario and do not enter real patient
+                        information.
+                      </p>
+                    )}
+                    {confirmExit ? (
+                      <div className="st-exit-confirm" role="group" aria-labelledby="st-exit-question">
+                        <p id="st-exit-question">
+                          Exit sample mode? This clears all 13 values, including your {provenance.edited.length} edited{" "}
+                          {provenance.edited.length === 1 ? "value" : "values"}, and any result calculated from them.
+                        </p>
+                        <button ref={exitConfirmRef} type="button" className="st-btn st-btn--secondary st-btn--sm" onClick={handleReset}>
+                          Clear all values
+                        </button>
+                        <button type="button" className="st-btn st-btn--ghost st-btn--sm" onClick={() => setConfirmExit(false)}>
+                          Keep editing
+                        </button>
+                      </div>
+                    ) : (
+                      <button type="button" className="st-btn st-btn--secondary st-btn--sm" onClick={requestExitSample}>
+                        Exit sample mode
+                      </button>
+                    )}
                   </div>
                 )}
 
@@ -856,12 +1154,13 @@ function AssessmentForm() {
                   {showResults && result ? (
                     <ResultsPanel
                       key="results"
-                      result={result}
+                      record={result}
+                      current={formData}
                       tab={resultTab}
                       onTabChange={setResultTab}
-                      onEdit={() => setShowResults(false)}
+                      onEdit={openReview}
                       onNew={handleReset}
-                      sample={sample}
+                      onAnalyzeCurrent={openReview}
                     />
                   ) : (
                     <m.form
@@ -876,19 +1175,74 @@ function AssessmentForm() {
                       animate="animate"
                       exit="exit"
                     >
-                      <StageHeader
-                        step={currentStage + 1}
-                        total={TOTAL_STEPS}
-                        title={onReview ? "Review your answers" : STAGES[currentStage].title}
-                        desc={onReview ? "Check every value, grouped by stage, then confirm." : STAGES[currentStage].desc}
-                        answered={onReview ? undefined : { done: answeredCount(formData, STAGES[currentStage].fieldKeys), total: STAGES[currentStage].fieldKeys.length }}
-                        headingRef={headingRef}
-                      />
+                      {!onReview && (
+                        <div className="as-toolbar">
+                          <p className="as-toolbar-mode">{MODE_NAME[entry]}</p>
+                          {entry === "guided" && (
+                            <button type="button" className="st-link-btn" onClick={openReview}>
+                              Go to review
+                            </button>
+                          )}
+                          <button type="button" className="st-link-btn" onClick={() => switchEntry(entry === "guided" ? "advanced" : "guided")}>
+                            {entry === "guided" ? "Switch to Research / Advanced" : "Switch to Guided Assessment"}
+                          </button>
+                        </div>
+                      )}
+
+                      {!onReview && entry === "guided" && (
+                        <div className="as-progress">
+                          <ol className="as-progress-bar" aria-label="Progress by stage">
+                            {STAGES.map((stage, index) => {
+                              const done = answeredCount(formData, stage.fieldKeys);
+                              const fill = { "--fill": `${(done / stage.fieldKeys.length) * 100}%` } as React.CSSProperties;
+                              return (
+                                <li key={stage.id} data-current={index === step.stage || undefined} aria-current={index === step.stage ? "step" : undefined}>
+                                  <span className="as-progress-track" style={fill} aria-hidden="true" />
+                                  <span className="as-progress-label">
+                                    {stage.title}
+                                    <span className="sr-only">
+                                      : {done} of {stage.fieldKeys.length} entered
+                                    </span>
+                                  </span>
+                                </li>
+                              );
+                            })}
+                          </ol>
+                          <p className="as-progress-count">
+                            <span className="st-num">{answered}</span> / 13 entered
+                          </p>
+                        </div>
+                      )}
+
+                      <header className="as-head">
+                        <p className="as-eyebrow ax-card-step-eyebrow">{heading.eyebrow}</p>
+                        <h1 id="st-stage-title" ref={headingRef} tabIndex={-1} className="as-title">
+                          {heading.title}
+                        </h1>
+                        <p className="as-lead">{heading.lead}</p>
+                        {!onReview && entry === "advanced" && (
+                          <p className="as-progress-count">
+                            <span className="st-num">{answered}</span> / 13 entered
+                          </p>
+                        )}
+                      </header>
 
                       {error && (
                         <div className={error.kind === "unavailable" ? "st-alert st-alert--paused" : "st-alert"} role="alert">
                           <p>{error.message}</p>
-                          {error.kind === "retryable" && (
+                          {error.fields.length > 0 && (
+                            <ul className="st-alert-fields" aria-label="Values not accepted">
+                              {error.fields.map((id) => (
+                                <li key={id}>
+                                  <button type="button" className="st-link-btn" onClick={() => openField(id)}>
+                                    {LABELS[id]}
+                                  </button>
+                                  {fieldErrors[id] ? `: ${fieldErrors[id]}` : ": changed since; confirm again from the review."}
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                          {error.retryable && (
                             <button type="button" className="st-btn st-btn--secondary st-btn--sm" onClick={() => void runPrediction()} disabled={loading}>
                               Try again
                             </button>
@@ -896,76 +1250,112 @@ function AssessmentForm() {
                         </div>
                       )}
 
-                      {/* STAGE 01: PATIENT PROFILE */}
-                      <div className="st-stage st-stage--profile ax-fields-grid" hidden={currentStage !== 0}>
-                        {card("age", numeric("age", "hero"), { wide: true })}
-                        {card("sex", choices("sex", "pair"))}
-                        <section className="st-profile" aria-label="Profile so far">
-                          <p className="st-profile-kicker">Profile so far</p>
-                          <p className="st-profile-line">
-                            <span data-empty={!label("age") || undefined}>{label("age") ?? "Age not entered"}</span>
-                            <span aria-hidden="true">·</span>
-                            <span data-empty={!label("sex") || undefined}>{label("sex") ?? "Sex not chosen"}</span>
+                      {/* GUIDED ASSESSMENT: one step at a time; the other steps stay in the page, hidden. */}
+                      {entry === "guided" &&
+                        GUIDED_STEPS.map((guided, index) => (
+                          <div key={guided.id} className="as-step" data-step={guided.id} hidden={onReview || index !== guidedStep}>
+                            {index === guidedStep && specialistSource && (
+                              <div className="as-specialist" role="note">
+                                <p>
+                                  <strong>Specialist investigation: {specialistSource}.</strong> Enter only a documented result.
+                                  Please do not guess or estimate it.
+                                </p>
+                                <details className="as-details">
+                                  <summary>Don&apos;t have this result?</summary>
+                                  <div className="as-details-body">
+                                    <p>
+                                      The current research model uses all 13 values together and cannot produce an estimate without
+                                      this result. CardioVanta never fills in, averages or estimates a missing result, and nothing is
+                                      sent until every value is valid. Your other answers are kept, and you can still go to the review
+                                      to see them.
+                                    </p>
+                                    <p>
+                                      A result that was recorded as normal or negative (for example no angina, 0 vessels, 0 mm of ST
+                                      depression or a normal scan) is a valid result and can be entered. A test that was not done, or
+                                      a result you do not have, is different: do not choose an option to stand in for it.
+                                    </p>
+                                    {provenance.kind !== "BLANK_RESEARCH" && (
+                                      <p>In sample mode this field holds a synthetic demo value, not a result for any person.</p>
+                                    )}
+                                  </div>
+                                </details>
+                              </div>
+                            )}
+                            {guided.fieldKeys.map((id) => field(id, "guided"))}
+                          </div>
+                        ))}
+
+                      {/* RESEARCH / ADVANCED ASSESSMENT: all 13 inputs in their four groups. */}
+                      {entry === "advanced" && (
+                        <div className="as-advanced" hidden={onReview}>
+                          <p className="as-specialist">
+                            Inputs marked <span className="as-tag">Specialist test</span> come from an exercise stress test, an
+                            exercise ECG, coronary fluoroscopy or a thallium perfusion scan. Enter only documented results and do
+                            not guess: without all 13 values no estimate can be produced. A recorded normal or negative result is
+                            a valid value; a test that was not done is not, so do not choose an option to stand in for it.
                           </p>
-                        </section>
-                      </div>
+                          {STAGES.map((stage) => (
+                            <section key={stage.id} className="as-group" aria-labelledby={`as-group-${stage.id}`}>
+                              <h2 id={`as-group-${stage.id}`} className="as-group-title" tabIndex={-1}>
+                                <span className="st-review-num" aria-hidden="true">
+                                  {stage.num}
+                                </span>
+                                {stage.title}
+                                <span className="as-group-count">
+                                  {answeredCount(formData, stage.fieldKeys)} / {stage.fieldKeys.length}
+                                </span>
+                              </h2>
+                              <div className="as-group-fields">{stage.fieldKeys.map((id) => field(id, "compact"))}</div>
+                            </section>
+                          ))}
+                        </div>
+                      )}
 
-                      {/* STAGE 02: VITALS & LABORATORY */}
-                      <div className="st-stage st-stage--vitals ax-fields-grid" hidden={currentStage !== 1}>
-                        {card("trestbps", numeric("trestbps"))}
-                        {card("chol", numeric("chol"), {
-                          extra: Number.isFinite(formData.chol) && formData.chol > 0 && (
-                            <p className="st-conversion">≈ {(formData.chol / 38.67).toFixed(2)} mmol/L (unit conversion only)</p>
-                          ),
-                        })}
-                        {card("fbs", choices("fbs", "pair"))}
-                        {card("restecg", choices("restecg", "grid"))}
-                      </div>
-
-                      {/* STAGE 03: EXERCISE RESPONSE */}
-                      <div className="st-stage st-stage--exercise ax-fields-grid" hidden={currentStage !== 2}>
-                        {card("thalach", numeric("thalach", "hero"))}
-                        {card("exang", choices("exang", "pair"))}
-                        {card("oldpeak", numeric("oldpeak"))}
-                        {card("slope", choices("slope", "row", (code) => <SlopeGlyph code={code} />))}
-                        <section className="st-ecg-panel" aria-label="ST segment diagram">
-                          <StSegmentDiagram oldpeak={formData.oldpeak} slope={formData.slope} slopeLabel={label("slope")} />
-                        </section>
-                      </div>
-
-                      {/* STAGE 04: DIAGNOSTIC MARKERS */}
-                      <div className="st-stage st-stage--diagnostic ax-fields-grid" hidden={currentStage !== 3}>
-                        <p className="st-specialist-note">
-                          Two of these results come from specialist investigations: coronary fluoroscopy and a thallium
-                          perfusion scan. Enter them only if you have the recorded results.
-                        </p>
-                        {card("cp", choices("cp", "grid"), { wide: true })}
-                        {card("ca", choices("ca", "row", (code) => <CountPips count={code} />))}
-                        {card("thal", choices("thal", "row"))}
-                      </div>
-
-                      {/* STEP 05: REVIEW */}
-                      <div className="st-stage" hidden={!onReview}>
-                        <ReviewScreen values={formData} labels={LABELS} format={formatValue} outsideRange={(id) => outsideRange(id, formData[id])} onEdit={goToStep} />
-                      </div>
+                      {/* REVIEW: shared by both modes. */}
+                      {onReview && (
+                        <ReviewScreen
+                          values={formData}
+                          labels={LABELS}
+                          format={formatValue}
+                          valueState={provenance.kind === "EDITED_SAMPLE" ? (id) => sampleValueState(provenance, id) : undefined}
+                          problems={problems}
+                          outsideRange={(id) => outsideRange(id, formData[id])}
+                          onEdit={editStage}
+                        />
+                      )}
 
                       <div className="st-actions">
-                        {currentStage > 0 && (
+                        {!onReview && entry === "guided" && guidedStep > 0 && (
                           <button type="button" className="st-btn st-btn--ghost" onClick={goPrev}>
                             <span aria-hidden="true">←</span> Previous
+                          </button>
+                        )}
+                        {onReview && (
+                          <button type="button" className="st-btn st-btn--ghost" onClick={() => (entry === "guided" ? showGuided(guidedStep) : setView("entry"))}>
+                            <span aria-hidden="true">←</span> Back
                           </button>
                         )}
                         <p className="st-status" role="status">
                           {statusText}
                         </p>
-                        {!onReview && (
+                        {!onReview && fromReview && (
+                          <button type="button" className="st-btn st-btn--secondary" onClick={openReview}>
+                            Back to review
+                          </button>
+                        )}
+                        {!onReview && entry === "guided" && (
                           <button type="button" className="st-btn st-btn--primary" onClick={goNext}>
-                            {currentStage === REVIEW_INDEX - 1 ? "Review answers" : "Continue"} <span aria-hidden="true">→</span>
+                            {guidedStep === GUIDED_STEPS.length - 1 ? "Review answers" : "Continue"} <span aria-hidden="true">→</span>
+                          </button>
+                        )}
+                        {!onReview && entry === "advanced" && (
+                          <button type="button" className="st-btn st-btn--primary" onClick={openReview}>
+                            Continue to review <span aria-hidden="true">→</span>
                           </button>
                         )}
                         {result && !loading && !onReview && (
                           <button type="button" className="st-btn st-btn--ghost st-btn--sm" onClick={() => setShowResults(true)}>
-                            View last result
+                            {viewResultLabel}
                           </button>
                         )}
                         <div className="st-final ax-final-btn-group" hidden={!onReview}>
@@ -974,7 +1364,7 @@ function AssessmentForm() {
                           </button>
                           {result && !loading && (
                             <button type="button" className="st-btn st-btn--ghost" onClick={() => setShowResults(true)}>
-                              View last result
+                              {viewResultLabel}
                             </button>
                           )}
                           <button type="submit" className="st-btn st-btn--primary" disabled={loading} aria-busy={loading}>
@@ -987,28 +1377,20 @@ function AssessmentForm() {
                   )}
                 </AnimatePresence>
               </div>
+            )}
+          </main>
 
-              <div className="st-area-guide">
-                <ContextualFieldGuide field={activeField} label={LABELS[activeField]} />
-              </div>
-
-              <div className="st-area-summary">
-                <MeasurementSummary values={formData} labels={LABELS} format={formatValue} sample={sample} onOpen={openField} />
-              </div>
-            </div>
-          )}
-        </main>
-
-        <footer className="st-footer">
-          <p>
-            CardioVanta is an educational and research prototype. It is not clinically validated and must not be used for
-            diagnosis, treatment decisions or emergency medical decisions.
-          </p>
-          <p>
-            <Link href="/research">Research &amp; evidence</Link> · <Link href="/about">About</Link>
-          </p>
-        </footer>
-      </div>
+          <footer className="st-footer">
+            <p>
+              CardioVanta is an educational and research prototype. It is not clinically validated and must not be used for
+              diagnosis, treatment decisions or emergency medical decisions.
+            </p>
+            <p>
+              <Link href="/research">Research &amp; evidence</Link> · <Link href="/about">About</Link>
+            </p>
+          </footer>
+        </div>
+      </AppShell>
     </MotionProvider>
   );
 }

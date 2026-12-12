@@ -1,7 +1,7 @@
 /**
  * Interaction states of the Assessment Studio: progress, review and edit, loading, error and retry, the API's
- * containment response, the result tabs (keyboard), returning to the form, and inactive stages staying out of the
- * keyboard order. The containment switch is opened for this file only; the shipped closed state is covered by
+ * containment response, the result tabs (keyboard), returning to the form, and hidden guided questions staying out of
+ * the keyboard order. The containment switch is opened for this file only; the shipped closed state is covered by
  * containment.test.tsx.
  */
 import React from 'react';
@@ -9,7 +9,7 @@ import { render, screen, fireEvent, waitFor, within } from '@testing-library/rea
 import { MotionGlobalConfig } from 'framer-motion';
 import Page from '../src/app/assessment/page';
 import { predict, ApiError } from '../src/lib/api';
-import { RESPONSE, begin, confirmButton, fillAll, openReview, openStep, prepareReview, setField } from '../testing/assessmentStudio';
+import { RESPONSE, begin, confirmButton, fillAll, openReview, prepareReview, setField } from '../testing/assessmentStudio';
 
 jest.mock('../src/lib/predictionAvailability', () => ({
   ...jest.requireActual('../src/lib/predictionAvailability'),
@@ -47,24 +47,28 @@ async function generate() {
 }
 
 describe('Progress and review', () => {
-  it('shows overall progress and the current step for assistive technology', () => {
+  it('shows overall progress and the current stage for assistive technology', () => {
     render(<Page />);
     begin();
-    const nav = screen.getByRole('navigation', { name: 'Assessment steps' });
-    expect(nav).toHaveTextContent('Step 1 of 5');
-    expect(nav).toHaveTextContent('0 / 13 entered');
-    expect(screen.getByRole('button', { name: '01 Patient Profile' })).toHaveAttribute('aria-current', 'step');
+    const progress = screen.getByRole('list', { name: 'Progress by stage' });
+    const items = within(progress).getAllByRole('listitem');
+    expect(items).toHaveLength(4);
+    expect(items[0]).toHaveAttribute('aria-current', 'step');
+    expect(items[0]).toHaveTextContent('Patient Profile: 0 of 2 entered');
+    expect(screen.getByText(/\/ 13 entered/).closest('p')).toHaveTextContent('0 / 13 entered');
     setField('age', 50);
-    expect(nav).toHaveTextContent('1 / 13 entered');
-    openStep(/^03 Exercise Response$/);
-    expect(nav).toHaveTextContent('Step 3 of 5');
-    expect(screen.getByRole('button', { name: '03 Exercise Response' })).toHaveAttribute('aria-current', 'step');
+    setField('sex', 1);
+    expect(items[0]).toHaveTextContent('Patient Profile: 2 of 2 entered');
+    expect(screen.getByText(/\/ 13 entered/).closest('p')).toHaveTextContent('2 / 13 entered');
+    fireEvent.click(screen.getByRole('button', { name: /^Continue/ }));
+    expect(items[1]).toHaveAttribute('aria-current', 'step');
+    expect(items[0]).not.toHaveAttribute('aria-current');
+    expect(screen.getByRole('heading', { level: 1, name: 'Resting blood pressure' })).toBeInTheDocument();
   });
 
   it('groups the review by the four stages and returns to a stage to edit it', () => {
     render(<Page />);
     prepareReview();
-    // The live measurement summary also groups by stage; this test is about the review itself.
     const review = within(document.querySelector('.st-review') as HTMLElement);
     for (const title of ['Patient Profile', 'Vitals & Laboratory', 'Exercise Response', 'Diagnostic Markers']) {
       expect(review.getByRole('heading', { level: 3, name: new RegExp(title) })).toBeInTheDocument();
@@ -72,10 +76,19 @@ describe('Progress and review', () => {
     const vitals = review.getByRole('heading', { level: 3, name: /Vitals & Laboratory/ }).closest('section')!;
     expect(vitals).toHaveTextContent('Normal'); // the resting ECG code shown as its contract label
     expect(vitals).toHaveTextContent('200 mg/dl');
-    expect(screen.getByText(/runs the existing CardioVanta research model/)).toBeInTheDocument();
+    // Privacy statement: what is sent and when, with no absolute storage promise.
+    const intro = document.querySelector('.st-review-intro') as HTMLElement;
+    expect(intro).toHaveTextContent(/sends these 13 values to the CardioVanta prediction service/);
+    expect(intro).toHaveTextContent(/sent again each time you submit or retry/);
+    expect(intro).toHaveTextContent(/outside that code/);
+    expect(intro.textContent).not.toMatch(/sent once|are not stored/);
     fireEvent.click(within(vitals).getByRole('button', { name: /Edit/ }));
-    expect(screen.getByRole('heading', { level: 1, name: 'Vitals & Laboratory' })).toBeInTheDocument();
+    // Guided Assessment opens the first question of that stage, with a direct way back to the review.
+    expect(screen.getByRole('heading', { level: 1, name: 'Resting blood pressure' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Resting Blood Pressure')).toHaveValue(120);
     expect(screen.getByLabelText('Serum Cholesterol')).toHaveValue(200);
+    fireEvent.click(screen.getByRole('button', { name: 'Back to review' }));
+    expect(screen.getByRole('heading', { level: 1, name: 'Review your answers' })).toBeInTheDocument();
   });
 });
 
@@ -178,18 +191,20 @@ describe('Results panel', () => {
 });
 
 describe('Keyboard order', () => {
-  it('keeps inactive stages and the hidden confirmation out of the tab order', () => {
+  it('keeps other guided questions and the hidden confirmation out of the tab order', () => {
     const { container } = render(<Page />);
     begin();
-    const grids = container.querySelectorAll('.ax-fields-grid');
-    expect(grids).toHaveLength(4);
-    expect(grids[0]).not.toHaveAttribute('hidden');
-    [grids[1], grids[2], grids[3]].forEach((g) => expect(g).toHaveAttribute('hidden'));
+    const steps = container.querySelectorAll('.as-step');
+    expect(steps).toHaveLength(9);
+    expect(steps[0]).not.toHaveAttribute('hidden');
+    Array.from(steps).slice(1).forEach((step) => expect(step).toHaveAttribute('hidden'));
     expect(container.querySelector('.ax-final-btn-group')).toHaveAttribute('hidden');
-    openStep(/^04 Diagnostic Markers$/);
-    expect(grids[3]).not.toHaveAttribute('hidden');
-    expect(grids[0]).toHaveAttribute('hidden');
+    fillAll();
+    fireEvent.click(screen.getByRole('button', { name: /^Continue/ }));
+    expect(steps[1]).not.toHaveAttribute('hidden');
+    expect(steps[0]).toHaveAttribute('hidden');
     openReview();
+    Array.from(steps).forEach((step) => expect(step).toHaveAttribute('hidden'));
     expect(container.querySelector('.ax-final-btn-group')).not.toHaveAttribute('hidden');
   });
 });

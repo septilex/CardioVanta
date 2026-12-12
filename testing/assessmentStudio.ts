@@ -11,9 +11,30 @@ export const TEST_PROFILE: PredictRequest = {
   thalach: 150, exang: 0, oldpeak: 0, slope: 2, ca: 0, thal: 2,
 };
 
-/** Leave the Discover screen. */
+/** Leave the Discover screen into an empty Guided Assessment (the assessment otherwise opens with demo values). */
 export function begin() {
-  fireEvent.click(screen.getByRole("button", { name: "Begin Assessment" }));
+  fireEvent.click(screen.getByRole("button", { name: "Start Blank Assessment" }));
+}
+
+/** Leave the Discover screen into Guided Assessment with the synthetic demo values in the fields. */
+export function beginDemo() {
+  fireEvent.click(screen.getByRole("button", { name: /^Begin Guided Assessment/ }));
+}
+
+/** An empty Research / Advanced Assessment. */
+export function beginAdvanced() {
+  begin();
+  fireEvent.click(screen.getByRole("button", { name: "Switch to Research / Advanced" }));
+}
+
+/** Research / Advanced Assessment with the synthetic demo values in the fields. */
+export function beginAdvancedDemo() {
+  fireEvent.click(screen.getByRole("button", { name: "Research / Advanced Assessment" }));
+}
+
+/** Send the preloaded demo values from the introduction screen. */
+export function runDemo() {
+  fireEvent.click(screen.getByRole("button", { name: /^Run Demo Prediction/ }));
 }
 
 /** The choice card (radio input) for one code of a coded field, or null when that code is not offered. */
@@ -38,7 +59,7 @@ export function chosen(id: keyof PredictRequest) {
   return document.querySelector<HTMLInputElement>(`input[type="radio"][name="${id}"]:checked`)?.value ?? "";
 }
 
-/** Enter every value of a profile (fields on inactive stages are in the DOM, only hidden). */
+/** Enter every value of a profile (fields on other guided steps are in the DOM, only hidden). */
 export function fillAll(profile: Partial<Record<keyof PredictRequest, number | string>> = TEST_PROFILE) {
   for (const [id, value] of Object.entries(profile)) setField(id as keyof PredictRequest, value as number);
 }
@@ -47,7 +68,8 @@ export function openStep(name: RegExp) {
   fireEvent.click(screen.getByRole("button", { name }));
 }
 
-export const openReview = () => openStep(/^05 Review$/);
+/** Open the shared review from either mode. */
+export const openReview = () => openStep(/^(Go to review|Continue to review)$/);
 
 export function stepEyebrow() {
   return document.querySelector(".ax-card-step-eyebrow")?.textContent ?? "";

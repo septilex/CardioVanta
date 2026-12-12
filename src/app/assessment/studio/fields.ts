@@ -57,9 +57,36 @@ export const STAGES: StageConfig[] = [
   },
 ];
 
-export const REVIEW_STEP = { id: "review", num: "05", title: "Review" } as const;
-export const REVIEW_INDEX = STAGES.length;
-export const TOTAL_STEPS = STAGES.length + 1;
+/** How the measurements are entered. Both modes edit the same values and send the same request. */
+export type EntryMode = "guided" | "advanced";
+
+export interface GuidedStep {
+  id: string;
+  /** Index into STAGES: the clinical category the step belongs to. */
+  stage: number;
+  title: string;
+  lead: string;
+  fieldKeys: FieldId[];
+}
+
+/** Guided Assessment: one measurement, or a small group of closely related ones, per step, in stage order. */
+export const GUIDED_STEPS: GuidedStep[] = [
+  { id: "person", stage: 0, title: "About the person", lead: "Two details from the patient record.", fieldKeys: ["age", "sex"] },
+  { id: "pressure", stage: 1, title: "Resting blood pressure", lead: "From a blood pressure reading taken at rest.", fieldKeys: ["trestbps"] },
+  { id: "blood", stage: 1, title: "Blood tests", lead: "Two results from blood tests.", fieldKeys: ["chol", "fbs"] },
+  { id: "rest-ecg", stage: 1, title: "Resting ECG", lead: "The reported finding of a resting electrocardiogram.", fieldKeys: ["restecg"] },
+  { id: "stress", stage: 2, title: "Exercise stress test", lead: "Two results recorded during an exercise (stress) test.", fieldKeys: ["thalach", "exang"] },
+  { id: "st-segment", stage: 2, title: "Exercise ECG", lead: "How the ST segment of the electrocardiogram changed with exercise.", fieldKeys: ["oldpeak", "slope"] },
+  { id: "chest-pain", stage: 3, title: "Chest pain", lead: "How a clinician classified the chest pain reported, if any.", fieldKeys: ["cp"] },
+  { id: "fluoroscopy", stage: 3, title: "Coronary fluoroscopy", lead: "A count recorded from a coronary fluoroscopy.", fieldKeys: ["ca"] },
+  { id: "thallium", stage: 3, title: "Thallium perfusion scan", lead: "The reported result of a thallium heart scan.", fieldKeys: ["thal"] },
+];
+
+/** The guided step that asks for a field. */
+export const guidedStepOf = (id: FieldId) => GUIDED_STEPS.findIndex((s) => s.fieldKeys.includes(id));
+
+/** The first guided step of a stage. */
+export const firstGuidedStepOf = (stage: number) => GUIDED_STEPS.findIndex((s) => s.stage === stage);
 
 export interface FieldGuide {
   /** Where the value usually comes from. Specialist tests are marked so people know what they need. */
@@ -126,7 +153,7 @@ export const SPECIALIST_COUNT = FEATURE_ORDER.filter((id) => FIELD_GUIDE[id].spe
 /** The unit the contract declares for a field, or null. */
 export const unitOf = (id: FieldId) => FEATURE_METADATA[id].unit;
 
-/** "Seen in development data: 29–77 years", from the contract's development ranges; null for coded inputs. */
+/** "Seen in development data: 29–77 years. …", from the contract's development ranges; null for coded inputs. */
 export function rangeNote(id: FieldId): string | null {
   if (!(id in DEVELOPMENT_RANGES)) return null;
   const range = DEVELOPMENT_RANGES[id as keyof typeof DEVELOPMENT_RANGES];
@@ -138,20 +165,13 @@ export function rangeNote(id: FieldId): string | null {
 export const answeredCount = (values: FormValues, ids: readonly FieldId[] = FEATURE_ORDER) =>
   ids.filter((id) => Number.isFinite(values[id])).length;
 
-/** The contract's development-data span for a continuous field, or null for coded fields. */
-export function developmentRange(id: FieldId): { min: number; max: number } | null {
-  return id in DEVELOPMENT_RANGES ? DEVELOPMENT_RANGES[id as keyof typeof DEVELOPMENT_RANGES] : null;
-}
-
-/** Adjustment step for the +/- buttons and the slider. Typed values may be any finite number the contract accepts. */
-export const STEP: Partial<Record<FieldId, number>> = { age: 1, trestbps: 1, chol: 1, thalach: 1, oldpeak: 0.1 };
-
 /** Which stage holds a field. */
 export const stageOf = (id: FieldId) => STAGES.findIndex((s) => s.fieldKeys.includes(id));
 
 /**
- * Synthetic sample values for "Explore with Sample Data". They describe no real person and are used only in the
- * clearly labelled sample mode; the normal assessment always starts empty.
+ * Synthetic sample values. They describe no real person. The assessment opens with them in all 13 fields, clearly
+ * labelled as synthetic (or as an edited sample scenario once any is changed; see assessmentState.ts). Start Blank
+ * Assessment, Exit sample mode and Reset clear them.
  */
 export const SYNTHETIC_SAMPLE: FormValues = {
   age: 58, sex: 1, trestbps: 140, chol: 260, fbs: 0, restecg: 2,

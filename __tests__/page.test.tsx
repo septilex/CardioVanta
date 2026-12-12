@@ -39,12 +39,12 @@ describe('Discover screen', () => {
   it('introduces the assessment, its limits and the warning, then begins', () => {
     render(<Page />);
     expect(screen.getByRole('heading', { level: 1, name: /Your heart is extraordinary\. Understanding it should be simple\./ })).toBeInTheDocument();
-    expect(screen.getByText(/This is not a clinical diagnosis/)).toBeInTheDocument();
+    expect(screen.getByText(/Not clinically validated or a medical diagnosis/)).toBeInTheDocument();
     expect(screen.getByText(/Do not enter real patient information\./)).toBeInTheDocument();
-    expect(screen.getByText(/Illustration only\. Not a 3D model/)).toBeInTheDocument();
+    expect(screen.getByText('Anatomical illustration · Not patient imaging.')).toBeInTheDocument();
     expect(screen.queryByLabelText('Age')).toBeNull(); // the form is not shown until the person begins
     begin();
-    expect(screen.getByRole('heading', { level: 1, name: 'Patient Profile' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'About the person' })).toBeInTheDocument();
   });
 });
 
