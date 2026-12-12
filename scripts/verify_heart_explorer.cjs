@@ -34,8 +34,14 @@
 // Browser isolation: each run uses fresh temporary profiles with extensions disabled. The run also lists any script
 // the browser host injects into the page from outside the site (some machines inject one into every Chromium
 // process); with --require-clean-browser that is a failure, otherwise a warning.
+//
+// If the run aborts, it prints a diagnostic report (scripts/heart_explorer_diagnostics.cjs) instead of only the error:
+// every console and page error collected so far, browser events, the last completed step and the one in progress, the
+// viewer's state, its frame loop and camera, and whether the evidence points at the application, the test harness or
+// the environment. With --diagnostics <file> the report is also written as JSON.
 const path = require('path');
 const fs = require('fs');
+const diagnostics = require('./heart_explorer_diagnostics.cjs');
 
 const core = process.env.PLAYWRIGHT_CORE || path.join(__dirname, '..', '.visual-tools', 'node_modules', 'playwright-core');
 const { chromium } = require(core);
@@ -46,6 +52,7 @@ const BASE = args.find((a) => /^https?:/.test(a)) || 'http://127.0.0.1:3300';
 const shotDir = option('--screenshots', null);
 const PASSES = Number(option('--passes', 3));
 const REQUIRE_CLEAN = args.includes('--require-clean-browser');
+const DIAGNOSTICS_FILE = option('--diagnostics', shotDir ? path.join(shotDir, 'failure-diagnostics.json') : null);
 const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const ISOLATION_ARGS = [
   '--disable-extensions',
@@ -68,6 +75,8 @@ const check = (ok, message) => {
   return ok;
 };
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+// What the run has seen so far, for the report if it aborts.
+const diag = diagnostics.createRecorder();
 
 // Track every WebGL context the page creates so the cleanup check can see whether each was released.
 const trackContexts = () => {
@@ -102,6 +111,7 @@ const restSeq = async (page) => Number((await page.locator('.hx-stage').getAttri
 
 /** Waits until the view has come to rest after `before` and the label (if any) is settled. */
 async function untilRest(page, before, what) {
+  const waitStarted = Date.now();
   try {
     await page.waitForFunction(
       (seq) => {
@@ -134,23 +144,29 @@ async function untilRest(page, before, what) {
       })
       .catch((e) => `unavailable (${e.message})`);
     if (shotDir) await page.screenshot({ path: path.join(shotDir, 'failure-not-at-rest.png') }).catch(() => {});
-    throw new Error(`the view did not come to rest after ${what} (rest sequence before: ${before}; now: ${state})`);
+    const error = new Error(`the view did not come to rest after ${what} (rest sequence before: ${before}; now: ${state})`);
+    error.diagnostic = { kind: 'rest-timeout', step: what, restSeqBefore: before, timeoutMs: REST_TIMEOUT, waitedMs: Date.now() - waitStarted };
+    throw error;
   }
 }
 
 /** Runs an action that changes the view and waits for the view to settle again. */
 async function act(page, what, action) {
+  const step = diag.begin(what);
   const before = await restSeq(page);
   await action();
   await untilRest(page, before, what);
+  diag.complete(step);
 }
 
 async function open(page, url = `${BASE}/explorer`) {
+  const step = diag.begin(`open ${new URL(url).pathname}`);
   await page.goto(url, { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('.hx-viewport[data-viewer-state="ready"]', { timeout: 30000 });
   await page.waitForFunction(() => document.querySelector('.hx-stage').dataset.camera === 'rest', null, {
     timeout: REST_TIMEOUT,
   });
+  diag.complete(step);
 }
 
 const stageBox = (page) => page.locator('.hx-stage').boundingBox();
@@ -802,32 +818,51 @@ async function watchForeignScripts(context, page) {
 
 (async () => {
   const browser = await chromium.launch({ executablePath: CHROME, args: [...ISOLATION_ARGS, '--enable-unsafe-swiftshader'] });
+  browser.on('disconnected', () => diag.browserEvent('browser', 'disconnected'));
+  // Every context gets the frame-loop and camera probe (observation only), so an abort can report them.
+  const newContext = async (options) => {
+    const context = await browser.newContext(options);
+    await context.addInitScript(diagnostics.installFrameProbe);
+    return context;
+  };
   const errors = [];
   // Installed Chrome builds try to frame gemini.google.com for their own side panel; that is not this page.
   const browserNoise = (text) => /Refused to display 'https:\/\/gemini\.google\.com\/'/.test(text);
   const watch = (page, label, allow = () => false) => {
+    diag.track(page, label);
+    diag.section(label);
     page.on('console', (msg) => {
-      if (msg.type() === 'error' && !allow(msg.text()) && !browserNoise(msg.text())) errors.push(`${label}: ${msg.text()}`);
+      if (msg.type() === 'error' && !allow(msg.text()) && !browserNoise(msg.text())) {
+        errors.push(`${label}: ${msg.text()}`);
+        diag.console(label, msg.text());
+      }
     });
-    page.on('pageerror', (err) => errors.push(`${label}: ${err.message}`));
+    page.on('pageerror', (err) => {
+      errors.push(`${label}: ${err.message}`);
+      diag.pageError(label, err);
+    });
+    page.on('crash', () => diag.browserEvent(label, 'page crashed'));
     // Console 404 messages do not say which resource; record the URL alongside.
     page.on('response', (response) => {
       if (response.status() >= 400 && !allow(`Failed to load resource: the server responded with a status of ${response.status()}`)) {
         errors.push(`${label}: HTTP ${response.status()} ${response.url()}`);
+        diag.console(label, `HTTP ${response.status()} ${response.url()}`);
       }
     });
   };
 
   // ─── Desktop ───
-  const desktop = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const desktop = await newContext({ viewport: { width: 1440, height: 900 } });
   await desktop.addInitScript(trackContexts);
   const page = await desktop.newPage();
   watch(page, 'desktop');
   const foreignScripts = await watchForeignScripts(desktop, page);
+  diag.foreignFrom(foreignScripts);
   const t0 = Date.now();
   await open(page);
   notes.push(`desktop: model ready and at rest in ${Date.now() - t0} ms`);
   const injected = await foreignScripts();
+  diag.foreign(injected);
   if (injected.length) {
     const message = `browser host injected ${injected.length} script(s) not from the site: ${injected.map(decodeURIComponent).join(', ')}`;
     if (REQUIRE_CLEAN) failures.push(message);
@@ -846,13 +881,19 @@ async function watchForeignScripts(context, page) {
   await shot(page, 'desktop-back-coronary-sinus');
   await act(page, 'clear coronary sinus', () => listButton(page, 'coronary-sinus').click());
   const tool = await desktop.newPage(); // blank page for screenshot analysis
+  diag.section('desktop: selection look');
   await checkSelectionLook(page, tool);
   await tool.close();
 
   const records = [];
-  for (let pass = 1; pass <= PASSES; pass++) records.push(await checkStructures(page, pass));
+  for (let pass = 1; pass <= PASSES; pass++) {
+    diag.section(`desktop: structures, pass ${pass} of ${PASSES}`);
+    records.push(await checkStructures(page, pass));
+  }
   compareRecords(records);
+  diag.section('desktop: selection and camera');
   await checkSelectionAndCamera(page);
+  diag.section('desktop: cleanup on navigation');
 
   // Cleanup: leave the page with client-side navigation, come back, leave again; every context must be released.
   for (let i = 0; i < 3; i++) {
@@ -876,7 +917,7 @@ async function watchForeignScripts(context, page) {
 
   // ─── Reduced motion: reset and selection take effect without animation ───
   // These deliberately sample over time: the check is that nothing moves after the first frame.
-  const reduced = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
+  const reduced = await newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
   const rpage = await reduced.newPage();
   watch(rpage, 'reduced-motion');
   await open(rpage);
@@ -900,7 +941,7 @@ async function watchForeignScripts(context, page) {
   await reduced.close();
 
   // ─── Phone ───
-  const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 });
+  const phone = await newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 });
   const ppage = await phone.newPage();
   watch(ppage, 'phone');
   await open(ppage);
@@ -942,7 +983,7 @@ async function watchForeignScripts(context, page) {
   await phone.close();
 
   // ─── Tablet width ───
-  const tablet = await browser.newContext({ viewport: { width: 820, height: 1180 } });
+  const tablet = await newContext({ viewport: { width: 820, height: 1180 } });
   const tpage = await tablet.newPage();
   watch(tpage, 'tablet');
   await open(tpage);
@@ -950,7 +991,7 @@ async function watchForeignScripts(context, page) {
   await tablet.close();
 
   // ─── WebGL unavailable ───
-  const nogl = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const nogl = await newContext({ viewport: { width: 1280, height: 800 } });
   await nogl.addInitScript(() => {
     const original = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function (type, ...rest) {
@@ -968,7 +1009,7 @@ async function watchForeignScripts(context, page) {
   await nogl.close();
 
   // ─── Failed download, then retry ───
-  const failing = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const failing = await newContext({ viewport: { width: 1280, height: 800 } });
   const fpage = await failing.newPage();
   watch(fpage, 'load-error', (text) => /Failed to load resource: the server responded with a status of 404/.test(text));
   await fpage.route('**/models/explorer/*.glb', (route) => route.fulfill({ status: 404, body: 'missing' }));
@@ -995,7 +1036,11 @@ async function watchForeignScripts(context, page) {
     `\nAll checks passed: ${manifest.structures.length} structures selected from the list and clicked on the model, ` +
       `${PASSES} identical passes.`
   );
-})().catch((err) => {
-  console.error(err);
+})().catch(async (err) => {
+  // Keep everything collected so far: the original error, every console and page error, the viewer's last state.
+  await diagnostics.reportAbort(err, diag, {
+    jsonPath: DIAGNOSTICS_FILE,
+    writeJson: (file, text) => fs.writeFileSync(file, text),
+  });
   process.exit(1);
 });
