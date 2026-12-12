@@ -1,6 +1,6 @@
 /**
- * The CardioVanta transition loader plays whenever the user moves to a section (Overview, Heart Analysis,
- * Research, About) by link click, keyboard, back/forward or direct visit; never for links outside the
+ * The CardioVanta transition loader plays whenever the user moves to a section (Overview, Cardiovascular Assessment,
+ * Research & Evidence, How the Estimate Works) by link click, keyboard, back/forward or direct visit; never for links outside the
  * sections, never twice for one navigation; and always leaves: on arrival, when the user goes elsewhere,
  * or after the failsafe.
  */
@@ -33,9 +33,9 @@ function App() {
     <>
       {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
       <a href="/">Overview</a>
-      <a href="/assessment">Heart Analysis</a>
-      <a href="/research">Research</a>
-      <a href="/about">About</a>
+      <a href="/assessment">Cardiovascular Assessment</a>
+      <a href="/research">Research & Evidence</a>
+      <a href="/about">How the Estimate Works</a>
       <a href={ELSEWHERE}>Privacy</a>
       <a href="/research" target="_blank">Research (new tab)</a>
       <TransitionLoaderGate />
@@ -85,21 +85,22 @@ afterEach(() => {
 });
 
 describe('which routes use the loader', () => {
-  it('covers all four sections and nothing else', () => {
-    expect(Object.keys(LOADER_ROUTES).sort()).toEqual(['/', '/about', '/assessment', '/research']);
+  it('covers the app sections and nothing else', () => {
+    expect(Object.keys(LOADER_ROUTES).sort()).toEqual(['/', '/about', '/assessment', '/research', '/research-studio']);
     expect(loaderDestination('/')).toBe('Overview');
-    expect(loaderDestination('/assessment')).toBe('Heart Analysis');
-    expect(loaderDestination('/research')).toBe('Research');
-    expect(loaderDestination('/about/')).toBe('About');
+    expect(loaderDestination('/assessment')).toBe('Cardiovascular Assessment');
+    expect(loaderDestination('/research')).toBe('Research & Evidence');
+    expect(loaderDestination('/about/')).toBe('How the Estimate Works');
     expect(loaderDestination(ELSEWHERE)).toBeNull();
     expect(loaderDestination('/research/extra')).toBeNull();
+    expect(loaderDestination('/research-studio')).toBe('Research Studio');
   });
 
   it.each([
     ['Overview', '/'],
-    ['Heart Analysis', '/assessment'],
-    ['Research', '/research'],
-    ['About', '/about'],
+    ['Cardiovascular Assessment', '/assessment'],
+    ['Research & Evidence', '/research'],
+    ['How the Estimate Works', '/about'],
   ])('plays for %s', (name, path) => {
     const { rerender } = render(<App />);
     fireEvent.click(screen.getByRole('link', { name }));
@@ -122,7 +123,7 @@ describe('which routes use the loader', () => {
 
   it('leaves modified clicks and new-tab links to the browser', () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('link', { name: 'Research' }), { ctrlKey: true });
+    fireEvent.click(screen.getByRole('link', { name: 'Research & Evidence' }), { ctrlKey: true });
     fireEvent.click(screen.getByRole('link', { name: 'Research (new tab)' }));
     advance(500);
     expect(loader()).toBeNull();
@@ -133,7 +134,7 @@ describe('which routes use the loader', () => {
 describe('navigating by link', () => {
   it('covers the page first, then navigates, then reveals the page once it has arrived', () => {
     const { rerender } = render(<App />);
-    fireEvent.click(screen.getByRole('link', { name: 'Research' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Research & Evidence' }));
 
     expect(loader()).toHaveTextContent('Loading Research');
     expect(prefetch).toHaveBeenCalledWith('/research');
@@ -159,7 +160,7 @@ describe('navigating by link', () => {
 
   it('works for Research -> About -> Research, every time', () => {
     const { rerender } = render(<App />);
-    for (const [name, path] of [['Research', '/research'], ['About', '/about'], ['Research', '/research']] as const) {
+    for (const [name, path] of [['Research & Evidence', '/research'], ['How the Estimate Works', '/about'], ['Research & Evidence', '/research']] as const) {
       fireEvent.click(screen.getByRole('link', { name }));
       expect(loader()).toHaveTextContent(`Loading ${name}`);
       advance(LOADER_TIMING.pushDelay);
@@ -172,7 +173,7 @@ describe('navigating by link', () => {
 
   it('ignores repeated clicks while a navigation is under way', () => {
     render(<App />);
-    const link = screen.getByRole('link', { name: 'About' });
+    const link = screen.getByRole('link', { name: 'How the Estimate Works' });
     fireEvent.click(link);
     fireEvent.click(link);
     advance(100);
@@ -187,7 +188,7 @@ describe('navigating by link', () => {
     window.history.pushState({}, '', '/research');
     render(<App />);
     settle(); // direct-visit loader finishes
-    fireEvent.click(screen.getByRole('link', { name: 'Research' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Research & Evidence' }));
     advance(500);
     expect(loader()).toBeNull();
     expect(push).not.toHaveBeenCalled();
@@ -195,7 +196,7 @@ describe('navigating by link', () => {
 
   it('never stays up: leaves after the failsafe even if the route never arrives', () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('link', { name: 'Research' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Research & Evidence' }));
     advance(LOADER_TIMING.failsafe);
     expect(loader()).toHaveAttribute('data-phase', 'exit');
     advance(LOADER_TIMING.exit);
@@ -204,7 +205,7 @@ describe('navigating by link', () => {
 
   it('gets out of the way if the user goes to a page without the loader mid-run', () => {
     const { rerender } = render(<App />);
-    fireEvent.click(screen.getByRole('link', { name: 'About' }));
+    fireEvent.click(screen.getByRole('link', { name: 'How the Estimate Works' }));
     advance(300);
     arrive(rerender, '/terms'); // e.g. Back pressed onto a non-section page before About arrived
     expect(loader()).toHaveAttribute('data-phase', 'exit');
@@ -217,7 +218,7 @@ describe('back, forward and direct visits', () => {
   it('plays when Back or Forward lands on Research or About', () => {
     const { rerender } = render(<App />);
     arrive(rerender, '/about'); // popstate: no click, the route is simply here
-    expect(loader()).toHaveTextContent('Loading About');
+    expect(loader()).toHaveTextContent('Loading How the Estimate Works');
     expect(push).not.toHaveBeenCalled(); // nothing to push, the page is already there
     settle();
     expect(loader()).toBeNull();
@@ -225,8 +226,8 @@ describe('back, forward and direct visits', () => {
     arrive(rerender, ELSEWHERE);
     expect(loader()).toBeNull();
 
-    arrive(rerender, '/assessment'); // Back to Heart Analysis
-    expect(loader()).toHaveTextContent('Loading Heart Analysis');
+    arrive(rerender, '/assessment'); // Back to Cardiovascular Assessment
+    expect(loader()).toHaveTextContent('Loading Cardiovascular Assessment');
     settle();
     expect(loader()).toBeNull();
   });
@@ -259,7 +260,7 @@ describe('reduced motion', () => {
   it('runs a much shorter sequence', () => {
     setReducedMotion(true);
     const { rerender } = render(<App />);
-    fireEvent.click(screen.getByRole('link', { name: 'About' }));
+    fireEvent.click(screen.getByRole('link', { name: 'How the Estimate Works' }));
     advance(LOADER_TIMING.pushDelay);
     arrive(rerender, '/about');
     advance(LOADER_TIMING.minVisibleReduced + LOADER_TIMING.completeReduced + LOADER_TIMING.exitReduced + 20);

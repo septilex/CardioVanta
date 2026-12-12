@@ -8,6 +8,7 @@ import { AppShell, AppSidebar } from '../src/components/shell/AppNav';
 import { NAV_SECTIONS } from '../src/components/shell/navigation';
 import ResearchPage from '../src/app/research/page';
 import AboutPage from '../src/app/about/page';
+import ResearchStudioPage from '../src/app/research-studio/page';
 
 let mockPath = '/';
 jest.mock('next/navigation', () => ({
@@ -57,6 +58,7 @@ describe('Sidebar navigation', () => {
     fireEvent.click(toggle('Research Studio'));
     const panel = document.getElementById('cv-nav-research')!;
     expect(within(panel).getAllByRole('link').map((l) => [l.textContent, l.getAttribute('href')])).toEqual([
+      ['Research Overview', '/research-studio'],
       ['Research & Evidence', '/research'],
       ['Model Evaluations', '/research/evaluations'],
     ]);
@@ -83,6 +85,7 @@ describe('Sidebar navigation', () => {
   it.each([
     ['/assessment', 'Cardiovascular Assessment', 'Assessment Studio'],
     ['/about', 'Cardiovascular Assessment', 'How the Estimate Works'],
+    ['/research-studio', 'Research Studio', 'Research Overview'],
     ['/research', 'Research Studio', 'Research & Evidence'],
     ['/research/evaluations', 'Research Studio', 'Model Evaluations'],
     ['/explorer', '3D Heart Explorer', 'Heart Explorer'],
@@ -150,6 +153,23 @@ describe('Expandable sidebar', () => {
     expect(rail()).toHaveAttribute('data-expanded', 'true');
     fireEvent.click(screen.getByRole('button', { name: 'Unpin sidebar' }));
     expect(rail()).toHaveAttribute('data-expanded', 'false');
+  });
+});
+
+describe('Research Studio overview', () => {
+  beforeEach(() => {
+    mockPath = '/research-studio';
+  });
+
+  it('separates available modules from planned ones', () => {
+    render(<ResearchStudioPage />);
+    expect(screen.getByRole('heading', { level: 1, name: 'Research Studio' })).toBeInTheDocument();
+    const available = screen.getByRole('heading', { level: 2, name: 'Available now' }).closest('section')!;
+    const main = within(available).getAllByRole('link').filter((l) => l.classList.contains('rs-card'));
+    expect(main.map((l) => l.getAttribute('href'))).toEqual(['/research', '/research/evaluations']);
+    const planned = screen.getByRole('heading', { level: 2, name: 'Planned' }).closest('section')!;
+    expect(within(planned).queryAllByRole('link')).toHaveLength(0);
+    expect(within(planned).getAllByText('Coming Soon')).toHaveLength(5);
   });
 });
 

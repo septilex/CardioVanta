@@ -41,6 +41,7 @@ export const NAV_SECTIONS: NavSection[] = [
     label: "Research Studio",
     icon: FlaskConical,
     items: [
+      { label: "Research Overview", href: "/research-studio" },
       { label: "Research & Evidence", href: "/research" },
       { label: "Dataset Explorer" },
       { label: "Model Laboratory" },

@@ -7,9 +7,10 @@ import { CardioVantaTransitionLoader, HEART_SRC, type LoaderPhase } from "./Card
 /** Routes that open with the brand loader: every section of the app. */
 export const LOADER_ROUTES: Record<string, string> = {
   "/": "Overview",
-  "/assessment": "Heart Analysis",
-  "/research": "Research",
-  "/about": "About",
+  "/assessment": "Cardiovascular Assessment",
+  "/about": "How the Estimate Works",
+  "/research-studio": "Research Studio",
+  "/research": "Research & Evidence",
 };
 
 export function loaderDestination(pathname: string | null | undefined): string | null {
@@ -45,8 +46,8 @@ const prefersReducedMotion = () =>
     : false;
 
 /**
- * Plays the CardioVanta loader whenever the user moves to another section (Overview, Heart Analysis,
- * Research or About), however they get there:
+ * Plays the CardioVanta loader whenever the user moves to another section (Overview, Cardiovascular Assessment,
+ * How the Estimate Works, Research Studio or Research & Evidence), however they get there:
  * a link anywhere in the app (sidebar, mobile bar, landing header and footer, in-page links), the
  * browser's back and forward buttons, or opening the URL directly.
  *
