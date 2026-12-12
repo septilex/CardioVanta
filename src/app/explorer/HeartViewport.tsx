@@ -3,11 +3,13 @@
 import { ArrowLeft, RotateCcw, ZoomIn, ZoomOut } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createHeartViewer } from "../../lib/explorer/engine/HeartViewerEngine";
+import { LV_SECTION, describeSectionPosition, describeSectionShape } from "../../lib/explorer/lvSection";
 import type {
   AnatomyStructure,
   HeartViewer,
   HeartViewerFactory,
   LabelAnchor,
+  SectionShape,
   ViewerState,
 } from "../../lib/explorer/types";
 
@@ -26,6 +28,14 @@ export interface HeartViewportProps {
   onExitInspect?(): void;
   /** The inspected structure's group name for the breadcrumb, for example "Chambers". */
   inspectedGroupLabel?: string;
+  /** The section plane in millimetres from the apex while a section is shown, otherwise null. */
+  sectionMm?: number | null;
+  /** The user moved the section plane (slider). */
+  onSectionMove?(mm: number): void;
+  /** Put the section plane back at its default position. */
+  onSectionReset?(): void;
+  /** Remove the section and keep inspecting (the breadcrumb's structure name). */
+  onExitSection?(): void;
   /** Replaces the three.js engine; used by tests. */
   createViewer?: HeartViewerFactory;
 }
@@ -48,6 +58,10 @@ export default function HeartViewport({
   onInspect,
   onExitInspect,
   inspectedGroupLabel,
+  sectionMm = null,
+  onSectionMove,
+  onSectionReset,
+  onExitSection,
   createViewer = createHeartViewer,
 }: HeartViewportProps) {
   const stageRef = useRef<HTMLDivElement>(null);
@@ -59,11 +73,13 @@ export default function HeartViewport({
   const [state, setState] = useState<ViewerState>("loading");
   const [detail, setDetail] = useState<string>();
   const [progress, setProgress] = useState<number | null>(0);
+  /** The cut as measured by the engine when the plane last came to rest. */
+  const [shape, setShape] = useState<SectionShape | null>(null);
 
   // Latest values for the engine callbacks, which are created once per engine instance.
-  const latest = useRef({ onSelect, onStateChange, onInspect, reducedMotion, selectedId, inspectedId });
+  const latest = useRef({ onSelect, onStateChange, onInspect, reducedMotion, selectedId, inspectedId, sectionMm });
   useEffect(() => {
-    latest.current = { onSelect, onStateChange, onInspect, reducedMotion, selectedId, inspectedId };
+    latest.current = { onSelect, onStateChange, onInspect, reducedMotion, selectedId, inspectedId, sectionMm };
   });
 
   const placeLabel = useCallback((anchor: LabelAnchor | null) => {
@@ -169,11 +185,13 @@ export default function HeartViewport({
         onInspect(id) {
           latest.current.onInspect?.(id);
         },
+        onSection: setShape,
       },
     });
     viewerRef.current = viewer;
     viewer.select(latest.current.selectedId);
     viewer.inspect(latest.current.inspectedId);
+    viewer.section(latest.current.sectionMm);
     return () => {
       viewer.dispose();
       viewerRef.current = null;
@@ -186,6 +204,11 @@ export default function HeartViewport({
     viewerRef.current?.inspect(inspectedId);
   }, [inspectedId]);
 
+  // After the inspection (a section belongs to it).
+  useEffect(() => {
+    viewerRef.current?.section(sectionMm);
+  }, [sectionMm]);
+
   useEffect(() => {
     viewerRef.current?.select(selectedId);
   }, [selectedId]);
@@ -197,9 +220,13 @@ export default function HeartViewport({
   const selected = structures.find((s) => s.id === selectedId);
   const inspected = structures.find((s) => s.id === inspectedId);
   const ready = state === "ready";
+  const sectioning = inspected !== undefined && sectionMm !== null;
+  // The measured shape only describes the plane where it now rests.
+  const currentShape = sectioning && shape && Math.abs(shape.mm - sectionMm) < 0.01 ? shape : null;
+  const mode = sectioning ? "sectioning" : inspected ? "inspecting" : "overview";
 
   return (
-    <div className="hx-viewport" data-viewer-state={state} data-mode={inspected ? "inspecting" : "overview"}>
+    <div className="hx-viewport" data-viewer-state={state} data-mode={mode}>
       <div ref={stageRef} className="hx-stage">
         <svg className="hx-leader" aria-hidden="true">
           <line ref={lineRef} style={{ display: "none" }} />
@@ -227,7 +254,18 @@ export default function HeartViewport({
                   </button>
                 </li>
                 {inspectedGroupLabel && <li>{inspectedGroupLabel}</li>}
-                <li aria-current="page">{inspected.name}</li>
+                {sectioning ? (
+                  <>
+                    <li>
+                      <button type="button" className="hx-crumb-link" onClick={onExitSection} title="Remove the section (Escape)">
+                        {inspected.name}
+                      </button>
+                    </li>
+                    <li aria-current="page">Section</li>
+                  </>
+                ) : (
+                  <li aria-current="page">{inspected.name}</li>
+                )}
               </ol>
             </nav>
           ) : (
@@ -239,6 +277,40 @@ export default function HeartViewport({
           <p className="hx-provenance" data-testid="hx-provenance">
             {PROVENANCE_DONOR}
           </p>
+          {sectioning && (
+            <div className="hx-section" role="group" aria-labelledby="hx-section-title" data-testid="hx-section">
+              <div className="hx-section-head">
+                <span id="hx-section-title">Section plane</span>
+                <button
+                  type="button"
+                  onClick={onSectionReset}
+                  disabled={sectionMm === LV_SECTION.defaultMm}
+                  title="Back to the middle of the long axis"
+                >
+                  Reset section
+                </button>
+              </div>
+              <div className="hx-section-track">
+                <span aria-hidden="true">Apex</span>
+                <input
+                  type="range"
+                  min={LV_SECTION.minMm}
+                  max={LV_SECTION.maxMm}
+                  step={LV_SECTION.stepMm}
+                  value={sectionMm}
+                  aria-label="Section position along the long axis"
+                  aria-valuetext={describeSectionPosition(sectionMm)}
+                  onChange={(event) => onSectionMove?.(Number(event.currentTarget.value))}
+                />
+                <span aria-hidden="true">Base</span>
+              </div>
+              <p className="hx-section-readout" data-testid="hx-section-readout">
+                <span>{describeSectionPosition(sectionMm)}</span>
+                <span className="hx-section-shape">{currentShape ? describeSectionShape(currentShape) : "\u00a0"}</span>
+              </p>
+              <p className="hx-section-source">Cut face computed from the donor surface; one flat colour, no tissue layers.</p>
+            </div>
+          )}
           <div className="hx-controls" role="group" aria-label="View controls">
             <button type="button" onClick={() => viewerRef.current?.resetView()} aria-label="Reset view" title="Reset view">
               <RotateCcw aria-hidden="true" size={18} strokeWidth={1.75} />

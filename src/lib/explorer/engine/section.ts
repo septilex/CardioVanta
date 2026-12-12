@@ -1,0 +1,274 @@
+/**
+ * The left ventricle's cross-section (Phase B5): one clipping plane across the long axis, with the cut face capped.
+ *
+ * How the cap is drawn (stencil capping): the ventricle's mesh is one closed, consistently wound surface (checked by
+ * scripts/explorer/lv_section_axis.py and __tests__/heartLvSection.test.ts). Along any view ray, the part of it that
+ * survives the clipping plane has one more back face than front face exactly where the ray crosses the plane inside the
+ * wall's material. So, for every pixel:
+ *   1. the clipped mesh's back faces add 1 to the stencil buffer and its front faces subtract 1 (no colour, no depth);
+ *   2. a flat plane is drawn only where the count is not 0: that is the cut face, in one neutral colour.
+ * Where the plane passes through the cavity or outside the heart the count is 0 and nothing is drawn, so the cavity
+ * stays open. Nothing is added to the mesh: the cap is the plane itself, made visible only inside the donor surface.
+ *
+ * Scope: only the left ventricle is clipped and capped. Its own materials (shaded and ID) carry the plane all the time,
+ * parked where it cuts nothing while no section is shown, so turning the section on never recompiles a shader. Other
+ * structures are never clipped; while the section is shown they are kept from drawing over the cut face (they only
+ * appear as faded context while the ventricle is inspected).
+ *
+ * The cut face does not distinguish tissue layers: the model has one surface for the whole wall, so the face is one
+ * colour and says nothing about myocardium, endocardium or epicardium.
+ */
+import {
+  AlwaysStencilFunc,
+  BackSide,
+  Color,
+  DecrementWrapStencilOp,
+  DoubleSide,
+  EqualStencilFunc,
+  FrontSide,
+  Group,
+  IncrementWrapStencilOp,
+  KeepStencilOp,
+  LinearSRGBColorSpace,
+  Mesh,
+  MeshBasicMaterial,
+  MeshLambertMaterial,
+  NotEqualStencilFunc,
+  Plane,
+  PlaneGeometry,
+  Quaternion,
+  Vector3,
+  ZeroStencilOp,
+  type BufferGeometry,
+  type Intersection,
+  type Material,
+  type Ray,
+} from "three";
+
+/** The cut face's colour: a neutral warm stone, distinct from every structure colour and from the selection outline. */
+export const CUT_FACE_COLOUR = "#c8bdb2";
+
+/** Plane constant that keeps everything (the plane sits far beyond the model). */
+const PARKED = 1e6;
+
+/** Draw order: the ventricle first (0), then the stencil count (1), then the cut face (2). Ghosts are transparent. */
+export const SECTION_RENDER_ORDER = { count: 1, cap: 2 } as const;
+
+/** Time constant (ms) of the plane's movement; it settles in about four times this. */
+export const SECTION_TAU_MS = 90;
+/** Below this distance (mm) from its target the plane snaps there and counts as at rest. */
+const SECTION_SNAP_MM = 0.02;
+
+/**
+ * One frame of the plane's movement toward `target` (both in mm from the apex): an exponential ease that can be
+ * redirected at any time (so a section that is being removed can be brought straight back), or an immediate jump with
+ * reduced motion.
+ */
+export function stepSectionPlane(
+  now: number,
+  target: number,
+  dtMs: number,
+  reducedMotion: boolean,
+  tauMs = SECTION_TAU_MS
+): { mm: number; moving: boolean } {
+  const k = reducedMotion ? 1 : 1 - Math.exp(-Math.max(0, dtMs) / tauMs);
+  const next = now + (target - now) * k;
+  return Math.abs(target - next) < SECTION_SNAP_MM ? { mm: target, moving: false } : { mm: next, moving: true };
+}
+
+/** Configures a material to draw only where the stencil holds 0, without changing it (ghosts while sectioning). */
+export function maskByCutFace(material: Material, on: boolean): void {
+  material.stencilWrite = on; // in three.js this switches the stencil test on for the material
+  material.stencilFunc = EqualStencilFunc;
+  material.stencilRef = 0;
+  material.stencilFuncMask = 0xff;
+  material.stencilWriteMask = 0x00;
+  material.stencilFail = KeepStencilOp;
+  material.stencilZFail = KeepStencilOp;
+  material.stencilZPass = KeepStencilOp;
+}
+
+export interface SectionTargets {
+  /** The left ventricle's meshes (sharing their geometry with the stencil passes; nothing is copied). */
+  meshes: Mesh[];
+  /** Its shaded material and its flat ID material (label anchors, outline): both get the clipping plane. */
+  material: Material;
+  idMaterial: Material;
+  /** The ID colour (linear RGB) the cut face uses in the ID render, so a label can point at the cut face. */
+  idColour: Color;
+  /** Centre and radius of the ventricle (model space), used to size the cap so it always covers the cut. */
+  centre: Vector3;
+  radius: number;
+}
+
+export class SectionCut {
+  /** World-space clipping plane; the kept side is where distanceToPoint >= 0 (the apical part). */
+  readonly plane = new Plane(new Vector3(1, 0, 0), PARKED);
+  /** The stencil passes and the cap; kept apart from the structure groups so the ID and outline passes see neither. */
+  readonly group = new Group();
+  private readonly cap: Mesh<PlaneGeometry, Material>;
+  private readonly capMaterial: MeshLambertMaterial;
+  private readonly capIdMaterial: MeshBasicMaterial;
+  private readonly countMaterials: MeshBasicMaterial[];
+  private readonly targets: SectionTargets;
+  private readonly capOrientation = new Quaternion();
+  private active = false;
+
+  constructor(targets: SectionTargets) {
+    this.targets = targets;
+    this.group.name = "lv-section";
+    this.group.visible = false;
+    const planes = [this.plane];
+    targets.material.clippingPlanes = planes;
+    // Shadows follow the cut: the removed part casts none.
+    targets.material.clipShadows = true;
+    targets.idMaterial.clippingPlanes = planes;
+
+    const counter = (side: typeof FrontSide | typeof BackSide, op: typeof IncrementWrapStencilOp | typeof DecrementWrapStencilOp) =>
+      new MeshBasicMaterial({
+        side,
+        colorWrite: false,
+        depthWrite: false,
+        depthTest: false,
+        clippingPlanes: planes,
+        stencilWrite: true,
+        stencilFunc: AlwaysStencilFunc,
+        stencilFail: op,
+        stencilZFail: op,
+        stencilZPass: op,
+      });
+    this.countMaterials = [counter(BackSide, IncrementWrapStencilOp), counter(FrontSide, DecrementWrapStencilOp)];
+    for (const mesh of targets.meshes) {
+      for (const material of this.countMaterials) {
+        const pass = new Mesh(mesh.geometry as BufferGeometry, material);
+        pass.name = `${mesh.name}:section-count`;
+        pass.renderOrder = SECTION_RENDER_ORDER.count;
+        pass.matrixAutoUpdate = false;
+        pass.matrix.copy(mesh.matrix);
+        pass.frustumCulled = false;
+        pass.raycast = () => {}; // never picked
+        this.group.add(pass);
+      }
+    }
+
+    // The cut face: drawn where the count is not 0. Where the ventricle's own surface is in front of it (the depth test
+    // fails) the count is cleared, so afterwards a non-zero stencil marks exactly the visible cut face, which the
+    // ghosts are then kept off (maskByCutFace).
+    const capStencil = {
+      stencilWrite: true,
+      stencilRef: 0,
+      stencilFunc: NotEqualStencilFunc,
+      stencilFail: KeepStencilOp,
+      stencilZFail: ZeroStencilOp,
+      stencilZPass: KeepStencilOp,
+    } as const;
+    this.capMaterial = new MeshLambertMaterial({
+      color: CUT_FACE_COLOUR,
+      side: DoubleSide,
+      // Wins exact depth ties with the wall where they meet, so the edge of the cut cannot flicker.
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+      polygonOffsetUnits: -1,
+      ...capStencil,
+    });
+    this.capIdMaterial = new MeshBasicMaterial({
+      side: DoubleSide,
+      toneMapped: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+      polygonOffsetUnits: -1,
+      ...capStencil,
+    });
+    this.capIdMaterial.color.setRGB(targets.idColour.r, targets.idColour.g, targets.idColour.b, LinearSRGBColorSpace);
+    const size = targets.radius * 3;
+    this.cap = new Mesh(new PlaneGeometry(size, size), this.capMaterial);
+    this.cap.name = "lv-section:cut-face";
+    this.cap.renderOrder = SECTION_RENDER_ORDER.cap;
+    this.cap.castShadow = false;
+    this.cap.receiveShadow = false;
+    this.cap.frustumCulled = false;
+    this.cap.raycast = () => {}; // picking uses sectionHit() instead
+    this.group.add(this.cap);
+  }
+
+  get isActive(): boolean {
+    return this.active;
+  }
+
+  /**
+   * Puts the plane through `point` (world space) with `normal` pointing to the kept side, or parks it (null): nothing
+   * clipped and no passes drawn.
+   */
+  set(normal: Vector3 | null, point?: Vector3): void {
+    if (!normal || !point) {
+      this.active = false;
+      this.plane.set(new Vector3(1, 0, 0), PARKED);
+      this.group.visible = false;
+      return;
+    }
+    this.active = true;
+    this.plane.setFromNormalAndCoplanarPoint(normal, point);
+    this.group.visible = true;
+    // The cap faces the removed side (toward a viewer looking at the cut), centred on the ventricle's projection.
+    const centre = this.plane.projectPoint(this.targets.centre, new Vector3());
+    this.cap.position.copy(centre);
+    this.cap.quaternion.copy(this.capOrientation.setFromUnitVectors(new Vector3(0, 0, 1), normal.clone().negate()));
+    this.cap.updateMatrix();
+  }
+
+  /** Moves the stencil passes with the ventricle's group (it lifts a little while selected outside Inspect). */
+  follow(groupPosition: Vector3): void {
+    this.group.position.copy(groupPosition);
+  }
+
+  /** The ID render uses the flat ID colour for the cut face. */
+  useIdMaterial(on: boolean): void {
+    this.cap.material = on ? this.capIdMaterial : this.capMaterial;
+  }
+
+  /** The materials to compile ahead of the first section (they are never disposed until dispose()). */
+  materials(): Material[] {
+    return [...this.countMaterials, this.capMaterial, this.capIdMaterial];
+  }
+
+  dispose(): void {
+    this.cap.geometry.dispose();
+    for (const material of this.materials()) material.dispose();
+    this.group.removeFromParent();
+  }
+}
+
+/**
+ * What a view ray really shows while the section is on, from three.js's raycast hits (which ignore clipping):
+ * - hits on the removed side of the plane are dropped (that geometry is not drawn);
+ * - if the first remaining hit is a back face reached after the ray crossed the plane from the removed side, the ray
+ *   crossed the plane inside the wall's material, so what is seen there is the cut face: the hit is moved to the plane,
+ *   with the plane's normal facing the viewer. (On a closed, outward-wound surface, the first surface met from inside
+ *   the material is always a back face.)
+ * Hits on other objects are returned unchanged.
+ */
+export function sectionHit(
+  hits: readonly Intersection[],
+  ray: Ray,
+  plane: Plane | null,
+  clipped: (hit: Intersection) => boolean
+): Intersection | undefined {
+  if (!plane) return hits[0];
+  const normal = new Vector3();
+  for (const hit of hits) {
+    if (!clipped(hit)) return hit;
+    if (plane.distanceToPoint(hit.point) < -1e-7) continue;
+    if (!hit.face) return hit;
+    normal.copy(hit.face.normal).transformDirection(hit.object.matrixWorld);
+    const backFace = normal.dot(ray.direction) > 0;
+    const crossing = ray.distanceToPlane(plane);
+    if (backFace && plane.distanceToPoint(ray.origin) < 0 && crossing !== null && crossing <= hit.distance) {
+      const point = ray.at(crossing, new Vector3());
+      const faceNormal = plane.normal.clone().negate();
+      const local = faceNormal.clone().transformDirection(hit.object.matrixWorld.clone().invert());
+      return { ...hit, distance: crossing, point, face: { ...hit.face, normal: local } };
+    }
+    return hit;
+  }
+  return undefined;
+}

@@ -9,7 +9,7 @@
  * Everything here works on real three.js objects but needs no renderer (tests rasterise coverage by raycasting).
  * Screen positions are CSS pixels relative to the canvas, kept at full precision.
  */
-import { Raycaster, Vector2, Vector3, type Intersection, type Object3D, type PerspectiveCamera } from "three";
+import { Raycaster, Vector2, Vector3, type Intersection, type Object3D, type PerspectiveCamera, type Ray } from "three";
 import type { AnchorState } from "../types";
 
 /** The parts of a structure the anchor finder needs. Samples are vertices in the group's own space. */
@@ -77,6 +77,16 @@ export interface CoverageMap {
 /** Produces the coverage map for (at least) the given screen area, as the scene looks right now. */
 export type CoverageSource = (area: ScreenRect) => CoverageMap;
 
+/**
+ * Optional knowledge of a clipping plane (the left ventricle's cross-section, section.ts), which three.js rays ignore:
+ * `resolve` turns a ray's sorted hits into what that pixel really shows, and `keep` says whether a surface point is
+ * still drawn (anchors must not land on geometry the plane has removed).
+ */
+export interface ClipAwareness {
+  resolve(hits: Intersection[], ray: Ray): Intersection | undefined;
+  keep(world: Vector3): boolean;
+}
+
 /** Ring radii tried around a candidate, largest first. A candidate's margin is the largest ring that passes. */
 export const RING_RADII_PX = [6, 3, 1.5, 0.75] as const;
 /**
@@ -111,7 +121,8 @@ export class AnchorFinder {
     private readonly root: Object3D,
     private readonly pickables: () => readonly Object3D[],
     private readonly viewport: () => ViewportSize,
-    private readonly coverage: CoverageSource
+    private readonly coverage: CoverageSource,
+    private readonly clip?: ClipAwareness
   ) {}
 
   /** Brings world matrices up to date, so rays see the scene exactly as it is now (lifts included). */
@@ -126,7 +137,8 @@ export class AnchorFinder {
     if (!width || !height) return undefined;
     this.ndc.set((x / width) * 2 - 1, -((y / height) * 2 - 1));
     this.raycaster.setFromCamera(this.ndc, this.camera);
-    return this.raycaster.intersectObjects(this.pickables() as Object3D[], false)[0];
+    const hits = this.raycaster.intersectObjects(this.pickables() as Object3D[], false);
+    return this.clip ? this.clip.resolve(hits, this.raycaster.ray) : hits[0];
   }
 
   /** sync() followed by hitAt(): for single picks such as clicks and hover. */
@@ -188,7 +200,10 @@ export class AnchorFinder {
   find(target: AnchorTarget): AnchorResult {
     if (!target.samples.length) return { local: null, state: "unavailable", marginPx: 0 };
     this.sync();
-    const worlds = target.samples.map((sample) => target.group.localToWorld(sample.clone()));
+    const all = target.samples.map((sample) => target.group.localToWorld(sample.clone()));
+    // Only points that are still drawn (a section plane may have removed part of the structure).
+    const kept = this.clip ? all.filter((world) => this.clip!.keep(world)) : all;
+    const worlds = kept.length ? kept : all;
     const centre = worlds.reduce((sum, p) => sum.add(p), new Vector3()).divideScalar(worlds.length);
     const toCamera = this.camera.position.clone().sub(centre).normalize();
     // Front-most samples first; used for the leader line when the structure is occluded or out of view.

@@ -1,5 +1,9 @@
 /** Shared types for the 3D Heart Explorer. The engine and the React layer only meet through these. */
 
+import type { SectionShape } from "./lvSection";
+
+export type { SectionShape };
+
 export type StructureCategory = "chamber" | "great-vessel" | "coronary-artery" | "cardiac-vein";
 
 /** One selectable structure, as written by scripts/explorer/build_heart_asset.py. */
@@ -139,6 +143,11 @@ export interface ViewerCallbacks {
    * structure). React decides whether it can be inspected and, if so, calls HeartViewer.inspect.
    */
   onInspect?(id: string): void;
+  /**
+   * The left ventricle's cut, measured from the mesh each time the section plane comes to rest; null when the section
+   * is removed.
+   */
+  onSection?(shape: SectionShape | null): void;
 }
 
 export interface ViewerOptions {
@@ -157,6 +166,11 @@ export interface HeartViewer {
    * selects the structure; leaving keeps the selection.
    */
   inspect(id: string | null): void;
+  /**
+   * While the left ventricle is inspected: cut it across its long axis with one plane, `mm` millimetres from the apex,
+   * and cap the cut face (null removes the section). Ignored unless the left ventricle is inspected.
+   */
+  section(mm: number | null): void;
   resetView(): void;
   /** Positive zooms in, negative zooms out. */
   zoom(direction: 1 | -1): void;

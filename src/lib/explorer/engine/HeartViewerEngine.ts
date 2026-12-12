@@ -38,6 +38,7 @@ import {
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { LV_SECTION, clampSectionMm, longAxisToApex } from "../lvSection";
 import type { AnatomyStructure, HeartViewer, LabelAnchor, ViewerOptions } from "../types";
 import {
   AnchorFinder,
@@ -54,6 +55,8 @@ import { structureColour } from "./palette";
 import { decodePickId, encodePickId } from "./pickId";
 import { LOOK, darkensInnerWalls, keyLightDirection, materialSettings } from "./look";
 import { SelectionOutline } from "./outline";
+import { SectionCut, maskByCutFace, sectionHit, stepSectionPlane } from "./section";
+import { sliceMesh } from "./slice";
 import { SELECTION, dimmedLinear, outlineRadiusPx, outlineRect, outlineWidthPx } from "./selection";
 
 const FOV = 30;
@@ -67,6 +70,8 @@ const MAX_PIXELS = 2_600_000;
 const DAMPING = 0.12;
 const HOME_DIRECTION = new Vector3(0.12, 0.1, 1).normalize();
 const KEY_DIRECTION = new Vector3(...keyLightDirection());
+/** Where the section plane rests while it is off: just beyond the base, so it cuts nothing. */
+const SECTION_OFF_MM = LV_SECTION.extentMm + 2;
 
 // Colours come from palette.ts (shared with the structure list); lighting and material values from look.ts.
 
@@ -161,6 +166,17 @@ export class HeartViewerEngine implements HeartViewer {
   private ghostedCount = -1;
   /** Material copies that keep the precompiled ghost shader variants alive (warmGhostShaders). */
   private warmMaterials: MeshPhysicalMaterial[] = [];
+  /** The left ventricle's cross-section (section.ts); created with the model when the ventricle is present. */
+  private cut?: SectionCut;
+  /** Requested section plane, in millimetres from the apex; null while no section is shown. */
+  private sectionTarget: number | null = null;
+  /** Where the plane is now (mm from the apex); SECTION_OFF_MM when it cuts nothing. */
+  private sectionNow = SECTION_OFF_MM;
+  /** A section requested before the model finished loading. */
+  private pendingSection: number | null = null;
+  /** The plane position the cut was last measured at (slice.ts), so it is measured once per resting position. */
+  private measuredAt: number | null = null;
+  private readonly axisToApex = new Vector3(...longAxisToApex());
   /** A pointer or wheel gesture is in progress on the controls. */
   private interacting = false;
   /** Incremented every time the view comes to rest; exposed as data-rest-seq for tests and tooling. */
@@ -181,7 +197,8 @@ export class HeartViewerEngine implements HeartViewer {
       return;
     }
     try {
-      this.renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+      // The stencil buffer is used only by the left ventricle's cross-section (section.ts).
+      this.renderer = new WebGLRenderer({ antialias: true, alpha: true, stencil: true, powerPreference: "high-performance" });
     } catch {
       this.setState("unsupported");
       return;
@@ -211,6 +228,8 @@ export class HeartViewerEngine implements HeartViewer {
     const controls = this.controls;
     if (!controls || !this.bounds) return;
     this.inspectedId = next;
+    // A section belongs to the inspection: leaving (or inspecting something else) takes the plane away.
+    this.sectionTarget = null;
     const part = next ? this.parts.get(next)! : undefined;
     if (part) {
       // Inspecting selects the structure (React keeps both in step; this covers a direct call).
@@ -232,10 +251,31 @@ export class HeartViewerEngine implements HeartViewer {
     this.requestRender();
   }
 
+  section(mm: number | null): void {
+    if (this.parts.size === 0) {
+      this.pendingSection = mm;
+      return;
+    }
+    const part = this.parts.get(LV_SECTION.structureId);
+    const available = this.cut && part && this.inspectedId === LV_SECTION.structureId;
+    const want = mm !== null && available ? clampSectionMm(mm) : null;
+    if (want === this.sectionTarget) return;
+    const entering = want !== null && this.sectionTarget === null;
+    this.sectionTarget = want;
+    // Entering: the plane sweeps in from beyond the base, and the camera turns to look at the cut face.
+    if (entering && part) this.moveCamera(this.sectionPose(part), DIRECTOR.inspectMs);
+    this.requestRender();
+  }
+
   resetView(): void {
     const part = this.inspectedId ? this.parts.get(this.inspectedId) : undefined;
-    // While inspecting, Reset view re-frames the inspected structure from the standard anterior direction.
-    const pose = part ? this.framing(part, HOME_DIRECTION) : this.homePose();
+    // While inspecting, Reset view re-frames the inspected structure from the standard anterior direction; with a
+    // section shown, it looks straight at the cut face.
+    const pose = part
+      ? this.sectionTarget !== null
+        ? this.sectionPose(part)
+        : this.framing(part, HOME_DIRECTION)
+      : this.homePose();
     if (!this.controls || !pose) return;
     this.moveCamera(pose, DIRECTOR.resetMs);
     this.requestRender();
@@ -277,6 +317,7 @@ export class HeartViewerEngine implements HeartViewer {
       part.idMaterial.dispose();
     }
     for (const material of this.warmMaterials.splice(0)) material.dispose();
+    this.cut?.dispose();
     this.idTarget?.dispose();
     this.outline?.dispose(); // its render targets, shaders and quad
     this.keyLight?.dispose(); // frees its shadow map
@@ -298,6 +339,9 @@ export class HeartViewerEngine implements HeartViewer {
     delete this.container.dataset.ghosted;
     delete this.container.dataset.orbitTarget;
     delete this.container.dataset.cameraDistance;
+    delete this.container.dataset.cameraPosition;
+    delete this.container.dataset.sectionMm;
+    delete this.container.dataset.section;
   }
 
   // ─── Set-up ───
@@ -310,6 +354,8 @@ export class HeartViewerEngine implements HeartViewer {
     renderer.setClearColor(0x000000, 0);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = PCFShadowMap;
+    // Clipping planes are set per material; only the left ventricle's materials carry one (section.ts).
+    renderer.localClippingEnabled = true;
     const canvas = renderer.domElement;
     canvas.className = "hx-canvas";
     canvas.tabIndex = 0;
@@ -317,8 +363,8 @@ export class HeartViewerEngine implements HeartViewer {
     canvas.setAttribute(
       "aria-label",
       "3D model of the heart. Drag to rotate, scroll or pinch to zoom. With the keyboard: arrow keys rotate, " +
-        "plus and minus zoom, 0 resets the view, Enter inspects the selected left ventricle, and Escape leaves the " +
-        "inspection or clears the selection."
+        "plus and minus zoom, 0 resets the view, Enter inspects the selected left ventricle, and Escape removes a " +
+        "section, leaves the inspection or clears the selection."
     );
     this.container.prepend(canvas);
 
@@ -371,7 +417,12 @@ export class HeartViewerEngine implements HeartViewer {
       this.scene,
       () => this.interactivePickables(),
       () => this.viewportSize(),
-      (area) => this.coverage(area)
+      (area) => this.coverage(area),
+      {
+        resolve: (hits, ray) =>
+          sectionHit(hits, ray, this.cut?.isActive ? this.cut.plane : null, (hit) => hit.object.userData.structureId === LV_SECTION.structureId),
+        keep: (world) => !this.cut?.isActive || this.cut.plane.distanceToPoint(world) >= 0,
+      }
     );
     this.anchor = new SelectionAnchor(this.finder);
 
@@ -412,6 +463,7 @@ export class HeartViewerEngine implements HeartViewer {
       this.setState("ready");
       if (this.pendingId) this.select(this.pendingId);
       if (this.pendingInspectId) this.inspect(this.pendingInspectId);
+      if (this.pendingSection !== null) this.section(this.pendingSection);
       this.requestRender();
       this.warmGhostShaders();
     } catch (error) {
@@ -518,6 +570,7 @@ export class HeartViewerEngine implements HeartViewer {
       });
     }
     this.scene.add(model);
+    this.setUpSection();
 
     const box = new Box3().setFromObject(model);
     const bounds = box.getBoundingSphere(new Sphere());
@@ -534,6 +587,102 @@ export class HeartViewerEngine implements HeartViewer {
     controls.minDistance = this.homeMinDistance;
     controls.maxDistance = bounds.radius * 12;
     this.applyPose(this.homePose()!);
+  }
+
+  /**
+   * The left ventricle's cross-section (section.ts). Only set up when the ventricle's mesh is the one the long axis was
+   * measured on (lvSection.ts); otherwise the section is simply not offered by the engine.
+   */
+  private setUpSection() {
+    const part = this.parts.get(LV_SECTION.structureId);
+    const meshes = (part?.group.children ?? []) as Mesh[];
+    if (!part || meshes.length !== 1 || meshes[0].name !== LV_SECTION.mesh) return;
+    this.cut = new SectionCut({
+      meshes,
+      material: part.material,
+      idMaterial: part.idMaterial,
+      idColour: part.idMaterial.color,
+      centre: part.sphere.center,
+      radius: part.sphere.radius,
+    });
+    this.scene.add(this.cut.group);
+  }
+
+  /** Looking straight at the cut face: along the long axis from the base side, centred on the ventricle. */
+  private sectionPose(part: Part): CameraPose {
+    return this.framing(part, this.axisToApex.clone().negate());
+  }
+
+  /**
+   * Moves the section plane toward its target (or out beyond the base when the section is being removed) and keeps the
+   * ghosts off the cut face while it is shown. True while the plane is still moving.
+   */
+  private stepSection(dt: number): boolean {
+    const cut = this.cut;
+    const part = this.parts.get(LV_SECTION.structureId);
+    if (!cut || !part) return false;
+    if (this.sectionTarget === null && !cut.isActive) return false;
+    const target = this.sectionTarget ?? SECTION_OFF_MM;
+    const { mm: now, moving } = stepSectionPlane(this.sectionNow, target, dt, this.reducedMotion);
+    this.sectionNow = now;
+    const showing = !(this.sectionTarget === null && !moving);
+    if (showing) {
+      // The plane is fixed to the ventricle's own (unlifted) anatomy: apex minus `now` along the long axis.
+      const point = new Vector3(...LV_SECTION.apexM).addScaledVector(this.axisToApex, -now / 1000).add(part.group.position);
+      cut.set(this.axisToApex, point);
+      cut.follow(part.group.position);
+    } else {
+      cut.set(null);
+      this.measuredAt = null;
+      delete this.container.dataset.sectionMm;
+      delete this.container.dataset.section;
+      this.options.callbacks.onSection?.(null);
+    }
+    for (const other of this.parts.values()) if (other !== part) maskByCutFace(other.material, showing);
+    return moving;
+  }
+
+  /**
+   * Measures the cut exactly from the ventricle's geometry (slice.ts) once the plane is at rest, for the panel's
+   * description and for tests and tooling (data-section). The geometry is only read.
+   */
+  private measureSection() {
+    const cut = this.cut;
+    const part = this.parts.get(LV_SECTION.structureId);
+    if (!cut?.isActive || !part || this.sectionTarget === null || this.measuredAt === this.sectionNow) return;
+    this.measuredAt = this.sectionNow;
+    const mesh = part.group.children[0] as Mesh;
+    const geometry = mesh.geometry;
+    const n = cut.plane.normal;
+    // The plane in the mesh's own space (its group only ever translates).
+    const constant = cut.plane.constant + n.dot(part.group.position);
+    const result = sliceMesh(
+      geometry.getAttribute("position").array,
+      geometry.getIndex()?.array ?? null,
+      [n.x, n.y, n.z],
+      constant
+    );
+    const mm2 = (area: number) => Math.round(area * 1e6 * 100) / 100;
+    const shape = {
+      mm: Math.round(this.sectionNow * 100) / 100,
+      solids: result.solids,
+      holes: result.holes,
+      wallAreaMm2: mm2(result.solidArea),
+      holeAreaMm2: mm2(result.holeArea),
+    };
+    const world = result.insidePoint ? new Vector3(...result.insidePoint).add(part.group.position) : null;
+    const probe = world ? this.finder!.project(world) : null;
+    const point = cut.plane.coplanarPoint(new Vector3());
+    this.container.dataset.sectionMm = shape.mm.toFixed(2);
+    this.container.dataset.section = JSON.stringify({
+      ...shape,
+      loops: result.loops,
+      openEnds: result.openEnds,
+      normal: [n.x, n.y, n.z].map((v) => Number(v.toFixed(6))),
+      pointMm: [point.x, point.y, point.z].map((v) => Number((v * 1000).toFixed(3))),
+      probe: probe ? [Number(probe.x.toFixed(2)), Number(probe.y.toFixed(2))] : null,
+    });
+    this.options.callbacks.onSection?.(shape);
   }
 
   /** The starting view: anterior, slightly from the left and above, sized to the viewport's narrower side. */
@@ -613,6 +762,9 @@ export class HeartViewerEngine implements HeartViewer {
       const target = this.controls!.target;
       this.container.dataset.orbitTarget = [target.x, target.y, target.z].map((v) => (v * 1000).toFixed(2)).join(",");
       this.container.dataset.cameraDistance = (this.camera.position.distanceTo(target) * 1000).toFixed(2);
+      const p = this.camera.position;
+      this.container.dataset.cameraPosition = [p.x, p.y, p.z].map((v) => (v * 1000).toFixed(3)).join(",");
+      this.measureSection();
       this.restSeq += 1;
       this.container.dataset.restSeq = String(this.restSeq);
     }
@@ -733,7 +885,8 @@ export class HeartViewerEngine implements HeartViewer {
     const h = Math.max(1, Math.round(height));
     if (!this.idTarget || this.idTarget.width !== w || this.idTarget.height !== h) {
       this.idTarget?.dispose();
-      this.idTarget = new WebGLRenderTarget(w, h);
+      // A stencil buffer, so the section's cut face (section.ts) shows in the ID render exactly as on screen.
+      this.idTarget = new WebGLRenderTarget(w, h, { stencilBuffer: true });
     }
     const scaleX = width / w;
     const scaleY = height / h;
@@ -751,6 +904,7 @@ export class HeartViewerEngine implements HeartViewer {
     // While inspecting, ghosts are see-through context: they must not count as covering the inspected structure.
     const hidden = parts.filter((part) => !isInteractive(part.structure.id, this.inspectedId));
     for (const part of hidden) part.group.visible = false;
+    this.cut?.useIdMaterial(true);
     const previousTarget = renderer.getRenderTarget();
     const previousClear = renderer.getClearColor(new Color());
     const previousAlpha = renderer.getClearAlpha();
@@ -775,6 +929,7 @@ export class HeartViewerEngine implements HeartViewer {
     } finally {
       for (const part of hidden) part.group.visible = true;
       for (const part of parts) for (const mesh of part.group.children as Mesh[]) mesh.material = part.material;
+      this.cut?.useIdMaterial(false);
       renderer.setRenderTarget(previousTarget);
       renderer.setClearColor(previousClear, previousAlpha);
       renderer.shadowMap.autoUpdate = shadowAutoUpdate;
@@ -832,6 +987,7 @@ export class HeartViewerEngine implements HeartViewer {
       this.ghostedCount = ghosted;
       this.container.dataset.ghosted = String(ghosted);
     }
+    if (this.stepSection(dt)) moving = true;
     return moving;
   }
 
@@ -888,12 +1044,30 @@ export class HeartViewerEngine implements HeartViewer {
         materials.push(material);
       }
     }
+    // The section's own materials (stencil count and cut face) are compiled now too, on the same tiny triangle.
+    for (const material of this.cut?.materials() ?? []) scene.add(new Mesh(geometry, material));
     // The copies stay alive until dispose(): three.js deletes a program as soon as no material uses it, so disposing
     // them now would throw the compiled variants away again. The triangle's buffers are released once compiled.
     this.warmMaterials = materials;
     const release = () => geometry.dispose();
     // Lights and environment come from the real scene, so the compiled programs match the ones a ghost will ask for.
-    renderer.compileAsync(scene, this.camera, this.scene).then(release, release);
+    const onCanvas = renderer.compileAsync(scene, this.camera, this.scene);
+    // The section's stencil passes and the cut face's ID material are also drawn into the ID render target (label
+    // anchors, outline), and three.js compiles a separate program for a render target (no tone mapping, linear output).
+    // compileAsync picks those settings up from the current render target when it is called, so a 1x1 stand-in for the
+    // ID target is set just for that call.
+    const idScene = new Scene();
+    for (const material of this.cut?.materials() ?? []) idScene.add(new Mesh(geometry, material));
+    const standIn = new WebGLRenderTarget(1, 1, { stencilBuffer: true });
+    const previousTarget = renderer.getRenderTarget();
+    renderer.setRenderTarget(standIn);
+    const inTarget = renderer.compileAsync(idScene, this.camera, this.scene);
+    renderer.setRenderTarget(previousTarget);
+    const done = () => {
+      standIn.dispose();
+      release();
+    };
+    Promise.all([onCanvas, inTarget]).then(done, done);
   }
 
   private resize() {

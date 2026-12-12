@@ -6,9 +6,11 @@ import { structureColour } from "../../lib/explorer/engine/palette";
 import {
   INITIAL_EXPLORER_STATE,
   canInspect,
+  canSection,
   explorerMode,
   explorerReducer,
 } from "../../lib/explorer/explorerState";
+import { LV_SECTION, describeSectionPosition } from "../../lib/explorer/lvSection";
 import { CATEGORY_LABELS, CATEGORY_SINGULAR, HEART_MANIFEST, groupByCategory } from "../../lib/explorer/manifest";
 import type { AnatomyManifest, ViewerState } from "../../lib/explorer/types";
 import type { HeartViewportProps } from "./HeartViewport";
@@ -46,7 +48,7 @@ export interface HeartExplorerProps {
 export function HeartExplorer({ manifest = HEART_MANIFEST, Viewport = DynamicViewport }: HeartExplorerProps) {
   // The single source of truth for what the explorer shows (explorerState.ts); the 3D engine mirrors it.
   const [view, dispatch] = useReducer(explorerReducer, INITIAL_EXPLORER_STATE);
-  const { selectedId, inspectedId } = view;
+  const { selectedId, inspectedId, sectionMm } = view;
   const mode = explorerMode(view);
   const [viewerState, setViewerState] = useState<ViewerState>("loading");
   const [announcement, setAnnouncement] = useState("");
@@ -87,19 +89,45 @@ export function HeartExplorer({ manifest = HEART_MANIFEST, Viewport = DynamicVie
     setAnnouncement(`Returned to the whole heart. ${nameOf(inspectedId)} is still selected.`);
   }, [inspectedId, nameOf]);
 
-  // Escape anywhere on the page steps back out of Inspect (the canvas lets it through while inspecting).
+  const showSection = useCallback(() => {
+    if (!canSection(inspectedId) || sectionMm !== null) return;
+    dispatch({ type: "section", on: true });
+    setAnnouncement(
+      `Section shown: ${nameOf(inspectedId)} cut across its long axis, ${describeSectionPosition(LV_SECTION.defaultMm)}. ` +
+        "Move the plane with the section position slider. Press Escape to remove the section."
+    );
+  }, [inspectedId, sectionMm, nameOf]);
+
+  const exitSection = useCallback(() => {
+    if (sectionMm === null) return;
+    dispatch({ type: "section", on: false });
+    setAnnouncement(`Section removed. Still inspecting ${nameOf(inspectedId)}.`);
+  }, [inspectedId, sectionMm, nameOf]);
+
+  const moveSection = useCallback((mm: number) => dispatch({ type: "moveSection", mm }), []);
+
+  const resetSection = useCallback(() => {
+    if (sectionMm === null) return;
+    dispatch({ type: "resetSection" });
+    setAnnouncement(`Section plane back at ${describeSectionPosition(LV_SECTION.defaultMm)}.`);
+  }, [sectionMm]);
+
+  // Escape anywhere on the page steps back one level: out of the section, then out of Inspect (the canvas lets it
+  // through while inspecting).
   useEffect(() => {
     if (!inspectedId) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
       event.preventDefault();
-      exitInspect();
+      if (sectionMm !== null) exitSection();
+      else exitInspect();
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [inspectedId, exitInspect]);
+  }, [inspectedId, sectionMm, exitInspect, exitSection]);
 
   const inspectable = selected !== null && canInspect(selected.id);
+  const sectionable = selected !== null && mode !== "selected" && canSection(selected.id);
 
   return (
     <div className="hx" data-selected-id={selectedId ?? ""} data-mode={mode}>
@@ -124,6 +152,10 @@ export function HeartExplorer({ manifest = HEART_MANIFEST, Viewport = DynamicVie
           onInspect={inspect}
           onExitInspect={exitInspect}
           inspectedGroupLabel={selected && inspectedId ? CATEGORY_LABELS[selected.category] : undefined}
+          sectionMm={sectionMm}
+          onSectionMove={moveSection}
+          onSectionReset={resetSection}
+          onExitSection={exitSection}
         />
 
         <aside className="hx-panel" aria-label="Structures">
@@ -131,7 +163,11 @@ export function HeartExplorer({ manifest = HEART_MANIFEST, Viewport = DynamicVie
             {selected ? (
               <>
                 <p className="hx-details-kind">
-                  {mode === "inspecting" ? `Inspecting · ${CATEGORY_SINGULAR[selected.category]}` : CATEGORY_SINGULAR[selected.category]}
+                  {mode === "sectioning"
+                    ? `Section · ${CATEGORY_SINGULAR[selected.category]}`
+                    : mode === "inspecting"
+                      ? `Inspecting · ${CATEGORY_SINGULAR[selected.category]}`
+                      : CATEGORY_SINGULAR[selected.category]}
                 </p>
                 <h2 id="hx-details-title">{selected.name}</h2>
                 {mode === "inspecting" && (
@@ -140,16 +176,38 @@ export function HeartExplorer({ manifest = HEART_MANIFEST, Viewport = DynamicVie
                     see it whole. Rotate and zoom to examine it.
                   </p>
                 )}
+                {mode === "sectioning" && sectionMm !== null && (
+                  <p className="hx-details-note" data-section-note="">
+                    Cut across its long axis, {describeSectionPosition(sectionMm).toLowerCase()}. The cut face is
+                    computed from the donor surface and drawn in one flat colour: the model has a single surface for
+                    the whole wall, so the cut does not show separate tissue layers such as myocardium, endocardium or
+                    epicardium. Move the plane with the slider in the view.
+                  </p>
+                )}
                 {selected.note && <p className="hx-details-note">{selected.note}</p>}
-                {inspectable && (
-                  <button
-                    type="button"
-                    className={mode === "inspecting" ? "hx-action hx-action--back" : "hx-action"}
-                    onClick={() => (mode === "inspecting" ? exitInspect() : inspect(selected.id))}
-                    aria-keyshortcuts={mode === "inspecting" ? "Escape" : undefined}
-                  >
-                    {mode === "inspecting" ? "Back to whole heart" : "Inspect"}
-                  </button>
+                {(inspectable || sectionable) && (
+                  <div className="hx-actions">
+                    {sectionable && (
+                      <button
+                        type="button"
+                        className={mode === "sectioning" ? "hx-action hx-action--back" : "hx-action"}
+                        onClick={() => (mode === "sectioning" ? exitSection() : showSection())}
+                        aria-keyshortcuts={mode === "sectioning" ? "Escape" : undefined}
+                      >
+                        {mode === "sectioning" ? "Remove section" : "Section"}
+                      </button>
+                    )}
+                    {inspectable && (
+                      <button
+                        type="button"
+                        className={mode === "selected" ? "hx-action" : "hx-action hx-action--back"}
+                        onClick={() => (mode === "selected" ? inspect(selected.id) : exitInspect())}
+                        aria-keyshortcuts={mode === "inspecting" ? "Escape" : undefined}
+                      >
+                        {mode === "selected" ? "Inspect" : "Back to whole heart"}
+                      </button>
+                    )}
+                  </div>
                 )}
                 <p className="hx-details-source">
                   Source {selected.meshes.length > 1 ? "meshes" : "mesh"}:{" "}
@@ -223,7 +281,9 @@ export function HeartExplorer({ manifest = HEART_MANIFEST, Viewport = DynamicVie
           <strong>Illustrative reference anatomy</strong> from one adult male donor (the Visible Human Male). It is not
           your heart and not a diagnosis. Selected chambers and great vessels move slightly outward so they are easier
           to see; the aortic root and the surface vessels stay in place. Inspect shows the left ventricle in its original
-          position with the other structures faded; nothing is added to, cut from or reshaped in the donor geometry.
+          position with the other structures faded. Section hides the part of the left ventricle on one side of a
+          movable plane and fills the cut with one flat colour exactly where the plane crosses the donor surface; the
+          geometry itself is not changed, and nothing is added to or reshaped in it.
           The names and mesh mapping used here have not been reviewed by an anatomy expert for CardioVanta.
         </p>
         <p>

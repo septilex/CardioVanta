@@ -18,7 +18,7 @@ const LV = 'left-ventricle';
 
 describe('explorer state', () => {
   it('starts in the overview with nothing selected or inspected', () => {
-    expect(INITIAL_EXPLORER_STATE).toEqual({ selectedId: null, inspectedId: null });
+    expect(INITIAL_EXPLORER_STATE).toEqual({ selectedId: null, inspectedId: null, sectionMm: null });
     expect(explorerMode(INITIAL_EXPLORER_STATE)).toBe('overview');
   });
 
@@ -33,22 +33,23 @@ describe('explorer state', () => {
 
   it('selects and clears', () => {
     const selected = run({ type: 'select', id: 'right-atrium' });
-    expect(selected).toEqual({ selectedId: 'right-atrium', inspectedId: null });
+    expect(selected).toEqual({ selectedId: 'right-atrium', inspectedId: null, sectionMm: null });
     expect(explorerMode(selected)).toBe('selected');
     expect(explorerReducer(selected, { type: 'select', id: null })).toEqual(INITIAL_EXPLORER_STATE);
   });
 
   it('inspects the selected left ventricle, keeping it selected', () => {
     const s = run({ type: 'select', id: LV }, { type: 'inspect' });
-    expect(s).toEqual({ selectedId: LV, inspectedId: LV });
+    expect(s).toEqual({ selectedId: LV, inspectedId: LV, sectionMm: null });
     expect(explorerMode(s)).toBe('inspecting');
   });
 
   it('can inspect the left ventricle directly (double-click in the model), selecting it as well', () => {
-    expect(run({ type: 'inspect', id: LV })).toEqual({ selectedId: LV, inspectedId: LV });
+    expect(run({ type: 'inspect', id: LV })).toEqual({ selectedId: LV, inspectedId: LV, sectionMm: null });
     expect(run({ type: 'select', id: 'aortic-arch' }, { type: 'inspect', id: LV })).toEqual({
       selectedId: LV,
       inspectedId: LV,
+      sectionMm: null,
     });
   });
 
@@ -65,7 +66,7 @@ describe('explorer state', () => {
   it('steps back one level at a time: inspecting -> selected (selection kept) -> overview', () => {
     const inspecting = run({ type: 'select', id: LV }, { type: 'inspect' });
     const back1 = explorerReducer(inspecting, { type: 'back' });
-    expect(back1).toEqual({ selectedId: LV, inspectedId: null });
+    expect(back1).toEqual({ selectedId: LV, inspectedId: null, sectionMm: null });
     expect(explorerMode(back1)).toBe('selected');
     const back2 = explorerReducer(back1, { type: 'back' });
     expect(back2).toEqual(INITIAL_EXPLORER_STATE);
@@ -74,7 +75,7 @@ describe('explorer state', () => {
 
   it('"Back to whole heart" leaves the inspection and keeps the selection; it does nothing otherwise', () => {
     const inspecting = run({ type: 'inspect', id: LV });
-    expect(explorerReducer(inspecting, { type: 'exitInspect' })).toEqual({ selectedId: LV, inspectedId: null });
+    expect(explorerReducer(inspecting, { type: 'exitInspect' })).toEqual({ selectedId: LV, inspectedId: null, sectionMm: null });
     const selected = run({ type: 'select', id: LV });
     expect(explorerReducer(selected, { type: 'exitInspect' })).toBe(selected);
   });
@@ -84,6 +85,7 @@ describe('explorer state', () => {
     expect(explorerReducer(inspecting, { type: 'select', id: 'right-ventricle' })).toEqual({
       selectedId: 'right-ventricle',
       inspectedId: null,
+      sectionMm: null,
     });
     expect(explorerReducer(inspecting, { type: 'select', id: null })).toEqual(INITIAL_EXPLORER_STATE);
   });

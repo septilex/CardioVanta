@@ -11,6 +11,7 @@ import type { HeartViewportProps } from '../src/app/explorer/HeartViewport';
 import HeartViewport from '../src/app/explorer/HeartViewport';
 import { structureColour } from '../src/lib/explorer/engine/palette';
 import { HEART_MANIFEST } from '../src/lib/explorer/manifest';
+import { LV_SECTION } from '../src/lib/explorer/lvSection';
 import type { HeartViewer, ViewerOptions } from '../src/lib/explorer/types';
 
 jest.mock('../src/lib/explorer/engine/HeartViewerEngine', () => ({
@@ -25,7 +26,12 @@ function FakeViewport(props: HeartViewportProps) {
     viewportProps = props;
   });
   return (
-    <div data-testid="viewport" data-selected={props.selectedId ?? ''} data-inspected={props.inspectedId ?? ''} />
+    <div
+      data-testid="viewport"
+      data-selected={props.selectedId ?? ''}
+      data-inspected={props.inspectedId ?? ''}
+      data-section={props.sectionMm ?? ''}
+    />
   );
 }
 
@@ -323,11 +329,128 @@ describe('HeartExplorer Inspect mode (B4)', () => {
     expect(viewport()).toHaveAttribute('data-selected', '');
   });
 
-  it('states in the credit that Inspect adds, cuts and reshapes nothing', () => {
+  it('states in the credit that Inspect and Section change no geometry and add nothing', () => {
     render(<HeartExplorer Viewport={FakeViewport} />);
-    expect(screen.getByRole('contentinfo')).toHaveTextContent(
-      'nothing is added to, cut from or reshaped in the donor geometry'
-    );
+    const credit = screen.getByRole('contentinfo');
+    expect(credit).toHaveTextContent('Inspect shows the left ventricle in its original position');
+    expect(credit).toHaveTextContent('the geometry itself is not changed, and nothing is added to or reshaped in it');
+  });
+});
+
+describe('HeartExplorer Section mode (B5)', () => {
+  const viewport = () => screen.getByTestId('viewport');
+  const details = () => screen.getByRole('heading', { level: 2 }).closest('section')!;
+  const inspectLv = () => {
+    fireEvent.click(item('Left ventricle'));
+    fireEvent.click(screen.getByRole('button', { name: 'Inspect' }));
+  };
+
+  beforeEach(() => {
+    viewportProps = null;
+  });
+
+  it('offers Section only while the left ventricle is inspected', () => {
+    render(<HeartExplorer Viewport={FakeViewport} />);
+    fireEvent.click(item('Left ventricle'));
+    expect(screen.queryByRole('button', { name: 'Section' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Inspect' }));
+    expect(screen.getByRole('button', { name: 'Section' })).toBeInTheDocument();
+    fireEvent.click(item('Right ventricle'));
+    expect(screen.queryByRole('button', { name: 'Section' })).toBeNull();
+  });
+
+  it('shows the section mid-way along the long axis, tells the viewport, announces it and explains the cut face', () => {
+    const { container } = render(<HeartExplorer Viewport={FakeViewport} />);
+    inspectLv();
+    fireEvent.click(screen.getByRole('button', { name: 'Section' }));
+    expect(viewport()).toHaveAttribute('data-section', String(LV_SECTION.defaultMm));
+    expect(viewport()).toHaveAttribute('data-inspected', 'left-ventricle');
+    expect(container.querySelector('.hx')).toHaveAttribute('data-mode', 'sectioning');
+    expect(details()).toHaveTextContent('Section · Chamber');
+    expect(details()).toHaveTextContent('mid-ventricular third, 45 mm from the apex');
+    expect(details()).toHaveTextContent('computed from the donor surface and drawn in one flat colour');
+    expect(details()).toHaveTextContent('does not show separate tissue layers');
+    expect(live()).toHaveTextContent('Section shown: Left ventricle cut across its long axis');
+    expect(live()).toHaveTextContent('Press Escape to remove the section');
+  });
+
+  it('keeps focus on the Section button, which becomes "Remove section" and back', () => {
+    render(<HeartExplorer Viewport={FakeViewport} />);
+    inspectLv();
+    const button = screen.getByRole('button', { name: 'Section' });
+    button.focus();
+    fireEvent.click(button);
+    const remove = screen.getByRole('button', { name: 'Remove section' });
+    expect(remove).toBe(button);
+    expect(document.activeElement).toBe(remove);
+    expect(remove).toHaveAttribute('aria-keyshortcuts', 'Escape');
+    fireEvent.click(remove);
+    expect(viewport()).toHaveAttribute('data-section', '');
+    expect(viewport()).toHaveAttribute('data-inspected', 'left-ventricle');
+    expect(live()).toHaveTextContent('Section removed. Still inspecting Left ventricle.');
+  });
+
+  it('moves and resets the plane through the viewport', () => {
+    render(<HeartExplorer Viewport={FakeViewport} />);
+    inspectLv();
+    fireEvent.click(screen.getByRole('button', { name: 'Section' }));
+    act(() => viewportProps!.onSectionMove!(80.4));
+    expect(viewport()).toHaveAttribute('data-section', '80');
+    expect(details()).toHaveTextContent('basal third, 80 mm from the apex');
+    act(() => viewportProps!.onSectionReset!());
+    expect(viewport()).toHaveAttribute('data-section', String(LV_SECTION.defaultMm));
+    expect(live()).toHaveTextContent('Section plane back at Mid-ventricular third, 45 mm from the apex.');
+  });
+
+  it('steps back one level per Escape: section, then Inspect, then nothing more from the page', () => {
+    render(<HeartExplorer Viewport={FakeViewport} />);
+    inspectLv();
+    fireEvent.click(screen.getByRole('button', { name: 'Section' }));
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(viewport()).toHaveAttribute('data-section', '');
+    expect(viewport()).toHaveAttribute('data-inspected', 'left-ventricle');
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(viewport()).toHaveAttribute('data-inspected', '');
+    expect(viewport()).toHaveAttribute('data-selected', 'left-ventricle');
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(viewport()).toHaveAttribute('data-selected', 'left-ventricle');
+  });
+
+  it('removes the section through the breadcrumb, and leaves everything through "Back to whole heart"', () => {
+    const { container } = render(<HeartExplorer Viewport={FakeViewport} />);
+    inspectLv();
+    fireEvent.click(screen.getByRole('button', { name: 'Section' }));
+    act(() => viewportProps!.onExitSection!());
+    expect(viewport()).toHaveAttribute('data-section', '');
+    fireEvent.click(screen.getByRole('button', { name: 'Section' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Back to whole heart' }));
+    expect(viewport()).toHaveAttribute('data-section', '');
+    expect(viewport()).toHaveAttribute('data-inspected', '');
+    expect(viewport()).toHaveAttribute('data-selected', 'left-ventricle');
+    expect(container.querySelector('.hx')).toHaveAttribute('data-mode', 'selected');
+  });
+
+  it('ends the section with the inspection when another structure is chosen or the selection is cleared', () => {
+    render(<HeartExplorer Viewport={FakeViewport} />);
+    inspectLv();
+    fireEvent.click(screen.getByRole('button', { name: 'Section' }));
+    fireEvent.click(item('Right ventricle'));
+    expect(viewport()).toHaveAttribute('data-section', '');
+    expect(viewport()).toHaveAttribute('data-inspected', '');
+    inspectLv();
+    fireEvent.click(screen.getByRole('button', { name: 'Section' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Clear selection' }));
+    expect(viewport()).toHaveAttribute('data-section', '');
+    expect(viewport()).toHaveAttribute('data-selected', '');
+  });
+
+  it('keeps the section when the left ventricle is clicked or double-clicked in the model', () => {
+    render(<HeartExplorer Viewport={FakeViewport} />);
+    inspectLv();
+    fireEvent.click(screen.getByRole('button', { name: 'Section' }));
+    act(() => viewportProps!.onSelect('left-ventricle'));
+    act(() => viewportProps!.onInspect!('left-ventricle'));
+    expect(viewport()).toHaveAttribute('data-section', String(LV_SECTION.defaultMm));
   });
 });
 
@@ -340,6 +463,7 @@ describe('HeartViewport', () => {
       container,
       select: jest.fn(),
       inspect: jest.fn(),
+      section: jest.fn(),
       resetView: jest.fn(),
       zoom: jest.fn(),
       setReducedMotion: jest.fn(),
@@ -577,5 +701,92 @@ describe('HeartViewport', () => {
     renderViewport({ onInspect });
     act(() => viewers[0].options.callbacks.onInspect!('left-ventricle'));
     expect(onInspect).toHaveBeenCalledWith('left-ventricle');
+  });
+
+  describe('section (B5)', () => {
+    const sectioned = { selectedId: 'left-ventricle', inspectedId: 'left-ventricle', inspectedGroupLabel: 'Chambers' };
+
+    it('passes the section to the engine after the inspection, and removes it before leaving', () => {
+      const { rerender, props } = renderViewport();
+      const calls: string[] = [];
+      viewers[0].inspect = jest.fn((id: string | null) => calls.push(`inspect:${id}`));
+      viewers[0].section = jest.fn((mm: number | null) => calls.push(`section:${mm}`));
+      viewers[0].select = jest.fn((id: string | null) => calls.push(`select:${id}`));
+      rerender(<HeartViewport {...props} {...sectioned} sectionMm={45} />);
+      expect(calls).toEqual(['inspect:left-ventricle', 'section:45', 'select:left-ventricle']);
+      calls.length = 0;
+      rerender(<HeartViewport {...props} {...sectioned} sectionMm={60} />);
+      expect(calls).toEqual(['section:60']);
+      calls.length = 0;
+      rerender(<HeartViewport {...props} selectedId="right-ventricle" inspectedId={null} sectionMm={null} />);
+      expect(calls).toEqual(['inspect:null', 'section:null', 'select:right-ventricle']);
+    });
+
+    it('gives a new engine the current section (after a retry)', () => {
+      renderViewport({ ...sectioned, sectionMm: 30 });
+      expect(viewers[0].inspect).toHaveBeenCalledWith('left-ventricle');
+      expect(viewers[0].section).toHaveBeenCalledWith(30);
+    });
+
+    it('shows an accessible slider from apex to base, with the position in words', () => {
+      const onSectionMove = jest.fn();
+      renderViewport({ ...sectioned, sectionMm: 45, onSectionMove });
+      act(() => viewers[0].options.callbacks.onState('ready'));
+      const slider = screen.getByRole('slider', { name: 'Section position along the long axis' });
+      expect(slider).toHaveAttribute('min', String(LV_SECTION.minMm));
+      expect(slider).toHaveAttribute('max', String(LV_SECTION.maxMm));
+      expect(slider).toHaveAttribute('step', String(LV_SECTION.stepMm));
+      expect(slider).toHaveValue('45');
+      expect(slider).toHaveAttribute('aria-valuetext', 'Mid-ventricular third, 45 mm from the apex');
+      expect(screen.getByRole('group', { name: 'Section plane' })).toHaveTextContent('Apex');
+      expect(screen.getByRole('group', { name: 'Section plane' })).toHaveTextContent('Base');
+      fireEvent.change(slider, { target: { value: '70' } });
+      expect(onSectionMove).toHaveBeenCalledWith(70);
+    });
+
+    it('resets the plane, and disables Reset where it already is', () => {
+      const onSectionReset = jest.fn();
+      const { rerender, props } = renderViewport({ ...sectioned, sectionMm: 45, onSectionReset });
+      act(() => viewers[0].options.callbacks.onState('ready'));
+      expect(screen.getByRole('button', { name: 'Reset section' })).toBeDisabled();
+      rerender(<HeartViewport {...props} sectionMm={20} />);
+      fireEvent.click(screen.getByRole('button', { name: 'Reset section' }));
+      expect(onSectionReset).toHaveBeenCalledTimes(1);
+    });
+
+    it('describes the measured cut only for the position the plane rests at, and says it is computed, not layered', () => {
+      const { rerender, props } = renderViewport({ ...sectioned, sectionMm: 45 });
+      act(() => viewers[0].options.callbacks.onState('ready'));
+      const readout = screen.getByTestId('hx-section-readout');
+      expect(readout).not.toHaveTextContent('cavity');
+      act(() => viewers[0].options.callbacks.onSection!({ mm: 45, solids: 1, holes: 1, wallAreaMm2: 1561.85, holeAreaMm2: 597.61 }));
+      expect(readout).toHaveTextContent('The cut goes through the wall all the way round the cavity.');
+      rerender(<HeartViewport {...props} sectionMm={8} />);
+      expect(screen.getByTestId('hx-section-readout')).not.toHaveTextContent('cavity');
+      act(() => viewers[0].options.callbacks.onSection!({ mm: 8, solids: 1, holes: 0, wallAreaMm2: 617.82, holeAreaMm2: 0 }));
+      expect(screen.getByTestId('hx-section-readout')).toHaveTextContent('Solid wall: in this model the cavity has not begun');
+      expect(screen.getByTestId('hx-section')).toHaveTextContent('Cut face computed from the donor surface; one flat colour, no tissue layers.');
+      expect(screen.getByTestId('hx-provenance')).toHaveTextContent('Donor geometry · HRA/VHM');
+    });
+
+    it('extends the breadcrumb with the section; the structure name removes it, "Heart" leaves everything', () => {
+      const onExitSection = jest.fn();
+      const onExitInspect = jest.fn();
+      renderViewport({ ...sectioned, sectionMm: 45, onExitSection, onExitInspect });
+      act(() => viewers[0].options.callbacks.onState('ready'));
+      const crumbs = screen.getByRole('navigation', { name: 'Inspect location' });
+      expect(within(crumbs).getByText('Section')).toHaveAttribute('aria-current', 'page');
+      expect(document.querySelector('.hx-viewport')).toHaveAttribute('data-mode', 'sectioning');
+      fireEvent.click(within(crumbs).getByRole('button', { name: 'Left ventricle' }));
+      expect(onExitSection).toHaveBeenCalledTimes(1);
+      fireEvent.click(within(crumbs).getByRole('button', { name: 'Heart' }));
+      expect(onExitInspect).toHaveBeenCalledTimes(1);
+    });
+
+    it('shows no section control without an inspection', () => {
+      renderViewport({ selectedId: 'left-ventricle', sectionMm: 45 });
+      act(() => viewers[0].options.callbacks.onState('ready'));
+      expect(screen.queryByTestId('hx-section')).toBeNull();
+    });
   });
 });

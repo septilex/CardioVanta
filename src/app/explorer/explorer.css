@@ -216,6 +216,91 @@
   outline: 2px solid var(--hx-on-stage);
   outline-offset: 2px;
 }
+/* The structure's name while a section is shown: a quieter link back to plain Inspect. */
+.hx-crumbs .hx-crumb-link {
+  padding: 0.28rem 0.45rem;
+  border-color: transparent;
+  background: transparent;
+  color: var(--hx-on-stage-2);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Section: one plane across the left ventricle's long axis; the slider moves it from the apex to the base. */
+.hx-section {
+  position: absolute;
+  bottom: 0.85rem;
+  left: 0.85rem;
+  display: grid;
+  gap: 0.3rem;
+  width: min(22rem, calc(100% - 11rem));
+  padding: 0.55rem 0.75rem 0.6rem;
+  border: 1px solid rgb(239 233 225 / 16%);
+  border-radius: var(--cv-radius-sm);
+  background: rgb(20 16 18 / 72%);
+  color: var(--hx-on-stage);
+  font-size: 0.78rem;
+}
+.hx-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+.hx-section-head button {
+  padding: 0.3rem 0.55rem;
+  border: 1px solid rgb(239 233 225 / 22%);
+  border-radius: var(--cv-radius-sm);
+  background: transparent;
+  color: var(--hx-on-stage);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--cv-dur-fast, 150ms) ease, border-color var(--cv-dur-fast, 150ms) ease;
+}
+.hx-section-head button:hover:not(:disabled) {
+  border-color: rgb(239 233 225 / 40%);
+  background: rgb(46 38 41 / 85%);
+}
+.hx-section-head button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.hx-section-head button:focus-visible,
+.hx-section input:focus-visible {
+  outline: 2px solid var(--hx-on-stage);
+  outline-offset: 2px;
+}
+.hx-section-track {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--hx-on-stage-2);
+}
+.hx-section input {
+  width: 100%;
+  min-height: 1.75rem; /* a comfortable touch target */
+  margin: 0;
+  accent-color: #c8bdb2; /* the cut face's colour (engine/section.ts) */
+  cursor: pointer;
+}
+.hx-section-readout {
+  display: grid;
+  gap: 0.1rem;
+  margin: 0;
+}
+.hx-section-shape {
+  min-height: 1.2em;
+  color: var(--hx-on-stage-2);
+}
+.hx-section-source {
+  margin: 0;
+  color: var(--hx-on-stage-2);
+  font-size: 0.7rem;
+}
 
 .hx-controls {
   position: absolute;
@@ -356,6 +441,11 @@
   outline: 2px solid var(--cv-focus, #c94a5b);
   outline-offset: 2px;
 }
+.hx-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
 
 .hx-clear {
   justify-self: start;
@@ -491,12 +581,19 @@
     bottom: 1.15rem;
     left: 0.85rem;
   }
+  /* The section control takes the full width above the badge and the camera buttons. */
+  .hx-section {
+    right: 0.85rem;
+    bottom: 3.85rem;
+    width: auto;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .hx-progress span,
   .hx-controls button,
   .hx-crumbs button,
+  .hx-section-head button,
   .hx-action {
     transition: none;
   }
