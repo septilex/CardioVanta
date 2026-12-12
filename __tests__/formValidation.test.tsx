@@ -1,16 +1,16 @@
 /**
- * Form validation for the multi-step assessment (src/lib/assessmentValidation.ts, src/app/assessment/page.tsx).
+ * Form validation for the Assessment Studio (src/lib/assessmentValidation.ts, src/app/assessment/page.tsx).
  *
- * The validator's rules come from the generated clinical contract; the API's Pydantic model stays authoritative.
- * Form-level tests submit with fireEvent.submit so they exercise CardioVanta's own validation layer directly (the
- * browser's native required/min/max checks remain a separate, earlier layer).
+ * The validator's rules come from the generated clinical contract; the API's Pydantic model stays authoritative. The
+ * form uses noValidate, so CardioVanta's own validation decides what is sent, with one consistent message per field.
  */
 import React from 'react';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import Page, { initialData } from '../src/app/assessment/page';
+import Page from '../src/app/assessment/page';
 import { predict } from '../src/lib/api';
 import { AGE_INPUT_LIMITS, firstInvalid, validateField, validateFields } from '../src/lib/assessmentValidation';
-import { CATEGORICAL_OPTIONS } from '../src/types/generated-features';
+import { CATEGORICAL_OPTIONS, FEATURE_ORDER } from '../src/types/generated-features';
+import { TEST_PROFILE, begin, choice, confirmButton, fillAll, openReview, prepareReview, setField, stepEyebrow } from '../testing/assessmentStudio';
 
 jest.mock('../src/lib/predictionAvailability', () => ({
   ...jest.requireActual('../src/lib/predictionAvailability'),
@@ -26,8 +26,8 @@ jest.mock('../src/lib/api', () => ({
 const mockPredict = predict as jest.MockedFunction<typeof predict>;
 
 describe('validateField (contract-driven rules)', () => {
-  it('accepts the form defaults', () => {
-    expect(validateFields(Object.keys(initialData) as (keyof typeof initialData)[], initialData)).toEqual({});
+  it('accepts a complete, contract-valid profile', () => {
+    expect(validateFields(FEATURE_ORDER, TEST_PROFILE)).toEqual({});
   });
 
   it.each([
@@ -47,7 +47,6 @@ describe('validateField (contract-driven rules)', () => {
   });
 
   it('does not invent clinical limits the contract does not have', () => {
-    // Out-of-development-range values are accepted by the contract and flagged by the API, not rejected here.
     expect(validateField('chol', 900)).toBeNull();
     expect(validateField('trestbps', 40)).toBeNull();
     expect(validateField('chol', 0)).toMatch(/greater than 0/);
@@ -62,35 +61,36 @@ describe('validateField (contract-driven rules)', () => {
 
   it('reports the first invalid field in step order', () => {
     const steps = [['age', 'sex'], ['trestbps', 'chol']] as const;
-    expect(firstInvalid(steps, { ...initialData, chol: Number.NaN, age: 0 })?.field).toBe('age');
-    expect(firstInvalid(steps, { ...initialData, chol: Number.NaN })).toMatchObject({ step: 1, field: 'chol' });
-    expect(firstInvalid(steps, initialData)).toBeNull();
+    expect(firstInvalid(steps, { ...TEST_PROFILE, chol: Number.NaN, age: 0 })?.field).toBe('age');
+    expect(firstInvalid(steps, { ...TEST_PROFILE, chol: Number.NaN })).toMatchObject({ step: 1, field: 'chol' });
+    expect(firstInvalid(steps, TEST_PROFILE)).toBeNull();
   });
 });
 
 describe('Assessment form', () => {
   beforeEach(() => jest.clearAllMocks());
 
-  const continueButton = () => screen.getByRole('button', { name: /Continue/i });
-  const stepEyebrow = () => document.querySelector('.ax-card-step-eyebrow')?.textContent;
+  const continueButton = () => screen.getByRole('button', { name: /^Continue/ });
 
   it('keeps the person on the step and explains the problem when Continue is pressed with a missing value', async () => {
     render(<Page />);
-    const age = screen.getByLabelText('Age') as HTMLInputElement;
-    fireEvent.change(age, { target: { value: '' } });
+    begin();
     fireEvent.click(continueButton());
 
     expect(stepEyebrow()).toMatch(/STEP 01/);
-    const message = await screen.findByText('Enter a value.');
-    expect(message).toHaveAttribute('id', 'age-error');
+    const message = (await screen.findAllByText('Enter a value.')).find((m) => m.id === 'age-error')!;
     expect(message).toHaveAttribute('role', 'alert');
+    const age = screen.getByLabelText('Age');
     expect(age).toHaveAttribute('aria-invalid', 'true');
-    expect(age).toHaveAttribute('aria-describedby', 'age-error');
+    expect(age.getAttribute('aria-describedby')).toContain('age-error');
+    expect(screen.getByLabelText('Sex')).toHaveAttribute('aria-invalid', 'true');
   });
 
   it('clears the message once the value is corrected, then lets the person continue', () => {
     render(<Page />);
-    const age = screen.getByLabelText('Age') as HTMLInputElement;
+    begin();
+    setField('sex', 1);
+    const age = screen.getByLabelText('Age');
     fireEvent.change(age, { target: { value: '0' } });
     fireEvent.click(continueButton());
     expect(screen.getByText(/greater than 0/)).toBeInTheDocument();
@@ -105,13 +105,17 @@ describe('Assessment form', () => {
   it('on submit, opens the step with the first problem, focuses it and sends nothing', async () => {
     jest.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => window.setTimeout(() => cb(0), 0));
     const { container } = render(<Page />);
-    const chol = document.getElementById('chol') as HTMLInputElement;      // lives on step 2
-    fireEvent.change(chol, { target: { value: '' } });
+    begin();
+    fillAll({ ...TEST_PROFILE, chol: '' }); // chol lives on stage 2
+    openReview();
 
-    await act(async () => { fireEvent.submit(container.querySelector('form') as HTMLFormElement); });
+    await act(async () => {
+      fireEvent.submit(container.querySelector('form') as HTMLFormElement);
+    });
 
     expect(mockPredict).not.toHaveBeenCalled();
     expect(stepEyebrow()).toMatch(/STEP 02/);
+    const chol = document.getElementById('chol');
     expect(screen.getByText('Enter a value.')).toHaveAttribute('id', 'chol-error');
     await waitFor(() => expect(document.activeElement).toBe(chol));
     (window.requestAnimationFrame as jest.Mock).mockRestore?.();
@@ -119,21 +123,44 @@ describe('Assessment form', () => {
 
   it('rejects a categorical value outside the offered options', async () => {
     const { container } = render(<Page />);
-    const cp = document.getElementById('cp') as HTMLSelectElement;
-    fireEvent.change(cp, { target: { value: '9' } });                    // not an option: no valid code
-    await act(async () => { fireEvent.submit(container.querySelector('form') as HTMLFormElement); });
+    begin();
+    fillAll();
+    // Tamper with one choice card so it carries a code the contract does not offer, then choose it.
+    choice('cp', 1)!.setAttribute('value', '9');
+    setField('cp', '9'); // not an option: no valid code
+    openReview();
+    await act(async () => {
+      fireEvent.submit(container.querySelector('form') as HTMLFormElement);
+    });
 
     expect(mockPredict).not.toHaveBeenCalled();
+    const cp = document.getElementById('cp');
     expect(screen.getByText('Choose one of the listed options.')).toHaveAttribute('id', 'cp-error');
     expect(cp).toHaveAttribute('aria-invalid', 'true');
   });
 
+  it('lists missing values on the review and never sends an incomplete profile', async () => {
+    const { container } = render(<Page />);
+    begin();
+    openReview();
+    expect(screen.getByRole('status')).toHaveTextContent('13 of 13 inputs still need a value');
+    expect(screen.getAllByText('Not entered')).toHaveLength(13);
+    await act(async () => {
+      fireEvent.submit(container.querySelector('form') as HTMLFormElement);
+    });
+    expect(mockPredict).not.toHaveBeenCalled();
+    expect(stepEyebrow()).toMatch(/STEP 01/);
+  });
+
   it('submits once every step is valid', async () => {
     mockPredict.mockReturnValueOnce(new Promise(() => {}));
-    const { container } = render(<Page />);
-    await act(async () => { fireEvent.submit(container.querySelector('form') as HTMLFormElement); });
+    render(<Page />);
+    prepareReview();
+    await act(async () => {
+      fireEvent.click(confirmButton());
+    });
     expect(mockPredict).toHaveBeenCalledTimes(1);
-    expect(mockPredict.mock.calls[0][0]).toEqual(initialData);
+    expect(mockPredict.mock.calls[0][0]).toEqual(TEST_PROFILE);
     expect(document.querySelectorAll('[role="alert"].ax-field-error')).toHaveLength(0);
   });
 });

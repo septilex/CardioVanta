@@ -822,7 +822,7 @@ catalog_ref(
      ("src/components/research/Support.tsx", ["Support"]),
      ("src/app/assessment/page.tsx", ["AssessmentForm"])],
     [("__tests__/workspace.test.tsx", ["controlled sign-in submits credentials and displays a safe error"]),
-     ("__tests__/formValidation.test.tsx", ["accepts the form defaults", "clears the message once the value is corrected, then lets the person continue"])],
+     ("__tests__/formValidation.test.tsx", ["accepts a complete, contract-valid profile", "clears the message once the value is corrected, then lets the person continue"])],
     "None.",
 )
 catalog_ref(
