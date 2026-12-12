@@ -1,0 +1,43 @@
+WebGL renderer: ANGLE (Intel, Intel(R) UHD Graphics (0x00009A68) Direct3D11 vs_5_0 ps_5_0, D3D11)
+canvas stencil buffer: 8 bits
+perf, orbit drag while inspecting (B4, no section): 111 frames (108 drawn), median 13.9 ms, p95 21.0 ms, max 90.3 ms; 48 draw calls, 277856 triangles per drawn frame
+perf, first Section transition (plane sweeps in, camera turns to the cut): 49 frames (45 drawn), median 13.9 ms, p95 21.4 ms, max 104.2 ms; 51 draw calls, 296558 triangles per drawn frame
+section view: camera 0.02 deg off the long axis, orbit on the LV centre, 253.3 mm away
+section 15 mm: the cavity's 0.27 mm2 opening is 4 px on screen, below what the image check can resolve (rendered 0 holes)
+stability: same view rendered twice differs in 0 px straight on and 0 px obliquely (threshold 24 levels)
+outline: 70/72 rays from the middle of the cut find the outline just outside its edge
+picking while sectioning: cut face -> VH_M_heart_left_ventricle; label anchor -> VH_M_heart_left_ventricle; elsewhere -> "", nothing changed
+perf, moving the section plane (30 key steps): 142 frames (114 drawn), median 13.9 ms, p95 20.9 ms, max 21.1 ms; 51 draw calls, 296558 triangles per drawn frame
+perf, orbit drag while sectioning: 126 frames (121 drawn), median 13.9 ms, p95 20.8 ms, max 76.4 ms; 51 draw calls, 296558 triangles per drawn frame
+perf, idle while sectioning: 435 rAF ticks in 1.5 s, 0 frames drawn
+GPU objects: plain Inspect {"Texture":12,"Framebuffer":43,"Renderbuffer":1,"Program":19,"Buffer":104}; first section {"Texture":12,"Framebuffer":43,"Renderbuffer":1,"Program":19,"Buffer":108}; after 5 more sections {"Texture":12,"Framebuffer":43,"Renderbuffer":1,"Program":19,"Buffer":108}
+model unchanged: plain Inspect after sectioning differs from before in 0 of 580320 pixels
+reduced motion: Section at rest 101 ms after the click; the plane moves and leaves within two frames
+phone 390x844: section control 327x192 px inside the view, no overlaps, slider 28 px tall
+
+cut face, rendered vs measured (looking straight at the cut):
+   mm  region          mesh: solids holes   wall mm2   hole mm2 | rendered: pieces holes      px  expected  ratio  colour (max deviation)
+    8  apical-solid         1     0      617.8        0.0 |           1     0    9006      8949  1.006  rgb(188,177,166) (0)
+   22  apical               1     1     1199.4      141.1 |           1     1   19172     19091  1.004  rgb(188,177,166) (0)
+   45  mid                  1     1     1561.8      597.6 |           1     1   29527     29328  1.007  rgb(188,177,166) (0)
+   75  basal                1     1     1542.1     1013.7 |           1     1   36818     36752  1.002  rgb(188,177,166) (0)
+   93  basal-opening        2     0      568.6        0.0 |           2     0   16083     15870  1.013  rgb(188,177,166) (0)
+    5                       1     0      387.4        0.0 |           1     0    5564      5502  1.011  rgb(188,177,166) (0)
+   10                       1     0      749.4        0.0 |           1     0   11053     10999  1.005  rgb(188,177,166) (0)
+   15                       1     1     1021.5        0.3 |           1     0   15559     15502  1.004  rgb(188,177,166) (0)
+   20                       1     1     1157.4       95.2 |           1     1   18240     18171  1.004  rgb(188,177,166) (0)
+   25                       1     1     1260.3      206.3 |           1     1   20573     20481  1.004  rgb(188,177,166) (0)
+   30                       1     1     1337.5      324.9 |           1     1   22612     22514  1.004  rgb(188,177,166) (0)
+   35                       1     1     1403.3      439.7 |           1     1   24610     24482  1.005  rgb(188,177,166) (0)
+   40                       1     1     1483.4      528.1 |           1     1   26999     26840  1.006  rgb(188,177,166) (0)
+   50                       1     1     1616.2      668.3 |           1     1   31737     31517  1.007  rgb(188,177,166) (0)
+   55                       1     1     1670.4      719.8 |           1     1   34006     33856  1.004  rgb(188,177,166) (0)
+   60                       1     1     1690.6      780.2 |           1     1   35828     35638  1.005  rgb(188,177,166) (0)
+   65                       1     1     1662.9      854.8 |           1     1   36633     36488  1.004  rgb(188,177,166) (0)
+   70                       1     1     1612.5      927.8 |           1     1   36981     36860  1.003  rgb(188,177,166) (0)
+   80                       1     1     1457.9     1120.9 |           1     1   36268     36260  1.000  rgb(188,177,166) (0)
+   85                       1     1     1383.3     1202.7 |           1     1   36065     35936  1.004  rgb(188,177,166) (0)
+   90                       1     1     1005.8     1353.3 |           1     1   27581     27320  1.010  rgb(188,177,166) (0)
+   95                       3     0      293.1        0.0 |           3     0    8650      8334  1.038  rgb(188,177,166) (0)
+
+All section checks passed: the cut face matched the mesh at 22 plane positions.

@@ -159,7 +159,9 @@ async function shot(page, name) {
 }
 
 const listButton = (page, id) => page.locator(`.hx-list button[data-structure-id="${id}"]`);
-const panelAction = (page) => page.locator('.hx-details .hx-action');
+// The panel's Inspect / Back to whole heart button. Since B5 the panel can also hold a Section button (left ventricle
+// while inspecting), so the button is picked by its two labels; every check below is unchanged.
+const panelAction = (page) => page.locator('.hx-details .hx-action', { hasText: /^(Inspect|Back to whole heart)$/ });
 
 async function stageBox(page) {
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));

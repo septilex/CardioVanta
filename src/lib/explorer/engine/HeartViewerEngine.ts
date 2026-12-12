@@ -174,8 +174,12 @@ export class HeartViewerEngine implements HeartViewer {
   private sectionNow = SECTION_OFF_MM;
   /** A section requested before the model finished loading. */
   private pendingSection: number | null = null;
-  /** The plane position the cut was last measured at (slice.ts), so it is measured once per resting position. */
-  private measuredAt: number | null = null;
+  /**
+   * The cut last measured from the geometry (slice.ts), with the plane position it was measured at, so the slice is
+   * computed once per resting plane position. The probe point is re-projected at every rest, because the camera can
+   * move while the plane stays put.
+   */
+  private measured: { mm: number; record: Record<string, unknown>; inside: Vector3 | null } | null = null;
   private readonly axisToApex = new Vector3(...longAxisToApex());
   /** A pointer or wheel gesture is in progress on the controls. */
   private interacting = false;
@@ -633,7 +637,7 @@ export class HeartViewerEngine implements HeartViewer {
       cut.follow(part.group.position);
     } else {
       cut.set(null);
-      this.measuredAt = null;
+      this.measured = null;
       delete this.container.dataset.sectionMm;
       delete this.container.dataset.section;
       this.options.callbacks.onSection?.(null);
@@ -644,13 +648,24 @@ export class HeartViewerEngine implements HeartViewer {
 
   /**
    * Measures the cut exactly from the ventricle's geometry (slice.ts) once the plane is at rest, for the panel's
-   * description and for tests and tooling (data-section). The geometry is only read.
+   * description and for tests and tooling (data-section). The geometry is only read. Called at every rest: the slice
+   * is computed only when the plane has moved, but the probe (a screen point inside the cut wall) is projected again
+   * for the current camera each time.
    */
   private measureSection() {
     const cut = this.cut;
     const part = this.parts.get(LV_SECTION.structureId);
-    if (!cut?.isActive || !part || this.sectionTarget === null || this.measuredAt === this.sectionNow) return;
-    this.measuredAt = this.sectionNow;
+    if (!cut?.isActive || !part || this.sectionTarget === null) return;
+    if (this.measured?.mm !== this.sectionNow) this.measured = this.sliceSection(cut, part);
+    const { record, inside } = this.measured;
+    const probe = inside ? this.finder!.project(inside) : null;
+    this.container.dataset.section = JSON.stringify({
+      ...record,
+      probe: probe ? [Number(probe.x.toFixed(2)), Number(probe.y.toFixed(2))] : null,
+    });
+  }
+
+  private sliceSection(cut: SectionCut, part: Part) {
     const mesh = part.group.children[0] as Mesh;
     const geometry = mesh.geometry;
     const n = cut.plane.normal;
@@ -670,19 +685,18 @@ export class HeartViewerEngine implements HeartViewer {
       wallAreaMm2: mm2(result.solidArea),
       holeAreaMm2: mm2(result.holeArea),
     };
-    const world = result.insidePoint ? new Vector3(...result.insidePoint).add(part.group.position) : null;
-    const probe = world ? this.finder!.project(world) : null;
+    const inside = result.insidePoint ? new Vector3(...result.insidePoint).add(part.group.position) : null;
     const point = cut.plane.coplanarPoint(new Vector3());
     this.container.dataset.sectionMm = shape.mm.toFixed(2);
-    this.container.dataset.section = JSON.stringify({
+    this.options.callbacks.onSection?.(shape);
+    const record = {
       ...shape,
       loops: result.loops,
       openEnds: result.openEnds,
       normal: [n.x, n.y, n.z].map((v) => Number(v.toFixed(6))),
       pointMm: [point.x, point.y, point.z].map((v) => Number((v * 1000).toFixed(3))),
-      probe: probe ? [Number(probe.x.toFixed(2)), Number(probe.y.toFixed(2))] : null,
-    });
-    this.options.callbacks.onSection?.(shape);
+    };
+    return { mm: this.sectionNow, record, inside };
   }
 
   /** The starting view: anterior, slightly from the left and above, sized to the viewport's narrower side. */
