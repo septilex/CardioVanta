@@ -98,6 +98,44 @@ for ob in list(bpy.data.objects):
         bpy.data.objects.remove(ob)
         continue
     keep.append(ob)
+WALLS = ("left-ventricle", "right-ventricle", "interventricular-septum", "right-atrium", "left-atrium", "interatrial-septum")
+
+
+def complete_endocardium():
+    """The stage-1 endocardial flag misses patches where the BodyParts3D blood pools do not fill the chambers. Any wall
+    face whose outward normal runs across a cavity to another chamber wall (within 12 cm) lines a chamber, so it is
+    flagged too; exterior faces send their ray out of the heart."""
+    import bmesh
+    from mathutils.bvhtree import BVHTree
+
+    union = bmesh.new()
+    for n in WALLS:
+        if n in bpy.data.objects:
+            union.from_mesh(bpy.data.objects[n].data)
+    tree = BVHTree.FromBMesh(union)
+    union.free()
+    for n in WALLS:
+        ob = bpy.data.objects.get(n)
+        if ob is None:
+            continue
+        me = ob.data
+        att = me.attributes.get("endocardial") or me.attributes.new("endocardial", "INT", "FACE")
+        flag = [0] * len(me.polygons)
+        att.data.foreach_get("value", flag)
+        added = 0
+        for p in me.polygons:
+            if flag[p.index]:
+                continue
+            nrm = Vector(p.normal)
+            hit = tree.ray_cast(Vector(p.center) + nrm * 0.0003, nrm, 0.12)
+            if hit[0] is not None and hit[1].dot(nrm) < 0:
+                flag[p.index] = 1
+                added += 1
+        att.data.foreach_set("value", flag)
+        log(f"endocardium {n}: +{added} faces flagged ({sum(flag)}/{len(flag)})")
+
+
+complete_endocardium()
 parts = {}
 for ob in keep:
     s = STRUCTURES[ob.name]
@@ -152,7 +190,21 @@ def frame():
     allv = np.vstack([model_verts(k) for k in ("left-ventricle", "right-ventricle", "right-atrium", "left-atrium")])
     target = (allv.min(0) + allv.max(0)) / 2
     log("frame: LV long axis", round(float(np.linalg.norm(apex - mc) * 1000), 1), "mm; extent", round(extent, 1), "mm")
+    # short axis: across the LV at mid-ventricle (papillary level), the basal part removed, seen from the base
+    L = float(np.linalg.norm(apex - mc))
+    sa_point = mc + u * (0.48 * L)
+    # valve plane: best-fit plane through the four valve centres, the atrial side (and the arterial roots) removed
+    ac = np.vstack([model_verts(k) for k in ("aortic-cusp-a", "aortic-cusp-b", "aortic-cusp-c")]).mean(0)
+    pc = np.vstack([model_verts(k) for k in ("pulmonary-cusp-a", "pulmonary-cusp-b", "pulmonary-cusp-c")]).mean(0)
+    C4 = np.array([mc, tc, ac, pc])
+    c4 = C4.mean(0)
+    vn = np.linalg.svd(C4 - c4)[2][2]
+    if vn @ (-u) < 0:
+        vn = -vn  # toward the atria, which the cut removes
+    vp_point = c4 + vn * 0.002
     return {
+        "shortAxis": {"normal": (-u).tolist(), "pointM": sa_point.tolist(), "targetM": sa_point.tolist(), "distanceM": 0.22, "offMm": 130},
+        "valvePlane": {"normal": vn.tolist(), "pointM": vp_point.tolist(), "targetM": vp_point.tolist(), "distanceM": 0.22, "offMm": 130},
         "apexM": apex.tolist(),
         "baseCentreM": mc.tolist(),
         "tricuspidCentreM": tc.tolist(),

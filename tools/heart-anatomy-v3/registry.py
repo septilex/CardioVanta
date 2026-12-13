@@ -27,7 +27,18 @@ for sid in ("left-ventricle", "right-ventricle", "interventricular-septum"):
     STRUCTURES[sid]["split"] = SPLIT
 STRUCTURES["interatrial-septum"]["split"] = "the faces of the right and left atrial walls that line their own atrium and lie within 9 mm of the other atrium's blood pool (the largest such patch on each side)"
 for sid in ("right-atrium", "left-atrium"):
-    STRUCTURES[sid]["split"] = "less the septal faces, which form the interatrial septum"
+    STRUCTURES[sid]["split"] = "less the septal faces, which form the interatrial septum; the orifices of the veins that enter it are cut through the wall (blender/vessels.py)"
+# Hollowed (blender/vessels.py): the source models these vessels as solid casts of the lumen.
+WALL_MM = {"superior-vena-cava": 1.2, "inferior-vena-cava": 1.2, "coronary-sinus": 0.7, "right-superior-pulmonary-vein": 0.9,
+           "right-inferior-pulmonary-vein": 0.9, "left-superior-pulmonary-vein": 0.9, "left-inferior-pulmonary-vein": 0.9,
+           "ascending-aorta": 2.0, "aortic-arch": 2.0, "descending-aorta": 2.0, "brachiocephalic-trunk": 2.0,
+           "left-common-carotid-artery": 2.0, "left-subclavian-artery": 2.0, "pulmonary-trunk": 1.4,
+           "right-pulmonary-artery": 1.4, "left-pulmonary-artery": 1.4}
+for sid, mm in WALL_MM.items():
+    STRUCTURES[sid]["split"] = f"hollowed: the source's solid lumen cast became a {mm} mm wall (typical adult value) around an open lumen, opened at its cut ends and into its chamber or valve"
+STRUCTURES["ascending-aorta"]["split"] += "; the left and right coronary ostia are cut through its wall"
+for sid in ("left-main-coronary-artery", "right-coronary-artery"):
+    STRUCTURES[sid]["split"] = "its aortic end opened as an ostium (a 4 mm deep opening; the rest of the artery stays a solid cast)"
 for sid, c in CONSTRUCTED.items():
     STRUCTURES[sid] = {"kind": "constructed", **c}
 

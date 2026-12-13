@@ -79,7 +79,7 @@ for (const [id, s] of Object.entries(registry.structures)) {
           sourceMeshes: s.fjs,
           references: (s.refs ?? []).map(ref),
         }
-      : { kind: "constructed", basis: s.basis, references: (s.refs ?? []).map(ref) },
+      : { kind: "constructed", basis: s.note ? `${s.basis}. ${s.note}` : s.basis, references: (s.refs ?? []).map(ref) },
     colour: TINT[s.tissue] ?? "#8a5a50",
     layer: s.layer,
     description: d ? d.text : null,
@@ -115,7 +115,9 @@ const manifest = {
   modifications: [
     "BodyParts3D heart parts cleaned (coincident vertices merged, detached fragments removed), joined per structure and placed in the Explorer frame by one rigid transform (no scaling).",
     "The single BodyParts3D ventricular wall is split into the left and right free walls and the muscular interventricular septum by the nearest blood pool.",
-    "Structures the source does not contain are modelled in Blender from cited descriptions and labelled as constructed.",
+    "The great vessels (solid lumen casts in the source) are hollowed to typical wall thicknesses and opened into their chambers and valves; the atrial walls get the matching orifices; the coronary ostia are cut through the aortic wall.",
+    "The IVC and the descending aorta are trimmed a short way from the heart.",
+    "Structures the source does not contain are modelled in Blender from cited descriptions and labelled as constructed; the conduction system is schematic.",
   ],
   review: { status: "not-reviewed", note: "Not reviewed by an anatomy expert for CardioVanta." },
   structures,
@@ -124,6 +126,8 @@ const manifest = {
     { name: "Composite model", text: "Shape from the BodyParts3D heart (CC BY 4.0); structures it does not contain are constructed in Blender from cited descriptions and marked as constructed. Not a single-donor reconstruction." },
     { name: "Static model", text: "This model does not beat; the heartbeat, valve motion and blood flow are on the v2 realism model." },
     { name: "Illustrative colours", text: "Colours are illustrative tissue colours, not scanned or histological tissue." },
+    { name: "Cut faces", text: "A cut face is one colour per tissue group; the epicardium, myocardium and endocardium are not drawn as separate layers on cut faces." },
+    { name: "Not modelled", text: "Not modelled: the transverse and oblique pericardial sinuses, the mitral scallops (A1–A3, P1–P3) as separate parts, the lunules and interleaflet triangles of the semilunar valves, the SA and AV nodal arteries and the oblique vein of the left atrium." },
   ],
   displayCorrections,
   preservedMeshes: [],

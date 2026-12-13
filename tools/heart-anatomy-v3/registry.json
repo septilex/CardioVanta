@@ -61,7 +61,7 @@
    ],
    "fma": "FMA9457",
    "source_label": "wall of right atrium",
-   "split": "less the septal faces, which form the interatrial septum"
+   "split": "less the septal faces, which form the interatrial septum; the orifices of the veins that enter it are cut through the wall (blender/vessels.py)"
   },
   "left-atrium": {
    "layer": 1,
@@ -74,7 +74,7 @@
    ],
    "fma": "FMA9531",
    "source_label": "wall of left atrium",
-   "split": "less the septal faces, which form the interatrial septum"
+   "split": "less the septal faces, which form the interatrial septum; the orifices of the veins that enter it are cut through the wall (blender/vessels.py)"
   },
   "left-ventricle": {
    "layer": 1,
@@ -139,7 +139,8 @@
     "FJ3413"
    ],
    "fma": "FMA3736",
-   "source_label": "ascending aorta"
+   "source_label": "ascending aorta",
+   "split": "hollowed: the source's solid lumen cast became a 2.0 mm wall (typical adult value) around an open lumen, opened at its cut ends and into its chamber or valve; the left and right coronary ostia are cut through its wall"
   },
   "aortic-arch": {
    "layer": 2,
@@ -151,7 +152,8 @@
     "FJ3411"
    ],
    "fma": "FMA3768",
-   "source_label": "arch of aorta"
+   "source_label": "arch of aorta",
+   "split": "hollowed: the source's solid lumen cast became a 2.0 mm wall (typical adult value) around an open lumen, opened at its cut ends and into its chamber or valve"
   },
   "brachiocephalic-trunk": {
    "layer": 2,
@@ -163,7 +165,8 @@
     "FJ3417"
    ],
    "fma": "FMA3932",
-   "source_label": "brachiocephalic artery"
+   "source_label": "brachiocephalic artery",
+   "split": "hollowed: the source's solid lumen cast became a 2.0 mm wall (typical adult value) around an open lumen, opened at its cut ends and into its chamber or valve"
   },
   "left-common-carotid-artery": {
    "layer": 2,
@@ -175,7 +178,8 @@
     "FJ3483"
    ],
    "fma": "FMA4058",
-   "source_label": "left common carotid artery"
+   "source_label": "left common carotid artery",
+   "split": "hollowed: the source's solid lumen cast became a 2.0 mm wall (typical adult value) around an open lumen, opened at its cut ends and into its chamber or valve"
   },
   "left-subclavian-artery": {
    "layer": 2,
@@ -187,7 +191,8 @@
     "FJ3479"
    ],
    "fma": "FMA4694",
-   "source_label": "left subclavian artery"
+   "source_label": "left subclavian artery",
+   "split": "hollowed: the source's solid lumen cast became a 2.0 mm wall (typical adult value) around an open lumen, opened at its cut ends and into its chamber or valve"
   },
   "descending-aorta": {
    "layer": 2,
@@ -199,7 +204,8 @@
     "FJ1931"
    ],
    "fma": "FMA87217",
-   "source_label": "descending thoracic aorta"
+   "source_label": "descending thoracic aorta",
+   "split": "hollowed: the source's solid lumen cast became a 2.0 mm wall (typical adult value) around an open lumen, opened at its cut ends and into its chamber or valve"
   },
   "pulmonary-trunk": {
    "layer": 2,
@@ -211,7 +217,8 @@
     "FJ2966"
    ],
    "fma": "FMA8612",
-   "source_label": "pulmonary trunk"
+   "source_label": "pulmonary trunk",
+   "split": "hollowed: the source's solid lumen cast became a 1.4 mm wall (typical adult value) around an open lumen, opened at its cut ends and into its chamber or valve"
   },
   "right-pulmonary-artery": {
    "layer": 2,
@@ -223,7 +230,8 @@
     "FJ3019"
    ],
    "fma": "FMA50872",
-   "source_label": "right pulmonary artery"
+   "source_label": "right pulmonary artery",
+   "split": "hollowed: the source's solid lumen cast became a 1.4 mm wall (typical adult value) around an open lumen, opened at its cut ends and into its chamber or valve"
   },
   "left-pulmonary-artery": {
    "layer": 2,
@@ -235,7 +243,8 @@
     "FJ2924"
    ],
    "fma": "FMA50873",
-   "source_label": "left pulmonary artery"
+   "source_label": "left pulmonary artery",
+   "split": "hollowed: the source's solid lumen cast became a 1.4 mm wall (typical adult value) around an open lumen, opened at its cut ends and into its chamber or valve"
   },
   "superior-vena-cava": {
    "layer": 2,
@@ -247,7 +256,8 @@
     "FJ3645"
    ],
    "fma": "FMA4720",
-   "source_label": "superior vena cava"
+   "source_label": "superior vena cava",
+   "split": "hollowed: the source's solid lumen cast became a 1.2 mm wall (typical adult value) around an open lumen, opened at its cut ends and into its chamber or valve"
   },
   "inferior-vena-cava": {
    "layer": 2,
@@ -259,7 +269,8 @@
     "FJ3441"
    ],
    "fma": "FMA10951",
-   "source_label": "inferior vena cava"
+   "source_label": "inferior vena cava",
+   "split": "hollowed: the source's solid lumen cast became a 1.2 mm wall (typical adult value) around an open lumen, opened at its cut ends and into its chamber or valve"
   },
   "right-superior-pulmonary-vein": {
    "layer": 2,
@@ -271,7 +282,8 @@
     "FJ3020"
    ],
    "fma": "FMA49914",
-   "source_label": "right superior pulmonary vein"
+   "source_label": "right superior pulmonary vein",
+   "split": "hollowed: the source's solid lumen cast became a 0.9 mm wall (typical adult value) around an open lumen, opened at its cut ends and into its chamber or valve"
   },
   "right-inferior-pulmonary-vein": {
    "layer": 2,
@@ -283,7 +295,8 @@
     "FJ3040"
    ],
    "fma": "FMA49911",
-   "source_label": "right inferior pulmonary vein"
+   "source_label": "right inferior pulmonary vein",
+   "split": "hollowed: the source's solid lumen cast became a 0.9 mm wall (typical adult value) around an open lumen, opened at its cut ends and into its chamber or valve"
   },
   "left-superior-pulmonary-vein": {
    "layer": 2,
@@ -296,7 +309,8 @@
     "FJ2933"
    ],
    "fma": "FMA49916",
-   "source_label": "left superior pulmonary vein"
+   "source_label": "left superior pulmonary vein",
+   "split": "hollowed: the source's solid lumen cast became a 0.9 mm wall (typical adult value) around an open lumen, opened at its cut ends and into its chamber or valve"
   },
   "left-inferior-pulmonary-vein": {
    "layer": 2,
@@ -310,7 +324,8 @@
     "FJ2955"
    ],
    "fma": "FMA49913",
-   "source_label": "left inferior pulmonary vein"
+   "source_label": "left inferior pulmonary vein",
+   "split": "hollowed: the source's solid lumen cast became a 0.9 mm wall (typical adult value) around an open lumen, opened at its cut ends and into its chamber or valve"
   },
   "left-main-coronary-artery": {
    "layer": 3,
@@ -322,7 +337,8 @@
     "FJ2737"
    ],
    "fma": "FMA3855",
-   "source_label": "trunk of left coronary artery"
+   "source_label": "trunk of left coronary artery",
+   "split": "its aortic end opened as an ostium (a 4 mm deep opening; the rest of the artery stays a solid cast)"
   },
   "left-anterior-descending-artery": {
    "layer": 3,
@@ -427,7 +443,8 @@
     "FJ2723"
    ],
    "fma": "FMA3802",
-   "source_label": "trunk of right coronary artery"
+   "source_label": "trunk of right coronary artery",
+   "split": "its aortic end opened as an ostium (a 4 mm deep opening; the rest of the artery stays a solid cast)"
   },
   "right-conus-artery": {
    "layer": 3,
@@ -535,7 +552,8 @@
     "FJ2655"
    ],
    "fma": "FMA4706",
-   "source_label": "coronary sinus"
+   "source_label": "coronary sinus",
+   "split": "hollowed: the source's solid lumen cast became a 0.7 mm wall (typical adult value) around an open lumen, opened at its cut ends and into its chamber or valve"
   },
   "great-cardiac-vein": {
    "layer": 4,
@@ -860,6 +878,432 @@
    ],
    "fma": "FMA7250",
    "source_label": "posterior cusp of pulmonary valve"
+  },
+  "epicardial-fat": {
+   "kind": "constructed",
+   "layer": 1,
+   "category": "fat",
+   "tissue": "fat",
+   "name": "Epicardial fat (coronary and interventricular grooves)",
+   "refs": [
+    "openstax191"
+   ],
+   "basis": "Blender: smooth union of spheres (3.4 mm radius in the coronary sulcus, 2.6 mm in the interventricular sulci) centred 1 mm under the epicardium beneath the sourced coronary vessels, so the vessels lie half embedded",
+   "note": "Fat outside the grooves (apex, acute margin) is not modelled."
+  },
+  "ligamentum-arteriosum": {
+   "kind": "constructed",
+   "layer": 2,
+   "category": "fibrous",
+   "tissue": "fibrous",
+   "name": "Ligamentum arteriosum",
+   "refs": [
+    "openstax191"
+   ],
+   "basis": "Blender: fibrous cord (1.4\u20131.8 mm radius) from the top of the pulmonary bifurcation to the concavity of the aortic arch, both ends buried in the vessel walls",
+   "note": ""
+  },
+  "crista-terminalis": {
+   "kind": "constructed",
+   "layer": 5,
+   "category": "internal",
+   "tissue": "endocardium",
+   "name": "Crista terminalis",
+   "refs": [
+    "vhl-crista-terminalis"
+   ],
+   "basis": "Blender: muscular ridge (up to 2.6 mm radius, 1 mm buried in the wall) along the lateral right atrial wall from the anterior rim of the SVC orifice to the anterior rim of the IVC orifice",
+   "note": ""
+  },
+  "ra-pectinate-muscles": {
+   "kind": "constructed",
+   "layer": 5,
+   "category": "internal",
+   "tissue": "endocardium",
+   "name": "Pectinate muscles (right atrium and appendage)",
+   "refs": [
+    "openstax191",
+    "vhl-crista-terminalis",
+    "vhl-right-atrial-appendage"
+   ],
+   "basis": "Blender: eleven parallel ridges (0.7\u20131.1 mm radius) running from the crista terminalis toward the tricuspid annulus, stopping short of it (smooth vestibule), plus bundles from the upper crista into the appendage",
+   "note": ""
+  },
+  "fossa-ovalis": {
+   "kind": "constructed",
+   "layer": 5,
+   "category": "septum",
+   "tissue": "fibrous",
+   "name": "Fossa ovalis (floor)",
+   "refs": [
+    "openstax191",
+    "vhl-fossa-ovalis"
+   ],
+   "basis": "Blender: thin pale patch (6.5 mm radius) on the right atrial face of the sourced interatrial septum, between the septal centre and the IVC orifice",
+   "note": "Shown as a paler floor framed by the limbus; the septum itself is not thinned."
+  },
+  "limbus-fossae-ovalis": {
+   "kind": "constructed",
+   "layer": 5,
+   "category": "internal",
+   "tissue": "endocardium",
+   "name": "Limbus of the fossa ovalis",
+   "refs": [],
+   "basis": "Blender: C-shaped muscular rim (up to 2 mm radius) 8.5 mm around the fossa centre, open toward the IVC orifice",
+   "note": ""
+  },
+  "eustachian-valve": {
+   "kind": "constructed",
+   "layer": 5,
+   "category": "valve",
+   "tissue": "valve",
+   "name": "Eustachian valve (valve of the IVC)",
+   "refs": [],
+   "basis": "Blender: crescentic fold (up to 7 mm high) on the anterior half of the IVC orifice rim, rising into the right atrium",
+   "note": ""
+  },
+  "thebesian-valve": {
+   "kind": "constructed",
+   "layer": 5,
+   "category": "valve",
+   "tissue": "valve",
+   "name": "Thebesian valve (valve of the coronary sinus)",
+   "refs": [
+    "vhl-cs-ostium"
+   ],
+   "basis": "Blender: small crescentic fold (up to 3.5 mm high) on the half of the coronary sinus orifice rim that faces the IVC",
+   "note": ""
+  },
+  "tendon-of-todaro": {
+   "kind": "constructed",
+   "layer": 5,
+   "category": "fibrous",
+   "tissue": "fibrous",
+   "name": "Tendon of Todaro",
+   "refs": [],
+   "basis": "Blender: fibrous cord (0.55 mm radius) under the right atrial septal endocardium from the septal end of the Eustachian valve to the central fibrous body",
+   "note": "With the coronary sinus orifice and the septal tricuspid leaflet attachment it bounds the triangle of Koch (a region, not a separate part)."
+  },
+  "intervenous-tubercle": {
+   "kind": "constructed",
+   "layer": 5,
+   "category": "internal",
+   "tissue": "endocardium",
+   "name": "Intervenous tubercle",
+   "refs": [],
+   "basis": "Blender: low ridge (up to 2.4 mm radius) on the posterior right atrial wall midway between the SVC and IVC orifices",
+   "note": ""
+  },
+  "moderator-band": {
+   "kind": "constructed",
+   "layer": 6,
+   "category": "internal",
+   "tissue": "endocardium",
+   "name": "Moderator band (septomarginal trabecula)",
+   "refs": [
+    "openstax191",
+    "vhl-moderator-band"
+   ],
+   "basis": "Blender: muscular band (1.8 mm radius mid-span, 2.7 mm at the ends) from the septal band, 55 % of the way from the tricuspid valve to the RV apex, across the cavity to the base of the sourced anterior papillary muscle",
+   "note": ""
+  },
+  "septal-band": {
+   "kind": "constructed",
+   "layer": 6,
+   "category": "internal",
+   "tissue": "endocardium",
+   "name": "Septal band (septomarginal trabecula, septal part)",
+   "refs": [],
+   "basis": "Blender: ridge (up to 3.2 mm radius) on the right ventricular septal surface from 12 mm below the pulmonary valve to the moderator band, with anterior and posterior limbs at its upper end",
+   "note": ""
+  },
+  "supraventricular-crest": {
+   "kind": "constructed",
+   "layer": 6,
+   "category": "internal",
+   "tissue": "endocardium",
+   "name": "Supraventricular crest",
+   "refs": [
+    "vhl-rvot"
+   ],
+   "basis": "Blender: muscular ridge (up to 3.5 mm radius) over the RV roof between the tricuspid and pulmonary annuli, from the top of the septal band to the free wall; separates the inflow from the outflow (infundibulum)",
+   "note": ""
+  },
+  "rv-trabeculae": {
+   "kind": "constructed",
+   "layer": 6,
+   "category": "internal",
+   "tissue": "endocardium",
+   "name": "Trabeculae carneae (right ventricle, coarse)",
+   "refs": [
+    "openstax191"
+   ],
+   "basis": "Blender: network of ridges (0.9\u20131.3 mm radius, 6.5 mm spacing) on the apical 60 % of the RV endocardium, leaving the outflow tract smooth",
+   "note": ""
+  },
+  "la-pectinate-muscles": {
+   "kind": "constructed",
+   "layer": 7,
+   "category": "internal",
+   "tissue": "endocardium",
+   "name": "Pectinate muscles (left atrial appendage)",
+   "refs": [
+    "vhl-laa"
+   ],
+   "basis": "Blender: fine ridge network (0.5\u20130.75 mm radius) within 16 mm of the appendage tip; the rest of the left atrial wall stays smooth",
+   "note": ""
+  },
+  "foramen-ovale-valve": {
+   "kind": "constructed",
+   "layer": 7,
+   "category": "septum",
+   "tissue": "fibrous",
+   "name": "Valve of the foramen ovale (septum primum, left atrial side)",
+   "refs": [],
+   "basis": "Blender: thin pale patch (7 mm radius) on the left atrial face of the interatrial septum opposite the fossa ovalis",
+   "note": ""
+  },
+  "lv-trabeculae": {
+   "kind": "constructed",
+   "layer": 8,
+   "category": "internal",
+   "tissue": "endocardium",
+   "name": "Trabeculae carneae (left ventricle, fine)",
+   "refs": [
+    "openstax191"
+   ],
+   "basis": "Blender: network of fine ridges (0.6\u20130.85 mm radius, 4.8 mm spacing) on the apical part of the LV; the upper (basal) septum is left smooth",
+   "note": ""
+  },
+  "aortic-nodules": {
+   "kind": "constructed",
+   "layer": 9,
+   "category": "valve",
+   "tissue": "valve",
+   "name": "Nodules of the aortic cusps",
+   "refs": [],
+   "basis": "Blender: 1.1 mm thickening at the middle of each sourced aortic cusp's free edge (the free-edge point nearest the valve axis)",
+   "note": ""
+  },
+  "pulmonary-nodules": {
+   "kind": "constructed",
+   "layer": 9,
+   "category": "valve",
+   "tissue": "valve",
+   "name": "Nodules of the pulmonary cusps",
+   "refs": [],
+   "basis": "Blender: 1.1 mm thickening at the middle of each sourced pulmonary cusp's free edge",
+   "note": ""
+  },
+  "mitral-annulus": {
+   "kind": "constructed",
+   "layer": 10,
+   "category": "fibrous",
+   "tissue": "fibrous",
+   "name": "Mitral annulus",
+   "refs": [
+    "openstax191"
+   ],
+   "basis": "Blender: fibrous ring (1.2 mm radius) through the outermost basal points of the sourced mitral leaflets",
+   "note": ""
+  },
+  "tricuspid-annulus": {
+   "kind": "constructed",
+   "layer": 10,
+   "category": "fibrous",
+   "tissue": "fibrous",
+   "name": "Tricuspid annulus",
+   "refs": [
+    "openstax191"
+   ],
+   "basis": "Blender: fibrous ring (1.1 mm radius) through the outermost basal points of the sourced tricuspid leaflets",
+   "note": ""
+  },
+  "aortic-annulus": {
+   "kind": "constructed",
+   "layer": 10,
+   "category": "fibrous",
+   "tissue": "fibrous",
+   "name": "Aortic annulus (basal ring)",
+   "refs": [
+    "openstax191"
+   ],
+   "basis": "Blender: ring (1.1 mm radius) through the lowest points of the sourced aortic cusps",
+   "note": "A basal ring only; the crown-shaped cusp attachments are not modelled."
+  },
+  "pulmonary-annulus": {
+   "kind": "constructed",
+   "layer": 10,
+   "category": "fibrous",
+   "tissue": "fibrous",
+   "name": "Pulmonary annulus (basal ring)",
+   "refs": [
+    "openstax191"
+   ],
+   "basis": "Blender: ring (1.0 mm radius) through the lowest points of the sourced pulmonary cusps",
+   "note": "A basal ring only."
+  },
+  "right-fibrous-trigone": {
+   "kind": "constructed",
+   "layer": 10,
+   "category": "fibrous",
+   "tissue": "fibrous",
+   "name": "Right fibrous trigone (central fibrous body)",
+   "refs": [
+    "openstax191"
+   ],
+   "basis": "Blender: fibrous mass (4 mm radius) where the mitral, tricuspid and aortic annuli meet",
+   "note": ""
+  },
+  "left-fibrous-trigone": {
+   "kind": "constructed",
+   "layer": 10,
+   "category": "fibrous",
+   "tissue": "fibrous",
+   "name": "Left fibrous trigone",
+   "refs": [
+    "openstax191"
+   ],
+   "basis": "Blender: fibrous mass (3 mm radius) at the left end of the aortic\u2013mitral continuity",
+   "note": ""
+  },
+  "intervalvular-fibrosa": {
+   "kind": "constructed",
+   "layer": 10,
+   "category": "fibrous",
+   "tissue": "fibrous",
+   "name": "Intervalvular fibrosa (aortic\u2013mitral curtain)",
+   "refs": [],
+   "basis": "Blender: fibrous sheet between the mitral annulus and the aortic annulus where they lie within 9 mm of each other",
+   "note": "Short in this model: the sourced annuli are close over only a short arc."
+  },
+  "conus-tendon": {
+   "kind": "constructed",
+   "layer": 10,
+   "category": "fibrous",
+   "tissue": "fibrous",
+   "name": "Conus tendon (tendon of the infundibulum)",
+   "refs": [],
+   "basis": "Blender: fibrous band (1 mm radius) between the nearest points of the pulmonary and aortic annuli",
+   "note": ""
+  },
+  "membranous-septum": {
+   "kind": "constructed",
+   "layer": 10,
+   "category": "septum",
+   "tissue": "fibrous",
+   "name": "Membranous interventricular septum",
+   "refs": [],
+   "basis": "Blender: fibrous patch (5 mm radius) on the left ventricular face of the top of the sourced septum, 5 mm below the aortic annulus point nearest the tricuspid annulus",
+   "note": "Laid on the sourced septum; the muscle there is not removed."
+  },
+  "sa-node": {
+   "kind": "constructed",
+   "layer": 11,
+   "category": "conduction",
+   "tissue": "conduction",
+   "name": "Sinoatrial node (schematic)",
+   "refs": [
+    "openstax192"
+   ],
+   "basis": "Blender: spindle (1.6 mm radius) under the epicardium at the junction of the SVC and the right atrium, over the top of the crista terminalis",
+   "note": "Schematic placement from references; not traced from imaging."
+  },
+  "internodal-pathways": {
+   "kind": "constructed",
+   "layer": 11,
+   "category": "conduction",
+   "tissue": "conduction",
+   "name": "Internodal pathways (schematic)",
+   "refs": [
+    "openstax192"
+   ],
+   "basis": "Blender: three tracts (anterior, middle, posterior; 0.55 mm radius) on the right atrial endocardium from the SA node to the AV node",
+   "note": "Schematic placement from references; not traced from imaging."
+  },
+  "av-node": {
+   "kind": "constructed",
+   "layer": 11,
+   "category": "conduction",
+   "tissue": "conduction",
+   "name": "Atrioventricular node (schematic)",
+   "refs": [
+    "openstax192"
+   ],
+   "basis": "Blender: small spindle at the apex of the triangle of Koch, next to the central fibrous body",
+   "note": "Schematic placement from references; not traced from imaging."
+  },
+  "bundle-of-his": {
+   "kind": "constructed",
+   "layer": 11,
+   "category": "conduction",
+   "tissue": "conduction",
+   "name": "Bundle of His (schematic)",
+   "refs": [
+    "openstax192"
+   ],
+   "basis": "Blender: tract (0.9 mm radius) from the AV node through the central fibrous body to the crest of the septum below the membranous septum",
+   "note": "Schematic placement from references; not traced from imaging."
+  },
+  "left-bundle-branch": {
+   "kind": "constructed",
+   "layer": 11,
+   "category": "conduction",
+   "tissue": "conduction",
+   "name": "Left bundle branch (schematic)",
+   "refs": [
+    "openstax192"
+   ],
+   "basis": "Blender: fan of three tracts down the LV septal surface toward both papillary muscles and the apex",
+   "note": "Schematic placement from references; not traced from imaging."
+  },
+  "right-bundle-branch": {
+   "kind": "constructed",
+   "layer": 11,
+   "category": "conduction",
+   "tissue": "conduction",
+   "name": "Right bundle branch (schematic)",
+   "refs": [
+    "openstax192"
+   ],
+   "basis": "Blender: tract down the RV septal surface to the moderator band, then within it to the anterior papillary muscle",
+   "note": "Schematic placement from references; not traced from imaging."
+  },
+  "purkinje-fibres": {
+   "kind": "constructed",
+   "layer": 11,
+   "category": "conduction",
+   "tissue": "conduction",
+   "name": "Purkinje fibres (schematic)",
+   "refs": [
+    "openstax192"
+   ],
+   "basis": "Blender: sparse subendocardial network (0.32 mm radius) over the apical halves of both ventricles",
+   "note": "Schematic placement from references; not traced from imaging."
+  },
+  "fibrous-pericardium": {
+   "kind": "constructed",
+   "layer": 12,
+   "category": "pericardium",
+   "tissue": "pericardium",
+   "name": "Fibrous pericardium (opened anteriorly)",
+   "refs": [
+    "openstax191"
+   ],
+   "basis": "Blender: 1 mm shell about 8 mm outside the heart and the roots of the great vessels; the anterior part is removed to open the sac",
+   "note": "Reflections onto the great vessels are simplified; the transverse and oblique sinuses are not modelled."
+  },
+  "parietal-serous-pericardium": {
+   "kind": "constructed",
+   "layer": 12,
+   "category": "pericardium",
+   "tissue": "serous",
+   "name": "Serous pericardium, parietal layer (opened anteriorly)",
+   "refs": [
+    "openstax191"
+   ],
+   "basis": "Blender: 0.4 mm shell lining the fibrous pericardium; the visceral layer is the epicardium (the heart's outer surface)",
+   "note": "Reflections onto the great vessels are simplified."
   }
  }
 }
