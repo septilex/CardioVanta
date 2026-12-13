@@ -47,3 +47,6 @@ cardiovanta_ml/dist/
 
 # Local `vercel build` side effects (R3): Linux uv binary and generated build state
 _uv/
+
+# Heart anatomy v3: downloaded third-party source models (licence ledger in docs/heart-anatomy-v3/SOURCES.md)
+assets-source/
