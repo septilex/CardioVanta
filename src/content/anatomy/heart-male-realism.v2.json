@@ -4,17 +4,17 @@
   "variant": "realism",
   "title": "Composite educational heart (adult male reference)",
   "asset": {
-    "url": "/models/explorer/heart-male-realism-v2.3e5bf2a896.glb",
-    "sha256": "3e5bf2a8961e66e0dbe3a32f91720f3e2f7c6765952ea2a0699af93d1fd73f6d",
-    "bytes": 4729052,
+    "url": "/models/explorer/heart-male-realism-v2.0666a48864.glb",
+    "sha256": "0666a488640667ac2a2c82bdcd40767b5198c01ceed79c654763b13d93781d91",
+    "bytes": 5040652,
     "units": "m",
     "axes": {
       "x": "body left",
       "y": "superior",
       "z": "anterior"
     },
-    "triangles": 586864,
-    "vertices": 304485
+    "triangles": 612694,
+    "vertices": 317480
   },
   "sources": [
     {
@@ -92,11 +92,11 @@
         "right-atrium"
       ],
       "centroid": [
-        -0.03901454658386583,
-        0.0005856693048566866,
-        0.0014733555040283232
+        -0.03904926403699529,
+        0.0008537082543821812,
+        0.0014560444402057222
       ],
-      "radius": 0.054364454589852326,
+      "radius": 0.05410040604078243,
       "tissue": "atrium",
       "provenance": {
         "kind": "derived",
@@ -124,11 +124,11 @@
         "left-atrium"
       ],
       "centroid": [
-        -0.004857129425112805,
-        0.023732868268969032,
-        -0.032746333278888096
+        -0.005578837679659338,
+        0.022832739553111926,
+        -0.03317559967491572
       ],
-      "radius": 0.048815018406794974,
+      "radius": 0.047859699047762806,
       "tissue": "atrium",
       "provenance": {
         "kind": "derived",
@@ -156,11 +156,11 @@
         "right-ventricle"
       ],
       "centroid": [
-        0.0037656670727277725,
-        -0.014811488264892345,
-        0.029426135658299338
+        0.003637288052210005,
+        -0.014740448494458432,
+        0.029404063757245216
       ],
-      "radius": 0.06466442519187245,
+      "radius": 0.06460185003989388,
       "tissue": "ventricle",
       "provenance": {
         "kind": "derived",
@@ -188,11 +188,11 @@
         "left-ventricle"
       ],
       "centroid": [
-        0.036907007234782456,
-        -0.011645269408051507,
-        0.009149027280045106
+        0.03683317565736614,
+        -0.011634835943918093,
+        0.0090145831896256
       ],
-      "radius": 0.059467779256439604,
+      "radius": 0.059317828831190515,
       "tissue": "ventricle",
       "provenance": {
         "kind": "derived",
@@ -220,11 +220,11 @@
         "aortic-root"
       ],
       "centroid": [
-        -0.012119320953343407,
-        0.022460806020053924,
-        -0.00882504826041463
+        -0.012132149838676257,
+        0.02245499663261205,
+        -0.008836751462846246
       ],
-      "radius": 0.015829182033550642,
+      "radius": 0.015831000669951228,
       "tissue": "aorta",
       "provenance": {
         "kind": "derived",
@@ -252,11 +252,11 @@
         "ascending-aorta"
       ],
       "centroid": [
-        -0.022105643284606902,
-        0.04269396588529304,
-        -0.008314099611794733
+        -0.022103401445090674,
+        0.0426663735760187,
+        -0.008324040097096648
       ],
-      "radius": 0.021990470263118383,
+      "radius": 0.0220196514952419,
       "tissue": "aorta",
       "provenance": {
         "kind": "derived",
@@ -284,11 +284,11 @@
         "aortic-arch"
       ],
       "centroid": [
-        -0.010306867868042356,
-        0.07587292027887124,
-        -0.029852396954416893
+        -0.010316218371222456,
+        0.07590951282381737,
+        -0.029769747046392715
       ],
-      "radius": 0.03886048912624397,
+      "radius": 0.03881111589931029,
       "tissue": "aorta",
       "provenance": {
         "kind": "derived",
@@ -316,11 +316,11 @@
         "brachiocephalic-trunk"
       ],
       "centroid": [
-        -0.025432673405847546,
-        0.09484925982802764,
-        -0.014822041977330292
+        -0.025428247555170376,
+        0.094854047383131,
+        -0.014825618725365341
       ],
-      "radius": 0.010326013332473969,
+      "radius": 0.01033192928632535,
       "tissue": "aorta",
       "provenance": {
         "kind": "derived",
@@ -348,11 +348,11 @@
         "left-common-carotid-artery"
       ],
       "centroid": [
-        -0.008981127824382826,
-        0.10010940029525553,
-        -0.020044137974454344
+        -0.008982183619287208,
+        0.10011254894547936,
+        -0.02004618168541417
       ],
-      "radius": 0.009243551580717732,
+      "radius": 0.009241246095320982,
       "tissue": "aorta",
       "provenance": {
         "kind": "derived",
@@ -380,11 +380,11 @@
         "left-subclavian-artery"
       ],
       "centroid": [
-        -0.002793774744231465,
-        0.0999919101595879,
-        -0.03337605471163989
+        -0.0027923290580779015,
+        0.09998839659285036,
+        -0.03337835350621746
       ],
-      "radius": 0.0101863662981027,
+      "radius": 0.010182142455606143,
       "tissue": "aorta",
       "provenance": {
         "kind": "derived",
@@ -412,11 +412,11 @@
         "pulmonary-trunk"
       ],
       "centroid": [
-        -0.0031008601739215724,
-        0.05073626800727842,
-        -0.0116395388784953
+        -0.0030925844119397377,
+        0.050746531919617706,
+        -0.011671147176592553
       ],
-      "radius": 0.02667267280626141,
+      "radius": 0.026653947377961458,
       "tissue": "pulmonaryArtery",
       "provenance": {
         "kind": "derived",
@@ -444,11 +444,11 @@
         "right-pulmonary-artery"
       ],
       "centroid": [
-        -0.028966078258194153,
-        0.0481899819843384,
-        -0.03036025824869461
+        -0.028958902913211865,
+        0.0481831717498212,
+        -0.030355515616694376
       ],
-      "radius": 0.022060960102565853,
+      "radius": 0.022058459207636365,
       "tissue": "pulmonaryArtery",
       "provenance": {
         "kind": "derived",
@@ -476,11 +476,11 @@
         "left-pulmonary-artery"
       ],
       "centroid": [
-        0.020391857115652213,
-        0.05180376276151796,
-        -0.0455155893394262
+        0.02034632574283881,
+        0.051830251555024784,
+        -0.045453260367631546
       ],
-      "radius": 0.03459770751123902,
+      "radius": 0.03451736726527876,
       "tissue": "pulmonaryArtery",
       "provenance": {
         "kind": "derived",
@@ -508,11 +508,11 @@
         "right-superior-pulmonary-vein"
       ],
       "centroid": [
-        -0.05156401710906206,
-        0.020854210360394056,
-        -0.032028521429174873
+        -0.05156111309743054,
+        0.020850046135165487,
+        -0.03204404347554689
       ],
-      "radius": 0.013788712613153677,
+      "radius": 0.01378992383905731,
       "tissue": "pulmonaryVein",
       "provenance": {
         "kind": "derived",
@@ -540,11 +540,11 @@
         "right-inferior-pulmonary-vein"
       ],
       "centroid": [
-        -0.04320947448005076,
-        0.013832753266147831,
-        -0.05106989443494673
+        -0.043210258127985825,
+        0.013821428736135866,
+        -0.0510647089839726
       ],
-      "radius": 0.014201260747254918,
+      "radius": 0.014194171812553242,
       "tissue": "pulmonaryVein",
       "provenance": {
         "kind": "derived",
@@ -572,11 +572,11 @@
         "left-superior-pulmonary-vein"
       ],
       "centroid": [
-        0.021689656905729895,
-        0.04828343271772205,
-        -0.029978825925492055
+        0.021693199066778635,
+        0.04827750821994515,
+        -0.029978909470181527
       ],
-      "radius": 0.011703483796573525,
+      "radius": 0.011699632113872713,
       "tissue": "pulmonaryVein",
       "provenance": {
         "kind": "derived",
@@ -604,11 +604,11 @@
         "left-inferior-pulmonary-vein"
       ],
       "centroid": [
-        0.01473502761129889,
-        0.018037675984302625,
-        -0.053555207802090804
+        0.014734030684986842,
+        0.018035421074506598,
+        -0.053537710877766126
       ],
-      "radius": 0.013654673489155385,
+      "radius": 0.013655134342847418,
       "tissue": "pulmonaryVein",
       "provenance": {
         "kind": "derived",
@@ -636,11 +636,11 @@
         "superior-vena-cava"
       ],
       "centroid": [
-        -0.04390611538467311,
-        0.06061321798720467,
-        -0.016847653168708194
+        -0.04391305841596661,
+        0.06064964102955658,
+        -0.016839089267915816
       ],
-      "radius": 0.039411049923816194,
+      "radius": 0.03944688113759349,
       "tissue": "vena",
       "provenance": {
         "kind": "derived",
@@ -668,11 +668,11 @@
         "inferior-vena-cava"
       ],
       "centroid": [
-        -0.04115883779213881,
-        -0.04935150708377754,
-        -0.035811001639478784
+        -0.04115988976839399,
+        -0.04934011766745533,
+        -0.03581801558247482
       ],
-      "radius": 0.03596293187011659,
+      "radius": 0.0359570054962433,
       "tissue": "vena",
       "provenance": {
         "kind": "derived",
@@ -694,15 +694,19 @@
         "interventricular-septum"
       ],
       "centroid": [
-        0.00316292109579553,
-        0.004053963109547856,
-        0.006129095035409369
+        0.0031511089850034496,
+        0.0032693687409882603,
+        0.006523015564119713
       ],
-      "radius": 0.03501951288529115,
+      "radius": 0.034353519827529426,
       "tissue": "ventricle",
       "provenance": {
         "kind": "constructed",
-        "basis": "The part of the derived ventricular walls lying between the two ventricular cavities (measured on the model)"
+        "basis": "The part of the derived ventricular walls lying between the two ventricular cavities (measured on the model)",
+        "references": [
+          "Standring S (ed.). Gray's Anatomy: The Anatomical Basis of Clinical Practice, 42nd ed. Elsevier, 2020 (heart chapter)",
+          "Ho SY, Nihoyannopoulos P. Anatomy, echocardiography, and normal right ventricular dimensions. Heart 2006;92(Suppl 1):i2-i13"
+        ]
       },
       "colour": "#74302d"
     },
@@ -717,15 +721,18 @@
         "interatrial-septum"
       ],
       "centroid": [
-        -0.026024477317744505,
-        0.023236586675215828,
-        -0.021510706994064006
+        -0.02602073567504434,
+        0.02332408083172518,
+        -0.021561428376413803
       ],
-      "radius": 0.019750778806563802,
+      "radius": 0.019693198267604482,
       "tissue": "atrium",
       "provenance": {
         "kind": "constructed",
-        "basis": "The part of the derived atrial walls lying between the two atrial cavities (measured on the model)"
+        "basis": "The part of the derived atrial walls lying between the two atrial cavities (measured on the model)",
+        "references": [
+          "Standring S (ed.). Gray's Anatomy: The Anatomical Basis of Clinical Practice, 42nd ed. Elsevier, 2020 (heart chapter)"
+        ]
       },
       "colour": "#6f2b33"
     },
@@ -740,15 +747,18 @@
         "fossa-ovalis"
       ],
       "centroid": [
-        -0.0271183030797325,
-        0.02143715376145352,
-        -0.019131093244634082
+        -0.027111932594035916,
+        0.021422771804860127,
+        -0.019126086137949964
       ],
-      "radius": 0.01102066095700417,
+      "radius": 0.01057165098234101,
       "tissue": "endocardium",
       "provenance": {
         "kind": "constructed",
-        "basis": "Oval depression with a raised rim (limbus) on the right-atrial face of the septum; size and position from textbook descriptions"
+        "basis": "Oval depression with a raised rim (limbus) on the right-atrial face of the septum; size and position from textbook descriptions",
+        "references": [
+          "Standring S (ed.). Gray's Anatomy: The Anatomical Basis of Clinical Practice, 42nd ed. Elsevier, 2020 (heart chapter)"
+        ]
       },
       "colour": "#8a3631"
     },
@@ -763,15 +773,19 @@
         "papillary-muscles-left"
       ],
       "centroid": [
-        0.025669499482428183,
-        -0.013246071063797809,
-        0.0010403131824795917
+        0.025655365310799635,
+        -0.013251929971652981,
+        0.001049275498090578
       ],
-      "radius": 0.021366700753328947,
+      "radius": 0.021359410737181082,
       "tissue": "papillary",
       "provenance": {
         "kind": "constructed",
-        "basis": "Anterolateral and posteromedial muscles placed at textbook positions in the ventricle's short-axis frame, pointing to the mitral commissures"
+        "basis": "Anterolateral and posteromedial muscles placed at textbook positions in the ventricle's short-axis frame, pointing to the mitral commissures",
+        "references": [
+          "Ho SY. Anatomy of the mitral valve. Heart 2002;88(Suppl 4):iv5-iv10",
+          "Lam JHC, Ranganathan N, Wigle ED, Silver MD. Morphology of the human mitral valve. I. Chordae tendineae: a new classification. Circulation 1970;41:449-458"
+        ]
       },
       "colour": "#83332d"
     },
@@ -786,15 +800,19 @@
         "papillary-muscles-right"
       ],
       "centroid": [
-        -0.010267820799115899,
-        -0.02420713753399382,
-        0.02379882898894604
+        -0.010289527442742667,
+        -0.024174601465148916,
+        0.023845624282652883
       ],
-      "radius": 0.027246211726813678,
+      "radius": 0.027286484544779853,
       "tissue": "papillary",
       "provenance": {
         "kind": "constructed",
-        "basis": "Anterior, posterior and septal muscles placed from textbook descriptions, pointing to the tricuspid commissures"
+        "basis": "Anterior, posterior and septal muscles placed from textbook descriptions, pointing to the tricuspid commissures",
+        "references": [
+          "Silver MD, Lam JHC, Ranganathan N, Wigle ED. Morphology of the human tricuspid valve. Circulation 1971;43:333-348",
+          "Ho SY, Nihoyannopoulos P. Anatomy, echocardiography, and normal right ventricular dimensions. Heart 2006;92(Suppl 1):i2-i13"
+        ]
       },
       "colour": "#83332d"
     },
@@ -809,15 +827,19 @@
         "septomarginal-trabecula"
       ],
       "centroid": [
-        0.0039822775892998175,
-        -0.023622867117856976,
-        0.03485699545026753
+        0.00400589611527064,
+        -0.023625469153370406,
+        0.034865361637645774
       ],
-      "radius": 0.013541660001191709,
+      "radius": 0.01338102013467517,
       "tissue": "papillary",
       "provenance": {
         "kind": "constructed",
-        "basis": "Muscular band from the septum to the base of the anterior papillary muscle, from textbook descriptions"
+        "basis": "Muscular band from the septum to the base of the anterior papillary muscle, from textbook descriptions",
+        "references": [
+          "Ho SY, Nihoyannopoulos P. Anatomy, echocardiography, and normal right ventricular dimensions. Heart 2006;92(Suppl 1):i2-i13",
+          "Standring S (ed.). Gray's Anatomy: The Anatomical Basis of Clinical Practice, 42nd ed. Elsevier, 2020 (heart chapter)"
+        ]
       },
       "colour": "#83332d"
     },
@@ -832,15 +854,18 @@
         "crista-terminalis"
       ],
       "centroid": [
-        -0.049180346124585564,
-        0.006118629799798029,
-        -0.015576459934476346
+        -0.049182500119110135,
+        0.006127616398678394,
+        -0.015569287775931728
       ],
-      "radius": 0.025832290697246747,
+      "radius": 0.025823136031921136,
       "tissue": "papillary",
       "provenance": {
         "kind": "constructed",
-        "basis": "Muscular ridge on the right atrium's inner wall between the caval openings, from textbook descriptions"
+        "basis": "Muscular ridge on the right atrium's inner wall between the caval openings, from textbook descriptions",
+        "references": [
+          "Standring S (ed.). Gray's Anatomy: The Anatomical Basis of Clinical Practice, 42nd ed. Elsevier, 2020 (heart chapter)"
+        ]
       },
       "colour": "#83332d"
     },
@@ -855,15 +880,18 @@
         "pectinate-muscles"
       ],
       "centroid": [
-        -0.03747908832390781,
-        -0.0001884113844475639,
-        0.005343967717075474
+        -0.0379085057974195,
+        -0.00024558034020646295,
+        0.005648910777150455
       ],
-      "radius": 0.041913840730653004,
+      "radius": 0.04212969835932025,
       "tissue": "papillary",
       "provenance": {
         "kind": "constructed",
-        "basis": "Parallel procedural ridges on the inner wall of the right atrium (in front of the crista terminalis) and the left auricle"
+        "basis": "Parallel procedural ridges on the inner wall of the right atrium (in front of the crista terminalis) and the left auricle",
+        "references": [
+          "Standring S (ed.). Gray's Anatomy: The Anatomical Basis of Clinical Practice, 42nd ed. Elsevier, 2020 (heart chapter)"
+        ]
       },
       "colour": "#83332d"
     },
@@ -878,15 +906,19 @@
         "trabeculae-carneae"
       ],
       "centroid": [
-        0.01747920660940111,
-        -0.022220909988642984,
-        0.03343528658667239
+        0.014394424261293502,
+        -0.018670822832784897,
+        0.037687434939332805
       ],
-      "radius": 0.0028887145457851112,
+      "radius": 0.00946299492401532,
       "tissue": "papillary",
       "provenance": {
         "kind": "constructed",
-        "basis": "Procedural network of muscular ridges on the inner walls of both ventricles, densest toward the apex"
+        "basis": "Procedural network of muscular ridges on the inner walls of both ventricles, densest toward the apex",
+        "references": [
+          "Standring S (ed.). Gray's Anatomy: The Anatomical Basis of Clinical Practice, 42nd ed. Elsevier, 2020 (heart chapter)",
+          "Ho SY, Nihoyannopoulos P. Anatomy, echocardiography, and normal right ventricular dimensions. Heart 2006;92(Suppl 1):i2-i13"
+        ]
       },
       "colour": "#83332d"
     },
@@ -1440,17 +1472,21 @@
         "mitral-valve"
       ],
       "centroid": [
-        0.008905298876123222,
-        -0.0026533782528861943,
-        -0.021237649590478573
+        0.00890529887883361,
+        -0.0026533782399726395,
+        -0.021237649593875314
       ],
-      "radius": 0.02631526555040265,
+      "radius": 0.02633956565255575,
       "tissue": "valve",
       "provenance": {
         "kind": "constructed",
-        "basis": "Anterior and posterior leaflets in the closed position, built on the measured left atrioventricular opening; proportions from textbook descriptions"
+        "basis": "Anterior and posterior leaflets (about 1 mm thick, thicker at the free edge), built on the measured left atrioventricular opening; they open into the ventricle in diastole; proportions from the references",
+        "references": [
+          "Ho SY. Anatomy of the mitral valve. Heart 2002;88(Suppl 4):iv5-iv10",
+          "Lam JHC, Ranganathan N, Wigle ED, Silver MD. Morphology of the human mitral valve. I. Chordae tendineae: a new classification. Circulation 1970;41:449-458"
+        ]
       },
-      "colour": "#e8d3bf"
+      "colour": "#dcc2ad"
     },
     {
       "id": "tricuspid-valve",
@@ -1463,17 +1499,21 @@
         "tricuspid-valve"
       ],
       "centroid": [
-        -0.028458478490827742,
-        -0.013865014509767902,
-        0.005288106566247289
+        -0.028458478580172114,
+        -0.013865014519084198,
+        0.0052881065597125175
       ],
-      "radius": 0.033081685333119115,
+      "radius": 0.03308793147659169,
       "tissue": "valve",
       "provenance": {
         "kind": "constructed",
-        "basis": "Anterior, posterior and septal leaflets in the closed position, built on the measured right atrioventricular opening; proportions from textbook descriptions"
+        "basis": "Anterior, posterior and septal leaflets (about 1 mm thick), built on the measured right atrioventricular opening; they open into the ventricle in diastole; proportions from the references",
+        "references": [
+          "Silver MD, Lam JHC, Ranganathan N, Wigle ED. Morphology of the human tricuspid valve. Circulation 1971;43:333-348",
+          "Ho SY, Nihoyannopoulos P. Anatomy, echocardiography, and normal right ventricular dimensions. Heart 2006;92(Suppl 1):i2-i13"
+        ]
       },
-      "colour": "#e8d3bf"
+      "colour": "#dcc2ad"
     },
     {
       "id": "aortic-valve",
@@ -1486,17 +1526,21 @@
         "aortic-valve"
       ],
       "centroid": [
-        -0.008692193073783641,
-        0.017833915055720375,
-        -0.010384788545248755
+        -0.008692193096926697,
+        0.017833915031016875,
+        -0.010384788538969939
       ],
-      "radius": 0.010272880748877425,
+      "radius": 0.010601907497524692,
       "tissue": "valve",
       "provenance": {
         "kind": "constructed",
-        "basis": "Right, left and non-coronary cusps in the closed position, built in the derived aortic root; the coronary ostia sit in the right and left sinuses"
+        "basis": "Right, left and non-coronary cusps hanging in the sinuses of the derived aortic root; the coronary ostia sit in the right and left sinuses; the cusps open against the sinus walls in systole",
+        "references": [
+          "Ho SY. Structure and anatomy of the aortic root. Eur J Echocardiogr 2009;10(1):i3-i10",
+          "Standring S (ed.). Gray's Anatomy: The Anatomical Basis of Clinical Practice, 42nd ed. Elsevier, 2020 (heart chapter)"
+        ]
       },
-      "colour": "#e8d3bf"
+      "colour": "#dcc2ad"
     },
     {
       "id": "pulmonary-valve",
@@ -1509,17 +1553,20 @@
         "pulmonary-valve"
       ],
       "centroid": [
-        -0.0020418321122316818,
-        0.040301507804954506,
-        -0.0010830658218597914
+        -0.0020418321078850984,
+        0.04030150787083063,
+        -0.0010830658198809759
       ],
-      "radius": 0.012843289025472271,
+      "radius": 0.012877683525020322,
       "tissue": "valve",
       "provenance": {
         "kind": "constructed",
-        "basis": "Three cusps in the closed position, built at the measured opening of the pulmonary trunk; proportions from textbook descriptions"
+        "basis": "Three cusps hanging in the sinuses at the measured opening of the pulmonary trunk; they open against the wall in systole; proportions from the reference",
+        "references": [
+          "Standring S (ed.). Gray's Anatomy: The Anatomical Basis of Clinical Practice, 42nd ed. Elsevier, 2020 (heart chapter)"
+        ]
       },
-      "colour": "#e8d3bf"
+      "colour": "#dcc2ad"
     },
     {
       "id": "chordae-tendineae",
@@ -1532,15 +1579,19 @@
         "chordae-tendineae"
       ],
       "centroid": [
-        -0.0022262160597000323,
-        -0.01173789398974538,
-        -0.0015970132880617294
+        -0.0038742189423180747,
+        -0.011126989482656379,
+        -0.0018282028259576574
       ],
-      "radius": 0.042378820578879144,
+      "radius": 0.043753367321506274,
       "tissue": "chorda",
       "provenance": {
         "kind": "constructed",
-        "basis": "Thin cords from the leaflets' free edges and rough zones to the papillary heads; counts and calibres simplified from textbook descriptions"
+        "basis": "Thin, tapering cords that fan out from each papillary head (a short trunk dividing into branches) to the leaflets' free edges and rough zones; counts and calibres simplified from the references",
+        "references": [
+          "Lam JHC, Ranganathan N, Wigle ED, Silver MD. Morphology of the human mitral valve. I. Chordae tendineae: a new classification. Circulation 1970;41:449-458",
+          "Silver MD, Lam JHC, Ranganathan N, Wigle ED. Morphology of the human tricuspid valve. Circulation 1971;43:333-348"
+        ]
       },
       "colour": "#dccbb6"
     }

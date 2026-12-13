@@ -129,7 +129,8 @@ const DETAIL: Record<string, { map: TissueTextureName; tileM: number; strength: 
   fat: { map: "fat", tileM: 0.034, strength: 0.22 },
   valve: { map: "endo", tileM: 0.012, strength: 0.08 },
 };
-const USED_MAPS = new Set(Object.values(DETAIL).map((d) => d.map));
+/** The detail maps in use, plus the muscle map the cut face uses (section.ts). */
+const USED_MAPS = new Set<string>([...Object.values(DETAIL).map((d) => d.map), "muscle"]);
 
 let loading: Promise<TissueTextures> | null = null;
 

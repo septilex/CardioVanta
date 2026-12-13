@@ -19,6 +19,8 @@ export interface StructureProvenance {
   kind: "sourced" | "derived" | "constructed";
   basis: string;
   sourceMeshes?: string[];
+  /** Published descriptions a constructed structure follows. */
+  references?: string[];
 }
 
 /** One selectable structure, as written by scripts/explorer/build_heart_asset.py. */
@@ -212,6 +214,8 @@ export interface HeartViewer {
   setReducedMotion(reduce: boolean): void;
   /** The realism heart's beat (no effect on the HRA heart): play or pause, speed, or back to the resting pose. */
   /** `phase` (0 to 1, paused there) is for review captures. */
+  /** The realism heart's whole-heart cut (four-chamber long axis), or none. Ignored while inspecting. */
+  setCut?(plane: "four-chamber" | null): void;
   setBeat?(change: { playing?: boolean; speed?: number; rest?: boolean; phase?: number }): void;
   /** Realism heart only: shows or hides one group of blood-flow particles (chambers and great vessels, or coronary). */
   setFlow?(group: "chambers" | "coronary", on: boolean): void;

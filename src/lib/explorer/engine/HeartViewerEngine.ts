@@ -60,6 +60,7 @@ import { REALISM_CUT_FACE_COLOUR, SectionCut, maskByCutFace, sectionHit, stepSec
 import { sliceMesh } from "./slice";
 import { loadTissueTextures, tissueMaterial, type TissueOverlay, type TissueTextures } from "./realism/tissue";
 import { BEAT, beatPatch, beatUniforms, cycle, type BeatUniforms } from "./realism/beat";
+import { CUT_TISSUES, FOUR_CHAMBER } from "./realism/cuts";
 import { FlowParticles, flowRoutesUrl, loadFlowRoutes, type FlowGroup, type FlowJson } from "./realism/flow";
 import { SELECTION, dimmedLinear, outlineRadiusPx, outlineRect, outlineWidthPx } from "./selection";
 
@@ -194,6 +195,9 @@ export class HeartViewerEngine implements HeartViewer {
   private sectionNow = SECTION_OFF_MM;
   /** A section requested before the model finished loading. */
   private pendingSection: number | null = null;
+  /** The realism heart's four-chamber (long-axis) cut: wanted or not, and where its plane is now (mm beyond the cut). */
+  private fourChamber = false;
+  private fourChamberNow: number = FOUR_CHAMBER.offMm;
   /**
    * The cut last measured from the geometry (slice.ts), with the plane position it was measured at, so the slice is
    * computed once per resting plane position. The probe point is re-projected at every rest, because the camera can
@@ -275,8 +279,10 @@ export class HeartViewerEngine implements HeartViewer {
     const controls = this.controls;
     if (!controls || !this.bounds) return;
     this.inspectedId = next;
-    // A section belongs to the inspection: leaving (or inspecting something else) takes the plane away.
+    // A section belongs to the inspection: leaving (or inspecting something else) takes the plane away. The whole-heart
+    // cut belongs to the whole-heart view.
     this.sectionTarget = null;
+    if (next) this.fourChamber = false;
     const part = next ? this.parts.get(next)! : undefined;
     if (part) {
       // Inspecting selects the structure (React keeps both in step; this covers a direct call).
@@ -311,6 +317,22 @@ export class HeartViewerEngine implements HeartViewer {
     this.sectionTarget = want;
     // Entering: the plane sweeps in from beyond the base, and the camera turns to look at the cut face.
     if (entering && part) this.moveCamera(this.sectionPose(part), DIRECTOR.inspectMs);
+    this.requestRender();
+  }
+
+  /** The realism heart's whole-heart cut (four-chamber long axis), or none. Ignored while inspecting. */
+  setCut(plane: "four-chamber" | null): void {
+    const want = plane === "four-chamber" && !!this.cut && this.options.variant === "realism" && !this.inspectedId;
+    if (want === this.fourChamber) return;
+    this.fourChamber = want;
+    this.container.dataset.cut = want ? "four-chamber" : "none";
+    if (want) {
+      const target = new Vector3(...FOUR_CHAMBER.targetM);
+      this.moveCamera(
+        { target, spherical: new Spherical().setFromVector3(new Vector3(...FOUR_CHAMBER.normal).multiplyScalar(FOUR_CHAMBER.distanceM)) },
+        DIRECTOR.inspectMs
+      );
+    }
     this.requestRender();
   }
 
@@ -533,7 +555,13 @@ export class HeartViewerEngine implements HeartViewer {
       (area) => this.coverage(area),
       {
         resolve: (hits, ray) =>
-          sectionHit(hits, ray, this.cut?.isActive ? this.cut.plane : null, (hit) => hit.object.userData.structureId === LV_SECTION.structureId),
+          sectionHit(
+            hits,
+            ray,
+            this.cut?.isActive ? this.cut.plane : null,
+            // the realism heart is cut whole
+            (hit) => this.options.variant === "realism" || hit.object.userData.structureId === LV_SECTION.structureId
+          ),
         keep: (world) => !this.cut?.isActive || this.cut.plane.distanceToPoint(world) >= 0,
       }
     );
@@ -756,19 +784,31 @@ export class HeartViewerEngine implements HeartViewer {
     const part = this.parts.get(LV_SECTION.structureId);
     if (!part) return;
     if (this.options.variant === "realism") {
-      // The whole realism heart is cut along the ventricle's short axis (section.ts): every structure is clipped, and
-      // every closed surface (all but the valve leaflets, which are open sheets) is counted for the cap.
+      // The whole realism heart is cut (section.ts): every structure is clipped, and each tissue's closed surfaces are
+      // counted and capped in that tissue's colour (myocardium, fat, coronary arteries, cardiac veins, valves, chordae).
       const parts = [...this.parts.values()];
       const sphere = new Box3().setFromObject(model).getBoundingSphere(new Sphere());
+      const tissueOf = (p: Part) => {
+        const { category, tissue } = p.structure;
+        if (tissue === "chorda") return "chorda";
+        if (category === "fat" || category === "valve" || category === "coronary-artery" || category === "cardiac-vein") return category;
+        return "myocardium";
+      };
+      const detail = { myocardium: this.tissueTextures.muscle, fat: this.tissueTextures.fat } as Partial<Record<string, Texture>>;
+      const capGroups = CUT_TISSUES.map(({ name, colour }) => ({
+        name,
+        colour: name === "myocardium" ? REALISM_CUT_FACE_COLOUR : colour,
+        meshes: parts.filter((p) => tissueOf(p) === name).flatMap((p) => p.group.children as Mesh[]),
+        detail: detail[name] ? { map: detail[name]!, tile: name === "fat" ? 0.016 : 0.009, strength: name === "fat" ? 0.28 : 0.1 } : undefined,
+      })).filter((g) => g.meshes.length);
       this.cut = new SectionCut({
-        meshes: parts.filter((p) => p.structure.category !== "valve").flatMap((p) => p.group.children as Mesh[]),
+        meshes: capGroups.flatMap((g) => g.meshes),
         materials: parts.map((p) => p.material),
         idMaterials: [...parts.map((p) => p.idMaterial), ...(this.flow?.materials ?? [])],
         idColour: part.idMaterial.color,
         centre: sphere.center,
         radius: sphere.radius,
-        capColour: REALISM_CUT_FACE_COLOUR,
-        capDetail: this.tissueTextures.muscle ? { map: this.tissueTextures.muscle, tile: 0.012 } : undefined,
+        capGroups,
       });
       this.scene.add(this.cut.group);
       return;
@@ -829,6 +869,7 @@ export class HeartViewerEngine implements HeartViewer {
     const cut = this.cut;
     const part = this.parts.get(LV_SECTION.structureId);
     if (!cut || !part) return false;
+    if (this.fourChamber || this.fourChamberNow < FOUR_CHAMBER.offMm) return this.stepFourChamber(dt);
     if (this.sectionTarget === null && !cut.isActive) return false;
     const target = this.sectionTarget ?? SECTION_OFF_MM;
     const { mm: now, moving } = stepSectionPlane(this.sectionNow, target, dt, this.reducedMotion);
@@ -849,6 +890,24 @@ export class HeartViewerEngine implements HeartViewer {
     // Ghosts are kept off the cut face; the realism heart has no ghosts while sectioned (it is cut whole).
     const realism = this.options.variant === "realism";
     for (const other of this.parts.values()) if (other !== part) maskByCutFace(other.material, showing && !realism);
+    return moving;
+  }
+
+  /** Sweeps the four-chamber plane in (or out) from the viewer's side; the cut face points at nothing in the ID render. */
+  private stepFourChamber(dt: number): boolean {
+    const cut = this.cut!;
+    const target = this.fourChamber ? 0 : FOUR_CHAMBER.offMm;
+    const { mm: now, moving } = stepSectionPlane(this.fourChamberNow, target, dt, this.reducedMotion, 140);
+    this.fourChamberNow = now;
+    const n = new Vector3(...FOUR_CHAMBER.normal);
+    if (this.fourChamber || moving) {
+      cut.setIdColour(new Color(0, 0, 0));
+      cut.set(n.clone().negate(), new Vector3(...FOUR_CHAMBER.pointM).addScaledVector(n, now / 1000));
+      cut.follow(new Vector3());
+    } else {
+      cut.set(null);
+      cut.setIdColour(this.parts.get(LV_SECTION.structureId)!.idMaterial.color);
+    }
     return moving;
   }
 
@@ -1217,7 +1276,7 @@ export class HeartViewerEngine implements HeartViewer {
     let moving = false;
     let ghosted = 0;
     // The walls turn see-through while flow is shown on the whole heart (not while inspecting or sectioned).
-    const wholeHeart = !!this.flow && !this.inspectedId && this.sectionTarget === null;
+    const wholeHeart = !!this.flow && !this.inspectedId && this.sectionTarget === null && !this.fourChamber;
     let m0: boolean;
     [this.xray, moving] = settle(this.xray, wholeHeart && this.flow!.isShown("chambers") ? 1 : 0, blend);
     [this.xrayVessels, m0] = settle(this.xrayVessels, wholeHeart && this.flow!.anyShown ? 1 : 0, blend);
@@ -1226,7 +1285,7 @@ export class HeartViewerEngine implements HeartViewer {
       const id = part.structure.id;
       const wantSelected = id === this.selectedId ? 1 : 0;
       // The realism heart is sectioned whole: while its section is shown nothing is faded or dimmed (section.ts).
-      const wholeCut = this.options.variant === "realism" && this.sectionTarget !== null;
+      const wholeCut = this.options.variant === "realism" && (this.sectionTarget !== null || this.fourChamber);
       const wantDimmed = this.selectedId && !wantSelected && !wholeCut ? 1 : 0;
       // An inspected structure is shown exactly where it sits in the donor heart: no selection lift.
       const wantLift = wantSelected && !this.inspectedId ? 1 : 0;
@@ -1252,7 +1311,7 @@ export class HeartViewerEngine implements HeartViewer {
     }
     if (this.stepSection(dt)) moving = true;
     // Flow particles belong to the whole-heart view: an inspection (and its section) shows the structure alone.
-    if (this.flow) this.flow.group.visible = !this.inspectedId;
+    if (this.flow) this.flow.group.visible = !this.inspectedId && !this.cut?.isActive;
     if (this.stepBeat(dt)) moving = true;
     return moving;
   }

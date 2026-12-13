@@ -18,10 +18,12 @@
  * The cut face does not distinguish tissue layers: the model has one surface for the whole wall, so the face is one
  * colour and says nothing about myocardium, endocardium or epicardium.
  *
- * The realism heart (variant "realism") is cut whole: its surfaces are split into structures but together they are
- * closed (the walls are one extracted surface; fat, vessels and chordae are closed surfaces of their own), so the same
- * stencil count works over all of them at once. Only the valve leaflets, which are open sheets, are clipped without
- * being counted. Its cut face uses a tissue colour instead of the neutral one.
+ * The realism heart (variant "realism") is cut whole, with a cut face per tissue (capGroups). Its surfaces are split
+ * into structures but each tissue's set is closed (the walls are one extracted surface; the fat, every vessel, every
+ * valve leaflet and every chorda are closed surfaces of their own; tools/heart-realism/review/closure.mjs checks this),
+ * so the count works per set. The sets are capped one after another: count a set, draw its face in its own colour
+ * where the count is not 0, and clear the count as the face is drawn, so the next set starts from 0. Later sets are
+ * drawn over earlier ones where they overlap (vessels and fat over the wall they sit in).
  */
 import {
   AlwaysStencilFunc,
@@ -54,13 +56,25 @@ import {
 /** The cut face's colour: a neutral warm stone, distinct from every structure colour and from the selection outline. */
 export const CUT_FACE_COLOUR = "#c8bdb2";
 /** The realism heart's cut face: cut myocardium, a little paler and flatter than the wet outer surface. */
-export const REALISM_CUT_FACE_COLOUR = "#9a4a42";
+export const REALISM_CUT_FACE_COLOUR = "#7c3731";
 
 /** Plane constant that keeps everything (the plane sits far beyond the model). */
 const PARKED = 1e6;
 
-/** Draw order: the ventricle first (0), then the stencil count (1), then the cut face (2). Ghosts are transparent. */
+/**
+ * Draw order: the ventricle first (0), then the stencil count (1), then the cut face (2). Ghosts are transparent. With
+ * several cap groups, group k counts at 1 + 2k and caps at 2 + 2k.
+ */
 export const SECTION_RENDER_ORDER = { count: 1, cap: 2 } as const;
+
+/** One closed set of surfaces capped in its own colour (the realism heart's tissues). */
+export interface CapGroup {
+  name: string;
+  meshes: Mesh[];
+  colour: string;
+  /** Optional cut texture: a tileable normal map, the size (model units) one tile covers, and its strength. */
+  detail?: { map: Texture; tile: number; strength?: number };
+}
 
 /** Time constant (ms) of the plane's movement; it settles in about four times this. */
 export const SECTION_TAU_MS = 90;
@@ -111,6 +125,11 @@ export interface SectionTargets {
   capColour?: string;
   /** Optional surface detail for the cut face: a tileable normal map, and the size (model units) one tile covers. */
   capDetail?: { map: Texture; tile: number };
+  /**
+   * Several closed sets capped one after another, each in its own colour (in drawing order, later over earlier). When
+   * given, `meshes`, `capColour` and `capDetail` are not used.
+   */
+  capGroups?: CapGroup[];
 }
 
 export class SectionCut {
@@ -118,8 +137,7 @@ export class SectionCut {
   readonly plane = new Plane(new Vector3(1, 0, 0), PARKED);
   /** The stencil passes and the cap; kept apart from the structure groups so the ID and outline passes see neither. */
   readonly group = new Group();
-  private readonly cap: Mesh<PlaneGeometry, Material>;
-  private readonly capMaterial: MeshLambertMaterial;
+  private readonly caps: { mesh: Mesh<PlaneGeometry, Material>; material: MeshLambertMaterial }[] = [];
   private readonly capIdMaterial: MeshBasicMaterial;
   private readonly countMaterials: MeshBasicMaterial[];
   private readonly targets: SectionTargets;
@@ -152,39 +170,37 @@ export class SectionCut {
         stencilZPass: op,
       });
     this.countMaterials = [counter(BackSide, IncrementWrapStencilOp), counter(FrontSide, DecrementWrapStencilOp)];
-    for (const mesh of targets.meshes) {
-      for (const material of this.countMaterials) {
-        const pass = new Mesh(mesh.geometry as BufferGeometry, material);
-        pass.name = `${mesh.name}:section-count`;
-        pass.renderOrder = SECTION_RENDER_ORDER.count;
-        pass.matrixAutoUpdate = false;
-        pass.matrix.copy(mesh.matrix);
-        pass.frustumCulled = false;
-        pass.raycast = () => {}; // never picked
-        this.group.add(pass);
+    const several = !!targets.capGroups?.length;
+    const groups: CapGroup[] = several
+      ? targets.capGroups!
+      : [{ name: "", meshes: targets.meshes, colour: targets.capColour ?? CUT_FACE_COLOUR, detail: targets.capDetail }];
+    groups.forEach((group, k) => {
+      for (const mesh of group.meshes) {
+        for (const material of this.countMaterials) {
+          const pass = new Mesh(mesh.geometry as BufferGeometry, material);
+          pass.name = `${mesh.name}:section-count`;
+          pass.renderOrder = SECTION_RENDER_ORDER.count + 2 * k;
+          pass.matrixAutoUpdate = false;
+          pass.matrix.copy(mesh.matrix);
+          pass.frustumCulled = false;
+          pass.raycast = () => {}; // never picked
+          this.group.add(pass);
+        }
       }
-    }
+    });
 
     // The cut face: drawn where the count is not 0. Where the ventricle's own surface is in front of it (the depth test
     // fails) the count is cleared, so afterwards a non-zero stencil marks exactly the visible cut face, which the
     // ghosts are then kept off (maskByCutFace).
+    // With several groups each face also clears the count where it is drawn, so the next group starts from 0.
     const capStencil = {
       stencilWrite: true,
       stencilRef: 0,
       stencilFunc: NotEqualStencilFunc,
       stencilFail: KeepStencilOp,
       stencilZFail: ZeroStencilOp,
-      stencilZPass: KeepStencilOp,
+      stencilZPass: several ? ZeroStencilOp : KeepStencilOp,
     } as const;
-    this.capMaterial = new MeshLambertMaterial({
-      color: targets.capColour ?? CUT_FACE_COLOUR,
-      side: DoubleSide,
-      // Wins exact depth ties with the wall where they meet, so the edge of the cut cannot flicker.
-      polygonOffset: true,
-      polygonOffsetFactor: -1,
-      polygonOffsetUnits: -1,
-      ...capStencil,
-    });
     this.capIdMaterial = new MeshBasicMaterial({
       side: DoubleSide,
       toneMapped: false,
@@ -195,20 +211,38 @@ export class SectionCut {
     });
     this.capIdMaterial.color.setRGB(targets.idColour.r, targets.idColour.g, targets.idColour.b, LinearSRGBColorSpace);
     const size = targets.radius * 3;
-    if (targets.capDetail) {
-      const map = targets.capDetail.map.clone();
-      map.repeat.set(size / targets.capDetail.tile, size / targets.capDetail.tile);
-      this.capMaterial.normalMap = map;
-      this.capMaterial.normalScale.set(0.14, 0.14);
-    }
-    this.cap = new Mesh(new PlaneGeometry(size, size), this.capMaterial);
-    this.cap.name = "lv-section:cut-face";
-    this.cap.renderOrder = SECTION_RENDER_ORDER.cap;
-    this.cap.castShadow = false;
-    this.cap.receiveShadow = false;
-    this.cap.frustumCulled = false;
-    this.cap.raycast = () => {}; // picking uses sectionHit() instead
-    this.group.add(this.cap);
+    const geometry = new PlaneGeometry(size, size);
+    groups.forEach((group, k) => {
+      const material = new MeshLambertMaterial({
+        color: group.colour,
+        side: DoubleSide,
+        // Wins exact depth ties with the wall where they meet, so the edge of the cut cannot flicker.
+        polygonOffset: true,
+        polygonOffsetFactor: -1,
+        polygonOffsetUnits: -1,
+        ...capStencil,
+      });
+      if (group.detail) {
+        const map = group.detail.map.clone();
+        map.repeat.set(size / group.detail.tile, size / group.detail.tile);
+        material.normalMap = map;
+        material.normalScale.set(group.detail.strength ?? 0.14, group.detail.strength ?? 0.14);
+      }
+      const cap = new Mesh(geometry, material as Material);
+      cap.name = group.name ? `lv-section:cut-face:${group.name}` : "lv-section:cut-face";
+      cap.renderOrder = SECTION_RENDER_ORDER.cap + 2 * k;
+      cap.castShadow = false;
+      cap.receiveShadow = false;
+      cap.frustumCulled = false;
+      cap.raycast = () => {}; // picking uses sectionHit() instead
+      this.group.add(cap);
+      this.caps.push({ mesh: cap, material });
+    });
+  }
+
+  /** The ID colour the cut faces use in the ID render (linear RGB), e.g. none for a whole-heart cut. */
+  setIdColour(colour: Color): void {
+    this.capIdMaterial.color.copy(colour);
   }
 
   get isActive(): boolean {
@@ -231,9 +265,12 @@ export class SectionCut {
     this.group.visible = true;
     // The cap faces the removed side (toward a viewer looking at the cut), centred on the ventricle's projection.
     const centre = this.plane.projectPoint(this.targets.centre, new Vector3());
-    this.cap.position.copy(centre);
-    this.cap.quaternion.copy(this.capOrientation.setFromUnitVectors(new Vector3(0, 0, 1), normal.clone().negate()));
-    this.cap.updateMatrix();
+    this.capOrientation.setFromUnitVectors(new Vector3(0, 0, 1), normal.clone().negate());
+    for (const { mesh } of this.caps) {
+      mesh.position.copy(centre);
+      mesh.quaternion.copy(this.capOrientation);
+      mesh.updateMatrix();
+    }
   }
 
   /** Moves the stencil passes with the ventricle's group (it lifts a little while selected outside Inspect). */
@@ -243,16 +280,16 @@ export class SectionCut {
 
   /** The ID render uses the flat ID colour for the cut face. */
   useIdMaterial(on: boolean): void {
-    this.cap.material = on ? this.capIdMaterial : this.capMaterial;
+    for (const cap of this.caps) cap.mesh.material = on ? this.capIdMaterial : cap.material;
   }
 
   /** The materials to compile ahead of the first section (they are never disposed until dispose()). */
   materials(): Material[] {
-    return [...this.countMaterials, this.capMaterial, this.capIdMaterial];
+    return [...this.countMaterials, ...this.caps.map((c) => c.material), this.capIdMaterial];
   }
 
   dispose(): void {
-    this.cap.geometry.dispose();
+    this.caps[0]?.mesh.geometry.dispose();
     for (const material of this.materials()) material.dispose();
     this.group.removeFromParent();
   }

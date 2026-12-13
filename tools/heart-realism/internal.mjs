@@ -8,6 +8,16 @@ import { worley, fbm } from "./lib/noise.mjs";
 import { vertexNormals } from "./lib/mesh.mjs";
 import { CONSTRUCTED } from "./structures.mjs";
 
+/** Published descriptions the constructed interior follows (recorded per structure in its provenance). */
+export const REFS = {
+  grays: "Standring S (ed.). Gray's Anatomy: The Anatomical Basis of Clinical Practice, 42nd ed. Elsevier, 2020 (heart chapter)",
+  hoMitral: "Ho SY. Anatomy of the mitral valve. Heart 2002;88(Suppl 4):iv5-iv10",
+  lam: "Lam JHC, Ranganathan N, Wigle ED, Silver MD. Morphology of the human mitral valve. I. Chordae tendineae: a new classification. Circulation 1970;41:449-458",
+  silver: "Silver MD, Lam JHC, Ranganathan N, Wigle ED. Morphology of the human tricuspid valve. Circulation 1971;43:333-348",
+  hoRV: "Ho SY, Nihoyannopoulos P. Anatomy, echocardiography, and normal right ventricular dimensions. Heart 2006;92(Suppl 1):i2-i13",
+  hoRoot: "Ho SY. Structure and anatomy of the aortic root. Eur J Echocardiogr 2009;10(1):i3-i10",
+};
+
 /** A ball this big (mm) cannot pass through the vessels' lumens, so it cannot reach the cavities from outside. */
 const BALL_MM = 10;
 /** Free space further than this (mm, through free space) from the exterior is a cavity or a lumen, not a groove. */
@@ -325,6 +335,70 @@ function sheet(surf, nt = 28, nr = 12, open = null) {
   return { positions: pos, index: idx, normals: vertexNormals(pos, idx), ...(open ? { delta: new Float32Array(delta) } : {}) };
 }
 
+/** Leaflet thickness (mm) at (t, r): about 1 mm at the hinge, thinner in the clear zone, thicker at the free edge. */
+const leafletThickness = (t, r) => (0.55 + 0.35 * (1 - r) ** 2 + 0.55 * smoothstep(0.72, 1, r)) * (0.55 + 0.45 * Math.sin(Math.PI * t));
+
+/**
+ * A leaflet with thickness: the sheet S(t, r) offset half its thickness to either side along its normal, with the rim
+ * closed, so it is one closed, outward-wound surface (it can be capped in a section). `edge` holds r per vertex (0 at
+ * the hinge, 1 at the free edge). With `open`, `delta` morphs it to the open position (each side offset along the open
+ * surface's own normal).
+ */
+function slab(surf, nt = 28, nr = 12, open = null) {
+  const mid = sheet(surf, nt, nr, open);
+  const n = (nt + 1) * (nr + 1);
+  const openMid = open ? mid.positions.map((v, k) => v + mid.delta[k]) : null;
+  const openNormals = openMid ? vertexNormals(openMid, mid.index) : null;
+  const positions = new Float32Array(6 * n);
+  const delta = open ? new Float32Array(6 * n) : null;
+  const edge = new Float32Array(2 * n);
+  for (let j = 0; j <= nr; j++)
+    for (let i = 0; i <= nt; i++) {
+      const v = j * (nt + 1) + i;
+      const half = leafletThickness(i / nt, j / nr) / 2;
+      for (const [layer, sign] of [[0, 1], [1, -1]]) {
+        const o = 3 * (v + layer * n);
+        for (let c = 0; c < 3; c++) {
+          positions[o + c] = mid.positions[3 * v + c] + sign * half * mid.normals[3 * v + c];
+          if (delta) delta[o + c] = openMid[3 * v + c] + sign * half * openNormals[3 * v + c] - positions[o + c];
+        }
+        edge[v + layer * n] = j / nr;
+      }
+    }
+  const index = [];
+  for (let k = 0; k < mid.index.length; k += 3) {
+    const [a, b, c] = [mid.index[k], mid.index[k + 1], mid.index[k + 2]];
+    index.push(a, b, c, a + n, c + n, b + n);
+  }
+  // The rim, walked once round (r = 0 row, t = 1 column, r = 1 row back, t = 0 column back): a strip from one side to
+  // the other, wound so it faces outward (away from the leaflet's interior).
+  const loop = [];
+  for (let i = 0; i < nt; i++) loop.push(i);
+  for (let j = 0; j < nr; j++) loop.push(j * (nt + 1) + nt);
+  for (let i = nt; i > 0; i--) loop.push(nr * (nt + 1) + i);
+  for (let j = nr; j > 0; j--) loop.push(j * (nt + 1));
+  // a rim vertex's neighbour one step into the sheet (outward is away from it)
+  const inner = (v) => {
+    const i = v % (nt + 1);
+    const j = (v - i) / (nt + 1);
+    const ii = i === 0 ? 1 : i === nt ? nt - 1 : i;
+    const jj = j === 0 ? 1 : j === nr ? nr - 1 : j;
+    return jj * (nt + 1) + ii;
+  };
+  const midAt = (v) => [mid.positions[3 * v], mid.positions[3 * v + 1], mid.positions[3 * v + 2]];
+  for (let k = 0; k < loop.length; k++) {
+    const a = loop[k];
+    const b = loop[(k + 1) % loop.length];
+    const p = (v) => [positions[3 * v], positions[3 * v + 1], positions[3 * v + 2]];
+    const face = V.cross(V.sub(p(a + n), p(a)), V.sub(p(b), p(a)));
+    const out = V.sub(V.add(midAt(a), midAt(b)), V.add(midAt(inner(a)), midAt(inner(b))));
+    if (V.dot(face, out) >= 0) index.push(a, a + n, b, b, a + n, b + n);
+    else index.push(a, b, a + n, b, b + n, a + n);
+  }
+  const idx = new Uint32Array(index);
+  return { positions, index: idx, normals: vertexNormals(positions, idx), edge, ...(delta ? { delta } : {}) };
+}
+
 /** Point along a polyline (array of points) at fraction t of its length. */
 function along(points, t) {
   const L = [0];
@@ -348,29 +422,29 @@ function rng(seed) {
 
 /** Wall labels added by the internal anatomy (index COMPONENTS.length + k). All constructed. */
 export const INTERNAL = [
-  { id: "interventricular-septum", name: "Interventricular septum", tissue: "ventricle", basis: "The part of the derived ventricular walls lying between the two ventricular cavities (measured on the model)" },
-  { id: "interatrial-septum", name: "Interatrial septum", tissue: "atrium", basis: "The part of the derived atrial walls lying between the two atrial cavities (measured on the model)" },
-  { id: "fossa-ovalis", name: "Fossa ovalis", tissue: "endocardium", basis: "Oval depression with a raised rim (limbus) on the right-atrial face of the septum; size and position from textbook descriptions" },
-  { id: "papillary-muscles-left", name: "Papillary muscles (left ventricle)", tissue: "papillary", basis: "Anterolateral and posteromedial muscles placed at textbook positions in the ventricle's short-axis frame, pointing to the mitral commissures" },
-  { id: "papillary-muscles-right", name: "Papillary muscles (right ventricle)", tissue: "papillary", basis: "Anterior, posterior and septal muscles placed from textbook descriptions, pointing to the tricuspid commissures" },
-  { id: "septomarginal-trabecula", name: "Moderator band (septomarginal trabecula)", tissue: "papillary", basis: "Muscular band from the septum to the base of the anterior papillary muscle, from textbook descriptions" },
-  { id: "crista-terminalis", name: "Crista terminalis", tissue: "papillary", basis: "Muscular ridge on the right atrium's inner wall between the caval openings, from textbook descriptions" },
-  { id: "pectinate-muscles", name: "Pectinate muscles", tissue: "papillary", basis: "Parallel procedural ridges on the inner wall of the right atrium (in front of the crista terminalis) and the left auricle" },
-  { id: "trabeculae-carneae", name: "Trabeculae carneae", tissue: "papillary", basis: "Procedural network of muscular ridges on the inner walls of both ventricles, densest toward the apex" },
+  { refs: [REFS.grays, REFS.hoRV], id: "interventricular-septum", name: "Interventricular septum", tissue: "ventricle", basis: "The part of the derived ventricular walls lying between the two ventricular cavities (measured on the model)" },
+  { refs: [REFS.grays], id: "interatrial-septum", name: "Interatrial septum", tissue: "atrium", basis: "The part of the derived atrial walls lying between the two atrial cavities (measured on the model)" },
+  { refs: [REFS.grays], id: "fossa-ovalis", name: "Fossa ovalis", tissue: "endocardium", basis: "Oval depression with a raised rim (limbus) on the right-atrial face of the septum; size and position from textbook descriptions" },
+  { refs: [REFS.hoMitral, REFS.lam], id: "papillary-muscles-left", name: "Papillary muscles (left ventricle)", tissue: "papillary", basis: "Anterolateral and posteromedial muscles placed at textbook positions in the ventricle's short-axis frame, pointing to the mitral commissures" },
+  { refs: [REFS.silver, REFS.hoRV], id: "papillary-muscles-right", name: "Papillary muscles (right ventricle)", tissue: "papillary", basis: "Anterior, posterior and septal muscles placed from textbook descriptions, pointing to the tricuspid commissures" },
+  { refs: [REFS.hoRV, REFS.grays], id: "septomarginal-trabecula", name: "Moderator band (septomarginal trabecula)", tissue: "papillary", basis: "Muscular band from the septum to the base of the anterior papillary muscle, from textbook descriptions" },
+  { refs: [REFS.grays], id: "crista-terminalis", name: "Crista terminalis", tissue: "papillary", basis: "Muscular ridge on the right atrium's inner wall between the caval openings, from textbook descriptions" },
+  { refs: [REFS.grays], id: "pectinate-muscles", name: "Pectinate muscles", tissue: "papillary", basis: "Parallel procedural ridges on the inner wall of the right atrium (in front of the crista terminalis) and the left auricle" },
+  { refs: [REFS.grays, REFS.hoRV], id: "trabeculae-carneae", name: "Trabeculae carneae", tissue: "papillary", basis: "Procedural network of muscular ridges on the inner walls of both ventricles, densest toward the apex" },
 ];
 export const INTERNAL_BASE = COMPONENTS.length;
 const L = Object.fromEntries(INTERNAL.map((s, k) => [s.id, INTERNAL_BASE + k]));
 
 export function internalStructure(label) {
   const s = INTERNAL[label - INTERNAL_BASE];
-  return { id: s.id, name: s.name, category: "internal", source: "constructed", liftMm: 0, sourceLabels: [], tissue: s.tissue, provenance: CONSTRUCTED(s.basis) };
+  return { id: s.id, name: s.name, category: "internal", source: "constructed", liftMm: 0, sourceLabels: [], tissue: s.tissue, provenance: CONSTRUCTED(s.basis, s.refs) };
 }
 
 const VALVES = {
-  "mitral-valve": { name: "Mitral valve", basis: "Anterior and posterior leaflets in the closed position, built on the measured left atrioventricular opening; proportions from textbook descriptions" },
-  "tricuspid-valve": { name: "Tricuspid valve", basis: "Anterior, posterior and septal leaflets in the closed position, built on the measured right atrioventricular opening; proportions from textbook descriptions" },
-  "aortic-valve": { name: "Aortic valve", basis: "Right, left and non-coronary cusps in the closed position, built in the derived aortic root; the coronary ostia sit in the right and left sinuses" },
-  "pulmonary-valve": { name: "Pulmonary valve", basis: "Three cusps in the closed position, built at the measured opening of the pulmonary trunk; proportions from textbook descriptions" },
+  "mitral-valve": { refs: [REFS.hoMitral, REFS.lam], name: "Mitral valve", basis: "Anterior and posterior leaflets (about 1 mm thick, thicker at the free edge), built on the measured left atrioventricular opening; they open into the ventricle in diastole; proportions from the references" },
+  "tricuspid-valve": { refs: [REFS.silver, REFS.hoRV], name: "Tricuspid valve", basis: "Anterior, posterior and septal leaflets (about 1 mm thick), built on the measured right atrioventricular opening; they open into the ventricle in diastole; proportions from the references" },
+  "aortic-valve": { refs: [REFS.hoRoot, REFS.grays], name: "Aortic valve", basis: "Right, left and non-coronary cusps hanging in the sinuses of the derived aortic root; the coronary ostia sit in the right and left sinuses; the cusps open against the sinus walls in systole" },
+  "pulmonary-valve": { refs: [REFS.grays], name: "Pulmonary valve", basis: "Three cusps hanging in the sinuses at the measured opening of the pulmonary trunk; they open against the wall in systole; proportions from the reference" },
 };
 
 // ───────────────────────────────────────────── the frame of the heart's interior
@@ -528,45 +602,64 @@ function semilunarCusps(grid, field, { centre: c, normal: n }, { e1hint, commiss
   return { e1, e2, leaflets, centre: c, normal: n, levels };
 }
 
-/** Chordae tendineae from points on the leaflets to the nearest papillary head. */
+/**
+ * Chordae tendineae: from each papillary head a short trunk that divides into thin branches, fanning out to insertions
+ * on the leaflets' free edges and rough zones (Lam et al. 1970). Calibres taper from about 1 mm at the trunk to 0.4 mm
+ * at the leaflet. Each branch carries a morph to the open valve: its leaflet end follows the leaflet, the trunk stays.
+ */
 function chordae(leaflets, heads, seed, down) {
   const r = rng(seed);
-  const parts = [];
+  const byHead = heads.map(() => []);
   for (const leaf of leaflets) {
-    const count = Math.max(3, Math.round(((leaf.a1 - leaf.a0) / DEG) / 24));
+    const count = Math.max(4, Math.round(((leaf.a1 - leaf.a0) / DEG) / 11));
     for (let k = 1; k < count; k++) {
-      for (const rr of k % 2 ? [1, 0.7] : [1]) {
-        const t = k / count + (r() - 0.5) * 0.04;
-        const p = V.add(leaf.surf(t, rr), V.mul(down, 0.45));
-        const pOpen = V.add(leaf.open(t, rr), V.mul(down, 0.45));
-        let best = null;
+      for (const rr of k % 2 ? [1, 0.78] : [1]) {
+        const t = k / count + (r() - 0.5) * 0.03;
+        const p = V.add(leaf.surf(t, rr), V.mul(down, 0.6));
+        const pOpen = V.add(leaf.open(t, rr), V.mul(down, 0.6));
+        let best = -1;
         let bd = Infinity;
-        for (const h of heads) {
+        heads.forEach((h, hi) => {
           const d = V.dist(p, h);
           if (d < bd) {
             bd = d;
-            best = h;
+            best = hi;
           }
-        }
-        if (!best || bd > 45) continue;
-        const end = V.add(best, [(r() - 0.5) * 2.4, (r() - 0.5) * 2.4, (r() - 0.5) * 2.4]);
-        const path = resample([p, V.lerp(p, end, 0.5), end], 1.2);
-        const radii = path.map((_, i) => (rr === 1 ? 0.3 : 0.42) + (i / Math.max(1, path.length - 1)) * 0.18);
+        });
+        if (best >= 0 && bd <= 45) byHead[best].push({ p, pOpen });
+      }
+    }
+  }
+  const parts = [];
+  const still = (mesh) => ((mesh.delta = new Float32Array(mesh.positions.length)), mesh);
+  heads.forEach((head, hi) => {
+    const ends = byHead[hi];
+    // up to four branches per trunk, neighbours along the leaflet edge together
+    for (let c = 0; c < ends.length; c += 4) {
+      const chunk = ends.slice(c, c + 4);
+      const centre = V.mul(chunk.reduce((s, e) => V.add(s, e.p), [0, 0, 0]), 1 / chunk.length);
+      const start = V.add(head, [(r() - 0.5) * 1.6, (r() - 0.5) * 1.6, (r() - 0.5) * 1.6]);
+      const fork = V.lerp(start, centre, 0.3 + r() * 0.1);
+      const trunk = resample([start, V.lerp(start, fork, 0.5), fork], 1);
+      parts.push(still(tube(trunk, trunk.map((_, i) => 0.55 - 0.13 * (i / Math.max(1, trunk.length - 1))), { segments: 7 })));
+      for (const { p, pOpen } of chunk) {
+        const sag = V.mul(V.norm(V.sub(centre, fork)), -0.6 * r());
+        const path = resample([fork, V.add(V.lerp(fork, p, 0.5), sag), p], 1);
+        const radii = path.map((_, i) => 0.38 - 0.18 * (i / Math.max(1, path.length - 1)));
         const mesh = tube(path, radii, { segments: 6 });
-        // Morph to the open valve: the end on the leaflet follows it, the end on the papillary muscle stays.
         const move = V.sub(pOpen, p);
-        const axis = V.sub(end, p);
+        const axis = V.sub(p, fork);
         const len2 = V.dot(axis, axis) || 1;
         mesh.delta = new Float32Array(mesh.positions.length);
         for (let v = 0; v < mesh.positions.length; v += 3) {
           const q = [mesh.positions[v], mesh.positions[v + 1], mesh.positions[v + 2]];
-          const u = Math.min(1, Math.max(0, V.dot(V.sub(q, p), axis) / len2));
-          for (let c = 0; c < 3; c++) mesh.delta[v + c] = move[c] * (1 - u);
+          const u = Math.min(1, Math.max(0, V.dot(V.sub(q, fork), axis) / len2));
+          for (let k = 0; k < 3; k++) mesh.delta[v + k] = move[k] * u * u;
         }
         parts.push(mesh);
       }
     }
-  }
+  });
   return parts;
 }
 
@@ -688,8 +781,8 @@ export function valveMeshes(frame) {
   const out = [];
   for (const [id, v] of [["mitral-valve", frame.valves.mv], ["tricuspid-valve", frame.valves.tv], ["aortic-valve", frame.valves.av], ["pulmonary-valve", frame.valves.pv]]) {
     out.push({
-      structure: { id, name: VALVES[id].name, category: "valve", source: "constructed", liftMm: 0, sourceLabels: [], tissue: "valve", provenance: CONSTRUCTED(VALVES[id].basis) },
-      parts: v.leaflets.map((l) => sheet(l.surf, 28, 12, l.open)),
+      structure: { id, name: VALVES[id].name, category: "valve", source: "constructed", liftMm: 0, sourceLabels: [], tissue: "valve", provenance: CONSTRUCTED(VALVES[id].basis, VALVES[id].refs) },
+      parts: v.leaflets.map((l) => slab(l.surf, 28, 12, l.open)),
     });
   }
   out.push({
@@ -701,7 +794,10 @@ export function valveMeshes(frame) {
       liftMm: 0,
       sourceLabels: [],
       tissue: "chorda",
-      provenance: CONSTRUCTED("Thin cords from the leaflets' free edges and rough zones to the papillary heads; counts and calibres simplified from textbook descriptions"),
+      provenance: CONSTRUCTED(
+        "Thin, tapering cords that fan out from each papillary head (a short trunk dividing into branches) to the leaflets' free edges and rough zones; counts and calibres simplified from the references",
+        [REFS.lam, REFS.silver]
+      ),
     },
     parts: frame.chords,
   });

@@ -222,6 +222,36 @@ describe('SectionCut: scope and stencil set-up', () => {
     expect(cap.castShadow).toBe(false);
   });
 
+  it('caps several closed sets one after another, each in its own colour, clearing the count after each', () => {
+    const a = toMesh(shell());
+    const b = toMesh(shell());
+    const cut = new SectionCut({
+      meshes: [a, b],
+      materials: [],
+      idMaterials: [],
+      idColour: new Color(0.5, 0.25, 0),
+      centre: new Vector3(),
+      radius: 0.035,
+      capGroups: [
+        { name: 'myocardium', meshes: [a], colour: '#7c3731' },
+        { name: 'fat', meshes: [b], colour: '#d6b26c' },
+      ],
+    });
+    const caps = cut.group.children.filter((child) => child.name.startsWith('lv-section:cut-face')) as Mesh[];
+    expect(caps.map((c) => c.name)).toEqual(['lv-section:cut-face:myocardium', 'lv-section:cut-face:fat']);
+    const counts = cut.group.children.filter((child) => child.name.endsWith(':section-count')) as Mesh[];
+    // each set is counted just before its own cap
+    expect(counts.filter((p) => p.geometry === a.geometry).every((p) => p.renderOrder === 1)).toBe(true);
+    expect(counts.filter((p) => p.geometry === b.geometry).every((p) => p.renderOrder === 3)).toBe(true);
+    expect(caps.map((c) => c.renderOrder)).toEqual([2, 4]);
+    for (const cap of caps) expect((cap.material as MeshBasicMaterial).stencilZPass).toBe(ZeroStencilOp);
+    expect((caps[1].material as MeshBasicMaterial).color.getHexString()).toBe(new Color('#d6b26c').getHexString());
+    cut.set(new Vector3(0, 0, 1), new Vector3());
+    expect(caps[0].quaternion.equals(caps[1].quaternion)).toBe(true);
+    cut.useIdMaterial(true);
+    expect(caps[0].material).toBe(caps[1].material);
+  });
+
   it('puts the plane through the given point, keeps the apical side, and faces the cap toward the viewer', () => {
     const { cut } = make();
     const normal = new Vector3(0, 0, 1);

@@ -30,7 +30,7 @@ export const TISSUE = {
   fat: { tint: "#d8a64a", variation: 0.1 },
   coronaryArtery: { tint: "#c23a2e", variation: 0.04 },
   cardiacVein: { tint: "#4f3f72", variation: 0.04 },
-  valve: { tint: "#e8d3bf", variation: 0.05 },
+  valve: { tint: "#dcc2ad", variation: 0.05 },
   papillary: { tint: "#83332d", variation: 0.06 },
   chorda: { tint: "#dccbb6", variation: 0.04 },
   endocardium: { tint: "#8a3631", variation: 0.06 },
@@ -41,7 +41,7 @@ const DERIVED = (id) => ({
   basis: "HRA v1.2 surface (Visible Human Male), re-meshed: smoothed union with neighbouring structures and walls given thickness",
   sourceMeshes: hra.get(id)?.meshes ?? [],
 });
-export const CONSTRUCTED = (basis) => ({ kind: "constructed", basis });
+export const CONSTRUCTED = (basis, references) => ({ kind: "constructed", basis, ...(references?.length ? { references } : {}) });
 
 const tissueFor = (id) => {
   if (id.endsWith("ventricle")) return "ventricle";

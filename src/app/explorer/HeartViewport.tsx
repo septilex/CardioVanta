@@ -96,6 +96,9 @@ export default function HeartViewport({
   const [flow, setFlow] = useState<Record<FlowGroup, boolean>>({ chambers: false, coronary: false });
   /** The realism heart's optional layers (shown by default). */
   const [layers, setLayers] = useState<Record<Layer, boolean>>({ fat: true, coronary: true });
+  /** The realism heart's four-chamber cut (whole-heart view only; it comes back after an inspection). */
+  const [fourChamber, setFourChamber] = useState(false);
+  const cutShown = fourChamber && !inspectedId;
 
   // Latest values for the engine callbacks, which are created once per engine instance.
   const latest = useRef({ onSelect, onStateChange, onInspect, reducedMotion, selectedId, inspectedId, sectionMm, flow, layers });
@@ -254,6 +257,10 @@ export default function HeartViewport({
     for (const layer of LAYERS) viewerRef.current?.setLayer?.(layer, layers[layer]);
   }, [layers]);
 
+  useEffect(() => {
+    viewerRef.current?.setCut?.(cutShown ? "four-chamber" : null);
+  }, [cutShown]);
+
   const selected = structures.find((s) => s.id === selectedId);
   const inspected = structures.find((s) => s.id === inspectedId);
   const ready = state === "ready";
@@ -347,7 +354,7 @@ export default function HeartViewport({
               </p>
               <p className="hx-section-source">
                 {variant === "realism"
-                  ? "Whole heart cut; one flat tissue colour, no tissue layers. Interior anatomy is constructed."
+                  ? "Whole heart cut; cut faces coloured by tissue: muscle, fat, arteries (pink), veins (violet), valves and chordae (ivory). Interior anatomy is constructed."
                   : "Cut face computed from the donor surface; one flat colour, no tissue layers."}
               </p>
             </div>
@@ -427,6 +434,15 @@ export default function HeartViewport({
                         {LAYER_LABELS[layer]}
                       </button>
                     ))}
+                    <button
+                      type="button"
+                      aria-pressed={fourChamber}
+                      data-testid="hx-cut-four-chamber"
+                      onClick={() => setFourChamber((on) => !on)}
+                      title="Cut the heart along its long axis through all four chambers"
+                    >
+                      Four-chamber cut
+                    </button>
                   </div>
                 </>
               )}

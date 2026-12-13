@@ -227,8 +227,9 @@ export function HeartExplorer({ manifest: fixedManifest = HEART_MANIFEST, Viewpo
                       <>
                         The whole heart is cut across the left ventricle&apos;s long axis,{" "}
                         {describeSectionPosition(sectionMm).toLowerCase()}, showing the constructed interior: muscles,
-                        septa, valves and chordae. The cut face is drawn in one flat tissue colour and does not separate
-                        myocardium, fat or vessel walls. Move the plane with the slider in the view.
+                        septa, valves and chordae. The cut faces are coloured by tissue (muscle, epicardial fat, coronary arteries
+                        and veins, valves, chordae); the walls of the great vessels share the muscle colour. Move the
+                        plane with the slider in the view.
                       </>
                     ) : (
                       <>

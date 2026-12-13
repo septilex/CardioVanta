@@ -164,6 +164,7 @@ export async function buildAll() {
 
   const pieces = [];
 
+  fillVoids(grid, inner.field);
   const rawWall = await extract(grid, inner.field, { label: inner.label, smooth: 10 });
   // Structure boundaries: label noise removed, then the surface is cut along smooth curves (isoSplit), so each
   // structure's edge (and the selection outline drawn around it) is a smooth line, not a staircase of triangles.
@@ -237,7 +238,7 @@ export async function buildAll() {
     const merged = mergeMeshes(parts);
     pieces.push({
       structure,
-      attributes: { POSITION: merged.positions, NORMAL: merged.normals, COLOR_0: bakeColours(grid, occ, merged.positions, merged.normals, () => structure.tissue) },
+      attributes: { POSITION: merged.positions, NORMAL: merged.normals, COLOR_0: valveColours(bakeColours(grid, occ, merged.positions, merged.normals, () => structure.tissue), merged.edge) },
       index: merged.index,
       // closed -> open (valve leaflets swing open; chordae follow their leaflet ends): driven by the beat in the viewer
       ...(merged.delta ? { targets: [merged.delta] } : {}),
@@ -245,6 +246,63 @@ export async function buildAll() {
   }
 
   await write(pieces);
+}
+
+/**
+ * Fills small sealed pockets of free space inside the wall (gaps closed off between trabeculae, or bubbles left by the
+ * smooth union): they would be inner surfaces no one can reach, and specks in a section's cut face. Free-space
+ * components smaller than VOID_MAX_MM3 (6-connected) become wall. The cavities, lumens and exterior are far larger.
+ */
+const VOID_MAX_MM3 = 60;
+function fillVoids(grid, field) {
+  const { nx, ny, nz, size } = grid;
+  const seen = new Uint8Array(size);
+  const queue = new Int32Array(size);
+  const maxVoxels = VOID_MAX_MM3 / grid.h ** 3;
+  let filled = 0, pockets = 0;
+  for (let s = 0; s < size; s++) {
+    if (seen[s] || field[s] < 0) continue;
+    let head = 0, tail = 0;
+    queue[tail++] = s;
+    seen[s] = 1;
+    while (head < tail) {
+      const i = queue[head++];
+      const x = i % nx;
+      const y = ((i - x) / nx) % ny;
+      const z = (i - x - y * nx) / (nx * ny);
+      for (const [ok, j] of [[x > 0, i - 1], [x < nx - 1, i + 1], [y > 0, i - nx], [y < ny - 1, i + nx], [z > 0, i - nx * ny], [z < nz - 1, i + nx * ny]]) {
+        if (ok && !seen[j] && field[j] >= 0) {
+          seen[j] = 1;
+          queue[tail++] = j;
+        }
+      }
+    }
+    if (tail <= maxVoxels) {
+      for (let k = 0; k < tail; k++) field[queue[k]] = -0.25;
+      filled += tail;
+      pockets++;
+    }
+  }
+  log(`sealed pockets filled: ${pockets} (${(filled * grid.h ** 3).toFixed(0)} mm3)`);
+}
+
+/**
+ * Leaflet colour across the leaflet (edge: 0 at the hinge, 1 at the free edge): a little pinker at the hinge, where
+ * muscle and blood show through, and paler and lighter toward the thin, slightly translucent free edge.
+ */
+function valveColours(colours, edge) {
+  if (!edge) return colours;
+  const hinge = [0.62, 0.36, 0.31];
+  const rim = [0.78, 0.7, 0.6];
+  for (let v = 0; v < edge.length; v++) {
+    const h = 0.45 * (1 - smoothstep(0, 0.28, edge[v]));
+    const e = 0.4 * smoothstep(0.7, 1, edge[v]);
+    for (let c = 0; c < 3; c++) {
+      const x = colours[4 * v + c] / 255;
+      colours[4 * v + c] = Math.round(255 * (x * (1 - h - e) + hinge[c] * x * 1.1 * h + rim[c] * e));
+    }
+  }
+  return colours;
 }
 
 /**
@@ -355,16 +413,18 @@ export function mergeMeshes(parts) {
   const iCount = parts.reduce((s, p) => s + p.index.length, 0);
   const positions = new Float32Array(vCount * 3), normals = new Float32Array(vCount * 3), index = new Uint32Array(iCount);
   const delta = parts.some((p) => p.delta) ? new Float32Array(vCount * 3) : null;
+  const edge = parts.some((p) => p.edge) ? new Float32Array(vCount) : null;
   let vo = 0, io = 0;
   for (const p of parts) {
     positions.set(p.positions, vo * 3);
     normals.set(p.normals, vo * 3);
     if (delta && p.delta) delta.set(p.delta, vo * 3);
+    if (edge && p.edge) edge.set(p.edge, vo);
     for (let i = 0; i < p.index.length; i++) index[io + i] = p.index[i] + vo;
     vo += p.positions.length / 3;
     io += p.index.length;
   }
-  return { positions, normals, index, ...(delta ? { delta } : {}) };
+  return { positions, normals, index, ...(delta ? { delta } : {}), ...(edge ? { edge } : {}) };
 }
 
 async function write(pieces) {
