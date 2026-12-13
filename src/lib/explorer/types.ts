@@ -60,17 +60,25 @@ export interface AnatomyStructure {
  * Where a model's left-ventricular long axis and four-chamber plane are, in its own model frame. The HRA, v1 and v2
  * models share lvSection.ts and realism/cuts.ts; anatomy v3 (a different source heart) carries its own in the manifest.
  */
+/** A whole-heart cut: the plane through pointM with normal toward the removed side (and the camera). */
+export interface CutFrame {
+  normal: [number, number, number];
+  pointM: [number, number, number];
+  targetM: [number, number, number];
+  distanceM: number;
+  offMm: number;
+}
+
+/** The whole-heart cuts; short-axis and valve-plane exist only when the model frame provides them (anatomy v3). */
+export type CutPlane = "four-chamber" | "short-axis" | "valve-plane";
+
 export interface ModelFrame {
   apexM: [number, number, number];
   baseCentreM: [number, number, number];
   extentMm: number;
-  fourChamber: {
-    normal: [number, number, number];
-    pointM: [number, number, number];
-    targetM: [number, number, number];
-    distanceM: number;
-    offMm: number;
-  };
+  fourChamber: CutFrame;
+  shortAxis?: CutFrame;
+  valvePlane?: CutFrame;
 }
 
 export interface SourceLabel {
@@ -254,7 +262,7 @@ export interface HeartViewer {
   /** The realism heart's beat (no effect on the HRA heart): play or pause, speed, or back to the resting pose. */
   /** `phase` (0 to 1, paused there) is for review captures. */
   /** The realism heart's whole-heart cut (four-chamber long axis), or none. Ignored while inspecting. */
-  setCut?(plane: "four-chamber" | null): void;
+  setCut?(plane: CutPlane | null): void;
   setBeat?(change: { playing?: boolean; speed?: number; rest?: boolean; phase?: number }): void;
   /** Realism heart only: shows or hides one group of blood-flow particles (chambers and great vessels, or coronary). */
   setFlow?(group: "chambers" | "coronary", on: boolean): void;

@@ -229,8 +229,8 @@ export function HeartExplorer({ manifest: fixedManifest = HEART_MANIFEST, Viewpo
                 <h2 id="hx-details-title">{selected.name}</h2>
                 {mode === "inspecting" && (
                   <p className="hx-details-note" data-inspect-note="">
-                    Shown in place, exactly where it sits in the donor heart; the other structures are faded so you can
-                    see it whole. Rotate and zoom to examine it.
+                    Shown in place, exactly where it sits in the {anatomy ? "model" : "donor heart"}; the other structures
+                    are faded so you can see it whole. Rotate and zoom to examine it.
                   </p>
                 )}
                 {mode === "sectioning" && sectionMm !== null && (
@@ -246,7 +246,7 @@ export function HeartExplorer({ manifest: fixedManifest = HEART_MANIFEST, Viewpo
                     ) : (
                       <>
                         Cut across its long axis, {describeSectionPosition(sectionMm).toLowerCase()}. The cut face is
-                        computed from the donor surface and drawn in one flat colour: the model has a single surface for
+                        computed from the {anatomy ? "model's" : "donor"} surface and drawn in one flat colour: the model has a single surface for
                         the whole wall, so the cut does not show separate tissue layers such as myocardium, endocardium
                         or epicardium. Move the plane with the slider in the view.
                       </>

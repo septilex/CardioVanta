@@ -40,7 +40,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { LV_SECTION, clampSectionMm, longAxisToApex } from "../lvSection";
-import type { AnatomyStructure, HeartViewer, LabelAnchor, ModelFrame, ViewerLayer, ViewerOptions } from "../types";
+import type { AnatomyStructure, CutFrame, CutPlane, HeartViewer, LabelAnchor, ModelFrame, ViewerLayer, ViewerOptions } from "../types";
 import {
   AnchorFinder,
   SelectionAnchor,
@@ -219,7 +219,9 @@ export class HeartViewerEngine implements HeartViewer {
   /** A section requested before the model finished loading. */
   private pendingSection: number | null = null;
   /** The realism heart's four-chamber (long-axis) cut: wanted or not, and where its plane is now (mm beyond the cut). */
+  /** Whether a whole-heart cut is on, and which plane (four-chamber unless the model frame offers others). */
   private fourChamber = false;
+  private cutPlane: CutPlane = "four-chamber";
   private fourChamberNow: number = FOUR_CHAMBER.offMm;
   /**
    * The cut last measured from the geometry (slice.ts), with the plane position it was measured at, so the slice is
@@ -360,14 +362,27 @@ export class HeartViewerEngine implements HeartViewer {
     this.requestRender();
   }
 
-  /** The realism heart's whole-heart cut (four-chamber long axis), or none. Ignored while inspecting. */
-  setCut(plane: "four-chamber" | null): void {
-    const want = plane === "four-chamber" && !!this.cut && this.options.variant === "realism" && !this.inspectedId;
-    if (want === this.fourChamber) return;
-    this.fourChamber = want;
-    this.container.dataset.cut = want ? "four-chamber" : "none";
+  /** The plane of the current whole-heart cut (the four-chamber plane unless the frame offers the one chosen). */
+  private cutFrame(): CutFrame {
+    const frame = this.modelFrame;
+    return (this.cutPlane === "short-axis" ? frame.shortAxis : this.cutPlane === "valve-plane" ? frame.valvePlane : undefined) ?? frame.fourChamber;
+  }
+
+  /** The realism heart's whole-heart cut (four-chamber long axis; anatomy v3 also short-axis and valve plane), or none. Ignored while inspecting. */
+  setCut(plane: CutPlane | null): void {
+    const offered = plane === "four-chamber" || (plane === "short-axis" && !!this.modelFrame.shortAxis) || (plane === "valve-plane" && !!this.modelFrame.valvePlane);
+    const want = offered && !!this.cut && this.options.variant === "realism" && !this.inspectedId;
+    const switching = want && this.fourChamber && plane !== this.cutPlane;
+    if (want === this.fourChamber && !switching) return;
     if (want) {
-      const fc = this.modelFrame.fourChamber;
+      this.cutPlane = plane!;
+      // Another plane: it sweeps in from outside like the first.
+      if (switching) this.fourChamberNow = this.cutFrame().offMm;
+    }
+    this.fourChamber = want;
+    this.container.dataset.cut = want ? plane! : "none";
+    if (want) {
+      const fc = this.cutFrame();
       const target = new Vector3(...fc.targetM);
       this.moveCamera(
         { target, spherical: new Spherical().setFromVector3(new Vector3(...fc.normal).multiplyScalar(fc.distanceM)) },
@@ -441,6 +456,7 @@ export class HeartViewerEngine implements HeartViewer {
 
   private applyLayers() {
     for (const part of this.parts.values()) part.group.visible = !this.hiddenCategories.has(part.structure.category);
+    this.cut?.syncVisibility();
     this.container.dataset.hiddenLayers = [...this.hiddenCategories].join(" ") || "none";
     // A hidden structure cannot stay selected.
     const selected = this.selectedId ? this.parts.get(this.selectedId) : undefined;
@@ -885,6 +901,7 @@ export class HeartViewerEngine implements HeartViewer {
         radius: sphere.radius,
         capGroups,
       });
+      this.cut.syncVisibility();
       this.scene.add(this.cut.group);
       return;
     }
@@ -944,7 +961,7 @@ export class HeartViewerEngine implements HeartViewer {
     const cut = this.cut;
     const part = this.parts.get(LV_SECTION.structureId);
     if (!cut || !part) return false;
-    if (this.fourChamber || this.fourChamberNow < this.modelFrame.fourChamber.offMm) return this.stepFourChamber(dt);
+    if (this.fourChamber || this.fourChamberNow < this.cutFrame().offMm) return this.stepFourChamber(dt);
     if (this.sectionTarget === null && !cut.isActive) return false;
     const target = this.sectionTarget ?? this.sectionOffMm;
     const { mm: now, moving } = stepSectionPlane(this.sectionNow, target, dt, this.reducedMotion);
@@ -971,7 +988,7 @@ export class HeartViewerEngine implements HeartViewer {
   /** Sweeps the four-chamber plane in (or out) from the viewer's side; the cut face points at nothing in the ID render. */
   private stepFourChamber(dt: number): boolean {
     const cut = this.cut!;
-    const fc = this.modelFrame.fourChamber;
+    const fc = this.cutFrame();
     const target = this.fourChamber ? 0 : fc.offMm;
     const { mm: now, moving } = stepSectionPlane(this.fourChamberNow, target, dt, this.reducedMotion, 140);
     this.fourChamberNow = now;

@@ -843,3 +843,10 @@ div.hx-details-source p {
   font-size: 0.8em;
   white-space: nowrap;
 }
+/* Anatomy v3: four layers and three cuts wrap onto a second row instead of running under the view controls. */
+.hx-toolbar--static {
+  flex-wrap: wrap;
+}
+.hx-toolbar--static .hx-flow {
+  flex: 0 1 auto;
+}

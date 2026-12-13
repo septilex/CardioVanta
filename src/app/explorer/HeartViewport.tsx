@@ -18,7 +18,7 @@ const LAYERS: Layer[] = ["fat", "coronary", "conduction", "pericardium"];
 const LAYER_LABELS: Record<Layer, string> = {
   fat: "Epicardial fat",
   coronary: "Coronary vessels",
-  conduction: "Conduction",
+  conduction: "Conduction (schematic)",
   pericardium: "Pericardium",
 };
 /** The structure categories each layer holds; a layer is offered only when the model has some of them. */
@@ -31,6 +31,7 @@ const LAYER_HOLDS: Record<Layer, string[]> = {
 import type {
   AnatomyStructure,
   BeatState,
+  CutPlane,
   HeartViewer,
   HeartViewerFactory,
   LabelAnchor,
@@ -130,12 +131,14 @@ export default function HeartViewport({
   /** Which groups of blood-flow particles the realism heart shows. */
   const [flow, setFlow] = useState<Record<FlowGroup, boolean>>({ chambers: false, coronary: false });
   /** The realism heart's optional layers (shown by default). */
-  // The pericardium (anatomy v3) starts hidden so the heart itself is seen first.
-  const [layers, setLayers] = useState<Record<Layer, boolean>>({ fat: true, coronary: true, conduction: true, pericardium: false });
+  // The pericardium and the schematic conduction system (anatomy v3) start hidden so the heart itself is seen first.
+  const [layers, setLayers] = useState<Record<Layer, boolean>>({ fat: true, coronary: true, conduction: false, pericardium: false });
   const offeredLayers = LAYERS.filter((layer) => structures.some((s) => LAYER_HOLDS[layer].includes(s.category)));
-  /** The realism heart's four-chamber cut (whole-heart view only; it comes back after an inspection). */
-  const [fourChamber, setFourChamber] = useState(false);
+  /** The realism heart's whole-heart cut (whole-heart view only; it comes back after an inspection). */
+  const [cutPlane, setCutPlane] = useState<CutPlane | null>(null);
+  const fourChamber = cutPlane !== null;
   const cutShown = fourChamber && !inspectedId;
+  const toggleCut = (plane: CutPlane) => setCutPlane((now) => (now === plane ? null : plane));
   /** The toolbar's overflow drawer (layers, cut), and whether the section panel shows its full description. */
   const [moreOpen, setMoreOpen] = useState(false);
   const [sectionDetails, setSectionDetails] = useState(false);
@@ -320,8 +323,8 @@ export default function HeartViewport({
   }, [layers]);
 
   useEffect(() => {
-    viewerRef.current?.setCut?.(cutShown ? "four-chamber" : null);
-  }, [cutShown]);
+    viewerRef.current?.setCut?.(cutShown ? cutPlane : null);
+  }, [cutShown, cutPlane]);
 
   const selected = structures.find((s) => s.id === selectedId);
   const inspected = structures.find((s) => s.id === inspectedId);
@@ -525,6 +528,7 @@ export default function HeartViewport({
                         type="button"
                         aria-pressed={layers[layer]}
                         data-testid={`hx-layer-${layer}`}
+                      title={layer === "conduction" ? "Conduction system: schematic placement from references" : undefined}
                         onClick={() => setLayers((now) => ({ ...now, [layer]: !now[layer] }))}
                       >
                         {LAYER_LABELS[layer]}
@@ -535,9 +539,9 @@ export default function HeartViewport({
                     <span className="hx-flow-title">Cut</span>
                     <button
                       type="button"
-                      aria-pressed={fourChamber}
+                      aria-pressed={cutPlane === "four-chamber"}
                       data-testid="hx-cut-four-chamber"
-                      onClick={() => setFourChamber((on) => !on)}
+                      onClick={() => toggleCut("four-chamber")}
                       title="Cut the heart along its long axis through all four chambers"
                     >
                       Four-chamber
@@ -564,6 +568,7 @@ export default function HeartViewport({
                       type="button"
                       aria-pressed={layers[layer]}
                       data-testid={`hx-layer-${layer}`}
+                      title={layer === "conduction" ? "Conduction system: schematic placement from references" : undefined}
                       onClick={() => setLayers((now) => ({ ...now, [layer]: !now[layer] }))}
                     >
                       {LAYER_LABELS[layer]}
@@ -575,13 +580,35 @@ export default function HeartViewport({
                 <span className="hx-flow-title">Cut</span>
                 <button
                   type="button"
-                  aria-pressed={fourChamber}
+                  aria-pressed={cutPlane === "four-chamber"}
                   data-testid="hx-cut-four-chamber"
-                  onClick={() => setFourChamber((on) => !on)}
+                  onClick={() => toggleCut("four-chamber")}
                   title="Cut the heart along its long axis through all four chambers"
                 >
                   Four-chamber
                 </button>
+                {frame?.shortAxis && (
+                  <button
+                    type="button"
+                    aria-pressed={cutPlane === "short-axis"}
+                    data-testid="hx-cut-short-axis"
+                    onClick={() => toggleCut("short-axis")}
+                    title="Cut across both ventricles at the papillary muscles, seen from the base"
+                  >
+                    Short-axis
+                  </button>
+                )}
+                {frame?.valvePlane && (
+                  <button
+                    type="button"
+                    aria-pressed={cutPlane === "valve-plane"}
+                    data-testid="hx-cut-valve-plane"
+                    onClick={() => toggleCut("valve-plane")}
+                    title="Remove the atria and the arterial roots to show the four valves from above"
+                  >
+                    Valve plane
+                  </button>
+                )}
               </div>
             </div>
           )}

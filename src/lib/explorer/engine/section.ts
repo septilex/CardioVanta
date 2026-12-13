@@ -140,6 +140,8 @@ export class SectionCut {
   private readonly caps: { mesh: Mesh<PlaneGeometry, Material>; material: MeshLambertMaterial }[] = [];
   private readonly capIdMaterial: MeshBasicMaterial;
   private readonly countMaterials: MeshBasicMaterial[];
+  /** Each stencil pass with the mesh it counts, so a hidden structure (a layer switched off) leaves no cut face. */
+  private readonly passes: { pass: Mesh; source: Mesh }[] = [];
   private readonly targets: SectionTargets;
   private readonly capOrientation = new Quaternion();
   private active = false;
@@ -185,6 +187,7 @@ export class SectionCut {
           pass.frustumCulled = false;
           pass.raycast = () => {}; // never picked
           this.group.add(pass);
+          this.passes.push({ pass, source: mesh });
         }
       }
     });
@@ -238,6 +241,11 @@ export class SectionCut {
       this.group.add(cap);
       this.caps.push({ mesh: cap, material });
     });
+  }
+
+  /** Stencil passes follow their meshes' visibility (and their structure group's): hidden structures are not capped. */
+  syncVisibility(): void {
+    for (const { pass, source } of this.passes) pass.visible = source.visible && source.parent?.visible !== false;
   }
 
   /** The ID colour the cut faces use in the ID render (linear RGB), e.g. none for a whole-heart cut. */
