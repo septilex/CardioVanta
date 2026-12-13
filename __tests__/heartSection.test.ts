@@ -162,8 +162,8 @@ describe('SectionCut: scope and stencil set-up', () => {
     const other = new MeshPhysicalMaterial();
     const cut = new SectionCut({
       meshes: [mesh],
-      material,
-      idMaterial,
+      materials: [material],
+      idMaterials: [idMaterial],
       idColour: idMaterial.color,
       centre: new Vector3(),
       radius: 0.035,
@@ -285,8 +285,8 @@ describe('sectionHit: what a view ray shows with the plane on', () => {
   const { cut } = (() => {
     const c = new SectionCut({
       meshes: [mesh],
-      material: new MeshPhysicalMaterial(),
-      idMaterial: new MeshBasicMaterial(),
+      materials: [new MeshPhysicalMaterial()],
+      idMaterials: [new MeshBasicMaterial()],
       idColour: new Color(),
       centre: new Vector3(),
       radius: 0.035,

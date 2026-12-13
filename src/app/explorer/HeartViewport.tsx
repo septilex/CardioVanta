@@ -315,7 +315,11 @@ export default function HeartViewport({
                 <span>{describeSectionPosition(sectionMm)}</span>
                 <span className="hx-section-shape">{currentShape ? describeSectionShape(currentShape) : "\u00a0"}</span>
               </p>
-              <p className="hx-section-source">Cut face computed from the donor surface; one flat colour, no tissue layers.</p>
+              <p className="hx-section-source">
+                {variant === "realism"
+                  ? "Whole heart cut; one flat tissue colour, no tissue layers. Interior anatomy is constructed."
+                  : "Cut face computed from the donor surface; one flat colour, no tissue layers."}
+              </p>
             </div>
           )}
           <div className="hx-controls" role="group" aria-label="View controls">

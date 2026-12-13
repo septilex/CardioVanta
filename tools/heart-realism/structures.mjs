@@ -32,7 +32,7 @@ export const TISSUE = {
   cardiacVein: { tint: "#4f3f72", variation: 0.04 },
   valve: { tint: "#e8d3bf", variation: 0.05 },
   papillary: { tint: "#83332d", variation: 0.06 },
-  chorda: { tint: "#efe4d6", variation: 0.03 },
+  chorda: { tint: "#dccbb6", variation: 0.04 },
   endocardium: { tint: "#8a3631", variation: 0.06 },
 };
 

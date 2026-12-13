@@ -55,7 +55,7 @@ import { structureColour } from "./palette";
 import { decodePickId, encodePickId } from "./pickId";
 import { LOOK, darkensInnerWalls, keyLightDirection, materialSettings } from "./look";
 import { SelectionOutline } from "./outline";
-import { SectionCut, maskByCutFace, sectionHit, stepSectionPlane } from "./section";
+import { REALISM_CUT_FACE_COLOUR, SectionCut, maskByCutFace, sectionHit, stepSectionPlane } from "./section";
 import { sliceMesh } from "./slice";
 import { tissueMaterial } from "./realism/tissue";
 import { SELECTION, dimmedLinear, outlineRadiusPx, outlineRect, outlineWidthPx } from "./selection";
@@ -181,6 +181,8 @@ export class HeartViewerEngine implements HeartViewer {
    * move while the plane stays put.
    */
   private measured: { mm: number; record: Record<string, unknown>; inside: Vector3 | null } | null = null;
+  /** The geometry sections are measured on (sectionGeometry), built once. */
+  private sliceSource?: { positions: ArrayLike<number>; index: ArrayLike<number> | null };
   private readonly axisToApex = new Vector3(...longAxisToApex());
   /** A pointer or wheel gesture is in progress on the controls. */
   private interacting = false;
@@ -582,7 +584,7 @@ export class HeartViewerEngine implements HeartViewer {
       });
     }
     this.scene.add(model);
-    this.setUpSection();
+    this.setUpSection(model);
 
     const box = new Box3().setFromObject(model);
     const bounds = box.getBoundingSphere(new Sphere());
@@ -605,14 +607,32 @@ export class HeartViewerEngine implements HeartViewer {
    * The left ventricle's cross-section (section.ts). Only set up when the ventricle's mesh is the one the long axis was
    * measured on (lvSection.ts); otherwise the section is simply not offered by the engine.
    */
-  private setUpSection() {
+  private setUpSection(model: Group) {
     const part = this.parts.get(LV_SECTION.structureId);
-    const meshes = (part?.group.children ?? []) as Mesh[];
-    if (!part || meshes.length !== 1 || meshes[0].name !== LV_SECTION.mesh) return;
+    if (!part) return;
+    if (this.options.variant === "realism") {
+      // The whole realism heart is cut along the ventricle's short axis (section.ts): every structure is clipped, and
+      // every closed surface (all but the valve leaflets, which are open sheets) is counted for the cap.
+      const parts = [...this.parts.values()];
+      const sphere = new Box3().setFromObject(model).getBoundingSphere(new Sphere());
+      this.cut = new SectionCut({
+        meshes: parts.filter((p) => p.structure.category !== "valve").flatMap((p) => p.group.children as Mesh[]),
+        materials: parts.map((p) => p.material),
+        idMaterials: parts.map((p) => p.idMaterial),
+        idColour: part.idMaterial.color,
+        centre: sphere.center,
+        radius: sphere.radius,
+        capColour: REALISM_CUT_FACE_COLOUR,
+      });
+      this.scene.add(this.cut.group);
+      return;
+    }
+    const meshes = part.group.children as Mesh[];
+    if (meshes.length !== 1 || meshes[0].name !== LV_SECTION.mesh) return;
     this.cut = new SectionCut({
       meshes,
-      material: part.material,
-      idMaterial: part.idMaterial,
+      materials: [part.material],
+      idMaterials: [part.idMaterial],
       idColour: part.idMaterial.color,
       centre: part.sphere.center,
       radius: part.sphere.radius,
@@ -650,7 +670,9 @@ export class HeartViewerEngine implements HeartViewer {
       delete this.container.dataset.section;
       this.options.callbacks.onSection?.(null);
     }
-    for (const other of this.parts.values()) if (other !== part) maskByCutFace(other.material, showing);
+    // Ghosts are kept off the cut face; the realism heart has no ghosts while sectioned (it is cut whole).
+    const realism = this.options.variant === "realism";
+    for (const other of this.parts.values()) if (other !== part) maskByCutFace(other.material, showing && !realism);
     return moving;
   }
 
@@ -673,18 +695,52 @@ export class HeartViewerEngine implements HeartViewer {
     });
   }
 
+  /**
+   * The closed surface the cut is measured on: the ventricle's own mesh, or for the realism heart its whole wall (the
+   * pieces of the one extracted wall surface, welded back together where they were split into structures).
+   */
+  private sectionGeometry(part: Part): { positions: ArrayLike<number>; index: ArrayLike<number> | null } {
+    if (this.sliceSource) return this.sliceSource;
+    if (this.options.variant !== "realism") {
+      const geometry = (part.group.children[0] as Mesh).geometry;
+      return (this.sliceSource = { positions: geometry.getAttribute("position").array, index: geometry.getIndex()?.array ?? null });
+    }
+    const wall = new Set(["chamber", "great-vessel", "internal"]);
+    const meshes = [...this.parts.values()]
+      .filter((p) => wall.has(p.structure.category) && p.structure.tissue !== "chorda")
+      .flatMap((p) => p.group.children as Mesh[]);
+    const weld = new Map<string, number>();
+    const positions: number[] = [];
+    const index: number[] = [];
+    for (const mesh of meshes) {
+      const position = mesh.geometry.getAttribute("position");
+      const local: number[] = [];
+      for (let i = 0; i < position.count; i++) {
+        const x = position.getX(i);
+        const y = position.getY(i);
+        const z = position.getZ(i);
+        const key = `${x},${y},${z}`;
+        let k = weld.get(key);
+        if (k === undefined) {
+          k = positions.length / 3;
+          weld.set(key, k);
+          positions.push(x, y, z);
+        }
+        local.push(k);
+      }
+      const source = mesh.geometry.getIndex();
+      const count = source ? source.count : position.count;
+      for (let i = 0; i < count; i++) index.push(local[source ? source.getX(i) : i]);
+    }
+    return (this.sliceSource = { positions: new Float32Array(positions), index: new Uint32Array(index) });
+  }
+
   private sliceSection(cut: SectionCut, part: Part) {
-    const mesh = part.group.children[0] as Mesh;
-    const geometry = mesh.geometry;
+    const geometry = this.sectionGeometry(part);
     const n = cut.plane.normal;
     // The plane in the mesh's own space (its group only ever translates).
     const constant = cut.plane.constant + n.dot(part.group.position);
-    const result = sliceMesh(
-      geometry.getAttribute("position").array,
-      geometry.getIndex()?.array ?? null,
-      [n.x, n.y, n.z],
-      constant
-    );
+    const result = sliceMesh(geometry.positions, geometry.index, [n.x, n.y, n.z], constant);
     const mm2 = (area: number) => Math.round(area * 1e6 * 100) / 100;
     const shape = {
       mm: Math.round(this.sectionNow * 100) / 100,
@@ -986,10 +1042,12 @@ export class HeartViewerEngine implements HeartViewer {
     for (const part of this.parts.values()) {
       const id = part.structure.id;
       const wantSelected = id === this.selectedId ? 1 : 0;
-      const wantDimmed = this.selectedId && !wantSelected ? 1 : 0;
+      // The realism heart is sectioned whole: while its section is shown nothing is faded or dimmed (section.ts).
+      const wholeCut = this.options.variant === "realism" && this.sectionTarget !== null;
+      const wantDimmed = this.selectedId && !wantSelected && !wholeCut ? 1 : 0;
       // An inspected structure is shown exactly where it sits in the donor heart: no selection lift.
       const wantLift = wantSelected && !this.inspectedId ? 1 : 0;
-      const wantGhost = ghostTarget(id, this.inspectedId);
+      const wantGhost = wholeCut ? 0 : ghostTarget(id, this.inspectedId);
       let m: boolean;
       [part.selected, m] = settle(part.selected, wantSelected, blend);
       moving ||= m;

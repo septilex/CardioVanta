@@ -222,10 +222,21 @@ export function HeartExplorer({ manifest: fixedManifest = HEART_MANIFEST, Viewpo
                 )}
                 {mode === "sectioning" && sectionMm !== null && (
                   <p className="hx-details-note" data-section-note="">
-                    Cut across its long axis, {describeSectionPosition(sectionMm).toLowerCase()}. The cut face is
-                    computed from the donor surface and drawn in one flat colour: the model has a single surface for
-                    the whole wall, so the cut does not show separate tissue layers such as myocardium, endocardium or
-                    epicardium. Move the plane with the slider in the view.
+                    {realism ? (
+                      <>
+                        The whole heart is cut across the left ventricle&apos;s long axis,{" "}
+                        {describeSectionPosition(sectionMm).toLowerCase()}, showing the constructed interior: muscles,
+                        septa, valves and chordae. The cut face is drawn in one flat tissue colour and does not separate
+                        myocardium, fat or vessel walls. Move the plane with the slider in the view.
+                      </>
+                    ) : (
+                      <>
+                        Cut across its long axis, {describeSectionPosition(sectionMm).toLowerCase()}. The cut face is
+                        computed from the donor surface and drawn in one flat colour: the model has a single surface for
+                        the whole wall, so the cut does not show separate tissue layers such as myocardium, endocardium
+                        or epicardium. Move the plane with the slider in the view.
+                      </>
+                    )}
                   </p>
                 )}
                 {selected.note && <p className="hx-details-note">{selected.note}</p>}

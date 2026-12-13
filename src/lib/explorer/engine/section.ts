@@ -17,6 +17,11 @@
  *
  * The cut face does not distinguish tissue layers: the model has one surface for the whole wall, so the face is one
  * colour and says nothing about myocardium, endocardium or epicardium.
+ *
+ * The realism heart (variant "realism") is cut whole: its surfaces are split into structures but together they are
+ * closed (the walls are one extracted surface; fat, vessels and chordae are closed surfaces of their own), so the same
+ * stencil count works over all of them at once. Only the valve leaflets, which are open sheets, are clipped without
+ * being counted. Its cut face uses a tissue colour instead of the neutral one.
  */
 import {
   AlwaysStencilFunc,
@@ -47,6 +52,8 @@ import {
 
 /** The cut face's colour: a neutral warm stone, distinct from every structure colour and from the selection outline. */
 export const CUT_FACE_COLOUR = "#c8bdb2";
+/** The realism heart's cut face: cut myocardium, a little paler and flatter than the wet outer surface. */
+export const REALISM_CUT_FACE_COLOUR = "#9a4a42";
 
 /** Plane constant that keeps everything (the plane sits far beyond the model). */
 const PARKED = 1e6;
@@ -89,16 +96,18 @@ export function maskByCutFace(material: Material, on: boolean): void {
 }
 
 export interface SectionTargets {
-  /** The left ventricle's meshes (sharing their geometry with the stencil passes; nothing is copied). */
+  /** The closed meshes counted for the cap (sharing their geometry with the stencil passes; nothing is copied). */
   meshes: Mesh[];
-  /** Its shaded material and its flat ID material (label anchors, outline): both get the clipping plane. */
-  material: Material;
-  idMaterial: Material;
+  /** Shaded materials and flat ID materials (label anchors, outline) that get the clipping plane. */
+  materials: Material[];
+  idMaterials: Material[];
   /** The ID colour (linear RGB) the cut face uses in the ID render, so a label can point at the cut face. */
   idColour: Color;
-  /** Centre and radius of the ventricle (model space), used to size the cap so it always covers the cut. */
+  /** Centre and radius of what is cut (model space), used to size the cap so it always covers the cut. */
   centre: Vector3;
   radius: number;
+  /** The cut face's colour (CUT_FACE_COLOUR unless given). */
+  capColour?: string;
 }
 
 export class SectionCut {
@@ -119,10 +128,12 @@ export class SectionCut {
     this.group.name = "lv-section";
     this.group.visible = false;
     const planes = [this.plane];
-    targets.material.clippingPlanes = planes;
-    // Shadows follow the cut: the removed part casts none.
-    targets.material.clipShadows = true;
-    targets.idMaterial.clippingPlanes = planes;
+    for (const material of targets.materials) {
+      material.clippingPlanes = planes;
+      // Shadows follow the cut: the removed part casts none.
+      material.clipShadows = true;
+    }
+    for (const material of targets.idMaterials) material.clippingPlanes = planes;
 
     const counter = (side: typeof FrontSide | typeof BackSide, op: typeof IncrementWrapStencilOp | typeof DecrementWrapStencilOp) =>
       new MeshBasicMaterial({
@@ -163,7 +174,7 @@ export class SectionCut {
       stencilZPass: KeepStencilOp,
     } as const;
     this.capMaterial = new MeshLambertMaterial({
-      color: CUT_FACE_COLOUR,
+      color: targets.capColour ?? CUT_FACE_COLOUR,
       side: DoubleSide,
       // Wins exact depth ties with the wall where they meet, so the edge of the cut cannot flicker.
       polygonOffset: true,

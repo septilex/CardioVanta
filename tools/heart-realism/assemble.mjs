@@ -5,8 +5,9 @@ import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { COMPONENTS, ROOT, fatField, heartGrid, loadSource, log, occlusionField, vesselKey, wallField } from "./stages.mjs";
 import { coronaryTree } from "./coronary.mjs";
+import { GEO_MM, INTERNAL, INTERNAL_BASE, cavityLabels, interiorFrame, interiorWall, internalStructure, valveMeshes } from "./internal.mjs";
 import { tube } from "./lib/paths.mjs";
-import { surfaceNets } from "./lib/field.mjs";
+import { edt, surfaceNets } from "./lib/field.mjs";
 import { writeGlb } from "./lib/glb.mjs";
 import { adjacency, dropSmallComponents, simplify, splitByGroup, taubin, vertexNormals } from "./lib/mesh.mjs";
 import { fbm, worley } from "./lib/noise.mjs";
@@ -122,15 +123,31 @@ export async function buildAll() {
   const { vessels } = coronaryTree(grid, wall.field, source, { apex: LV_APEX_MM, aorticRoot: centroidMm("aortic-root") });
   log(`coronary tree: ${vessels.length} vessels`);
   const fat = fatField(grid, source, wall, vessels);
-  const occ = occlusionField(grid, wall, fat, { vessels: vesselKey(vessels) });
+  const cav = cavityLabels(grid, wall);
+  keepFatOutOfCavities(grid, wall, cav, fat);
+  const frame = interiorFrame(grid, wall.field, cav, vessels, LV_APEX_MM);
+  log("interior frame");
+  const inner = interiorWall(grid, wall, cav, frame, vessels, { v: 3, GEO_MM, COMPONENTS, INTERNAL, vessels: vesselKey(vessels) });
+  const occ = occlusionField(grid, inner, fat, { vessels: vesselKey(vessels), interior: 3 });
   log("fields ready");
 
   const pieces = [];
 
-  const wallSurf = await extract(grid, wall.field, { label: wall.label, smooth: 12 });
+  const wallSurf = await extract(grid, inner.field, { label: inner.label, smooth: 10 });
   log(`wall surface: ${wallSurf.positions.length / 3} vertices, ${wallSurf.index.length / 3} triangles`);
-  const wallStructures = COMPONENTS.map((c) => derivedStructure(c.id));
-  const wallColours = bakeColours(grid, occ, wallSurf.positions, wallSurf.normals, (v) => wallStructures[wallSurf.vlabel[v]]?.tissue ?? "ventricle");
+  const wallStructures = [...COMPONENTS.map((c) => derivedStructure(c.id)), ...INTERNAL.map((_, k) => internalStructure(INTERNAL_BASE + k))];
+  // Surfaces facing a cavity are endocardium (lighter, glossier), unless they belong to a muscle of their own.
+  const OWN_TISSUE = new Set(["papillary", "endocardium"]);
+  const facesCavity = (v) => {
+    const q = [0, 1, 2].map((k) => wallSurf.positions[3 * v + k] + wallSurf.normals[3 * v + k] * 1.2);
+    const ix = q.map((x, k) => Math.round((x - grid.origin[k]) / grid.h));
+    if (ix.some((x, k) => x < 0 || x >= grid.n[k])) return false;
+    return cav.labels[grid.idx(...ix)] !== 255 && cav.depth[grid.idx(...ix)] > 1.5;
+  };
+  const wallColours = bakeColours(grid, occ, wallSurf.positions, wallSurf.normals, (v) => {
+    const tissue = wallStructures[wallSurf.vlabel[v]]?.tissue ?? "ventricle";
+    return !OWN_TISSUE.has(tissue) && facesCavity(v) ? "endocardium" : tissue;
+  });
   const groups = triangleGroups(wallSurf.index, wallSurf.vlabel);
   const split = splitByGroup(
     { POSITION: { data: wallSurf.positions, size: 3 }, NORMAL: { data: wallSurf.normals, size: 3 }, COLOR_0: { data: wallColours, size: 4 } },
@@ -167,7 +184,33 @@ export async function buildAll() {
 
   for (const v of vessels) pieces.push(vesselPiece(grid, occ, v));
 
+  for (const { structure, parts } of valveMeshes(frame)) {
+    const merged = mergeMeshes(parts);
+    pieces.push({
+      structure,
+      attributes: { POSITION: merged.positions, NORMAL: merged.normals, COLOR_0: bakeColours(grid, occ, merged.positions, merged.normals, () => structure.tissue) },
+      index: merged.index,
+    });
+  }
+
   await write(pieces);
+}
+
+/**
+ * Fat is built against the outer surface, overlapping into the wall; where a wall is thinner than that overlap the fat
+ * would show inside a cavity. It is kept at least 0.9 mm clear of every cavity.
+ */
+function keepFatOutOfCavities(grid, wall, cav, fat) {
+  const mask = new Uint8Array(grid.size);
+  for (let i = 0; i < grid.size; i++) mask[i] = cav.labels[i] !== 255 ? 1 : 0;
+  const d = edt(grid, mask);
+  let changed = 0;
+  for (let i = 0; i < grid.size; i++) {
+    if (d[i] > 2 || fat.field[i] >= 0.9 - d[i]) continue;
+    fat.field[i] = 0.9 - d[i];
+    changed++;
+  }
+  log(`fat kept out of cavities (${changed} voxels)`);
 }
 
 /** The left ventricle's apex in the HRA frame (mm): vertex 4070 of the served LV mesh (src/lib/explorer/lvSection.ts). */
@@ -291,6 +334,7 @@ async function write(pieces) {
       "Chambers and great vessels re-meshed from the HRA v1.2 surfaces: smoothed union, walls given thickness, open vessel ends rounded.",
       "Epicardial fat constructed in the grooves (procedural lobulation), kept clear of the pulmonary veins and the vessel crests.",
       "Coronary arteries and cardiac veins: HRA centrelines re-seated on the surface with textbook calibres; missing branches (second diagonal, obtuse marginals, septal origins, several veins) constructed. The HRA 'diagonal branch' follows the left AV groove and is shown as the circumflex.",
+      "Interior constructed from textbook anatomy in a frame measured on the model (cavities, valve openings, ventricular axes): papillary muscles, moderator band, crista terminalis, pectinate muscles, trabeculae carneae, septa, fossa ovalis, coronary ostia, all four valves (closed position) and chordae tendineae.",
       "Vertex colours and ambient occlusion baked procedurally (no scanned or histological textures).",
     ],
     review: { status: "not-reviewed", note: "Not reviewed by an anatomy expert for CardioVanta." },
