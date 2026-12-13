@@ -9,7 +9,12 @@
  * - atrial systole, just before the next ventricular systole: the atria contract a little toward their centre;
  * - the great vessels follow the base only near it; the arch and its branches stay still.
  * The frame (apex, base centre, atrial centre) is measured on the model; amplitudes are textbook orders of magnitude,
- * exaggerated nowhere. Normals are not recomputed (the motion is small).
+ * exaggerated nowhere. Normals are re-derived from the deformation (beatNormal), so the lighting follows the motion.
+ *
+ * One clock (cycle) drives everything: the deformation, the valves (open or closed, which also swing the leaflets in
+ * the viewer) and the blood-flow particles, which never cross a closed valve (flow.ts). Timing at 72 bpm (0.83 s per
+ * beat; simplified from textbook Wiggers-diagram values): isovolumic contraction 0.05 s, ejection 0.25 s, isovolumic
+ * relaxation 0.07 s, then filling, ending with the atrial contraction just before the next systole.
  */
 import type { ShaderPatch } from "./tissue";
 
@@ -28,30 +33,53 @@ export const BEAT = {
   speeds: [0.5, 1, 1.5] as const,
 } as const;
 
-export type BeatPhase = "ventricular-systole" | "diastole" | "atrial-systole";
+export type BeatPhase = "isovolumic-contraction" | "ejection" | "isovolumic-relaxation" | "filling" | "atrial-systole";
 
 const smoothstep = (a: number, b: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
   return t * t * (3 - 2 * t);
 };
 
-/**
- * Activation curves over one cycle, phase in [0, 1) starting at the onset of ventricular systole (the QRS complex):
- * ventricular contraction rises over the first fifth and relaxes by about half the cycle; the atria contract in the
- * last part of diastole.
- */
-export function cycle(phase: number): { ventricular: number; atrial: number; phase: BeatPhase } {
+/** Phase boundaries (fractions of the cycle, 0 = onset of ventricular systole, the QRS complex). */
+export const CYCLE = {
+  ejectionStart: 0.06,
+  ejectionEnd: 0.36,
+  fillingStart: 0.44,
+  atrialStart: 0.84,
+} as const;
+
+export interface CycleState {
+  /** Ventricular contraction, 0 (relaxed) to 1 (peak systole). */
+  ventricular: number;
+  /** Atrial contraction, 0 to 1. */
+  atrial: number;
+  /** Openness of the atrioventricular (mitral, tricuspid) and semilunar (aortic, pulmonary) valves, 0 to 1. */
+  av: number;
+  sl: number;
+  phase: BeatPhase;
+}
+
+/** Where the heart is in its cycle at phase p in [0, 1). */
+export function cycle(phase: number): CycleState {
   const p = ((phase % 1) + 1) % 1;
-  const ventricular = smoothstep(0, 0.18, p) * (1 - smoothstep(0.3, 0.5, p));
-  const atrial = smoothstep(0.8, 0.88, p) * (1 - smoothstep(0.92, 1, p));
-  const name: BeatPhase = p < 0.4 ? "ventricular-systole" : p >= 0.8 ? "atrial-systole" : "diastole";
-  return { ventricular, atrial, phase: name };
+  const { ejectionStart, ejectionEnd, fillingStart, atrialStart } = CYCLE;
+  const ventricular = smoothstep(0, 0.2, p) * (1 - smoothstep(0.3, 0.46, p));
+  const atrial = smoothstep(0.82, 0.9, p) * (1 - smoothstep(0.93, 1, p));
+  // Valves: the AV valves close at the start of systole and open at the end of isovolumic relaxation; the semilunar
+  // valves are open during ejection only.
+  const av = smoothstep(fillingStart, fillingStart + 0.04, p) * (1 - smoothstep(0.975, 1, p));
+  const sl = smoothstep(ejectionStart, ejectionStart + 0.03, p) * (1 - smoothstep(ejectionEnd - 0.03, ejectionEnd, p));
+  const name: BeatPhase =
+    p < ejectionStart ? "isovolumic-contraction" : p < ejectionEnd ? "ejection" : p < fillingStart ? "isovolumic-relaxation" : p < atrialStart ? "filling" : "atrial-systole";
+  return { ventricular, atrial, av, sl, phase: name };
 }
 
 export const BEAT_PHASE_LABELS: Record<BeatPhase, string> = {
-  "ventricular-systole": "Ventricular systole",
-  diastole: "Diastole",
-  "atrial-systole": "Atrial systole",
+  "isovolumic-contraction": "Systole: all valves closed",
+  ejection: "Systole: ejection",
+  "isovolumic-relaxation": "Diastole: all valves closed",
+  filling: "Diastole: filling",
+  "atrial-systole": "Diastole: atrial contraction",
 };
 
 export interface BeatUniforms {
@@ -107,6 +135,18 @@ vec3 beatOffset( vec3 p ) {
 	off += toAtria * ( ${f(BEAT.atrialContraction)} * beatAtrial * atrium );
 	return off;
 }
+// The normal after deformation: two short tangents through the rest point, deformed, crossed.
+vec3 beatNormal( vec3 p, vec3 n ) {
+	if ( beatVentricular + beatAtrial < 1e-4 ) return n;
+	vec3 t1 = normalize( abs( n.y ) < 0.9 ? cross( n, vec3( 0.0, 1.0, 0.0 ) ) : cross( n, vec3( 1.0, 0.0, 0.0 ) ) );
+	vec3 t2 = cross( n, t1 );
+	const float e = 0.0006;
+	vec3 o = beatOffset( p );
+	vec3 d1 = t1 * e + beatOffset( p + t1 * e ) - o;
+	vec3 d2 = t2 * e + beatOffset( p + t2 * e ) - o;
+	vec3 m = cross( d1, d2 );
+	return dot( m, n ) < 0.0 ? -normalize( m ) : normalize( m );
+}
 `;
 
 /** The deformation as a shader patch, sharing `uniforms` (by reference) with every material it is applied to. */
@@ -115,6 +155,7 @@ export function beatPatch(uniforms: BeatUniforms): ShaderPatch {
     Object.assign(shader.uniforms, uniforms);
     shader.vertexShader = shader.vertexShader
       .replace("#include <common>", `#include <common>\n${BEAT_GLSL}`)
-      .replace("#include <begin_vertex>", "#include <begin_vertex>\n\ttransformed += beatOffset( position );");
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\n\ttransformed += beatOffset( position );")
+      .replace("#include <beginnormal_vertex>", "#include <beginnormal_vertex>\n\tobjectNormal = beatNormal( position, objectNormal );");
   };
 }

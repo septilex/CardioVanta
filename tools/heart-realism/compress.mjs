@@ -112,6 +112,14 @@ export async function compressGlb(buffer) {
         for (let k = 0; k < 3; k++) N[4 * r + k] = Math.round((nor[3 * v + k] / l) * 127);
         C.set(col.subarray(4 * v, 4 * v + 4), 4 * r);
       }
+      const targets = (prim.targets ?? []).map((t) => {
+        const d = read(json, bin, t.POSITION);
+        const D = new Float32Array(unique * 3);
+        for (let v = 0; v < n; v++) if (remap[v] !== 0xffffffff) D.set(d.subarray(3 * v, 3 * v + 3), 3 * remap[v]);
+        const acc = json.accessors[t.POSITION];
+        accessors.push({ bufferView: stream(D, 12, unique, "ATTRIBUTES", 34962), componentType: 5126, count: unique, type: "VEC3", min: acc.min, max: acc.max });
+        return { POSITION: accessors.length - 1 };
+      });
       const posAcc = json.accessors[prim.attributes.POSITION];
       accessors.push({ bufferView: stream(P, 12, unique, "ATTRIBUTES", 34962), componentType: 5126, count: unique, type: "VEC3", min: posAcc.min, max: posAcc.max });
       const iPos = accessors.length - 1;
@@ -123,6 +131,7 @@ export async function compressGlb(buffer) {
       const I = small ? Uint16Array.from(indices) : indices;
       accessors.push({ bufferView: stream(I, small ? 2 : 4, I.length, "TRIANGLES", 34963), componentType: small ? 5123 : 5125, count: I.length, type: "SCALAR" });
       prim.attributes = { POSITION: iPos, NORMAL: iNor, COLOR_0: iCol };
+      if (targets.length) prim.targets = targets;
       prim.indices = accessors.length - 1;
     }
   }

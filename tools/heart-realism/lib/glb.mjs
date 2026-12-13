@@ -81,9 +81,28 @@ export function writeGlb(path, nodes, { extras = {} } = {}) {
       accessors.push(acc);
       attributes[name] = accessors.length - 1;
     }
+    const targets = (node.targets ?? []).map((target) => {
+      const out = {};
+      for (const [name, { data, size }] of Object.entries(target)) {
+        const min = [Infinity, Infinity, Infinity];
+        const max = [-Infinity, -Infinity, -Infinity];
+        for (let i = 0; i < data.length; i += 3)
+          for (let k = 0; k < 3; k++) {
+            min[k] = Math.min(min[k], data[i + k]);
+            max[k] = Math.max(max[k], data[i + k]);
+          }
+        accessors.push({ bufferView: push(data, 34962), componentType: componentType(data), count: data.length / size, type: "VEC3", min, max });
+        out[name] = accessors.length - 1;
+      }
+      return out;
+    });
     const indexView = push(node.index, 34963);
     accessors.push({ bufferView: indexView, componentType: componentType(node.index), count: node.index.length, type: "SCALAR" });
-    meshes.push({ name: node.name, primitives: [{ attributes, indices: accessors.length - 1, mode: node.mode ?? 4 }] });
+    meshes.push({
+      name: node.name,
+      primitives: [{ attributes, indices: accessors.length - 1, mode: node.mode ?? 4, ...(targets.length ? { targets } : {}) }],
+      ...(targets.length ? { weights: targets.map(() => 0), extras: { targetNames: ["open"] } } : {}),
+    });
     gltfNodes.push({ name: node.name, mesh: meshes.length - 1, extras: node.extras ?? {} });
   }
   const json = {

@@ -4,9 +4,9 @@
   "variant": "realism",
   "title": "Composite educational heart (adult male reference)",
   "asset": {
-    "url": "/models/explorer/heart-male-realism-v2.20fa8627aa.glb",
-    "sha256": "20fa8627aae1ee2f5a97b6521868da2a0c58e60515e5dc268f1bf0553cb4057e",
-    "bytes": 4658872,
+    "url": "/models/explorer/heart-male-realism-v2.3e5bf2a896.glb",
+    "sha256": "3e5bf2a8961e66e0dbe3a32f91720f3e2f7c6765952ea2a0699af93d1fd73f6d",
+    "bytes": 4729052,
     "units": "m",
     "axes": {
       "x": "body left",

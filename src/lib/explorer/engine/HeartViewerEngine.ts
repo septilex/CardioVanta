@@ -60,7 +60,7 @@ import { REALISM_CUT_FACE_COLOUR, SectionCut, maskByCutFace, sectionHit, stepSec
 import { sliceMesh } from "./slice";
 import { loadTissueTextures, tissueMaterial, type TissueOverlay, type TissueTextures } from "./realism/tissue";
 import { BEAT, beatPatch, beatUniforms, cycle, type BeatUniforms } from "./realism/beat";
-import { FlowParticles, loadFlowRoutes, type FlowGroup, type FlowJson } from "./realism/flow";
+import { FlowParticles, flowRoutesUrl, loadFlowRoutes, type FlowGroup, type FlowJson } from "./realism/flow";
 import { SELECTION, dimmedLinear, outlineRadiusPx, outlineRect, outlineWidthPx } from "./selection";
 
 const FOV = 30;
@@ -130,6 +130,16 @@ export function supportsWebGL2(): boolean {
 
 /** Ghosts are drawn after everything else, each structure at a fixed place in that order. */
 const GHOST_RENDER_ORDER = 100;
+/** While flow is shown the walls are a see-through shell, drawn in a fixed order after the particles. */
+const XRAY_RENDER_ORDER = 50;
+/** Which of the cycle's valve openings (beat.ts: cycle) drives each valve structure's "open" morph target. */
+const VALVE_OPENING: Record<string, "av" | "sl"> = {
+  "mitral-valve": "av",
+  "tricuspid-valve": "av",
+  "chordae-tendineae": "av",
+  "aortic-valve": "sl",
+  "pulmonary-valve": "sl",
+};
 
 /** The realism heart's optional layers and the structure categories each one holds. */
 const LAYER_CATEGORIES = { fat: ["fat"], coronary: ["coronary-artery", "cardiac-vein"] } as const;
@@ -199,6 +209,14 @@ export class HeartViewerEngine implements HeartViewer {
   private flow?: FlowParticles;
   private flowData: FlowJson | null = null;
   private readonly flowShown: Record<FlowGroup, boolean> = { chambers: false, coronary: false };
+  /**
+   * How far the walls (chamber flow) and the coronary vessels (any flow) have turned into the see-through flow shell
+   * (0 to 1). Coronary flow alone keeps the heart solid and opens only the vessels it runs in.
+   */
+  private xray = 0;
+  private xrayVessels = 0;
+  /** The valve meshes that open and close with the beat (their first morph target is the open state). */
+  private readonly valves: { mesh: Mesh; opening: "av" | "sl" }[] = [];
   /** Structure categories hidden by the realism heart's layer toggles. */
   private readonly hiddenCategories = new Set<string>();
   /** The realism heart's procedural detail maps (empty for the HRA heart). */
@@ -327,7 +345,7 @@ export class HeartViewerEngine implements HeartViewer {
   }
 
   /** The realism heart's beat: play or pause, speed (BEAT.speeds), or back to the resting pose (which also pauses). */
-  setBeat(change: { playing?: boolean; speed?: number; rest?: boolean }): void {
+  setBeat(change: { playing?: boolean; speed?: number; rest?: boolean; phase?: number }): void {
     const beat = this.beat;
     if (!beat) return;
     if (change.speed !== undefined && Number.isFinite(change.speed) && change.speed > 0) beat.speed = change.speed;
@@ -335,6 +353,10 @@ export class HeartViewerEngine implements HeartViewer {
     if (change.rest) {
       beat.playing = false;
       beat.phase = 0;
+    }
+    if (change.phase !== undefined && Number.isFinite(change.phase)) {
+      beat.playing = false;
+      beat.phase = ((change.phase % 1) + 1) % 1;
     }
     this.requestRender();
   }
@@ -548,7 +570,7 @@ export class HeartViewerEngine implements HeartViewer {
       if (!response.ok) throw new Error(`The model could not be downloaded (HTTP ${response.status}).`);
       // The realism heart's procedural detail maps load alongside the model (realism/tissue.ts).
       const textures = this.options.variant === "realism" ? loadTissueTextures() : null;
-      const flowRoutes = this.options.variant === "realism" ? loadFlowRoutes() : null;
+      const flowRoutes = this.options.variant === "realism" ? loadFlowRoutes(flowRoutesUrl(modelUrl)) : null;
       const buffer = await this.readWithProgress(response);
       // The realism heart is meshopt-compressed (tools/heart-realism/compress.mjs); the decoder ships with three.js.
       const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(buffer, "");
@@ -643,6 +665,8 @@ export class HeartViewerEngine implements HeartViewer {
         mesh.userData.structureId = structure.id;
         mesh.geometry.computeBoundingBox();
         mesh.geometry.computeBoundingSphere();
+        const opening = VALVE_OPENING[structure.id];
+        if (opening && mesh.morphTargetInfluences?.length) this.valves.push({ mesh, opening });
         group.add(mesh);
         this.pickables.push(mesh);
         const position = mesh.geometry.getAttribute("position");
@@ -784,6 +808,8 @@ export class HeartViewerEngine implements HeartViewer {
     const now = cycle(beat.phase);
     beat.uniforms.beatVentricular.value = sectioned ? 0 : now.ventricular;
     beat.uniforms.beatAtrial.value = sectioned ? 0 : now.atrial;
+    // The valves open and close on the same clock (closed while the heart rests for a section).
+    for (const { mesh, opening } of this.valves) mesh.morphTargetInfluences![0] = sectioned ? 0 : now[opening];
     const status = running ? "playing" : sectioned ? "rest-for-section" : beat.phase === 0 ? "rest" : "paused";
     const shown = running ? now.phase : null;
     const key = `${status}:${shown}:${beat.speed}`;
@@ -1190,6 +1216,12 @@ export class HeartViewerEngine implements HeartViewer {
     };
     let moving = false;
     let ghosted = 0;
+    // The walls turn see-through while flow is shown on the whole heart (not while inspecting or sectioned).
+    const wholeHeart = !!this.flow && !this.inspectedId && this.sectionTarget === null;
+    let m0: boolean;
+    [this.xray, moving] = settle(this.xray, wholeHeart && this.flow!.isShown("chambers") ? 1 : 0, blend);
+    [this.xrayVessels, m0] = settle(this.xrayVessels, wholeHeart && this.flow!.anyShown ? 1 : 0, blend);
+    moving ||= m0;
     for (const part of this.parts.values()) {
       const id = part.structure.id;
       const wantSelected = id === this.selectedId ? 1 : 0;
@@ -1233,28 +1265,36 @@ export class HeartViewerEngine implements HeartViewer {
     const look = ghostLook(part.ghost, realism ? part.structure.category !== "valve" : darkensInnerWalls(part.structure));
     const material = part.material;
     const overlay = material.userData.overlay as TissueOverlay | undefined;
+    let xray = 0;
     if (realism && overlay) {
       // The realism ghost is a neutral fresnel shell drawn by the tissue shader (realism/tissue.ts); its opacity is
       // computed there. Ghosts are drawn in a fixed order (renderOrder) so they never re-sort and flicker as the camera
       // moves, and the interior (muscles, valves, chordae) drops out once faded: it would only cloud the view.
       overlay.ghost.value = part.ghost;
       const interior = part.structure.category === "internal" || part.structure.category === "valve";
+      // While flow is shown the outer surfaces are a fresnel x-ray shell over the streams; the valves and the muscle
+      // inside stay solid, so the valves can be seen opening and closing.
+      const vessel = part.structure.category === "coronary-artery" || part.structure.category === "cardiac-vein";
+      xray = interior ? 0 : vessel ? this.xrayVessels : this.xray;
+      overlay.xray.value = xray;
+      const order = this.idOrder.indexOf(part.structure.id);
       for (const mesh of part.group.children as Mesh[]) {
-        mesh.renderOrder = part.ghost > 0 ? GHOST_RENDER_ORDER + this.idOrder.indexOf(part.structure.id) : 0;
+        mesh.renderOrder = part.ghost > 0 ? GHOST_RENDER_ORDER + order : xray > 0 ? XRAY_RENDER_ORDER + order : 0;
         mesh.visible = !(interior && part.ghost > 0.98);
       }
     }
+    const transparent = look.transparent || xray > 0;
     const side = look.doubleSided ? DoubleSide : FrontSide;
-    if (look.transparent !== part.transparent || material.side !== side) {
+    if (transparent !== part.transparent || material.side !== side) {
       // Opaque/transparent and double/single-sided materials compile to different shader variants; three.js caches
       // them, and warmGhostShaders() compiles the ghost variants ahead of time so the first inspection does not stall.
-      part.transparent = look.transparent;
-      material.transparent = look.transparent;
+      part.transparent = transparent;
+      material.transparent = transparent;
       material.side = side;
       material.needsUpdate = true;
     }
     material.opacity = realism && overlay ? 1 : look.opacity;
-    material.depthWrite = look.depthWrite;
+    material.depthWrite = look.depthWrite && xray === 0;
     for (const mesh of part.group.children as Mesh[]) mesh.castShadow = look.castShadow;
   }
 
@@ -1337,8 +1377,9 @@ export class HeartViewerEngine implements HeartViewer {
   private updateFlowScale() {
     const renderer = this.renderer;
     if (!this.flow || !renderer) return;
-    const height = this.container.clientHeight * renderer.getPixelRatio();
-    this.flow.setPointScale(height / (2 * Math.tan((this.camera.fov * Math.PI) / 360)));
+    const ratio = renderer.getPixelRatio();
+    const height = this.container.clientHeight * ratio;
+    this.flow.setViewport(height / (2 * Math.tan((this.camera.fov * Math.PI) / 360)), this.container.clientWidth * ratio, height);
   }
 
   // ─── Camera ───

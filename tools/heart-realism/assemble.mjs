@@ -239,6 +239,8 @@ export async function buildAll() {
       structure,
       attributes: { POSITION: merged.positions, NORMAL: merged.normals, COLOR_0: bakeColours(grid, occ, merged.positions, merged.normals, () => structure.tissue) },
       index: merged.index,
+      // closed -> open (valve leaflets swing open; chordae follow their leaflet ends): driven by the beat in the viewer
+      ...(merged.delta ? { targets: [merged.delta] } : {}),
     });
   }
 
@@ -352,22 +354,24 @@ export function mergeMeshes(parts) {
   const vCount = parts.reduce((s, p) => s + p.positions.length / 3, 0);
   const iCount = parts.reduce((s, p) => s + p.index.length, 0);
   const positions = new Float32Array(vCount * 3), normals = new Float32Array(vCount * 3), index = new Uint32Array(iCount);
+  const delta = parts.some((p) => p.delta) ? new Float32Array(vCount * 3) : null;
   let vo = 0, io = 0;
   for (const p of parts) {
     positions.set(p.positions, vo * 3);
     normals.set(p.normals, vo * 3);
+    if (delta && p.delta) delta.set(p.delta, vo * 3);
     for (let i = 0; i < p.index.length; i++) index[io + i] = p.index[i] + vo;
     vo += p.positions.length / 3;
     io += p.index.length;
   }
-  return { positions, normals, index };
+  return { positions, normals, index, ...(delta ? { delta } : {}) };
 }
 
 async function write(pieces) {
   const nodes = [];
   const structures = [];
   let triangles = 0, vertices = 0;
-  for (const { structure, attributes, index } of pieces) {
+  for (const { structure, attributes, index, targets } of pieces) {
     const pos = toMetres(attributes.POSITION);
     const { centroid, radius } = bounds(pos);
     const { tissue, provenance, ...rest } = structure;
@@ -380,6 +384,7 @@ async function write(pieces) {
         COLOR_0: { data: attributes.COLOR_0, size: 4, normalized: true },
       },
       index,
+      ...(targets ? { targets: targets.map((d) => ({ POSITION: { data: toMetres(d), size: 3 } })) } : {}),
     });
     structures.push({ ...rest, meshes: [structure.id], centroid, radius, tissue, provenance, colour: TISSUE[tissue].tint });
     triangles += index.length / 3;

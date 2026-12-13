@@ -388,8 +388,8 @@ export default function HeartViewport({
                 <span>Rest</span>
               </button>
               <p className="hx-beat-phase" aria-live="off">
-                {beat.phase ? BEAT_PHASE_LABELS[beat.phase] : beat.status === "rest" ? "Resting pose" : "Paused"} · {BEAT.bpm} bpm, simplified
-                {!inspectedId && (flow.chambers || flow.coronary) && "; flow paths constructed"}
+                {beat.phase ? BEAT_PHASE_LABELS[beat.phase] : beat.status === "rest" ? "Resting pose" : "Paused"} · {BEAT.bpm} bpm · simplified educational animation
+                {!inspectedId && (flow.chambers || flow.coronary) && ", not a haemodynamic simulation"}
               </p>
               {!inspectedId && (
                 <>

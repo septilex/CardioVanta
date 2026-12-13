@@ -298,10 +298,19 @@ function centreOnOutline(grid, field, c, n) {
   return centre;
 }
 
-/** A sheet mesh S(t, r) for t, r in [0, 1]: positions, normals, index (two-sided in the viewer). */
-function sheet(surf, nt = 28, nr = 12) {
+/**
+ * A sheet mesh S(t, r) for t, r in [0, 1]: positions, normals, index (two-sided in the viewer). With `open` (the same
+ * leaflet in its open position) it also returns `delta`, the morph target from closed to open.
+ */
+function sheet(surf, nt = 28, nr = 12, open = null) {
   const positions = [];
-  for (let j = 0; j <= nr; j++) for (let i = 0; i <= nt; i++) positions.push(...surf(i / nt, j / nr));
+  const delta = [];
+  for (let j = 0; j <= nr; j++)
+    for (let i = 0; i <= nt; i++) {
+      const p = surf(i / nt, j / nr);
+      positions.push(...p);
+      if (open) delta.push(...V.sub(open(i / nt, j / nr), p));
+    }
   const index = [];
   for (let j = 0; j < nr; j++)
     for (let i = 0; i < nt; i++) {
@@ -313,7 +322,7 @@ function sheet(surf, nt = 28, nr = 12) {
     }
   const pos = new Float32Array(positions);
   const idx = new Uint32Array(index);
-  return { positions: pos, index: idx, normals: vertexNormals(pos, idx) };
+  return { positions: pos, index: idx, normals: vertexNormals(pos, idx), ...(open ? { delta: new Float32Array(delta) } : {}) };
 }
 
 /** Point along a polyline (array of points) at fraction t of its length. */
@@ -475,7 +484,18 @@ function avLeaflets(grid, field, { centre: c, normal: n }, { e1hint, arcs, coapt
       const p = V.lerp(ann(a), along(edge, t), Math.pow(r, 0.9));
       return V.sub(p, V.mul(n, billow * Math.sin(Math.PI * t) * Math.sin(Math.PI * r)));
     };
-    return { surf, a0, a1 };
+    // Open (filling): each leaflet swings about its annulus into the ventricle and hangs nearly along the inflow axis,
+    // tilted a little toward the centre, so the orifice opens wide; adjacent leaflets still meet at the commissures.
+    const open = (t, r) => {
+      const a = a0 + (a1 - a0) * t;
+      const A = ann(a);
+      const len = V.dist(A, along(edge, t));
+      const radial = V.norm(V.sub(A, c));
+      const dir = V.norm(V.add(V.mul(n, Math.cos(16 * DEG)), V.mul(radial, -Math.sin(16 * DEG))));
+      const p = V.add(A, V.mul(dir, len * Math.pow(r, 0.9)));
+      return V.add(p, V.mul(radial, 1.2 * Math.sin(Math.PI * t) * Math.sin(Math.PI * r)));
+    };
+    return { surf, open, a0, a1 };
   });
   return { e1, e2, radii, rMean, ann, leaflets, centre: c, normal: n };
 }
@@ -496,7 +516,14 @@ function semilunarCusps(grid, field, { centre: c, normal: n }, { e1hint, commiss
       const p = V.lerp(at(a, hOf(t)), along([Ka, C, Kb], t), r);
       return V.sub(p, V.mul(n, belly * Math.sin(Math.PI * t) * Math.pow(Math.sin(Math.PI * r), 0.8)));
     };
-    return { surf, a0, a1 };
+    // Open (ejection): the cusp is pushed back against its sinus, its free edge running high along the wall.
+    const top = V.add(c, V.mul(n, height * 0.98));
+    const open = (t, r) => {
+      const a = a0 + (a1 - a0) * t;
+      const edge = V.lerp(at(a, height * 0.98), top, 0.1 + 0.08 * Math.sin(Math.PI * t));
+      return V.lerp(at(a, hOf(t)), edge, r);
+    };
+    return { surf, open, a0, a1 };
   });
   return { e1, e2, leaflets, centre: c, normal: n, levels };
 }
@@ -511,6 +538,7 @@ function chordae(leaflets, heads, seed, down) {
       for (const rr of k % 2 ? [1, 0.7] : [1]) {
         const t = k / count + (r() - 0.5) * 0.04;
         const p = V.add(leaf.surf(t, rr), V.mul(down, 0.45));
+        const pOpen = V.add(leaf.open(t, rr), V.mul(down, 0.45));
         let best = null;
         let bd = Infinity;
         for (const h of heads) {
@@ -524,7 +552,18 @@ function chordae(leaflets, heads, seed, down) {
         const end = V.add(best, [(r() - 0.5) * 2.4, (r() - 0.5) * 2.4, (r() - 0.5) * 2.4]);
         const path = resample([p, V.lerp(p, end, 0.5), end], 1.2);
         const radii = path.map((_, i) => (rr === 1 ? 0.3 : 0.42) + (i / Math.max(1, path.length - 1)) * 0.18);
-        parts.push(tube(path, radii, { segments: 6 }));
+        const mesh = tube(path, radii, { segments: 6 });
+        // Morph to the open valve: the end on the leaflet follows it, the end on the papillary muscle stays.
+        const move = V.sub(pOpen, p);
+        const axis = V.sub(end, p);
+        const len2 = V.dot(axis, axis) || 1;
+        mesh.delta = new Float32Array(mesh.positions.length);
+        for (let v = 0; v < mesh.positions.length; v += 3) {
+          const q = [mesh.positions[v], mesh.positions[v + 1], mesh.positions[v + 2]];
+          const u = Math.min(1, Math.max(0, V.dot(V.sub(q, p), axis) / len2));
+          for (let c = 0; c < 3; c++) mesh.delta[v + c] = move[c] * (1 - u);
+        }
+        parts.push(mesh);
       }
     }
   }
@@ -650,7 +689,7 @@ export function valveMeshes(frame) {
   for (const [id, v] of [["mitral-valve", frame.valves.mv], ["tricuspid-valve", frame.valves.tv], ["aortic-valve", frame.valves.av], ["pulmonary-valve", frame.valves.pv]]) {
     out.push({
       structure: { id, name: VALVES[id].name, category: "valve", source: "constructed", liftMm: 0, sourceLabels: [], tissue: "valve", provenance: CONSTRUCTED(VALVES[id].basis) },
-      parts: v.leaflets.map((l) => sheet(l.surf)),
+      parts: v.leaflets.map((l) => sheet(l.surf, 28, 12, l.open)),
     });
   }
   out.push({

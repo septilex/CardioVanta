@@ -177,7 +177,8 @@ export interface ViewerCallbacks {
 export interface BeatState {
   playing: boolean;
   speed: number;
-  phase: "ventricular-systole" | "diastole" | "atrial-systole" | null;
+  /** Where in the cycle the beat is (realism/beat.ts: BeatPhase). */
+  phase: "isovolumic-contraction" | "ejection" | "isovolumic-relaxation" | "filling" | "atrial-systole" | null;
   /** "playing", "paused", "rest", or "rest-for-section" (the heart rests while a section is shown). */
   status: string;
 }
@@ -210,7 +211,8 @@ export interface HeartViewer {
   zoom(direction: 1 | -1): void;
   setReducedMotion(reduce: boolean): void;
   /** The realism heart's beat (no effect on the HRA heart): play or pause, speed, or back to the resting pose. */
-  setBeat?(change: { playing?: boolean; speed?: number; rest?: boolean }): void;
+  /** `phase` (0 to 1, paused there) is for review captures. */
+  setBeat?(change: { playing?: boolean; speed?: number; rest?: boolean; phase?: number }): void;
   /** Realism heart only: shows or hides one group of blood-flow particles (chambers and great vessels, or coronary). */
   setFlow?(group: "chambers" | "coronary", on: boolean): void;
   /** Realism heart only: shows or hides the epicardial fat, or the coronary arteries and cardiac veins. */
