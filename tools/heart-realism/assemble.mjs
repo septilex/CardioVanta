@@ -214,8 +214,8 @@ function keepFatOutOfCavities(grid, wall, cav, fat) {
 }
 
 /** The left ventricle's apex in the HRA frame (mm): vertex 4070 of the served LV mesh (src/lib/explorer/lvSection.ts). */
-const LV_APEX_MM = [54.236, -40.431, 45.557];
-const centroidMm = (id) => HRA_MANIFEST.structures.find((s) => s.id === id).centroid.map((v) => v * 1000);
+export const LV_APEX_MM = [54.236, -40.431, 45.557];
+export const centroidMm = (id) => HRA_MANIFEST.structures.find((s) => s.id === id).centroid.map((v) => v * 1000);
 
 const VESSEL_PROVENANCE = {
   "hra-path": {

@@ -211,6 +211,8 @@ export interface HeartViewer {
   setReducedMotion(reduce: boolean): void;
   /** The realism heart's beat (no effect on the HRA heart): play or pause, speed, or back to the resting pose. */
   setBeat?(change: { playing?: boolean; speed?: number; rest?: boolean }): void;
+  /** Realism heart only: shows or hides one group of blood-flow particles (chambers and great vessels, or coronary). */
+  setFlow?(group: "chambers" | "coronary", on: boolean): void;
   dispose(): void;
 }
 

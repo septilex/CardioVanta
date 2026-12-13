@@ -59,6 +59,7 @@ import { REALISM_CUT_FACE_COLOUR, SectionCut, maskByCutFace, sectionHit, stepSec
 import { sliceMesh } from "./slice";
 import { loadTissueTextures, tissueMaterial, type TissueTextures } from "./realism/tissue";
 import { BEAT, beatPatch, beatUniforms, cycle, type BeatUniforms } from "./realism/beat";
+import { FlowParticles, loadFlowRoutes, type FlowGroup, type FlowJson } from "./realism/flow";
 import { SELECTION, dimmedLinear, outlineRadiusPx, outlineRect, outlineWidthPx } from "./selection";
 
 const FOV = 30;
@@ -187,6 +188,10 @@ export class HeartViewerEngine implements HeartViewer {
    * heart rests (no deformation) while a section is shown, because the cut is drawn from the rest geometry.
    */
   private beat?: { uniforms: BeatUniforms; playing: boolean; speed: number; phase: number; shown: string | null };
+  /** The realism heart's blood-flow particles (realism/flow.ts), and their routes until the model is built. */
+  private flow?: FlowParticles;
+  private flowData: FlowJson | null = null;
+  private readonly flowShown: Record<FlowGroup, boolean> = { chambers: false, coronary: false };
   /** The realism heart's procedural detail maps (empty for the HRA heart). */
   private tissueTextures: TissueTextures = {};
   /** The geometry sections are measured on (sectionGeometry), built once. */
@@ -317,6 +322,22 @@ export class HeartViewerEngine implements HeartViewer {
     this.requestRender();
   }
 
+  /** Shows or hides one group of the realism heart's flow particles. */
+  setFlow(group: FlowGroup, on: boolean): void {
+    this.flowShown[group] = on;
+    this.applyFlow();
+  }
+
+  /** Applies the wanted flow groups (they may be chosen before the particles exist). */
+  private applyFlow() {
+    const flow = this.flow;
+    if (!flow) return;
+    const groups = (["chambers", "coronary"] as FlowGroup[]).filter((g) => this.flowShown[g]);
+    for (const g of ["chambers", "coronary"] as FlowGroup[]) flow.setShown(g, this.flowShown[g]);
+    this.container.dataset.flow = groups.join(" ") || "off";
+    this.requestRender();
+  }
+
   setReducedMotion(reduce: boolean): void {
     if (reduce && this.beat) this.beat.playing = false;
     this.reducedMotion = reduce;
@@ -347,6 +368,7 @@ export class HeartViewerEngine implements HeartViewer {
     }
     for (const material of this.warmMaterials.splice(0)) material.dispose();
     this.cut?.dispose();
+    this.flow?.dispose();
     this.idTarget?.dispose();
     this.outline?.dispose(); // its render targets, shaders and quad
     this.keyLight?.dispose(); // frees its shadow map
@@ -488,9 +510,11 @@ export class HeartViewerEngine implements HeartViewer {
       if (!response.ok) throw new Error(`The model could not be downloaded (HTTP ${response.status}).`);
       // The realism heart's procedural detail maps load alongside the model (realism/tissue.ts).
       const textures = this.options.variant === "realism" ? loadTissueTextures() : null;
+      const flowRoutes = this.options.variant === "realism" ? loadFlowRoutes() : null;
       const buffer = await this.readWithProgress(response);
       const gltf = await new GLTFLoader().parseAsync(buffer, "");
       if (textures) this.tissueTextures = await textures;
+      if (flowRoutes) this.flowData = await flowRoutes;
       if (this.disposed) return;
       this.buildParts(gltf.scene);
       callbacks.onProgress(1);
@@ -631,12 +655,21 @@ export class HeartViewerEngine implements HeartViewer {
         const mid = centres.reduce((sum, c) => sum.add(c), new Vector3()).divideScalar(centres.length);
         this.beat.uniforms.beatAtria.value = [mid.x, mid.y, mid.z];
       }
+      // Flow particles share the beat's deformation; set up before the section so they take its clipping plane.
+      if (this.flowData) this.flow = new FlowParticles(this.flowData, this.beat.uniforms);
+      this.flowData = null;
     }
     this.setUpSection(model);
 
     const box = new Box3().setFromObject(model);
     const bounds = box.getBoundingSphere(new Sphere());
     this.bounds = bounds;
+    // Added after the bounds are measured: the particles do not change the framing.
+    if (this.flow) {
+      model.add(this.flow.group);
+      this.updateFlowScale();
+      this.applyFlow();
+    }
     // Selected structures lift by up to liftMm; leave room for that in the shadow frustum.
     const maxLift = Math.max(0, ...this.options.structures.map((s) => s.liftMm)) / 1000;
     this.shadowBox = box.clone().expandByScalar(maxLift);
@@ -666,7 +699,7 @@ export class HeartViewerEngine implements HeartViewer {
       this.cut = new SectionCut({
         meshes: parts.filter((p) => p.structure.category !== "valve").flatMap((p) => p.group.children as Mesh[]),
         materials: parts.map((p) => p.material),
-        idMaterials: parts.map((p) => p.idMaterial),
+        idMaterials: [...parts.map((p) => p.idMaterial), ...(this.flow?.materials ?? [])],
         idColour: part.idMaterial.color,
         centre: sphere.center,
         radius: sphere.radius,
@@ -703,7 +736,11 @@ export class HeartViewerEngine implements HeartViewer {
     if (!beat) return false;
     const sectioned = this.sectionTarget !== null || !!this.cut?.isActive;
     const running = beat.playing && !sectioned;
-    if (running) beat.phase = (beat.phase + (dt / 1000) * (BEAT.bpm / 60) * beat.speed) % 1;
+    if (running) {
+      const step = (dt / 1000) * (BEAT.bpm / 60) * beat.speed;
+      this.flow?.advance(beat.phase, step);
+      beat.phase = (beat.phase + step) % 1;
+    }
     const now = cycle(beat.phase);
     beat.uniforms.beatVentricular.value = sectioned ? 0 : now.ventricular;
     beat.uniforms.beatAtrial.value = sectioned ? 0 : now.atrial;
@@ -1235,7 +1272,16 @@ export class HeartViewerEngine implements HeartViewer {
     renderer.setSize(width, height, false);
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
+    this.updateFlowScale();
     this.requestRender();
+  }
+
+  /** Flow particle sizes are in metres: pixels per metre at unit distance for the current drawing buffer. */
+  private updateFlowScale() {
+    const renderer = this.renderer;
+    if (!this.flow || !renderer) return;
+    const height = this.container.clientHeight * renderer.getPixelRatio();
+    this.flow.setPointScale(height / (2 * Math.tan((this.camera.fov * Math.PI) / 360)));
   }
 
   // ─── Camera ───

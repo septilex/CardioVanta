@@ -75,7 +75,7 @@ export function beatUniforms(apex: [number, number, number], base: [number, numb
 const f = (x: number) => x.toFixed(5);
 
 /** GLSL for the deformation: the offset (model space) of a vertex at rest position p. */
-const BEAT_GLSL = `
+export const BEAT_GLSL = `
 uniform float beatVentricular;
 uniform float beatAtrial;
 uniform vec3 beatApex;

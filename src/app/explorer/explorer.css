@@ -390,6 +390,40 @@
   color: var(--hx-on-stage-2);
   font-size: 0.72rem;
 }
+.hx-flow {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.3rem;
+}
+.hx-flow-title {
+  margin-right: 0.2rem;
+  color: var(--hx-on-stage-2);
+}
+.hx-flow button[aria-pressed="true"] {
+  border-color: var(--hx-on-stage);
+  background: rgb(239 233 225 / 14%);
+}
+.hx-flow-key {
+  margin-left: 0.3rem;
+  color: var(--hx-on-stage-2);
+  font-size: 0.72rem;
+}
+.hx-flow-dot {
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.55rem;
+  margin: 0 0.15rem 0 0.1rem;
+  border-radius: 50%;
+  vertical-align: -0.05rem;
+}
+.hx-flow-dot--red {
+  background: #e23a4c;
+}
+.hx-flow-dot--blue {
+  background: #4a78ec;
+}
 
 .hx-controls {
   position: absolute;

@@ -5,6 +5,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createHeartViewer } from "../../lib/explorer/engine/HeartViewerEngine";
 import { LV_SECTION, describeSectionPosition, describeSectionShape } from "../../lib/explorer/lvSection";
 import { BEAT, BEAT_PHASE_LABELS } from "../../lib/explorer/engine/realism/beat";
+
+type FlowGroup = "chambers" | "coronary";
+const FLOW_GROUPS: FlowGroup[] = ["chambers", "coronary"];
+const FLOW_LABELS: Record<FlowGroup, string> = { chambers: "Chambers & vessels", coronary: "Coronary" };
 import type {
   AnatomyStructure,
   BeatState,
@@ -85,11 +89,13 @@ export default function HeartViewport({
   const [shape, setShape] = useState<SectionShape | null>(null);
   /** The realism heart's beat, as last reported by the engine (null for the HRA heart). */
   const [beat, setBeat] = useState<BeatState | null>(null);
+  /** Which groups of blood-flow particles the realism heart shows. */
+  const [flow, setFlow] = useState<Record<FlowGroup, boolean>>({ chambers: false, coronary: false });
 
   // Latest values for the engine callbacks, which are created once per engine instance.
-  const latest = useRef({ onSelect, onStateChange, onInspect, reducedMotion, selectedId, inspectedId, sectionMm });
+  const latest = useRef({ onSelect, onStateChange, onInspect, reducedMotion, selectedId, inspectedId, sectionMm, flow });
   useEffect(() => {
-    latest.current = { onSelect, onStateChange, onInspect, reducedMotion, selectedId, inspectedId, sectionMm };
+    latest.current = { onSelect, onStateChange, onInspect, reducedMotion, selectedId, inspectedId, sectionMm, flow };
   });
 
   const placeLabel = useCallback((anchor: LabelAnchor | null) => {
@@ -204,6 +210,7 @@ export default function HeartViewport({
     viewer.select(latest.current.selectedId);
     viewer.inspect(latest.current.inspectedId);
     viewer.section(latest.current.sectionMm);
+    for (const group of FLOW_GROUPS) viewer.setFlow?.(group, latest.current.flow[group]);
     return () => {
       viewer.dispose();
       viewerRef.current = null;
@@ -228,6 +235,10 @@ export default function HeartViewport({
   useEffect(() => {
     viewerRef.current?.setReducedMotion(reducedMotion);
   }, [reducedMotion]);
+
+  useEffect(() => {
+    for (const group of FLOW_GROUPS) viewerRef.current?.setFlow?.(group, flow[group]);
+  }, [flow]);
 
   const selected = structures.find((s) => s.id === selectedId);
   const inspected = structures.find((s) => s.id === inspectedId);
@@ -362,9 +373,30 @@ export default function HeartViewport({
                 <Square aria-hidden="true" size={12} strokeWidth={2.25} />
                 <span>Rest</span>
               </button>
+              <div className="hx-flow" role="group" aria-label="Blood flow">
+                <span className="hx-flow-title">Blood flow</span>
+                {FLOW_GROUPS.map((group) => (
+                  <button
+                    key={group}
+                    type="button"
+                    aria-pressed={flow[group]}
+                    data-testid={`hx-flow-${group}`}
+                    onClick={() => setFlow((now) => ({ ...now, [group]: !now[group] }))}
+                  >
+                    {FLOW_LABELS[group]}
+                  </button>
+                ))}
+                {(flow.chambers || flow.coronary) && (
+                  <span className="hx-flow-key">
+                    <span className="hx-flow-dot hx-flow-dot--red" aria-hidden="true" />
+                    oxygenated <span className="hx-flow-dot hx-flow-dot--blue" aria-hidden="true" />
+                    deoxygenated
+                  </span>
+                )}
+              </div>
               <p className="hx-beat-phase" aria-live="off">
-                {beat.phase ? BEAT_PHASE_LABELS[beat.phase] : beat.status === "rest" ? "Resting pose" : "Paused"} · {BEAT.bpm} bpm,
-                simplified
+                {beat.phase ? BEAT_PHASE_LABELS[beat.phase] : beat.status === "rest" ? "Resting pose" : "Paused"} · {BEAT.bpm} bpm, simplified
+                {(flow.chambers || flow.coronary) && "; flow paths constructed"}
               </p>
             </div>
           )}
