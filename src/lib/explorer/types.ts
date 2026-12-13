@@ -215,6 +215,8 @@ export interface HeartViewer {
   setFlow?(group: "chambers" | "coronary", on: boolean): void;
   /** Realism heart only: shows or hides the epicardial fat, or the coronary arteries and cardiac veins. */
   setLayer?(layer: "fat" | "coronary", shown: boolean): void;
+  /** Review tooling: puts the camera exactly at `positionM` looking at `targetM` (model metres). */
+  setCamera?(targetM: [number, number, number], positionM: [number, number, number]): void;
   dispose(): void;
 }
 

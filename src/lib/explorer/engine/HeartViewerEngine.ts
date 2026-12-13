@@ -315,6 +315,14 @@ export class HeartViewerEngine implements HeartViewer {
     this.requestRender();
   }
 
+  setCamera(targetM: [number, number, number], positionM: [number, number, number]): void {
+    if (!this.controls) return;
+    this.director.cancel();
+    const target = new Vector3(...targetM);
+    this.applyPose({ target, spherical: new Spherical().setFromVector3(new Vector3(...positionM).sub(target)) });
+    this.requestRender();
+  }
+
   /** The realism heart's beat: play or pause, speed (BEAT.speeds), or back to the resting pose (which also pauses). */
   setBeat(change: { playing?: boolean; speed?: number; rest?: boolean }): void {
     const beat = this.beat;

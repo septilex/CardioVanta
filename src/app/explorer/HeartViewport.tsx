@@ -212,12 +212,16 @@ export default function HeartViewport({
       },
     });
     viewerRef.current = viewer;
+    // Review tooling (tools/heart-realism/review): ?review exposes the viewer so fixed camera presets can be applied.
+    const review = new URLSearchParams(window.location.search).has("review");
+    if (review) (window as unknown as { __hxReview?: HeartViewer }).__hxReview = viewer;
     viewer.select(latest.current.selectedId);
     viewer.inspect(latest.current.inspectedId);
     viewer.section(latest.current.sectionMm);
     for (const group of FLOW_GROUPS) viewer.setFlow?.(group, latest.current.flow[group]);
     for (const layer of LAYERS) viewer.setLayer?.(layer, latest.current.layers[layer]);
     return () => {
+      if (review) delete (window as unknown as { __hxReview?: HeartViewer }).__hxReview;
       viewer.dispose();
       viewerRef.current = null;
     };
