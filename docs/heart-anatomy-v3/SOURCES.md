@@ -9,3 +9,25 @@ Every third-party asset is listed here. Downloads live in `assets-source/`, whic
 | HRA male heart (`heart-male.016ff701e8.glb`, already in repo) | CC BY 4.0 (see `docs/heart-realism/SOURCES.md`) | Not used in v3; remains the v1 and v2 basis | as existing | https://humanatlas.io |
 
 No paid asset has been bought. No CC BY-SA, NC or editorial asset is incorporated.
+
+## Reference texts (descriptions and construction)
+
+Read on 2026-12-13. Panel descriptions are verbatim excerpts of at most 125 characters, listed per structure in
+`tools/heart-anatomy-v3/references.json`. Structures without an excerpt show "Description pending". No text or images
+from these pages are bundled beyond those excerpts.
+
+| Reference | Licence | Used for | URL |
+|---|---|---|---|
+| OpenStax, *Anatomy and Physiology 2e*, 19.1 Heart Anatomy | CC BY 4.0 | descriptions (chambers, septa, valves, great vessels, trabeculae, moderator band, cardiac skeleton, pericardium, ligamentum arteriosum) | https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy |
+| OpenStax, *Anatomy and Physiology 2e*, 19.2 Cardiac Muscle and Electrical Activity | CC BY 4.0 | conduction system descriptions and the schematic placement | https://openstax.org/books/anatomy-and-physiology-2e/pages/19-2-cardiac-muscle-and-electrical-activity |
+| Visible Heart Lab, University of Minnesota, *Atlas of Human Cardiac Anatomy* (16 pages: fossa ovalis, crista terminalis, right and left atrial appendages, IVC and coronary sinus ostia, moderator band, RVOT, RV and LV papillary muscles, pulmonary vein ostia, mitral, aortic, pulmonary and tricuspid valves, interatrial and interventricular septa) | no open licence stated; only short attributed quotations are used, no images or geometry | descriptions and placement | https://www.vhlab.umn.edu/atlas/ |
+
+The VHL triangle-of-Koch page returned HTTP 404 on 2026-12-13, so the tendon of Todaro and the triangle of Koch have no
+reference here. NCBI StatPearls pages could not be read (they returned a captcha) and are not cited.
+
+## Tools
+
+| Tool | Licence | Use | Where |
+|---|---|---|---|
+| Blender 5.2.5 LTS, Windows portable ZIP (sha256 matched the official `.sha256`) | GPL-3.0-or-later (the tool only; models made with it are not covered) | all modelling and the glTF export (meshopt compression) | `C:\Tools\Blender-5.2.5\blender.exe`, outside the repository; not in Git |
+
