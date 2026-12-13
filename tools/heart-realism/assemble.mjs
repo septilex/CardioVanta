@@ -3,21 +3,22 @@
 import { createHash } from "node:crypto";
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { COMPONENTS, ROOT, fatField, heartGrid, loadSource, log, occlusionField, vesselKey, wallField } from "./stages.mjs";
+import { COMPONENTS, ROOT, fatField, smoothstep, heartGrid, loadSource, log, occlusionField, vesselKey, wallField } from "./stages.mjs";
 import { compressGlb, glbVertexCount } from "./compress.mjs";
 import { coronaryTree } from "./coronary.mjs";
 import { GEO_MM, INTERNAL, INTERNAL_BASE, cavityLabels, interiorFrame, interiorWall, internalStructure, valveMeshes } from "./internal.mjs";
 import { tube } from "./lib/paths.mjs";
 import { edt, surfaceNets } from "./lib/field.mjs";
 import { writeGlb } from "./lib/glb.mjs";
-import { adjacency, dropSmallComponents, simplify, splitByGroup, taubin, vertexNormals } from "./lib/mesh.mjs";
+import { adjacency, cleanLabels, dropSmallComponents, isoSplit, simplify, smoothAttribute, splitByGroup, taubin, vertexNormals } from "./lib/mesh.mjs";
 import { fbm, worley } from "./lib/noise.mjs";
 import { CONSTRUCTED, HRA_MANIFEST, TISSUE, derivedStructure, linear } from "./structures.mjs";
 
 export const OUT_DIR = resolve(ROOT, "tools/heart-realism/.out");
 const MODEL_DIR = resolve(ROOT, "public/models/explorer");
-const MANIFEST = resolve(ROOT, "src/content/anatomy/heart-male-realism.v1.json");
-export const ASSET_ID = "heart-male-realism-v1";
+// v2 (refinement R1–R4). The v1 asset and manifest are kept untouched as the rollback.
+const MANIFEST = resolve(ROOT, "src/content/anatomy/heart-male-realism.v2.json");
+export const ASSET_ID = "heart-male-realism-v2";
 
 /** Surface of a field, smoothed and simplified, with per-vertex label from a voxel label grid. */
 export async function extract(grid, field, { iso = 0, smooth = 8, minTriangles = 400, label = null, ratio = 0.3, errorMm = 0.04 } = {}) {
@@ -75,10 +76,24 @@ export function bakeOcclusion(grid, sdf, p, n) {
   return Math.pow(Math.min(1, Math.max(0, 1 - occ * 1.25)), 1.2);
 }
 
-/** Vertex colours (linear RGBA bytes): tissue tint with gentle variation and baked occlusion; occlusion also in alpha. */
-export function bakeColours(grid, sdf, positions, normals, tissueOf) {
+const mixRgb = (a, b, t) => a.map((x, k) => x + (b[k] - x) * t);
+/** Thin fat over muscle: what a fat edge looks like where it thins out onto the myocardium. */
+const FAT_EDGE = mixRgb(linear(TISSUE.fat.tint), linear(TISSUE.ventricle.tint), 0.55);
+
+/**
+ * Vertex colours (linear RGBA bytes): tissue tint with gentle, low-frequency variation (feature size 1–4 cm, no grain)
+ * and baked occlusion; occlusion also in alpha.
+ * - `adj` + `blend`: tints are blended across neighbouring tissues over a few millimetres, so the junction between two
+ *   structures (pulmonary trunk and right ventricle, for example) shows no colour seam.
+ * - `fatField` (on a wall surface): muscle next to a fat edge takes on a little of the thin-fat colour.
+ * - `wallField` (on the fat surface): where the fat is thin over the muscle it shows the muscle through it. Together
+ *   these make the fat's edge fade into the myocardium instead of ending in a hard line.
+ */
+export function bakeColours(grid, sdf, positions, normals, tissueOf, { adj = null, blend = 0, fatField = null, wallField = null } = {}) {
   const n = positions.length / 3;
-  const out = new Uint8Array(n * 4);
+  const tint = new Float32Array(n * 3);
+  const vary = new Float32Array(n);
+  const ao = new Float32Array(n);
   const p = [0, 0, 0], nn = [0, 0, 0];
   for (let v = 0; v < n; v++) {
     for (let k = 0; k < 3; k++) {
@@ -87,16 +102,31 @@ export function bakeColours(grid, sdf, positions, normals, tissueOf) {
     }
     const tissue = tissueOf(v);
     const look = TISSUE[tissue];
-    const base = linear(look.tint);
-    let vary = 1 + look.variation * fbm(p[0], p[1], p[2], 16, 4, 3);
-    if (tissue === "fat") {
-      const [f1] = worley(p[0], p[1], p[2], 3.2, 7);
-      vary *= 1.04 - 0.16 * f1; // lobule centres slightly lighter
+    let base = linear(look.tint);
+    if (fatField && tissue !== "endocardium" && tissue !== "fat") {
+      const d = grid.sample(fatField, p[0], p[1], p[2], 10);
+      base = mixRgb(base, FAT_EDGE, 0.45 * (1 - smoothstep(0, 2.6, d)));
     }
-    const ao = bakeOcclusion(grid, sdf, p, nn);
-    const shade = vary * (0.25 + 0.75 * ao);
-    for (let k = 0; k < 3; k++) out[4 * v + k] = Math.round(255 * Math.min(1, base[k] * shade));
-    out[4 * v + 3] = Math.round(255 * ao);
+    if (wallField && tissue === "fat") {
+      const t = grid.sample(wallField, p[0], p[1], p[2], 10);
+      base = mixRgb(base, FAT_EDGE, 0.85 * (1 - smoothstep(0.2, 2.0, t)));
+    }
+    tint.set(base, 3 * v);
+    let f = 0.7 * fbm(p[0], p[1], p[2], 38, 2, 3) + 0.3 * fbm(p[0], p[1], p[2], 14, 1, 5);
+    if (tissue === "fat") {
+      const [f1] = worley(p[0], p[1], p[2], 4.6, 7);
+      f += 0.6 * (0.5 - f1); // lobule centres slightly lighter
+    }
+    vary[v] = 1 + look.variation * f;
+    ao[v] = bakeOcclusion(grid, sdf, p, nn);
+  }
+  const t = adj && blend ? smoothAttribute(adj, tint, 3, blend) : tint;
+  const a = adj ? smoothAttribute(adj, ao, 1, 3) : ao;
+  const out = new Uint8Array(n * 4);
+  for (let v = 0; v < n; v++) {
+    const shade = vary[v] * (0.25 + 0.75 * a[v]);
+    for (let k = 0; k < 3; k++) out[4 * v + k] = Math.round(255 * Math.min(1, t[3 * v + k] * shade));
+    out[4 * v + 3] = Math.round(255 * Math.min(1, Math.max(0, a[v])));
   }
   return out;
 }
@@ -129,12 +159,18 @@ export async function buildAll() {
   const frame = interiorFrame(grid, wall.field, cav, vessels, LV_APEX_MM);
   log("interior frame");
   const inner = interiorWall(grid, wall, cav, frame, vessels, { v: 3, GEO_MM, COMPONENTS, INTERNAL, vessels: vesselKey(vessels) });
-  const occ = occlusionField(grid, inner, fat, { vessels: vesselKey(vessels), interior: 3 });
+  const occ = occlusionField(grid, inner, fat, { vessels: vesselKey(vessels), interior: 3, fat: 19 });
   log("fields ready");
 
   const pieces = [];
 
-  const wallSurf = await extract(grid, inner.field, { label: inner.label, smooth: 10 });
+  const rawWall = await extract(grid, inner.field, { label: inner.label, smooth: 10 });
+  // Structure boundaries: label noise removed, then the surface is cut along smooth curves (isoSplit), so each
+  // structure's edge (and the selection outline drawn around it) is a smooth line, not a staircase of triangles.
+  const rawAdj = adjacency(rawWall.positions.length / 3, rawWall.index);
+  const cleaned = cleanLabels(rawAdj, rawWall.vlabel);
+  const wallSurf = isoSplit(rawWall.positions, rawWall.normals, rawWall.index, cleaned, rawAdj);
+  wallSurf.vlabel = wallSurf.labels;
   log(`wall surface: ${wallSurf.positions.length / 3} vertices, ${wallSurf.index.length / 3} triangles`);
   const wallStructures = [...COMPONENTS.map((c) => derivedStructure(c.id)), ...INTERNAL.map((_, k) => internalStructure(INTERNAL_BASE + k))];
   // Surfaces facing a cavity are endocardium (lighter, glossier), unless they belong to a muscle of their own.
@@ -145,11 +181,19 @@ export async function buildAll() {
     if (ix.some((x, k) => x < 0 || x >= grid.n[k])) return false;
     return cav.labels[grid.idx(...ix)] !== 255 && cav.depth[grid.idx(...ix)] > 1.5;
   };
-  const wallColours = bakeColours(grid, occ, wallSurf.positions, wallSurf.normals, (v) => {
-    const tissue = wallStructures[wallSurf.vlabel[v]]?.tissue ?? "ventricle";
-    return !OWN_TISSUE.has(tissue) && facesCavity(v) ? "endocardium" : tissue;
-  });
-  const groups = triangleGroups(wallSurf.index, wallSurf.vlabel);
+  const wallAdj = adjacency(wallSurf.positions.length / 3, wallSurf.index);
+  const wallColours = bakeColours(
+    grid,
+    occ,
+    wallSurf.positions,
+    wallSurf.normals,
+    (v) => {
+      const tissue = wallStructures[wallSurf.vlabel[v]]?.tissue ?? "ventricle";
+      return !OWN_TISSUE.has(tissue) && facesCavity(v) ? "endocardium" : tissue;
+    },
+    { adj: wallAdj, blend: 14, fatField: fat.field }
+  );
+  const groups = wallSurf.groups;
   const split = splitByGroup(
     { POSITION: { data: wallSurf.positions, size: 3 }, NORMAL: { data: wallSurf.normals, size: 3 }, COLOR_0: { data: wallColours, size: 4 } },
     wallSurf.index,
@@ -160,7 +204,7 @@ export async function buildAll() {
     pieces.push({ structure: wallStructures[g], ...part });
   }
 
-  const fatSurf = await extract(grid, fat.field, { smooth: 6, minTriangles: 60, ratio: 0.12, errorMm: 0.06 });
+  const fatSurf = await extract(grid, fat.field, { smooth: 6, minTriangles: 60, ratio: 0.1, errorMm: 0.06 });
   log(`fat surface: ${fatSurf.positions.length / 3} vertices, ${fatSurf.index.length / 3} triangles`);
   pieces.push({
     structure: {
@@ -178,7 +222,11 @@ export async function buildAll() {
     attributes: {
       POSITION: fatSurf.positions,
       NORMAL: fatSurf.normals,
-      COLOR_0: bakeColours(grid, occ, fatSurf.positions, fatSurf.normals, () => "fat"),
+      COLOR_0: bakeColours(grid, occ, fatSurf.positions, fatSurf.normals, () => "fat", {
+        adj: adjacency(fatSurf.positions.length / 3, fatSurf.index),
+        blend: 2,
+        wallField: inner.field,
+      }),
     },
     index: fatSurf.index,
   });
@@ -252,10 +300,32 @@ const HRA_VESSEL_MESH = {
   "anterior-cardiac-vein": ["VH_M_anterior_cardiac_vein"],
 };
 
+/**
+ * A vessel's radius along one of its paths: its tapering calibre, a little smaller after each branch that leaves it
+ * (coronary.mjs: attachments), and flared where it joins its parent, so the branch leaves with a smooth fillet.
+ */
+function vesselRadii(v, pi, path) {
+  const radius = v.radiusFns?.[pi] ?? v.radius;
+  const n = path.length;
+  const along = [0];
+  for (let i = 1; i < n; i++) along.push(along[i - 1] + Math.hypot(...[0, 1, 2].map((k) => path[i][k] - path[i - 1][k])));
+  const total = along[n - 1] || 1;
+  const ends = v.ends?.[pi] ?? {};
+  const drops = v.drops?.[pi] ?? [];
+  return path.map((_, i) => {
+    const t = i / Math.max(1, n - 1);
+    let r = radius(t);
+    for (const d of drops) r *= 1 + (d.f - 1) * smoothstep(d.t * total, d.t * total + 3, along[i]);
+    const flare = (parentR, s) => 1 + 0.55 * Math.exp(-((s / (1.3 * parentR)) ** 2));
+    if (ends.start) r *= flare(ends.start, along[i]);
+    if (ends.end) r *= flare(ends.end, total - along[i]);
+    return r;
+  });
+}
+
 function vesselPiece(grid, occ, v) {
   const parts = v.paths.map((path, pi) => {
-    const radius = v.radiusFns?.[pi] ?? v.radius;
-    const radii = path.map((_, i) => radius(i / Math.max(1, path.length - 1)));
+    const radii = vesselRadii(v, pi, path);
     return tube(path, radii, { segments: radii[0] > 1.4 ? 16 : 12 });
   });
   const merged = mergeMeshes(parts);

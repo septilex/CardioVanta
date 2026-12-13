@@ -1,8 +1,13 @@
 /**
  * Tissue materials for the realism heart (tools/heart-realism). Colour and ambient occlusion are baked into the
  * model's vertex colours (RGB: tissue colour already darkened in grooves; alpha: occlusion on its own), so these
- * materials only add the wet-tissue response: clearcoat for the moist epicardial sheen, sheen for soft-tissue
- * falloff, and occlusion applied to the reflected environment so grooves and cavities do not glow.
+ * materials only add the wet-tissue response:
+ * - a smooth, low-roughness clearcoat over a medium-roughness base: the thin moist film of the epicardium (no fibre
+ *   texture: muscle fibres are not visible through a healthy epicardium);
+ * - wrapped diffuse light tinted toward the tissue's scattering colour near the terminator, a cheap stand-in for light
+ *   scattering under the surface (no transmission);
+ * - occlusion applied to the reflected environment so grooves and cavities do not glow.
+ * Ghosting (Inspect) and the see-through shell used while blood flow is shown are shader terms too (ghostPatch).
  */
 import { BackSide, Color, DoubleSide, MeshPhysicalMaterial, NoColorSpace, RepeatWrapping, ShaderChunk, TextureLoader, type Texture } from "three";
 
@@ -13,25 +18,41 @@ export interface TissueLook {
   sheen: number;
   sheenRoughness: number;
   sheenColour: string;
+  /** Wrapped diffuse: how far (0–1) light reaches past the terminator. */
+  wrap: number;
+  /** Colour light takes on after scattering under the surface (linear RGB multiplier near the terminator). */
+  scatter: [number, number, number];
 }
 
-const MUSCLE: TissueLook = { roughness: 0.52, clearcoat: 0.55, clearcoatRoughness: 0.3, sheen: 0.4, sheenRoughness: 0.6, sheenColour: "#b5584e" };
+// Walls share one wet-serosa response (only their baked colour differs), so neighbouring structures meet without a
+// change in sheen or gloss.
+const MUSCLE: TissueLook = {
+  roughness: 0.64,
+  clearcoat: 0.28,
+  clearcoatRoughness: 0.11,
+  sheen: 0.2,
+  sheenRoughness: 0.7,
+  sheenColour: "#b86a62",
+  wrap: 0.26,
+  scatter: [0.92, 0.5, 0.46],
+};
+const VESSEL_WALL: TissueLook = { ...MUSCLE, roughness: 0.58, clearcoat: 0.55, sheenColour: "#d8b2aa", wrap: 0.3, scatter: [1.0, 0.62, 0.58] };
 
 export const TISSUE_LOOKS: Record<string, TissueLook> = {
   ventricle: MUSCLE,
-  atrium: { ...MUSCLE, roughness: 0.5, sheenColour: "#a24f58" },
-  auricle: { ...MUSCLE, roughness: 0.5, sheenColour: "#9c4a55" },
-  endocardium: { ...MUSCLE, roughness: 0.38, clearcoat: 0.7, clearcoatRoughness: 0.22 },
-  papillary: { ...MUSCLE, roughness: 0.42, clearcoat: 0.65 },
-  fat: { roughness: 0.4, clearcoat: 0.7, clearcoatRoughness: 0.25, sheen: 0.1, sheenRoughness: 0.5, sheenColour: "#ffe3a0" },
-  aorta: { roughness: 0.45, clearcoat: 0.5, clearcoatRoughness: 0.3, sheen: 0.3, sheenRoughness: 0.5, sheenColour: "#f2d0c4" },
-  pulmonaryArtery: { roughness: 0.45, clearcoat: 0.5, clearcoatRoughness: 0.3, sheen: 0.3, sheenRoughness: 0.5, sheenColour: "#e6cdd0" },
-  pulmonaryVein: { roughness: 0.45, clearcoat: 0.5, clearcoatRoughness: 0.3, sheen: 0.3, sheenRoughness: 0.5, sheenColour: "#c9909a" },
-  vena: { roughness: 0.42, clearcoat: 0.55, clearcoatRoughness: 0.3, sheen: 0.3, sheenRoughness: 0.5, sheenColour: "#9a8db5" },
-  coronaryArtery: { roughness: 0.38, clearcoat: 0.7, clearcoatRoughness: 0.22, sheen: 0.2, sheenRoughness: 0.4, sheenColour: "#ff9a8a" },
-  cardiacVein: { roughness: 0.36, clearcoat: 0.7, clearcoatRoughness: 0.22, sheen: 0.2, sheenRoughness: 0.4, sheenColour: "#a89ad6" },
-  valve: { roughness: 0.45, clearcoat: 0.6, clearcoatRoughness: 0.25, sheen: 0.6, sheenRoughness: 0.4, sheenColour: "#fff4ea" },
-  chorda: { roughness: 0.3, clearcoat: 0.8, clearcoatRoughness: 0.15, sheen: 0.5, sheenRoughness: 0.35, sheenColour: "#ffffff" },
+  atrium: MUSCLE,
+  auricle: MUSCLE,
+  endocardium: { ...MUSCLE, roughness: 0.46, clearcoat: 0.7, clearcoatRoughness: 0.14 },
+  papillary: { ...MUSCLE, roughness: 0.5, clearcoat: 0.66 },
+  fat: { roughness: 0.66, clearcoat: 0.32, clearcoatRoughness: 0.32, sheen: 0.12, sheenRoughness: 0.6, sheenColour: "#ffe6b0", wrap: 0.45, scatter: [1.0, 0.78, 0.45] },
+  aorta: VESSEL_WALL,
+  pulmonaryArtery: VESSEL_WALL,
+  pulmonaryVein: VESSEL_WALL,
+  vena: { ...VESSEL_WALL, scatter: [0.78, 0.6, 0.95] },
+  coronaryArtery: { ...VESSEL_WALL, roughness: 0.5, clearcoat: 0.62, scatter: [1.0, 0.45, 0.4] },
+  cardiacVein: { ...VESSEL_WALL, roughness: 0.48, clearcoat: 0.62, scatter: [0.72, 0.58, 0.95] },
+  valve: { roughness: 0.5, clearcoat: 0.55, clearcoatRoughness: 0.2, sheen: 0.45, sheenRoughness: 0.45, sheenColour: "#fff4ea", wrap: 0.55, scatter: [1.0, 0.85, 0.72] },
+  chorda: { roughness: 0.4, clearcoat: 0.7, clearcoatRoughness: 0.15, sheen: 0.4, sheenRoughness: 0.4, sheenColour: "#ffffff", wrap: 0.5, scatter: [1.0, 0.88, 0.8] },
 };
 
 /** A shader edit applied in onBeforeCompile; tissue materials chain several (colour, surface detail, motion). */
@@ -72,7 +93,7 @@ export const bakedColourPatch: ShaderPatch = (shader) => {
 	// Wet tissue: the reflection sits in the smooth clearcoat; the rough tissue underneath stays saturated.
 	reflectedLight.indirectSpecular *= 0.85 * bakedAO * bakedAO;
 	#if defined( USE_CLEARCOAT )
-		clearcoatSpecularIndirect *= 1.7 * bakedAO * bakedAO;
+		clearcoatSpecularIndirect *= bakedAO * bakedAO;
 	#endif
 	#if defined( USE_SHEEN )
 		sheenSpecularIndirect *= bakedAO;
@@ -98,30 +119,24 @@ export const TISSUE_TEXTURE_FILES = {
 export type TissueTextureName = keyof typeof TISSUE_TEXTURE_FILES;
 export type TissueTextures = Partial<Record<TissueTextureName, Texture>>;
 
-/** Which map each tissue uses, its tile size (metres) and strength. */
+/**
+ * Which map each tissue uses, its tile size (metres) and strength. Myocardium and vessel walls have none: their
+ * surface is smooth under the epicardium and adventitia (an earlier fibre texture read as grain). Fat keeps a faint
+ * lobule relief; endocardium and valves only a faint undulation.
+ */
 const DETAIL: Record<string, { map: TissueTextureName; tileM: number; strength: number }> = {
-  ventricle: { map: "muscle", tileM: 0.016, strength: 0.22 },
-  atrium: { map: "muscle", tileM: 0.014, strength: 0.2 },
-  auricle: { map: "muscle", tileM: 0.014, strength: 0.22 },
-  papillary: { map: "muscle", tileM: 0.01, strength: 0.3 },
-  endocardium: { map: "endo", tileM: 0.02, strength: 0.25 },
-  fat: { map: "fat", tileM: 0.022, strength: 0.55 },
-  aorta: { map: "vessel", tileM: 0.016, strength: 0.22 },
-  pulmonaryArtery: { map: "vessel", tileM: 0.016, strength: 0.22 },
-  pulmonaryVein: { map: "vessel", tileM: 0.014, strength: 0.22 },
-  vena: { map: "vessel", tileM: 0.016, strength: 0.22 },
-  coronaryArtery: { map: "vessel", tileM: 0.006, strength: 0.2 },
-  cardiacVein: { map: "vessel", tileM: 0.006, strength: 0.2 },
-  valve: { map: "valve", tileM: 0.01, strength: 0.3 },
-  chorda: { map: "valve", tileM: 0.004, strength: 0.15 },
+  endocardium: { map: "endo", tileM: 0.03, strength: 0.1 },
+  fat: { map: "fat", tileM: 0.034, strength: 0.22 },
+  valve: { map: "endo", tileM: 0.012, strength: 0.08 },
 };
+const USED_MAPS = new Set(Object.values(DETAIL).map((d) => d.map));
 
 let loading: Promise<TissueTextures> | null = null;
 
 /** Loads the detail maps once per page (shared by every viewer). A map that fails to load is simply left out. */
 export function loadTissueTextures(): Promise<TissueTextures> {
   loading ??= Promise.all(
-    (Object.keys(TISSUE_TEXTURE_FILES) as TissueTextureName[]).map(async (name) => {
+    (Object.keys(TISSUE_TEXTURE_FILES) as TissueTextureName[]).filter((name) => USED_MAPS.has(name)).map(async (name) => {
       try {
         const texture = await new TextureLoader().loadAsync(TISSUE_TEXTURE_DIR + TISSUE_TEXTURE_FILES[name]);
         texture.wrapS = RepeatWrapping;
@@ -173,10 +188,65 @@ function triplanarDetail(map: Texture, tileM: number, strength: number): ShaderP
   };
 }
 
+/** Wrapped, scatter-tinted diffuse for the direct lights (see the file comment). */
+function scatterPatch(look: TissueLook): ShaderPatch {
+  const v3 = (c: readonly number[]) => `vec3( ${c.map((x) => x.toFixed(3)).join(", ")} )`;
+  const chunk = ShaderChunk.lights_physical_pars_fragment.replace(
+    "reflectedLight.directDiffuse += irradiance * diffuseBRDF * ( 1.0 - F );",
+    `{
+		float nlRaw = dot( geometryNormal, directLight.direction );
+		float wrapped = saturate( ( nlRaw + ${look.wrap.toFixed(3)} ) / ${(1 + look.wrap).toFixed(3)} );
+		vec3 scatterTint = mix( ${v3(look.scatter)}, vec3( 1.0 ), smoothstep( -0.1, 0.55, nlRaw ) );
+		reflectedLight.directDiffuse += wrapped * directLight.color * scatterTint * diffuseBRDF * ( 1.0 - F );
+	}`
+  );
+  return (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace("#include <lights_physical_pars_fragment>", chunk);
+  };
+}
+
+/** Per-material amounts for the ghost (Inspect) and x-ray (blood flow shown) looks, 0–1. */
+export interface TissueOverlay {
+  ghost: { value: number };
+  xray: { value: number };
+}
+
+/** The ghost's neutral grey-ivory (linear RGB): context without the tissue colour, so faded structures never look muddy. */
+const GHOST_IVORY = "vec3( 0.62, 0.58, 0.52 )";
+
+/**
+ * Ghost: the colour goes to a neutral grey-ivory and the opacity follows a fresnel term (faces seen edge-on stay
+ * visible, faces seen straight on almost vanish), so the faded heart reads as a clean outline of itself.
+ * X-ray (while blood flow is shown): the tissue keeps its colour but becomes a see-through shell the same way, so the
+ * flow inside the chambers and vessels can be seen through the walls.
+ */
+function overlayPatch(overlay: TissueOverlay): ShaderPatch {
+  return (shader) => {
+    shader.uniforms.tissueGhost = overlay.ghost;
+    shader.uniforms.tissueXray = overlay.xray;
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", "#include <common>\nuniform float tissueGhost;\nuniform float tissueXray;")
+      .replace(
+        "#include <opaque_fragment>",
+        `if ( tissueGhost > 0.0 || tissueXray > 0.0 ) {
+		float facing = abs( dot( normalize( normal ), normalize( vViewPosition ) ) );
+		float fres = pow( 1.0 - facing, 2.0 );
+		outgoingLight = mix( outgoingLight, ${GHOST_IVORY} * ( 0.3 + 0.9 * fres ), tissueGhost );
+		outgoingLight += outgoingLight * 0.35 * fres * tissueXray;
+		float alpha = mix( 0.05 + 0.4 * fres, 0.16 + 0.62 * fres, tissueXray * ( 1.0 - tissueGhost ) );
+		diffuseColor.a *= mix( 1.0, alpha, max( tissueGhost, tissueXray ) );
+	}
+	#include <opaque_fragment>`
+      );
+  };
+}
+
 export function tissueMaterial(tissue: string | undefined, patches: ShaderPatch[] = [], textures: TissueTextures = {}): MeshPhysicalMaterial {
   const look = TISSUE_LOOKS[tissue ?? ""] ?? MUSCLE;
   const detail = DETAIL[tissue ?? ""];
   const detailMap = detail ? textures[detail.map] : undefined;
+  const overlay: TissueOverlay = { ghost: { value: 0 }, xray: { value: 0 } };
+  patches = [scatterPatch(look), overlayPatch(overlay), ...patches];
   if (detail && detailMap) patches = [triplanarDetail(detailMap, detail.tileM, detail.strength), ...patches];
   const material = new MeshPhysicalMaterial({
     color: new Color(1, 1, 1),
@@ -188,6 +258,8 @@ export function tissueMaterial(tissue: string | undefined, patches: ShaderPatch[
     sheen: look.sheen,
     sheenRoughness: look.sheenRoughness,
     sheenColor: new Color(look.sheenColour),
+    // The base layer reflects little; the wet film (clearcoat) carries the highlights.
+    specularIntensity: 0.45,
     side: DoubleSide,
     shadowSide: BackSide,
   });
@@ -195,7 +267,8 @@ export function tissueMaterial(tissue: string | undefined, patches: ShaderPatch[
   material.onBeforeCompile = (shader) => {
     for (const patch of all) patch(shader);
   };
-  // Materials with the same patches share compiled programs.
-  material.customProgramCacheKey = () => `tissue:${all.length}:${detailMap ? "detail" : "plain"}`;
+  material.userData.overlay = overlay;
+  // Materials with the same patches share compiled programs (the scatter terms differ per tissue look).
+  material.customProgramCacheKey = () => `tissue:${all.length}:${detailMap ? detail?.map : "plain"}:${look.wrap}:${look.scatter.join(",")}`;
   return material;
 }

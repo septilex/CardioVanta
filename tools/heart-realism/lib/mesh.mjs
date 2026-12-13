@@ -161,3 +161,215 @@ export async function simplify(positions, index, ratio, errorMm, { lockBorder = 
   for (let i = 0; i < out.length; i++) idx[i] = remap[out[i]];
   return { positions: pos, index: idx, remap };
 }
+
+/** Laplacian smoothing of a per-vertex attribute (`size` components) over the mesh, `iterations` times, factor `k`. */
+export function smoothAttribute(adj, data, size, iterations, k = 0.5, frozen = null) {
+  const n = data.length / size;
+  let a = Float32Array.from(data);
+  let b = new Float32Array(a.length);
+  for (let it = 0; it < iterations; it++) {
+    for (let v = 0; v < n; v++) {
+      const o0 = adj.offsets[v], o1 = adj.offsets[v + 1];
+      for (let c = 0; c < size; c++) {
+        if (o1 === o0 || (frozen && frozen[v])) {
+          b[v * size + c] = a[v * size + c];
+          continue;
+        }
+        let s = 0;
+        for (let o = o0; o < o1; o++) s += a[adj.list[o] * size + c];
+        b[v * size + c] = a[v * size + c] + k * (s / (o1 - o0) - a[v * size + c]);
+      }
+    }
+    [a, b] = [b, a];
+  }
+  return a;
+}
+
+/**
+ * Removes label noise from a per-vertex label: a few passes of a majority filter, then connected same-label islands
+ * smaller than `minIsland` vertices take the most common label around them. 255 is "no label" and is left alone.
+ */
+export function cleanLabels(adj, labels, { passes = 3, minIsland = 120 } = {}) {
+  const n = labels.length;
+  let cur = Uint8Array.from(labels);
+  for (let p = 0; p < passes; p++) {
+    const next = Uint8Array.from(cur);
+    for (let v = 0; v < n; v++) {
+      const counts = new Map([[cur[v], 1.5]]);
+      for (let o = adj.offsets[v]; o < adj.offsets[v + 1]; o++) {
+        const l = cur[adj.list[o]];
+        counts.set(l, (counts.get(l) ?? 0) + 1);
+      }
+      let best = cur[v], bc = 0;
+      for (const [l, c] of counts) if (c > bc) [best, bc] = [l, c];
+      next[v] = best;
+    }
+    cur = next;
+  }
+  // islands
+  for (let round = 0; round < 3; round++) {
+    const comp = new Int32Array(n).fill(-1);
+    let changed = 0;
+    for (let s = 0; s < n; s++) {
+      if (comp[s] >= 0) continue;
+      const members = [s];
+      comp[s] = s;
+      for (let i = 0; i < members.length; i++) {
+        const v = members[i];
+        for (let o = adj.offsets[v]; o < adj.offsets[v + 1]; o++) {
+          const u = adj.list[o];
+          if (comp[u] < 0 && cur[u] === cur[s]) {
+            comp[u] = s;
+            members.push(u);
+          }
+        }
+      }
+      if (members.length >= minIsland) continue;
+      const around = new Map();
+      for (const v of members)
+        for (let o = adj.offsets[v]; o < adj.offsets[v + 1]; o++) {
+          const l = cur[adj.list[o]];
+          if (l !== cur[s]) around.set(l, (around.get(l) ?? 0) + 1);
+        }
+      let best = cur[s], bc = 0;
+      for (const [l, c] of around) if (c > bc) [best, bc] = [l, c];
+      if (best === cur[s]) continue;
+      for (const v of members) cur[v] = best;
+      changed += members.length;
+    }
+    if (!changed) break;
+  }
+  return cur;
+}
+
+/**
+ * Splits a labelled mesh along smooth curves instead of along triangle edges: each label's one-hot indicator is
+ * smoothed over the surface (near the boundaries only), and every triangle whose vertices disagree is cut where the
+ * two (or three) strongest labels are equal. Edge crossings are shared by both triangles of an edge, so the pieces
+ * still form one watertight surface. Returns new positions, normals, per-vertex label and index, and the label of each
+ * new triangle.
+ */
+export function isoSplit(positions, normals, index, labels, adj, { iterations = 10, rings = 8 } = {}) {
+  const n = labels.length;
+  // vertices within `rings` of a boundary
+  const near = new Uint8Array(n);
+  let frontier = [];
+  for (let v = 0; v < n; v++)
+    for (let o = adj.offsets[v]; o < adj.offsets[v + 1]; o++)
+      if (labels[adj.list[o]] !== labels[v]) {
+        near[v] = 1;
+        frontier.push(v);
+        break;
+      }
+  for (let r = 0; r < rings; r++) {
+    const next = [];
+    for (const v of frontier)
+      for (let o = adj.offsets[v]; o < adj.offsets[v + 1]; o++) {
+        const u = adj.list[o];
+        if (!near[u]) {
+          near[u] = 1;
+          next.push(u);
+        }
+      }
+    frontier = next;
+  }
+  // sparse soft labels: up to 4 (label, weight) per vertex
+  const K = 4;
+  let L = new Uint8Array(n * K).fill(255), W = new Float32Array(n * K);
+  for (let v = 0; v < n; v++) {
+    L[v * K] = labels[v];
+    W[v * K] = 1;
+  }
+  const acc = new Map();
+  for (let it = 0; it < iterations; it++) {
+    const L2 = Uint8Array.from(L), W2 = Float32Array.from(W);
+    for (let v = 0; v < n; v++) {
+      if (!near[v]) continue;
+      acc.clear();
+      const deg = adj.offsets[v + 1] - adj.offsets[v];
+      for (let k = 0; k < K; k++) if (L[v * K + k] !== 255) acc.set(L[v * K + k], W[v * K + k] * 0.5);
+      for (let o = adj.offsets[v]; o < adj.offsets[v + 1]; o++) {
+        const u = adj.list[o];
+        for (let k = 0; k < K; k++) {
+          const l = L[u * K + k];
+          if (l === 255) continue;
+          acc.set(l, (acc.get(l) ?? 0) + (0.5 * W[u * K + k]) / deg);
+        }
+      }
+      const top = [...acc].sort((a, b) => b[1] - a[1]).slice(0, K);
+      const sum = top.reduce((s, e) => s + e[1], 0) || 1;
+      for (let k = 0; k < K; k++) {
+        L2[v * K + k] = k < top.length ? top[k][0] : 255;
+        W2[v * K + k] = k < top.length ? top[k][1] / sum : 0;
+      }
+    }
+    L = L2;
+    W = W2;
+  }
+  const weight = (v, l) => {
+    for (let k = 0; k < K; k++) if (L[v * K + k] === l) return W[v * K + k];
+    return 0;
+  };
+  const arg = new Uint8Array(n);
+  for (let v = 0; v < n; v++) arg[v] = L[v * K];
+
+  const pos = Array.from(positions), nor = Array.from(normals), lab = Array.from(arg);
+  const edgeVertex = new Map();
+  const crossing = (u, v) => {
+    const key = u < v ? u * n + v : v * n + u;
+    let m = edgeVertex.get(key);
+    if (m !== undefined) return m;
+    const a = arg[u], b = arg[v];
+    const su = weight(u, a) - weight(u, b), sv = weight(v, a) - weight(v, b);
+    let t = su / (su - sv || 1);
+    t = Math.min(0.92, Math.max(0.08, Number.isFinite(t) ? t : 0.5));
+    m = pos.length / 3;
+    for (let c = 0; c < 3; c++) pos.push(positions[3 * u + c] + (positions[3 * v + c] - positions[3 * u + c]) * t);
+    const nn = [0, 1, 2].map((c) => normals[3 * u + c] + (normals[3 * v + c] - normals[3 * u + c]) * t);
+    const l = Math.hypot(...nn) || 1;
+    nor.push(nn[0] / l, nn[1] / l, nn[2] / l);
+    lab.push(t < 0.5 ? a : b);
+    edgeVertex.set(key, m);
+    return m;
+  };
+  const outIdx = [], outGroup = [];
+  const emit = (a, b, c, g) => {
+    outIdx.push(a, b, c);
+    outGroup.push(g);
+  };
+  for (let t = 0; t < index.length; t += 3) {
+    let a = index[t], b = index[t + 1], c = index[t + 2];
+    const la = arg[a], lb = arg[b], lc = arg[c];
+    if (la === lb && lb === lc) {
+      emit(a, b, c, la);
+      continue;
+    }
+    if (la !== lb && lb !== lc && la !== lc) {
+      const mab = crossing(a, b), mbc = crossing(b, c), mca = crossing(c, a);
+      const g = pos.length / 3;
+      for (let k = 0; k < 3; k++) pos.push((pos[3 * mab + k] + pos[3 * mbc + k] + pos[3 * mca + k]) / 3);
+      const nn = [0, 1, 2].map((k) => nor[3 * mab + k] + nor[3 * mbc + k] + nor[3 * mca + k]);
+      const l = Math.hypot(...nn) || 1;
+      nor.push(nn[0] / l, nn[1] / l, nn[2] / l);
+      lab.push(la);
+      emit(a, mab, g, la), emit(a, g, mca, la);
+      emit(b, mbc, g, lb), emit(b, g, mab, lb);
+      emit(c, mca, g, lc), emit(c, g, mbc, lc);
+      continue;
+    }
+    // two labels: rotate so the odd one out is last
+    if (lb === lc) [a, b, c] = [b, c, a];
+    else if (la === lc) [a, b, c] = [c, a, b];
+    const mbc = crossing(b, c), mca = crossing(c, a);
+    emit(a, b, mbc, arg[a]);
+    emit(a, mbc, mca, arg[a]);
+    emit(mbc, c, mca, arg[c]);
+  }
+  return {
+    positions: Float32Array.from(pos),
+    normals: Float32Array.from(nor),
+    labels: Uint8Array.from(lab),
+    index: Uint32Array.from(outIdx),
+    groups: Uint8Array.from(outGroup),
+  };
+}

@@ -60,7 +60,8 @@ export interface HeartExplorerProps {
 export function HeartExplorer({ manifest: fixedManifest = HEART_MANIFEST, Viewport = DynamicViewport, modelSwitch = false }: HeartExplorerProps) {
   const [variant, setVariant] = useState<ModelVariant>("realism");
   useEffect(() => {
-    if (modelSwitch && new URLSearchParams(window.location.search).get("model") === "hra") setVariant("hra");
+    const asked = new URLSearchParams(window.location.search).get("model");
+    if (modelSwitch && (asked === "hra" || asked === "realism-v1")) setVariant(asked);
   }, [modelSwitch]);
   const manifest = modelSwitch ? MODEL_VARIANTS[variant].manifest : fixedManifest;
   const realism = manifest.variant === "realism";
@@ -186,7 +187,7 @@ export function HeartExplorer({ manifest: fixedManifest = HEART_MANIFEST, Viewpo
         <Viewport
           modelUrl={manifest.asset.url}
           variant={realism ? "realism" : "hra"}
-          provenance={realism ? MODEL_VARIANTS.realism.provenance : MODEL_VARIANTS.hra.provenance}
+          provenance={modelSwitch ? MODEL_VARIANTS[variant].provenance : realism ? MODEL_VARIANTS.realism.provenance : MODEL_VARIANTS.hra.provenance}
           structures={structures}
           selectedId={selectedId}
           onSelect={select}

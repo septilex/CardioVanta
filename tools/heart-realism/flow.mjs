@@ -1,7 +1,7 @@
 // Blood-flow routes for the realism heart's flow particles (M6): centrelines through the cavities, valves and great
 // vessels, and along the coronary arteries and cardiac veins, in the direction of flow.
 //   node --max-old-space-size=6000 tools/heart-realism/flow.mjs
-// Writes public/models/explorer/heart-male-realism-flow.<sha8>.json and points src/lib/explorer/engine/realism/flow.ts
+// Writes public/models/explorer/heart-male-realism-v2-flow.<sha10>.json (the v1 routes are kept untouched) and points src/lib/explorer/engine/realism/flow.ts
 // at it. Uses the cached voxel stages of build.mjs (run that first); the GLB is not touched.
 //
 // Route construction (all constructed, for a simplified illustration):
@@ -492,11 +492,11 @@ export async function buildFlow() {
   };
   const json = JSON.stringify(data);
   const sha = createHash("sha256").update(json).digest("hex").slice(0, 10);
-  const file = `heart-male-realism-flow.${sha}.json`;
-  for (const old of readdirSync(MODEL_DIR)) if (/^heart-male-realism-flow\.[0-9a-f]+\.json$/.test(old) && old !== file) rmSync(resolve(MODEL_DIR, old));
+  const file = `heart-male-realism-v2-flow.${sha}.json`;
+  for (const old of readdirSync(MODEL_DIR)) if (/^heart-male-realism-v2-flow\.[0-9a-f]+\.json$/.test(old) && old !== file) rmSync(resolve(MODEL_DIR, old));
   writeFileSync(resolve(MODEL_DIR, file), json);
   const ts = readFileSync(ENGINE_FILE, "utf8");
-  writeFileSync(ENGINE_FILE, ts.replace(/heart-male-realism-flow\.[0-9a-f]+\.json/, file));
+  writeFileSync(ENGINE_FILE, ts.replace(/heart-male-realism-v2-flow\.[0-9a-f]+\.json/, file));
   const byGroup = (g) => routes.filter((r) => r.group === g);
   log(`flow: ${routes.length} routes (${byGroup("chambers").length} chambers, ${byGroup("coronary").length} coronary), ${(json.length / 1024).toFixed(0)} KB -> ${file}`);
   for (const r of byGroup("chambers")) log(`  ${r.id}: ${r.lengthMm.toFixed(0)} mm, ${r.points.length} points`);

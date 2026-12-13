@@ -137,15 +137,15 @@ export async function compressGlb(buffer) {
 // Standalone: re-compress the served realism asset in place (new hashed name) and update its manifest.
 if (process.argv[1]?.replace(/\\/g, "/").endsWith("tools/heart-realism/compress.mjs")) {
   const MODEL_DIR = resolve(ROOT, "public/models/explorer");
-  const MANIFEST = resolve(ROOT, "src/content/anatomy/heart-male-realism.v1.json");
+  const MANIFEST = resolve(ROOT, "src/content/anatomy/heart-male-realism.v2.json");
   const manifest = JSON.parse(readFileSync(MANIFEST, "utf8"));
   const current = resolve(ROOT, "public", manifest.asset.url.replace(/^\//, ""));
   const before = readFileSync(current);
   const bytes = await compressGlb(before);
   const sha256 = createHash("sha256").update(bytes).digest("hex");
-  const file = `heart-male-realism-v1.${sha256.slice(0, 10)}.glb`;
+  const file = `heart-male-realism-v2.${sha256.slice(0, 10)}.glb`;
   writeFileSync(resolve(MODEL_DIR, file), bytes);
-  for (const old of readdirSync(MODEL_DIR)) if (old.startsWith("heart-male-realism-v1.") && old !== file) rmSync(resolve(MODEL_DIR, old));
+  for (const old of readdirSync(MODEL_DIR)) if (old.startsWith("heart-male-realism-v2.") && old !== file) rmSync(resolve(MODEL_DIR, old));
   manifest.asset.url = `/models/explorer/${file}`;
   manifest.asset.sha256 = sha256;
   manifest.asset.bytes = bytes.length;

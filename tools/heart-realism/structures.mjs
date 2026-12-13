@@ -20,7 +20,7 @@ export function linear(hex) {
  * and veins blue-purple so they stay identifiable). `tint` is the sRGB base colour baked into vertex colours.
  */
 export const TISSUE = {
-  ventricle: { tint: "#7c2f2b", variation: 0.07 },
+  ventricle: { tint: "#74302d", variation: 0.08 },
   atrium: { tint: "#6f2b33", variation: 0.08 },
   auricle: { tint: "#682732", variation: 0.08 },
   aorta: { tint: "#c99083", variation: 0.05 },

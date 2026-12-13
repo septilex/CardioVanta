@@ -58,7 +58,7 @@ import { LOOK, darkensInnerWalls, keyLightDirection, materialSettings } from "./
 import { SelectionOutline } from "./outline";
 import { REALISM_CUT_FACE_COLOUR, SectionCut, maskByCutFace, sectionHit, stepSectionPlane } from "./section";
 import { sliceMesh } from "./slice";
-import { loadTissueTextures, tissueMaterial, type TissueTextures } from "./realism/tissue";
+import { loadTissueTextures, tissueMaterial, type TissueOverlay, type TissueTextures } from "./realism/tissue";
 import { BEAT, beatPatch, beatUniforms, cycle, type BeatUniforms } from "./realism/beat";
 import { FlowParticles, loadFlowRoutes, type FlowGroup, type FlowJson } from "./realism/flow";
 import { SELECTION, dimmedLinear, outlineRadiusPx, outlineRect, outlineWidthPx } from "./selection";
@@ -127,6 +127,9 @@ export function supportsWebGL2(): boolean {
     return false;
   }
 }
+
+/** Ghosts are drawn after everything else, each structure at a fixed place in that order. */
+const GHOST_RENDER_ORDER = 100;
 
 /** The realism heart's optional layers and the structure categories each one holds. */
 const LAYER_CATEGORIES = { fat: ["fat"], coronary: ["coronary-artery", "cardiac-vein"] } as const;
@@ -1224,9 +1227,23 @@ export class HeartViewerEngine implements HeartViewer {
 
   /** Applies a part's ghost amount to its material and shadows (ghost.ts). */
   private applyGhost(part: Part) {
-    // Structures whose winding was checked (chambers, great vessels) fade as a single outer shell.
-    const look = ghostLook(part.ghost, darkensInnerWalls(part.structure));
+    const realism = this.options.variant === "realism";
+    // Structures whose winding was checked (chambers, great vessels) fade as a single outer shell; every realism
+    // surface is closed and wound outward except the valve leaflets.
+    const look = ghostLook(part.ghost, realism ? part.structure.category !== "valve" : darkensInnerWalls(part.structure));
     const material = part.material;
+    const overlay = material.userData.overlay as TissueOverlay | undefined;
+    if (realism && overlay) {
+      // The realism ghost is a neutral fresnel shell drawn by the tissue shader (realism/tissue.ts); its opacity is
+      // computed there. Ghosts are drawn in a fixed order (renderOrder) so they never re-sort and flicker as the camera
+      // moves, and the interior (muscles, valves, chordae) drops out once faded: it would only cloud the view.
+      overlay.ghost.value = part.ghost;
+      const interior = part.structure.category === "internal" || part.structure.category === "valve";
+      for (const mesh of part.group.children as Mesh[]) {
+        mesh.renderOrder = part.ghost > 0 ? GHOST_RENDER_ORDER + this.idOrder.indexOf(part.structure.id) : 0;
+        mesh.visible = !(interior && part.ghost > 0.98);
+      }
+    }
     const side = look.doubleSided ? DoubleSide : FrontSide;
     if (look.transparent !== part.transparent || material.side !== side) {
       // Opaque/transparent and double/single-sided materials compile to different shader variants; three.js caches
@@ -1236,7 +1253,7 @@ export class HeartViewerEngine implements HeartViewer {
       material.side = side;
       material.needsUpdate = true;
     }
-    material.opacity = look.opacity;
+    material.opacity = realism && overlay ? 1 : look.opacity;
     material.depthWrite = look.depthWrite;
     for (const mesh of part.group.children as Mesh[]) mesh.castShadow = look.castShadow;
   }

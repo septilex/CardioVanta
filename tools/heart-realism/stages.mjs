@@ -171,7 +171,7 @@ export function wallField(grid, source) {
 }
 
 
-export const FAT = { overlapMm: 1.6, sealMm: 2.0, grooveMm: 5.5, bulgeMm: 0.55, lobuleMm: 3.2, lobuleDepthMm: 0.8, clearOfPvMm: 4, nearChamberMm: 6, awayFromMm: 4 };
+export const FAT = { overlapMm: 1.6, sealMm: 2.0, grooveMm: 5.8, bulgeMm: 0.8, lobuleMm: 4.6, lobuleDepthMm: 0.55, clearOfPvMm: 4, nearChamberMm: 6, awayFromMm: 4 };
 const CHAMBER_LIKE = new Set(["right-atrium", "left-atrium", "right-ventricle", "left-ventricle", "aortic-root"]);
 const NO_FAT = new Set(["aortic-arch", "brachiocephalic-trunk", "left-common-carotid-artery", "left-subclavian-artery", "right-pulmonary-artery", "left-pulmonary-artery"]);
 
@@ -181,7 +181,7 @@ const NO_FAT = new Set(["aortic-arch", "brachiocephalic-trunk", "left-common-car
  * Returns { field: signed distance of the fat (mm), exterior: distance (mm) from each voxel to the open exterior }.
  */
 export function fatField(grid, source, wall, vessels = []) {
-  const key = { COMPONENTS, FAT, VESSEL_FAT, H, n: grid.n, v: 14, vessels: vesselKey(vessels) };
+  const key = { COMPONENTS, FAT, VESSEL_FAT, H, n: grid.n, v: 19, vessels: vesselKey(vessels) };
   let built = null;
   const build = () => {
     if (built) return built;
@@ -254,8 +254,21 @@ export function fatField(grid, source, wall, vessels = []) {
     log("fat: along the coronary vessels");
     const removed = keepOutsideFat(grid, wall, mask);
     log(`fat: ${removed} voxels inside cavities or lumens removed`);
+    // Fat may overlap into the wall only where it continues fat lying outside the wall (so the two surfaces meet without
+    // a gap). Elsewhere the groove test also marks a thin layer just under the epicardium all over the heart: never
+    // seen from outside, but it showed as a dashed ring and specks on the section's cut face.
+    const outside = new Uint8Array(grid.size);
+    for (let i = 0; i < grid.size; i++) outside[i] = mask[i] && wall.field[i] >= 0 ? 1 : 0;
+    const dOutside = edt(grid, outside);
+    let hidden = 0;
+    for (let i = 0; i < grid.size; i++) {
+      if (!mask[i] || wall.field[i] >= 0 || dOutside[i] <= FAT.overlapMm + 0.6) continue;
+      mask[i] = 0;
+      hidden++;
+    }
+    log(`fat: ${hidden} voxels of hidden sub-epicardial fat removed`);
     const field = signedFromMask(grid, mask);
-    blur(grid, field, 0.6);
+    blur(grid, field, 0.85);
     log("fat: field");
     return (built = { field, exterior: dExt });
   };
@@ -270,6 +283,9 @@ export function vesselKey(vessels) {
   for (const v of vessels) for (const p of v.paths) for (const q of p) hash.update(q.map((x) => x.toFixed(2)).join(","));
   return hash.digest("hex").slice(0, 12);
 }
+
+/** Vessels that run in the atrioventricular and interventricular grooves: the fat around them fills the groove. */
+const GROOVE_VESSELS = new Set(["left-coronary-artery", "left-anterior-descending-artery", "left-circumflex-artery", "right-coronary-artery", "posterior-descending-artery", "coronary-sinus", "great-cardiac-vein", "middle-cardiac-vein"]);
 
 /** Fat spread beside each vessel (mm), proximal and distal; septal branches run inside the muscle and get none. */
 export const VESSEL_FAT = {
@@ -306,11 +322,12 @@ function vesselFat(grid, wall, solid, mask, vessels) {
       for (let i = 0; i < n; i += 1) {
         const t = i / Math.max(1, n - 1);
         const r = radius(t);
-        const sp = spread[0] + (spread[1] - spread[0]) * t;
+        const sp = (GROOVE_VESSELS.has(v.id) ? 1.5 : 0.7) * (spread[0] + (spread[1] - spread[0]) * t);
         if (sp <= 0.05) continue;
         const p = path[i];
         const g = grid.gradient(wall.field, p[0], p[1], p[2]);
-        const top = 0.55 * r; // fat surface height above the centreline
+        // fat surface height above the centreline: proximal vessels are mostly buried, distal ones emerge
+        const top = r * (0.75 - 0.45 * t);
         const R = r + sp;
         const c = [p[0] - g[0] * (R - top), p[1] - g[1] * (R - top), p[2] - g[2] * (R - top)];
         const i0 = Math.max(0, Math.floor((c[0] - R - origin[0]) / h)), i1 = Math.min(nx - 1, Math.ceil((c[0] + R - origin[0]) / h));
@@ -408,7 +425,7 @@ function carveChannels(grid, wall, mask, vessels) {
               const along = dx * g[0] + dy * g[1] + dz * g[2];
               const lx = dx - g[0] * along, ly = dy - g[1] * along, lz = dz - g[2] * along;
               const lateral = Math.sqrt(lx * lx + ly * ly + lz * lz);
-              const above = along - 0.45 * r;
+              const above = along - r * (0.7 - 0.3 * (i / Math.max(1, n - 1)));
               if (above > 0 && lateral < Math.min(r * 0.9, 2.4) + 0.55 * above) mask[id] = 0;
             }
           }
