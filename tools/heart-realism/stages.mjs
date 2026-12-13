@@ -6,6 +6,41 @@ import { createHash } from "node:crypto";
 import { readGlb } from "./lib/glb.mjs";
 import { Grid, bandDistance, blur, edt, floodExterior, parityInside, signedFromMask, smin } from "./lib/field.mjs";
 import { worley } from "./lib/noise.mjs";
+import { V, resample, skeleton, smoothPath } from "./lib/paths.mjs";
+
+const LUMEN_MESHES = [
+  "VH_M_pulmonary_vein_R_sup",
+  "VH_M_pulmonary_vein_R_inf",
+  "VH_M_pulmonary_vein_L_sup",
+  "VH_M_pulmonary_vein_L_inf",
+];
+
+/** Marks a tube's lumen (and 4 mm beyond each open end) in `mask`, from its centreline and median radius. */
+function markLumen(grid, positions, mask) {
+  const path = resample(smoothPath(resample(skeleton(positions, 1.5, 3), 2), 8), 1);
+  const dists = [];
+  for (let i = 0; i < positions.length; i += 9) {
+    const p = [positions[i], positions[i + 1], positions[i + 2]];
+    let best = Infinity;
+    for (const q of path) best = Math.min(best, V.dist(p, q));
+    dists.push(best);
+  }
+  dists.sort((a, b) => a - b);
+  const r = dists[Math.floor(dists.length / 2)] * 0.8;
+  const n = path.length;
+  const ext = (a, b) => V.add(path[a], V.mul(V.norm(V.sub(path[a], path[b])), 4));
+  const pts = [ext(0, Math.min(2, n - 1)), ...path, ext(n - 1, Math.max(0, n - 3))];
+  const { h, origin, nx, ny, nz } = grid;
+  for (const c of pts) {
+    const i0 = Math.max(0, Math.floor((c[0] - r - origin[0]) / h)), i1 = Math.min(nx - 1, Math.ceil((c[0] + r - origin[0]) / h));
+    const j0 = Math.max(0, Math.floor((c[1] - r - origin[1]) / h)), j1 = Math.min(ny - 1, Math.ceil((c[1] + r - origin[1]) / h));
+    const k0 = Math.max(0, Math.floor((c[2] - r - origin[2]) / h)), k1 = Math.min(nz - 1, Math.ceil((c[2] + r - origin[2]) / h));
+    for (let k = k0; k <= k1; k++) for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+      const d2 = (origin[0] + i * h - c[0]) ** 2 + (origin[1] + j * h - c[1]) ** 2 + (origin[2] + k * h - c[2]) ** 2;
+      if (d2 <= r * r) mask[i + nx * (j + ny * k)] = 1;
+    }
+  }
+}
 
 export const HERE = dirname(fileURLToPath(import.meta.url));
 export const ROOT = resolve(HERE, "../..");
@@ -38,7 +73,7 @@ export const COMPONENTS = [
   { id: "right-inferior-pulmonary-vein", mesh: "VH_M_pulmonary_vein_R_inf", kind: "shell", half: 0.55 },
   { id: "left-superior-pulmonary-vein", mesh: "VH_M_pulmonary_vein_L_sup", kind: "shell", half: 0.55 },
   { id: "left-inferior-pulmonary-vein", mesh: "VH_M_pulmonary_vein_L_inf", kind: "shell", half: 0.55 },
-  { id: "superior-vena-cava", mesh: "VH_M_superior_vena_cava", kind: "shell", half: 0.5 },
+  { id: "superior-vena-cava", mesh: "VH_M_superior_vena_cava", kind: "shell", half: 0.9 },
   { id: "inferior-vena-cava", mesh: "VH_M_inferior_vena_cava_a", kind: "shell", half: 0.6 },
 ];
 
@@ -91,7 +126,8 @@ export function cached(name, key, size, T, build) {
 function componentField(grid, mesh, c) {
   const d = bandDistance(grid, mesh.positions, mesh.index, BAND + 1, BAND + 1);
   if (c.kind === "shell") {
-    for (let i = 0; i < d.length; i++) d[i] = Math.min(BAND, d[i] - c.half);
+    // beyond the band the distance is unknown: keep it at BAND, so it never wins the nearest-component label
+    for (let i = 0; i < d.length; i++) d[i] = d[i] >= BAND + 1 ? BAND : Math.min(BAND, d[i] - c.half);
     return d;
   }
   const inside = parityInside(grid, mesh.positions, mesh.index);
@@ -105,7 +141,7 @@ function componentField(grid, mesh, c) {
  * blurred. Also returns, per voxel, which component is nearest (for splitting the surface back into structures).
  */
 export function wallField(grid, source) {
-  const wallKey = { COMPONENTS, BAND, H, MIN_WALL_HALF, n: grid.n, v: 2 };
+  const wallKey = { COMPONENTS, BAND, H, MIN_WALL_HALF, n: grid.n, v: 3 };
   let built = null;
   const build = () => {
     if (built) return built;
@@ -135,7 +171,7 @@ export function wallField(grid, source) {
 }
 
 
-export const FAT = { sealMm: 2.0, grooveMm: 5.5, bulgeMm: 0.55, lobuleMm: 3.2, lobuleDepthMm: 0.8, nearChamberMm: 6, awayFromMm: 4 };
+export const FAT = { overlapMm: 1.6, sealMm: 2.0, grooveMm: 5.5, bulgeMm: 0.55, lobuleMm: 3.2, lobuleDepthMm: 0.8, clearOfPvMm: 4, nearChamberMm: 6, awayFromMm: 4 };
 const CHAMBER_LIKE = new Set(["right-atrium", "left-atrium", "right-ventricle", "left-ventricle", "aortic-root"]);
 const NO_FAT = new Set(["aortic-arch", "brachiocephalic-trunk", "left-common-carotid-artery", "left-subclavian-artery", "right-pulmonary-artery", "left-pulmonary-artery"]);
 
@@ -144,8 +180,8 @@ const NO_FAT = new Set(["aortic-arch", "brachiocephalic-trunk", "left-common-car
  * bulging slightly and lobulated, limited to the epicardial surface of the chambers and roots.
  * Returns { field: signed distance of the fat (mm), exterior: distance (mm) from each voxel to the open exterior }.
  */
-export function fatField(grid, source, wall) {
-  const key = { COMPONENTS, FAT, H, n: grid.n, v: 6 };
+export function fatField(grid, source, wall, vessels = []) {
+  const key = { COMPONENTS, FAT, VESSEL_FAT, H, n: grid.n, v: 14, vessels: vesselKey(vessels) };
   let built = null;
   const build = () => {
     if (built) return built;
@@ -159,6 +195,8 @@ export function fatField(grid, source, wall) {
       const inside = parityInside(grid, m.positions, m.index);
       for (let i = 0; i < size; i++) solid[i] |= inside[i];
     }
+    // Lumens of the veins that open at the atria, from their centrelines (parity is unreliable at open ends).
+    for (const mesh of LUMEN_MESHES) markLumen(grid, source.get(mesh).positions, solid);
     log("fat: solid + lumens");
     const dSolid = edt(grid, solid);
     const sealed = new Uint8Array(size);
@@ -182,18 +220,25 @@ export function fatField(grid, source, wall) {
     });
     const dNear = edt(grid, near);
     const dAway = edt(grid, away);
+    // Pulmonary veins carry almost no epicardial fat of their own, and their open ends trap fat in the lumen: keep clear.
+    const pv = new Uint8Array(size);
+    COMPONENTS.forEach((c, ci) => {
+      if (!c.id.endsWith("pulmonary-vein")) return;
+      for (let i = 0; i < size; i++) if (wall.label[i] === ci && wall.field[i] < 0) pv[i] = 1;
+    });
+    const dPv = edt(grid, pv);
     log("fat: allowed region");
     const mask = new Uint8Array(size);
     const { nx, ny } = grid;
     for (let i = 0; i < size; i++) {
       // signed distance of the closed (groove-filled) heart: negative inside
       const closed = FAT.grooveMm - dBeyond[i];
-      if (closed > 2.5 || wall.field[i] < -0.6 || dExt[i] > FAT.sealMm + 3) continue;
+      if (closed > 2.5 || wall.field[i] < -FAT.overlapMm || dExt[i] > FAT.sealMm + 3) continue;
       if (solid[i] && wall.field[i] >= 0) continue; // inside a vessel lumen
       // Next to a vessel (not a chamber) and away from the chambers: the open end of a vessel, not a groove.
       const l = wall.label[i];
       if (l !== 255 && !CHAMBER_LIKE.has(COMPONENTS[l].id) && dNear[i] > 2.5) continue;
-      if (dNear[i] > FAT.nearChamberMm || dAway[i] < FAT.awayFromMm) continue;
+      if (dNear[i] > FAT.nearChamberMm || dAway[i] < FAT.awayFromMm || dPv[i] < FAT.clearOfPvMm) continue;
       const x = i % nx, y = ((i - x) / nx) % ny, z = (i - x - y * nx) / (nx * ny);
       const [px, py, pz] = grid.pos(x, y, z);
       // How deep the groove is here: from the filled heart below to the groove-filled surface above.
@@ -204,6 +249,11 @@ export function fatField(grid, source, wall) {
       const lobe = Math.min(1, (f2 - f1) * 2.2);
       if (closed - t * (FAT.bulgeMm + FAT.lobuleDepthMm * lobe) < 0) mask[i] = 1;
     }
+    vesselFat(grid, wall, solid, mask, vessels);
+    carveChannels(grid, wall, mask, vessels);
+    log("fat: along the coronary vessels");
+    const removed = keepOutsideFat(grid, wall, mask);
+    log(`fat: ${removed} voxels inside cavities or lumens removed`);
     const field = signedFromMask(grid, mask);
     blur(grid, field, 0.6);
     log("fat: field");
@@ -212,6 +262,160 @@ export function fatField(grid, source, wall) {
   const field = cached("fat-field", key, grid.size, Float32Array, () => build().field);
   const exterior = cached("exterior-dist", key, grid.size, Float32Array, () => build().exterior);
   return { field, exterior };
+}
+
+/** A short fingerprint of the vessel centrelines, for cache keys. */
+export function vesselKey(vessels) {
+  const hash = createHash("sha1");
+  for (const v of vessels) for (const p of v.paths) for (const q of p) hash.update(q.map((x) => x.toFixed(2)).join(","));
+  return hash.digest("hex").slice(0, 12);
+}
+
+/** Fat spread beside each vessel (mm), proximal and distal; septal branches run inside the muscle and get none. */
+export const VESSEL_FAT = {
+  "left-coronary-artery": [3.5, 3.5],
+  "left-anterior-descending-artery": [3.2, 0.6],
+  "left-circumflex-artery": [3.2, 1.6],
+  "right-coronary-artery": [3.4, 1.8],
+  "posterior-descending-artery": [2.6, 0.6],
+  "coronary-sinus": [2.4, 2.8],
+  "great-cardiac-vein": [1.0, 3.0],
+  "middle-cardiac-vein": [0.6, 2.4],
+  "small-cardiac-vein": [1.2, 2.0],
+  "right-marginal-artery": [1.6, 0.4],
+  "diagonal-branches": [1.4, 0.3],
+  "obtuse-marginal-branches": [1.4, 0.3],
+  "posterior-vein-of-left-ventricle": [0.6, 1.6],
+  "left-marginal-vein": [0.4, 1.2],
+  "oblique-vein-of-left-atrium": [0.8, 0.8],
+  "anterior-cardiac-vein": [0.4, 0.8],
+};
+
+/**
+ * Adds fat along the vessels: a lobulated capsule under each centreline, so the fat rises to a little above the
+ * vessel's middle and the vessel stays visible as a ridge (partly buried, as in an adult heart).
+ */
+function vesselFat(grid, wall, solid, mask, vessels) {
+  const { h, origin, nx, ny, nz } = grid;
+  for (const v of vessels) {
+    const spread = VESSEL_FAT[v.id];
+    if (!spread) continue;
+    v.paths.forEach((path, pi) => {
+      const radius = v.radiusFns?.[pi] ?? v.radius;
+      const n = path.length;
+      for (let i = 0; i < n; i += 1) {
+        const t = i / Math.max(1, n - 1);
+        const r = radius(t);
+        const sp = spread[0] + (spread[1] - spread[0]) * t;
+        if (sp <= 0.05) continue;
+        const p = path[i];
+        const g = grid.gradient(wall.field, p[0], p[1], p[2]);
+        const top = 0.55 * r; // fat surface height above the centreline
+        const R = r + sp;
+        const c = [p[0] - g[0] * (R - top), p[1] - g[1] * (R - top), p[2] - g[2] * (R - top)];
+        const i0 = Math.max(0, Math.floor((c[0] - R - origin[0]) / h)), i1 = Math.min(nx - 1, Math.ceil((c[0] + R - origin[0]) / h));
+        const j0 = Math.max(0, Math.floor((c[1] - R - origin[1]) / h)), j1 = Math.min(ny - 1, Math.ceil((c[1] + R - origin[1]) / h));
+        const k0 = Math.max(0, Math.floor((c[2] - R - origin[2]) / h)), k1 = Math.min(nz - 1, Math.ceil((c[2] + R - origin[2]) / h));
+        for (let k = k0; k <= k1; k++) {
+          for (let j = j0; j <= j1; j++) {
+            for (let ii = i0; ii <= i1; ii++) {
+              const x = origin[0] + ii * h, y = origin[1] + j * h, z = origin[2] + k * h;
+              const d2 = (x - c[0]) ** 2 + (y - c[1]) ** 2 + (z - c[2]) ** 2;
+              if (d2 > R * R) continue;
+              const id = ii + nx * (j + ny * k);
+              if (mask[id] || wall.field[id] < -FAT.overlapMm || (solid[id] && wall.field[id] >= 0)) continue;
+              const [f1, f2] = worley(x, y, z, FAT.lobuleMm, 7);
+              const lobe = Math.min(1, (f2 - f1) * 2.2);
+              if (Math.sqrt(d2) < R - FAT.lobuleDepthMm * (1 - lobe)) mask[id] = 1;
+            }
+          }
+        }
+      }
+    });
+  }
+}
+
+/** 26 unit directions (cube neighbours), for the visibility test. */
+const DIRS26 = [];
+for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (let c = -1; c <= 1; c++) if (a || b || c) DIRS26.push(V.norm([a, b, c]));
+
+/**
+ * Removes fat that is enclosed by the heart (inside a cavity or a vessel lumen): epicardial fat lies on the outside, so
+ * from a real fat voxel a good share of directions reach open space without meeting the wall. Returns how many were
+ * removed.
+ */
+function keepOutsideFat(grid, wall, mask) {
+  const { nx, ny } = grid;
+  let removed = 0;
+  for (let id = 0; id < mask.length; id++) {
+    if (!mask[id] || wall.field[id] < 0) continue; // the part tucked into the wall is hidden anyway
+    const x = id % nx, y = ((id - x) / nx) % ny, z = (id - x - y * nx) / (nx * ny);
+    const p = grid.pos(x, y, z);
+    let open = 0;
+    let byVessel = 0;
+    for (const d of DIRS26) {
+      let blocked = false;
+      for (let s = 2; s <= 40; s += 1.5) {
+        const qx = p[0] + d[0] * s, qy = p[1] + d[1] * s, qz = p[2] + d[2] * s;
+        if (grid.sample(wall.field, qx, qy, qz, 1) < -0.2) {
+          blocked = true;
+          if (s < 16) {
+            const ix = Math.round((qx - grid.origin[0]) / grid.h);
+            const iy = Math.round((qy - grid.origin[1]) / grid.h);
+            const iz = Math.round((qz - grid.origin[2]) / grid.h);
+            const l = wall.label[grid.idx(ix, iy, iz)];
+            if (l !== 255 && !CHAMBER_LIKE.has(COMPONENTS[l].id)) byVessel++;
+          }
+          break;
+        }
+      }
+      if (!blocked) open++;
+    }
+    // Enclosed by the heart, or ringed by one vessel's wall (inside its lumen): not epicardial fat.
+    if (open < 5 || byVessel >= 9) {
+      mask[id] = 0;
+      removed++;
+    }
+  }
+  return removed;
+}
+
+/**
+ * Keeps each vessel's crest clear of fat: removes fat in a trough over the vessel (opening upward from just above its
+ * middle), so a vessel lying in a fat-filled groove shows as a ridge instead of disappearing under the fat.
+ */
+function carveChannels(grid, wall, mask, vessels) {
+  const { h, origin, nx, ny, nz } = grid;
+  for (const v of vessels) {
+    if (v.id === "septal-perforator-origins") continue;
+    v.paths.forEach((path, pi) => {
+      const radius = v.radiusFns?.[pi] ?? v.radius;
+      const n = path.length;
+      for (let i = 0; i < n; i++) {
+        const r = radius(i / Math.max(1, n - 1));
+        const p = path[i];
+        const g = grid.gradient(wall.field, p[0], p[1], p[2]);
+        const reach = r + 7;
+        const i0 = Math.max(0, Math.floor((p[0] - reach - origin[0]) / h)), i1 = Math.min(nx - 1, Math.ceil((p[0] + reach - origin[0]) / h));
+        const j0 = Math.max(0, Math.floor((p[1] - reach - origin[1]) / h)), j1 = Math.min(ny - 1, Math.ceil((p[1] + reach - origin[1]) / h));
+        const k0 = Math.max(0, Math.floor((p[2] - reach - origin[2]) / h)), k1 = Math.min(nz - 1, Math.ceil((p[2] + reach - origin[2]) / h));
+        for (let k = k0; k <= k1; k++) {
+          for (let j = j0; j <= j1; j++) {
+            for (let ii = i0; ii <= i1; ii++) {
+              const id = ii + nx * (j + ny * k);
+              if (!mask[id] || wall.field[id] < 0) continue;
+              const dx = origin[0] + ii * h - p[0], dy = origin[1] + j * h - p[1], dz = origin[2] + k * h - p[2];
+              const along = dx * g[0] + dy * g[1] + dz * g[2];
+              const lx = dx - g[0] * along, ly = dy - g[1] * along, lz = dz - g[2] * along;
+              const lateral = Math.sqrt(lx * lx + ly * ly + lz * lz);
+              const above = along - 0.45 * r;
+              if (above > 0 && lateral < Math.min(r * 0.9, 2.4) + 0.55 * above) mask[id] = 0;
+            }
+          }
+        }
+      }
+    });
+  }
 }
 
 export function smoothstep(a, b, x) {

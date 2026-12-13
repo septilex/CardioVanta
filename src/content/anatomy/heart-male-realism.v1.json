@@ -4,17 +4,17 @@
   "variant": "realism",
   "title": "Composite educational heart (adult male reference)",
   "asset": {
-    "url": "/models/explorer/heart-male-realism-v1.f9e04fecf4.glb",
-    "sha256": "f9e04fecf4f8d5508491408d71b5d4bf1e46620c3404144953f3fd4ca2f1a34e",
-    "bytes": 13530332,
+    "url": "/models/explorer/heart-male-realism-v1.913ab2d88a.glb",
+    "sha256": "913ab2d88ab249eac41090e315bb98d6eb21ee61f0180b4545a6d918885c7043",
+    "bytes": 16992864,
     "units": "m",
     "axes": {
       "x": "body left",
       "y": "superior",
       "z": "anterior"
     },
-    "triangles": 513234,
-    "vertices": 262574
+    "triangles": 645910,
+    "vertices": 328781
   },
   "sources": [
     {
@@ -65,7 +65,8 @@
   "build": "tools/heart-realism/build.mjs",
   "modifications": [
     "Chambers and great vessels re-meshed from the HRA v1.2 surfaces: smoothed union, walls given thickness, open vessel ends rounded.",
-    "Epicardial fat constructed in the grooves (procedural lobulation).",
+    "Epicardial fat constructed in the grooves (procedural lobulation), kept clear of the pulmonary veins and the vessel crests.",
+    "Coronary arteries and cardiac veins: HRA centrelines re-seated on the surface with textbook calibres; missing branches (second diagonal, obtuse marginals, septal origins, several veins) constructed. The HRA 'diagonal branch' follows the left AV groove and is shown as the circumflex.",
     "Vertex colours and ambient occlusion baked procedurally (no scanned or histological textures)."
   ],
   "review": {
@@ -90,11 +91,11 @@
         "right-atrium"
       ],
       "centroid": [
-        -0.03916612291424811,
-        0.0027015579970222085,
-        0.0020438988109027605
+        -0.03915657443201405,
+        0.002395370390420484,
+        0.0024193813135893285
       ],
-      "radius": 0.05259694311571984,
+      "radius": 0.05278716686720714,
       "tissue": "atrium",
       "provenance": {
         "kind": "derived",
@@ -122,11 +123,11 @@
         "left-atrium"
       ],
       "centroid": [
-        -0.006127059301055236,
-        0.0226849273085058,
-        -0.03317865801137742
+        -0.006002051936258497,
+        0.022740934122493783,
+        -0.032999302989247886
       ],
-      "radius": 0.04771811514665756,
+      "radius": 0.04757440660723652,
       "tissue": "atrium",
       "provenance": {
         "kind": "derived",
@@ -154,11 +155,11 @@
         "right-ventricle"
       ],
       "centroid": [
-        0.0024425299447574647,
-        -0.011211289314109781,
-        0.027224347738858633
+        0.002572007217160407,
+        -0.01120960583111324,
+        0.027026852510001705
       ],
-      "radius": 0.060885747567086854,
+      "radius": 0.060791532728524424,
       "tissue": "ventricle",
       "provenance": {
         "kind": "derived",
@@ -186,11 +187,11 @@
         "left-ventricle"
       ],
       "centroid": [
-        0.03581100440122782,
-        -0.010059061971784359,
-        0.005372253282186627
+        0.03630193440215822,
+        -0.009531114530820364,
+        0.005795465384491665
       ],
-      "radius": 0.056045847733119186,
+      "radius": 0.05675414933810008,
       "tissue": "ventricle",
       "provenance": {
         "kind": "derived",
@@ -218,11 +219,11 @@
         "aortic-root"
       ],
       "centroid": [
-        -0.011594372440598737,
-        0.02243067840175539,
-        -0.008900361104547446
+        -0.011639145802101453,
+        0.022366588938362464,
+        -0.009021518527116742
       ],
-      "radius": 0.01614186811337505,
+      "radius": 0.01617550041722472,
       "tissue": "aorta",
       "provenance": {
         "kind": "derived",
@@ -250,11 +251,11 @@
         "ascending-aorta"
       ],
       "centroid": [
-        -0.022347629792346262,
-        0.04288914126117704,
-        -0.008188462951318655
+        -0.022246432262606173,
+        0.04257102784133031,
+        -0.008512287126936182
       ],
-      "radius": 0.021991743482786447,
+      "radius": 0.022477666653275573,
       "tissue": "aorta",
       "provenance": {
         "kind": "derived",
@@ -282,11 +283,11 @@
         "aortic-arch"
       ],
       "centroid": [
-        -0.009560754864634969,
-        0.07588918796406191,
-        -0.030952480433050933
+        -0.009668145291547237,
+        0.07600552796834975,
+        -0.030670183127354474
       ],
-      "radius": 0.040274702901109655,
+      "radius": 0.040060838343219926,
       "tissue": "aorta",
       "provenance": {
         "kind": "derived",
@@ -314,11 +315,11 @@
         "brachiocephalic-trunk"
       ],
       "centroid": [
-        -0.025641990303072904,
-        0.09527062490099313,
-        -0.01484415550034148
+        -0.0255220079031504,
+        0.09526559727196587,
+        -0.014849556712510825
       ],
-      "radius": 0.01102435062798379,
+      "radius": 0.011143708474437002,
       "tissue": "aorta",
       "provenance": {
         "kind": "derived",
@@ -346,11 +347,11 @@
         "left-common-carotid-artery"
       ],
       "centroid": [
-        -0.00880919161622548,
-        0.10064534345011475,
-        -0.02000812134892372
+        -0.00889059925834918,
+        0.1004694991775097,
+        -0.020046941823356087
       ],
-      "radius": 0.008686820274393141,
+      "radius": 0.008882319124518243,
       "tissue": "aorta",
       "provenance": {
         "kind": "derived",
@@ -378,11 +379,11 @@
         "left-subclavian-artery"
       ],
       "centroid": [
-        -0.0027482773952403677,
-        0.10032553632700639,
-        -0.0333467796816957
+        -0.0027618181999784627,
+        0.1003016849629805,
+        -0.03336402577206946
       ],
-      "radius": 0.010346176362598119,
+      "radius": 0.010729098827656791,
       "tissue": "aorta",
       "provenance": {
         "kind": "derived",
@@ -410,11 +411,11 @@
         "pulmonary-trunk"
       ],
       "centroid": [
-        -0.0029353693653641944,
-        0.05092009996808903,
-        -0.011719907942494152
+        -0.003018494857086795,
+        0.05110336279350895,
+        -0.011814200658442573
       ],
-      "radius": 0.02692485919773586,
+      "radius": 0.02659502535632225,
       "tissue": "pulmonaryArtery",
       "provenance": {
         "kind": "derived",
@@ -442,11 +443,11 @@
         "right-pulmonary-artery"
       ],
       "centroid": [
-        -0.028902228354336566,
-        0.04834070226600136,
-        -0.030840172130752345
+        -0.028769317096569415,
+        0.048298554613604945,
+        -0.030840068554338594
       ],
-      "radius": 0.022679805361448223,
+      "radius": 0.022156416274969285,
       "tissue": "pulmonaryArtery",
       "provenance": {
         "kind": "derived",
@@ -474,11 +475,11 @@
         "left-pulmonary-artery"
       ],
       "centroid": [
-        0.02038077340664865,
-        0.05186324115644455,
-        -0.045817521852585884
+        0.0200670904467112,
+        0.052061006840173174,
+        -0.045478366474747574
       ],
-      "radius": 0.03498289991850496,
+      "radius": 0.03441100258277053,
       "tissue": "pulmonaryArtery",
       "provenance": {
         "kind": "derived",
@@ -506,11 +507,11 @@
         "right-superior-pulmonary-vein"
       ],
       "centroid": [
-        -0.05182302317715709,
-        0.02113413923846425,
-        -0.032013253400055564
+        -0.05177847454062311,
+        0.020989734253106962,
+        -0.032068366831224236
       ],
-      "radius": 0.013701403858750055,
+      "radius": 0.013777468382147993,
       "tissue": "pulmonaryVein",
       "provenance": {
         "kind": "derived",
@@ -538,11 +539,11 @@
         "right-inferior-pulmonary-vein"
       ],
       "centroid": [
-        -0.04344210934098734,
-        0.013893873240115715,
-        -0.05130617228136812
+        -0.043335140755929584,
+        0.014019738899720408,
+        -0.051313658113503594
       ],
-      "radius": 0.01451499284973015,
+      "radius": 0.01441777781723711,
       "tissue": "pulmonaryVein",
       "provenance": {
         "kind": "derived",
@@ -570,11 +571,11 @@
         "left-superior-pulmonary-vein"
       ],
       "centroid": [
-        0.022056218707678113,
-        0.04835447111657549,
-        -0.02992575378637077
+        0.021971304926656932,
+        0.048312909435698666,
+        -0.029948512494919748
       ],
-      "radius": 0.0125389500411798,
+      "radius": 0.012308072298137877,
       "tissue": "pulmonaryVein",
       "provenance": {
         "kind": "derived",
@@ -602,11 +603,11 @@
         "left-inferior-pulmonary-vein"
       ],
       "centroid": [
-        0.014778223156238543,
-        0.018044918218751545,
-        -0.05379442204811197
+        0.014815257855423397,
+        0.01800498356424927,
+        -0.05382183570456898
       ],
-      "radius": 0.014113145574909806,
+      "radius": 0.01405530360491269,
       "tissue": "pulmonaryVein",
       "provenance": {
         "kind": "derived",
@@ -634,11 +635,11 @@
         "superior-vena-cava"
       ],
       "centroid": [
-        -0.04499816572390281,
-        0.05875073095232881,
-        -0.016586837572837493
+        -0.04434826218007323,
+        0.06172620743903127,
+        -0.01693603391890089
       ],
-      "radius": 0.03749477330770391,
+      "radius": 0.04073452350886442,
       "tissue": "vena",
       "provenance": {
         "kind": "derived",
@@ -666,11 +667,11 @@
         "inferior-vena-cava"
       ],
       "centroid": [
-        -0.041181579555534316,
-        -0.050027374517190935,
-        -0.03670088211863672
+        -0.04119277643637569,
+        -0.050271154502766355,
+        -0.03678787796232689
       ],
-      "radius": 0.037291133675197784,
+      "radius": 0.037526615822135935,
       "tissue": "vena",
       "provenance": {
         "kind": "derived",
@@ -692,17 +693,533 @@
         "epicardial-fat"
       ],
       "centroid": [
-        -0.01557733263315295,
-        0.005096741545248838,
-        -0.002129690230153446
+        -0.00406974968550539,
+        -0.001345735497699897,
+        0.0018268484958110969
       ],
-      "radius": 0.08374786051731511,
+      "radius": 0.082699683376899,
       "tissue": "fat",
       "provenance": {
         "kind": "constructed",
         "basis": "Fills the heart's grooves (a morphological closing of the derived surface), lobulated procedurally; extent based on textbook descriptions, not on donor data"
       },
       "colour": "#e0bb68"
+    },
+    {
+      "id": "left-coronary-artery",
+      "name": "Left coronary artery (main stem)",
+      "category": "coronary-artery",
+      "source": "vasculature",
+      "liftMm": 0,
+      "sourceLabels": [
+        {
+          "mesh": "VH_M_left_coronary_artery",
+          "label": "left coronary artery",
+          "ontologyId": "UBERON:0001626"
+        }
+      ],
+      "meshes": [
+        "left-coronary-artery"
+      ],
+      "centroid": [
+        0.00009470673390226381,
+        0.030138727986434532,
+        -0.015118344798128113
+      ],
+      "radius": 0.00981657780144941,
+      "tissue": "coronaryArtery",
+      "provenance": {
+        "kind": "derived",
+        "basis": "Course taken from the centreline of the HRA v1.2 vessel mesh, seated on the re-meshed surface; calibre and taper are typical textbook values",
+        "sourceMeshes": [
+          "VH_M_left_coronary_artery"
+        ]
+      },
+      "colour": "#c23a2e"
+    },
+    {
+      "id": "left-anterior-descending-artery",
+      "name": "Left anterior descending artery",
+      "category": "coronary-artery",
+      "source": "vasculature",
+      "liftMm": 0,
+      "sourceLabels": [
+        {
+          "mesh": "VH_M_left_anterior_descending_artery",
+          "label": "Anterior descending branch of left pulmonary artery",
+          "ontologyId": "FMA:8636"
+        }
+      ],
+      "meshes": [
+        "left-anterior-descending-artery"
+      ],
+      "centroid": [
+        0.025721266804883146,
+        -0.002115581562606403,
+        0.025542891086382448
+      ],
+      "radius": 0.054243200818745584,
+      "tissue": "coronaryArtery",
+      "provenance": {
+        "kind": "derived",
+        "basis": "Course taken from the centreline of the HRA v1.2 vessel mesh, seated on the re-meshed surface; calibre and taper are typical textbook values",
+        "sourceMeshes": [
+          "VH_M_left_anterior_descending_artery"
+        ]
+      },
+      "colour": "#c23a2e"
+    },
+    {
+      "id": "left-circumflex-artery",
+      "name": "Left circumflex artery",
+      "category": "coronary-artery",
+      "source": "vasculature",
+      "liftMm": 0,
+      "sourceLabels": [],
+      "meshes": [
+        "left-circumflex-artery"
+      ],
+      "centroid": [
+        0.01645442564493253,
+        0.011047159234248975,
+        -0.029088402984322713
+      ],
+      "radius": 0.02700406924823994,
+      "tissue": "coronaryArtery",
+      "provenance": {
+        "kind": "derived",
+        "basis": "Course taken from the HRA v1.2 mesh labelled “diagonal branch of the left anterior descending artery”, which runs from the left main bifurcation into the left atrioventricular groove (the circumflex course); shown here as the circumflex",
+        "sourceMeshes": [
+          "VH_M_diagonal_branch_of_left_anterior_descending_artery"
+        ]
+      },
+      "colour": "#c23a2e"
+    },
+    {
+      "id": "diagonal-branches",
+      "name": "Diagonal branches of the left anterior descending artery",
+      "category": "coronary-artery",
+      "source": "vasculature",
+      "liftMm": 0,
+      "sourceLabels": [
+        {
+          "mesh": "VH_M_diagonal_branch_of_left_anterior_descending_artery",
+          "label": "Diagonal branch of anterior descending branch of left coronary artery",
+          "ontologyId": "FMA:3860"
+        },
+        {
+          "mesh": "VH_M_diagonal_branch_of_anterior_descending_branch_of_left_coronary_artery",
+          "label": "Diagonal branch of anterior descending branch of left coronary artery",
+          "ontologyId": "FMA:3860"
+        }
+      ],
+      "meshes": [
+        "diagonal-branches"
+      ],
+      "centroid": [
+        0.03952543512936836,
+        0.006959286535466575,
+        0.021627533777578038
+      ],
+      "radius": 0.03757973071383868,
+      "tissue": "coronaryArtery",
+      "provenance": {
+        "kind": "derived",
+        "basis": "One branch follows the HRA v1.2 vessel centreline; the others are constructed along the surface from textbook descriptions",
+        "sourceMeshes": [
+          "VH_M_diagonal_branch_of_anterior_descending_branch_of_left_coronary_artery"
+        ]
+      },
+      "colour": "#c23a2e"
+    },
+    {
+      "id": "obtuse-marginal-branches",
+      "name": "Obtuse marginal branches",
+      "category": "coronary-artery",
+      "source": "constructed",
+      "liftMm": 0,
+      "sourceLabels": [],
+      "meshes": [
+        "obtuse-marginal-branches"
+      ],
+      "centroid": [
+        0.042781232796248105,
+        -0.0008835666877070188,
+        -0.018710517475233404
+      ],
+      "radius": 0.031074682054510413,
+      "tissue": "coronaryArtery",
+      "provenance": {
+        "kind": "constructed",
+        "basis": "Constructed along the heart's surface from textbook descriptions of its usual course (not donor data)"
+      },
+      "colour": "#c23a2e"
+    },
+    {
+      "id": "septal-perforator-origins",
+      "name": "Septal perforator branches (origins)",
+      "category": "coronary-artery",
+      "source": "constructed",
+      "liftMm": 0,
+      "sourceLabels": [],
+      "meshes": [
+        "septal-perforator-origins"
+      ],
+      "centroid": [
+        0.02111676716977667,
+        0.013371049138661809,
+        0.013246648086039836
+      ],
+      "radius": 0.01700742862183192,
+      "tissue": "coronaryArtery",
+      "provenance": {
+        "kind": "constructed",
+        "basis": "Constructed along the heart's surface from textbook descriptions of its usual course (not donor data)"
+      },
+      "colour": "#c23a2e"
+    },
+    {
+      "id": "right-coronary-artery",
+      "name": "Right coronary artery",
+      "category": "coronary-artery",
+      "source": "vasculature",
+      "liftMm": 0,
+      "sourceLabels": [
+        {
+          "mesh": "VH_M_right_coronary_artery",
+          "label": "right coronary artery",
+          "ontologyId": "UBERON:0001625"
+        }
+      ],
+      "meshes": [
+        "right-coronary-artery"
+      ],
+      "centroid": [
+        -0.02442493288229099,
+        -0.016549666115615157,
+        0.005288358755794275
+      ],
+      "radius": 0.0580896269344154,
+      "tissue": "coronaryArtery",
+      "provenance": {
+        "kind": "derived",
+        "basis": "Course taken from the centreline of the HRA v1.2 vessel mesh, seated on the re-meshed surface; calibre and taper are typical textbook values",
+        "sourceMeshes": [
+          "VH_M_right_coronary_artery"
+        ]
+      },
+      "colour": "#c23a2e"
+    },
+    {
+      "id": "right-marginal-artery",
+      "name": "Right (acute) marginal artery",
+      "category": "coronary-artery",
+      "source": "vasculature",
+      "liftMm": 0,
+      "sourceLabels": [
+        {
+          "mesh": "VH_M_right_marginal_artery",
+          "label": "marginal branch of right coronary artery",
+          "ontologyId": "FMA:3818"
+        }
+      ],
+      "meshes": [
+        "right-marginal-artery"
+      ],
+      "centroid": [
+        -0.03378358290661866,
+        -0.033362546586011295,
+        0.03171296328615519
+      ],
+      "radius": 0.0151995827307508,
+      "tissue": "coronaryArtery",
+      "provenance": {
+        "kind": "derived",
+        "basis": "Course taken from the centreline of the HRA v1.2 vessel mesh, seated on the re-meshed surface; calibre and taper are typical textbook values",
+        "sourceMeshes": [
+          "VH_M_right_marginal_artery"
+        ]
+      },
+      "colour": "#c23a2e"
+    },
+    {
+      "id": "posterior-descending-artery",
+      "name": "Posterior descending artery",
+      "category": "coronary-artery",
+      "source": "vasculature",
+      "liftMm": 0,
+      "sourceLabels": [
+        {
+          "mesh": "VH_M_right_posterior_descending_artery",
+          "label": "Posterior interventricular branch of right coronary artery",
+          "ontologyId": "FMA:3840"
+        }
+      ],
+      "meshes": [
+        "posterior-descending-artery"
+      ],
+      "centroid": [
+        0.015682176906113583,
+        -0.04552416740438097,
+        0.014220524410540442
+      ],
+      "radius": 0.03804531361996276,
+      "tissue": "coronaryArtery",
+      "provenance": {
+        "kind": "derived",
+        "basis": "Course taken from the centreline of the HRA v1.2 vessel mesh, seated on the re-meshed surface; calibre and taper are typical textbook values",
+        "sourceMeshes": [
+          "VH_M_right_posterior_descending_artery"
+        ]
+      },
+      "colour": "#c23a2e"
+    },
+    {
+      "id": "coronary-sinus",
+      "name": "Coronary sinus",
+      "category": "cardiac-vein",
+      "source": "vasculature",
+      "liftMm": 0,
+      "sourceLabels": [
+        {
+          "mesh": "VH_M_coronary_sinus",
+          "label": "coronary sinus",
+          "ontologyId": "UBERON:0005438"
+        }
+      ],
+      "meshes": [
+        "coronary-sinus"
+      ],
+      "centroid": [
+        0.006899201496773495,
+        -0.00795837370820424,
+        -0.02875577361337122
+      ],
+      "radius": 0.04031284167892346,
+      "tissue": "cardiacVein",
+      "provenance": {
+        "kind": "derived",
+        "basis": "Course taken from the centreline of the HRA v1.2 vessel mesh, seated on the re-meshed surface; calibre and taper are typical textbook values",
+        "sourceMeshes": [
+          "VH_M_coronary_sinus"
+        ]
+      },
+      "colour": "#4f3f72"
+    },
+    {
+      "id": "great-cardiac-vein",
+      "name": "Great cardiac vein",
+      "category": "cardiac-vein",
+      "source": "vasculature",
+      "liftMm": 0,
+      "sourceLabels": [
+        {
+          "mesh": "VH_M_great_cardiac_vein",
+          "label": "great vein of heart",
+          "ontologyId": "UBERON:0006958"
+        }
+      ],
+      "meshes": [
+        "great-cardiac-vein"
+      ],
+      "centroid": [
+        0.02780292932648913,
+        -0.002196033602950907,
+        0.025457256085210222
+      ],
+      "radius": 0.05536060352967751,
+      "tissue": "cardiacVein",
+      "provenance": {
+        "kind": "derived",
+        "basis": "Course taken from the centreline of the HRA v1.2 vessel mesh, seated on the re-meshed surface; calibre and taper are typical textbook values",
+        "sourceMeshes": [
+          "VH_M_great_cardiac_vein"
+        ]
+      },
+      "colour": "#4f3f72"
+    },
+    {
+      "id": "middle-cardiac-vein",
+      "name": "Middle cardiac vein",
+      "category": "cardiac-vein",
+      "source": "vasculature",
+      "liftMm": 0,
+      "sourceLabels": [
+        {
+          "mesh": "VH_M_middle_cardiac_vein",
+          "label": "middle cardiac vein",
+          "ontologyId": "UBERON:0009687"
+        }
+      ],
+      "meshes": [
+        "middle-cardiac-vein"
+      ],
+      "centroid": [
+        0.015411799867413114,
+        -0.045295582765577165,
+        0.01072111841742162
+      ],
+      "radius": 0.041287014600038585,
+      "tissue": "cardiacVein",
+      "provenance": {
+        "kind": "derived",
+        "basis": "Course taken from the centreline of the HRA v1.2 vessel mesh, seated on the re-meshed surface; calibre and taper are typical textbook values",
+        "sourceMeshes": [
+          "VH_M_middle_cardiac_vein"
+        ]
+      },
+      "colour": "#4f3f72"
+    },
+    {
+      "id": "small-cardiac-vein",
+      "name": "Small cardiac vein",
+      "category": "cardiac-vein",
+      "source": "vasculature",
+      "liftMm": 0,
+      "sourceLabels": [
+        {
+          "mesh": "VH_M_small_cardiac_vein",
+          "label": "small cardiac vein",
+          "ontologyId": "UBERON:0035374"
+        }
+      ],
+      "meshes": [
+        "small-cardiac-vein"
+      ],
+      "centroid": [
+        -0.027270984273600325,
+        -0.03904343950615878,
+        0.011308239542140894
+      ],
+      "radius": 0.030755982043968812,
+      "tissue": "cardiacVein",
+      "provenance": {
+        "kind": "derived",
+        "basis": "Course taken from the centreline of the HRA v1.2 vessel mesh, seated on the re-meshed surface; calibre and taper are typical textbook values",
+        "sourceMeshes": [
+          "VH_M_small_cardiac_vein"
+        ]
+      },
+      "colour": "#4f3f72"
+    },
+    {
+      "id": "posterior-vein-of-left-ventricle",
+      "name": "Posterior vein of the left ventricle",
+      "category": "cardiac-vein",
+      "source": "vasculature",
+      "liftMm": 0,
+      "sourceLabels": [
+        {
+          "mesh": "VH_M_posterior_vein_of_left_ventricle",
+          "label": "Posterior vein of left ventricle",
+          "ontologyId": "FMA:4712"
+        }
+      ],
+      "meshes": [
+        "posterior-vein-of-left-ventricle"
+      ],
+      "centroid": [
+        0.04488203624939238,
+        -0.010199247274172736,
+        -0.020362185910342667
+      ],
+      "radius": 0.03401241370310316,
+      "tissue": "cardiacVein",
+      "provenance": {
+        "kind": "derived",
+        "basis": "Course taken from the centreline of the HRA v1.2 vessel mesh, seated on the re-meshed surface; calibre and taper are typical textbook values",
+        "sourceMeshes": [
+          "VH_M_posterior_vein_of_left_ventricle"
+        ]
+      },
+      "colour": "#4f3f72"
+    },
+    {
+      "id": "oblique-vein-of-left-atrium",
+      "name": "Oblique vein of the left atrium",
+      "category": "cardiac-vein",
+      "source": "vasculature",
+      "liftMm": 0,
+      "sourceLabels": [
+        {
+          "mesh": "VH_M_oblique_vein_of_left_atrium",
+          "label": "Oblique vein of left atrium",
+          "ontologyId": "FMA:4715"
+        }
+      ],
+      "meshes": [
+        "oblique-vein-of-left-atrium"
+      ],
+      "centroid": [
+        0.017075088433406795,
+        0.031147666548208955,
+        -0.015954257709421847
+      ],
+      "radius": 0.01103748259600581,
+      "tissue": "cardiacVein",
+      "provenance": {
+        "kind": "derived",
+        "basis": "Course taken from the centreline of the HRA v1.2 vessel mesh, seated on the re-meshed surface; calibre and taper are typical textbook values",
+        "sourceMeshes": [
+          "VH_M_oblique_vein_of_left_atrium"
+        ]
+      },
+      "colour": "#4f3f72"
+    },
+    {
+      "id": "left-marginal-vein",
+      "name": "Left marginal vein",
+      "category": "cardiac-vein",
+      "source": "constructed",
+      "liftMm": 0,
+      "sourceLabels": [],
+      "meshes": [
+        "left-marginal-vein"
+      ],
+      "centroid": [
+        0.043097665303525205,
+        0.010099163196226016,
+        0.009197725621181107
+      ],
+      "radius": 0.023401387364380345,
+      "tissue": "cardiacVein",
+      "provenance": {
+        "kind": "constructed",
+        "basis": "Constructed along the heart's surface from textbook descriptions of its usual course (not donor data)"
+      },
+      "colour": "#4f3f72"
+    },
+    {
+      "id": "anterior-cardiac-vein",
+      "name": "Anterior cardiac veins",
+      "category": "cardiac-vein",
+      "source": "vasculature",
+      "liftMm": 0,
+      "sourceLabels": [
+        {
+          "mesh": "VH_M_anterior_cardiac_vein",
+          "label": "Anterior cardiac vein",
+          "ontologyId": "FMA:76767"
+        }
+      ],
+      "meshes": [
+        "anterior-cardiac-vein"
+      ],
+      "centroid": [
+        -0.02283757918482439,
+        -0.006020722425745255,
+        0.03063792242292029
+      ],
+      "radius": 0.025713499806515782,
+      "tissue": "cardiacVein",
+      "provenance": {
+        "kind": "derived",
+        "basis": "One branch follows the HRA v1.2 vessel centreline; the others are constructed along the surface from textbook descriptions",
+        "sourceMeshes": [
+          "VH_M_anterior_cardiac_vein"
+        ]
+      },
+      "colour": "#4f3f72"
     }
   ],
   "excluded": [],

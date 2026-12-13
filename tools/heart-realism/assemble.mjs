@@ -3,7 +3,9 @@
 import { createHash } from "node:crypto";
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { COMPONENTS, ROOT, fatField, heartGrid, loadSource, log, occlusionField, wallField } from "./stages.mjs";
+import { COMPONENTS, ROOT, fatField, heartGrid, loadSource, log, occlusionField, vesselKey, wallField } from "./stages.mjs";
+import { coronaryTree } from "./coronary.mjs";
+import { tube } from "./lib/paths.mjs";
 import { surfaceNets } from "./lib/field.mjs";
 import { writeGlb } from "./lib/glb.mjs";
 import { adjacency, dropSmallComponents, simplify, splitByGroup, taubin, vertexNormals } from "./lib/mesh.mjs";
@@ -117,8 +119,10 @@ export async function buildAll() {
   const grid = heartGrid(source);
   log(`grid ${grid.n.join("x")} (${(grid.size / 1e6).toFixed(1)} M voxels) at ${grid.h} mm`);
   const wall = wallField(grid, source);
-  const fat = fatField(grid, source, wall);
-  const occ = occlusionField(grid, wall, fat);
+  const { vessels } = coronaryTree(grid, wall.field, source, { apex: LV_APEX_MM, aorticRoot: centroidMm("aortic-root") });
+  log(`coronary tree: ${vessels.length} vessels`);
+  const fat = fatField(grid, source, wall, vessels);
+  const occ = occlusionField(grid, wall, fat, { vessels: vesselKey(vessels) });
   log("fields ready");
 
   const pieces = [];
@@ -138,7 +142,7 @@ export async function buildAll() {
     pieces.push({ structure: wallStructures[g], ...part });
   }
 
-  const fatSurf = await extract(grid, fat.field, { smooth: 6, minTriangles: 60, ratio: 0.25 });
+  const fatSurf = await extract(grid, fat.field, { smooth: 6, minTriangles: 60, ratio: 0.12, errorMm: 0.06 });
   log(`fat surface: ${fatSurf.positions.length / 3} vertices, ${fatSurf.index.length / 3} triangles`);
   pieces.push({
     structure: {
@@ -161,7 +165,88 @@ export async function buildAll() {
     index: fatSurf.index,
   });
 
+  for (const v of vessels) pieces.push(vesselPiece(grid, occ, v));
+
   await write(pieces);
+}
+
+/** The left ventricle's apex in the HRA frame (mm): vertex 4070 of the served LV mesh (src/lib/explorer/lvSection.ts). */
+const LV_APEX_MM = [54.236, -40.431, 45.557];
+const centroidMm = (id) => HRA_MANIFEST.structures.find((s) => s.id === id).centroid.map((v) => v * 1000);
+
+const VESSEL_PROVENANCE = {
+  "hra-path": {
+    kind: "derived",
+    basis: "Course taken from the centreline of the HRA v1.2 vessel mesh, seated on the re-meshed surface; calibre and taper are typical textbook values",
+  },
+  "hra-path-relabelled": {
+    kind: "derived",
+    basis:
+      "Course taken from the HRA v1.2 mesh labelled “diagonal branch of the left anterior descending artery”, which runs from the left main bifurcation into the left atrioventricular groove (the circumflex course); shown here as the circumflex",
+  },
+  "hra-path+constructed": {
+    kind: "derived",
+    basis: "One branch follows the HRA v1.2 vessel centreline; the others are constructed along the surface from textbook descriptions",
+  },
+  constructed: { kind: "constructed", basis: "Constructed along the heart's surface from textbook descriptions of its usual course (not donor data)" },
+};
+
+const HRA_VESSEL_MESH = {
+  "left-coronary-artery": ["VH_M_left_coronary_artery"],
+  "left-anterior-descending-artery": ["VH_M_left_anterior_descending_artery"],
+  "left-circumflex-artery": ["VH_M_diagonal_branch_of_left_anterior_descending_artery"],
+  "diagonal-branches": ["VH_M_diagonal_branch_of_anterior_descending_branch_of_left_coronary_artery"],
+  "right-coronary-artery": ["VH_M_right_coronary_artery"],
+  "right-marginal-artery": ["VH_M_right_marginal_artery"],
+  "posterior-descending-artery": ["VH_M_right_posterior_descending_artery"],
+  "coronary-sinus": ["VH_M_coronary_sinus"],
+  "great-cardiac-vein": ["VH_M_great_cardiac_vein"],
+  "middle-cardiac-vein": ["VH_M_middle_cardiac_vein"],
+  "small-cardiac-vein": ["VH_M_small_cardiac_vein"],
+  "posterior-vein-of-left-ventricle": ["VH_M_posterior_vein_of_left_ventricle"],
+  "oblique-vein-of-left-atrium": ["VH_M_oblique_vein_of_left_atrium"],
+  "anterior-cardiac-vein": ["VH_M_anterior_cardiac_vein"],
+};
+
+function vesselPiece(grid, occ, v) {
+  const parts = v.paths.map((path, pi) => {
+    const radius = v.radiusFns?.[pi] ?? v.radius;
+    const radii = path.map((_, i) => radius(i / Math.max(1, path.length - 1)));
+    return tube(path, radii, { segments: radii[0] > 1.4 ? 16 : 12 });
+  });
+  const merged = mergeMeshes(parts);
+  const tissue = v.category === "coronary-artery" ? "coronaryArtery" : "cardiacVein";
+  const hra = HRA_MANIFEST.structures.find((s) => s.id === v.id);
+  const provenance = { ...VESSEL_PROVENANCE[v.provenance], ...(HRA_VESSEL_MESH[v.id] ? { sourceMeshes: HRA_VESSEL_MESH[v.id] } : {}) };
+  return {
+    structure: {
+      id: v.id,
+      name: v.name,
+      category: v.category,
+      source: provenance.kind === "constructed" ? "constructed" : "vasculature",
+      liftMm: 0,
+      sourceLabels: hra?.sourceLabels ?? [],
+      tissue,
+      provenance,
+    },
+    attributes: { POSITION: merged.positions, NORMAL: merged.normals, COLOR_0: bakeColours(grid, occ, merged.positions, merged.normals, () => tissue) },
+    index: merged.index,
+  };
+}
+
+export function mergeMeshes(parts) {
+  const vCount = parts.reduce((s, p) => s + p.positions.length / 3, 0);
+  const iCount = parts.reduce((s, p) => s + p.index.length, 0);
+  const positions = new Float32Array(vCount * 3), normals = new Float32Array(vCount * 3), index = new Uint32Array(iCount);
+  let vo = 0, io = 0;
+  for (const p of parts) {
+    positions.set(p.positions, vo * 3);
+    normals.set(p.normals, vo * 3);
+    for (let i = 0; i < p.index.length; i++) index[io + i] = p.index[i] + vo;
+    vo += p.positions.length / 3;
+    io += p.index.length;
+  }
+  return { positions, normals, index };
 }
 
 async function write(pieces) {
@@ -204,7 +289,8 @@ async function write(pieces) {
     build: "tools/heart-realism/build.mjs",
     modifications: [
       "Chambers and great vessels re-meshed from the HRA v1.2 surfaces: smoothed union, walls given thickness, open vessel ends rounded.",
-      "Epicardial fat constructed in the grooves (procedural lobulation).",
+      "Epicardial fat constructed in the grooves (procedural lobulation), kept clear of the pulmonary veins and the vessel crests.",
+      "Coronary arteries and cardiac veins: HRA centrelines re-seated on the surface with textbook calibres; missing branches (second diagonal, obtuse marginals, septal origins, several veins) constructed. The HRA 'diagonal branch' follows the left AV groove and is shown as the circumflex.",
       "Vertex colours and ambient occlusion baked procedurally (no scanned or histological textures).",
     ],
     review: { status: "not-reviewed", note: "Not reviewed by an anatomy expert for CardioVanta." },
