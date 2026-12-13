@@ -31,4 +31,7 @@ export const CUT_TISSUES = [
   { name: "cardiac-vein", colour: "#7a6a8e" },
   { name: "valve", colour: "#dcc6b0" },
   { name: "chorda", colour: "#e6d9c8" },
+  // anatomy v3 only (no v1/v2 structure has these tissues, so their groups stay empty there)
+  { name: "conduction", colour: "#d49a3c" },
+  { name: "pericardium", colour: "#cdbfae" },
 ] as const;

@@ -4,9 +4,20 @@
  */
 import type { AnatomyStructure } from "./types";
 
-export function plainProvenance(structure: Pick<AnatomyStructure, "category" | "provenance">): string | null {
+export function plainProvenance(
+  structure: Pick<AnatomyStructure, "category" | "provenance"> & { source?: AnatomyStructure["source"] }
+): string | null {
   const p = structure.provenance;
   if (!p) return null;
+  // Anatomy v3: BodyParts3D geometry, or modelled in Blender where BodyParts3D has no such part.
+  if (structure.source === "bodyparts3d") {
+    return p.kind === "derived"
+      ? "Shape from the BodyParts3D heart (CC BY 4.0), cut out of its single ventricular wall."
+      : "Shape from the BodyParts3D heart (CC BY 4.0), cleaned and placed; not reshaped.";
+  }
+  if (p.kind === "constructed" && structure.source === "constructed" && p.basis.startsWith("Blender:")) {
+    return "Modelled in Blender from cited anatomy descriptions; not from a scan or a donor.";
+  }
   const vessel = structure.category === "coronary-artery" || structure.category === "cardiac-vein";
   if (p.kind === "constructed") {
     if (vessel) return "Added from textbook anatomy: this branch is not in the donor data.";

@@ -1,0 +1,865 @@
+{
+ "layers": [
+  {
+   "id": 1,
+   "label": "Layer 1 \u00b7 Exterior form"
+  },
+  {
+   "id": 2,
+   "label": "Layer 2 \u00b7 Great vessels"
+  },
+  {
+   "id": 3,
+   "label": "Layer 3 \u00b7 Coronary arteries"
+  },
+  {
+   "id": 4,
+   "label": "Layer 4 \u00b7 Cardiac veins"
+  },
+  {
+   "id": 5,
+   "label": "Layer 5 \u00b7 Right atrium interior"
+  },
+  {
+   "id": 6,
+   "label": "Layer 6 \u00b7 Right ventricle interior"
+  },
+  {
+   "id": 7,
+   "label": "Layer 7 \u00b7 Left atrium interior"
+  },
+  {
+   "id": 8,
+   "label": "Layer 8 \u00b7 Left ventricle interior"
+  },
+  {
+   "id": 9,
+   "label": "Layer 9 \u00b7 Semilunar valves"
+  },
+  {
+   "id": 10,
+   "label": "Layer 10 \u00b7 Septa and fibrous skeleton"
+  },
+  {
+   "id": 11,
+   "label": "Layer 11 \u00b7 Wall layers and conduction"
+  },
+  {
+   "id": 12,
+   "label": "Layer 12 \u00b7 Pericardium"
+  }
+ ],
+ "structures": {
+  "right-atrium": {
+   "layer": 1,
+   "category": "chamber",
+   "tissue": "atrium",
+   "name": "Right atrium",
+   "kind": "sourced",
+   "fjs": [
+    "FJ2439"
+   ],
+   "fma": "FMA9457",
+   "source_label": "wall of right atrium",
+   "split": "less the septal faces, which form the interatrial septum"
+  },
+  "left-atrium": {
+   "layer": 1,
+   "category": "chamber",
+   "tissue": "atrium",
+   "name": "Left atrium",
+   "kind": "sourced",
+   "fjs": [
+    "FJ2438"
+   ],
+   "fma": "FMA9531",
+   "source_label": "wall of left atrium",
+   "split": "less the septal faces, which form the interatrial septum"
+  },
+  "left-ventricle": {
+   "layer": 1,
+   "category": "chamber",
+   "tissue": "ventricle",
+   "name": "Left ventricle (free wall)",
+   "kind": "sourced",
+   "fjs": [
+    "FJ2428"
+   ],
+   "fma": "FMA13884",
+   "source_label": "wall of ventricle (left part)",
+   "split": "cut from the single BodyParts3D ventricular wall along the nearest blood pool (left or right ventricular cavity); faces touching both cavities form the septum"
+  },
+  "right-ventricle": {
+   "layer": 1,
+   "category": "chamber",
+   "tissue": "ventricle",
+   "name": "Right ventricle (free wall)",
+   "kind": "sourced",
+   "fjs": [
+    "FJ2428"
+   ],
+   "fma": "FMA13884",
+   "source_label": "wall of ventricle (right part)",
+   "split": "cut from the single BodyParts3D ventricular wall along the nearest blood pool (left or right ventricular cavity); faces touching both cavities form the septum"
+  },
+  "interventricular-septum": {
+   "layer": 10,
+   "category": "septum",
+   "tissue": "ventricle",
+   "name": "Interventricular septum (muscular)",
+   "kind": "sourced",
+   "fjs": [
+    "FJ2428"
+   ],
+   "fma": "FMA13884",
+   "source_label": "wall of ventricle (septal part)",
+   "split": "cut from the single BodyParts3D ventricular wall along the nearest blood pool (left or right ventricular cavity); faces touching both cavities form the septum"
+  },
+  "interatrial-septum": {
+   "layer": 10,
+   "category": "septum",
+   "tissue": "atrium",
+   "name": "Interatrial septum",
+   "kind": "sourced",
+   "fjs": [
+    "FJ2439",
+    "FJ2438"
+   ],
+   "fma": "FMA9457 + FMA9531",
+   "source_label": "walls of right and left atrium (septal parts)",
+   "split": "the faces of the right and left atrial walls that line their own atrium and lie within 9 mm of the other atrium's blood pool (the largest such patch on each side)"
+  },
+  "ascending-aorta": {
+   "layer": 2,
+   "category": "great-vessel",
+   "tissue": "aorta",
+   "name": "Ascending aorta",
+   "kind": "sourced",
+   "fjs": [
+    "FJ3413"
+   ],
+   "fma": "FMA3736",
+   "source_label": "ascending aorta"
+  },
+  "aortic-arch": {
+   "layer": 2,
+   "category": "great-vessel",
+   "tissue": "aorta",
+   "name": "Arch of aorta",
+   "kind": "sourced",
+   "fjs": [
+    "FJ3411"
+   ],
+   "fma": "FMA3768",
+   "source_label": "arch of aorta"
+  },
+  "brachiocephalic-trunk": {
+   "layer": 2,
+   "category": "great-vessel",
+   "tissue": "aorta",
+   "name": "Brachiocephalic trunk",
+   "kind": "sourced",
+   "fjs": [
+    "FJ3417"
+   ],
+   "fma": "FMA3932",
+   "source_label": "brachiocephalic artery"
+  },
+  "left-common-carotid-artery": {
+   "layer": 2,
+   "category": "great-vessel",
+   "tissue": "aorta",
+   "name": "Left common carotid artery",
+   "kind": "sourced",
+   "fjs": [
+    "FJ3483"
+   ],
+   "fma": "FMA4058",
+   "source_label": "left common carotid artery"
+  },
+  "left-subclavian-artery": {
+   "layer": 2,
+   "category": "great-vessel",
+   "tissue": "aorta",
+   "name": "Left subclavian artery",
+   "kind": "sourced",
+   "fjs": [
+    "FJ3479"
+   ],
+   "fma": "FMA4694",
+   "source_label": "left subclavian artery"
+  },
+  "descending-aorta": {
+   "layer": 2,
+   "category": "great-vessel",
+   "tissue": "aorta",
+   "name": "Descending aorta (beginning)",
+   "kind": "sourced",
+   "fjs": [
+    "FJ1931"
+   ],
+   "fma": "FMA87217",
+   "source_label": "descending thoracic aorta"
+  },
+  "pulmonary-trunk": {
+   "layer": 2,
+   "category": "great-vessel",
+   "tissue": "pulmonaryArtery",
+   "name": "Pulmonary trunk",
+   "kind": "sourced",
+   "fjs": [
+    "FJ2966"
+   ],
+   "fma": "FMA8612",
+   "source_label": "pulmonary trunk"
+  },
+  "right-pulmonary-artery": {
+   "layer": 2,
+   "category": "great-vessel",
+   "tissue": "pulmonaryArtery",
+   "name": "Right pulmonary artery",
+   "kind": "sourced",
+   "fjs": [
+    "FJ3019"
+   ],
+   "fma": "FMA50872",
+   "source_label": "right pulmonary artery"
+  },
+  "left-pulmonary-artery": {
+   "layer": 2,
+   "category": "great-vessel",
+   "tissue": "pulmonaryArtery",
+   "name": "Left pulmonary artery",
+   "kind": "sourced",
+   "fjs": [
+    "FJ2924"
+   ],
+   "fma": "FMA50873",
+   "source_label": "left pulmonary artery"
+  },
+  "superior-vena-cava": {
+   "layer": 2,
+   "category": "great-vessel",
+   "tissue": "vena",
+   "name": "Superior vena cava",
+   "kind": "sourced",
+   "fjs": [
+    "FJ3645"
+   ],
+   "fma": "FMA4720",
+   "source_label": "superior vena cava"
+  },
+  "inferior-vena-cava": {
+   "layer": 2,
+   "category": "great-vessel",
+   "tissue": "vena",
+   "name": "Inferior vena cava (thoracic end)",
+   "kind": "sourced",
+   "fjs": [
+    "FJ3441"
+   ],
+   "fma": "FMA10951",
+   "source_label": "inferior vena cava"
+  },
+  "right-superior-pulmonary-vein": {
+   "layer": 2,
+   "category": "great-vessel",
+   "tissue": "pulmonaryVein",
+   "name": "Right superior pulmonary vein",
+   "kind": "sourced",
+   "fjs": [
+    "FJ3020"
+   ],
+   "fma": "FMA49914",
+   "source_label": "right superior pulmonary vein"
+  },
+  "right-inferior-pulmonary-vein": {
+   "layer": 2,
+   "category": "great-vessel",
+   "tissue": "pulmonaryVein",
+   "name": "Right inferior pulmonary vein",
+   "kind": "sourced",
+   "fjs": [
+    "FJ3040"
+   ],
+   "fma": "FMA49911",
+   "source_label": "right inferior pulmonary vein"
+  },
+  "left-superior-pulmonary-vein": {
+   "layer": 2,
+   "category": "great-vessel",
+   "tissue": "pulmonaryVein",
+   "name": "Left superior pulmonary vein",
+   "kind": "sourced",
+   "fjs": [
+    "FJ2925",
+    "FJ2933"
+   ],
+   "fma": "FMA49916",
+   "source_label": "left superior pulmonary vein"
+  },
+  "left-inferior-pulmonary-vein": {
+   "layer": 2,
+   "category": "great-vessel",
+   "tissue": "pulmonaryVein",
+   "name": "Left inferior pulmonary vein",
+   "kind": "sourced",
+   "fjs": [
+    "FJ2944",
+    "FJ2950",
+    "FJ2955"
+   ],
+   "fma": "FMA49913",
+   "source_label": "left inferior pulmonary vein"
+  },
+  "left-main-coronary-artery": {
+   "layer": 3,
+   "category": "coronary-artery",
+   "tissue": "coronaryArtery",
+   "name": "Left main coronary artery",
+   "kind": "sourced",
+   "fjs": [
+    "FJ2737"
+   ],
+   "fma": "FMA3855",
+   "source_label": "trunk of left coronary artery"
+  },
+  "left-anterior-descending-artery": {
+   "layer": 3,
+   "category": "coronary-artery",
+   "tissue": "coronaryArtery",
+   "name": "Left anterior descending artery",
+   "kind": "sourced",
+   "fjs": [
+    "FJ2631"
+   ],
+   "fma": "FMA74912",
+   "source_label": "trunk of anterior interventricular branch of left coronary artery"
+  },
+  "diagonal-branches": {
+   "layer": 3,
+   "category": "coronary-artery",
+   "tissue": "coronaryArtery",
+   "name": "Diagonal branches",
+   "kind": "sourced",
+   "fjs": [
+    "FJ2633",
+    "FJ2634",
+    "FJ2635",
+    "FJ2636",
+    "FJ2637",
+    "FJ2638",
+    "FJ2639",
+    "FJ2640",
+    "FJ2642",
+    "FJ2648"
+   ],
+   "fma": "FMA3860",
+   "source_label": "diagonal branch of anterior descending branch of left coronary artery"
+  },
+  "lad-right-ventricular-branches": {
+   "layer": 3,
+   "category": "coronary-artery",
+   "tissue": "coronaryArtery",
+   "name": "Right ventricular branches of the LAD",
+   "kind": "sourced",
+   "fjs": [
+    "FJ2632",
+    "FJ2645",
+    "FJ2646",
+    "FJ2641",
+    "FJ2647"
+   ],
+   "fma": "FMA3870",
+   "source_label": "right anterior branches of anterior interventricular branch of left coronary artery"
+  },
+  "lad-conus-branch": {
+   "layer": 3,
+   "category": "coronary-artery",
+   "tissue": "coronaryArtery",
+   "name": "Left conus branch (from the LAD)",
+   "kind": "sourced",
+   "fjs": [
+    "FJ2643",
+    "FJ2644"
+   ],
+   "fma": "FMA3868",
+   "source_label": "conus branch of anterior interventricular branch of left coronary artery"
+  },
+  "septal-perforators": {
+   "layer": 3,
+   "category": "coronary-artery",
+   "tissue": "coronaryArtery",
+   "name": "Septal perforators (from the LAD)",
+   "kind": "sourced",
+   "fjs": [
+    "FJ2732",
+    "FJ2733",
+    "FJ2734"
+   ],
+   "fma": "FMA3892",
+   "source_label": "septal branch of anterior interventricular artery"
+  },
+  "circumflex-artery": {
+   "layer": 3,
+   "category": "coronary-artery",
+   "tissue": "coronaryArtery",
+   "name": "Circumflex artery and its marginal branches",
+   "kind": "sourced",
+   "fjs": [
+    "FJ2649",
+    "FJ2650",
+    "FJ2651",
+    "FJ2652",
+    "FJ2653",
+    "FJ2654"
+   ],
+   "fma": "FMA3895",
+   "source_label": "circumflex branch of left coronary artery"
+  },
+  "right-coronary-artery": {
+   "layer": 3,
+   "category": "coronary-artery",
+   "tissue": "coronaryArtery",
+   "name": "Right coronary artery",
+   "kind": "sourced",
+   "fjs": [
+    "FJ2723"
+   ],
+   "fma": "FMA3802",
+   "source_label": "trunk of right coronary artery"
+  },
+  "right-conus-artery": {
+   "layer": 3,
+   "category": "coronary-artery",
+   "tissue": "coronaryArtery",
+   "name": "Conus branch (from the RCA)",
+   "kind": "sourced",
+   "fjs": [
+    "FJ2670",
+    "FJ2676"
+   ],
+   "fma": "FMA3807",
+   "source_label": "right conus artery"
+  },
+  "rca-anterior-ventricular-branches": {
+   "layer": 3,
+   "category": "coronary-artery",
+   "tissue": "coronaryArtery",
+   "name": "Anterior right ventricular branches",
+   "kind": "sourced",
+   "fjs": [
+    "FJ2671",
+    "FJ2673",
+    "FJ2677"
+   ],
+   "fma": "FMA3815",
+   "source_label": "first anterior ventricular branch of right coronary artery"
+  },
+  "acute-marginal-artery": {
+   "layer": 3,
+   "category": "coronary-artery",
+   "tissue": "coronaryArtery",
+   "name": "Acute marginal (right marginal) artery",
+   "kind": "sourced",
+   "fjs": [
+    "FJ2667",
+    "FJ2668",
+    "FJ2672",
+    "FJ2674",
+    "FJ2675"
+   ],
+   "fma": "FMA3818",
+   "source_label": "marginal branch of right coronary artery"
+  },
+  "posterior-descending-artery": {
+   "layer": 3,
+   "category": "coronary-artery",
+   "tissue": "coronaryArtery",
+   "name": "Posterior descending artery",
+   "kind": "sourced",
+   "fjs": [
+    "FJ2692",
+    "FJ2693",
+    "FJ2694",
+    "FJ2695",
+    "FJ2696",
+    "FJ2697",
+    "FJ2698",
+    "FJ2699",
+    "FJ2700"
+   ],
+   "fma": "FMA3840",
+   "source_label": "posterior interventricular branch of right coronary artery"
+  },
+  "pda-septal-branches": {
+   "layer": 3,
+   "category": "coronary-artery",
+   "tissue": "coronaryArtery",
+   "name": "Septal branches of the PDA",
+   "kind": "sourced",
+   "fjs": [
+    "FJ2735",
+    "FJ2736"
+   ],
+   "fma": "FMA3845",
+   "source_label": "septal branch of right posterior interventricular artery"
+  },
+  "posterolateral-branches": {
+   "layer": 3,
+   "category": "coronary-artery",
+   "tissue": "coronaryArtery",
+   "name": "Posterolateral (posterior LV) branches of the RCA",
+   "kind": "sourced",
+   "fjs": [
+    "FJ2714",
+    "FJ2715",
+    "FJ2716",
+    "FJ2717",
+    "FJ2718",
+    "FJ2719",
+    "FJ2720",
+    "FJ2721",
+    "FJ2722"
+   ],
+   "fma": "FMA3837",
+   "source_label": "first posterior ventricular branch of right coronary artery"
+  },
+  "coronary-sinus": {
+   "layer": 4,
+   "category": "cardiac-vein",
+   "tissue": "cardiacVein",
+   "name": "Coronary sinus",
+   "kind": "sourced",
+   "fjs": [
+    "FJ2655"
+   ],
+   "fma": "FMA4706",
+   "source_label": "coronary sinus"
+  },
+  "great-cardiac-vein": {
+   "layer": 4,
+   "category": "cardiac-vein",
+   "tissue": "cardiacVein",
+   "name": "Great cardiac vein",
+   "kind": "sourced",
+   "fjs": [
+    "FJ2656"
+   ],
+   "fma": "FMA4707",
+   "source_label": "great cardiac vein"
+  },
+  "anterior-interventricular-vein": {
+   "layer": 4,
+   "category": "cardiac-vein",
+   "tissue": "cardiacVein",
+   "name": "Anterior interventricular vein",
+   "kind": "sourced",
+   "fjs": [
+    "FJ2657",
+    "FJ2658",
+    "FJ2659",
+    "FJ2660",
+    "FJ2661",
+    "FJ2662",
+    "FJ2663",
+    "FJ2664",
+    "FJ2665"
+   ],
+   "fma": "FMA66403",
+   "source_label": "anterior interventricular vein"
+  },
+  "left-marginal-vein": {
+   "layer": 4,
+   "category": "cardiac-vein",
+   "tissue": "cardiacVein",
+   "name": "Left marginal vein",
+   "kind": "sourced",
+   "fjs": [
+    "FJ2703",
+    "FJ2704",
+    "FJ2705"
+   ],
+   "fma": "FMA4708",
+   "source_label": "left marginal vein"
+  },
+  "posterior-vein-of-left-ventricle": {
+   "layer": 4,
+   "category": "cardiac-vein",
+   "tissue": "cardiacVein",
+   "name": "Posterior vein of the left ventricle",
+   "kind": "sourced",
+   "fjs": [
+    "FJ2701",
+    "FJ2702",
+    "FJ2706",
+    "FJ2707",
+    "FJ2708",
+    "FJ2709",
+    "FJ2710",
+    "FJ2711",
+    "FJ2712",
+    "FJ2713"
+   ],
+   "fma": "FMA4712",
+   "source_label": "posterior vein of left ventricle"
+  },
+  "middle-cardiac-vein": {
+   "layer": 4,
+   "category": "cardiac-vein",
+   "tissue": "cardiacVein",
+   "name": "Middle cardiac vein",
+   "kind": "sourced",
+   "fjs": [
+    "FJ2678",
+    "FJ2679",
+    "FJ2680",
+    "FJ2681",
+    "FJ2682",
+    "FJ2683",
+    "FJ2684",
+    "FJ2685",
+    "FJ2686",
+    "FJ2687",
+    "FJ2688",
+    "FJ2689",
+    "FJ2690",
+    "FJ2691"
+   ],
+   "fma": "FMA4713",
+   "source_label": "middle cardiac vein"
+  },
+  "small-cardiac-vein": {
+   "layer": 4,
+   "category": "cardiac-vein",
+   "tissue": "cardiacVein",
+   "name": "Small cardiac vein",
+   "kind": "sourced",
+   "fjs": [
+    "FJ2724",
+    "FJ2731"
+   ],
+   "fma": "FMA4714",
+   "source_label": "small cardiac vein"
+  },
+  "right-marginal-vein": {
+   "layer": 4,
+   "category": "cardiac-vein",
+   "tissue": "cardiacVein",
+   "name": "Right marginal vein",
+   "kind": "sourced",
+   "fjs": [
+    "FJ2727",
+    "FJ2728",
+    "FJ2729"
+   ],
+   "fma": "FMA4716",
+   "source_label": "right marginal vein"
+  },
+  "anterior-cardiac-veins": {
+   "layer": 4,
+   "category": "cardiac-vein",
+   "tissue": "cardiacVein",
+   "name": "Anterior cardiac veins",
+   "kind": "sourced",
+   "fjs": [
+    "FJ2725",
+    "FJ2730"
+   ],
+   "fma": "FMA76767",
+   "source_label": "anterior cardiac vein"
+  },
+  "rv-anterior-papillary-muscle": {
+   "layer": 6,
+   "category": "internal",
+   "tissue": "papillary",
+   "name": "Anterior papillary muscle (RV)",
+   "kind": "sourced",
+   "fjs": [
+    "FJ2419"
+   ],
+   "fma": "FMA7260",
+   "source_label": "anterior papillary muscle of right ventricle"
+  },
+  "rv-posterior-papillary-muscle": {
+   "layer": 6,
+   "category": "internal",
+   "tissue": "papillary",
+   "name": "Posterior papillary muscle (RV)",
+   "kind": "sourced",
+   "fjs": [
+    "FJ2430"
+   ],
+   "fma": "FMA7261",
+   "source_label": "posterior papillary muscle of right ventricle"
+  },
+  "rv-septal-papillary-muscle": {
+   "layer": 6,
+   "category": "internal",
+   "tissue": "papillary",
+   "name": "Septal papillary muscle (RV)",
+   "kind": "sourced",
+   "fjs": [
+    "FJ2437"
+   ],
+   "fma": "FMA7262",
+   "source_label": "septal papillary muscle of right ventricle"
+  },
+  "lv-papillary-muscle-a": {
+   "layer": 8,
+   "category": "internal",
+   "tissue": "papillary",
+   "name": "LV papillary muscle (FJ2418)",
+   "kind": "sourced",
+   "fjs": [
+    "FJ2418"
+   ],
+   "fma": "FMA7265",
+   "source_label": "anterolateral head of lateral papillary muscle of left ventricle"
+  },
+  "lv-papillary-muscle-b": {
+   "layer": 8,
+   "category": "internal",
+   "tissue": "papillary",
+   "name": "LV papillary muscle (FJ2429)",
+   "kind": "sourced",
+   "fjs": [
+    "FJ2429"
+   ],
+   "fma": "FMA7264",
+   "source_label": "lateral papillary muscle of left ventricle"
+  },
+  "tricuspid-anterior-leaflet": {
+   "layer": 6,
+   "category": "valve",
+   "tissue": "valve",
+   "name": "Tricuspid valve: anterior leaflet",
+   "kind": "sourced",
+   "fjs": [
+    "FJ2421"
+   ],
+   "fma": "FMA7238",
+   "source_label": "anterior leaflet of tricuspid valve"
+  },
+  "tricuspid-posterior-leaflet": {
+   "layer": 6,
+   "category": "valve",
+   "tissue": "valve",
+   "name": "Tricuspid valve: posterior leaflet",
+   "kind": "sourced",
+   "fjs": [
+    "FJ2433"
+   ],
+   "fma": "FMA7239",
+   "source_label": "posterior leaflet of tricuspid valve"
+  },
+  "tricuspid-septal-leaflet": {
+   "layer": 6,
+   "category": "valve",
+   "tissue": "valve",
+   "name": "Tricuspid valve: septal leaflet",
+   "kind": "sourced",
+   "fjs": [
+    "FJ2436"
+   ],
+   "fma": "FMA7240",
+   "source_label": "septal leaflet of tricuspid valve"
+  },
+  "mitral-anterior-leaflet": {
+   "layer": 8,
+   "category": "valve",
+   "tissue": "valve",
+   "name": "Mitral valve: anterior leaflet",
+   "kind": "sourced",
+   "fjs": [
+    "FJ2420"
+   ],
+   "fma": "FMA7242",
+   "source_label": "anterior leaflet of mitral valve"
+  },
+  "mitral-posterior-leaflet": {
+   "layer": 8,
+   "category": "valve",
+   "tissue": "valve",
+   "name": "Mitral valve: posterior leaflet",
+   "kind": "sourced",
+   "fjs": [
+    "FJ2432"
+   ],
+   "fma": "FMA7243",
+   "source_label": "posterior leaflet of mitral valve"
+  },
+  "aortic-cusp-a": {
+   "layer": 9,
+   "category": "valve",
+   "tissue": "valve",
+   "name": "Aortic cusp (FJ2435)",
+   "kind": "sourced",
+   "fjs": [
+    "FJ2435"
+   ],
+   "fma": "FMA7253",
+   "source_label": "anterior cusp of aortic valve"
+  },
+  "aortic-cusp-b": {
+   "layer": 9,
+   "category": "valve",
+   "tissue": "valve",
+   "name": "Aortic cusp (FJ2426)",
+   "kind": "sourced",
+   "fjs": [
+    "FJ2426"
+   ],
+   "fma": "FMA7254",
+   "source_label": "left posterior cusp of aortic valve"
+  },
+  "aortic-cusp-c": {
+   "layer": 9,
+   "category": "valve",
+   "tissue": "valve",
+   "name": "Aortic cusp (FJ2431)",
+   "kind": "sourced",
+   "fjs": [
+    "FJ2431"
+   ],
+   "fma": "FMA7252",
+   "source_label": "right posterior cusp of aortic valve"
+  },
+  "pulmonary-cusp-a": {
+   "layer": 9,
+   "category": "valve",
+   "tissue": "valve",
+   "name": "Pulmonary cusp (FJ2434)",
+   "kind": "sourced",
+   "fjs": [
+    "FJ2434"
+   ],
+   "fma": "FMA7249",
+   "source_label": "right anterior cusp of pulmonary valve"
+  },
+  "pulmonary-cusp-b": {
+   "layer": 9,
+   "category": "valve",
+   "tissue": "valve",
+   "name": "Pulmonary cusp (FJ2417)",
+   "kind": "sourced",
+   "fjs": [
+    "FJ2417"
+   ],
+   "fma": "FMA7247",
+   "source_label": "left anterior cusp of pulmonary valve"
+  },
+  "pulmonary-cusp-c": {
+   "layer": 9,
+   "category": "valve",
+   "tissue": "valve",
+   "name": "Pulmonary cusp (FJ2427)",
+   "kind": "sourced",
+   "fjs": [
+    "FJ2427"
+   ],
+   "fma": "FMA7250",
+   "source_label": "posterior cusp of pulmonary valve"
+  }
+ }
+}

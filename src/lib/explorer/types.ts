@@ -12,7 +12,12 @@ export type StructureCategory =
   /** Realism heart only. */
   | "valve"
   | "internal"
-  | "fat";
+  | "fat"
+  /** Anatomy v3 only. */
+  | "septum"
+  | "fibrous"
+  | "conduction"
+  | "pericardium";
 
 /** How a structure came to be: from donor data (possibly re-meshed), or built from textbook anatomy. */
 export interface StructureProvenance {
@@ -30,7 +35,7 @@ export interface AnatomyStructure {
   category: StructureCategory;
   /** Mesh (and node) names in the GLB; these are the original HRA mesh names. */
   meshes: string[];
-  source: "heart" | "vasculature" | "constructed";
+  source: "heart" | "vasculature" | "constructed" | "bodyparts3d";
   /** How far the structure moves outward while selected, in millimetres. */
   liftMm: number;
   /** Centre of the structure's vertices in model space (metres). */
@@ -43,6 +48,29 @@ export interface AnatomyStructure {
   tissue?: string;
   provenance?: StructureProvenance;
   colour?: string;
+  /** Anatomy v3: the build layer (1-12) the structure belongs to, for the grouped structure list. */
+  layer?: number;
+  /** Anatomy v3: one sentence from a cited reference, or null ("Description pending"). */
+  description?: string | null;
+  /** Anatomy v3: the reference the description is taken from. */
+  descriptionSource?: { title: string; url: string } | null;
+}
+
+/**
+ * Where a model's left-ventricular long axis and four-chamber plane are, in its own model frame. The HRA, v1 and v2
+ * models share lvSection.ts and realism/cuts.ts; anatomy v3 (a different source heart) carries its own in the manifest.
+ */
+export interface ModelFrame {
+  apexM: [number, number, number];
+  baseCentreM: [number, number, number];
+  extentMm: number;
+  fourChamber: {
+    normal: [number, number, number];
+    pointM: [number, number, number];
+    targetM: [number, number, number];
+    distanceM: number;
+    offMm: number;
+  };
 }
 
 export interface SourceLabel {
@@ -101,8 +129,15 @@ export interface AnatomySource {
 export interface AnatomyManifest {
   schemaVersion: number;
   id: string;
-  /** "realism": the composite realism heart (tools/heart-realism); absent for the HRA donor model. */
-  variant?: "realism";
+  /**
+   * "realism": the composite realism heart (tools/heart-realism); "anatomy": anatomy v3 (tools/heart-anatomy-v3,
+   * static, no animation); absent for the HRA donor model.
+   */
+  variant?: "realism" | "anatomy";
+  /** Anatomy v3: the model's own long axis and cut planes. */
+  frame?: ModelFrame;
+  /** Anatomy v3: the build layers, for grouping the structure list. */
+  layers?: { id: number; label: string }[];
   title: string;
   asset: { url: string; sha256: string; bytes: number; sourceOffsetM: [number, number, number] };
   sources: AnatomySource[];
@@ -189,6 +224,10 @@ export interface ViewerOptions {
   modelUrl: string;
   /** Which model is loaded: the realism heart gets tissue materials, layers and animation. */
   variant?: "hra" | "realism";
+  /** False for a realism-style model without the beat, valve motion or flow (anatomy v3). Default true. */
+  animated?: boolean;
+  /** The model's own long axis and cut planes (anatomy v3); default: the HRA frame (lvSection.ts, realism/cuts.ts). */
+  frame?: ModelFrame;
   structures: AnatomyStructure[];
   reducedMotion: boolean;
   callbacks: ViewerCallbacks;
@@ -220,10 +259,13 @@ export interface HeartViewer {
   /** Realism heart only: shows or hides one group of blood-flow particles (chambers and great vessels, or coronary). */
   setFlow?(group: "chambers" | "coronary", on: boolean): void;
   /** Realism heart only: shows or hides the epicardial fat, or the coronary arteries and cardiac veins. */
-  setLayer?(layer: "fat" | "coronary", shown: boolean): void;
+  setLayer?(layer: ViewerLayer, shown: boolean): void;
   /** Review tooling: puts the camera exactly at `positionM` looking at `targetM` (model metres). */
   setCamera?(targetM: [number, number, number], positionM: [number, number, number]): void;
   dispose(): void;
 }
+
+/** Optional layers: the realism heart has fat and coronary; anatomy v3 adds the conduction system and pericardium. */
+export type ViewerLayer = "fat" | "coronary" | "conduction" | "pericardium";
 
 export type HeartViewerFactory = (container: HTMLElement, options: ViewerOptions) => HeartViewer;

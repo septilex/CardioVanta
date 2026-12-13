@@ -17,7 +17,7 @@ import {
   CATEGORY_SINGULAR,
   HEART_MANIFEST,
   MODEL_VARIANTS,
-  groupByCategory,
+  listGroups,
   type ModelVariant,
 } from "../../lib/explorer/manifest";
 import type { AnatomyManifest, ViewerState } from "../../lib/explorer/types";
@@ -59,13 +59,20 @@ export interface HeartExplorerProps {
 }
 
 export function HeartExplorer({ manifest: fixedManifest = HEART_MANIFEST, Viewport = DynamicViewport, modelSwitch = false }: HeartExplorerProps) {
-  const [variant, setVariant] = useState<ModelVariant>("realism");
+  // Anatomy v3 first; the v2 realism heart (animated), realism v1 and the HRA donor heart stay selectable.
+  const [variant, setVariant] = useState<ModelVariant>("anatomy-v3");
   useEffect(() => {
     const asked = new URLSearchParams(window.location.search).get("model");
-    if (modelSwitch && (asked === "hra" || asked === "realism-v1")) setVariant(asked);
+    if (modelSwitch && asked && asked in MODEL_VARIANTS) setVariant(asked as ModelVariant);
   }, [modelSwitch]);
   const manifest = modelSwitch ? MODEL_VARIANTS[variant].manifest : fixedManifest;
-  const realism = manifest.variant === "realism";
+  /** Anatomy v3: realism-style tissue rendering, but static, every structure inspectable, grouped by layer. */
+  const anatomy = manifest.variant === "anatomy";
+  const realism = manifest.variant === "realism" || anatomy;
+  const inspectableHere = useCallback(
+    (id: string | null | undefined): id is string => (anatomy ? typeof id === "string" && manifest.structures.some((s) => s.id === id) : canInspect(id)),
+    [anatomy, manifest]
+  );
   // The single source of truth for what the explorer shows (explorerState.ts); the 3D engine mirrors it.
   const [view, dispatch] = useReducer(explorerReducer, INITIAL_EXPLORER_STATE);
   const switchModel = useCallback((next: ModelVariant) => {
@@ -81,7 +88,7 @@ export function HeartExplorer({ manifest: fixedManifest = HEART_MANIFEST, Viewpo
   const { structures } = manifest;
   const selected = structures.find((s) => s.id === selectedId) ?? null;
   const corrections = selected ? manifest.displayCorrections.filter((c) => c.structureId === selected.id) : [];
-  const groups = groupByCategory(structures);
+  const groups = listGroups(manifest);
   const [heart, vessels] = manifest.sources;
   const colours = manifest.limitations.find((entry) => entry.name === "Illustrative colours");
   const nameOf = useCallback((id: string | null) => structures.find((s) => s.id === id)?.name, [structures]);
@@ -99,13 +106,13 @@ export function HeartExplorer({ manifest: fixedManifest = HEART_MANIFEST, Viewpo
 
   const inspect = useCallback(
     (id: string | null) => {
-      if (!canInspect(id) || id === inspectedId) return;
-      dispatch({ type: "inspect", id });
+      if (!inspectableHere(id) || id === inspectedId) return;
+      dispatch({ type: "inspect", id, any: anatomy });
       setAnnouncement(
         `Inspecting ${nameOf(id)} in place. The other structures are faded. Press Escape to return to the whole heart.`
       );
     },
-    [inspectedId, nameOf]
+    [inspectedId, nameOf, inspectableHere, anatomy]
   );
 
   const exitInspect = useCallback(() => {
@@ -151,7 +158,7 @@ export function HeartExplorer({ manifest: fixedManifest = HEART_MANIFEST, Viewpo
     return () => document.removeEventListener("keydown", onKey);
   }, [inspectedId, sectionMm, exitInspect, exitSection]);
 
-  const inspectable = selected !== null && canInspect(selected.id);
+  const inspectable = selected !== null && inspectableHere(selected.id);
   const sectionable = selected !== null && mode !== "selected" && canSection(selected.id);
 
   return (
@@ -161,7 +168,9 @@ export function HeartExplorer({ manifest: fixedManifest = HEART_MANIFEST, Viewpo
           <p className="hx-eyebrow">3D Heart Explorer</p>
           <h1>The adult heart</h1>
           <p>
-            {realism
+            {anatomy
+              ? "A teaching model of the adult heart's anatomy, inside and out, built on the BodyParts3D heart. Turn it, zoom in, select any structure in the model or the list, and Inspect it in place."
+              : realism
               ? "A detailed educational model of an adult male heart, built on the Human Reference Atlas. Turn it, zoom in, and select a structure in the model or in the list to see its name."
               : "A reference model of one adult male heart. Turn it, zoom in, and select a structure in the model or in the list to see its name."}
           </p>
@@ -188,6 +197,8 @@ export function HeartExplorer({ manifest: fixedManifest = HEART_MANIFEST, Viewpo
         <Viewport
           modelUrl={manifest.asset.url}
           variant={realism ? "realism" : "hra"}
+          animated={!anatomy}
+          frame={manifest.frame}
           provenance={modelSwitch ? MODEL_VARIANTS[variant].provenance : realism ? MODEL_VARIANTS.realism.provenance : MODEL_VARIANTS.hra.provenance}
           structures={structures}
           selectedId={selectedId}
@@ -243,6 +254,22 @@ export function HeartExplorer({ manifest: fixedManifest = HEART_MANIFEST, Viewpo
                   </p>
                 )}
                 {selected.note && <p className="hx-details-note">{selected.note}</p>}
+                {anatomy && (
+                  <p className="hx-details-note" data-description={selected.description ? "sourced" : "pending"}>
+                    {selected.description ? (
+                      <>
+                        {selected.description}{" "}
+                        {selected.descriptionSource && (
+                          <a className="hx-description-source" href={selected.descriptionSource.url} target="_blank" rel="noreferrer">
+                            {selected.descriptionSource.title}
+                          </a>
+                        )}
+                      </>
+                    ) : (
+                      "Description pending."
+                    )}
+                  </p>
+                )}
                 {(inspectable || sectionable) && (
                   <div className="hx-actions">
                     {sectionable && (
@@ -273,7 +300,14 @@ export function HeartExplorer({ manifest: fixedManifest = HEART_MANIFEST, Viewpo
                     <details className="hx-source-details">
                       <summary>Source details</summary>
                       <p>
-                        {selected.provenance.kind === "constructed" ? "Constructed" : "Derived from the HRA donor"}:{" "}
+                        {selected.provenance.kind === "constructed"
+                          ? "Constructed"
+                          : selected.source === "bodyparts3d"
+                            ? selected.provenance.kind === "derived"
+                              ? "Derived from BodyParts3D"
+                              : "Sourced from BodyParts3D"
+                            : "Derived from the HRA donor"}
+                        :{" "}
                         {selected.provenance.basis}
                         {selected.provenance.sourceMeshes?.length ? (
                           <>
@@ -331,9 +365,9 @@ export function HeartExplorer({ manifest: fixedManifest = HEART_MANIFEST, Viewpo
 
           <nav className="hx-list" aria-label="Heart structures">
             {colours && <p className="hx-list-note">{colours.text}</p>}
-            {groups.map(({ category, items }) => (
-              <section key={category} aria-labelledby={`hx-group-${category}`}>
-                <h3 id={`hx-group-${category}`}>{CATEGORY_LABELS[category]}</h3>
+            {groups.map(({ key, label, items }) => (
+              <section key={key} aria-labelledby={`hx-group-${key}`}>
+                <h3 id={`hx-group-${key}`}>{label}</h3>
                 <ul>
                   {items.map((item) => (
                     <li key={item.id}>
@@ -365,7 +399,33 @@ export function HeartExplorer({ manifest: fixedManifest = HEART_MANIFEST, Viewpo
       </p>
 
       <footer className="hx-credit">
-        {realism ? (
+        {anatomy ? (
+          <>
+            <p data-testid="hx-anatomy-credit">
+              <strong>Educational composite model.</strong> Its shape comes from the BodyParts3D heart, used under CC BY 4.0.
+              Structures that BodyParts3D does not contain were modelled in Blender from cited anatomy descriptions; each
+              one is labelled as constructed. It is not a single-donor reconstruction, it is not your heart and it is not a
+              diagnosis. Colours are illustrative. It has not been reviewed by an anatomy expert for CardioVanta. This model
+              does not beat: the heartbeat, valve motion and blood flow are on the v2 realism model, which you can select
+              above.
+            </p>
+            <p>
+              {manifest.libraryCitation} (<a href={heart.metadata}>licence</a>,{" "}
+              <a href={heart.url}>download</a>). Modified for CardioVanta. The Database Center for Life Science does not
+              endorse CardioVanta.
+            </p>
+            <details>
+              <summary>Model notes: what is sourced and what is constructed</summary>
+              <ul>
+                {manifest.limitations.map((entry) => (
+                  <li key={entry.name}>
+                    <strong>{entry.name}.</strong> {entry.text}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          </>
+        ) : realism ? (
           <>
             <p data-testid="hx-realism-credit">
               <strong>Composite educational model</strong> based on the Human Reference Atlas male heart (CC BY 4.0)

@@ -27,8 +27,11 @@ export interface ExplorerState {
 export type ExplorerAction =
   /** Select a structure (null clears). Selecting anything other than the inspected structure ends the inspection. */
   | { type: "select"; id: string | null }
-  /** Inspect a structure (default: the selected one). Ignored unless it can be inspected. */
-  | { type: "inspect"; id?: string | null }
+  /**
+   * Inspect a structure (default: the selected one). Ignored unless it can be inspected; `any` (anatomy v3, where
+   * every structure has an Inspect view) accepts any structure id.
+   */
+  | { type: "inspect"; id?: string | null; any?: boolean }
   /** One level back: sectioning -> inspecting; inspecting -> selected (selection kept); selected -> overview. */
   | { type: "back" }
   /** Leave the inspection (and any section) but keep the selection (the "Back to whole heart" action). */
@@ -71,7 +74,7 @@ export function explorerReducer(state: ExplorerState, action: ExplorerAction): E
     }
     case "inspect": {
       const id = action.id === undefined ? state.selectedId : action.id;
-      if (!canInspect(id)) return state;
+      if (action.any ? typeof id !== "string" : !canInspect(id)) return state;
       if (state.inspectedId === id) return state;
       return { selectedId: id, inspectedId: id, sectionMm: null };
     }

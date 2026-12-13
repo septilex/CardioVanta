@@ -1,0 +1,136 @@
+// Builds the Explorer manifest for heart anatomy v3 and installs the GLB.
+//
+//   node tools/heart-anatomy-v3/manifest.mjs <export.glb> <parts.json>
+//
+// Inputs: registry.json (python tools/heart-anatomy-v3/registry.py), the Blender export and its parts JSON
+// (blender/export.py), references.json (cited sources and the one-sentence descriptions taken from them).
+// Outputs: public/models/explorer/heart-anatomy-v3.glb and src/content/anatomy/heart-anatomy-v3.json.
+import { createHash } from "node:crypto";
+import { copyFileSync, readFileSync, writeFileSync, existsSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const repo = path.resolve(here, "../..");
+const [glbIn, partsIn] = process.argv.slice(2);
+const registry = JSON.parse(readFileSync(path.join(here, "registry.json"), "utf8"));
+const parts = JSON.parse(readFileSync(partsIn, "utf8"));
+const refs = existsSync(path.join(here, "references.json")) ? JSON.parse(readFileSync(path.join(here, "references.json"), "utf8")) : { sources: {}, descriptions: {} };
+
+const TINT = {
+  ventricle: "#74302d", atrium: "#6f2b33", auricle: "#682732", aorta: "#c99083", pulmonaryArtery: "#b98a8c",
+  pulmonaryVein: "#8f4f5b", vena: "#5a4d6e", fat: "#d8b05a", coronaryArtery: "#c23a2e", cardiacVein: "#4f3f72",
+  valve: "#dcc2ad", papillary: "#83332d", chorda: "#e4d6c4", fibrous: "#e6dccb", conduction: "#e0a43a",
+  pericardium: "#d9cbb8", serous: "#e9d6cf", endocardium: "#9a4840",
+};
+const LIFT = { chamber: 2, "great-vessel": 1 };
+
+const glb = readFileSync(glbIn);
+const sha256 = createHash("sha256").update(glb).digest("hex");
+const url = "/models/explorer/heart-anatomy-v3.glb";
+copyFileSync(glbIn, path.join(repo, "public", url));
+
+const ref = (key) => {
+  const r = refs.sources[key];
+  if (!r) throw new Error(`unknown reference ${key}`);
+  return `${r.title} — ${r.url}`;
+};
+
+const structures = [];
+const missing = [];
+const displayCorrections = [];
+for (const [id, s] of Object.entries(registry.structures)) {
+  const p = parts[id];
+  if (!p) {
+    missing.push(id);
+    continue;
+  }
+  const d = refs.descriptions[id];
+  const sourced = s.kind === "sourced";
+  if (p.name && sourced) {
+    for (const fj of s.fjs)
+      displayCorrections.push({
+        structureId: id,
+        mesh: fj,
+        label: s.source_label,
+        ontologyId: s.fma,
+        displayName: p.name,
+        reason:
+          "The FMA label uses older attitudinal names; the display name follows Terminologia Anatomica and was assigned from the measured position (cusps: nearest coronary ostium, or most anterior for the pulmonary valve; LV papillary muscles: the more anterior one is anterolateral).",
+      });
+  }
+  structures.push({
+    id,
+    name: p.name ?? s.name,
+    category: s.category,
+    meshes: [id],
+    source: sourced ? "bodyparts3d" : "constructed",
+    liftMm: LIFT[s.category] ?? 0,
+    centroid: p.centroid,
+    radius: p.radius,
+    sourceLabels: sourced ? s.fjs.map((fj) => ({ mesh: fj, label: s.source_label, ontologyId: s.fma })) : [],
+    tissue: s.tissue,
+    provenance: sourced
+      ? {
+          kind: s.split ? "derived" : "sourced",
+          basis: s.split
+            ? `BodyParts3D v4.0 element file ${s.fjs.join(", ")} (${s.fma}, “${s.source_label}”), ${s.split}`
+            : `BodyParts3D v4.0 element file${s.fjs.length > 1 ? "s" : ""} ${s.fjs.join(", ")} (${s.fma}, “${s.source_label}”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform`,
+          sourceMeshes: s.fjs,
+          references: (s.refs ?? []).map(ref),
+        }
+      : { kind: "constructed", basis: s.basis, references: (s.refs ?? []).map(ref) },
+    colour: TINT[s.tissue] ?? "#8a5a50",
+    layer: s.layer,
+    description: d ? d.text : null,
+    descriptionSource: d ? { title: refs.sources[d.ref].title, url: refs.sources[d.ref].url } : null,
+  });
+}
+if (missing.length) console.warn("registry ids without a mesh (left out):", missing.join(", "));
+
+const frame = parts._frame;
+const manifest = {
+  schemaVersion: 1,
+  id: "heart-anatomy-v3",
+  variant: "anatomy",
+  title: "Heart anatomy v3",
+  asset: { url, sha256, bytes: glb.length, sourceOffsetM: [0, 0, 0] },
+  sources: [
+    {
+      title: "BodyParts3D",
+      version: "4.0",
+      creators: ["Database Center for Life Science (DBCLS)"],
+      sourceReviewers: [],
+      date: "2025-02-27",
+      doi: refs.sources.bp3dPaper?.doi ?? "",
+      url: "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html",
+      metadata: "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html",
+      citation: "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International",
+      license: "CC BY 4.0",
+      licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
+      retrieved: "2026-12-13",
+    },
+  ],
+  libraryCitation: "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International",
+  modifications: [
+    "BodyParts3D heart parts cleaned (coincident vertices merged, detached fragments removed), joined per structure and placed in the Explorer frame by one rigid transform (no scaling).",
+    "The single BodyParts3D ventricular wall is split into the left and right free walls and the muscular interventricular septum by the nearest blood pool.",
+    "Structures the source does not contain are modelled in Blender from cited descriptions and labelled as constructed.",
+  ],
+  review: { status: "not-reviewed", note: "Not reviewed by an anatomy expert for CardioVanta." },
+  structures,
+  excluded: [],
+  limitations: [
+    { name: "Composite model", text: "Shape from the BodyParts3D heart (CC BY 4.0); structures it does not contain are constructed in Blender from cited descriptions and marked as constructed. Not a single-donor reconstruction." },
+    { name: "Static model", text: "This model does not beat; the heartbeat, valve motion and blood flow are on the v2 realism model." },
+    { name: "Illustrative colours", text: "Colours are illustrative tissue colours, not scanned or histological tissue." },
+  ],
+  displayCorrections,
+  preservedMeshes: [],
+  previousAssets: [],
+  frame,
+  layers: registry.layers,
+};
+writeFileSync(path.join(repo, "src/content/anatomy/heart-anatomy-v3.json"), JSON.stringify(manifest, null, 1) + "\n");
+const tris = Object.entries(parts).filter(([k]) => !k.startsWith("_")).reduce((n, [, p]) => n + p.triangles, 0);
+console.log(`manifest: ${structures.length} structures, ${tris} triangles, ${glb.length} bytes, sha256 ${sha256.slice(0, 12)}`);

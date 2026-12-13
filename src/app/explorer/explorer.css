@@ -831,3 +831,15 @@ div.hx-details-source p {
     transition: none;
   }
 }
+
+/* Anatomy v3: the static model's toolbar (layers and cut; no heartbeat or flow) */
+.hx-toolbar--static .hx-static-note {
+  font-size: 0.75rem;
+  color: var(--hx-muted, #7a6a64);
+  padding: 0 0.25rem;
+  white-space: nowrap;
+}
+.hx-description-source {
+  font-size: 0.8em;
+  white-space: nowrap;
+}

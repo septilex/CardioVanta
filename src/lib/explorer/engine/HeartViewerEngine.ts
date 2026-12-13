@@ -40,7 +40,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { LV_SECTION, clampSectionMm, longAxisToApex } from "../lvSection";
-import type { AnatomyStructure, HeartViewer, LabelAnchor, ViewerOptions } from "../types";
+import type { AnatomyStructure, HeartViewer, LabelAnchor, ModelFrame, ViewerLayer, ViewerOptions } from "../types";
 import {
   AnchorFinder,
   SelectionAnchor,
@@ -76,7 +76,6 @@ const DAMPING = 0.12;
 const HOME_DIRECTION = new Vector3(0.12, 0.1, 1).normalize();
 const KEY_DIRECTION = new Vector3(...keyLightDirection());
 /** Where the section plane rests while it is off: just beyond the base, so it cuts nothing. */
-const SECTION_OFF_MM = LV_SECTION.extentMm + 2;
 
 // Colours come from palette.ts (shared with the structure list); lighting and material values from look.ts.
 
@@ -148,7 +147,26 @@ const VALVE_OPENING: Record<string, "av" | "sl"> = {
 };
 
 /** The realism heart's optional layers and the structure categories each one holds. */
-const LAYER_CATEGORIES = { fat: ["fat"], coronary: ["coronary-artery", "cardiac-vein"] } as const;
+const LAYER_CATEGORIES: Record<ViewerLayer, readonly string[]> = {
+  fat: ["fat"],
+  coronary: ["coronary-artery", "cardiac-vein"],
+  conduction: ["conduction"],
+  pericardium: ["pericardium"],
+};
+
+/** The HRA frame shared by the HRA, v1 and v2 models (lvSection.ts, realism/cuts.ts). */
+const HRA_FRAME: ModelFrame = {
+  apexM: [...LV_SECTION.apexM],
+  baseCentreM: [...LV_SECTION.baseCentreM],
+  extentMm: LV_SECTION.extentMm,
+  fourChamber: {
+    normal: [...FOUR_CHAMBER.normal],
+    pointM: [...FOUR_CHAMBER.pointM],
+    targetM: [...FOUR_CHAMBER.targetM],
+    distanceM: FOUR_CHAMBER.distanceM,
+    offMm: FOUR_CHAMBER.offMm,
+  },
+};
 
 export class HeartViewerEngine implements HeartViewer {
   private readonly container: HTMLElement;
@@ -196,8 +214,8 @@ export class HeartViewerEngine implements HeartViewer {
   private cut?: SectionCut;
   /** Requested section plane, in millimetres from the apex; null while no section is shown. */
   private sectionTarget: number | null = null;
-  /** Where the plane is now (mm from the apex); SECTION_OFF_MM when it cuts nothing. */
-  private sectionNow = SECTION_OFF_MM;
+  /** Where the plane is now (mm from the apex); sectionOffMm when it cuts nothing. */
+  private sectionNow = HRA_FRAME.extentMm + 2;
   /** A section requested before the model finished loading. */
   private pendingSection: number | null = null;
   /** The realism heart's four-chamber (long-axis) cut: wanted or not, and where its plane is now (mm beyond the cut). */
@@ -234,7 +252,13 @@ export class HeartViewerEngine implements HeartViewer {
   private tissueTextures: TissueTextures = {};
   /** The geometry sections are measured on (sectionGeometry), built once. */
   private sliceSource?: { positions: ArrayLike<number>; index: ArrayLike<number> | null };
-  private readonly axisToApex = new Vector3(...longAxisToApex());
+  private axisToApex = new Vector3(...longAxisToApex());
+  /** The model's long axis and cut planes (anatomy v3 carries its own; otherwise the HRA frame). */
+  private readonly modelFrame: ModelFrame;
+  /** False for a static realism-style model (anatomy v3): no beat, valve motion or flow. */
+  private readonly animated: boolean;
+  /** Where the section plane rests when it cuts nothing (mm from the apex). */
+  private readonly sectionOffMm: number;
   /** A pointer or wheel gesture is in progress on the controls. */
   private interacting = false;
   /** Incremented every time the view comes to rest; exposed as data-rest-seq for tests and tooling. */
@@ -248,6 +272,15 @@ export class HeartViewerEngine implements HeartViewer {
   constructor(container: HTMLElement, options: ViewerOptions) {
     this.container = container;
     this.options = options;
+    this.modelFrame = options.frame ?? HRA_FRAME;
+    this.animated = options.animated ?? true;
+    this.sectionOffMm = this.modelFrame.extentMm + 2;
+    this.sectionNow = this.sectionOffMm;
+    this.fourChamberNow = this.modelFrame.fourChamber.offMm;
+    if (options.frame) {
+      const axis = new Vector3(...this.modelFrame.apexM).sub(new Vector3(...this.modelFrame.baseCentreM));
+      this.axisToApex = axis.normalize();
+    }
     this.reducedMotion = options.reducedMotion;
     this.setState("loading");
     if (!supportsWebGL2()) {
@@ -334,9 +367,10 @@ export class HeartViewerEngine implements HeartViewer {
     this.fourChamber = want;
     this.container.dataset.cut = want ? "four-chamber" : "none";
     if (want) {
-      const target = new Vector3(...FOUR_CHAMBER.targetM);
+      const fc = this.modelFrame.fourChamber;
+      const target = new Vector3(...fc.targetM);
       this.moveCamera(
-        { target, spherical: new Spherical().setFromVector3(new Vector3(...FOUR_CHAMBER.normal).multiplyScalar(FOUR_CHAMBER.distanceM)) },
+        { target, spherical: new Spherical().setFromVector3(new Vector3(...fc.normal).multiplyScalar(fc.distanceM)) },
         DIRECTOR.inspectMs
       );
     }
@@ -397,7 +431,7 @@ export class HeartViewerEngine implements HeartViewer {
   }
 
   /** Shows or hides a layer of the realism heart: the epicardial fat, or the coronary arteries and cardiac veins. */
-  setLayer(layer: "fat" | "coronary", shown: boolean): void {
+  setLayer(layer: ViewerLayer, shown: boolean): void {
     for (const category of LAYER_CATEGORIES[layer]) {
       if (shown) this.hiddenCategories.delete(category);
       else this.hiddenCategories.add(category);
@@ -606,7 +640,7 @@ export class HeartViewerEngine implements HeartViewer {
       if (!response.ok) throw new Error(`The model could not be downloaded (HTTP ${response.status}).`);
       // The realism heart's procedural detail maps load alongside the model (realism/tissue.ts).
       const textures = this.options.variant === "realism" ? loadTissueTextures() : null;
-      const flowRoutes = this.options.variant === "realism" ? loadFlowRoutes(flowRoutesUrl(modelUrl)) : null;
+      const flowRoutes = this.options.variant === "realism" && this.animated ? loadFlowRoutes(flowRoutesUrl(modelUrl)) : null;
       const buffer = await this.readWithProgress(response);
       // The realism heart is meshopt-compressed (tools/heart-realism/compress.mjs); the decoder ships with three.js.
       const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(buffer, "");
@@ -672,8 +706,8 @@ export class HeartViewerEngine implements HeartViewer {
       let material: MeshPhysicalMaterial;
       if (realism) {
         this.beat ??= {
-          uniforms: beatUniforms([...LV_SECTION.apexM], [...LV_SECTION.baseCentreM], [...LV_SECTION.baseCentreM]),
-          playing: !this.reducedMotion,
+          uniforms: beatUniforms([...this.modelFrame.apexM], [...this.modelFrame.baseCentreM], [...this.modelFrame.baseCentreM]),
+          playing: this.animated && !this.reducedMotion,
           speed: 1,
           phase: 0,
           shown: null,
@@ -829,6 +863,9 @@ export class HeartViewerEngine implements HeartViewer {
       const tissueOf = (p: Part) => {
         const { category, tissue } = p.structure;
         if (tissue === "chorda") return "chorda";
+        // anatomy v3: fibrous skeleton with the valves (ivory); conduction and pericardium in their own colours
+        if (tissue === "fibrous") return "valve";
+        if (category === "conduction" || category === "pericardium") return category;
         if (category === "fat" || category === "valve" || category === "coronary-artery" || category === "cardiac-vein") return category;
         return "myocardium";
       };
@@ -875,7 +912,7 @@ export class HeartViewerEngine implements HeartViewer {
    */
   private stepBeat(dt: number): boolean {
     const beat = this.beat;
-    if (!beat) return false;
+    if (!beat || !this.animated) return false;
     const sectioned = this.sectionTarget !== null || !!this.cut?.isActive;
     const running = beat.playing && !sectioned;
     if (running) {
@@ -907,15 +944,15 @@ export class HeartViewerEngine implements HeartViewer {
     const cut = this.cut;
     const part = this.parts.get(LV_SECTION.structureId);
     if (!cut || !part) return false;
-    if (this.fourChamber || this.fourChamberNow < FOUR_CHAMBER.offMm) return this.stepFourChamber(dt);
+    if (this.fourChamber || this.fourChamberNow < this.modelFrame.fourChamber.offMm) return this.stepFourChamber(dt);
     if (this.sectionTarget === null && !cut.isActive) return false;
-    const target = this.sectionTarget ?? SECTION_OFF_MM;
+    const target = this.sectionTarget ?? this.sectionOffMm;
     const { mm: now, moving } = stepSectionPlane(this.sectionNow, target, dt, this.reducedMotion);
     this.sectionNow = now;
     const showing = !(this.sectionTarget === null && !moving);
     if (showing) {
       // The plane is fixed to the ventricle's own (unlifted) anatomy: apex minus `now` along the long axis.
-      const point = new Vector3(...LV_SECTION.apexM).addScaledVector(this.axisToApex, -now / 1000).add(part.group.position);
+      const point = new Vector3(...this.modelFrame.apexM).addScaledVector(this.axisToApex, -now / 1000).add(part.group.position);
       cut.set(this.axisToApex, point);
       cut.follow(part.group.position);
     } else {
@@ -934,13 +971,14 @@ export class HeartViewerEngine implements HeartViewer {
   /** Sweeps the four-chamber plane in (or out) from the viewer's side; the cut face points at nothing in the ID render. */
   private stepFourChamber(dt: number): boolean {
     const cut = this.cut!;
-    const target = this.fourChamber ? 0 : FOUR_CHAMBER.offMm;
+    const fc = this.modelFrame.fourChamber;
+    const target = this.fourChamber ? 0 : fc.offMm;
     const { mm: now, moving } = stepSectionPlane(this.fourChamberNow, target, dt, this.reducedMotion, 140);
     this.fourChamberNow = now;
-    const n = new Vector3(...FOUR_CHAMBER.normal);
+    const n = new Vector3(...fc.normal);
     if (this.fourChamber || moving) {
       cut.setIdColour(new Color(0, 0, 0));
-      cut.set(n.clone().negate(), new Vector3(...FOUR_CHAMBER.pointM).addScaledVector(n, now / 1000));
+      cut.set(n.clone().negate(), new Vector3(...fc.pointM).addScaledVector(n, now / 1000));
       cut.follow(new Vector3());
     } else {
       cut.set(null);
@@ -978,7 +1016,7 @@ export class HeartViewerEngine implements HeartViewer {
       const geometry = (part.group.children[0] as Mesh).geometry;
       return (this.sliceSource = { positions: geometry.getAttribute("position").array, index: geometry.getIndex()?.array ?? null });
     }
-    const wall = new Set(["chamber", "great-vessel", "internal"]);
+    const wall = new Set(["chamber", "great-vessel", "internal", "septum"]);
     const meshes = [...this.parts.values()]
       .filter((p) => wall.has(p.structure.category) && p.structure.tissue !== "chorda")
       .flatMap((p) => p.group.children as Mesh[]);

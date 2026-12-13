@@ -1,0 +1,2886 @@
+{
+ "schemaVersion": 1,
+ "id": "heart-anatomy-v3",
+ "variant": "anatomy",
+ "title": "Heart anatomy v3",
+ "asset": {
+  "url": "/models/explorer/heart-anatomy-v3.glb",
+  "sha256": "ef6a0ba0e6e27402570800c8681f56713fce210f0811bbc9dedb4e66767f9799",
+  "bytes": 2086284,
+  "sourceOffsetM": [
+   0,
+   0,
+   0
+  ]
+ },
+ "sources": [
+  {
+   "title": "BodyParts3D",
+   "version": "4.0",
+   "creators": [
+    "Database Center for Life Science (DBCLS)"
+   ],
+   "sourceReviewers": [],
+   "date": "2025-02-27",
+   "doi": "",
+   "url": "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html",
+   "metadata": "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html",
+   "citation": "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International",
+   "license": "CC BY 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "retrieved": "2026-12-13"
+  }
+ ],
+ "libraryCitation": "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International",
+ "modifications": [
+  "BodyParts3D heart parts cleaned (coincident vertices merged, detached fragments removed), joined per structure and placed in the Explorer frame by one rigid transform (no scaling).",
+  "The single BodyParts3D ventricular wall is split into the left and right free walls and the muscular interventricular septum by the nearest blood pool.",
+  "Structures the source does not contain are modelled in Blender from cited descriptions and labelled as constructed."
+ ],
+ "review": {
+  "status": "not-reviewed",
+  "note": "Not reviewed by an anatomy expert for CardioVanta."
+ },
+ "structures": [
+  {
+   "id": "right-atrium",
+   "name": "Right atrium",
+   "category": "chamber",
+   "meshes": [
+    "right-atrium"
+   ],
+   "source": "bodyparts3d",
+   "liftMm": 2,
+   "centroid": [
+    -0.03620968759059906,
+    -0.0015766574069857597,
+    0.004969991743564606
+   ],
+   "radius": 0.053638822201667984,
+   "sourceLabels": [
+    {
+     "mesh": "FJ2439",
+     "label": "wall of right atrium",
+     "ontologyId": "FMA9457"
+    }
+   ],
+   "tissue": "atrium",
+   "provenance": {
+    "kind": "derived",
+    "basis": "BodyParts3D v4.0 element file FJ2439 (FMA9457, “wall of right atrium”), less the septal faces, which form the interatrial septum",
+    "sourceMeshes": [
+     "FJ2439"
+    ],
+    "references": []
+   },
+   "colour": "#6f2b33",
+   "layer": 1,
+   "description": null,
+   "descriptionSource": null
+  },
+  {
+   "id": "left-atrium",
+   "name": "Left atrium",
+   "category": "chamber",
+   "meshes": [
+    "left-atrium"
+   ],
+   "source": "bodyparts3d",
+   "liftMm": 2,
+   "centroid": [
+    -0.00014914282655809075,
+    0.010642528533935547,
+    -0.02194732427597046
+   ],
+   "radius": 0.06128920615195052,
+   "sourceLabels": [
+    {
+     "mesh": "FJ2438",
+     "label": "wall of left atrium",
+     "ontologyId": "FMA9531"
+    }
+   ],
+   "tissue": "atrium",
+   "provenance": {
+    "kind": "derived",
+    "basis": "BodyParts3D v4.0 element file FJ2438 (FMA9531, “wall of left atrium”), less the septal faces, which form the interatrial septum",
+    "sourceMeshes": [
+     "FJ2438"
+    ],
+    "references": []
+   },
+   "colour": "#6f2b33",
+   "layer": 1,
+   "description": null,
+   "descriptionSource": null
+  },
+  {
+   "id": "left-ventricle",
+   "name": "Left ventricle (free wall)",
+   "category": "chamber",
+   "meshes": [
+    "left-ventricle"
+   ],
+   "source": "bodyparts3d",
+   "liftMm": 2,
+   "centroid": [
+    0.025250382721424103,
+    -0.016233166679739952,
+    -0.006064021028578281
+   ],
+   "radius": 0.05670724700726437,
+   "sourceLabels": [
+    {
+     "mesh": "FJ2428",
+     "label": "wall of ventricle (left part)",
+     "ontologyId": "FMA13884"
+    }
+   ],
+   "tissue": "ventricle",
+   "provenance": {
+    "kind": "derived",
+    "basis": "BodyParts3D v4.0 element file FJ2428 (FMA13884, “wall of ventricle (left part)”), cut from the single BodyParts3D ventricular wall along the nearest blood pool (left or right ventricular cavity); faces touching both cavities form the septum",
+    "sourceMeshes": [
+     "FJ2428"
+    ],
+    "references": []
+   },
+   "colour": "#74302d",
+   "layer": 1,
+   "description": null,
+   "descriptionSource": null
+  },
+  {
+   "id": "right-ventricle",
+   "name": "Right ventricle (free wall)",
+   "category": "chamber",
+   "meshes": [
+    "right-ventricle"
+   ],
+   "source": "bodyparts3d",
+   "liftMm": 2,
+   "centroid": [
+    -0.0007325747283175588,
+    -0.006490135099738836,
+    0.026799285784363747
+   ],
+   "radius": 0.06392471129189556,
+   "sourceLabels": [
+    {
+     "mesh": "FJ2428",
+     "label": "wall of ventricle (right part)",
+     "ontologyId": "FMA13884"
+    }
+   ],
+   "tissue": "ventricle",
+   "provenance": {
+    "kind": "derived",
+    "basis": "BodyParts3D v4.0 element file FJ2428 (FMA13884, “wall of ventricle (right part)”), cut from the single BodyParts3D ventricular wall along the nearest blood pool (left or right ventricular cavity); faces touching both cavities form the septum",
+    "sourceMeshes": [
+     "FJ2428"
+    ],
+    "references": []
+   },
+   "colour": "#74302d",
+   "layer": 1,
+   "description": null,
+   "descriptionSource": null
+  },
+  {
+   "id": "interventricular-septum",
+   "name": "Interventricular septum (muscular)",
+   "category": "septum",
+   "meshes": [
+    "interventricular-septum"
+   ],
+   "source": "bodyparts3d",
+   "liftMm": 0,
+   "centroid": [
+    0.013610229827463627,
+    -0.01062707044184208,
+    0.014653828926384449
+   ],
+   "radius": 0.04569118042821198,
+   "sourceLabels": [
+    {
+     "mesh": "FJ2428",
+     "label": "wall of ventricle (septal part)",
+     "ontologyId": "FMA13884"
+    }
+   ],
+   "tissue": "ventricle",
+   "provenance": {
+    "kind": "derived",
+    "basis": "BodyParts3D v4.0 element file FJ2428 (FMA13884, “wall of ventricle (septal part)”), cut from the single BodyParts3D ventricular wall along the nearest blood pool (left or right ventricular cavity); faces touching both cavities form the septum",
+    "sourceMeshes": [
+     "FJ2428"
+    ],
+    "references": []
+   },
+   "colour": "#74302d",
+   "layer": 10,
+   "description": null,
+   "descriptionSource": null
+  },
+  {
+   "id": "interatrial-septum",
+   "name": "Interatrial septum",
+   "category": "septum",
+   "meshes": [
+    "interatrial-septum"
+   ],
+   "source": "bodyparts3d",
+   "liftMm": 0,
+   "centroid": [
+    -0.020802047103643417,
+    -0.0018767771543934941,
+    -0.017407558858394623
+   ],
+   "radius": 0.0336605822757619,
+   "sourceLabels": [
+    {
+     "mesh": "FJ2439",
+     "label": "walls of right and left atrium (septal parts)",
+     "ontologyId": "FMA9457 + FMA9531"
+    },
+    {
+     "mesh": "FJ2438",
+     "label": "walls of right and left atrium (septal parts)",
+     "ontologyId": "FMA9457 + FMA9531"
+    }
+   ],
+   "tissue": "atrium",
+   "provenance": {
+    "kind": "derived",
+    "basis": "BodyParts3D v4.0 element file FJ2439, FJ2438 (FMA9457 + FMA9531, “walls of right and left atrium (septal parts)”), the faces of the right and left atrial walls that line their own atrium and lie within 9 mm of the other atrium's blood pool (the largest such patch on each side)",
+    "sourceMeshes": [
+     "FJ2439",
+     "FJ2438"
+    ],
+    "references": []
+   },
+   "colour": "#6f2b33",
+   "layer": 10,
+   "description": null,
+   "descriptionSource": null
+  },
+  {
+   "id": "ascending-aorta",
+   "name": "Ascending aorta",
+   "category": "great-vessel",
+   "meshes": [
+    "ascending-aorta"
+   ],
+   "source": "bodyparts3d",
+   "liftMm": 1,
+   "centroid": [
+    -0.011396224610507488,
+    0.02620004676282406,
+    0.0028355082031339407
+   ],
+   "radius": 0.030133704333846576,
+   "sourceLabels": [
+    {
+     "mesh": "FJ3413",
+     "label": "ascending aorta",
+     "ontologyId": "FMA3736"
+    }
+   ],
+   "tissue": "aorta",
+   "provenance": {
+    "kind": "sourced",
+    "basis": "BodyParts3D v4.0 element file FJ3413 (FMA3736, “ascending aorta”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "sourceMeshes": [
+     "FJ3413"
+    ],
+    "references": []
+   },
+   "colour": "#c99083",
+   "layer": 2,
+   "description": null,
+   "descriptionSource": null
+  },
+  {
+   "id": "aortic-arch",
+   "name": "Arch of aorta",
+   "category": "great-vessel",
+   "meshes": [
+    "aortic-arch"
+   ],
+   "source": "bodyparts3d",
+   "liftMm": 1,
+   "centroid": [
+    -0.010727028362452984,
+    0.06539986282587051,
+    -0.020213117823004723
+   ],
+   "radius": 0.05005107545490454,
+   "sourceLabels": [
+    {
+     "mesh": "FJ3411",
+     "label": "arch of aorta",
+     "ontologyId": "FMA3768"
+    }
+   ],
+   "tissue": "aorta",
+   "provenance": {
+    "kind": "sourced",
+    "basis": "BodyParts3D v4.0 element file FJ3411 (FMA3768, “arch of aorta”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "sourceMeshes": [
+     "FJ3411"
+    ],
+    "references": []
+   },
+   "colour": "#c99083",
+   "layer": 2,
+   "description": null,
+   "descriptionSource": null
+  },
+  {
+   "id": "brachiocephalic-trunk",
+   "name": "Brachiocephalic trunk",
+   "category": "great-vessel",
+   "meshes": [
+    "brachiocephalic-trunk"
+   ],
+   "source": "bodyparts3d",
+   "liftMm": 1,
+   "centroid": [
+    -0.03474748507142067,
+    0.09739096462726593,
+    -0.004119556862860918
+   ],
+   "radius": 0.03395768250275995,
+   "sourceLabels": [
+    {
+     "mesh": "FJ3417",
+     "label": "brachiocephalic artery",
+     "ontologyId": "FMA3932"
+    }
+   ],
+   "tissue": "aorta",
+   "provenance": {
+    "kind": "sourced",
+    "basis": "BodyParts3D v4.0 element file FJ3417 (FMA3932, “brachiocephalic artery”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "sourceMeshes": [
+     "FJ3417"
+    ],
+    "references": []
+   },
+   "colour": "#c99083",
+   "layer": 2,
+   "description": null,
+   "descriptionSource": null
+  },
+  {
+   "id": "left-common-carotid-artery",
+   "name": "Left common carotid artery",
+   "category": "great-vessel",
+   "meshes": [
+    "left-common-carotid-artery"
+   ],
+   "source": "bodyparts3d",
+   "liftMm": 1,
+   "centroid": [
+    -0.012037960812449455,
+    0.1128629595041275,
+    -0.010748380795121193
+   ],
+   "radius": 0.03735302973820352,
+   "sourceLabels": [
+    {
+     "mesh": "FJ3483",
+     "label": "left common carotid artery",
+     "ontologyId": "FMA4058"
+    }
+   ],
+   "tissue": "aorta",
+   "provenance": {
+    "kind": "sourced",
+    "basis": "BodyParts3D v4.0 element file FJ3483 (FMA4058, “left common carotid artery”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "sourceMeshes": [
+     "FJ3483"
+    ],
+    "references": []
+   },
+   "colour": "#c99083",
+   "layer": 2,
+   "description": null,
+   "descriptionSource": null
+  },
+  {
+   "id": "left-subclavian-artery",
+   "name": "Left subclavian artery",
+   "category": "great-vessel",
+   "meshes": [
+    "left-subclavian-artery"
+   ],
+   "source": "bodyparts3d",
+   "liftMm": 1,
+   "centroid": [
+    0.01876608096063137,
+    0.10970311611890793,
+    -0.017985934391617775
+   ],
+   "radius": 0.04345012624794862,
+   "sourceLabels": [
+    {
+     "mesh": "FJ3479",
+     "label": "left subclavian artery",
+     "ontologyId": "FMA4694"
+    }
+   ],
+   "tissue": "aorta",
+   "provenance": {
+    "kind": "sourced",
+    "basis": "BodyParts3D v4.0 element file FJ3479 (FMA4694, “left subclavian artery”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "sourceMeshes": [
+     "FJ3479"
+    ],
+    "references": []
+   },
+   "colour": "#c99083",
+   "layer": 2,
+   "description": null,
+   "descriptionSource": null
+  },
+  {
+   "id": "descending-aorta",
+   "name": "Descending aorta (beginning)",
+   "category": "great-vessel",
+   "meshes": [
+    "descending-aorta"
+   ],
+   "source": "bodyparts3d",
+   "liftMm": 1,
+   "centroid": [
+    -0.004598650150001049,
+    0.043777238577604294,
+    -0.053953301161527634
+   ],
+   "radius": 0.04226406419074199,
+   "sourceLabels": [
+    {
+     "mesh": "FJ1931",
+     "label": "descending thoracic aorta",
+     "ontologyId": "FMA87217"
+    }
+   ],
+   "tissue": "aorta",
+   "provenance": {
+    "kind": "sourced",
+    "basis": "BodyParts3D v4.0 element file FJ1931 (FMA87217, “descending thoracic aorta”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "sourceMeshes": [
+     "FJ1931"
+    ],
+    "references": []
+   },
+   "colour": "#c99083",
+   "layer": 2,
+   "description": null,
+   "descriptionSource": null
+  },
+  {
+   "id": "pulmonary-trunk",
+   "name": "Pulmonary trunk",
+   "category": "great-vessel",
+   "meshes": [
+    "pulmonary-trunk"
+   ],
+   "source": "bodyparts3d",
+   "liftMm": 1,
+   "centroid": [
+    0.0037382158916443586,
+    0.042290836572647095,
+    0.01695343852043152
+   ],
+   "radius": 0.028020397327923656,
+   "sourceLabels": [
+    {
+     "mesh": "FJ2966",
+     "label": "pulmonary trunk",
+     "ontologyId": "FMA8612"
+    }
+   ],
+   "tissue": "pulmonaryArtery",
+   "provenance": {
+    "kind": "sourced",
+    "basis": "BodyParts3D v4.0 element file FJ2966 (FMA8612, “pulmonary trunk”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "sourceMeshes": [
+     "FJ2966"
+    ],
+    "references": []
+   },
+   "colour": "#b98a8c",
+   "layer": 2,
+   "description": null,
+   "descriptionSource": null
+  },
+  {
+   "id": "right-pulmonary-artery",
+   "name": "Right pulmonary artery",
+   "category": "great-vessel",
+   "meshes": [
+    "right-pulmonary-artery"
+   ],
+   "source": "bodyparts3d",
+   "liftMm": 1,
+   "centroid": [
+    -0.03530481457710266,
+    0.032949771732091904,
+    -0.02245865762233734
+   ],
+   "radius": 0.0670983224208703,
+   "sourceLabels": [
+    {
+     "mesh": "FJ3019",
+     "label": "right pulmonary artery",
+     "ontologyId": "FMA50872"
+    }
+   ],
+   "tissue": "pulmonaryArtery",
+   "provenance": {
+    "kind": "sourced",
+    "basis": "BodyParts3D v4.0 element file FJ3019 (FMA50872, “right pulmonary artery”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "sourceMeshes": [
+     "FJ3019"
+    ],
+    "references": []
+   },
+   "colour": "#b98a8c",
+   "layer": 2,
+   "description": null,
+   "descriptionSource": null
+  },
+  {
+   "id": "left-pulmonary-artery",
+   "name": "Left pulmonary artery",
+   "category": "great-vessel",
+   "meshes": [
+    "left-pulmonary-artery"
+   ],
+   "source": "bodyparts3d",
+   "liftMm": 1,
+   "centroid": [
+    0.016714397817850113,
+    0.04232507571578026,
+    -0.021940993145108223
+   ],
+   "radius": 0.06639528360759726,
+   "sourceLabels": [
+    {
+     "mesh": "FJ2924",
+     "label": "left pulmonary artery",
+     "ontologyId": "FMA50873"
+    }
+   ],
+   "tissue": "pulmonaryArtery",
+   "provenance": {
+    "kind": "sourced",
+    "basis": "BodyParts3D v4.0 element file FJ2924 (FMA50873, “left pulmonary artery”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "sourceMeshes": [
+     "FJ2924"
+    ],
+    "references": []
+   },
+   "colour": "#b98a8c",
+   "layer": 2,
+   "description": null,
+   "descriptionSource": null
+  },
+  {
+   "id": "superior-vena-cava",
+   "name": "Superior vena cava",
+   "category": "great-vessel",
+   "meshes": [
+    "superior-vena-cava"
+   ],
+   "source": "bodyparts3d",
+   "liftMm": 1,
+   "centroid": [
+    -0.040341880172491074,
+    0.05758272111415863,
+    -0.0017056994838640094
+   ],
+   "radius": 0.021547049029119615,
+   "sourceLabels": [
+    {
+     "mesh": "FJ3645",
+     "label": "superior vena cava",
+     "ontologyId": "FMA4720"
+    }
+   ],
+   "tissue": "vena",
+   "provenance": {
+    "kind": "sourced",
+    "basis": "BodyParts3D v4.0 element file FJ3645 (FMA4720, “superior vena cava”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "sourceMeshes": [
+     "FJ3645"
+    ],
+    "references": []
+   },
+   "colour": "#5a4d6e",
+   "layer": 2,
+   "description": null,
+   "descriptionSource": null
+  },
+  {
+   "id": "inferior-vena-cava",
+   "name": "Inferior vena cava (thoracic end)",
+   "category": "great-vessel",
+   "meshes": [
+    "inferior-vena-cava"
+   ],
+   "source": "bodyparts3d",
+   "liftMm": 1,
+   "centroid": [
+    -0.03257517144083977,
+    -0.05114341154694557,
+    -0.0061483234167099
+   ],
+   "radius": 0.02864578285106892,
+   "sourceLabels": [
+    {
+     "mesh": "FJ3441",
+     "label": "inferior vena cava",
+     "ontologyId": "FMA10951"
+    }
+   ],
+   "tissue": "vena",
+   "provenance": {
+    "kind": "sourced",
+    "basis": "BodyParts3D v4.0 element file FJ3441 (FMA10951, “inferior vena cava”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "sourceMeshes": [
+     "FJ3441"
+    ],
+    "references": []
+   },
+   "colour": "#5a4d6e",
+   "layer": 2,
+   "description": null,
+   "descriptionSource": null
+  },
+  {
+   "id": "right-superior-pulmonary-vein",
+   "name": "Right superior pulmonary vein",
+   "category": "great-vessel",
+   "meshes": [
+    "right-superior-pulmonary-vein"
+   ],
+   "source": "bodyparts3d",
+   "liftMm": 1,
+   "centroid": [
+    -0.04789440706372261,
+    0.014064941555261612,
+    -0.02222561649978161
+   ],
+   "radius": 0.018923767147470266,
+   "sourceLabels": [
+    {
+     "mesh": "FJ3020",
+     "label": "right superior pulmonary vein",
+     "ontologyId": "FMA49914"
+    }
+   ],
+   "tissue": "pulmonaryVein",
+   "provenance": {
+    "kind": "sourced",
+    "basis": "BodyParts3D v4.0 element file FJ3020 (FMA49914, “right superior pulmonary vein”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "sourceMeshes": [
+     "FJ3020"
+    ],
+    "references": []
+   },
+   "colour": "#8f4f5b",
+   "layer": 2,
+   "description": null,
+   "descriptionSource": null
+  },
+  {
+   "id": "right-inferior-pulmonary-vein",
+   "name": "Right inferior pulmonary vein",
+   "category": "great-vessel",
+   "meshes": [
+    "right-inferior-pulmonary-vein"
+   ],
+   "source": "bodyparts3d",
+   "liftMm": 1,
+   "centroid": [
+    -0.041725002229213715,
+    -0.012138414196670055,
+    -0.03804124891757965
+   ],
+   "radius": 0.01544009821702979,
+   "sourceLabels": [
+    {
+     "mesh": "FJ3040",
+     "label": "right inferior pulmonary vein",
+     "ontologyId": "FMA49911"
+    }
+   ],
+   "tissue": "pulmonaryVein",
+   "provenance": {
+    "kind": "sourced",
+    "basis": "BodyParts3D v4.0 element file FJ3040 (FMA49911, “right inferior pulmonary vein”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "sourceMeshes": [
+     "FJ3040"
+    ],
+    "references": []
+   },
+   "colour": "#8f4f5b",
+   "layer": 2,
+   "description": null,
+   "descriptionSource": null
+  },
+  {
+   "id": "left-superior-pulmonary-vein",
+   "name": "Left superior pulmonary vein",
+   "category": "great-vessel",
+   "meshes": [
+    "left-superior-pulmonary-vein"
+   ],
+   "source": "bodyparts3d",
+   "liftMm": 1,
+   "centroid": [
+    0.0273313969373703,
+    0.023361582309007645,
+    -0.02779923938214779
+   ],
+   "radius": 0.046766919373672736,
+   "sourceLabels": [
+    {
+     "mesh": "FJ2925",
+     "label": "left superior pulmonary vein",
+     "ontologyId": "FMA49916"
+    },
+    {
+     "mesh": "FJ2933",
+     "label": "left superior pulmonary vein",
+     "ontologyId": "FMA49916"
+    }
+   ],
+   "tissue": "pulmonaryVein",
+   "provenance": {
+    "kind": "sourced",
+    "basis": "BodyParts3D v4.0 element files FJ2925, FJ2933 (FMA49916, “left superior pulmonary vein”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "sourceMeshes": [
+     "FJ2925",
+     "FJ2933"
+    ],
+    "references": []
+   },
+   "colour": "#8f4f5b",
+   "layer": 2,
+   "description": null,
+   "descriptionSource": null
+  },
+  {
+   "id": "left-inferior-pulmonary-vein",
+   "name": "Left inferior pulmonary vein",
+   "category": "great-vessel",
+   "meshes": [
+    "left-inferior-pulmonary-vein"
+   ],
+   "source": "bodyparts3d",
+   "liftMm": 1,
+   "centroid": [
+    0.029762161895632744,
+    -0.004660340026021004,
+    -0.0458846352994442
+   ],
+   "radius": 0.029737716741334495,
+   "sourceLabels": [
+    {
+     "mesh": "FJ2944",
+     "label": "left inferior pulmonary vein",
+     "ontologyId": "FMA49913"
+    },
+    {
+     "mesh": "FJ2950",
+     "label": "left inferior pulmonary vein",
+     "ontologyId": "FMA49913"
+    },
+    {
+     "mesh": "FJ2955",
+     "label": "left inferior pulmonary vein",
+     "ontologyId": "FMA49913"
+    }
+   ],
+   "tissue": "pulmonaryVein",
+   "provenance": {
+    "kind": "sourced",
+    "basis": "BodyParts3D v4.0 element files FJ2944, FJ2950, FJ2955 (FMA49913, “left inferior pulmonary vein”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "sourceMeshes": [
+     "FJ2944",
+     "FJ2950",
+     "FJ2955"
+    ],
+    "references": []
+   },
+   "colour": "#8f4f5b",
+   "layer": 2,
+   "description": null,
+   "descriptionSource": null
+  },
+  {
+   "id": "left-main-coronary-artery",
+   "name": "Left main coronary artery",
+   "category": "coronary-artery",
+   "meshes": [
+    "left-main-coronary-artery"
+   ],
+   "source": "bodyparts3d",
+   "liftMm": 0,
+   "centroid": [
+    0.0052151549607515335,
+    0.027138980105519295,
+    0.0006161732017062604
+   ],
+   "radius": 0.007107960742687227,
+   "sourceLabels": [
+    {
+     "mesh": "FJ2737",
+     "label": "trunk of left coronary artery",
+     "ontologyId": "FMA3855"
+    }
+   ],
+   "tissue": "coronaryArtery",
+   "provenance": {
+    "kind": "sourced",
+    "basis": "BodyParts3D v4.0 element file FJ2737 (FMA3855, “trunk of left coronary artery”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "sourceMeshes": [
+     "FJ2737"
+    ],
+    "references": []
+   },
+   "colour": "#c23a2e",
+   "layer": 3,
+   "description": null,
+   "descriptionSource": null
+  },
+  {
+   "id": "left-anterior-descending-artery",
+   "name": "Left anterior descending artery",
+   "category": "coronary-artery",
+   "meshes": [
+    "left-anterior-descending-artery"
+   ],
+   "source": "bodyparts3d",
+   "liftMm": 0,
+   "centroid": [
+    0.0326986126601696,
+    -0.011263866908848286,
+    0.03018556348979473
+   ],
+   "radius": 0.052440732469646846,
+   "sourceLabels": [
+    {
+     "mesh": "FJ2631",
+     "label": "trunk of anterior interventricular branch of left coronary artery",
+     "ontologyId": "FMA74912"
+    }
+   ],
+   "tissue": "coronaryArtery",
+   "provenance": {
+    "kind": "sourced",
+    "basis": "BodyParts3D v4.0 element file FJ2631 (FMA74912, “trunk of anterior interventricular branch of left coronary artery”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "sourceMeshes": [
+     "FJ2631"
+    ],
+    "references": []
+   },
+   "colour": "#c23a2e",
+   "layer": 3,
+   "description": null,
+   "descriptionSource": null
+  },
+  {
+   "id": "diagonal-branches",
+   "name": "Diagonal branches",
+   "category": "coronary-artery",
+   "meshes": [
+    "diagonal-branches"
+   ],
+   "source": "bodyparts3d",
+   "liftMm": 0,
+   "centroid": [
+    0.049518559128046036,
+    -0.01766187511384487,
+    0.02598966658115387
+   ],
+   "radius": 0.03683090006975921,
+   "sourceLabels": [
+    {
+     "mesh": "FJ2633",
+     "label": "diagonal branch of anterior descending branch of left coronary artery",
+     "ontologyId": "FMA3860"
+    },
+    {
+     "mesh": "FJ2634",
+     "label": "diagonal branch of anterior descending branch of left coronary artery",
+     "ontologyId": "FMA3860"
+    },
+    {
+     "mesh": "FJ2635",
+     "label": "diagonal branch of anterior descending branch of left coronary artery",
+     "ontologyId": "FMA3860"
+    },
+    {
+     "mesh": "FJ2636",
+     "label": "diagonal branch of anterior descending branch of left coronary artery",
+     "ontologyId": "FMA3860"
+    },
+    {
+     "mesh": "FJ2637",
+     "label": "diagonal branch of anterior descending branch of left coronary artery",
+     "ontologyId": "FMA3860"
+    },
+    {
+     "mesh": "FJ2638",
+     "label": "diagonal branch of anterior descending branch of left coronary artery",
+     "ontologyId": "FMA3860"
+    },
+    {
+     "mesh": "FJ2639",
+     "label": "diagonal branch of anterior descending branch of left coronary artery",
+     "ontologyId": "FMA3860"
+    },
+    {
+     "mesh": "FJ2640",
+     "label": "diagonal branch of anterior descending branch of left coronary artery",
+     "ontologyId": "FMA3860"
+    },
+    {
+     "mesh": "FJ2642",
+     "label": "diagonal branch of anterior descending branch of left coronary artery",
+     "ontologyId": "FMA3860"
+    },
+    {
+     "mesh": "FJ2648",
+     "label": "diagonal branch of anterior descending branch of left coronary artery",
+     "ontologyId": "FMA3860"
+    }
+   ],
+   "tissue": "coronaryArtery",
+   "provenance": {
+    "kind": "sourced",
+    "basis": "BodyParts3D v4.0 element files FJ2633, FJ2634, FJ2635, FJ2636, FJ2637, FJ2638, FJ2639, FJ2640, FJ2642, FJ2648 (FMA3860, “diagonal branch of anterior descending branch of left coronary artery”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "sourceMeshes": [
+     "FJ2633",
+     "FJ2634",
+     "FJ2635",
+     "FJ2636",
+     "FJ2637",
+     "FJ2638",
+     "FJ2639",
+     "FJ2640",
+     "FJ2642",
+     "FJ2648"
+    ],
+    "references": []
+   },
+   "colour": "#c23a2e",
+   "layer": 3,
+   "description": null,
+   "descriptionSource": null
+  },
+  {
+   "id": "lad-right-ventricular-branches",
+   "name": "Right ventricular branches of the LAD",
+   "category": "coronary-artery",
+   "meshes": [
+    "lad-right-ventricular-branches"
+   ],
+   "source": "bodyparts3d",
+   "liftMm": 0,
+   "centroid": [
+    0.02928284928202629,
+    -0.024224435910582542,
+    0.042904749512672424
+   ],
+   "radius": 0.03126927334437369,
+   "sourceLabels": [
+    {
+     "mesh": "FJ2632",
+     "label": "right anterior branches of anterior interventricular branch of left coronary artery",
+     "ontologyId": "FMA3870"
+    },
+    {
+     "mesh": "FJ2645",
+     "label": "right anterior branches of anterior interventricular branch of left coronary artery",
+     "ontologyId": "FMA3870"
+    },
+    {
+     "mesh": "FJ2646",
+     "label": "right anterior branches of anterior interventricular branch of left coronary artery",
+     "ontologyId": "FMA3870"
+    },
+    {
+     "mesh": "FJ2641",
+     "label": "right anterior branches of anterior interventricular branch of left coronary artery",
+     "ontologyId": "FMA3870"
+    },
+    {
+     "mesh": "FJ2647",
+     "label": "right anterior branches of anterior interventricular branch of left coronary artery",
+     "ontologyId": "FMA3870"
+    }
+   ],
+   "tissue": "coronaryArtery",
+   "provenance": {
+    "kind": "sourced",
+    "basis": "BodyParts3D v4.0 element files FJ2632, FJ2645, FJ2646, FJ2641, FJ2647 (FMA3870, “right anterior branches of anterior interventricular branch of left coronary artery”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "sourceMeshes": [
+     "FJ2632",
+     "FJ2645",
+     "FJ2646",
+     "FJ2641",
+     "FJ2647"
+    ],
+    "references": []
+   },
+   "colour": "#c23a2e",
+   "layer": 3,
+   "description": null,
+   "descriptionSource": null
+  },
+  {
+   "id": "lad-conus-branch",
+   "name": "Left conus branch (from the LAD)",
+   "category": "coronary-artery",
+   "meshes": [
+    "lad-conus-branch"
+   ],
+   "source": "bodyparts3d",
+   "liftMm": 0,
+   "centroid": [
+    0.020208390429615974,
+    0.012525742873549461,
+    0.04115397855639458
+   ],
+   "radius": 0.020499479001024914,
+   "sourceLabels": [
+    {
+     "mesh": "FJ2643",
+     "label": "conus branch of anterior interventricular branch of left coronary artery",
+     "ontologyId": "FMA3868"
+    },
+    {
+     "mesh": "FJ2644",
+     "label": "conus branch of anterior interventricular branch of left coronary artery",
+     "ontologyId": "FMA3868"
+    }
+   ],
+   "tissue": "coronaryArtery",
+   "provenance": {
+    "kind": "sourced",
+    "basis": "BodyParts3D v4.0 element files FJ2643, FJ2644 (FMA3868, “conus branch of anterior interventricular branch of left coronary artery”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "sourceMeshes": [
+     "FJ2643",
+     "FJ2644"
+    ],
+    "references": []
+   },
+   "colour": "#c23a2e",
+   "layer": 3,
+   "description": null,
+   "descriptionSource": null
+  },
+  {
+   "id": "septal-perforators",
+   "name": "Septal perforators (from the LAD)",
+   "category": "coronary-artery",
+   "meshes": [
+    "septal-perforators"
+   ],
+   "source": "bodyparts3d",
+   "liftMm": 0,
+   "centroid": [
+    0.029887693002820015,
+    -0.008396505378186703,
+    0.03196030110120773
+   ],
+   "radius": 0.025314028796308376,
+   "sourceLabels": [
+    {
+     "mesh": "FJ2732",
+     "label": "septal branch of anterior interventricular artery",
+     "ontologyId": "FMA3892"
+    },
+    {
+     "mesh": "FJ2733",
+     "label": "septal branch of anterior interventricular artery",
+     "ontologyId": "FMA3892"
+    },
+    {
+     "mesh": "FJ2734",
+     "label": "septal branch of anterior interventricular artery",
+     "ontologyId": "FMA3892"
+    }
+   ],
+   "tissue": "coronaryArtery",
+   "provenance": {
+    "kind": "sourced",
+    "basis": "BodyParts3D v4.0 element files FJ2732, FJ2733, FJ2734 (FMA3892, “septal branch of anterior interventricular artery”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "sourceMeshes": [
+     "FJ2732",
+     "FJ2733",
+     "FJ2734"
+    ],
+    "references": []
+   },
+   "colour": "#c23a2e",
+   "layer": 3,
+   "description": null,
+   "descriptionSource": null
+  },
+  {
+   "id": "circumflex-artery",
+   "name": "Circumflex artery and its marginal branches",
+   "category": "coronary-artery",
+   "meshes": [
+    "circumflex-artery"
+   ],
+   "source": "bodyparts3d",
+   "liftMm": 0,
+   "centroid": [
+    0.03635459765791893,
+    -0.005407329648733139,
+    -0.016412870958447456
+   ],
+   "radius": 0.053381596249491084,
+   "sourceLabels": [
+    {
+     "mesh": "FJ2649",
+     "label": "circumflex branch of left coronary artery",
+     "ontologyId": "FMA3895"
+    },
+    {
+     "mesh": "FJ2650",
+     "label": "circumflex branch of left coronary artery",
+     "ontologyId": "FMA3895"
+    },
+    {
+     "mesh": "FJ2651",
+     "label": "circumflex branch of left coronary artery",
+     "ontologyId": "FMA3895"
+    },
+    {
+     "mesh": "FJ2652",
+     "label": "circumflex branch of left coronary artery",
+     "ontologyId": "FMA3895"
+    },
+    {
+     "mesh": "FJ2653",
+     "label": "circumflex branch of left coronary artery",
+     "ontologyId": "FMA3895"
+    },
+    {
+     "mesh": "FJ2654",
+     "label": "circumflex branch of left coronary artery",
+     "ontologyId": "FMA3895"
+    }
+   ],
+   "tissue": "coronaryArtery",
+   "provenance": {
+    "kind": "sourced",
+    "basis": "BodyParts3D v4.0 element files FJ2649, FJ2650, FJ2651, FJ2652, FJ2653, FJ2654 (FMA3895, “circumflex branch of left coronary artery”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "sourceMeshes": [
+     "FJ2649",
+     "FJ2650",
+     "FJ2651",
+     "FJ2652",
+     "FJ2653",
+     "FJ2654"
+    ],
+    "references": []
+   },
+   "colour": "#c23a2e",
+   "layer": 3,
+   "description": null,
+   "descriptionSource": null
+  },
+  {
+   "id": "right-coronary-artery",
+   "name": "Right coronary artery",
+   "category": "coronary-artery",
+   "meshes": [
+    "right-coronary-artery"
+   ],
+   "source": "bodyparts3d",
+   "liftMm": 0,
+   "centroid": [
+    -0.021294549107551575,
+    -0.012542059645056725,
+    0.017100727185606956
+   ],
+   "radius": 0.05645702386702228,
+   "sourceLabels": [
+    {
+     "mesh": "FJ2723",
+     "label": "trunk of right coronary artery",
+     "ontologyId": "FMA3802"
+    }
+   ],
+   "tissue": "coronaryArtery",
+   "provenance": {
+    "kind": "sourced",
+    "basis": "BodyParts3D v4.0 element file FJ2723 (FMA3802, “trunk of right coronary artery”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "sourceMeshes": [
+     "FJ2723"
+    ],
+    "references": []
+   },
+   "colour": "#c23a2e",
+   "layer": 3,
+   "description": null,
+   "descriptionSource": null
+  },
+  {
+   "id": "right-conus-artery",
+   "name": "Conus branch (from the RCA)",
+   "category": "coronary-artery",
+   "meshes": [
+    "right-conus-artery"
+   ],
+   "source": "bodyparts3d",
+   "liftMm": 0,
+   "centroid": [
+    -0.0015433775261044502,
+    0.02127213031053543,
+    0.043250877410173416
+   ],
+   "radius": 0.017209432496905094,
+   "sourceLabels": [
+    {
+     "mesh": "FJ2670",
+     "label": "right conus artery",
+     "ontologyId": "FMA3807"
+    },
+    {
+     "mesh": "FJ2676",
+     "label": "right conus artery",
+     "ontologyId": "FMA3807"
+    }
+   ],
+   "tissue": "coronaryArtery",
+   "provenance": {
+    "kind": "sourced",
+    "basis": "BodyParts3D v4.0 element files FJ2670, FJ2676 (FMA3807, “right conus artery”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "sourceMeshes": [
+     "FJ2670",
+     "FJ2676"
+    ],
+    "references": []
+   },
+   "colour": "#c23a2e",
+   "layer": 3,
+   "description": null,
+   "descriptionSource": null
+  },
+  {
+   "id": "rca-anterior-ventricular-branches",
+   "name": "Anterior right ventricular branches",
+   "category": "coronary-artery",
+   "meshes": [
+    "rca-anterior-ventricular-branches"
+   ],
+   "source": "bodyparts3d",
+   "liftMm": 0,
+   "centroid": [
+    -0.0016347895143553615,
+    -0.0024852349888533354,
+    0.051891736686229706
+   ],
+   "radius": 0.025513786788314875,
+   "sourceLabels": [
+    {
+     "mesh": "FJ2671",
+     "label": "first anterior ventricular branch of right coronary artery",
+     "ontologyId": "FMA3815"
+    },
+    {
+     "mesh": "FJ2673",
+     "label": "first anterior ventricular branch of right coronary artery",
+     "ontologyId": "FMA3815"
+    },
+    {
+     "mesh": "FJ2677",
+     "label": "first anterior ventricular branch of right coronary artery",
+     "ontologyId": "FMA3815"
+    }
+   ],
+   "tissue": "coronaryArtery",
+   "provenance": {
+    "kind": "sourced",
+    "basis": "BodyParts3D v4.0 element files FJ2671, FJ2673, FJ2677 (FMA3815, “first anterior ventricular branch of right coronary artery”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "sourceMeshes": [
+     "FJ2671",
+     "FJ2673",
+     "FJ2677"
+    ],
+    "references": []
+   },
+   "colour": "#c23a2e",
+   "layer": 3,
+   "description": null,
+   "descriptionSource": null
+  },
+  {
+   "id": "acute-marginal-artery",
+   "name": "Acute marginal (right marginal) artery",
+   "category": "coronary-artery",
+   "meshes": [
+    "acute-marginal-artery"
+   ],
+   "source": "bodyparts3d",
+   "liftMm": 0,
+   "centroid": [
+    -0.007259666454046965,
+    -0.02870856411755085,
+    0.047448210418224335
+   ],
+   "radius": 0.030277213222723542,
+   "sourceLabels": [
+    {
+     "mesh": "FJ2667",
+     "label": "marginal branch of right coronary artery",
+     "ontologyId": "FMA3818"
+    },
+    {
+     "mesh": "FJ2668",
+     "label": "marginal branch of right coronary artery",
+     "ontologyId": "FMA3818"
+    },
+    {
+     "mesh": "FJ2672",
+     "label": "marginal branch of right coronary artery",
+     "ontologyId": "FMA3818"
+    },
+    {
+     "mesh": "FJ2674",
+     "label": "marginal branch of right coronary artery",
+     "ontologyId": "FMA3818"
+    },
+    {
+     "mesh": "FJ2675",
+     "label": "marginal branch of right coronary artery",
+     "ontologyId": "FMA3818"
+    }
+   ],
+   "tissue": "coronaryArtery",
+   "provenance": {
+    "kind": "sourced",
+    "basis": "BodyParts3D v4.0 element files FJ2667, FJ2668, FJ2672, FJ2674, FJ2675 (FMA3818, “marginal branch of right coronary artery”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "sourceMeshes": [
+     "FJ2667",
+     "FJ2668",
+     "FJ2672",
+     "FJ2674",
+     "FJ2675"
+    ],
+    "references": []
+   },
+   "colour": "#c23a2e",
+   "layer": 3,
+   "description": null,
+   "descriptionSource": null
+  },
+  {
+   "id": "posterior-descending-artery",
+   "name": "Posterior descending artery",
+   "category": "coronary-artery",
+   "meshes": [
+    "posterior-descending-artery"
+   ],
+   "source": "bodyparts3d",
+   "liftMm": 0,
+   "centroid": [
+    0.0175695288926363,
+    -0.05077771842479706,
+    0.012173210270702839
+   ],
+   "radius": 0.038987021905209404,
+   "sourceLabels": [
+    {
+     "mesh": "FJ2692",
+     "label": "posterior interventricular branch of right coronary artery",
+     "ontologyId": "FMA3840"
+    },
+    {
+     "mesh": "FJ2693",
+     "label": "posterior interventricular branch of right coronary artery",
+     "ontologyId": "FMA3840"
+    },
+    {
+     "mesh": "FJ2694",
+     "label": "posterior interventricular branch of right coronary artery",
+     "ontologyId": "FMA3840"
+    },
+    {
+     "mesh": "FJ2695",
+     "label": "posterior interventricular branch of right coronary artery",
+     "ontologyId": "FMA3840"
+    },
+    {
+     "mesh": "FJ2696",
+     "label": "posterior interventricular branch of right coronary artery",
+     "ontologyId": "FMA3840"
+    },
+    {
+     "mesh": "FJ2697",
+     "label": "posterior interventricular branch of right coronary artery",
+     "ontologyId": "FMA3840"
+    },
+    {
+     "mesh": "FJ2698",
+     "label": "posterior interventricular branch of right coronary artery",
+     "ontologyId": "FMA3840"
+    },
+    {
+     "mesh": "FJ2699",
+     "label": "posterior interventricular branch of right coronary artery",
+     "ontologyId": "FMA3840"
+    },
+    {
+     "mesh": "FJ2700",
+     "label": "posterior interventricular branch of right coronary artery",
+     "ontologyId": "FMA3840"
+    }
+   ],
+   "tissue": "coronaryArtery",
+   "provenance": {
+    "kind": "sourced",
+    "basis": "BodyParts3D v4.0 element files FJ2692, FJ2693, FJ2694, FJ2695, FJ2696, FJ2697, FJ2698, FJ2699, FJ2700 (FMA3840, “posterior interventricular branch of right coronary artery”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "sourceMeshes": [
+     "FJ2692",
+     "FJ2693",
+     "FJ2694",
+     "FJ2695",
+     "FJ2696",
+     "FJ2697",
+     "FJ2698",
+     "FJ2699",
+     "FJ2700"
+    ],
+    "references": []
+   },
+   "colour": "#c23a2e",
+   "layer": 3,
+   "description": null,
+   "descriptionSource": null
+  },
+  {
+   "id": "pda-septal-branches",
+   "name": "Septal branches of the PDA",
+   "category": "coronary-artery",
+   "meshes": [
+    "pda-septal-branches"
+   ],
+   "source": "bodyparts3d",
+   "liftMm": 0,
+   "centroid": [
+    0.0015513412654399872,
+    -0.04118391126394272,
+    0.0030022510327398777
+   ],
+   "radius": 0.014464783068219295,
+   "sourceLabels": [
+    {
+     "mesh": "FJ2735",
+     "label": "septal branch of right posterior interventricular artery",
+     "ontologyId": "FMA3845"
+    },
+    {
+     "mesh": "FJ2736",
+     "label": "septal branch of right posterior interventricular artery",
+     "ontologyId": "FMA3845"
+    }
+   ],
+   "tissue": "coronaryArtery",
+   "provenance": {
+    "kind": "sourced",
+    "basis": "BodyParts3D v4.0 element files FJ2735, FJ2736 (FMA3845, “septal branch of right posterior interventricular artery”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "sourceMeshes": [
+     "FJ2735",
+     "FJ2736"
+    ],
+    "references": []
+   },
+   "colour": "#c23a2e",
+   "layer": 3,
+   "description": null,
+   "descriptionSource": null
+  },
+  {
+   "id": "posterolateral-branches",
+   "name": "Posterolateral (posterior LV) branches of the RCA",
+   "category": "coronary-artery",
+   "meshes": [
+    "posterolateral-branches"
+   ],
+   "source": "bodyparts3d",
+   "liftMm": 0,
+   "centroid": [
+    0.035172801464796066,
+    -0.045163389295339584,
+    -0.01130779180675745
+   ],
+   "radius": 0.039928021728724755,
+   "sourceLabels": [
+    {
+     "mesh": "FJ2714",
+     "label": "first posterior ventricular branch of right coronary artery",
+     "ontologyId": "FMA3837"
+    },
+    {
+     "mesh": "FJ2715",
+     "label": "first posterior ventricular branch of right coronary artery",
+     "ontologyId": "FMA3837"
+    },
+    {
+     "mesh": "FJ2716",
+     "label": "first posterior ventricular branch of right coronary artery",
+     "ontologyId": "FMA3837"
+    },
+    {
+     "mesh": "FJ2717",
+     "label": "first posterior ventricular branch of right coronary artery",
+     "ontologyId": "FMA3837"
+    },
+    {
+     "mesh": "FJ2718",
+     "label": "first posterior ventricular branch of right coronary artery",
+     "ontologyId": "FMA3837"
+    },
+    {
+     "mesh": "FJ2719",
+     "label": "first posterior ventricular branch of right coronary artery",
+     "ontologyId": "FMA3837"
+    },
+    {
+     "mesh": "FJ2720",
+     "label": "first posterior ventricular branch of right coronary artery",
+     "ontologyId": "FMA3837"
+    },
+    {
+     "mesh": "FJ2721",
+     "label": "first posterior ventricular branch of right coronary artery",
+     "ontologyId": "FMA3837"
+    },
+    {
+     "mesh": "FJ2722",
+     "label": "first posterior ventricular branch of right coronary artery",
+     "ontologyId": "FMA3837"
+    }
+   ],
+   "tissue": "coronaryArtery",
+   "provenance": {
+    "kind": "sourced",
+    "basis": "BodyParts3D v4.0 element files FJ2714, FJ2715, FJ2716, FJ2717, FJ2718, FJ2719, FJ2720, FJ2721, FJ2722 (FMA3837, “first posterior ventricular branch of right coronary artery”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "sourceMeshes": [
+     "FJ2714",
+     "FJ2715",
+     "FJ2716",
+     "FJ2717",
+     "FJ2718",
+     "FJ2719",
+     "FJ2720",
+     "FJ2721",
+     "FJ2722"
+    ],
+    "references": []
+   },
+   "colour": "#c23a2e",
+   "layer": 3,
+   "description": null,
+   "descriptionSource": null
+  },
+  {
+   "id": "coronary-sinus",
+   "name": "Coronary sinus",
+   "category": "cardiac-vein",
+   "meshes": [
+    "coronary-sinus"
+   ],
+   "source": "bodyparts3d",
+   "liftMm": 0,
+   "centroid": [
+    -0.005836958531290293,
+    -0.02291223593056202,
+    -0.02222011797130108
+   ],
+   "radius": 0.03433784169084315,
+   "sourceLabels": [
+    {
+     "mesh": "FJ2655",
+     "label": "coronary sinus",
+     "ontologyId": "FMA4706"
+    }
+   ],
+   "tissue": "cardiacVein",
+   "provenance": {
+    "kind": "sourced",
+    "basis": "BodyParts3D v4.0 element file FJ2655 (FMA4706, “coronary sinus”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "sourceMeshes": [
+     "FJ2655"
+    ],
+    "references": []
+   },
+   "colour": "#4f3f72",
+   "layer": 4,
+   "description": null,
+   "descriptionSource": null
+  },
+  {
+   "id": "great-cardiac-vein",
+   "name": "Great cardiac vein",
+   "category": "cardiac-vein",
+   "meshes": [
+    "great-cardiac-vein"
+   ],
+   "source": "bodyparts3d",
+   "liftMm": 0,
+   "centroid": [
+    0.023655660450458527,
+    0.010880212299525738,
+    -0.019953133538365364
+   ],
+   "radius": 0.030820762482055182,
+   "sourceLabels": [
+    {
+     "mesh": "FJ2656",
+     "label": "great cardiac vein",
+     "ontologyId": "FMA4707"
+    }
+   ],
+   "tissue": "cardiacVein",
+   "provenance": {
+    "kind": "sourced",
+    "basis": "BodyParts3D v4.0 element file FJ2656 (FMA4707, “great cardiac vein”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "sourceMeshes": [
+     "FJ2656"
+    ],
+    "references": []
+   },
+   "colour": "#4f3f72",
+   "layer": 4,
+   "description": null,
+   "descriptionSource": null
+  },
+  {
+   "id": "anterior-interventricular-vein",
+   "name": "Anterior interventricular vein",
+   "category": "cardiac-vein",
+   "meshes": [
+    "anterior-interventricular-vein"
+   ],
+   "source": "bodyparts3d",
+   "liftMm": 0,
+   "centroid": [
+    0.03893387317657471,
+    -0.012723671272397041,
+    0.03377647325396538
+   ],
+   "radius": 0.04848702624526521,
+   "sourceLabels": [
+    {
+     "mesh": "FJ2657",
+     "label": "anterior interventricular vein",
+     "ontologyId": "FMA66403"
+    },
+    {
+     "mesh": "FJ2658",
+     "label": "anterior interventricular vein",
+     "ontologyId": "FMA66403"
+    },
+    {
+     "mesh": "FJ2659",
+     "label": "anterior interventricular vein",
+     "ontologyId": "FMA66403"
+    },
+    {
+     "mesh": "FJ2660",
+     "label": "anterior interventricular vein",
+     "ontologyId": "FMA66403"
+    },
+    {
+     "mesh": "FJ2661",
+     "label": "anterior interventricular vein",
+     "ontologyId": "FMA66403"
+    },
+    {
+     "mesh": "FJ2662",
+     "label": "anterior interventricular vein",
+     "ontologyId": "FMA66403"
+    },
+    {
+     "mesh": "FJ2663",
+     "label": "anterior interventricular vein",
+     "ontologyId": "FMA66403"
+    },
+    {
+     "mesh": "FJ2664",
+     "label": "anterior interventricular vein",
+     "ontologyId": "FMA66403"
+    },
+    {
+     "mesh": "FJ2665",
+     "label": "anterior interventricular vein",
+     "ontologyId": "FMA66403"
+    }
+   ],
+   "tissue": "cardiacVein",
+   "provenance": {
+    "kind": "sourced",
+    "basis": "BodyParts3D v4.0 element files FJ2657, FJ2658, FJ2659, FJ2660, FJ2661, FJ2662, FJ2663, FJ2664, FJ2665 (FMA66403, “anterior interventricular vein”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "sourceMeshes": [
+     "FJ2657",
+     "FJ2658",
+     "FJ2659",
+     "FJ2660",
+     "FJ2661",
+     "FJ2662",
+     "FJ2663",
+     "FJ2664",
+     "FJ2665"
+    ],
+    "references": []
+   },
+   "colour": "#4f3f72",
+   "layer": 4,
+   "description": null,
+   "descriptionSource": null
+  },
+  {
+   "id": "left-marginal-vein",
+   "name": "Left marginal vein",
+   "category": "cardiac-vein",
+   "meshes": [
+    "left-marginal-vein"
+   ],
+   "source": "bodyparts3d",
+   "liftMm": 0,
+   "centroid": [
+    0.0455668605864048,
+    -0.02291218936443329,
+    -0.016665462404489517
+   ],
+   "radius": 0.03675511608680699,
+   "sourceLabels": [
+    {
+     "mesh": "FJ2703",
+     "label": "left marginal vein",
+     "ontologyId": "FMA4708"
+    },
+    {
+     "mesh": "FJ2704",
+     "label": "left marginal vein",
+     "ontologyId": "FMA4708"
+    },
+    {
+     "mesh": "FJ2705",
+     "label": "left marginal vein",
+     "ontologyId": "FMA4708"
+    }
+   ],
+   "tissue": "cardiacVein",
+   "provenance": {
+    "kind": "sourced",
+    "basis": "BodyParts3D v4.0 element files FJ2703, FJ2704, FJ2705 (FMA4708, “left marginal vein”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "sourceMeshes": [
+     "FJ2703",
+     "FJ2704",
+     "FJ2705"
+    ],
+    "references": []
+   },
+   "colour": "#4f3f72",
+   "layer": 4,
+   "description": null,
+   "descriptionSource": null
+  },
+  {
+   "id": "posterior-vein-of-left-ventricle",
+   "name": "Posterior vein of the left ventricle",
+   "category": "cardiac-vein",
+   "meshes": [
+    "posterior-vein-of-left-ventricle"
+   ],
+   "source": "bodyparts3d",
+   "liftMm": 0,
+   "centroid": [
+    0.03598896414041519,
+    -0.04436017945408821,
+    -0.010119681246578693
+   ],
+   "radius": 0.04596681193363178,
+   "sourceLabels": [
+    {
+     "mesh": "FJ2701",
+     "label": "posterior vein of left ventricle",
+     "ontologyId": "FMA4712"
+    },
+    {
+     "mesh": "FJ2702",
+     "label": "posterior vein of left ventricle",
+     "ontologyId": "FMA4712"
+    },
+    {
+     "mesh": "FJ2706",
+     "label": "posterior vein of left ventricle",
+     "ontologyId": "FMA4712"
+    },
+    {
+     "mesh": "FJ2707",
+     "label": "posterior vein of left ventricle",
+     "ontologyId": "FMA4712"
+    },
+    {
+     "mesh": "FJ2708",
+     "label": "posterior vein of left ventricle",
+     "ontologyId": "FMA4712"
+    },
+    {
+     "mesh": "FJ2709",
+     "label": "posterior vein of left ventricle",
+     "ontologyId": "FMA4712"
+    },
+    {
+     "mesh": "FJ2710",
+     "label": "posterior vein of left ventricle",
+     "ontologyId": "FMA4712"
+    },
+    {
+     "mesh": "FJ2711",
+     "label": "posterior vein of left ventricle",
+     "ontologyId": "FMA4712"
+    },
+    {
+     "mesh": "FJ2712",
+     "label": "posterior vein of left ventricle",
+     "ontologyId": "FMA4712"
+    },
+    {
+     "mesh": "FJ2713",
+     "label": "posterior vein of left ventricle",
+     "ontologyId": "FMA4712"
+    }
+   ],
+   "tissue": "cardiacVein",
+   "provenance": {
+    "kind": "sourced",
+    "basis": "BodyParts3D v4.0 element files FJ2701, FJ2702, FJ2706, FJ2707, FJ2708, FJ2709, FJ2710, FJ2711, FJ2712, FJ2713 (FMA4712, “posterior vein of left ventricle”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "sourceMeshes": [
+     "FJ2701",
+     "FJ2702",
+     "FJ2706",
+     "FJ2707",
+     "FJ2708",
+     "FJ2709",
+     "FJ2710",
+     "FJ2711",
+     "FJ2712",
+     "FJ2713"
+    ],
+    "references": []
+   },
+   "colour": "#4f3f72",
+   "layer": 4,
+   "description": null,
+   "descriptionSource": null
+  },
+  {
+   "id": "middle-cardiac-vein",
+   "name": "Middle cardiac vein",
+   "category": "cardiac-vein",
+   "meshes": [
+    "middle-cardiac-vein"
+   ],
+   "source": "bodyparts3d",
+   "liftMm": 0,
+   "centroid": [
+    0.021078916266560555,
+    -0.05022185668349266,
+    0.012511520646512508
+   ],
+   "radius": 0.05218830909642731,
+   "sourceLabels": [
+    {
+     "mesh": "FJ2678",
+     "label": "middle cardiac vein",
+     "ontologyId": "FMA4713"
+    },
+    {
+     "mesh": "FJ2679",
+     "label": "middle cardiac vein",
+     "ontologyId": "FMA4713"
+    },
+    {
+     "mesh": "FJ2680",
+     "label": "middle cardiac vein",
+     "ontologyId": "FMA4713"
+    },
+    {
+     "mesh": "FJ2681",
+     "label": "middle cardiac vein",
+     "ontologyId": "FMA4713"
+    },
+    {
+     "mesh": "FJ2682",
+     "label": "middle cardiac vein",
+     "ontologyId": "FMA4713"
+    },
+    {
+     "mesh": "FJ2683",
+     "label": "middle cardiac vein",
+     "ontologyId": "FMA4713"
+    },
+    {
+     "mesh": "FJ2684",
+     "label": "middle cardiac vein",
+     "ontologyId": "FMA4713"
+    },
+    {
+     "mesh": "FJ2685",
+     "label": "middle cardiac vein",
+     "ontologyId": "FMA4713"
+    },
+    {
+     "mesh": "FJ2686",
+     "label": "middle cardiac vein",
+     "ontologyId": "FMA4713"
+    },
+    {
+     "mesh": "FJ2687",
+     "label": "middle cardiac vein",
+     "ontologyId": "FMA4713"
+    },
+    {
+     "mesh": "FJ2688",
+     "label": "middle cardiac vein",
+     "ontologyId": "FMA4713"
+    },
+    {
+     "mesh": "FJ2689",
+     "label": "middle cardiac vein",
+     "ontologyId": "FMA4713"
+    },
+    {
+     "mesh": "FJ2690",
+     "label": "middle cardiac vein",
+     "ontologyId": "FMA4713"
+    },
+    {
+     "mesh": "FJ2691",
+     "label": "middle cardiac vein",
+     "ontologyId": "FMA4713"
+    }
+   ],
+   "tissue": "cardiacVein",
+   "provenance": {
+    "kind": "sourced",
+    "basis": "BodyParts3D v4.0 element files FJ2678, FJ2679, FJ2680, FJ2681, FJ2682, FJ2683, FJ2684, FJ2685, FJ2686, FJ2687, FJ2688, FJ2689, FJ2690, FJ2691 (FMA4713, “middle cardiac vein”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "sourceMeshes": [
+     "FJ2678",
+     "FJ2679",
+     "FJ2680",
+     "FJ2681",
+     "FJ2682",
+     "FJ2683",
+     "FJ2684",
+     "FJ2685",
+     "FJ2686",
+     "FJ2687",
+     "FJ2688",
+     "FJ2689",
+     "FJ2690",
+     "FJ2691"
+    ],
+    "references": []
+   },
+   "colour": "#4f3f72",
+   "layer": 4,
+   "description": null,
+   "descriptionSource": null
+  },
+  {
+   "id": "small-cardiac-vein",
+   "name": "Small cardiac vein",
+   "category": "cardiac-vein",
+   "meshes": [
+    "small-cardiac-vein"
+   ],
+   "source": "bodyparts3d",
+   "liftMm": 0,
+   "centroid": [
+    -0.028456704691052437,
+    -0.029484529048204422,
+    0.0194271057844162
+   ],
+   "radius": 0.04176841396181315,
+   "sourceLabels": [
+    {
+     "mesh": "FJ2724",
+     "label": "small cardiac vein",
+     "ontologyId": "FMA4714"
+    },
+    {
+     "mesh": "FJ2731",
+     "label": "small cardiac vein",
+     "ontologyId": "FMA4714"
+    }
+   ],
+   "tissue": "cardiacVein",
+   "provenance": {
+    "kind": "sourced",
+    "basis": "BodyParts3D v4.0 element files FJ2724, FJ2731 (FMA4714, “small cardiac vein”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "sourceMeshes": [
+     "FJ2724",
+     "FJ2731"
+    ],
+    "references": []
+   },
+   "colour": "#4f3f72",
+   "layer": 4,
+   "description": null,
+   "descriptionSource": null
+  },
+  {
+   "id": "right-marginal-vein",
+   "name": "Right marginal vein",
+   "category": "cardiac-vein",
+   "meshes": [
+    "right-marginal-vein"
+   ],
+   "source": "bodyparts3d",
+   "liftMm": 0,
+   "centroid": [
+    -0.008296681568026543,
+    -0.03966916725039482,
+    0.03571397438645363
+   ],
+   "radius": 0.04826876003611809,
+   "sourceLabels": [
+    {
+     "mesh": "FJ2727",
+     "label": "right marginal vein",
+     "ontologyId": "FMA4716"
+    },
+    {
+     "mesh": "FJ2728",
+     "label": "right marginal vein",
+     "ontologyId": "FMA4716"
+    },
+    {
+     "mesh": "FJ2729",
+     "label": "right marginal vein",
+     "ontologyId": "FMA4716"
+    }
+   ],
+   "tissue": "cardiacVein",
+   "provenance": {
+    "kind": "sourced",
+    "basis": "BodyParts3D v4.0 element files FJ2727, FJ2728, FJ2729 (FMA4716, “right marginal vein”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "sourceMeshes": [
+     "FJ2727",
+     "FJ2728",
+     "FJ2729"
+    ],
+    "references": []
+   },
+   "colour": "#4f3f72",
+   "layer": 4,
+   "description": null,
+   "descriptionSource": null
+  },
+  {
+   "id": "anterior-cardiac-veins",
+   "name": "Anterior cardiac veins",
+   "category": "cardiac-vein",
+   "meshes": [
+    "anterior-cardiac-veins"
+   ],
+   "source": "bodyparts3d",
+   "liftMm": 0,
+   "centroid": [
+    -0.005721577443182468,
+    -0.0009572693379595876,
+    0.05075881630182266
+   ],
+   "radius": 0.022508146401483235,
+   "sourceLabels": [
+    {
+     "mesh": "FJ2725",
+     "label": "anterior cardiac vein",
+     "ontologyId": "FMA76767"
+    },
+    {
+     "mesh": "FJ2730",
+     "label": "anterior cardiac vein",
+     "ontologyId": "FMA76767"
+    }
+   ],
+   "tissue": "cardiacVein",
+   "provenance": {
+    "kind": "sourced",
+    "basis": "BodyParts3D v4.0 element files FJ2725, FJ2730 (FMA76767, “anterior cardiac vein”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "sourceMeshes": [
+     "FJ2725",
+     "FJ2730"
+    ],
+    "references": []
+   },
+   "colour": "#4f3f72",
+   "layer": 4,
+   "description": null,
+   "descriptionSource": null
+  },
+  {
+   "id": "rv-anterior-papillary-muscle",
+   "name": "Anterior papillary muscle (RV)",
+   "category": "internal",
+   "meshes": [
+    "rv-anterior-papillary-muscle"
+   ],
+   "source": "bodyparts3d",
+   "liftMm": 0,
+   "centroid": [
+    0.010497307404875755,
+    -0.03605180233716965,
+    0.038743697106838226
+   ],
+   "radius": 0.02044811716501624,
+   "sourceLabels": [
+    {
+     "mesh": "FJ2419",
+     "label": "anterior papillary muscle of right ventricle",
+     "ontologyId": "FMA7260"
+    }
+   ],
+   "tissue": "papillary",
+   "provenance": {
+    "kind": "sourced",
+    "basis": "BodyParts3D v4.0 element file FJ2419 (FMA7260, “anterior papillary muscle of right ventricle”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "sourceMeshes": [
+     "FJ2419"
+    ],
+    "references": []
+   },
+   "colour": "#83332d",
+   "layer": 6,
+   "description": null,
+   "descriptionSource": null
+  },
+  {
+   "id": "rv-posterior-papillary-muscle",
+   "name": "Posterior papillary muscle (RV)",
+   "category": "internal",
+   "meshes": [
+    "rv-posterior-papillary-muscle"
+   ],
+   "source": "bodyparts3d",
+   "liftMm": 0,
+   "centroid": [
+    0.00306629273109138,
+    -0.046349119395017624,
+    0.02146768569946289
+   ],
+   "radius": 0.017612843006128906,
+   "sourceLabels": [
+    {
+     "mesh": "FJ2430",
+     "label": "posterior papillary muscle of right ventricle",
+     "ontologyId": "FMA7261"
+    }
+   ],
+   "tissue": "papillary",
+   "provenance": {
+    "kind": "sourced",
+    "basis": "BodyParts3D v4.0 element file FJ2430 (FMA7261, “posterior papillary muscle of right ventricle”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "sourceMeshes": [
+     "FJ2430"
+    ],
+    "references": []
+   },
+   "colour": "#83332d",
+   "layer": 6,
+   "description": null,
+   "descriptionSource": null
+  },
+  {
+   "id": "rv-septal-papillary-muscle",
+   "name": "Septal papillary muscle (RV)",
+   "category": "internal",
+   "meshes": [
+    "rv-septal-papillary-muscle"
+   ],
+   "source": "bodyparts3d",
+   "liftMm": 0,
+   "centroid": [
+    0.0007313840906135738,
+    -0.005944991949945688,
+    0.01410104800015688
+   ],
+   "radius": 0.015951459832687608,
+   "sourceLabels": [
+    {
+     "mesh": "FJ2437",
+     "label": "septal papillary muscle of right ventricle",
+     "ontologyId": "FMA7262"
+    }
+   ],
+   "tissue": "papillary",
+   "provenance": {
+    "kind": "sourced",
+    "basis": "BodyParts3D v4.0 element file FJ2437 (FMA7262, “septal papillary muscle of right ventricle”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "sourceMeshes": [
+     "FJ2437"
+    ],
+    "references": []
+   },
+   "colour": "#83332d",
+   "layer": 6,
+   "description": null,
+   "descriptionSource": null
+  },
+  {
+   "id": "lv-papillary-muscle-a",
+   "name": "Anterolateral papillary muscle (LV)",
+   "category": "internal",
+   "meshes": [
+    "lv-papillary-muscle-a"
+   ],
+   "source": "bodyparts3d",
+   "liftMm": 0,
+   "centroid": [
+    0.02675500139594078,
+    -0.02290303446352482,
+    0.02189987525343895
+   ],
+   "radius": 0.023453590862494676,
+   "sourceLabels": [
+    {
+     "mesh": "FJ2418",
+     "label": "anterolateral head of lateral papillary muscle of left ventricle",
+     "ontologyId": "FMA7265"
+    }
+   ],
+   "tissue": "papillary",
+   "provenance": {
+    "kind": "sourced",
+    "basis": "BodyParts3D v4.0 element file FJ2418 (FMA7265, “anterolateral head of lateral papillary muscle of left ventricle”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "sourceMeshes": [
+     "FJ2418"
+    ],
+    "references": []
+   },
+   "colour": "#83332d",
+   "layer": 8,
+   "description": null,
+   "descriptionSource": null
+  },
+  {
+   "id": "lv-papillary-muscle-b",
+   "name": "Posteromedial papillary muscle (LV)",
+   "category": "internal",
+   "meshes": [
+    "lv-papillary-muscle-b"
+   ],
+   "source": "bodyparts3d",
+   "liftMm": 0,
+   "centroid": [
+    0.04174026474356651,
+    -0.026681087911128998,
+    0.0008974118973128498
+   ],
+   "radius": 0.026642289294578222,
+   "sourceLabels": [
+    {
+     "mesh": "FJ2429",
+     "label": "lateral papillary muscle of left ventricle",
+     "ontologyId": "FMA7264"
+    }
+   ],
+   "tissue": "papillary",
+   "provenance": {
+    "kind": "sourced",
+    "basis": "BodyParts3D v4.0 element file FJ2429 (FMA7264, “lateral papillary muscle of left ventricle”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "sourceMeshes": [
+     "FJ2429"
+    ],
+    "references": []
+   },
+   "colour": "#83332d",
+   "layer": 8,
+   "description": null,
+   "descriptionSource": null
+  },
+  {
+   "id": "tricuspid-anterior-leaflet",
+   "name": "Tricuspid valve: anterior leaflet",
+   "category": "valve",
+   "meshes": [
+    "tricuspid-anterior-leaflet"
+   ],
+   "source": "bodyparts3d",
+   "liftMm": 0,
+   "centroid": [
+    -0.02027679607272148,
+    -0.02042180486023426,
+    0.019848031923174858
+   ],
+   "radius": 0.03041370737020191,
+   "sourceLabels": [
+    {
+     "mesh": "FJ2421",
+     "label": "anterior leaflet of tricuspid valve",
+     "ontologyId": "FMA7238"
+    }
+   ],
+   "tissue": "valve",
+   "provenance": {
+    "kind": "sourced",
+    "basis": "BodyParts3D v4.0 element file FJ2421 (FMA7238, “anterior leaflet of tricuspid valve”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "sourceMeshes": [
+     "FJ2421"
+    ],
+    "references": []
+   },
+   "colour": "#dcc2ad",
+   "layer": 6,
+   "description": null,
+   "descriptionSource": null
+  },
+  {
+   "id": "tricuspid-posterior-leaflet",
+   "name": "Tricuspid valve: posterior leaflet",
+   "category": "valve",
+   "meshes": [
+    "tricuspid-posterior-leaflet"
+   ],
+   "source": "bodyparts3d",
+   "liftMm": 0,
+   "centroid": [
+    -0.02093619853258133,
+    -0.028010930866003036,
+    0.00789404846727848
+   ],
+   "radius": 0.02632055690067078,
+   "sourceLabels": [
+    {
+     "mesh": "FJ2433",
+     "label": "posterior leaflet of tricuspid valve",
+     "ontologyId": "FMA7239"
+    }
+   ],
+   "tissue": "valve",
+   "provenance": {
+    "kind": "sourced",
+    "basis": "BodyParts3D v4.0 element file FJ2433 (FMA7239, “posterior leaflet of tricuspid valve”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "sourceMeshes": [
+     "FJ2433"
+    ],
+    "references": []
+   },
+   "colour": "#dcc2ad",
+   "layer": 6,
+   "description": null,
+   "descriptionSource": null
+  },
+  {
+   "id": "tricuspid-septal-leaflet",
+   "name": "Tricuspid valve: septal leaflet",
+   "category": "valve",
+   "meshes": [
+    "tricuspid-septal-leaflet"
+   ],
+   "source": "bodyparts3d",
+   "liftMm": 0,
+   "centroid": [
+    -0.014636000618338585,
+    -0.007467023562639952,
+    0.008278168737888336
+   ],
+   "radius": 0.02534791864852821,
+   "sourceLabels": [
+    {
+     "mesh": "FJ2436",
+     "label": "septal leaflet of tricuspid valve",
+     "ontologyId": "FMA7240"
+    }
+   ],
+   "tissue": "valve",
+   "provenance": {
+    "kind": "sourced",
+    "basis": "BodyParts3D v4.0 element file FJ2436 (FMA7240, “septal leaflet of tricuspid valve”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "sourceMeshes": [
+     "FJ2436"
+    ],
+    "references": []
+   },
+   "colour": "#dcc2ad",
+   "layer": 6,
+   "description": null,
+   "descriptionSource": null
+  },
+  {
+   "id": "mitral-anterior-leaflet",
+   "name": "Mitral valve: anterior leaflet",
+   "category": "valve",
+   "meshes": [
+    "mitral-anterior-leaflet"
+   ],
+   "source": "bodyparts3d",
+   "liftMm": 0,
+   "centroid": [
+    0.009267546236515045,
+    -0.011246776208281517,
+    -0.008891556411981583
+   ],
+   "radius": 0.033149504094878254,
+   "sourceLabels": [
+    {
+     "mesh": "FJ2420",
+     "label": "anterior leaflet of mitral valve",
+     "ontologyId": "FMA7242"
+    }
+   ],
+   "tissue": "valve",
+   "provenance": {
+    "kind": "sourced",
+    "basis": "BodyParts3D v4.0 element file FJ2420 (FMA7242, “anterior leaflet of mitral valve”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "sourceMeshes": [
+     "FJ2420"
+    ],
+    "references": []
+   },
+   "colour": "#dcc2ad",
+   "layer": 8,
+   "description": null,
+   "descriptionSource": null
+  },
+  {
+   "id": "mitral-posterior-leaflet",
+   "name": "Mitral valve: posterior leaflet",
+   "category": "valve",
+   "meshes": [
+    "mitral-posterior-leaflet"
+   ],
+   "source": "bodyparts3d",
+   "liftMm": 0,
+   "centroid": [
+    0.01703695021569729,
+    -0.016024582087993622,
+    -0.01890181377530098
+   ],
+   "radius": 0.0334296206152064,
+   "sourceLabels": [
+    {
+     "mesh": "FJ2432",
+     "label": "posterior leaflet of mitral valve",
+     "ontologyId": "FMA7243"
+    }
+   ],
+   "tissue": "valve",
+   "provenance": {
+    "kind": "sourced",
+    "basis": "BodyParts3D v4.0 element file FJ2432 (FMA7243, “posterior leaflet of mitral valve”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "sourceMeshes": [
+     "FJ2432"
+    ],
+    "references": []
+   },
+   "colour": "#dcc2ad",
+   "layer": 8,
+   "description": null,
+   "descriptionSource": null
+  },
+  {
+   "id": "aortic-cusp-a",
+   "name": "Aortic valve: right coronary cusp",
+   "category": "valve",
+   "meshes": [
+    "aortic-cusp-a"
+   ],
+   "source": "bodyparts3d",
+   "liftMm": 0,
+   "centroid": [
+    -0.003031753934919834,
+    0.010879511013627052,
+    0.006504027638584375
+   ],
+   "radius": 0.011587545262001722,
+   "sourceLabels": [
+    {
+     "mesh": "FJ2435",
+     "label": "anterior cusp of aortic valve",
+     "ontologyId": "FMA7253"
+    }
+   ],
+   "tissue": "valve",
+   "provenance": {
+    "kind": "sourced",
+    "basis": "BodyParts3D v4.0 element file FJ2435 (FMA7253, “anterior cusp of aortic valve”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "sourceMeshes": [
+     "FJ2435"
+    ],
+    "references": []
+   },
+   "colour": "#dcc2ad",
+   "layer": 9,
+   "description": null,
+   "descriptionSource": null
+  },
+  {
+   "id": "aortic-cusp-b",
+   "name": "Aortic valve: left coronary cusp",
+   "category": "valve",
+   "meshes": [
+    "aortic-cusp-b"
+   ],
+   "source": "bodyparts3d",
+   "liftMm": 0,
+   "centroid": [
+    0.004240201320499182,
+    0.01694737933576107,
+    -0.003623826429247856
+   ],
+   "radius": 0.01202621234094264,
+   "sourceLabels": [
+    {
+     "mesh": "FJ2426",
+     "label": "left posterior cusp of aortic valve",
+     "ontologyId": "FMA7254"
+    }
+   ],
+   "tissue": "valve",
+   "provenance": {
+    "kind": "sourced",
+    "basis": "BodyParts3D v4.0 element file FJ2426 (FMA7254, “left posterior cusp of aortic valve”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "sourceMeshes": [
+     "FJ2426"
+    ],
+    "references": []
+   },
+   "colour": "#dcc2ad",
+   "layer": 9,
+   "description": null,
+   "descriptionSource": null
+  },
+  {
+   "id": "aortic-cusp-c",
+   "name": "Aortic valve: non-coronary cusp",
+   "category": "valve",
+   "meshes": [
+    "aortic-cusp-c"
+   ],
+   "source": "bodyparts3d",
+   "liftMm": 0,
+   "centroid": [
+    -0.0067928386852145195,
+    0.011152424849569798,
+    -0.00631584320217371
+   ],
+   "radius": 0.01336863480667509,
+   "sourceLabels": [
+    {
+     "mesh": "FJ2431",
+     "label": "right posterior cusp of aortic valve",
+     "ontologyId": "FMA7252"
+    }
+   ],
+   "tissue": "valve",
+   "provenance": {
+    "kind": "sourced",
+    "basis": "BodyParts3D v4.0 element file FJ2431 (FMA7252, “right posterior cusp of aortic valve”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "sourceMeshes": [
+     "FJ2431"
+    ],
+    "references": []
+   },
+   "colour": "#dcc2ad",
+   "layer": 9,
+   "description": null,
+   "descriptionSource": null
+  },
+  {
+   "id": "pulmonary-cusp-a",
+   "name": "Pulmonary valve: right cusp",
+   "category": "valve",
+   "meshes": [
+    "pulmonary-cusp-a"
+   ],
+   "source": "bodyparts3d",
+   "liftMm": 0,
+   "centroid": [
+    -0.00468095438554883,
+    0.02356966957449913,
+    0.025284472852945328
+   ],
+   "radius": 0.01352136903672674,
+   "sourceLabels": [
+    {
+     "mesh": "FJ2434",
+     "label": "right anterior cusp of pulmonary valve",
+     "ontologyId": "FMA7249"
+    }
+   ],
+   "tissue": "valve",
+   "provenance": {
+    "kind": "sourced",
+    "basis": "BodyParts3D v4.0 element file FJ2434 (FMA7249, “right anterior cusp of pulmonary valve”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "sourceMeshes": [
+     "FJ2434"
+    ],
+    "references": []
+   },
+   "colour": "#dcc2ad",
+   "layer": 9,
+   "description": null,
+   "descriptionSource": null
+  },
+  {
+   "id": "pulmonary-cusp-b",
+   "name": "Pulmonary valve: anterior cusp",
+   "category": "valve",
+   "meshes": [
+    "pulmonary-cusp-b"
+   ],
+   "source": "bodyparts3d",
+   "liftMm": 0,
+   "centroid": [
+    0.010599549859762192,
+    0.020376786589622498,
+    0.030005471780896187
+   ],
+   "radius": 0.013085537821805798,
+   "sourceLabels": [
+    {
+     "mesh": "FJ2417",
+     "label": "left anterior cusp of pulmonary valve",
+     "ontologyId": "FMA7247"
+    }
+   ],
+   "tissue": "valve",
+   "provenance": {
+    "kind": "sourced",
+    "basis": "BodyParts3D v4.0 element file FJ2417 (FMA7247, “left anterior cusp of pulmonary valve”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "sourceMeshes": [
+     "FJ2417"
+    ],
+    "references": []
+   },
+   "colour": "#dcc2ad",
+   "layer": 9,
+   "description": null,
+   "descriptionSource": null
+  },
+  {
+   "id": "pulmonary-cusp-c",
+   "name": "Pulmonary valve: left cusp",
+   "category": "valve",
+   "meshes": [
+    "pulmonary-cusp-c"
+   ],
+   "source": "bodyparts3d",
+   "liftMm": 0,
+   "centroid": [
+    0.009615330025553703,
+    0.021539779379963875,
+    0.01478378102183342
+   ],
+   "radius": 0.011994306470271584,
+   "sourceLabels": [
+    {
+     "mesh": "FJ2427",
+     "label": "posterior cusp of pulmonary valve",
+     "ontologyId": "FMA7250"
+    }
+   ],
+   "tissue": "valve",
+   "provenance": {
+    "kind": "sourced",
+    "basis": "BodyParts3D v4.0 element file FJ2427 (FMA7250, “posterior cusp of pulmonary valve”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "sourceMeshes": [
+     "FJ2427"
+    ],
+    "references": []
+   },
+   "colour": "#dcc2ad",
+   "layer": 9,
+   "description": null,
+   "descriptionSource": null
+  }
+ ],
+ "excluded": [],
+ "limitations": [
+  {
+   "name": "Composite model",
+   "text": "Shape from the BodyParts3D heart (CC BY 4.0); structures it does not contain are constructed in Blender from cited descriptions and marked as constructed. Not a single-donor reconstruction."
+  },
+  {
+   "name": "Static model",
+   "text": "This model does not beat; the heartbeat, valve motion and blood flow are on the v2 realism model."
+  },
+  {
+   "name": "Illustrative colours",
+   "text": "Colours are illustrative tissue colours, not scanned or histological tissue."
+  }
+ ],
+ "displayCorrections": [
+  {
+   "structureId": "lv-papillary-muscle-a",
+   "mesh": "FJ2418",
+   "label": "anterolateral head of lateral papillary muscle of left ventricle",
+   "ontologyId": "FMA7265",
+   "displayName": "Anterolateral papillary muscle (LV)",
+   "reason": "The FMA label uses older attitudinal names; the display name follows Terminologia Anatomica and was assigned from the measured position (cusps: nearest coronary ostium, or most anterior for the pulmonary valve; LV papillary muscles: the more anterior one is anterolateral)."
+  },
+  {
+   "structureId": "lv-papillary-muscle-b",
+   "mesh": "FJ2429",
+   "label": "lateral papillary muscle of left ventricle",
+   "ontologyId": "FMA7264",
+   "displayName": "Posteromedial papillary muscle (LV)",
+   "reason": "The FMA label uses older attitudinal names; the display name follows Terminologia Anatomica and was assigned from the measured position (cusps: nearest coronary ostium, or most anterior for the pulmonary valve; LV papillary muscles: the more anterior one is anterolateral)."
+  },
+  {
+   "structureId": "aortic-cusp-a",
+   "mesh": "FJ2435",
+   "label": "anterior cusp of aortic valve",
+   "ontologyId": "FMA7253",
+   "displayName": "Aortic valve: right coronary cusp",
+   "reason": "The FMA label uses older attitudinal names; the display name follows Terminologia Anatomica and was assigned from the measured position (cusps: nearest coronary ostium, or most anterior for the pulmonary valve; LV papillary muscles: the more anterior one is anterolateral)."
+  },
+  {
+   "structureId": "aortic-cusp-b",
+   "mesh": "FJ2426",
+   "label": "left posterior cusp of aortic valve",
+   "ontologyId": "FMA7254",
+   "displayName": "Aortic valve: left coronary cusp",
+   "reason": "The FMA label uses older attitudinal names; the display name follows Terminologia Anatomica and was assigned from the measured position (cusps: nearest coronary ostium, or most anterior for the pulmonary valve; LV papillary muscles: the more anterior one is anterolateral)."
+  },
+  {
+   "structureId": "aortic-cusp-c",
+   "mesh": "FJ2431",
+   "label": "right posterior cusp of aortic valve",
+   "ontologyId": "FMA7252",
+   "displayName": "Aortic valve: non-coronary cusp",
+   "reason": "The FMA label uses older attitudinal names; the display name follows Terminologia Anatomica and was assigned from the measured position (cusps: nearest coronary ostium, or most anterior for the pulmonary valve; LV papillary muscles: the more anterior one is anterolateral)."
+  },
+  {
+   "structureId": "pulmonary-cusp-a",
+   "mesh": "FJ2434",
+   "label": "right anterior cusp of pulmonary valve",
+   "ontologyId": "FMA7249",
+   "displayName": "Pulmonary valve: right cusp",
+   "reason": "The FMA label uses older attitudinal names; the display name follows Terminologia Anatomica and was assigned from the measured position (cusps: nearest coronary ostium, or most anterior for the pulmonary valve; LV papillary muscles: the more anterior one is anterolateral)."
+  },
+  {
+   "structureId": "pulmonary-cusp-b",
+   "mesh": "FJ2417",
+   "label": "left anterior cusp of pulmonary valve",
+   "ontologyId": "FMA7247",
+   "displayName": "Pulmonary valve: anterior cusp",
+   "reason": "The FMA label uses older attitudinal names; the display name follows Terminologia Anatomica and was assigned from the measured position (cusps: nearest coronary ostium, or most anterior for the pulmonary valve; LV papillary muscles: the more anterior one is anterolateral)."
+  },
+  {
+   "structureId": "pulmonary-cusp-c",
+   "mesh": "FJ2427",
+   "label": "posterior cusp of pulmonary valve",
+   "ontologyId": "FMA7250",
+   "displayName": "Pulmonary valve: left cusp",
+   "reason": "The FMA label uses older attitudinal names; the display name follows Terminologia Anatomica and was assigned from the measured position (cusps: nearest coronary ostium, or most anterior for the pulmonary valve; LV papillary muscles: the more anterior one is anterolateral)."
+  }
+ ],
+ "preservedMeshes": [],
+ "previousAssets": [],
+ "frame": {
+  "apexM": [
+   0.049092404544353485,
+   -0.037778258323669434,
+   0.04052704572677612
+  ],
+  "baseCentreM": [
+   0.005558234705423499,
+   -0.0074187769599406645,
+   -0.02306826003212429
+  ],
+  "tricuspidCentreM": [
+   -0.030672306134541902,
+   -0.01519799379386188,
+   0.009723934359824696
+  ],
+  "extentMm": 93.23015911744955,
+  "fourChamber": {
+   "normal": [
+    0.12425729208058296,
+    0.9258340140860994,
+    0.35691946392151397
+   ],
+   "pointM": [
+    0.049092404544353485,
+    -0.037778258323669434,
+    0.04052704572677612
+   ],
+   "targetM": [
+    0.0014802701771259308,
+    -0.0040135979652404785,
+    0.0023360103368759155
+   ],
+   "distanceM": 0.28,
+   "offMm": 130
+  }
+ },
+ "layers": [
+  {
+   "id": 1,
+   "label": "Layer 1 · Exterior form"
+  },
+  {
+   "id": 2,
+   "label": "Layer 2 · Great vessels"
+  },
+  {
+   "id": 3,
+   "label": "Layer 3 · Coronary arteries"
+  },
+  {
+   "id": 4,
+   "label": "Layer 4 · Cardiac veins"
+  },
+  {
+   "id": 5,
+   "label": "Layer 5 · Right atrium interior"
+  },
+  {
+   "id": 6,
+   "label": "Layer 6 · Right ventricle interior"
+  },
+  {
+   "id": 7,
+   "label": "Layer 7 · Left atrium interior"
+  },
+  {
+   "id": 8,
+   "label": "Layer 8 · Left ventricle interior"
+  },
+  {
+   "id": 9,
+   "label": "Layer 9 · Semilunar valves"
+  },
+  {
+   "id": 10,
+   "label": "Layer 10 · Septa and fibrous skeleton"
+  },
+  {
+   "id": 11,
+   "label": "Layer 11 · Wall layers and conduction"
+  },
+  {
+   "id": 12,
+   "label": "Layer 12 · Pericardium"
+  }
+ ]
+}

@@ -13,16 +13,30 @@ const FLOW_TITLES: Record<FlowGroup, string> = {
   chambers: "Blood through the chambers and great vessels",
   coronary: "Blood through the coronary arteries and cardiac veins",
 };
-type Layer = "fat" | "coronary";
-const LAYERS: Layer[] = ["fat", "coronary"];
-const LAYER_LABELS: Record<Layer, string> = { fat: "Epicardial fat", coronary: "Coronary vessels" };
+type Layer = ViewerLayer;
+const LAYERS: Layer[] = ["fat", "coronary", "conduction", "pericardium"];
+const LAYER_LABELS: Record<Layer, string> = {
+  fat: "Epicardial fat",
+  coronary: "Coronary vessels",
+  conduction: "Conduction",
+  pericardium: "Pericardium",
+};
+/** The structure categories each layer holds; a layer is offered only when the model has some of them. */
+const LAYER_HOLDS: Record<Layer, string[]> = {
+  fat: ["fat"],
+  coronary: ["coronary-artery", "cardiac-vein"],
+  conduction: ["conduction"],
+  pericardium: ["pericardium"],
+};
 import type {
   AnatomyStructure,
   BeatState,
   HeartViewer,
   HeartViewerFactory,
   LabelAnchor,
+  ModelFrame,
   SectionShape,
+  ViewerLayer,
   ViewerState,
 } from "../../lib/explorer/types";
 
@@ -30,6 +44,10 @@ export interface HeartViewportProps {
   modelUrl: string;
   /** Which model is shown (the realism heart gets tissue materials, layers and animation). */
   variant?: "hra" | "realism";
+  /** False for a static realism-style model (anatomy v3): no beat or flow controls. Default true. */
+  animated?: boolean;
+  /** The model's own long axis and cut planes (anatomy v3). */
+  frame?: ModelFrame;
   /** Provenance chip text; defaults to the donor-geometry wording. */
   provenance?: string;
   structures: AnatomyStructure[];
@@ -78,6 +96,8 @@ function overlayRects(stage: HTMLElement): { left: number; top: number; right: n
 export default function HeartViewport({
   modelUrl,
   variant = "hra",
+  animated = true,
+  frame,
   provenance = PROVENANCE_DONOR,
   structures,
   selectedId,
@@ -110,7 +130,9 @@ export default function HeartViewport({
   /** Which groups of blood-flow particles the realism heart shows. */
   const [flow, setFlow] = useState<Record<FlowGroup, boolean>>({ chambers: false, coronary: false });
   /** The realism heart's optional layers (shown by default). */
-  const [layers, setLayers] = useState<Record<Layer, boolean>>({ fat: true, coronary: true });
+  // The pericardium (anatomy v3) starts hidden so the heart itself is seen first.
+  const [layers, setLayers] = useState<Record<Layer, boolean>>({ fat: true, coronary: true, conduction: true, pericardium: false });
+  const offeredLayers = LAYERS.filter((layer) => structures.some((s) => LAYER_HOLDS[layer].includes(s.category)));
   /** The realism heart's four-chamber cut (whole-heart view only; it comes back after an inspection). */
   const [fourChamber, setFourChamber] = useState(false);
   const cutShown = fourChamber && !inspectedId;
@@ -230,6 +252,8 @@ export default function HeartViewport({
     const viewer = createViewer(stage, {
       modelUrl,
       variant,
+      animated,
+      frame,
       structures,
       reducedMotion: latest.current.reducedMotion,
       callbacks: {
@@ -266,7 +290,7 @@ export default function HeartViewport({
       viewer.dispose();
       viewerRef.current = null;
     };
-  }, [attempt, createViewer, modelUrl, variant, structures, placeLabel]);
+  }, [attempt, createViewer, modelUrl, variant, animated, frame, structures, placeLabel]);
 
   // Inspection before selection: leaving an inspection for another structure must end the inspection first, so the
   // newly selected structure is never shown as a ghost for a frame.
@@ -495,7 +519,7 @@ export default function HeartViewport({
                 <div className="hx-drawer" id="hx-drawer" role="group" aria-label="Layers and cuts">
                   <div className="hx-flow" role="group" aria-label="Layers">
                     <span className="hx-flow-title">Layers</span>
-                    {LAYERS.map((layer) => (
+                    {offeredLayers.map((layer) => (
                       <button
                         key={layer}
                         type="button"
@@ -526,6 +550,39 @@ export default function HeartViewport({
                   )}
                 </div>
               )}
+            </div>
+          )}
+          {variant === "realism" && !animated && !sectioning && !inspectedId && (
+            <div className="hx-toolbar hx-toolbar--static" role="toolbar" aria-label="Layers and cuts" data-testid="hx-static-tools">
+              <span className="hx-static-note">Animation is on the v2 model</span>
+              {offeredLayers.length > 0 && (
+                <div className="hx-flow" role="group" aria-label="Layers">
+                  <span className="hx-flow-title">Layers</span>
+                  {offeredLayers.map((layer) => (
+                    <button
+                      key={layer}
+                      type="button"
+                      aria-pressed={layers[layer]}
+                      data-testid={`hx-layer-${layer}`}
+                      onClick={() => setLayers((now) => ({ ...now, [layer]: !now[layer] }))}
+                    >
+                      {LAYER_LABELS[layer]}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <div className="hx-flow" role="group" aria-label="Cut">
+                <span className="hx-flow-title">Cut</span>
+                <button
+                  type="button"
+                  aria-pressed={fourChamber}
+                  data-testid="hx-cut-four-chamber"
+                  onClick={() => setFourChamber((on) => !on)}
+                  title="Cut the heart along its long axis through all four chambers"
+                >
+                  Four-chamber
+                </button>
+              </div>
             </div>
           )}
           <div className="hx-controls" role="group" aria-label="View controls">
