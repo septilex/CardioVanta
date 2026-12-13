@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Pause, Play, RotateCcw, Square, ZoomIn, ZoomOut } from "lucide-react";
+import { ArrowLeft, ChevronDown, Ellipsis, Pause, Play, RotateCcw, Square, ZoomIn, ZoomOut } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createHeartViewer } from "../../lib/explorer/engine/HeartViewerEngine";
 import { LV_SECTION, describeSectionPosition, describeSectionShape } from "../../lib/explorer/lvSection";
@@ -8,7 +8,11 @@ import { BEAT, BEAT_PHASE_LABELS } from "../../lib/explorer/engine/realism/beat"
 
 type FlowGroup = "chambers" | "coronary";
 const FLOW_GROUPS: FlowGroup[] = ["chambers", "coronary"];
-const FLOW_LABELS: Record<FlowGroup, string> = { chambers: "Chambers & vessels", coronary: "Coronary" };
+const FLOW_LABELS: Record<FlowGroup, string> = { chambers: "Chambers", coronary: "Coronary" };
+const FLOW_TITLES: Record<FlowGroup, string> = {
+  chambers: "Blood through the chambers and great vessels",
+  coronary: "Blood through the coronary arteries and cardiac veins",
+};
 type Layer = "fat" | "coronary";
 const LAYERS: Layer[] = ["fat", "coronary"];
 const LAYER_LABELS: Record<Layer, string> = { fat: "Epicardial fat", coronary: "Coronary vessels" };
@@ -60,6 +64,17 @@ const LABEL_GAP = 64;
 const EDGE = 12;
 
 /** The 3D view: mounts the engine, owns the selection label and the camera buttons. */
+/** The view's own panels and captions, as rectangles relative to the stage (labels are kept clear of them). */
+function overlayRects(stage: HTMLElement): { left: number; top: number; right: number; bottom: number }[] {
+  const root = stage.parentElement;
+  if (!root) return [];
+  const origin = stage.getBoundingClientRect();
+  return [...root.querySelectorAll<HTMLElement>(".hx-toolbar, .hx-drawer, .hx-section, .hx-controls, .hx-status, .hx-provenance, .hx-crumbs, .hx-hint")]
+    .map((el) => el.getBoundingClientRect())
+    .filter((r) => r.width > 0 && r.height > 0)
+    .map((r) => ({ left: r.left - origin.left, top: r.top - origin.top, right: r.right - origin.left, bottom: r.bottom - origin.top }));
+}
+
 export default function HeartViewport({
   modelUrl,
   variant = "hra",
@@ -99,6 +114,9 @@ export default function HeartViewport({
   /** The realism heart's four-chamber cut (whole-heart view only; it comes back after an inspection). */
   const [fourChamber, setFourChamber] = useState(false);
   const cutShown = fourChamber && !inspectedId;
+  /** The toolbar's overflow drawer (layers, cut), and whether the section panel shows its full description. */
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [sectionDetails, setSectionDetails] = useState(false);
 
   // Latest values for the engine callbacks, which are created once per engine instance.
   const latest = useRef({ onSelect, onStateChange, onInspect, reducedMotion, selectedId, inspectedId, sectionMm, flow, layers });
@@ -158,6 +176,26 @@ export default function HeartViewport({
       top = dy >= 0 && !covers(left, below) ? below : covers(left, above) ? below : above;
       lineX = Math.min(Math.max(anchor.x, left + 6), left + boxW - 6);
       lineY = top > anchor.y ? top : top + boxH;
+    }
+    // Never under the view's own panels (toolbar, drawer, section panel, buttons, captions): try the other sides of
+    // the anchor, then just above the panel it would sit under.
+    const obstacles = overlayRects(stage);
+    const blocked = (l: number, t: number) =>
+      obstacles.some((r) => l < r.right + 6 && l + boxW > r.left - 6 && t < r.bottom + 6 && t + boxH > r.top - 6);
+    if (blocked(left, top)) {
+      const candidates: [number, number][] = [
+        [anchor.x + LABEL_GAP, anchor.y - boxH / 2],
+        [anchor.x - LABEL_GAP - boxW, anchor.y - boxH / 2],
+        [anchor.x - boxW / 2, anchor.y - LABEL_GAP * 0.6 - boxH],
+        [anchor.x - boxW / 2, anchor.y + LABEL_GAP * 0.6],
+        ...obstacles.map((r): [number, number] => [left, r.top - boxH - 8]),
+      ];
+      const free = candidates.map(([l, t]) => [clampX(l), clampY(t)]).find(([l, t]) => !blocked(l, t) && !covers(l, t));
+      if (free) {
+        [left, top] = free;
+        lineX = Math.min(Math.max(anchor.x, left), left + boxW);
+        lineY = Math.min(Math.max(anchor.y, top), top + boxH);
+      }
     }
     label.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px)`;
     line.setAttribute("x1", anchor.x.toFixed(1));
@@ -322,9 +360,19 @@ export default function HeartViewport({
             {provenance}
           </p>
           {sectioning && (
-            <div className="hx-section" role="group" aria-labelledby="hx-section-title" data-testid="hx-section">
+            <div className="hx-section" role="group" aria-labelledby="hx-section-title" data-testid="hx-section" data-open={sectionDetails}>
               <div className="hx-section-head">
-                <span id="hx-section-title">Section plane</span>
+                <button
+                  type="button"
+                  className="hx-section-toggle"
+                  aria-expanded={sectionDetails}
+                  aria-controls="hx-section-more"
+                  onClick={() => setSectionDetails((open) => !open)}
+                  title={sectionDetails ? "Hide the description" : "Show the description"}
+                >
+                  <span id="hx-section-title">Section plane</span>
+                  <ChevronDown aria-hidden="true" size={14} strokeWidth={2} />
+                </button>
                 <button
                   type="button"
                   onClick={onSectionReset}
@@ -350,9 +398,11 @@ export default function HeartViewport({
               </div>
               <p className="hx-section-readout" data-testid="hx-section-readout">
                 <span>{describeSectionPosition(sectionMm)}</span>
-                <span className="hx-section-shape">{currentShape ? describeSectionShape(currentShape) : "\u00a0"}</span>
+                <span className="hx-section-shape" hidden={!sectionDetails}>
+                  {currentShape ? describeSectionShape(currentShape) : "\u00a0"}
+                </span>
               </p>
-              <p className="hx-section-source">
+              <p className="hx-section-source" id="hx-section-more" hidden={!sectionDetails}>
                 {variant === "realism"
                   ? "Whole heart cut; cut faces coloured by tissue: muscle, fat, arteries (pink), veins (violet), valves and chordae (ivory). Interior anatomy is constructed."
                   : "Cut face computed from the donor surface; one flat colour, no tissue layers."}
@@ -360,7 +410,23 @@ export default function HeartViewport({
             </div>
           )}
           {variant === "realism" && beat && !sectioning && (
-            <div className="hx-beat" role="group" aria-label="Heartbeat" data-testid="hx-beat" data-beat={beat.status}>
+            <p className="hx-status hx-beat-phase" aria-live="off" data-testid="hx-status">
+              <span>
+                {beat.phase ? BEAT_PHASE_LABELS[beat.phase] : beat.status === "rest" ? "Resting pose" : "Paused"} · {BEAT.bpm} bpm ·
+                simplified educational animation
+                {!inspectedId && (flow.chambers || flow.coronary) && ", not a haemodynamic simulation"}
+              </span>
+              {!inspectedId && (flow.chambers || flow.coronary) && (
+                <span className="hx-flow-key">
+                  <span className="hx-flow-dot hx-flow-dot--red" aria-hidden="true" />
+                  oxygenated <span className="hx-flow-dot hx-flow-dot--blue" aria-hidden="true" />
+                  deoxygenated
+                </span>
+              )}
+            </p>
+          )}
+          {variant === "realism" && beat && !sectioning && (
+            <div className="hx-toolbar" role="toolbar" aria-label="Heartbeat and blood flow" data-testid="hx-beat" data-beat={beat.status}>
               <button
                 type="button"
                 className="hx-beat-play"
@@ -394,33 +460,39 @@ export default function HeartViewport({
                 <Square aria-hidden="true" size={12} strokeWidth={2.25} />
                 <span>Rest</span>
               </button>
-              <p className="hx-beat-phase" aria-live="off">
-                {beat.phase ? BEAT_PHASE_LABELS[beat.phase] : beat.status === "rest" ? "Resting pose" : "Paused"} · {BEAT.bpm} bpm · simplified educational animation
-                {!inspectedId && (flow.chambers || flow.coronary) && ", not a haemodynamic simulation"}
-              </p>
               {!inspectedId && (
-                <>
-                  <div className="hx-flow" role="group" aria-label="Blood flow">
-                    <span className="hx-flow-title">Blood flow</span>
-                    {FLOW_GROUPS.map((group) => (
-                      <button
-                        key={group}
-                        type="button"
-                        aria-pressed={flow[group]}
-                        data-testid={`hx-flow-${group}`}
-                        onClick={() => setFlow((now) => ({ ...now, [group]: !now[group] }))}
-                      >
-                        {FLOW_LABELS[group]}
-                      </button>
-                    ))}
-                    {(flow.chambers || flow.coronary) && (
-                      <span className="hx-flow-key">
-                        <span className="hx-flow-dot hx-flow-dot--red" aria-hidden="true" />
-                        oxygenated <span className="hx-flow-dot hx-flow-dot--blue" aria-hidden="true" />
-                        deoxygenated
-                      </span>
-                    )}
-                  </div>
+                <div className="hx-flow" role="group" aria-label="Blood flow">
+                  <span className="hx-flow-title">Flow</span>
+                  {FLOW_GROUPS.map((group) => (
+                    <button
+                      key={group}
+                      type="button"
+                      aria-pressed={flow[group]}
+                      data-testid={`hx-flow-${group}`}
+                      title={FLOW_TITLES[group]}
+                      onClick={() => setFlow((now) => ({ ...now, [group]: !now[group] }))}
+                    >
+                      {FLOW_LABELS[group]}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {!inspectedId && (
+                <button
+                  type="button"
+                  className="hx-tool-more"
+                  aria-expanded={moreOpen}
+                  aria-controls="hx-drawer"
+                  data-testid="hx-more"
+                  onClick={() => setMoreOpen((open) => !open)}
+                  title="Layers and cuts"
+                >
+                  <Ellipsis aria-hidden="true" size={16} strokeWidth={2} />
+                  <span>More</span>
+                </button>
+              )}
+              {!inspectedId && moreOpen && (
+                <div className="hx-drawer" id="hx-drawer" role="group" aria-label="Layers and cuts">
                   <div className="hx-flow" role="group" aria-label="Layers">
                     <span className="hx-flow-title">Layers</span>
                     {LAYERS.map((layer) => (
@@ -434,6 +506,9 @@ export default function HeartViewport({
                         {LAYER_LABELS[layer]}
                       </button>
                     ))}
+                  </div>
+                  <div className="hx-flow" role="group" aria-label="Cut">
+                    <span className="hx-flow-title">Cut</span>
                     <button
                       type="button"
                       aria-pressed={fourChamber}
@@ -441,10 +516,15 @@ export default function HeartViewport({
                       onClick={() => setFourChamber((on) => !on)}
                       title="Cut the heart along its long axis through all four chambers"
                     >
-                      Four-chamber cut
+                      Four-chamber
                     </button>
                   </div>
-                </>
+                  {fourChamber && (
+                    <p className="hx-drawer-note">
+                      Cut faces by tissue: muscle, fat, arteries (pink), veins (violet), valves and chordae (ivory).
+                    </p>
+                  )}
+                </div>
               )}
             </div>
           )}

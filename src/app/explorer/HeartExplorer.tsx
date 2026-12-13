@@ -1,5 +1,6 @@
 "use client";
 
+import { plainProvenance } from "../../lib/explorer/provenanceText";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useReducer, useState, type ComponentType } from "react";
 import { structureColour } from "../../lib/explorer/engine/palette";
@@ -267,20 +268,33 @@ export function HeartExplorer({ manifest: fixedManifest = HEART_MANIFEST, Viewpo
                   </div>
                 )}
                 {selected.provenance ? (
-                  <p className="hx-details-source" data-provenance={selected.provenance.kind}>
-                    {selected.provenance.kind === "constructed" ? "Constructed" : "Derived from the HRA donor"}:{" "}
-                    {selected.provenance.basis}
-                    {selected.provenance.sourceMeshes?.length ? (
-                      <>
-                        {" "}
-                        (source {selected.provenance.sourceMeshes.length > 1 ? "meshes" : "mesh"}{" "}
-                        {selected.provenance.sourceMeshes.map((mesh) => (
-                          <code key={mesh}>{mesh}</code>
-                        ))}
-                        )
-                      </>
-                    ) : null}
-                  </p>
+                  <div className="hx-details-source" data-provenance={selected.provenance.kind}>
+                    <p>{plainProvenance(selected)}</p>
+                    <details className="hx-source-details">
+                      <summary>Source details</summary>
+                      <p>
+                        {selected.provenance.kind === "constructed" ? "Constructed" : "Derived from the HRA donor"}:{" "}
+                        {selected.provenance.basis}
+                        {selected.provenance.sourceMeshes?.length ? (
+                          <>
+                            {" "}
+                            (source {selected.provenance.sourceMeshes.length > 1 ? "meshes" : "mesh"}{" "}
+                            {selected.provenance.sourceMeshes.map((mesh) => (
+                              <code key={mesh}>{mesh}</code>
+                            ))}
+                            )
+                          </>
+                        ) : null}
+                      </p>
+                      {selected.provenance.references?.length ? (
+                        <ul className="hx-source-refs" aria-label="References">
+                          {selected.provenance.references.map((ref) => (
+                            <li key={ref}>{ref}</li>
+                          ))}
+                        </ul>
+                      ) : null}
+                    </details>
+                  </div>
                 ) : (
                   <p className="hx-details-source">
                     Source {selected.meshes.length > 1 ? "meshes" : "mesh"}:{" "}

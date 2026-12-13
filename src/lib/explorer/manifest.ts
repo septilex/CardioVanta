@@ -14,8 +14,8 @@ export const REALISM_V1_MANIFEST = realismV1 as unknown as AnatomyManifest;
 export type ModelVariant = "realism" | "realism-v1" | "hra";
 
 export const MODEL_VARIANTS: Record<ModelVariant, { manifest: AnatomyManifest; label: string; provenance: string }> = {
-  realism: { manifest: REALISM_MANIFEST, label: "Realism heart", provenance: "Composite model · HRA-derived + constructed" },
-  "realism-v1": { manifest: REALISM_V1_MANIFEST, label: "Realism v1", provenance: "Composite model v1 · HRA-derived + constructed" },
+  realism: { manifest: REALISM_MANIFEST, label: "Realism heart", provenance: "Shape from the HRA donor heart · interior from textbook anatomy" },
+  "realism-v1": { manifest: REALISM_V1_MANIFEST, label: "Realism v1", provenance: "Realism v1 · HRA donor shape · textbook interior" },
   hra: { manifest: HEART_MANIFEST, label: "HRA donor heart", provenance: "Donor geometry · HRA/VHM" },
 };
 

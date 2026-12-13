@@ -37,9 +37,14 @@ for (const preset of PRESETS) {
   }
   if (preset.cut) {
     const four = preset.cut.plane === "four-chamber";
+    // R4: the cut buttons live in the toolbar's "More" drawer
+    if (!(await page.locator(`[data-testid="hx-cut-${preset.cut.plane}"]`).count()) && (await page.locator('[data-testid="hx-more"]').count())) {
+      await page.click('[data-testid="hx-more"]');
+    }
     const planeButton = page.locator(`[data-testid="hx-cut-${preset.cut.plane}"]`);
     if (await planeButton.count()) {
       await planeButton.first().click();
+      if ((await page.locator('[data-testid="hx-more"][aria-expanded="true"]').count())) await page.click('[data-testid="hx-more"]');
     } else if (four) {
       notes.push("no four-chamber cut in this build: whole heart shown from the four-chamber camera");
     } else {

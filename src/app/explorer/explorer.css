@@ -292,6 +292,21 @@
   cursor: pointer;
   transition: background-color var(--cv-dur-fast, 150ms) ease, border-color var(--cv-dur-fast, 150ms) ease;
 }
+.hx-section-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.hx-section-head .hx-section-toggle {
+  padding: 0.2rem 0.3rem 0.2rem 0;
+  border-color: transparent;
+}
+.hx-section-toggle svg {
+  transition: transform var(--cv-dur-fast, 150ms) ease;
+}
+.hx-section[data-open="true"] .hx-section-toggle svg {
+  transform: rotate(180deg);
+}
 .hx-section-head button:hover:not(:disabled) {
   border-color: rgb(239 233 225 / 40%);
   background: rgb(46 38 41 / 85%);
@@ -334,80 +349,131 @@
   font-size: 0.7rem;
 }
 
-/* The realism heart's beat controls (bottom left, where the section panel goes while sectioning). */
-.hx-beat {
+/*
+ * The realism heart's toolbar: one compact row at the bottom left (play, speed, rest, flow, More), with an overflow
+ * drawer above it for the layers and the four-chamber cut. The beat status and flow legend are a caption at the top
+ * left, so nothing sits over the heart's centre.
+ */
+.hx-toolbar {
   position: absolute;
   bottom: 0.85rem;
   left: 0.85rem;
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: 0.35rem 0.5rem;
-  max-width: calc(100% - 11rem);
-  padding: 0.4rem 0.5rem;
+  gap: 0.3rem;
+  max-width: calc(100% - 10.5rem);
+  padding: 0.3rem;
   border: 1px solid rgb(239 233 225 / 16%);
   border-radius: var(--cv-radius-sm);
   background: rgb(20 16 18 / 72%);
   color: var(--hx-on-stage);
   font-size: 0.78rem;
 }
-.hx-beat button {
+.hx-toolbar button {
   display: inline-flex;
+  flex: none;
   align-items: center;
   gap: 0.3rem;
-  min-height: 1.8rem;
+  min-height: 2rem;
   padding: 0 0.55rem;
   border: 1px solid rgb(239 233 225 / 16%);
   border-radius: var(--cv-radius-sm);
   background: transparent;
   color: var(--hx-on-stage);
   font: inherit;
+  white-space: nowrap;
   cursor: pointer;
 }
-.hx-beat button:hover:not(:disabled) {
+.hx-toolbar button:hover:not(:disabled) {
   border-color: rgb(239 233 225 / 34%);
   background: rgb(46 38 41 / 85%);
 }
-.hx-beat button:focus-visible {
+.hx-toolbar button:focus-visible {
   outline: 2px solid var(--hx-on-stage);
   outline-offset: 2px;
 }
-.hx-beat button:disabled {
+.hx-toolbar button:disabled {
   opacity: 0.45;
   cursor: default;
 }
 .hx-beat-speeds {
   display: inline-flex;
-  gap: 0.2rem;
+  flex: none;
+  gap: 0.15rem;
 }
-.hx-beat-speeds button[aria-checked="true"] {
+.hx-beat-speeds button {
+  padding: 0 0.4rem;
+}
+.hx-beat-speeds button[aria-checked="true"],
+.hx-toolbar button[aria-pressed="true"],
+.hx-toolbar button[aria-expanded="true"] {
   border-color: var(--hx-on-stage);
   background: rgb(239 233 225 / 14%);
 }
-.hx-beat-phase {
-  margin: 0 0 0 0.2rem;
-  color: var(--hx-on-stage-2);
-  font-size: 0.72rem;
+.hx-beat-play[aria-pressed="true"] {
+  border-color: rgb(239 233 225 / 16%);
+  background: transparent;
 }
 .hx-flow {
-  display: flex;
-  flex-basis: 100%;
+  display: inline-flex;
+  flex: none;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.2rem 0.3rem;
+  padding-left: 0.4rem;
+  border-left: 1px solid rgb(239 233 225 / 14%);
 }
 .hx-flow-title {
-  margin-right: 0.2rem;
+  margin-right: 0.1rem;
   color: var(--hx-on-stage-2);
 }
-.hx-flow button[aria-pressed="true"] {
-  border-color: var(--hx-on-stage);
-  background: rgb(239 233 225 / 14%);
+.hx-drawer {
+  position: absolute;
+  bottom: calc(100% + 0.4rem);
+  left: 0;
+  display: grid;
+  gap: 0.45rem;
+  width: max-content;
+  max-width: min(24rem, calc(100vw - 3rem));
+  padding: 0.5rem;
+  border: 1px solid rgb(239 233 225 / 16%);
+  border-radius: var(--cv-radius-sm);
+  background: rgb(20 16 18 / 86%);
+}
+.hx-drawer .hx-flow {
+  padding-left: 0;
+  border-left: 0;
+}
+.hx-drawer .hx-flow-title {
+  min-width: 3.2rem;
+}
+.hx-drawer-note {
+  max-width: 22rem;
+  margin: 0;
+  color: var(--hx-on-stage-2);
+  font-size: 0.7rem;
+}
+/* Beat status and flow legend: a small caption under the hint (or the breadcrumb while inspecting). */
+.hx-status {
+  position: absolute;
+  top: 2.1rem;
+  left: 1rem;
+  display: grid;
+  gap: 0.15rem;
+  max-width: min(26rem, calc(100% - 2rem));
+  margin: 0;
+  color: var(--hx-on-stage-2);
+  font-size: 0.7rem;
+  line-height: 1.35;
+  pointer-events: none;
+}
+.hx-viewport[data-mode="inspecting"] .hx-status {
+  top: 3.3rem;
 }
 .hx-flow-key {
-  margin-left: 0.3rem;
   color: var(--hx-on-stage-2);
-  font-size: 0.72rem;
+  font-size: 0.7rem;
 }
 .hx-flow-dot {
   display: inline-block;
@@ -533,6 +599,37 @@
 .hx-details-source code {
   overflow-wrap: anywhere;
   font-size: 0.72rem;
+}
+/* Realism heart: a plain sentence, with the exact basis, mesh names and references behind "Source details". */
+div.hx-details-source {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.8rem;
+}
+div.hx-details-source p {
+  margin: 0;
+}
+.hx-source-details summary {
+  width: max-content;
+  color: var(--cv-burgundy);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.hx-source-details summary:focus-visible {
+  outline: 2px solid var(--cv-burgundy);
+  outline-offset: 2px;
+}
+.hx-source-details[open] {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.72rem;
+}
+.hx-source-refs {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0;
+  padding-left: 1rem;
 }
 /* Inspect / Back to whole heart: one button that changes role, so keyboard focus never jumps. */
 .hx-action {
@@ -702,6 +799,20 @@
     right: auto;
     bottom: 1.15rem;
     left: 0.85rem;
+  }
+  /* The toolbar wraps above the badge and the camera buttons; its drawer opens inline as a last row. */
+  .hx-toolbar {
+    right: 0.85rem;
+    bottom: 3.85rem;
+    flex-wrap: wrap;
+    max-width: none;
+  }
+  .hx-drawer {
+    position: static;
+    flex-basis: 100%;
+    width: auto;
+    border: 0;
+    background: transparent;
   }
   /* The section control takes the full width above the badge and the camera buttons. */
   .hx-section {
