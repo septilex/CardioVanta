@@ -1,11 +1,13 @@
 "use client";
 
-import { ArrowLeft, RotateCcw, ZoomIn, ZoomOut } from "lucide-react";
+import { ArrowLeft, Pause, Play, RotateCcw, Square, ZoomIn, ZoomOut } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createHeartViewer } from "../../lib/explorer/engine/HeartViewerEngine";
 import { LV_SECTION, describeSectionPosition, describeSectionShape } from "../../lib/explorer/lvSection";
+import { BEAT, BEAT_PHASE_LABELS } from "../../lib/explorer/engine/realism/beat";
 import type {
   AnatomyStructure,
+  BeatState,
   HeartViewer,
   HeartViewerFactory,
   LabelAnchor,
@@ -81,6 +83,8 @@ export default function HeartViewport({
   const [progress, setProgress] = useState<number | null>(0);
   /** The cut as measured by the engine when the plane last came to rest. */
   const [shape, setShape] = useState<SectionShape | null>(null);
+  /** The realism heart's beat, as last reported by the engine (null for the HRA heart). */
+  const [beat, setBeat] = useState<BeatState | null>(null);
 
   // Latest values for the engine callbacks, which are created once per engine instance.
   const latest = useRef({ onSelect, onStateChange, onInspect, reducedMotion, selectedId, inspectedId, sectionMm });
@@ -193,6 +197,7 @@ export default function HeartViewport({
           latest.current.onInspect?.(id);
         },
         onSection: setShape,
+        onBeat: setBeat,
       },
     });
     viewerRef.current = viewer;
@@ -319,6 +324,47 @@ export default function HeartViewport({
                 {variant === "realism"
                   ? "Whole heart cut; one flat tissue colour, no tissue layers. Interior anatomy is constructed."
                   : "Cut face computed from the donor surface; one flat colour, no tissue layers."}
+              </p>
+            </div>
+          )}
+          {variant === "realism" && beat && !sectioning && (
+            <div className="hx-beat" role="group" aria-label="Heartbeat" data-testid="hx-beat" data-beat={beat.status}>
+              <button
+                type="button"
+                className="hx-beat-play"
+                onClick={() => viewerRef.current?.setBeat?.({ playing: !beat.playing })}
+                aria-pressed={beat.playing}
+                title={beat.playing ? "Pause the heartbeat" : "Play the heartbeat"}
+              >
+                {beat.playing ? <Pause aria-hidden="true" size={15} strokeWidth={2} /> : <Play aria-hidden="true" size={15} strokeWidth={2} />}
+                <span>{beat.playing ? "Pause" : "Play"}</span>
+              </button>
+              <div className="hx-beat-speeds" role="radiogroup" aria-label="Speed">
+                {BEAT.speeds.map((speed) => (
+                  <button
+                    key={speed}
+                    type="button"
+                    role="radio"
+                    aria-checked={beat.speed === speed}
+                    onClick={() => viewerRef.current?.setBeat?.({ speed })}
+                  >
+                    {speed}×
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                className="hx-beat-rest"
+                onClick={() => viewerRef.current?.setBeat?.({ rest: true })}
+                disabled={beat.status === "rest"}
+                title="Stop at the resting pose"
+              >
+                <Square aria-hidden="true" size={12} strokeWidth={2.25} />
+                <span>Rest</span>
+              </button>
+              <p className="hx-beat-phase" aria-live="off">
+                {beat.phase ? BEAT_PHASE_LABELS[beat.phase] : beat.status === "rest" ? "Resting pose" : "Paused"} · {BEAT.bpm} bpm,
+                simplified
               </p>
             </div>
           )}

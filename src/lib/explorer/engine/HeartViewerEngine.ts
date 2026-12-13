@@ -58,6 +58,7 @@ import { SelectionOutline } from "./outline";
 import { REALISM_CUT_FACE_COLOUR, SectionCut, maskByCutFace, sectionHit, stepSectionPlane } from "./section";
 import { sliceMesh } from "./slice";
 import { loadTissueTextures, tissueMaterial, type TissueTextures } from "./realism/tissue";
+import { BEAT, beatPatch, beatUniforms, cycle, type BeatUniforms } from "./realism/beat";
 import { SELECTION, dimmedLinear, outlineRadiusPx, outlineRect, outlineWidthPx } from "./selection";
 
 const FOV = 30;
@@ -181,6 +182,11 @@ export class HeartViewerEngine implements HeartViewer {
    * move while the plane stays put.
    */
   private measured: { mm: number; record: Record<string, unknown>; inside: Vector3 | null } | null = null;
+  /**
+   * The realism heart's beat (realism/beat.ts): shared shader uniforms, play state and where in the cycle it is. The
+   * heart rests (no deformation) while a section is shown, because the cut is drawn from the rest geometry.
+   */
+  private beat?: { uniforms: BeatUniforms; playing: boolean; speed: number; phase: number; shown: string | null };
   /** The realism heart's procedural detail maps (empty for the HRA heart). */
   private tissueTextures: TissueTextures = {};
   /** The geometry sections are measured on (sectionGeometry), built once. */
@@ -298,7 +304,21 @@ export class HeartViewerEngine implements HeartViewer {
     this.requestRender();
   }
 
+  /** The realism heart's beat: play or pause, speed (BEAT.speeds), or back to the resting pose (which also pauses). */
+  setBeat(change: { playing?: boolean; speed?: number; rest?: boolean }): void {
+    const beat = this.beat;
+    if (!beat) return;
+    if (change.speed !== undefined && Number.isFinite(change.speed) && change.speed > 0) beat.speed = change.speed;
+    if (change.playing !== undefined) beat.playing = change.playing;
+    if (change.rest) {
+      beat.playing = false;
+      beat.phase = 0;
+    }
+    this.requestRender();
+  }
+
   setReducedMotion(reduce: boolean): void {
+    if (reduce && this.beat) this.beat.playing = false;
     this.reducedMotion = reduce;
     if (this.controls) this.controls.enableDamping = !reduce;
     // A move already under way finishes at once rather than animating on.
@@ -530,7 +550,14 @@ export class HeartViewerEngine implements HeartViewer {
       const muted = new Color().setRGB(...dimmedLinear([base.r, base.g, base.b]), LinearSRGBColorSpace);
       let material: MeshPhysicalMaterial;
       if (realism) {
-        material = tissueMaterial(structure.tissue, [], this.tissueTextures);
+        this.beat ??= {
+          uniforms: beatUniforms([...LV_SECTION.apexM], [...LV_SECTION.baseCentreM], [...LV_SECTION.baseCentreM]),
+          playing: !this.reducedMotion,
+          speed: 1,
+          phase: 0,
+          shown: null,
+        };
+        material = tissueMaterial(structure.tissue, [beatPatch(this.beat.uniforms)], this.tissueTextures);
       } else {
         material = new MeshPhysicalMaterial({
           color: base.clone(),
@@ -571,6 +598,12 @@ export class HeartViewerEngine implements HeartViewer {
       // Index k gets one exact 8-bit colour (pickId.ts); red alone held only 31 structures.
       this.idOrder.push(structure.id);
       const idMaterial = new MeshBasicMaterial({ side: DoubleSide, toneMapped: false });
+      if (this.beat) {
+        // The ID render (labels, outline) follows the beat too.
+        const patch = beatPatch(this.beat.uniforms);
+        idMaterial.onBeforeCompile = (shader) => patch(shader);
+        idMaterial.customProgramCacheKey = () => "id:beat";
+      }
       idMaterial.color.setRGB(...encodePickId(this.idOrder.length), LinearSRGBColorSpace);
       this.parts.set(structure.id, {
         structure,
@@ -591,6 +624,14 @@ export class HeartViewerEngine implements HeartViewer {
       });
     }
     this.scene.add(model);
+    if (this.beat) {
+      // The atria contract toward their common centre (measured on the model).
+      const centres = ["right-atrium", "left-atrium"].map((id) => this.parts.get(id)?.sphere.center).filter((c): c is Vector3 => !!c);
+      if (centres.length) {
+        const mid = centres.reduce((sum, c) => sum.add(c), new Vector3()).divideScalar(centres.length);
+        this.beat.uniforms.beatAtria.value = [mid.x, mid.y, mid.z];
+      }
+    }
     this.setUpSection(model);
 
     const box = new Box3().setFromObject(model);
@@ -651,6 +692,30 @@ export class HeartViewerEngine implements HeartViewer {
   /** Looking straight at the cut face: along the long axis from the base side, centred on the ventricle. */
   private sectionPose(part: Part): CameraPose {
     return this.framing(part, this.axisToApex.clone().negate());
+  }
+
+  /**
+   * Advances the beat (realism heart only) and sets the shared deformation uniforms. While a section is shown the
+   * heart rests. True while it is beating (the frame loop keeps running).
+   */
+  private stepBeat(dt: number): boolean {
+    const beat = this.beat;
+    if (!beat) return false;
+    const sectioned = this.sectionTarget !== null || !!this.cut?.isActive;
+    const running = beat.playing && !sectioned;
+    if (running) beat.phase = (beat.phase + (dt / 1000) * (BEAT.bpm / 60) * beat.speed) % 1;
+    const now = cycle(beat.phase);
+    beat.uniforms.beatVentricular.value = sectioned ? 0 : now.ventricular;
+    beat.uniforms.beatAtrial.value = sectioned ? 0 : now.atrial;
+    const status = running ? "playing" : sectioned ? "rest-for-section" : beat.phase === 0 ? "rest" : "paused";
+    const shown = running ? now.phase : null;
+    const key = `${status}:${shown}:${beat.speed}`;
+    if (key !== beat.shown) {
+      beat.shown = key;
+      this.container.dataset.beat = status;
+      this.options.callbacks.onBeat?.({ playing: beat.playing, speed: beat.speed, phase: shown, status });
+    }
+    return running;
   }
 
   /**
@@ -1076,6 +1141,7 @@ export class HeartViewerEngine implements HeartViewer {
       this.container.dataset.ghosted = String(ghosted);
     }
     if (this.stepSection(dt)) moving = true;
+    if (this.stepBeat(dt)) moving = true;
     return moving;
   }
 

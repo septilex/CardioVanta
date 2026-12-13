@@ -169,6 +169,17 @@ export interface ViewerCallbacks {
    * is removed.
    */
   onSection?(shape: SectionShape | null): void;
+  /** The realism heart's beat changed state or phase (phase is null unless it is beating). */
+  onBeat?(beat: BeatState): void;
+}
+
+/** The realism heart's beat as the interface shows it. */
+export interface BeatState {
+  playing: boolean;
+  speed: number;
+  phase: "ventricular-systole" | "diastole" | "atrial-systole" | null;
+  /** "playing", "paused", "rest", or "rest-for-section" (the heart rests while a section is shown). */
+  status: string;
 }
 
 export interface ViewerOptions {
@@ -198,6 +209,8 @@ export interface HeartViewer {
   /** Positive zooms in, negative zooms out. */
   zoom(direction: 1 | -1): void;
   setReducedMotion(reduce: boolean): void;
+  /** The realism heart's beat (no effect on the HRA heart): play or pause, speed, or back to the resting pose. */
+  setBeat?(change: { playing?: boolean; speed?: number; rest?: boolean }): void;
   dispose(): void;
 }
 

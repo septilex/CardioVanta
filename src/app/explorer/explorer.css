@@ -334,6 +334,63 @@
   font-size: 0.7rem;
 }
 
+/* The realism heart's beat controls (bottom left, where the section panel goes while sectioning). */
+.hx-beat {
+  position: absolute;
+  bottom: 0.85rem;
+  left: 0.85rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.5rem;
+  max-width: calc(100% - 11rem);
+  padding: 0.4rem 0.5rem;
+  border: 1px solid rgb(239 233 225 / 16%);
+  border-radius: var(--cv-radius-sm);
+  background: rgb(20 16 18 / 72%);
+  color: var(--hx-on-stage);
+  font-size: 0.78rem;
+}
+.hx-beat button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 2rem;
+  padding: 0 0.6rem;
+  border: 1px solid rgb(239 233 225 / 16%);
+  border-radius: var(--cv-radius-sm);
+  background: transparent;
+  color: var(--hx-on-stage);
+  font: inherit;
+  cursor: pointer;
+}
+.hx-beat button:hover:not(:disabled) {
+  border-color: rgb(239 233 225 / 34%);
+  background: rgb(46 38 41 / 85%);
+}
+.hx-beat button:focus-visible {
+  outline: 2px solid var(--hx-on-stage);
+  outline-offset: 2px;
+}
+.hx-beat button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.hx-beat-speeds {
+  display: inline-flex;
+  gap: 0.2rem;
+}
+.hx-beat-speeds button[aria-checked="true"] {
+  border-color: var(--hx-on-stage);
+  background: rgb(239 233 225 / 14%);
+}
+.hx-beat-phase {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--hx-on-stage-2);
+  font-size: 0.72rem;
+}
+
 .hx-controls {
   position: absolute;
   right: 0.85rem;
