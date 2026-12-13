@@ -4,8 +4,8 @@
   "variant": "realism",
   "title": "Composite educational heart (adult male reference)",
   "asset": {
-    "url": "/models/explorer/heart-male-realism-v1.a1b1232b40.glb",
-    "sha256": "a1b1232b402a09cedd086a586094c25a0b713a96c6fd1f334d11c380f4e20e84",
+    "url": "/models/explorer/heart-male-realism-v1.4f357a8643.glb",
+    "sha256": "4f357a86435ca1416b1ba0d42f8f3de2c7f3ec0bf1410628842d85d7d36b28d3",
     "bytes": 18942988,
     "units": "m",
     "axes": {
@@ -911,7 +911,7 @@
         "kind": "constructed",
         "basis": "Fills the heart's grooves (a morphological closing of the derived surface), lobulated procedurally; extent based on textbook descriptions, not on donor data"
       },
-      "colour": "#e0bb68"
+      "colour": "#d8a64a"
     },
     {
       "id": "left-coronary-artery",

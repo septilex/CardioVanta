@@ -27,7 +27,7 @@ export const TISSUE = {
   pulmonaryArtery: { tint: "#b98a8c", variation: 0.05 },
   pulmonaryVein: { tint: "#8f4f5b", variation: 0.05 },
   vena: { tint: "#5a4d6e", variation: 0.06 },
-  fat: { tint: "#e0bb68", variation: 0.1 },
+  fat: { tint: "#d8a64a", variation: 0.1 },
   coronaryArtery: { tint: "#c23a2e", variation: 0.04 },
   cardiacVein: { tint: "#4f3f72", variation: 0.04 },
   valve: { tint: "#e8d3bf", variation: 0.05 },

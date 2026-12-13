@@ -1,0 +1,12 @@
+{
+  "generator": "tools/heart-realism/textures.mjs",
+  "kind": "procedural normal maps",
+  "size": 512,
+  "files": {
+    "muscle": "muscle-normal.3e49c8c8.png",
+    "fat": "fat-normal.150a915f.png",
+    "vessel": "vessel-normal.41c420f7.png",
+    "valve": "valve-normal.d0c85d04.png",
+    "endo": "endo-normal.cc56dee4.png"
+  }
+}

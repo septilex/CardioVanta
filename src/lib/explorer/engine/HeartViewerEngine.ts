@@ -57,7 +57,7 @@ import { LOOK, darkensInnerWalls, keyLightDirection, materialSettings } from "./
 import { SelectionOutline } from "./outline";
 import { REALISM_CUT_FACE_COLOUR, SectionCut, maskByCutFace, sectionHit, stepSectionPlane } from "./section";
 import { sliceMesh } from "./slice";
-import { tissueMaterial } from "./realism/tissue";
+import { loadTissueTextures, tissueMaterial, type TissueTextures } from "./realism/tissue";
 import { SELECTION, dimmedLinear, outlineRadiusPx, outlineRect, outlineWidthPx } from "./selection";
 
 const FOV = 30;
@@ -181,6 +181,8 @@ export class HeartViewerEngine implements HeartViewer {
    * move while the plane stays put.
    */
   private measured: { mm: number; record: Record<string, unknown>; inside: Vector3 | null } | null = null;
+  /** The realism heart's procedural detail maps (empty for the HRA heart). */
+  private tissueTextures: TissueTextures = {};
   /** The geometry sections are measured on (sectionGeometry), built once. */
   private sliceSource?: { positions: ArrayLike<number>; index: ArrayLike<number> | null };
   private readonly axisToApex = new Vector3(...longAxisToApex());
@@ -381,7 +383,9 @@ export class HeartViewerEngine implements HeartViewer {
     room.dispose();
     pmrem.dispose();
     this.scene.environment = this.environment;
-    this.scene.environmentIntensity = LOOK.environmentIntensity;
+    // The realism heart's wet tissue needs more of the environment in its reflections (LOOK.realism).
+    this.scene.environmentIntensity =
+      this.options.variant === "realism" ? LOOK.realism.environmentIntensity : LOOK.environmentIntensity;
 
     // The key and rim lights ride with the camera so every side of the heart is lit the same way. The key light is the
     // only one that casts shadows; it lives in the scene and is re-aimed every frame (aimKeyLight) so its shadow frustum
@@ -462,8 +466,11 @@ export class HeartViewerEngine implements HeartViewer {
     try {
       const response = await fetch(modelUrl, { signal: this.abort.signal });
       if (!response.ok) throw new Error(`The model could not be downloaded (HTTP ${response.status}).`);
+      // The realism heart's procedural detail maps load alongside the model (realism/tissue.ts).
+      const textures = this.options.variant === "realism" ? loadTissueTextures() : null;
       const buffer = await this.readWithProgress(response);
       const gltf = await new GLTFLoader().parseAsync(buffer, "");
+      if (textures) this.tissueTextures = await textures;
       if (this.disposed) return;
       this.buildParts(gltf.scene);
       callbacks.onProgress(1);
@@ -523,7 +530,7 @@ export class HeartViewerEngine implements HeartViewer {
       const muted = new Color().setRGB(...dimmedLinear([base.r, base.g, base.b]), LinearSRGBColorSpace);
       let material: MeshPhysicalMaterial;
       if (realism) {
-        material = tissueMaterial(structure.tissue);
+        material = tissueMaterial(structure.tissue, [], this.tissueTextures);
       } else {
         material = new MeshPhysicalMaterial({
           color: base.clone(),
@@ -623,6 +630,7 @@ export class HeartViewerEngine implements HeartViewer {
         centre: sphere.center,
         radius: sphere.radius,
         capColour: REALISM_CUT_FACE_COLOUR,
+        capDetail: this.tissueTextures.muscle ? { map: this.tissueTextures.muscle, tile: 0.012 } : undefined,
       });
       this.scene.add(this.cut.group);
       return;

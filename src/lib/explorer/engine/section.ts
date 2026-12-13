@@ -48,6 +48,7 @@ import {
   type Intersection,
   type Material,
   type Ray,
+  type Texture,
 } from "three";
 
 /** The cut face's colour: a neutral warm stone, distinct from every structure colour and from the selection outline. */
@@ -108,6 +109,8 @@ export interface SectionTargets {
   radius: number;
   /** The cut face's colour (CUT_FACE_COLOUR unless given). */
   capColour?: string;
+  /** Optional surface detail for the cut face: a tileable normal map, and the size (model units) one tile covers. */
+  capDetail?: { map: Texture; tile: number };
 }
 
 export class SectionCut {
@@ -192,6 +195,12 @@ export class SectionCut {
     });
     this.capIdMaterial.color.setRGB(targets.idColour.r, targets.idColour.g, targets.idColour.b, LinearSRGBColorSpace);
     const size = targets.radius * 3;
+    if (targets.capDetail) {
+      const map = targets.capDetail.map.clone();
+      map.repeat.set(size / targets.capDetail.tile, size / targets.capDetail.tile);
+      this.capMaterial.normalMap = map;
+      this.capMaterial.normalScale.set(0.14, 0.14);
+    }
     this.cap = new Mesh(new PlaneGeometry(size, size), this.capMaterial);
     this.cap.name = "lv-section:cut-face";
     this.cap.renderOrder = SECTION_RENDER_ORDER.cap;

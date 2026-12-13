@@ -11,6 +11,8 @@ import type { AnatomyStructure, StructureCategory } from "../types";
 export const LOOK = {
   exposure: 1.05,
   environmentIntensity: 0.28,
+  /** The realism heart: its tissue materials strengthen reflections themselves (realism/tissue.ts), not the diffuse. */
+  realism: { environmentIntensity: 0.3 },
   /** Rides with the camera, so every side of the heart is lit the same way. The only light that casts shadows. */
   key: { colour: 0xfff4ea, intensity: 2.6, azimuthLeftDeg: 50, elevationDeg: 40 },
   /** Back light that separates the silhouette from the dark stage. No shadows. */
