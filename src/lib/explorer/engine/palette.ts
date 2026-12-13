@@ -48,7 +48,9 @@ export function colourRole(structure: Pick<AnatomyStructure, "id" | "category">)
 }
 
 /** The structure's colour as an sRGB hex string, for the model's material and the list's colour dot alike. */
-export function structureColour(structure: Pick<AnatomyStructure, "id" | "category">): string {
+export function structureColour(structure: Pick<AnatomyStructure, "id" | "category" | "colour">): string {
+  // The realism heart carries its own natural-looking tissue colours.
+  if (structure.colour) return structure.colour;
   const role = colourRole(structure);
   if (role === "chamber") return PALETTE.chamber[structure.id] ?? PALETTE.chamberDefault;
   return PALETTE[role];

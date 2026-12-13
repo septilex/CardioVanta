@@ -11,7 +11,14 @@ import {
   explorerReducer,
 } from "../../lib/explorer/explorerState";
 import { LV_SECTION, describeSectionPosition } from "../../lib/explorer/lvSection";
-import { CATEGORY_LABELS, CATEGORY_SINGULAR, HEART_MANIFEST, groupByCategory } from "../../lib/explorer/manifest";
+import {
+  CATEGORY_LABELS,
+  CATEGORY_SINGULAR,
+  HEART_MANIFEST,
+  MODEL_VARIANTS,
+  groupByCategory,
+  type ModelVariant,
+} from "../../lib/explorer/manifest";
 import type { AnatomyManifest, ViewerState } from "../../lib/explorer/types";
 import type { HeartViewportProps } from "./HeartViewport";
 
@@ -43,11 +50,27 @@ export interface HeartExplorerProps {
   manifest?: AnatomyManifest;
   /** Replaces the WebGL viewport; used by tests. */
   Viewport?: ComponentType<HeartViewportProps>;
+  /**
+   * Offer the switch between the realism heart and the original HRA donor heart (the realism heart first; the HRA
+   * heart is the rollback, also reachable with ?model=hra). Without it, `manifest` is shown on its own.
+   */
+  modelSwitch?: boolean;
 }
 
-export function HeartExplorer({ manifest = HEART_MANIFEST, Viewport = DynamicViewport }: HeartExplorerProps) {
+export function HeartExplorer({ manifest: fixedManifest = HEART_MANIFEST, Viewport = DynamicViewport, modelSwitch = false }: HeartExplorerProps) {
+  const [variant, setVariant] = useState<ModelVariant>("realism");
+  useEffect(() => {
+    if (modelSwitch && new URLSearchParams(window.location.search).get("model") === "hra") setVariant("hra");
+  }, [modelSwitch]);
+  const manifest = modelSwitch ? MODEL_VARIANTS[variant].manifest : fixedManifest;
+  const realism = manifest.variant === "realism";
   // The single source of truth for what the explorer shows (explorerState.ts); the 3D engine mirrors it.
   const [view, dispatch] = useReducer(explorerReducer, INITIAL_EXPLORER_STATE);
+  const switchModel = useCallback((next: ModelVariant) => {
+    setVariant(next);
+    // Structure ids differ between the models, so the selection starts afresh.
+    dispatch({ type: "select", id: null });
+  }, []);
   const { selectedId, inspectedId, sectionMm } = view;
   const mode = explorerMode(view);
   const [viewerState, setViewerState] = useState<ViewerState>("loading");
@@ -131,18 +154,39 @@ export function HeartExplorer({ manifest = HEART_MANIFEST, Viewport = DynamicVie
 
   return (
     <div className="hx" data-selected-id={selectedId ?? ""} data-mode={mode}>
-      <header className="hx-intro">
-        <p className="hx-eyebrow">3D Heart Explorer</p>
-        <h1>The adult heart</h1>
-        <p>
-          A reference model of one adult male heart. Turn it, zoom in, and select a structure in the model or in the
-          list to see its name.
-        </p>
+      <header className="hx-intro-row">
+        <div className="hx-intro">
+          <p className="hx-eyebrow">3D Heart Explorer</p>
+          <h1>The adult heart</h1>
+          <p>
+            {realism
+              ? "A detailed educational model of an adult male heart, built on the Human Reference Atlas. Turn it, zoom in, and select a structure in the model or in the list to see its name."
+              : "A reference model of one adult male heart. Turn it, zoom in, and select a structure in the model or in the list to see its name."}
+          </p>
+        </div>
+        {modelSwitch && (
+          <div className="hx-model-switch" role="radiogroup" aria-label="Heart model">
+            {(Object.keys(MODEL_VARIANTS) as ModelVariant[]).map((key) => (
+              <button
+                key={key}
+                type="button"
+                role="radio"
+                aria-checked={variant === key}
+                data-model={key}
+                onClick={() => variant !== key && switchModel(key)}
+              >
+                {MODEL_VARIANTS[key].label}
+              </button>
+            ))}
+          </div>
+        )}
       </header>
 
       <div className="hx-layout">
         <Viewport
           modelUrl={manifest.asset.url}
+          variant={realism ? "realism" : "hra"}
+          provenance={realism ? MODEL_VARIANTS.realism.provenance : MODEL_VARIANTS.hra.provenance}
           structures={structures}
           selectedId={selectedId}
           onSelect={select}
@@ -209,12 +253,29 @@ export function HeartExplorer({ manifest = HEART_MANIFEST, Viewport = DynamicVie
                     )}
                   </div>
                 )}
-                <p className="hx-details-source">
-                  Source {selected.meshes.length > 1 ? "meshes" : "mesh"}:{" "}
-                  {selected.meshes.map((mesh) => (
-                    <code key={mesh}>{mesh}</code>
-                  ))}
-                </p>
+                {selected.provenance ? (
+                  <p className="hx-details-source" data-provenance={selected.provenance.kind}>
+                    {selected.provenance.kind === "constructed" ? "Constructed" : "Derived from the HRA donor"}:{" "}
+                    {selected.provenance.basis}
+                    {selected.provenance.sourceMeshes?.length ? (
+                      <>
+                        {" "}
+                        (source {selected.provenance.sourceMeshes.length > 1 ? "meshes" : "mesh"}{" "}
+                        {selected.provenance.sourceMeshes.map((mesh) => (
+                          <code key={mesh}>{mesh}</code>
+                        ))}
+                        )
+                      </>
+                    ) : null}
+                  </p>
+                ) : (
+                  <p className="hx-details-source">
+                    Source {selected.meshes.length > 1 ? "meshes" : "mesh"}:{" "}
+                    {selected.meshes.map((mesh) => (
+                      <code key={mesh}>{mesh}</code>
+                    ))}
+                  </p>
+                )}
                 {corrections.length > 0 && (
                   <p className="hx-details-source" data-source-label="">
                     Source label{corrections.length > 1 ? "s" : ""}:{" "}
@@ -277,6 +338,35 @@ export function HeartExplorer({ manifest = HEART_MANIFEST, Viewport = DynamicVie
       </p>
 
       <footer className="hx-credit">
+        {realism ? (
+          <>
+            <p data-testid="hx-realism-credit">
+              <strong>Composite educational model</strong> based on the Human Reference Atlas male heart (CC BY 4.0)
+              and textbook anatomy: not a single-donor reconstruction, not your heart and not a diagnosis. Chambers and
+              great vessels are re-meshed from the HRA donor surfaces; structures the donor data does not contain
+              (such as the epicardial fat) are constructed and labelled as constructed. Colours and surface detail are
+              procedural, not scanned or histological tissue. Not reviewed by an anatomy expert for CardioVanta.
+            </p>
+            <p>
+              Based on <a href={heart.doi}>{heart.title} {heart.version}</a> and{" "}
+              <a href={vessels.doi}>{vessels.title} {vessels.version}</a> by {heart.creators.join(" and ")}, Human
+              Reference Atlas (HuBMAP), licensed under <a href={heart.licenseUrl}>{heart.license}</a>; modified for
+              CardioVanta. The Human Reference Atlas does not endorse CardioVanta. Switch to the HRA donor heart above to
+              see the unmodified donor geometry.
+            </p>
+            <details>
+              <summary>Model notes: what is sourced and what is constructed</summary>
+              <ul>
+                {manifest.limitations.map((entry) => (
+                  <li key={entry.name}>
+                    <strong>{entry.name}.</strong> {entry.text}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          </>
+        ) : (
+          <>
         <p>
           <strong>Illustrative reference anatomy</strong> from one adult male donor (the Visible Human Male). It is not
           your heart and not a diagnosis. Selected chambers and great vessels move slightly outward so they are easier
@@ -309,6 +399,8 @@ export function HeartExplorer({ manifest = HEART_MANIFEST, Viewport = DynamicVie
             ))}
           </ul>
         </details>
+          </>
+        )}
       </footer>
     </div>
   );

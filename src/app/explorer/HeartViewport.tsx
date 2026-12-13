@@ -15,6 +15,10 @@ import type {
 
 export interface HeartViewportProps {
   modelUrl: string;
+  /** Which model is shown (the realism heart gets tissue materials, layers and animation). */
+  variant?: "hra" | "realism";
+  /** Provenance chip text; defaults to the donor-geometry wording. */
+  provenance?: string;
   structures: AnatomyStructure[];
   selectedId: string | null;
   onSelect(id: string | null): void;
@@ -49,6 +53,8 @@ const EDGE = 12;
 /** The 3D view: mounts the engine, owns the selection label and the camera buttons. */
 export default function HeartViewport({
   modelUrl,
+  variant = "hra",
+  provenance = PROVENANCE_DONOR,
   structures,
   selectedId,
   onSelect,
@@ -167,6 +173,7 @@ export default function HeartViewport({
     setProgress(0);
     const viewer = createViewer(stage, {
       modelUrl,
+      variant,
       structures,
       reducedMotion: latest.current.reducedMotion,
       callbacks: {
@@ -196,7 +203,7 @@ export default function HeartViewport({
       viewer.dispose();
       viewerRef.current = null;
     };
-  }, [attempt, createViewer, modelUrl, structures, placeLabel]);
+  }, [attempt, createViewer, modelUrl, variant, structures, placeLabel]);
 
   // Inspection before selection: leaving an inspection for another structure must end the inspection first, so the
   // newly selected structure is never shown as a ghost for a frame.
@@ -275,7 +282,7 @@ export default function HeartViewport({
             </p>
           )}
           <p className="hx-provenance" data-testid="hx-provenance">
-            {PROVENANCE_DONOR}
+            {provenance}
           </p>
           {sectioning && (
             <div className="hx-section" role="group" aria-labelledby="hx-section-title" data-testid="hx-section">

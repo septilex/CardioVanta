@@ -1,0 +1,226 @@
+// Assembles the realism heart: extracts surfaces from the voxel stages, bakes vertex colour and ambient occlusion,
+// splits the surfaces into structures, and writes the versioned GLB and its manifest.
+import { createHash } from "node:crypto";
+import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { COMPONENTS, ROOT, fatField, heartGrid, loadSource, log, occlusionField, wallField } from "./stages.mjs";
+import { surfaceNets } from "./lib/field.mjs";
+import { writeGlb } from "./lib/glb.mjs";
+import { adjacency, dropSmallComponents, simplify, splitByGroup, taubin, vertexNormals } from "./lib/mesh.mjs";
+import { fbm, worley } from "./lib/noise.mjs";
+import { CONSTRUCTED, HRA_MANIFEST, TISSUE, derivedStructure, linear } from "./structures.mjs";
+
+export const OUT_DIR = resolve(ROOT, "tools/heart-realism/.out");
+const MODEL_DIR = resolve(ROOT, "public/models/explorer");
+const MANIFEST = resolve(ROOT, "src/content/anatomy/heart-male-realism.v1.json");
+export const ASSET_ID = "heart-male-realism-v1";
+
+/** Surface of a field, smoothed and simplified, with per-vertex label from a voxel label grid. */
+export async function extract(grid, field, { iso = 0, smooth = 8, minTriangles = 400, label = null, ratio = 0.3, errorMm = 0.04 } = {}) {
+  const sn = surfaceNets(grid, field, iso);
+  let index = dropSmallComponents(sn.positions.length / 3, sn.index, minTriangles);
+  taubin(sn.positions, adjacency(sn.positions.length / 3, index), smooth);
+  const simple = await simplify(sn.positions, index, ratio, errorMm);
+  const positions = simple.positions;
+  index = simple.index;
+  let vlabel = null;
+  if (label) {
+    vlabel = new Uint8Array(positions.length / 3);
+    const { nx, ny } = grid;
+    for (let v = 0; v < simple.remap.length; v++) {
+      const r = simple.remap[v];
+      if (r < 0) continue;
+      const base = sn.cells[v];
+      const counts = new Map();
+      for (const o of [0, 1, nx, nx + 1, nx * ny, nx * ny + 1, nx * ny + nx, nx * ny + nx + 1]) {
+        const l = label[base + o];
+        if (l !== 255) counts.set(l, (counts.get(l) ?? 0) + 1);
+      }
+      let best = 255, bc = 0;
+      for (const [l, c] of counts) if (c > bc) [best, bc] = [l, c];
+      vlabel[r] = best;
+    }
+  }
+  return { positions, index, vlabel, normals: vertexNormals(positions, index) };
+}
+
+/** Per-triangle group: the most common of its vertices' labels (first vertex on a three-way tie). */
+export function triangleGroups(index, vlabel) {
+  const out = new Uint8Array(index.length / 3);
+  for (let t = 0; t < out.length; t++) {
+    const a = vlabel[index[3 * t]], b = vlabel[index[3 * t + 1]], c = vlabel[index[3 * t + 2]];
+    out[t] = b === c ? b : a;
+  }
+  return out;
+}
+
+const AO_STEPS = [
+  [0.8, 0.3],
+  [2, 0.3],
+  [4, 0.22],
+  [7, 0.18],
+];
+
+/** Ambient occlusion from a signed distance field (classic SDF AO), 0 = fully occluded. */
+export function bakeOcclusion(grid, sdf, p, n) {
+  let occ = 0;
+  for (const [d, w] of AO_STEPS) {
+    const s = grid.sample(sdf, p[0] + n[0] * d, p[1] + n[1] * d, p[2] + n[2] * d, d);
+    occ += (w * (d - Math.min(Math.max(s, 0), d))) / d;
+  }
+  return Math.pow(Math.min(1, Math.max(0, 1 - occ * 1.25)), 1.2);
+}
+
+/** Vertex colours (linear RGBA bytes): tissue tint with gentle variation and baked occlusion; occlusion also in alpha. */
+export function bakeColours(grid, sdf, positions, normals, tissueOf) {
+  const n = positions.length / 3;
+  const out = new Uint8Array(n * 4);
+  const p = [0, 0, 0], nn = [0, 0, 0];
+  for (let v = 0; v < n; v++) {
+    for (let k = 0; k < 3; k++) {
+      p[k] = positions[3 * v + k];
+      nn[k] = normals[3 * v + k];
+    }
+    const tissue = tissueOf(v);
+    const look = TISSUE[tissue];
+    const base = linear(look.tint);
+    let vary = 1 + look.variation * fbm(p[0], p[1], p[2], 16, 4, 3);
+    if (tissue === "fat") {
+      const [f1] = worley(p[0], p[1], p[2], 3.2, 7);
+      vary *= 1.04 - 0.16 * f1; // lobule centres slightly lighter
+    }
+    const ao = bakeOcclusion(grid, sdf, p, nn);
+    const shade = vary * (0.25 + 0.75 * ao);
+    for (let k = 0; k < 3; k++) out[4 * v + k] = Math.round(255 * Math.min(1, base[k] * shade));
+    out[4 * v + 3] = Math.round(255 * ao);
+  }
+  return out;
+}
+
+function toMetres(positions) {
+  const out = new Float32Array(positions.length);
+  for (let i = 0; i < out.length; i++) out[i] = positions[i] / 1000;
+  return out;
+}
+
+function bounds(positions) {
+  const c = [0, 0, 0];
+  const n = positions.length / 3;
+  for (let i = 0; i < positions.length; i += 3) for (let k = 0; k < 3; k++) c[k] += positions[i + k] / n;
+  let r = 0;
+  for (let i = 0; i < positions.length; i += 3) r = Math.max(r, Math.hypot(positions[i] - c[0], positions[i + 1] - c[1], positions[i + 2] - c[2]));
+  return { centroid: c, radius: r };
+}
+
+export async function buildAll() {
+  const source = loadSource();
+  const grid = heartGrid(source);
+  log(`grid ${grid.n.join("x")} (${(grid.size / 1e6).toFixed(1)} M voxels) at ${grid.h} mm`);
+  const wall = wallField(grid, source);
+  const fat = fatField(grid, source, wall);
+  const occ = occlusionField(grid, wall, fat);
+  log("fields ready");
+
+  const pieces = [];
+
+  const wallSurf = await extract(grid, wall.field, { label: wall.label, smooth: 12 });
+  log(`wall surface: ${wallSurf.positions.length / 3} vertices, ${wallSurf.index.length / 3} triangles`);
+  const wallStructures = COMPONENTS.map((c) => derivedStructure(c.id));
+  const wallColours = bakeColours(grid, occ, wallSurf.positions, wallSurf.normals, (v) => wallStructures[wallSurf.vlabel[v]]?.tissue ?? "ventricle");
+  const groups = triangleGroups(wallSurf.index, wallSurf.vlabel);
+  const split = splitByGroup(
+    { POSITION: { data: wallSurf.positions, size: 3 }, NORMAL: { data: wallSurf.normals, size: 3 }, COLOR_0: { data: wallColours, size: 4 } },
+    wallSurf.index,
+    groups
+  );
+  for (const [g, part] of [...split].sort((a, b) => a[0] - b[0])) {
+    if (g === 255) continue;
+    pieces.push({ structure: wallStructures[g], ...part });
+  }
+
+  const fatSurf = await extract(grid, fat.field, { smooth: 6, minTriangles: 60, ratio: 0.25 });
+  log(`fat surface: ${fatSurf.positions.length / 3} vertices, ${fatSurf.index.length / 3} triangles`);
+  pieces.push({
+    structure: {
+      id: "epicardial-fat",
+      name: "Epicardial fat",
+      category: "fat",
+      source: "constructed",
+      liftMm: 0,
+      sourceLabels: [],
+      tissue: "fat",
+      provenance: CONSTRUCTED(
+        "Fills the heart's grooves (a morphological closing of the derived surface), lobulated procedurally; extent based on textbook descriptions, not on donor data"
+      ),
+    },
+    attributes: {
+      POSITION: fatSurf.positions,
+      NORMAL: fatSurf.normals,
+      COLOR_0: bakeColours(grid, occ, fatSurf.positions, fatSurf.normals, () => "fat"),
+    },
+    index: fatSurf.index,
+  });
+
+  await write(pieces);
+}
+
+async function write(pieces) {
+  const nodes = [];
+  const structures = [];
+  let triangles = 0, vertices = 0;
+  for (const { structure, attributes, index } of pieces) {
+    const pos = toMetres(attributes.POSITION);
+    const { centroid, radius } = bounds(pos);
+    const { tissue, provenance, ...rest } = structure;
+    nodes.push({
+      name: structure.id,
+      extras: { structureId: structure.id, tissue, provenance: provenance.kind },
+      attributes: {
+        POSITION: { data: pos, size: 3 },
+        NORMAL: { data: attributes.NORMAL, size: 3 },
+        COLOR_0: { data: attributes.COLOR_0, size: 4, normalized: true },
+      },
+      index,
+    });
+    structures.push({ ...rest, meshes: [structure.id], centroid, radius, tissue, provenance, colour: TISSUE[tissue].tint });
+    triangles += index.length / 3;
+    vertices += pos.length / 3;
+  }
+  mkdirSync(OUT_DIR, { recursive: true });
+  const tmp = resolve(OUT_DIR, `${ASSET_ID}.glb`);
+  const bytes = writeGlb(tmp, nodes, { extras: { asset: ASSET_ID } });
+  const sha256 = createHash("sha256").update(bytes).digest("hex");
+  const file = `${ASSET_ID}.${sha256.slice(0, 10)}.glb`;
+  for (const old of readdirSync(MODEL_DIR)) if (old.startsWith(`${ASSET_ID}.`) && old !== file) rmSync(resolve(MODEL_DIR, old));
+  writeFileSync(resolve(MODEL_DIR, file), bytes);
+  const manifest = {
+    schemaVersion: 1,
+    id: ASSET_ID,
+    variant: "realism",
+    title: "Composite educational heart (adult male reference)",
+    asset: { url: `/models/explorer/${file}`, sha256, bytes: bytes.length, units: "m", axes: HRA_MANIFEST.asset.axes, triangles, vertices },
+    sources: HRA_MANIFEST.sources,
+    libraryCitation: HRA_MANIFEST.libraryCitation,
+    build: "tools/heart-realism/build.mjs",
+    modifications: [
+      "Chambers and great vessels re-meshed from the HRA v1.2 surfaces: smoothed union, walls given thickness, open vessel ends rounded.",
+      "Epicardial fat constructed in the grooves (procedural lobulation).",
+      "Vertex colours and ambient occlusion baked procedurally (no scanned or histological textures).",
+    ],
+    review: { status: "not-reviewed", note: "Not reviewed by an anatomy expert for CardioVanta." },
+    structures,
+    excluded: [],
+    limitations: [
+      {
+        name: "Composite model",
+        text: "Built from the Human Reference Atlas male heart (CC BY 4.0) with structures constructed from textbook anatomy. It is not a single-donor reconstruction.",
+      },
+      { name: "Procedural surfaces", text: "Colours and surface detail are procedural illustrations, not scanned or histological tissue." },
+    ],
+    displayCorrections: [],
+    preservedMeshes: [],
+    previousAssets: [],
+  };
+  writeFileSync(MANIFEST, JSON.stringify(manifest, null, 2) + "\n");
+  log(`wrote ${file} (${(bytes.length / 1e6).toFixed(1)} MB, ${nodes.length} structures, ${triangles} triangles)`);
+}

@@ -23,7 +23,7 @@ export default function ExplorerPage() {
         }
       >
         <main className="hx-main">
-          <HeartExplorer />
+          <HeartExplorer modelSwitch />
         </main>
       </AppShell>
     </RouteTransition>

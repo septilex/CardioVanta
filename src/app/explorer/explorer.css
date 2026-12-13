@@ -12,6 +12,38 @@
 }
 
 /* ─── Intro ─── */
+.hx-intro-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+.hx-model-switch {
+  display: inline-flex;
+  padding: 0.2rem;
+  border: 1px solid var(--cv-border, rgb(0 0 0 / 10%));
+  border-radius: 999px;
+  background: var(--cv-surface, #fff);
+}
+.hx-model-switch button {
+  padding: 0.4rem 0.9rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--cv-ink-2);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.hx-model-switch button[aria-checked="true"] {
+  background: var(--cv-burgundy);
+  color: #fff;
+}
+.hx-model-switch button:focus-visible {
+  outline: 2px solid var(--cv-burgundy);
+  outline-offset: 2px;
+}
 .hx-intro {
   display: grid;
   gap: 0.4rem;

@@ -57,6 +57,7 @@ import { LOOK, darkensInnerWalls, keyLightDirection, materialSettings } from "./
 import { SelectionOutline } from "./outline";
 import { SectionCut, maskByCutFace, sectionHit, stepSectionPlane } from "./section";
 import { sliceMesh } from "./slice";
+import { tissueMaterial } from "./realism/tissue";
 import { SELECTION, dimmedLinear, outlineRadiusPx, outlineRect, outlineWidthPx } from "./selection";
 
 const FOV = 30;
@@ -513,18 +514,25 @@ export class HeartViewerEngine implements HeartViewer {
       if (meshes.some((mesh) => !mesh)) {
         throw new Error(`The model does not contain every mesh for ${structure.name}.`);
       }
-      const base = new Color(structureColour(structure));
+      const realism = this.options.variant === "realism";
+      // The realism heart's colours are baked into its vertex colours, so its material colour is a white multiplier.
+      const base = realism ? new Color(1, 1, 1) : new Color(structureColour(structure));
       // Color components are linear-light, which is what dimmedLinear works in.
       const muted = new Color().setRGB(...dimmedLinear([base.r, base.g, base.b]), LinearSRGBColorSpace);
-      const material = new MeshPhysicalMaterial({
-        color: base.clone(),
-        ...materialSettings(structure.category),
-        metalness: 0,
-        side: DoubleSide,
-        // Only back faces go into the shadow map, which keeps lit outer surfaces free of shadow acne.
-        shadowSide: BackSide,
-      });
-      if (darkensInnerWalls(structure)) material.onBeforeCompile = darkenInnerWalls;
+      let material: MeshPhysicalMaterial;
+      if (realism) {
+        material = tissueMaterial(structure.tissue);
+      } else {
+        material = new MeshPhysicalMaterial({
+          color: base.clone(),
+          ...materialSettings(structure.category),
+          metalness: 0,
+          side: DoubleSide,
+          // Only back faces go into the shadow map, which keeps lit outer surfaces free of shadow acne.
+          shadowSide: BackSide,
+        });
+        if (darkensInnerWalls(structure)) material.onBeforeCompile = darkenInnerWalls;
+      }
       const group = new Group();
       group.name = structure.id;
       const samples: Vector3[] = [];

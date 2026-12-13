@@ -4,7 +4,22 @@ import type { SectionShape } from "./lvSection";
 
 export type { SectionShape };
 
-export type StructureCategory = "chamber" | "great-vessel" | "coronary-artery" | "cardiac-vein";
+export type StructureCategory =
+  | "chamber"
+  | "great-vessel"
+  | "coronary-artery"
+  | "cardiac-vein"
+  /** Realism heart only. */
+  | "valve"
+  | "internal"
+  | "fat";
+
+/** How a structure came to be: from donor data (possibly re-meshed), or built from textbook anatomy. */
+export interface StructureProvenance {
+  kind: "sourced" | "derived" | "constructed";
+  basis: string;
+  sourceMeshes?: string[];
+}
 
 /** One selectable structure, as written by scripts/explorer/build_heart_asset.py. */
 export interface AnatomyStructure {
@@ -13,7 +28,7 @@ export interface AnatomyStructure {
   category: StructureCategory;
   /** Mesh (and node) names in the GLB; these are the original HRA mesh names. */
   meshes: string[];
-  source: "heart" | "vasculature";
+  source: "heart" | "vasculature" | "constructed";
   /** How far the structure moves outward while selected, in millimetres. */
   liftMm: number;
   /** Centre of the structure's vertices in model space (metres). */
@@ -22,6 +37,10 @@ export interface AnatomyStructure {
   /** The source node's own label and ontology term for each mesh, kept for traceability. */
   sourceLabels: SourceLabel[];
   note?: string;
+  /** Realism heart only: tissue look, provenance and the list swatch colour (sRGB hex). */
+  tissue?: string;
+  provenance?: StructureProvenance;
+  colour?: string;
 }
 
 export interface SourceLabel {
@@ -80,6 +99,8 @@ export interface AnatomySource {
 export interface AnatomyManifest {
   schemaVersion: number;
   id: string;
+  /** "realism": the composite realism heart (tools/heart-realism); absent for the HRA donor model. */
+  variant?: "realism";
   title: string;
   asset: { url: string; sha256: string; bytes: number; sourceOffsetM: [number, number, number] };
   sources: AnatomySource[];
@@ -152,6 +173,8 @@ export interface ViewerCallbacks {
 
 export interface ViewerOptions {
   modelUrl: string;
+  /** Which model is loaded: the realism heart gets tissue materials, layers and animation. */
+  variant?: "hra" | "realism";
   structures: AnatomyStructure[];
   reducedMotion: boolean;
   callbacks: ViewerCallbacks;
