@@ -355,8 +355,8 @@
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  min-height: 2rem;
-  padding: 0 0.6rem;
+  min-height: 1.8rem;
+  padding: 0 0.55rem;
   border: 1px solid rgb(239 233 225 / 16%);
   border-radius: var(--cv-radius-sm);
   background: transparent;
@@ -385,8 +385,7 @@
   background: rgb(239 233 225 / 14%);
 }
 .hx-beat-phase {
-  flex-basis: 100%;
-  margin: 0;
+  margin: 0 0 0 0.2rem;
   color: var(--hx-on-stage-2);
   font-size: 0.72rem;
 }

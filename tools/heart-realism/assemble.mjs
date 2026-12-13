@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { COMPONENTS, ROOT, fatField, heartGrid, loadSource, log, occlusionField, vesselKey, wallField } from "./stages.mjs";
+import { compressGlb, glbVertexCount } from "./compress.mjs";
 import { coronaryTree } from "./coronary.mjs";
 import { GEO_MM, INTERNAL, INTERNAL_BASE, cavityLabels, interiorFrame, interiorWall, internalStructure, valveMeshes } from "./internal.mjs";
 import { tube } from "./lib/paths.mjs";
@@ -316,7 +317,9 @@ async function write(pieces) {
   }
   mkdirSync(OUT_DIR, { recursive: true });
   const tmp = resolve(OUT_DIR, `${ASSET_ID}.glb`);
-  const bytes = writeGlb(tmp, nodes, { extras: { asset: ASSET_ID } });
+  // Delivered compressed (compress.mjs): meshopt streams, 8-bit normals, vertices reordered.
+  const bytes = await compressGlb(writeGlb(tmp, nodes, { extras: { asset: ASSET_ID } }));
+  vertices = glbVertexCount(bytes);
   const sha256 = createHash("sha256").update(bytes).digest("hex");
   const file = `${ASSET_ID}.${sha256.slice(0, 10)}.glb`;
   for (const old of readdirSync(MODEL_DIR)) if (old.startsWith(`${ASSET_ID}.`) && old !== file) rmSync(resolve(MODEL_DIR, old));

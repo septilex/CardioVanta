@@ -38,6 +38,7 @@ import {
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { LV_SECTION, clampSectionMm, longAxisToApex } from "../lvSection";
 import type { AnatomyStructure, HeartViewer, LabelAnchor, ViewerOptions } from "../types";
 import {
@@ -127,6 +128,9 @@ export function supportsWebGL2(): boolean {
   }
 }
 
+/** The realism heart's optional layers and the structure categories each one holds. */
+const LAYER_CATEGORIES = { fat: ["fat"], coronary: ["coronary-artery", "cardiac-vein"] } as const;
+
 export class HeartViewerEngine implements HeartViewer {
   private readonly container: HTMLElement;
   private readonly options: ViewerOptions;
@@ -192,6 +196,8 @@ export class HeartViewerEngine implements HeartViewer {
   private flow?: FlowParticles;
   private flowData: FlowJson | null = null;
   private readonly flowShown: Record<FlowGroup, boolean> = { chambers: false, coronary: false };
+  /** Structure categories hidden by the realism heart's layer toggles. */
+  private readonly hiddenCategories = new Set<string>();
   /** The realism heart's procedural detail maps (empty for the HRA heart). */
   private tissueTextures: TissueTextures = {};
   /** The geometry sections are measured on (sectionGeometry), built once. */
@@ -326,6 +332,27 @@ export class HeartViewerEngine implements HeartViewer {
   setFlow(group: FlowGroup, on: boolean): void {
     this.flowShown[group] = on;
     this.applyFlow();
+  }
+
+  /** Shows or hides a layer of the realism heart: the epicardial fat, or the coronary arteries and cardiac veins. */
+  setLayer(layer: "fat" | "coronary", shown: boolean): void {
+    for (const category of LAYER_CATEGORIES[layer]) {
+      if (shown) this.hiddenCategories.delete(category);
+      else this.hiddenCategories.add(category);
+    }
+    this.applyLayers();
+  }
+
+  private applyLayers() {
+    for (const part of this.parts.values()) part.group.visible = !this.hiddenCategories.has(part.structure.category);
+    this.container.dataset.hiddenLayers = [...this.hiddenCategories].join(" ") || "none";
+    // A hidden structure cannot stay selected.
+    const selected = this.selectedId ? this.parts.get(this.selectedId) : undefined;
+    if (selected && !selected.group.visible && !this.inspectedId) {
+      this.applySelection(null, null);
+      this.options.callbacks.onSelect(null);
+    }
+    this.requestRender();
   }
 
   /** Applies the wanted flow groups (they may be chosen before the particles exist). */
@@ -512,7 +539,8 @@ export class HeartViewerEngine implements HeartViewer {
       const textures = this.options.variant === "realism" ? loadTissueTextures() : null;
       const flowRoutes = this.options.variant === "realism" ? loadFlowRoutes() : null;
       const buffer = await this.readWithProgress(response);
-      const gltf = await new GLTFLoader().parseAsync(buffer, "");
+      // The realism heart is meshopt-compressed (tools/heart-realism/compress.mjs); the decoder ships with three.js.
+      const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(buffer, "");
       if (textures) this.tissueTextures = await textures;
       if (flowRoutes) this.flowData = await flowRoutes;
       if (this.disposed) return;
@@ -670,6 +698,7 @@ export class HeartViewerEngine implements HeartViewer {
       this.updateFlowScale();
       this.applyFlow();
     }
+    if (this.hiddenCategories.size) this.applyLayers();
     // Selected structures lift by up to liftMm; leave room for that in the shadow frustum.
     const maxLift = Math.max(0, ...this.options.structures.map((s) => s.liftMm)) / 1000;
     this.shadowBox = box.clone().expandByScalar(maxLift);
@@ -907,8 +936,9 @@ export class HeartViewerEngine implements HeartViewer {
   /** The meshes a click, the hover cursor and the label may land on: only the inspected structure while inspecting. */
   private interactivePickables(): Mesh[] {
     const inspected = this.inspectedId;
-    if (!inspected) return this.pickables;
-    return this.pickables.filter((mesh) => isInteractive(mesh.userData.structureId as string, inspected));
+    const shown = this.hiddenCategories.size ? this.pickables.filter((mesh) => mesh.parent?.visible !== false) : this.pickables;
+    if (!inspected) return shown;
+    return shown.filter((mesh) => isInteractive(mesh.userData.structureId as string, inspected));
   }
 
   // ─── Rendering ───
@@ -1178,6 +1208,8 @@ export class HeartViewerEngine implements HeartViewer {
       this.container.dataset.ghosted = String(ghosted);
     }
     if (this.stepSection(dt)) moving = true;
+    // Flow particles belong to the whole-heart view: an inspection (and its section) shows the structure alone.
+    if (this.flow) this.flow.group.visible = !this.inspectedId;
     if (this.stepBeat(dt)) moving = true;
     return moving;
   }

@@ -9,6 +9,9 @@ import { BEAT, BEAT_PHASE_LABELS } from "../../lib/explorer/engine/realism/beat"
 type FlowGroup = "chambers" | "coronary";
 const FLOW_GROUPS: FlowGroup[] = ["chambers", "coronary"];
 const FLOW_LABELS: Record<FlowGroup, string> = { chambers: "Chambers & vessels", coronary: "Coronary" };
+type Layer = "fat" | "coronary";
+const LAYERS: Layer[] = ["fat", "coronary"];
+const LAYER_LABELS: Record<Layer, string> = { fat: "Epicardial fat", coronary: "Coronary vessels" };
 import type {
   AnatomyStructure,
   BeatState,
@@ -91,11 +94,13 @@ export default function HeartViewport({
   const [beat, setBeat] = useState<BeatState | null>(null);
   /** Which groups of blood-flow particles the realism heart shows. */
   const [flow, setFlow] = useState<Record<FlowGroup, boolean>>({ chambers: false, coronary: false });
+  /** The realism heart's optional layers (shown by default). */
+  const [layers, setLayers] = useState<Record<Layer, boolean>>({ fat: true, coronary: true });
 
   // Latest values for the engine callbacks, which are created once per engine instance.
-  const latest = useRef({ onSelect, onStateChange, onInspect, reducedMotion, selectedId, inspectedId, sectionMm, flow });
+  const latest = useRef({ onSelect, onStateChange, onInspect, reducedMotion, selectedId, inspectedId, sectionMm, flow, layers });
   useEffect(() => {
-    latest.current = { onSelect, onStateChange, onInspect, reducedMotion, selectedId, inspectedId, sectionMm, flow };
+    latest.current = { onSelect, onStateChange, onInspect, reducedMotion, selectedId, inspectedId, sectionMm, flow, layers };
   });
 
   const placeLabel = useCallback((anchor: LabelAnchor | null) => {
@@ -211,6 +216,7 @@ export default function HeartViewport({
     viewer.inspect(latest.current.inspectedId);
     viewer.section(latest.current.sectionMm);
     for (const group of FLOW_GROUPS) viewer.setFlow?.(group, latest.current.flow[group]);
+    for (const layer of LAYERS) viewer.setLayer?.(layer, latest.current.layers[layer]);
     return () => {
       viewer.dispose();
       viewerRef.current = null;
@@ -239,6 +245,10 @@ export default function HeartViewport({
   useEffect(() => {
     for (const group of FLOW_GROUPS) viewerRef.current?.setFlow?.(group, flow[group]);
   }, [flow]);
+
+  useEffect(() => {
+    for (const layer of LAYERS) viewerRef.current?.setLayer?.(layer, layers[layer]);
+  }, [layers]);
 
   const selected = structures.find((s) => s.id === selectedId);
   const inspected = structures.find((s) => s.id === inspectedId);
@@ -373,31 +383,49 @@ export default function HeartViewport({
                 <Square aria-hidden="true" size={12} strokeWidth={2.25} />
                 <span>Rest</span>
               </button>
-              <div className="hx-flow" role="group" aria-label="Blood flow">
-                <span className="hx-flow-title">Blood flow</span>
-                {FLOW_GROUPS.map((group) => (
-                  <button
-                    key={group}
-                    type="button"
-                    aria-pressed={flow[group]}
-                    data-testid={`hx-flow-${group}`}
-                    onClick={() => setFlow((now) => ({ ...now, [group]: !now[group] }))}
-                  >
-                    {FLOW_LABELS[group]}
-                  </button>
-                ))}
-                {(flow.chambers || flow.coronary) && (
-                  <span className="hx-flow-key">
-                    <span className="hx-flow-dot hx-flow-dot--red" aria-hidden="true" />
-                    oxygenated <span className="hx-flow-dot hx-flow-dot--blue" aria-hidden="true" />
-                    deoxygenated
-                  </span>
-                )}
-              </div>
               <p className="hx-beat-phase" aria-live="off">
                 {beat.phase ? BEAT_PHASE_LABELS[beat.phase] : beat.status === "rest" ? "Resting pose" : "Paused"} · {BEAT.bpm} bpm, simplified
-                {(flow.chambers || flow.coronary) && "; flow paths constructed"}
+                {!inspectedId && (flow.chambers || flow.coronary) && "; flow paths constructed"}
               </p>
+              {!inspectedId && (
+                <>
+                  <div className="hx-flow" role="group" aria-label="Blood flow">
+                    <span className="hx-flow-title">Blood flow</span>
+                    {FLOW_GROUPS.map((group) => (
+                      <button
+                        key={group}
+                        type="button"
+                        aria-pressed={flow[group]}
+                        data-testid={`hx-flow-${group}`}
+                        onClick={() => setFlow((now) => ({ ...now, [group]: !now[group] }))}
+                      >
+                        {FLOW_LABELS[group]}
+                      </button>
+                    ))}
+                    {(flow.chambers || flow.coronary) && (
+                      <span className="hx-flow-key">
+                        <span className="hx-flow-dot hx-flow-dot--red" aria-hidden="true" />
+                        oxygenated <span className="hx-flow-dot hx-flow-dot--blue" aria-hidden="true" />
+                        deoxygenated
+                      </span>
+                    )}
+                  </div>
+                  <div className="hx-flow" role="group" aria-label="Layers">
+                    <span className="hx-flow-title">Layers</span>
+                    {LAYERS.map((layer) => (
+                      <button
+                        key={layer}
+                        type="button"
+                        aria-pressed={layers[layer]}
+                        data-testid={`hx-layer-${layer}`}
+                        onClick={() => setLayers((now) => ({ ...now, [layer]: !now[layer] }))}
+                      >
+                        {LAYER_LABELS[layer]}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
             </div>
           )}
           <div className="hx-controls" role="group" aria-label="View controls">

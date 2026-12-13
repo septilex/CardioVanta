@@ -213,6 +213,8 @@ export interface HeartViewer {
   setBeat?(change: { playing?: boolean; speed?: number; rest?: boolean }): void;
   /** Realism heart only: shows or hides one group of blood-flow particles (chambers and great vessels, or coronary). */
   setFlow?(group: "chambers" | "coronary", on: boolean): void;
+  /** Realism heart only: shows or hides the epicardial fat, or the coronary arteries and cardiac veins. */
+  setLayer?(layer: "fat" | "coronary", shown: boolean): void;
   dispose(): void;
 }
 
