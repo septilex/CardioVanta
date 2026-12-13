@@ -116,6 +116,8 @@ interface Part {
   transparent: boolean;
   /** Bounding sphere in its unlifted (anatomical) position, used to frame the structure for Inspect. */
   sphere: Sphere;
+  /** Realism heart: depth-only copies of the meshes, drawn before the x-ray shell so only its nearest layer shows. */
+  xrayDepth?: Mesh[];
 }
 
 export function supportsWebGL2(): boolean {
@@ -133,6 +135,9 @@ export function supportsWebGL2(): boolean {
 const GHOST_RENDER_ORDER = 100;
 /** While flow is shown the walls are a see-through shell, drawn in a fixed order after the particles. */
 const XRAY_RENDER_ORDER = 50;
+/** Interior structures that stay solid inside the x-ray shell (the septa belong to the shell). */
+const XRAY_SOLID = (s: { id: string; category: string }) =>
+  s.category === "valve" || (s.category === "internal" && !["interventricular-septum", "interatrial-septum", "fossa-ovalis"].includes(s.id));
 /** Which of the cycle's valve openings (beat.ts: cycle) drives each valve structure's "open" morph target. */
 const VALVE_OPENING: Record<string, "av" | "sl"> = {
   "mitral-valve": "av",
@@ -221,6 +226,8 @@ export class HeartViewerEngine implements HeartViewer {
   private xrayVessels = 0;
   /** The valve meshes that open and close with the beat (their first morph target is the open state). */
   private readonly valves: { mesh: Mesh; opening: "av" | "sl" }[] = [];
+  /** Shared depth-only material for the x-ray prepass (deformed by the beat like the tissue). */
+  private xrayDepthMaterial?: MeshBasicMaterial;
   /** Structure categories hidden by the realism heart's layer toggles. */
   private readonly hiddenCategories = new Set<string>();
   /** The realism heart's procedural detail maps (empty for the HRA heart). */
@@ -451,6 +458,7 @@ export class HeartViewerEngine implements HeartViewer {
     for (const material of this.warmMaterials.splice(0)) material.dispose();
     this.cut?.dispose();
     this.flow?.dispose();
+    this.xrayDepthMaterial?.dispose();
     this.idTarget?.dispose();
     this.outline?.dispose(); // its render targets, shaders and quad
     this.keyLight?.dispose(); // frees its shadow map
@@ -708,6 +716,35 @@ export class HeartViewerEngine implements HeartViewer {
       // The group is still at the origin here, so this is the structure's anatomical (unlifted) bounding sphere.
       const sphere = new Box3().setFromObject(group).getBoundingSphere(new Sphere());
       model.add(group);
+      // The x-ray shell (flow shown) is one see-through layer: a depth-only copy of the outer surfaces is drawn after
+      // the particles and the solid interior and just before the shell, so the shell shades only its nearest layer.
+      let xrayDepth: Mesh[] | undefined;
+      if (realism && this.beat && !XRAY_SOLID(structure)) {
+        if (!this.xrayDepthMaterial) {
+          const patch = beatPatch(this.beat.uniforms);
+          this.xrayDepthMaterial = new MeshBasicMaterial({
+            colorWrite: false,
+            transparent: true,
+            depthWrite: true,
+            side: FrontSide,
+            // a hair behind the shell, so the shell's own nearest layer always passes the depth test
+            polygonOffset: true,
+            polygonOffsetFactor: 1,
+            polygonOffsetUnits: 1,
+          });
+          this.xrayDepthMaterial.onBeforeCompile = (shader) => patch(shader);
+          this.xrayDepthMaterial.customProgramCacheKey = () => "xray-depth:beat";
+        }
+        xrayDepth = (group.children as Mesh[]).map((mesh) => {
+          const depth = new Mesh(mesh.geometry, this.xrayDepthMaterial!);
+          depth.name = `${mesh.name}:xray-depth`;
+          depth.visible = false;
+          depth.renderOrder = XRAY_RENDER_ORDER - 1;
+          depth.raycast = () => {};
+          model.add(depth);
+          return depth;
+        });
+      }
       // The group sits at the origin while not selected; stepParts() lifts it along `outward` while selected.
       const target: AnchorTarget = { id: structure.id, group, samples, home: new Vector3() };
       // Index k gets one exact 8-bit colour (pickId.ts); red alone held only 31 structures.
@@ -736,6 +773,7 @@ export class HeartViewerEngine implements HeartViewer {
         ghost: 0,
         transparent: false,
         sphere,
+        xrayDepth,
       });
     }
     this.scene.add(model);
@@ -1331,10 +1369,14 @@ export class HeartViewerEngine implements HeartViewer {
       // moves, and the interior (muscles, valves, chordae) drops out once faded: it would only cloud the view.
       overlay.ghost.value = part.ghost;
       const interior = part.structure.category === "internal" || part.structure.category === "valve";
-      // While flow is shown the outer surfaces are a fresnel x-ray shell over the streams; the valves and the muscle
-      // inside stay solid, so the valves can be seen opening and closing.
+      // While flow is shown the walls (septa included) are a fresnel x-ray shell over the streams; the valves and the
+      // muscle inside stay solid, so the valves can be seen opening and closing.
       const vessel = part.structure.category === "coronary-artery" || part.structure.category === "cardiac-vein";
-      xray = interior ? 0 : vessel ? this.xrayVessels : this.xray;
+      xray = XRAY_SOLID(part.structure) ? 0 : vessel ? this.xrayVessels : this.xray;
+      for (const depth of part.xrayDepth ?? []) {
+        depth.visible = xray > 0 && part.group.visible;
+        depth.position.copy(part.group.position);
+      }
       overlay.xray.value = xray;
       const order = this.idOrder.indexOf(part.structure.id);
       for (const mesh of part.group.children as Mesh[]) {
