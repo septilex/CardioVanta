@@ -540,6 +540,20 @@
   animation: none;
 }
 
+/* Kept to one line inside the viewer (the script sets max-width); a long name ends in an ellipsis. */
+.ux-tag--sel > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ux-tag--sel .ux-tag-hint {
+  flex: none;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
 .ux-tag-hint {
   display: none;
   font-size: 11px;
@@ -615,6 +629,30 @@
 .ux-provenance {
   left: 16px;
   bottom: 16px;
+}
+
+.ux-touch-help {
+  display: none;
+}
+
+/* Rows that scroll sideways fade at an edge with more beyond it. */
+[data-scroll-hint][data-more-end] {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+}
+
+[data-scroll-hint][data-more-start] {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 40px);
+  mask-image: linear-gradient(to right, transparent, #000 40px);
+}
+
+[data-scroll-hint][data-more-start][data-more-end] {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 40px, #000 calc(100% - 40px), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 40px, #000 calc(100% - 40px), transparent);
+}
+
+.ux-row-arrow {
+  display: none;
 }
 
 .ux-overlay {
@@ -725,6 +763,40 @@
 
 .ux-thumb[aria-pressed="true"] span {
   color: var(--ux-text);
+}
+
+.ux-notice {
+  position: absolute;
+  left: 50%;
+  top: 58px;
+  transform: translateX(-50%);
+  z-index: 6;
+  width: min(440px, calc(100% - 24px));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(226, 66, 92, 0.5);
+  background: rgba(20, 12, 15, 0.92);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+}
+
+.ux-notice p {
+  margin: 0;
+  font-size: 13.5px;
+}
+
+.ux-notice div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ux-notice .ux-btn {
+  height: 34px;
+  font-size: 13px;
 }
 
 /* ─── Right panel ─── */
@@ -1184,6 +1256,47 @@
   font-weight: 600;
 }
 
+.ux-geometry {
+  margin-top: 14px;
+  padding: 10px 12px 8px;
+  border-radius: 10px;
+  border: 1px dashed var(--ux-line-strong);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.ux-geometry h4 {
+  margin: 0;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ux-muted);
+}
+
+.ux-facts--model {
+  margin-top: 6px;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.ux-facts--model span {
+  color: var(--ux-muted);
+}
+
+.ux-geometry .ux-fine {
+  margin: 8px 0 0;
+}
+
+.ux-proximity-note {
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  border-left: 2px solid var(--ux-red);
+  background: rgba(226, 66, 92, 0.06);
+  font-size: 12.5px;
+  color: var(--ux-text);
+}
+
 .ux-refs {
   margin: 8px 0 0;
   padding-left: 18px;
@@ -1337,7 +1450,7 @@
 
 @media (max-width: 860px) {
   .ux {
-    --ux-top-h: 56px;
+    --ux-top-h: 96px;
     height: auto;
     min-height: 100dvh;
   }
@@ -1347,10 +1460,87 @@
     padding: 0 14px;
   }
 
-  .ux-topnav,
-  .ux-top-cta,
-  .ux-search kbd {
+  .ux-search kbd,
+  .ux-top-cta span {
     display: none;
+  }
+
+  /* The top bar wraps: brand, search and Assessment on the first row, the section links scrolling on the second. */
+  .ux-top {
+    flex-wrap: wrap;
+    height: auto;
+    row-gap: 6px;
+    padding-top: 8px;
+    padding-bottom: 6px;
+  }
+
+  .ux-top-cta {
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .ux-topnav {
+    order: 3;
+    width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .ux-topnav .ux-soon {
+    display: inline;
+  }
+
+  .ux-topnav-item {
+    flex: none;
+    height: 32px;
+    padding: 0 10px;
+    font-size: 13px;
+  }
+
+  .ux-side nav {
+    position: relative;
+  }
+
+  .ux-row-arrow {
+    position: absolute;
+    top: 50%;
+    z-index: 2;
+    width: 30px;
+    height: 30px;
+    margin-top: -15px;
+    border-radius: 50%;
+    border: 1px solid var(--ux-line-strong);
+    background: rgba(20, 14, 17, 0.92);
+    color: var(--ux-text);
+    place-items: center;
+  }
+
+  .ux-row-arrow--start {
+    left: -4px;
+  }
+
+  .ux-row-arrow--end {
+    right: -4px;
+  }
+
+  .ux-sections[data-more-start] ~ .ux-row-arrow--start,
+  .ux-sections[data-more-end] ~ .ux-row-arrow--end {
+    display: grid;
+  }
+
+  .ux-touch-help {
+    display: block;
+    position: absolute;
+    left: 14px;
+    bottom: 14px;
+    max-width: calc(100% - 170px);
+    margin: 0;
+    font-size: 11.5px;
+    line-height: 1.35;
+    color: var(--ux-muted);
+    pointer-events: none;
   }
 
   .ux-search {

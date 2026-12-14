@@ -36,6 +36,12 @@ const ref = (key) => {
   return `${r.title} — ${r.url}`;
 };
 
+const source = (key) => {
+  const r = refs.sources[key];
+  if (!r) throw new Error(`unknown reference ${key}`);
+  return { title: r.title, url: r.url };
+};
+
 const structures = [];
 const missing = [];
 const displayCorrections = [];
@@ -83,7 +89,10 @@ for (const [id, s] of Object.entries(registry.structures)) {
     colour: TINT[s.tissue] ?? "#8a5a50",
     layer: s.layer,
     description: d ? d.text : null,
-    descriptionSource: d ? { title: refs.sources[d.ref].title, url: refs.sources[d.ref].url } : null,
+    descriptionSource: d ? source(d.refs?.[0] ?? d.ref) : null,
+    // A CardioVanta summary cites every page its facts were checked on; an excerpt cites the one page it is from.
+    descriptionWording: d ? d.wording ?? "excerpt" : null,
+    descriptionSources: d ? (d.refs ?? [d.ref]).map(source) : null,
   });
 }
 if (missing.length) console.warn("registry ids without a mesh (left out):", missing.join(", "));

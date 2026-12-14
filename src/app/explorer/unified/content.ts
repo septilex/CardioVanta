@@ -143,7 +143,7 @@ export const INFO_TABS: { id: InfoTab; label: string; short?: string }[] = [
   { id: "overview", label: "Overview" },
   { id: "anatomy", label: "Anatomy" },
   { id: "blood-supply", label: "Blood Supply" },
-  { id: "relations", label: "Relations" },
+  { id: "relations", label: "Mesh proximity", short: "Proximity" },
   { id: "clinical", label: "Clinical Relevance", short: "Clinical" },
 ];
 
@@ -176,11 +176,20 @@ export function contactsOf(id: string): AnatomyStructure[] {
     .filter((s): s is AnatomyStructure => !!s);
 }
 
-/** Measurements taken on this model (docs/heart-anatomy-v3/CHECKLIST.md), not textbook values. */
+/**
+ * Geometry measured on this 3D mesh (docs/heart-anatomy-v3/CHECKLIST.md). These describe the teaching model, not a
+ * patient or a physiological normal, and the interface always shows them apart from anatomical facts.
+ */
 export const MODEL_MEASUREMENTS: Record<string, { label: string; value: string }[]> = {
-  "left-ventricle": [{ label: "Free-wall thickness (median, this model)", value: "9.0 mm" }],
-  "right-ventricle": [{ label: "Free-wall thickness (median, this model)", value: "3.4 mm" }],
+  "left-ventricle": [{ label: "Mesh free-wall thickness (median)", value: "9.0 mm" }],
+  "right-ventricle": [{ label: "Mesh free-wall thickness (median)", value: "3.4 mm" }],
 };
+
+export const MODEL_GEOMETRY_NOTE =
+  "Measured on this composite 3D mesh. These describe the teaching model, not physiological or clinical values.";
+
+export const PROXIMITY_NOTE =
+  "Mesh proximity in this composite model, not an established anatomical relationship: parts can come within 0.5 mm here because of how the model was built, and true anatomical relations are not listed.";
 
 /** Every structure has a rendered thumbnail of its Inspect view (public/explorer/thumbs/<id>.png). */
 export const thumbOf = (id: string) => `/explorer/thumbs/${id}.png`;

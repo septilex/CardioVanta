@@ -69,6 +69,8 @@ const CLICK_SLOP_PX = 5;
 const SETTLE_MS = 280;
 /** Home framing: distance as a multiple of the one that just fits the heart's (loose) bounding sphere. */
 const HOME_FIT = 0.86;
+/** Margin around a cut's kept geometry when the camera frames it. */
+const CUT_FIT = 1.15;
 const KEY_ROTATE = Math.PI / 18;
 const ZOOM_STEP = 0.8;
 const MAX_PIXELS = 2_600_000;
@@ -383,14 +385,67 @@ export class HeartViewerEngine implements HeartViewer {
     }
     this.fourChamber = want;
     this.container.dataset.cut = want ? plane! : "none";
-    if (want) {
-      const fc = this.cutFrame();
-      const target = new Vector3(...fc.targetM);
-      this.moveCamera(
-        { target, spherical: new Spherical().setFromVector3(new Vector3(...fc.normal).multiplyScalar(fc.distanceM)) },
-        DIRECTOR.inspectMs
-      );
+    if (want) this.moveCamera(this.cutPose(this.cutFrame()), DIRECTOR.inspectMs);
+    this.requestRender();
+  }
+
+  /**
+   * Looks straight at a whole-heart cut with everything the cut leaves inside the view. The kept half of every shown
+   * structure (sampled vertices on the far side of the plane) is measured in the camera's own right/up axes, and the
+   * camera backs off until that extent fits the viewport at its current aspect, so a tall phone viewer frames the same
+   * section as a wide desktop one. Nothing is hidden or moved; only the camera changes.
+   */
+  private cutPose(fc: CutFrame): CameraPose {
+    const n = new Vector3(...fc.normal).normalize();
+    const point = new Vector3(...fc.pointM);
+    const fallback = { target: new Vector3(...fc.targetM), spherical: new Spherical().setFromVector3(n.clone().multiplyScalar(fc.distanceM)) };
+    // The camera's right and up axes when it looks along -n with the world up (OrbitControls keeps Y up).
+    const right = new Vector3(0, 1, 0).cross(n);
+    if (right.lengthSq() < 1e-8) right.set(1, 0, 0);
+    right.normalize();
+    const up = n.clone().cross(right).normalize();
+    let minR = Infinity;
+    let maxR = -Infinity;
+    let minU = Infinity;
+    let maxU = -Infinity;
+    const p = new Vector3();
+    for (const part of this.parts.values()) {
+      if (!part.group.visible) continue;
+      part.group.updateWorldMatrix(true, false);
+      for (const sample of part.samples) {
+        p.copy(sample).applyMatrix4(part.group.matrixWorld).sub(point);
+        if (p.dot(n) > 0) continue; // on the removed side
+        const r = p.dot(right);
+        const u = p.dot(up);
+        if (r < minR) minR = r;
+        if (r > maxR) maxR = r;
+        if (u < minU) minU = u;
+        if (u > maxU) maxU = u;
+      }
     }
+    if (!Number.isFinite(minR) || !Number.isFinite(minU)) return fallback;
+    const target = point.clone().addScaledVector(right, (minR + maxR) / 2).addScaledVector(up, (minU + maxU) / 2);
+    const halfV = ((FOV / 2) * Math.PI) / 180;
+    const halfH = Math.atan(Math.tan(halfV) * Math.max(this.camera.aspect, 0.1));
+    // Measured at the plane; the kept geometry lies beyond it, so it appears no larger than this.
+    const distance = Math.max((maxR - minR) / 2 / Math.tan(halfH), (maxU - minU) / 2 / Math.tan(halfV)) * CUT_FIT;
+    return { target, spherical: new Spherical().setFromVector3(n.clone().multiplyScalar(distance)) };
+  }
+
+  /**
+   * Turns toward a structure and frames it with some of the heart around it (search). The view swings mostly to the
+   * structure's own side of the heart, keeping part of the current direction so the student keeps their bearings. A
+   * cut keeps its own view and Inspect keeps its framing; the caller checks the result with the selection anchor.
+   */
+  focus(id: string): void {
+    const part = this.parts.get(id);
+    if (!part || !this.controls || !this.bounds || this.inspectedId || this.fourChamber) return;
+    const current = this.viewDirection().normalize();
+    const side = part.sphere.center.clone().sub(this.bounds.center);
+    const direction = side.lengthSq() > 1e-10 ? side.normalize().multiplyScalar(0.7).add(current.multiplyScalar(0.3)) : current;
+    // Enough of the heart around it to keep bearings, never further out than the whole-heart view.
+    const radius = Math.min(Math.max(part.sphere.radius * 1.6, this.bounds.radius * 0.55), this.bounds.radius * HOME_FIT);
+    this.moveCamera(framePose(part.sphere.center, radius, direction, FOV, this.camera.aspect, 1), DIRECTOR.inspectMs);
     this.requestRender();
   }
 

@@ -56,7 +56,7 @@ The old `HeartExplorer` components and the v1/v2 assets are untouched. They are 
   - No new OpenStax text was added.
   - Blood Supply and Clinical Relevance show "pending" instead.
   - Options: keep the descriptions under BY-NC-SA terms, replace them, or seek permission.
-- **Visible Heart Lab atlas.** 15 descriptions cite it. Its licence has not been confirmed.
+- **Visible Heart Lab atlas.** 15 descriptions quote it. The atlas page footer reads "© 2026 Regents of the University of Minnesota. All rights reserved." No licence or terms of use is linked, so these quotes are not covered by an open licence either.
 - **The other 44 structures** have no description and show "Description pending".
 
 ## Step 4: design space kept
@@ -76,10 +76,59 @@ The old `HeartExplorer` components and the v1/v2 assets are untouched. They are 
 - **Mobile journey at 390×844:** the same journey. Page width is 390 px.
 - **Checks:** `tsc` clean except the known Prisma errors. ESLint is clean on changed files. Jest passes: the heart suites, navigation, page and the new content test.
 
+## Final review fixes
+
+These are targeted corrections from the Slice 1 review. The interface was not redesigned; no anatomy and no modes were added.
+
+**Mobile**
+- The label size threshold now scales with the viewer. All seven overview labels, including the Aorta, appear at 390×844.
+- The selected-structure label is capped to the viewer's width and kept on one line, ending in an ellipsis if needed. The long hidden-structure text moved into a notice that fits the viewer. Nothing runs past the left edge.
+- Sideways scrolling rows fade at any edge with more content: top links, sections, modes, info tabs and the strip. The section row also gets arrows on phones.
+- Nothing important is hidden on phones any more. The top links (Explore, and Learn, Cases and AI Assistant marked Soon) and Assessment stay visible, and a touch-gesture hint replaces the mouse legend.
+
+**Cross-Section**
+- The cut camera is fitted to what the cut leaves. It measures the kept half of every shown structure along the camera's own axes and backs off until that fits the viewer at its aspect. The whole short-axis section now fits on desktop and phone.
+- Only the camera changed. Vessel openings and remaining geometry defects show as before.
+
+**Search and selection**
+- A search pick turns the camera toward the structure's side of the heart and frames it with some context. This is never further out than the whole-heart view.
+- If the selected structure is hidden, outside the view or not on the current cut, a notice says so. It offers Inspect it, plus Turn to it, or Show in whole heart when a cut is active. The label carries a short "hidden" / "not on this cut" tag. Nothing is selected silently.
+
+**Anatomical content**
+- **Septum.** The interventricular septum now has a fuller explanation in CardioVanta's own words. It covers the muscular and membranous parts, why it is thicker than the interatrial septum, that it is normally closed after it forms, and ventricular septal defect.
+  - Each fact was checked on Wikipedia (Interventricular septum) and OpenStax 19.1. No sentence is copied.
+  - The panel says "CardioVanta summary; facts checked on …". Every other description still says "Quoted from …".
+  - The claim that the conduction bundle runs through the septum was not confirmed on either page, so it is left out.
+- **Model geometry.** Mesh wall thickness and mesh neighbours now sit in a separate "Model geometry" box. It states that these describe the teaching mesh, not physiological or clinical values.
+- **Mesh proximity.** The Relations tab is renamed "Mesh proximity". It states that it shows mesh surfaces within 0.5 mm, not established anatomical relationships.
+
+**Build pipeline**
+- `references.json` gained the Wikipedia source and a `wording` field.
+- `manifest.mjs` now writes `descriptionWording` and `descriptionSources`. The manifest was regenerated from the unchanged work GLB (same SHA-256 `fced255b4b82…`). Only the septum entry differs.
+
+Screenshots: `screens/review-desktop-*` and `screens/review-mobile-*`.
+
+## Project history (checked before this pass)
+
+```
+* (this commit) fix(explorer): Slice 1 review fixes          (feature/explorer-redesign)
+* b486d77      docs(explorer): Slice 1 checklist, progress, before/after screenshots
+* c7de8a6      feat(explorer): unified Heart Explorer on the one canonical v3 heart
+* 3db4ec2      fix(heart-anatomy-v3): defect fixes …       (feature/heart-anatomy-v3, backup/heart-anatomy-v3-fixes-2026-12-14)
+* 888b87a      docs(heart-anatomy-v3): checklist, sources, report and review screenshots
+* 46f5c8b      feat(heart-anatomy-v3): constructed structures for layers 1, 2 and 5-12, cited descriptions
+```
+
+- `feature/explorer-redesign` was branched from `3db4ec2`, so the Session 1 fixes are in its history unchanged. `git merge-base --is-ancestor 3db4ec2 HEAD` confirms this.
+- Between `3db4ec2` and the two Slice 1 commits, the GLB, the v3 manifest and the Blender scripts are identical. The only engine change is the additive `onView` and `locate`.
+- Nothing was merged, rebased, reset, cherry-picked or pushed.
+- `next-env.d.ts` is modified in the working tree and has never been committed. Next.js rewrote its two type imports from `./.next/types/…` to `./.next/dev/types/…` when the dev server ran.
+
 ## Known gaps
 
-- Labels for small or distant structures are left out (fewer than 900 px). On a phone this drops the Aorta label.
-- The short-axis cut is framed too close, and the heart is cropped on narrow viewports.
-- The sidebar highlights the section being browsed, not the section of the selected structure.
+- Labels for structures covering a very small part of the viewer are still left out.
+- Search framing turns toward the structure's side of the heart. Internal structures stay hidden behind the walls, so the notice offers Inspect.
+- The sidebar highlights the section being browsed. A search pick moves it to the structure's section; a model click does not.
 - Rotation and zoom sensitivity are unchanged from the old Explorer.
 - Bookmark is not built.
+- The Next.js dev badge overlaps the mobile layout in development only.

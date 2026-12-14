@@ -1,5 +1,5 @@
 {
- "_note": "Descriptions are verbatim excerpts (at most 125 characters, cut at clause boundaries and marked with an ellipsis) from the pages named in 'sources', read on 2026-12-13. Structures without an entry show 'Description pending'.",
+ "_note": "Descriptions are verbatim excerpts (at most 125 characters, cut at clause boundaries and marked with an ellipsis) from the pages named in 'sources', read on 2026-12-13. Structures without an entry show 'Description pending'. Entries marked \"wording\": \"cardiovanta\" are not excerpts: they are written in CardioVanta's own words from facts checked on every page listed in their \"refs\" (read 2026-12-14); no sentence is copied.",
  "sources": {
   "openstax191": {
    "title": "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0)",
@@ -76,6 +76,10 @@
   "vhl-tricuspid": {
    "title": "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Tricuspid Valve",
    "url": "https://www.vhlab.umn.edu/atlas/right-atrium/tricuspid-valve/index.shtml"
+  },
+  "wikipedia-ivs": {
+   "title": "Wikipedia, Interventricular septum (facts checked; no text copied)",
+   "url": "https://en.wikipedia.org/wiki/Interventricular_septum"
   }
  },
  "descriptions": {
@@ -100,8 +104,12 @@
    "ref": "openstax191"
   },
   "interventricular-septum": {
-   "text": "Between the two ventricles is a second septum known as the interventricular septum.",
-   "ref": "openstax191"
+   "text": "The wall between the left and right ventricles. Most of it is thick muscle; a much smaller upper part is thin and membranous (a separate structure in this model). Because the ventricles develop far higher pressure than the atria, it is much thicker than the interatrial septum. Unlike the interatrial septum, it is normally closed once it forms before birth; a hole in it is a ventricular septal defect.",
+   "refs": [
+    "wikipedia-ivs",
+    "openstax191"
+   ],
+   "wording": "cardiovanta"
   },
   "ascending-aorta": {
    "text": "…pumps oxygenated blood into the aorta and on to the many branches of the systemic circuit…",

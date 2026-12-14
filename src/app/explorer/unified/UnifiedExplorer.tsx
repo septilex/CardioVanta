@@ -29,7 +29,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { INITIAL_EXPLORER_STATE, explorerReducer } from "../../../lib/explorer/explorerState";
-import type { CutPlane, ViewerLayer, ViewerState } from "../../../lib/explorer/types";
+import type { AnatomyStructure, AnchorState, CutPlane, ViewerLayer, ViewerState } from "../../../lib/explorer/types";
 import type { CanonicalViewportProps } from "./CanonicalViewport";
 import {
   BY_ID,
@@ -40,8 +40,10 @@ import {
   LAYER_DEFS,
   LAYER_OF_CATEGORY,
   MANIFEST,
+  MODEL_GEOMETRY_NOTE,
   MODEL_MEASUREMENTS,
   MODES,
+  PROXIMITY_NOTE,
   SECTIONS,
   SECTION_OF_CATEGORY,
   STRUCTURES,
@@ -129,10 +131,39 @@ export function UnifiedExplorer() {
   const [toast, setToast] = useState<string | null>(null);
   const [fullscreen, setFullscreen] = useState(false);
   const [soonNote, setSoonNote] = useState<string | null>(null);
+  const [focusRequest, setFocusRequest] = useState<{ id: string; n: number } | null>(null);
+  const [visibility, setVisibility] = useState<{ id: string; state: AnchorState } | null>(null);
+  const onVisibility = useCallback((id: string, state: AnchorState) => setVisibility({ id, state }), []);
   const reducedMotion = useReducedMotion();
   const rootRef = useRef<HTMLDivElement>(null);
   const stripRef = useRef<HTMLDivElement>(null);
   const stageWrapRef = useRef<HTMLDivElement>(null);
+  const sectionsRef = useRef<HTMLUListElement>(null);
+
+  // Rows that scroll sideways fade (and on a phone show arrows) at any edge with more to see.
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const rows = [...root.querySelectorAll<HTMLElement>("[data-scroll-hint]")];
+    const update = () => {
+      for (const row of rows) {
+        const more = row.scrollWidth - row.clientWidth > 2;
+        row.toggleAttribute("data-more-start", more && row.scrollLeft > 2);
+        row.toggleAttribute("data-more-end", more && row.scrollLeft < row.scrollWidth - row.clientWidth - 2);
+      }
+    };
+    update();
+    const resize = new ResizeObserver(update);
+    for (const row of rows) {
+      row.addEventListener("scroll", update, { passive: true });
+      resize.observe(row);
+      for (const child of row.children) resize.observe(child);
+    }
+    return () => {
+      resize.disconnect();
+      for (const row of rows) row.removeEventListener("scroll", update);
+    };
+  });
 
   /** On a phone the panel sits below the model: after Inspect or a cut, bring the model back into view. */
   const showModel = useCallback(() => {
@@ -271,19 +302,36 @@ export function UnifiedExplorer() {
     }
   };
 
+  /** A search result is selected, then the camera turns toward it; if it still cannot be seen, the notice offers a way in. */
+  const pickFromSearch = (id: string) => {
+    select(id);
+    setSection(SECTION_OF_CATEGORY[BY_ID.get(id)!.category]);
+    setFocusRequest((now) => ({ id, n: (now?.n ?? 0) + 1 }));
+    showModel();
+  };
+
+  const showInWholeHeart = (id: string) => {
+    chooseMode("3d");
+    setFocusRequest((now) => ({ id, n: (now?.n ?? 0) + 1 }));
+  };
+
+  const inCut = mode === "cross-section" && !!cut && !inspectedId;
+  const selVisibility = visibility && visibility.id === selectedId && !inspectedId ? visibility.state : null;
+  const unseen = selVisibility === "occluded" || selVisibility === "unavailable";
+
   const crumbSection = selected ? SECTIONS.find((s) => s.id === SECTION_OF_CATEGORY[selected.category])! : sectionDef;
   // Known only in the browser; the server renders without the control, so hydration matches.
   const fullscreenSupported = useSyncExternalStore(noSubscribe, fullscreenAvailable, () => false);
 
   return (
     <div className="ux" ref={rootRef} data-inspecting={!!inspectedId} data-selected-id={selectedId ?? ""}>
-      <TopBar onPick={(id) => { select(id); setSection(SECTION_OF_CATEGORY[BY_ID.get(id)!.category]); }} onSoon={setSoonNote} />
+      <TopBar onPick={pickFromSearch} onSoon={setSoonNote} />
 
       <div className="ux-body">
         <aside className="ux-side" aria-label="Heart Explorer navigation">
           <h1 className="ux-side-title">Heart Explorer</h1>
           <nav aria-label="Anatomy">
-            <ul className="ux-sections">
+            <ul className="ux-sections" data-scroll-hint ref={sectionsRef}>
               {SECTIONS.map((s) => {
                 const Icon = SECTION_ICONS[s.id];
                 return (
@@ -303,6 +351,12 @@ export function UnifiedExplorer() {
                 );
               })}
             </ul>
+            <button type="button" className="ux-row-arrow ux-row-arrow--start" aria-label="Scroll sections left" onClick={() => sectionsRef.current?.scrollBy({ left: -200, behavior: "smooth" })}>
+              <ChevronLeft aria-hidden="true" size={16} />
+            </button>
+            <button type="button" className="ux-row-arrow ux-row-arrow--end" aria-label="Scroll sections right" onClick={() => sectionsRef.current?.scrollBy({ left: 200, behavior: "smooth" })}>
+              <ChevronRight aria-hidden="true" size={16} />
+            </button>
           </nav>
           {section === "layers" && (
             <div className="ux-layer-box" role="group" aria-label="Layers">
@@ -344,7 +398,31 @@ export function UnifiedExplorer() {
               onSelect={select}
               onInspect={inspect}
               onState={setViewerState}
+              focusRequest={focusRequest}
+              onVisibility={onVisibility}
             />
+            {selected && unseen && (
+              <div className="ux-notice" role="status" data-testid="ux-unseen">
+                <p>
+                  <strong>{shortName(selected)}</strong>{" "}
+                  {inCut
+                    ? "is not visible on this cut."
+                    : selVisibility === "unavailable"
+                      ? "is outside the current view."
+                      : "is hidden behind other structures from this angle."}
+                </p>
+                <div>
+                  <button type="button" className="ux-btn ux-btn--primary" onClick={() => inspect(selected.id)}>
+                    <Eye aria-hidden="true" size={15} /> Inspect it
+                  </button>
+                  {inCut ? (
+                    <button type="button" className="ux-btn" onClick={() => showInWholeHeart(selected.id)}>Show in whole heart</button>
+                  ) : (
+                    <button type="button" className="ux-btn" onClick={() => setFocusRequest((now) => ({ id: selected.id, n: (now?.n ?? 0) + 1 }))}>Turn to it</button>
+                  )}
+                </div>
+              </div>
+            )}
             {inspectedId && selected && (
               <button type="button" className="ux-back" onClick={exitInspect} title="Return to the whole heart (Escape)">
                 <ArrowLeft aria-hidden="true" size={15} strokeWidth={2} />
@@ -355,13 +433,14 @@ export function UnifiedExplorer() {
               <p className="ux-stage-chip">Cross-section · {CUTS.find((c) => c.id === cut)!.label}</p>
             )}
             <p className="ux-provenance">BodyParts3D heart (CC BY 4.0) · constructed parts marked</p>
+            <p className="ux-touch-help">Drag to turn · pinch to zoom · tap a part to select it</p>
           </div>
 
           <div className="ux-strip" aria-label={`${sectionDef.label} structures`}>
             <button type="button" className="ux-strip-arrow" aria-label="Scroll left" onClick={() => stripRef.current?.scrollBy({ left: -320, behavior: "smooth" })}>
               <ChevronLeft aria-hidden="true" size={18} />
             </button>
-            <div className="ux-strip-track" ref={stripRef}>
+            <div className="ux-strip-track" ref={stripRef} data-scroll-hint>
               {strip.map((s) => (
                 <button
                   key={s.id}
@@ -412,11 +491,7 @@ export function UnifiedExplorer() {
                   ? selected.description ?? "Description pending: no reference cleared for CardioVanta covers this structure yet."
                   : "One teaching model of the adult heart, inside and out. Select any structure in the model, the strip or search, then Inspect it in place."}
               </p>
-              {selected?.description && selected.descriptionSource && (
-                <a className="ux-cite" href={selected.descriptionSource.url} target="_blank" rel="noreferrer">
-                  {selected.descriptionSource.title.replace(/\s*\(CC BY 4\.0\)$/, "")}
-                </a>
-              )}
+              {selected?.description && <DescriptionSources s={selected} compact />}
             </div>
             <div className="ux-panel-actions">
               <button type="button" onClick={share} aria-label="Copy a link to this view" title="Copy a link to this view">
@@ -430,7 +505,7 @@ export function UnifiedExplorer() {
             </div>
           </header>
 
-          <div className="ux-modes" role="tablist" aria-label="View mode">
+          <div className="ux-modes" role="tablist" aria-label="View mode" data-scroll-hint>
             {MODES.map((m) => {
               const Icon = MODE_ICONS[m.id];
               return (
@@ -511,7 +586,7 @@ export function UnifiedExplorer() {
               )}
 
               <div className="ux-card ux-info">
-                <div className="ux-info-tabs" role="tablist" aria-label="Information">
+                <div className="ux-info-tabs" role="tablist" aria-label="Information" data-scroll-hint>
                   {INFO_TABS.map((t) => (
                     <button key={t.id} type="button" role="tab" aria-selected={info === t.id} data-info={t.id} onClick={() => setInfo(t.id)} title={t.short ? t.label : undefined} aria-label={t.short ? t.label : undefined}>
                       {t.short ? (
@@ -608,7 +683,7 @@ function TopBar({ onPick, onSoon }: { onPick(id: string): void; onSoon(note: str
         <HeartPulse aria-hidden="true" size={22} strokeWidth={2} />
         <span>CardioVanta</span>
       </Link>
-      <nav className="ux-topnav" aria-label="Sections">
+      <nav className="ux-topnav" aria-label="Sections" data-scroll-hint>
         <span className="ux-topnav-item is-active" aria-current="page">
           <Box aria-hidden="true" size={15} /> Explore
         </span>
@@ -659,8 +734,8 @@ function TopBar({ onPick, onSoon }: { onPick(id: string): void; onSoon(note: str
           </ul>
         )}
       </div>
-      <Link href="/assessment" className="ux-top-cta">
-        <Link2 aria-hidden="true" size={15} /> Assessment
+      <Link href="/assessment" className="ux-top-cta" aria-label="Assessment">
+        <Link2 aria-hidden="true" size={15} /> <span>Assessment</span>
       </Link>
     </header>
   );
@@ -676,6 +751,34 @@ function SoonCard({ icon: Icon, title, text }: { icon: LucideIcon; title: string
       </div>
       <p>{text}</p>
     </div>
+  );
+}
+
+const sourceTitle = (title: string) => title.replace(/\s*\(CC BY 4\.0\)$/, "");
+
+/** Where a description comes from: a quoted excerpt, or CardioVanta's own wording of facts checked on each page listed. */
+function DescriptionSources({ s, compact = false }: { s: AnatomyStructure; compact?: boolean }) {
+  if (!s.description) return null;
+  const sources = s.descriptionSources ?? (s.descriptionSource ? [s.descriptionSource] : []);
+  if (!sources.length) return null;
+  const own = s.descriptionWording === "cardiovanta";
+  if (compact && !own)
+    return (
+      <a className="ux-cite" href={sources[0].url} target="_blank" rel="noreferrer">
+        {sourceTitle(sources[0].title)}
+      </a>
+    );
+  return (
+    <p className={compact ? "ux-cite" : "ux-fine"}>
+      {own ? "CardioVanta summary; facts checked on " : "Quoted from "}
+      {sources.map((src, i) => (
+        <span key={src.url}>
+          {i > 0 && (i === sources.length - 1 ? " and " : ", ")}
+          <a href={src.url} target="_blank" rel="noreferrer">{sourceTitle(src.title).replace(/\s*\(facts checked; no text copied\)$/, "")}</a>
+        </span>
+      ))}
+      .
+    </p>
   );
 }
 
@@ -704,14 +807,21 @@ function InfoBody({ tab, id, onPick }: { tab: InfoTab; id: string | null; onPick
     return (
       <div className="ux-info-text">
         <p>{s.description ?? "Description pending: no reference cleared for CardioVanta covers this structure yet."}</p>
-        <ul className="ux-facts">
+        <DescriptionSources s={s} />
+        <ul className="ux-facts" aria-label="Structure">
           <li><span>Type</span><strong>{CATEGORY_NAMES[s.category]}</strong></li>
           <li><span>Shape</span><strong>{s.source === "constructed" ? "Constructed" : "BodyParts3D"}</strong></li>
-          {measures.map((m) => (
-            <li key={m.label}><span>{m.label}</span><strong>{m.value}</strong></li>
-          ))}
-          <li><span>Touches in this model</span><strong>{contactsOf(s.id).length}</strong></li>
         </ul>
+        <section className="ux-geometry" aria-label="Model geometry">
+          <h4>Model geometry</h4>
+          <ul className="ux-facts ux-facts--model">
+            {measures.map((m) => (
+              <li key={m.label}><span>{m.label}</span><strong>{m.value}</strong></li>
+            ))}
+            <li><span>Mesh neighbours within 0.5 mm</span><strong>{contactsOf(s.id).length}</strong></li>
+          </ul>
+          <p className="ux-fine">{MODEL_GEOMETRY_NOTE}</p>
+        </section>
       </div>
     );
   if (tab === "anatomy") {
@@ -740,7 +850,7 @@ function InfoBody({ tab, id, onPick }: { tab: InfoTab; id: string | null; onPick
       <div className="ux-info-text">
         {near.length ? (
           <>
-            <p>In this model, {shortName(s).toLowerCase()} touches:</p>
+            <p>Mesh surfaces within 0.5 mm of the {shortName(s).toLowerCase()} in this model:</p>
             <ul className="ux-chips">
               {near.slice(0, 14).map((n) => (
                 <li key={n.id}>
@@ -750,8 +860,9 @@ function InfoBody({ tab, id, onPick }: { tab: InfoTab; id: string | null; onPick
             </ul>
           </>
         ) : (
-          <p>No other structure touches it in this model.</p>
+          <p>No other mesh comes within 0.5 mm of it in this model.</p>
         )}
+        <p className="ux-proximity-note">{PROXIMITY_NOTE}</p>
         <p className="ux-fine">{CONTACT_METHOD}</p>
       </div>
     );

@@ -54,6 +54,9 @@ export interface AnatomyStructure {
   description?: string | null;
   /** Anatomy v3: the reference the description is taken from. */
   descriptionSource?: { title: string; url: string } | null;
+  /** Anatomy v3: "excerpt" (quoted from descriptionSource) or "cardiovanta" (CardioVanta's wording of facts checked on every page in descriptionSources). */
+  descriptionWording?: "excerpt" | "cardiovanta" | null;
+  descriptionSources?: { title: string; url: string }[] | null;
 }
 
 /**
@@ -284,6 +287,8 @@ export interface HeartViewer {
    * nearest the middle of its visible area), or nothing when no part of it is visible. One ID render; call at rest.
    */
   locate?(ids: string[]): StructureLocation[];
+  /** Turns the camera toward a structure and frames it in the whole heart (ignored in a cut or while inspecting). */
+  focus?(id: string): void;
   /** Review tooling: puts the camera exactly at `positionM` looking at `targetM` (model metres). */
   setCamera?(targetM: [number, number, number], positionM: [number, number, number]): void;
   dispose(): void;

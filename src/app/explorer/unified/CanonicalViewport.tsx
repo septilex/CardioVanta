@@ -3,7 +3,7 @@
 import { Layers3, RotateCcw, ZoomIn, ZoomOut } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createHeartViewer } from "../../../lib/explorer/engine/HeartViewerEngine";
-import type { CutPlane, HeartViewer, LabelAnchor, StructureLocation, ViewerLayer, ViewerState } from "../../../lib/explorer/types";
+import type { AnchorState, CutPlane, HeartViewer, LabelAnchor, StructureLocation, ViewerLayer, ViewerState } from "../../../lib/explorer/types";
 import { BY_ID, MANIFEST, OVERVIEW_LABELS, STRUCTURES, shortName } from "./content";
 
 export interface CanonicalViewportProps {
@@ -15,6 +15,10 @@ export interface CanonicalViewportProps {
   onSelect(id: string | null): void;
   onInspect(id: string): void;
   onState?(state: ViewerState): void;
+  /** Ask the camera to turn toward a structure (search); a new `n` repeats the request for the same id. */
+  focusRequest?: { id: string; n: number } | null;
+  /** Whether the selected structure can be seen, reported once its anchor has settled with the view at rest. */
+  onVisibility?(id: string, state: AnchorState): void;
 }
 
 interface PlacedLabel {
@@ -29,14 +33,18 @@ interface PlacedLabel {
 
 const LABEL_H = 34;
 const LABEL_GAP = 10;
-const MIN_PIXELS = 900;
+/** A structure needs this much of the viewport (fraction of its pixels, capped at 900 px) to earn a label. */
+const MIN_PIXEL_SHARE = 0.002;
+const MAX_MIN_PIXELS = 900;
 const EDGE = 10;
+const minPixelsFor = (width: number, height: number) => Math.min(MAX_MIN_PIXELS, width * height * MIN_PIXEL_SHARE);
 
 /** Lays the anatomical labels out in two columns beside the heart, keeping them apart vertically. */
 function layout(found: StructureLocation[], width: number, height: number, centreX: number, selectedId: string | null): PlacedLabel[] {
   const text = new Map(OVERVIEW_LABELS.map((l) => [l.id, l.label]));
+  const minPixels = minPixelsFor(width, height);
   const placed = found
-    .filter((f) => f.pixels >= MIN_PIXELS)
+    .filter((f) => f.pixels >= minPixels)
     .map((f): PlacedLabel => {
       const side = f.x < centreX ? "left" : "right";
       const reach = Math.min(150, Math.max(70, width * 0.11));
@@ -61,7 +69,7 @@ function layout(found: StructureLocation[], width: number, height: number, centr
   return placed;
 }
 
-export default function CanonicalViewport({ selectedId, inspectedId, cut, layers, reducedMotion, onSelect, onInspect, onState }: CanonicalViewportProps) {
+export default function CanonicalViewport({ selectedId, inspectedId, cut, layers, reducedMotion, onSelect, onInspect, onState, focusRequest, onVisibility }: CanonicalViewportProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<HeartViewer | null>(null);
   const selRef = useRef<HTMLButtonElement>(null);
@@ -72,10 +80,11 @@ export default function CanonicalViewport({ selectedId, inspectedId, cut, layers
   const [moving, setMoving] = useState(true);
   const [labels, setLabels] = useState<PlacedLabel[]>([]);
   const [attempt, setAttempt] = useState(0);
-  const latest = useRef({ onSelect, onInspect, onState, selectedId, inspectedId, cut, layers, reducedMotion });
+  const latest = useRef({ onSelect, onInspect, onState, onVisibility, selectedId, inspectedId, cut, layers, reducedMotion });
   useEffect(() => {
-    latest.current = { onSelect, onInspect, onState, selectedId, inspectedId, cut, layers, reducedMotion };
+    latest.current = { onSelect, onInspect, onState, onVisibility, selectedId, inspectedId, cut, layers, reducedMotion };
   });
+  const reported = useRef("");
 
   /** The selected structure's own label, moved with the model every frame (no React render per frame). */
   const placeSelected = useCallback((anchor: LabelAnchor | null) => {
@@ -85,6 +94,14 @@ export default function CanonicalViewport({ selectedId, inspectedId, cut, layers
     const stage = stageRef.current;
     if (!label || !line || !dot || !stage) return;
     const id = latest.current.selectedId;
+    if (anchor?.settled && id) {
+      const key = `${id}:${anchor.state}`;
+      if (reported.current !== key) {
+        reported.current = key;
+        latest.current.onVisibility?.(id, anchor.state);
+      }
+    }
+    if (!anchor || !id) reported.current = "";
     const onOverview = !latest.current.inspectedId && OVERVIEW_LABELS.some((l) => l.id === id);
     if (!anchor || !id || (onOverview && anchor.state === "visible")) {
       label.hidden = true;
@@ -97,12 +114,15 @@ export default function CanonicalViewport({ selectedId, inspectedId, cut, layers
     label.dataset.state = anchor.state;
     const w = stage.clientWidth;
     const h = stage.clientHeight;
+    // Never wider than the viewer: a long name or the hidden-structure note wraps instead of running off the edge.
+    label.style.maxWidth = `${Math.max(120, w - 24)}px`;
     const bw = label.offsetWidth;
     const bh = label.offsetHeight;
     const right = anchor.x >= anchor.centreX;
     let left = right ? anchor.x + 70 : anchor.x - 70 - bw;
     if (left + bw > w - 12) left = anchor.x - 70 - bw;
     if (left < 12) left = Math.min(anchor.x + 70, w - bw - 12);
+    left = Math.max(12, left);
     const top = Math.min(Math.max(anchor.y - bh / 2, 12), h - bh - 12);
     label.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px)`;
     const ex = left > anchor.x ? left : left + bw;
@@ -122,7 +142,7 @@ export default function CanonicalViewport({ selectedId, inspectedId, cut, layers
       return;
     }
     const found = viewer.locate(OVERVIEW_LABELS.map((l) => l.id));
-    const big = found.filter((f) => f.pixels >= MIN_PIXELS);
+    const big = found.filter((f) => f.pixels >= minPixelsFor(stage.clientWidth, stage.clientHeight));
     const centreX = big.length ? big.reduce((s, f) => s + f.x, 0) / big.length : stage.clientWidth / 2;
     setLabels(layout(found, stage.clientWidth, stage.clientHeight, centreX, latest.current.selectedId));
   }, []);
@@ -186,6 +206,9 @@ export default function CanonicalViewport({ selectedId, inspectedId, cut, layers
   useEffect(() => {
     viewerRef.current?.setReducedMotion(reducedMotion);
   }, [reducedMotion]);
+  useEffect(() => {
+    if (focusRequest) viewerRef.current?.focus?.(focusRequest.id);
+  }, [focusRequest]);
 
   // Labels are measured when the view comes to rest, and again when what is shown changes.
   useEffect(() => {
@@ -230,7 +253,7 @@ export default function CanonicalViewport({ selectedId, inspectedId, cut, layers
       <button ref={selRef} type="button" className="ux-tag is-selected ux-tag--sel" hidden tabIndex={-1} aria-hidden="true" data-testid="ux-selected-label">
         <Layers3 aria-hidden="true" size={15} strokeWidth={2} />
         <span>{selected ? shortName(selected) : ""}</span>
-        <small className="ux-tag-hint">Hidden behind other structures from this angle</small>
+        <small className="ux-tag-hint">{cut && !inspectedId ? "not on this cut" : "hidden"}</small>
       </button>
 
       {ready && (
