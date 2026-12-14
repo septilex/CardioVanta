@@ -216,6 +216,17 @@ export interface ViewerCallbacks {
   onSection?(shape: SectionShape | null): void;
   /** The realism heart's beat changed state or phase (phase is null unless it is beating). */
   onBeat?(beat: BeatState): void;
+  /** The view started moving (true) or came to rest (false); labels placed with HeartViewer.locate wait for rest. */
+  onView?(moving: boolean): void;
+}
+
+/** Where a structure shows on screen at rest (HeartViewer.locate): a pixel that shows it, in CSS px of the viewport. */
+export interface StructureLocation {
+  id: string;
+  x: number;
+  y: number;
+  /** How many pixels of the structure are visible (in front of everything else) in the current view. */
+  pixels: number;
 }
 
 /** The realism heart's beat as the interface shows it. */
@@ -268,6 +279,11 @@ export interface HeartViewer {
   setFlow?(group: "chambers" | "coronary", on: boolean): void;
   /** Realism heart only: shows or hides the epicardial fat, or the coronary arteries and cardiac veins. */
   setLayer?(layer: ViewerLayer, shown: boolean): void;
+  /**
+   * For each id, a pixel where the structure is in front of everything else in the current view (the visible pixel
+   * nearest the middle of its visible area), or nothing when no part of it is visible. One ID render; call at rest.
+   */
+  locate?(ids: string[]): StructureLocation[];
   /** Review tooling: puts the camera exactly at `positionM` looking at `targetM` (model metres). */
   setCamera?(targetM: [number, number, number], positionM: [number, number, number]): void;
   dispose(): void;

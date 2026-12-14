@@ -40,7 +40,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { LV_SECTION, clampSectionMm, longAxisToApex } from "../lvSection";
-import type { AnatomyStructure, CutFrame, CutPlane, HeartViewer, LabelAnchor, ModelFrame, ViewerLayer, ViewerOptions } from "../types";
+import type { AnatomyStructure, CutFrame, CutPlane, HeartViewer, LabelAnchor, ModelFrame, StructureLocation, ViewerLayer, ViewerOptions } from "../types";
 import {
   AnchorFinder,
   SelectionAnchor,
@@ -263,6 +263,8 @@ export class HeartViewerEngine implements HeartViewer {
   private readonly sectionOffMm: number;
   /** A pointer or wheel gesture is in progress on the controls. */
   private interacting = false;
+  /** Whether onView last reported a moving view. */
+  private viewMoving = true;
   /** Incremented every time the view comes to rest; exposed as data-rest-seq for tests and tooling. */
   private restSeq = 0;
   private reducedMotion: boolean;
@@ -1153,6 +1155,10 @@ export class HeartViewerEngine implements HeartViewer {
     this.renderOutline();
     this.container.dataset.camera = !resetting && camera === "rest" ? "rest" : "moving";
     if (resetting || partsMoving || camera === "moving") {
+      if (!this.viewMoving) {
+        this.viewMoving = true;
+        this.options.callbacks.onView?.(true);
+      }
       this.emitAnchor();
       this.requestRender();
       return;
@@ -1174,7 +1180,55 @@ export class HeartViewerEngine implements HeartViewer {
       this.measureSection();
       this.restSeq += 1;
       this.container.dataset.restSeq = String(this.restSeq);
+      if (this.viewMoving) {
+        this.viewMoving = false;
+        this.options.callbacks.onView?.(false);
+      }
     }
+  }
+
+  locate(ids: string[]): StructureLocation[] {
+    if (!this.renderer || this.parts.size === 0 || ids.length === 0) return [];
+    const { width, height } = this.viewportSize();
+    if (!width || !height) return [];
+    const map = this.coverage({ left: 0, top: 0, right: width, bottom: height });
+    const wanted = new Set(ids);
+    const sums = new Map<string, { x: number; y: number; n: number }>();
+    for (let row = 0; row < map.height; row++) {
+      for (let col = 0; col < map.width; col++) {
+        const id = map.ids[row * map.width + col];
+        if (!id || !wanted.has(id)) continue;
+        const s = sums.get(id) ?? { x: 0, y: 0, n: 0 };
+        s.x += col;
+        s.y += row;
+        s.n += 1;
+        sums.set(id, s);
+      }
+    }
+    const out: StructureLocation[] = [];
+    for (const id of ids) {
+      const s = sums.get(id);
+      if (!s) continue;
+      const cx = s.x / s.n;
+      const cy = s.y / s.n;
+      // The middle of a curved structure need not show it (a C-shaped vessel), so take its visible pixel nearest there.
+      let best = -1;
+      let bestD = Infinity;
+      for (let row = 0; row < map.height; row++) {
+        for (let col = 0; col < map.width; col++) {
+          if (map.ids[row * map.width + col] !== id) continue;
+          const d = (col - cx) ** 2 + (row - cy) ** 2;
+          if (d < bestD) {
+            bestD = d;
+            best = row * map.width + col;
+          }
+        }
+      }
+      const col = best % map.width;
+      const row = Math.floor(best / map.width);
+      out.push({ id, x: (map.x + col + 0.5) * map.scaleX, y: (map.y + row + 0.5) * map.scaleY, pixels: s.n });
+    }
+    return out;
   }
 
   /**
