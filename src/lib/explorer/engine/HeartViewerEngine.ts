@@ -1309,7 +1309,7 @@ export class HeartViewerEngine implements HeartViewer {
     const parts = [...this.parts.values()];
     for (const part of parts) for (const mesh of part.group.children as Mesh[]) mesh.material = part.idMaterial;
     // While inspecting, ghosts are see-through context: they must not count as covering the inspected structure.
-    const hidden = parts.filter((part) => !isInteractive(part.structure.id, this.inspectedId));
+    const hidden = parts.filter((part) => part.group.visible && !isInteractive(part.structure.id, this.inspectedId));
     for (const part of hidden) part.group.visible = false;
     this.cut?.useIdMaterial(true);
     const previousTarget = renderer.getRenderTarget();

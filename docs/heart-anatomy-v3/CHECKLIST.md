@@ -57,7 +57,7 @@ References: **OS1** = [OpenStax A&P 2e, 19.1 Heart Anatomy](https://openstax.org
 | 7 | Mitral annulus | yes | Constructed | OS1 | v3-valve-plane, v3-skeleton |
 | 8 | Inflow and outflow tracts | partial (regions; not separate parts) | Sourced | — | v3-open-lv |
 | 8 | Fine trabeculae with a smooth upper septum | yes | Constructed | OS1 | v3-open-lv, v3-short-axis |
-| 8 | Anterolateral and posteromedial papillary muscles | yes (named from measured position) | Sourced | VHL/papillary-muscles (LV) | v3-inspect-posteromedial-papillary |
+| 8 | Anterolateral and posteromedial papillary muscles | yes (named from measured position: angle from the septum around the LV axis; part a = posteromedial, part b = anterolateral; the FMA label of part a conflicts, see FIXES.md) | Sourced | VHL/papillary-muscles (LV) | fix/after-inspect-posteromedial-papillary |
 | 8 | Chordae tendineae | partial (fused fans in the sourced leaflets) | Sourced | OS1 | v3-open-lv |
 | 8 | Mitral anterior and posterior leaflets | yes | Sourced | VHL/mitral-valve | v3-inspect-anterior-mitral-leaflet |
 | 8 | Scallops A1–A3, P1–P3 | no (leaflets not segmented) | — | — | — |

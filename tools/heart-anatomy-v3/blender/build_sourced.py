@@ -24,7 +24,7 @@ import numpy as np
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
-from common import BP3D_OBJ, BP3D_TO_BLENDER, from_model, log, reset, save, to_model
+from common import BP3D_OBJ, BP3D_TO_BLENDER, from_model, log, relabel_islands, reset, save, to_model
 from registry_sourced import CAVITIES, SOURCED
 
 MERGE_M = 1e-6
@@ -211,6 +211,8 @@ for _ in range(4):  # majority smoothing of the borders
         best = max(votes, key=votes.get) if votes else label[f.index]
         new[f.index] = best if votes.get(best, 0) >= 2 and best != label[f.index] else label[f.index]
     label = new
+# label islands the smoothing leaves (slivers that would float free of their part in a cut view) join their neighbours
+log("wall label islands relabelled", relabel_islands(bm, label, 400))
 counts = {k: sum(1 for v in label.values() if v == k) for k in "LRS"}
 log("wall faces L/R/S", counts)
 
@@ -375,7 +377,24 @@ rest = sorted([k for k in pulm_ids if k != anterior], key=lambda k: rel[k][0])
 names.update({anterior: "Pulmonary valve: anterior cusp", rest[0]: "Pulmonary valve: right cusp", rest[1]: "Pulmonary valve: left cusp"})
 log("pulmonary cusps", {k: names[k] for k in pulm_ids})
 pa, pb = centroid_model("lv-papillary-muscle-a"), centroid_model("lv-papillary-muscle-b")
-al, pm = ("lv-papillary-muscle-a", "lv-papillary-muscle-b") if pa[2] > pb[2] else ("lv-papillary-muscle-b", "lv-papillary-muscle-a")
+# Posteromedial = the medial one, arising from the inferior wall next to the septum; anterolateral = the lateral
+# free-wall one (circumflex territory). "More anterior" is not a usable test in this heart's orientation.
+# Note: the source label on FJ2418 (lv-papillary-muscle-a) reads "anterolateral head", which its position contradicts.
+# Measured as the angle around the LV long axis (mitral centre to apex) from the septum direction.
+lv_w = verts_np(objs["left-ventricle"])
+mit = np.vstack([verts_np(objs["mitral-anterior-leaflet"]), verts_np(objs["mitral-posterior-leaflet"])]).mean(0)
+lv_apex = lv_w[np.argmax(((lv_w - mit) ** 2).sum(1))]
+lv_ax = (mit - lv_apex) / np.linalg.norm(mit - lv_apex)
+
+def around_axis(p):
+    d = p - mit
+    d = d - (d @ lv_ax) * lv_ax
+    return d / np.linalg.norm(d)
+
+to_sep = around_axis(verts_np(objs["interventricular-septum"]).mean(0))
+sep = {k: float(np.degrees(np.arccos(np.clip(around_axis(verts_np(objs[k]).mean(0)) @ to_sep, -1, 1)))) for k in ("lv-papillary-muscle-a", "lv-papillary-muscle-b")}
+pm, al = sorted(sep, key=sep.get)
+log("LV papillary angle from the septum around the LV axis (deg)", {k: round(v) for k, v in sep.items()})
 names.update({al: "Anterolateral papillary muscle (LV)", pm: "Posteromedial papillary muscle (LV)"})
 log("LV papillary", {al: "anterolateral", pm: "posteromedial"}, "centroids", pa.round(4).tolist(), pb.round(4).tolist())
 for k, n in names.items():

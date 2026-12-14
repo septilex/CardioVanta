@@ -4,7 +4,7 @@
 - v3 folder: `C:\AntiGravity Projects\CardioVanta-heart-anatomy-v3`, branch `feature/heart-anatomy-v3` (from `a0e5d9d`).
 - Blender: 5.2.5 LTS (build date 2026-11-24), portable, `C:\Tools\Blender-5.2.5\blender.exe`; not installed system-wide, not in Git.
 - Command: `node node_modules/next/dist/bin/next dev -H 127.0.0.1 -p 3420`. URL: http://127.0.0.1:3420/explorer?model=anatomy-v3 (Anatomy v3 is the default model).
-- Asset: `public/models/explorer/heart-anatomy-v3.glb`: 97 structures (60 sourced from BodyParts3D, 37 constructed), 490,082 triangles, 6,267,472 bytes (meshopt).
+- Asset: `public/models/explorer/heart-anatomy-v3.glb`: 97 structures (60 sourced from BodyParts3D, 37 constructed), 592,061 triangles, 7,499,928 bytes (meshopt), after the defect fixes in [FIXES.md](FIXES.md) (was 490,082 triangles and 6,267,472 bytes).
 - Build: `blender/build_sourced.py` → `build_vessels.py` → `build_constructed.py`, then `rebuild.sh <stage.blend>` (export, manifest). Sources and references: [SOURCES.md](SOURCES.md).
 
 ## Complete, partial, missing
@@ -77,4 +77,5 @@
 - Not reviewed by an anatomy expert.
 - Backups:
   - `backup/heart-anatomy-v3-base-2026-12-13` = `a0e5d9d`;
-  - `backup/heart-anatomy-v3-final-2026-12-14` = the final commit.
+  - `backup/heart-anatomy-v3-final-2026-12-14` = the final commit before the defect fixes;
+  - `backup/heart-anatomy-v3-prefix-2026-12-14` = the same commit, taken at the start of the defect session.

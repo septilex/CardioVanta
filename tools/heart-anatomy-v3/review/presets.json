@@ -1,0 +1,19 @@
+{
+ "_note": "Fixed review views for anatomy v3 (model frame, metres). Each preset reloads the page, optionally switches a cut on, sets the camera, or inspects a structure. Build actions with presets-to-actions.mjs.",
+ "url": "http://127.0.0.1:3420/explorer?model=anatomy-v3&review",
+ "presets": [
+  {"name": "anterior", "cam": [[0.0015, 0.0, 0.002], [0.0015, 0.02, 0.30]]},
+  {"name": "posterior", "cam": [[0.0015, 0.0, 0.002], [0.0015, 0.02, -0.30]]},
+  {"name": "four-chamber", "cut": "four-chamber"},
+  {"name": "short-axis", "cut": "short-axis"},
+  {"name": "valve-plane", "cut": "valve-plane"},
+  {"name": "open-ra", "cut": "four-chamber", "cam": [[-0.0358, -0.0101, -0.0018], [-0.0221, 0.0918, 0.0374]]},
+  {"name": "open-rv", "cut": "four-chamber", "cam": [[-0.0018, -0.0223, 0.018], [0.0118, 0.0796, 0.0572]]},
+  {"name": "open-la", "cut": "four-chamber", "cam": [[-0.0048, -0.0026, -0.032], [0.0089, 0.0993, 0.0072]]},
+  {"name": "open-lv", "cut": "four-chamber", "cam": [[0.0144, -0.0156, -0.0048], [0.028, 0.0862, 0.0344]]},
+  {"name": "inspect-fossa-ovalis", "inspect": "fossa-ovalis"},
+  {"name": "inspect-moderator-band", "inspect": "moderator-band"},
+  {"name": "inspect-anterior-mitral-leaflet", "inspect": "mitral-anterior-leaflet"},
+  {"name": "inspect-posteromedial-papillary", "inspect": "lv-papillary-muscle-a"}
+ ]
+}

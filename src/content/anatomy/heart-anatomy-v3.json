@@ -5,8 +5,8 @@
  "title": "Heart anatomy v3",
  "asset": {
   "url": "/models/explorer/heart-anatomy-v3.glb",
-  "sha256": "caf4ae81ea6041fc64b80bdfbb6b4b89e4c912a414b4612ca530c16e5c165130",
-  "bytes": 6267472,
+  "sha256": "fced255b4b8215ade09eb5873672360f446309050cf81e67fca1542753027641",
+  "bytes": 7499928,
   "sourceOffsetM": [
    0,
    0,
@@ -132,11 +132,11 @@
    "source": "bodyparts3d",
    "liftMm": 2,
    "centroid": [
-    0.025250382721424103,
-    -0.016233166679739952,
-    -0.006064021028578281
+    0.025699445977807045,
+    -0.016584519296884537,
+    -0.006482699885964394
    ],
-   "radius": 0.05670724700726437,
+   "radius": 0.056918058816754394,
    "sourceLabels": [
     {
      "mesh": "FJ2428",
@@ -171,11 +171,11 @@
    "source": "bodyparts3d",
    "liftMm": 2,
    "centroid": [
-    -0.0007325747283175588,
-    -0.006490135099738836,
-    0.026799285784363747
+    -0.0008666996727697551,
+    -0.006709297187626362,
+    0.026982055976986885
    ],
-   "radius": 0.06392471129189556,
+   "radius": 0.06387097213372286,
    "sourceLabels": [
     {
      "mesh": "FJ2428",
@@ -210,11 +210,11 @@
    "source": "bodyparts3d",
    "liftMm": 0,
    "centroid": [
-    0.013610229827463627,
-    -0.01062707044184208,
-    0.014653828926384449
+    0.01339734811335802,
+    -0.010078033432364464,
+    0.014546041376888752
    ],
-   "radius": 0.04569118042821198,
+   "radius": 0.04622706532945313,
    "sourceLabels": [
     {
      "mesh": "FJ2428",
@@ -294,11 +294,11 @@
    "source": "bodyparts3d",
    "liftMm": 1,
    "centroid": [
-    -0.006078418809920549,
-    0.022199386730790138,
-    0.0036790173035115004
+    -0.010141420178115368,
+    0.02754206955432892,
+    0.0033652805723249912
    ],
-   "radius": 0.03607348766363006,
+   "radius": 0.034039991768212825,
    "sourceLabels": [
     {
      "mesh": "FJ3413",
@@ -333,11 +333,11 @@
    "source": "bodyparts3d",
    "liftMm": 1,
    "centroid": [
-    -0.009980212897062302,
-    0.06712810695171356,
-    -0.02808735892176628
+    -0.009802496060729027,
+    0.06748757511377335,
+    -0.02200327068567276
    ],
-   "radius": 0.05178183522833737,
+   "radius": 0.048460754484528384,
    "sourceLabels": [
     {
      "mesh": "FJ3411",
@@ -369,11 +369,11 @@
    "source": "bodyparts3d",
    "liftMm": 1,
    "centroid": [
-    -0.029882073402404785,
-    0.09317172318696976,
-    -0.004098920617252588
+    -0.026527024805545807,
+    0.09193536639213562,
+    -0.0032600839622318745
    ],
-   "radius": 0.026679740368456453,
+   "radius": 0.023521356110092588,
    "sourceLabels": [
     {
      "mesh": "FJ3417",
@@ -405,11 +405,11 @@
    "source": "bodyparts3d",
    "liftMm": 1,
    "centroid": [
-    -0.01149537693709135,
-    0.0920177698135376,
-    -0.014834282919764519
+    -0.011506435461342335,
+    0.09262870997190475,
+    -0.014711015857756138
    ],
-   "radius": 0.014023273937386652,
+   "radius": 0.011324208645347418,
    "sourceLabels": [
     {
      "mesh": "FJ3483",
@@ -441,11 +441,11 @@
    "source": "bodyparts3d",
    "liftMm": 1,
    "centroid": [
-    -0.0061627947725355625,
-    0.09339112043380737,
-    -0.023615192621946335
+    -0.0065578618086874485,
+    0.0924704372882843,
+    -0.02308579720556736
    ],
-   "radius": 0.016319008889791327,
+   "radius": 0.012238819058697272,
    "sourceLabels": [
     {
      "mesh": "FJ3479",
@@ -477,11 +477,11 @@
    "source": "bodyparts3d",
    "liftMm": 1,
    "centroid": [
-    -0.006709250155836344,
-    0.04018025100231171,
-    -0.055632334202528
+    -0.007435006555169821,
+    0.04281734302639961,
+    -0.05527259781956673
    ],
-   "radius": 0.03864543378873351,
+   "radius": 0.03570901785040326,
    "sourceLabels": [
     {
      "mesh": "FJ1931",
@@ -513,11 +513,11 @@
    "source": "bodyparts3d",
    "liftMm": 1,
    "centroid": [
-    0.004427113104611635,
-    0.042437516152858734,
-    0.01565905101597309
+    0.004258793778717518,
+    0.038982391357421875,
+    0.019299892708659172
    ],
-   "radius": 0.028945733523486727,
+   "radius": 0.031561032048375036,
    "sourceLabels": [
     {
      "mesh": "FJ2966",
@@ -552,11 +552,11 @@
    "source": "bodyparts3d",
    "liftMm": 1,
    "centroid": [
-    -0.024874502792954445,
-    0.04053759574890137,
-    -0.01799684949219227
+    -0.04031907021999359,
+    0.03411032631993294,
+    -0.02514474280178547
    ],
-   "radius": 0.07990706930371706,
+   "radius": 0.06365554168266062,
    "sourceLabels": [
     {
      "mesh": "FJ3019",
@@ -588,11 +588,11 @@
    "source": "bodyparts3d",
    "liftMm": 1,
    "centroid": [
-    0.021915005519986153,
-    0.0406314879655838,
-    -0.035488009452819824
+    0.022089596837759018,
+    0.04018319770693779,
+    -0.03584197908639908
    ],
-   "radius": 0.06196311653294354,
+   "radius": 0.06022674993191659,
    "sourceLabels": [
     {
      "mesh": "FJ2924",
@@ -624,11 +624,11 @@
    "source": "bodyparts3d",
    "liftMm": 1,
    "centroid": [
-    -0.04001111537218094,
-    0.05527574568986893,
-    -0.0019861513283103704
+    -0.039820700883865356,
+    0.05319220945239067,
+    -0.0022261638659983873
    ],
-   "radius": 0.023288715645118262,
+   "radius": 0.02297806624729554,
    "sourceLabels": [
     {
      "mesh": "FJ3645",
@@ -663,11 +663,11 @@
    "source": "bodyparts3d",
    "liftMm": 1,
    "centroid": [
-    -0.033325500786304474,
-    -0.05482788011431694,
-    -0.005913604516535997
+    -0.033370357006788254,
+    -0.05422580987215042,
+    -0.005879530217498541
    ],
-   "radius": 0.024287299256744742,
+   "radius": 0.02263501809174422,
    "sourceLabels": [
     {
      "mesh": "FJ3441",
@@ -702,11 +702,11 @@
    "source": "bodyparts3d",
    "liftMm": 1,
    "centroid": [
-    -0.04793902114033699,
-    0.014216030016541481,
-    -0.022455815225839615
+    -0.04653039574623108,
+    0.011540458537638187,
+    -0.02481604553759098
    ],
-   "radius": 0.018618349643162026,
+   "radius": 0.019656154876000424,
    "sourceLabels": [
     {
      "mesh": "FJ3020",
@@ -741,11 +741,11 @@
    "source": "bodyparts3d",
    "liftMm": 1,
    "centroid": [
-    -0.03977174684405327,
-    -0.010697811841964722,
-    -0.0378829650580883
+    -0.0415070615708828,
+    -0.010849243961274624,
+    -0.038039468228816986
    ],
-   "radius": 0.014926755732974395,
+   "radius": 0.011259398484175988,
    "sourceLabels": [
     {
      "mesh": "FJ3040",
@@ -780,11 +780,11 @@
    "source": "bodyparts3d",
    "liftMm": 1,
    "centroid": [
-    0.026005834341049194,
-    0.024459553882479668,
-    -0.02861739508807659
+    0.027549000456929207,
+    0.02478889562189579,
+    -0.027781452983617783
    ],
-   "radius": 0.04739872067884301,
+   "radius": 0.0429016068565989,
    "sourceLabels": [
     {
      "mesh": "FJ2925",
@@ -825,11 +825,11 @@
    "source": "bodyparts3d",
    "liftMm": 1,
    "centroid": [
-    0.029967576265335083,
-    -0.004837231244891882,
-    -0.046039778739213943
+    0.028812561184167862,
+    -0.0036859894171357155,
+    -0.04540878161787987
    ],
-   "radius": 0.0294801485499827,
+   "radius": 0.030855636656222193,
    "sourceLabels": [
     {
      "mesh": "FJ2944",
@@ -1650,11 +1650,11 @@
    "source": "bodyparts3d",
    "liftMm": 0,
    "centroid": [
-    -0.005269698798656464,
-    -0.023394597694277763,
-    -0.022686917334794998
+    -0.004774167202413082,
+    -0.023559901863336563,
+    -0.02310331165790558
    ],
-   "radius": 0.033779398081972285,
+   "radius": 0.03322003602162517,
    "sourceLabels": [
     {
      "mesh": "FJ2655",
@@ -2302,7 +2302,7 @@
   },
   {
    "id": "lv-papillary-muscle-a",
-   "name": "Anterolateral papillary muscle (LV)",
+   "name": "Posteromedial papillary muscle (LV)",
    "category": "internal",
    "meshes": [
     "lv-papillary-muscle-a"
@@ -2310,11 +2310,11 @@
    "source": "bodyparts3d",
    "liftMm": 0,
    "centroid": [
-    0.02675500139594078,
-    -0.02290303446352482,
-    0.02189987525343895
+    0.02655634842813015,
+    -0.022743364796042442,
+    0.02168182283639908
    ],
-   "radius": 0.023453590862494676,
+   "radius": 0.02315812265896776,
    "sourceLabels": [
     {
      "mesh": "FJ2418",
@@ -2341,7 +2341,7 @@
   },
   {
    "id": "lv-papillary-muscle-b",
-   "name": "Posteromedial papillary muscle (LV)",
+   "name": "Anterolateral papillary muscle (LV)",
    "category": "internal",
    "meshes": [
     "lv-papillary-muscle-b"
@@ -2817,11 +2817,11 @@
    "source": "constructed",
    "liftMm": 0,
    "centroid": [
-    0.007125956937670708,
-    -0.014623806811869144,
-    0.009977879002690315
+    0.00613368721678853,
+    -0.011199578642845154,
+    0.009352181106805801
    ],
-   "radius": 0.05764331373168503,
+   "radius": 0.05777028294093807,
    "sourceLabels": [],
    "tissue": "fat",
    "provenance": {
@@ -2846,11 +2846,11 @@
    "source": "constructed",
    "liftMm": 0,
    "centroid": [
-    -0.0009689525468274951,
-    0.06455127894878387,
-    -0.0010148350847885013
+    -0.002359661040827632,
+    0.06362948566675186,
+    -0.0003450145304668695
    ],
-   "radius": 0.0060037086629144394,
+   "radius": 0.005113384214362788,
    "sourceLabels": [],
    "tissue": "fibrous",
    "provenance": {
@@ -2878,11 +2878,11 @@
    "source": "constructed",
    "liftMm": 0,
    "centroid": [
-    -0.04632918909192085,
-    -0.004399796482175589,
-    0.015516156330704689
+    -0.046463873237371445,
+    -0.004254050552845001,
+    0.015305347740650177
    ],
-   "radius": 0.04906647197385931,
+   "radius": 0.04889158406402025,
    "sourceLabels": [],
    "tissue": "endocardium",
    "provenance": {
@@ -2910,11 +2910,11 @@
    "source": "constructed",
    "liftMm": 0,
    "centroid": [
-    -0.038172636181116104,
-    0.011078312061727047,
-    0.01848878152668476
+    -0.03844854608178139,
+    0.011172735132277012,
+    0.01843547262251377
    ],
-   "radius": 0.054269271768511956,
+   "radius": 0.0543506897866337,
    "sourceLabels": [],
    "tissue": "endocardium",
    "provenance": {
@@ -3004,11 +3004,11 @@
    "source": "constructed",
    "liftMm": 0,
    "centroid": [
-    -0.03816993534564972,
-    -0.04451492801308632,
-    -0.006777821108698845
+    -0.038232237100601196,
+    -0.04443525895476341,
+    -0.0068767792545259
    ],
-   "radius": 0.008578084178974823,
+   "radius": 0.008623473065869514,
    "sourceLabels": [],
    "tissue": "valve",
    "provenance": {
@@ -3031,11 +3031,11 @@
    "source": "constructed",
    "liftMm": 0,
    "centroid": [
-    -0.022527465596795082,
-    -0.023581892251968384,
-    -0.01170867495238781
+    -0.022417837753891945,
+    -0.0236804261803627,
+    -0.011831878684461117
    ],
-   "radius": 0.004733664037821803,
+   "radius": 0.004651282045950659,
    "sourceLabels": [],
    "tissue": "valve",
    "provenance": {
@@ -3060,11 +3060,11 @@
    "source": "constructed",
    "liftMm": 0,
    "centroid": [
-    -0.020080773159861565,
-    -0.02550758607685566,
-    -0.009327895939350128
+    -0.020341482013463974,
+    -0.026035970076918602,
+    -0.009335584007203579
    ],
-   "radius": 0.029646388991822013,
+   "radius": 0.029285942364948813,
    "sourceLabels": [],
    "tissue": "fibrous",
    "provenance": {
@@ -3087,11 +3087,11 @@
    "source": "constructed",
    "liftMm": 0,
    "centroid": [
-    -0.038584113121032715,
-    -0.0001846399245550856,
-    -0.022288287058472633
+    -0.038555823266506195,
+    -0.0001730806689010933,
+    -0.022292202338576317
    ],
-   "radius": 0.008270475470537105,
+   "radius": 0.008244667238220729,
    "sourceLabels": [],
    "tissue": "endocardium",
    "provenance": {
@@ -3147,11 +3147,11 @@
    "source": "constructed",
    "liftMm": 0,
    "centroid": [
-    0.011525913141667843,
-    -0.010830678977072239,
-    0.019905466586351395
+    0.011068838648498058,
+    -0.010960062965750694,
+    0.01954508386552334
    ],
-   "radius": 0.027821445999375416,
+   "radius": 0.027815314861969444,
    "sourceLabels": [],
    "tissue": "endocardium",
    "provenance": {
@@ -3174,11 +3174,11 @@
    "source": "constructed",
    "liftMm": 0,
    "centroid": [
-    -0.004804972559213638,
-    0.00826866365969181,
-    0.018024194985628128
+    -0.005808155983686447,
+    0.008317179046571255,
+    0.01811389811336994
    ],
-   "radius": 0.02066103002176796,
+   "radius": 0.02061159867951594,
    "sourceLabels": [],
    "tissue": "endocardium",
    "provenance": {
@@ -3203,11 +3203,11 @@
    "source": "constructed",
    "liftMm": 0,
    "centroid": [
-    0.017418069764971733,
-    -0.03041064366698265,
-    0.03220222145318985
+    0.017468785867094994,
+    -0.030681617558002472,
+    0.032142072916030884
    ],
-   "radius": 0.040152550162178245,
+   "radius": 0.040425197137985314,
    "sourceLabels": [],
    "tissue": "endocardium",
    "provenance": {
@@ -3235,11 +3235,11 @@
    "source": "constructed",
    "liftMm": 0,
    "centroid": [
-    0.018241893500089645,
-    0.03221675753593445,
-    -0.0000029564916985691525
+    0.01846117153763771,
+    0.03207596018910408,
+    0.00007302679296117276
    ],
-   "radius": 0.010792451234938674,
+   "radius": 0.010757895460528397,
    "sourceLabels": [],
    "tissue": "endocardium",
    "provenance": {
@@ -3291,11 +3291,11 @@
    "source": "constructed",
    "liftMm": 0,
    "centroid": [
-    0.0421273298561573,
-    -0.024897165596485138,
-    0.018207477405667305
+    0.042027827352285385,
+    -0.025699978694319725,
+    0.017412850633263588
    ],
-   "radius": 0.03038027845204191,
+   "radius": 0.029259062841334785,
    "sourceLabels": [],
    "tissue": "endocardium",
    "provenance": {
@@ -3323,11 +3323,11 @@
    "source": "constructed",
    "liftMm": 0,
    "centroid": [
-    -0.004763362463563681,
-    0.01750693842768669,
-    0.00007405977521557361
+    -0.0037804273888468742,
+    0.016836214810609818,
+    -0.00034640179364942014
    ],
-   "radius": 0.002507760949565866,
+   "radius": 0.0038358403185465855,
    "sourceLabels": [],
    "tissue": "valve",
    "provenance": {
@@ -3350,11 +3350,11 @@
    "source": "constructed",
    "liftMm": 0,
    "centroid": [
-    0.004614357836544514,
-    0.025683462619781494,
-    0.02283412404358387
+    0.004681680351495743,
+    0.025349587202072144,
+    0.023130834102630615
    ],
-   "radius": 0.005468227602754047,
+   "radius": 0.005079946585586738,
    "sourceLabels": [],
    "tissue": "valve",
    "provenance": {
@@ -3441,11 +3441,11 @@
    "source": "constructed",
    "liftMm": 0,
    "centroid": [
-    0.0027615693397819996,
-    0.008917710743844509,
-    -0.0020487383008003235
+    0.0014070537872612476,
+    0.008102133870124817,
+    -0.0022220914252102375
    ],
-   "radius": 0.011829225688277139,
+   "radius": 0.011963987024714247,
    "sourceLabels": [],
    "tissue": "fibrous",
    "provenance": {
@@ -3473,11 +3473,11 @@
    "source": "constructed",
    "liftMm": 0,
    "centroid": [
-    0.006910533178597689,
-    0.017378749325871468,
-    0.03130675479769707
+    0.007267319597303867,
+    0.01707514002919197,
+    0.030471522361040115
    ],
-   "radius": 0.014126279725005218,
+   "radius": 0.013578976733205869,
    "sourceLabels": [],
    "tissue": "fibrous",
    "provenance": {
@@ -3505,11 +3505,11 @@
    "source": "constructed",
    "liftMm": 0,
    "centroid": [
-    -0.006249168887734413,
-    0.0008455408969894052,
-    -0.010710093192756176
+    -0.007298673503100872,
+    0.00016063122893683612,
+    -0.010796695947647095
    ],
-   "radius": 0.006010841752865234,
+   "radius": 0.005935126719028431,
    "sourceLabels": [],
    "tissue": "fibrous",
    "provenance": {
@@ -3537,11 +3537,11 @@
    "source": "constructed",
    "liftMm": 0,
    "centroid": [
-    -0.00004624373104888946,
-    0.0029397772159427404,
-    -0.013962721452116966
+    0.0006618026527576149,
+    0.004125247709453106,
+    -0.014930210076272488
    ],
-   "radius": 0.0036538707340265093,
+   "radius": 0.003606638452903784,
    "sourceLabels": [],
    "tissue": "fibrous",
    "provenance": {
@@ -3569,11 +3569,11 @@
    "source": "constructed",
    "liftMm": 0,
    "centroid": [
-    -0.0003690285375341773,
-    0.0026660547591745853,
-    -0.013734064064919949
+    -0.0008734024595469236,
+    0.0029720801394432783,
+    -0.0141842570155859
    ],
-   "radius": 0.00578474883712856,
+   "radius": 0.005596849124194014,
    "sourceLabels": [],
    "tissue": "fibrous",
    "provenance": {
@@ -3596,11 +3596,11 @@
    "source": "constructed",
    "liftMm": 0,
    "centroid": [
-    0.007486003451049328,
-    0.010985908098518848,
-    0.015728794038295746
+    0.006386366672813892,
+    0.011084428057074547,
+    0.015329944901168346
    ],
-   "radius": 0.010539947442717234,
+   "radius": 0.01017891764704822,
    "sourceLabels": [],
    "tissue": "fibrous",
    "provenance": {
@@ -3623,11 +3623,11 @@
    "source": "constructed",
    "liftMm": 0,
    "centroid": [
-    -0.005816734861582518,
-    -0.00350709049962461,
-    -0.0021011014468967915
+    -0.005671042948961258,
+    -0.002593264915049076,
+    -0.000505685864482075
    ],
-   "radius": 0.005716304792872568,
+   "radius": 0.005768615814285273,
    "sourceLabels": [],
    "tissue": "fibrous",
    "provenance": {
@@ -3650,11 +3650,11 @@
    "source": "constructed",
    "liftMm": 0,
    "centroid": [
-    -0.04644600674510002,
-    0.03519280627369881,
-    0.01022906880825758
+    -0.04667342081665993,
+    0.03526420146226883,
+    0.009970776736736298
    ],
-   "radius": 0.008984374232546041,
+   "radius": 0.008929506448529478,
    "sourceLabels": [],
    "tissue": "conduction",
    "provenance": {
@@ -3682,11 +3682,11 @@
    "source": "constructed",
    "liftMm": 0,
    "centroid": [
-    -0.03492330387234688,
-    0.004716070368885994,
-    0.00025725641171447933
+    -0.034874364733695984,
+    0.004419136792421341,
+    0.00024298853531945497
    ],
-   "radius": 0.05205824116711604,
+   "radius": 0.051780512022965755,
    "sourceLabels": [],
    "tissue": "conduction",
    "provenance": {
@@ -3714,11 +3714,11 @@
    "source": "constructed",
    "liftMm": 0,
    "centroid": [
-    -0.015611786395311356,
-    -0.007048578467220068,
-    -0.014684994705021381
+    -0.015610070899128914,
+    -0.0070570106618106365,
+    -0.014689585193991661
    ],
-   "radius": 0.0011549023319974202,
+   "radius": 0.0011685238843998696,
    "sourceLabels": [],
    "tissue": "conduction",
    "provenance": {
@@ -3746,11 +3746,11 @@
    "source": "constructed",
    "liftMm": 0,
    "centroid": [
-    -0.0075118704698979855,
-    -0.002576127415522933,
-    -0.009921551682054996
+    -0.008295061066746712,
+    -0.0029288949444890022,
+    -0.009172400459647179
    ],
-   "radius": 0.011027325221581341,
+   "radius": 0.010765353343804839,
    "sourceLabels": [],
    "tissue": "conduction",
    "provenance": {
@@ -3778,11 +3778,11 @@
    "source": "constructed",
    "liftMm": 0,
    "centroid": [
-    0.021169360727071762,
-    -0.02408180572092533,
-    0.009868014603853226
+    0.0219563040882349,
+    -0.02462560497224331,
+    0.009748231619596481
    ],
-   "radius": 0.03511922860337937,
+   "radius": 0.0345740760587148,
    "sourceLabels": [],
    "tissue": "conduction",
    "provenance": {
@@ -3810,11 +3810,11 @@
    "source": "constructed",
    "liftMm": 0,
    "centroid": [
-    0.0065245432779192924,
-    -0.025967588648200035,
-    0.01810406520962715
+    0.006525143980979919,
+    -0.025758685544133186,
+    0.018242906779050827
    ],
-   "radius": 0.027703858391433658,
+   "radius": 0.027656787649132968,
    "sourceLabels": [],
    "tissue": "conduction",
    "provenance": {
@@ -3842,11 +3842,11 @@
    "source": "constructed",
    "liftMm": 0,
    "centroid": [
-    0.030028514564037323,
-    -0.030112426728010178,
-    0.029397698119282722
+    0.029934393242001534,
+    -0.029611604288220406,
+    0.0286576971411705
    ],
-   "radius": 0.0340026756768875,
+   "radius": 0.03339712638836432,
    "sourceLabels": [],
    "tissue": "conduction",
    "provenance": {
@@ -3874,11 +3874,11 @@
    "source": "constructed",
    "liftMm": 0,
    "centroid": [
-    -0.0040796007961034775,
-    -0.001122423098422587,
-    -0.008913052268326283
+    -0.0016223157290369272,
+    0.0007926399703137577,
+    -0.013504230417311192
    ],
-   "radius": 0.08595995687184321,
+   "radius": 0.0878386467099721,
    "sourceLabels": [],
    "tissue": "pericardium",
    "provenance": {
@@ -3906,11 +3906,11 @@
    "source": "constructed",
    "liftMm": 0,
    "centroid": [
-    -0.0011236589634791017,
-    -0.0035463268868625164,
-    -0.006945581175386906
+    0.00015880011778790504,
+    -0.00035011328873224556,
+    -0.012293336912989616
    ],
-   "radius": 0.08699493832023455,
+   "radius": 0.08405678965119673,
    "sourceLabels": [],
    "tissue": "serous",
    "provenance": {
@@ -3958,16 +3958,16 @@
    "mesh": "FJ2418",
    "label": "anterolateral head of lateral papillary muscle of left ventricle",
    "ontologyId": "FMA7265",
-   "displayName": "Anterolateral papillary muscle (LV)",
-   "reason": "The FMA label uses older attitudinal names; the display name follows Terminologia Anatomica and was assigned from the measured position (cusps: nearest coronary ostium, or most anterior for the pulmonary valve; LV papillary muscles: the more anterior one is anterolateral)."
+   "displayName": "Posteromedial papillary muscle (LV)",
+   "reason": "The FMA label uses older attitudinal names; the display name follows Terminologia Anatomica and was assigned from the measured position (cusps: nearest coronary ostium, or most anterior for the pulmonary valve; LV papillary muscles: the one arising next to the septum on the inferior wall is posteromedial, the lateral free-wall one is anterolateral; FJ2418's own label, “anterolateral head”, conflicts with its position next to the septum)."
   },
   {
    "structureId": "lv-papillary-muscle-b",
    "mesh": "FJ2429",
    "label": "lateral papillary muscle of left ventricle",
    "ontologyId": "FMA7264",
-   "displayName": "Posteromedial papillary muscle (LV)",
-   "reason": "The FMA label uses older attitudinal names; the display name follows Terminologia Anatomica and was assigned from the measured position (cusps: nearest coronary ostium, or most anterior for the pulmonary valve; LV papillary muscles: the more anterior one is anterolateral)."
+   "displayName": "Anterolateral papillary muscle (LV)",
+   "reason": "The FMA label uses older attitudinal names; the display name follows Terminologia Anatomica and was assigned from the measured position (cusps: nearest coronary ostium, or most anterior for the pulmonary valve; LV papillary muscles: the one arising next to the septum on the inferior wall is posteromedial, the lateral free-wall one is anterolateral; FJ2418's own label, “anterolateral head”, conflicts with its position next to the septum)."
   },
   {
    "structureId": "aortic-cusp-a",
@@ -3975,7 +3975,7 @@
    "label": "anterior cusp of aortic valve",
    "ontologyId": "FMA7253",
    "displayName": "Aortic valve: right coronary cusp",
-   "reason": "The FMA label uses older attitudinal names; the display name follows Terminologia Anatomica and was assigned from the measured position (cusps: nearest coronary ostium, or most anterior for the pulmonary valve; LV papillary muscles: the more anterior one is anterolateral)."
+   "reason": "The FMA label uses older attitudinal names; the display name follows Terminologia Anatomica and was assigned from the measured position (cusps: nearest coronary ostium, or most anterior for the pulmonary valve; LV papillary muscles: the one arising next to the septum on the inferior wall is posteromedial, the lateral free-wall one is anterolateral; FJ2418's own label, “anterolateral head”, conflicts with its position next to the septum)."
   },
   {
    "structureId": "aortic-cusp-b",
@@ -3983,7 +3983,7 @@
    "label": "left posterior cusp of aortic valve",
    "ontologyId": "FMA7254",
    "displayName": "Aortic valve: left coronary cusp",
-   "reason": "The FMA label uses older attitudinal names; the display name follows Terminologia Anatomica and was assigned from the measured position (cusps: nearest coronary ostium, or most anterior for the pulmonary valve; LV papillary muscles: the more anterior one is anterolateral)."
+   "reason": "The FMA label uses older attitudinal names; the display name follows Terminologia Anatomica and was assigned from the measured position (cusps: nearest coronary ostium, or most anterior for the pulmonary valve; LV papillary muscles: the one arising next to the septum on the inferior wall is posteromedial, the lateral free-wall one is anterolateral; FJ2418's own label, “anterolateral head”, conflicts with its position next to the septum)."
   },
   {
    "structureId": "aortic-cusp-c",
@@ -3991,7 +3991,7 @@
    "label": "right posterior cusp of aortic valve",
    "ontologyId": "FMA7252",
    "displayName": "Aortic valve: non-coronary cusp",
-   "reason": "The FMA label uses older attitudinal names; the display name follows Terminologia Anatomica and was assigned from the measured position (cusps: nearest coronary ostium, or most anterior for the pulmonary valve; LV papillary muscles: the more anterior one is anterolateral)."
+   "reason": "The FMA label uses older attitudinal names; the display name follows Terminologia Anatomica and was assigned from the measured position (cusps: nearest coronary ostium, or most anterior for the pulmonary valve; LV papillary muscles: the one arising next to the septum on the inferior wall is posteromedial, the lateral free-wall one is anterolateral; FJ2418's own label, “anterolateral head”, conflicts with its position next to the septum)."
   },
   {
    "structureId": "pulmonary-cusp-a",
@@ -3999,7 +3999,7 @@
    "label": "right anterior cusp of pulmonary valve",
    "ontologyId": "FMA7249",
    "displayName": "Pulmonary valve: right cusp",
-   "reason": "The FMA label uses older attitudinal names; the display name follows Terminologia Anatomica and was assigned from the measured position (cusps: nearest coronary ostium, or most anterior for the pulmonary valve; LV papillary muscles: the more anterior one is anterolateral)."
+   "reason": "The FMA label uses older attitudinal names; the display name follows Terminologia Anatomica and was assigned from the measured position (cusps: nearest coronary ostium, or most anterior for the pulmonary valve; LV papillary muscles: the one arising next to the septum on the inferior wall is posteromedial, the lateral free-wall one is anterolateral; FJ2418's own label, “anterolateral head”, conflicts with its position next to the septum)."
   },
   {
    "structureId": "pulmonary-cusp-b",
@@ -4007,7 +4007,7 @@
    "label": "left anterior cusp of pulmonary valve",
    "ontologyId": "FMA7247",
    "displayName": "Pulmonary valve: anterior cusp",
-   "reason": "The FMA label uses older attitudinal names; the display name follows Terminologia Anatomica and was assigned from the measured position (cusps: nearest coronary ostium, or most anterior for the pulmonary valve; LV papillary muscles: the more anterior one is anterolateral)."
+   "reason": "The FMA label uses older attitudinal names; the display name follows Terminologia Anatomica and was assigned from the measured position (cusps: nearest coronary ostium, or most anterior for the pulmonary valve; LV papillary muscles: the one arising next to the septum on the inferior wall is posteromedial, the lateral free-wall one is anterolateral; FJ2418's own label, “anterolateral head”, conflicts with its position next to the septum)."
   },
   {
    "structureId": "pulmonary-cusp-c",
@@ -4015,7 +4015,7 @@
    "label": "posterior cusp of pulmonary valve",
    "ontologyId": "FMA7250",
    "displayName": "Pulmonary valve: left cusp",
-   "reason": "The FMA label uses older attitudinal names; the display name follows Terminologia Anatomica and was assigned from the measured position (cusps: nearest coronary ostium, or most anterior for the pulmonary valve; LV papillary muscles: the more anterior one is anterolateral)."
+   "reason": "The FMA label uses older attitudinal names; the display name follows Terminologia Anatomica and was assigned from the measured position (cusps: nearest coronary ostium, or most anterior for the pulmonary valve; LV papillary muscles: the one arising next to the septum on the inferior wall is posteromedial, the lateral free-wall one is anterolateral; FJ2418's own label, “anterolateral head”, conflicts with its position next to the septum)."
   }
  ],
  "preservedMeshes": [],

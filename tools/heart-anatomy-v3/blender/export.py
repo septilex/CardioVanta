@@ -19,7 +19,7 @@ import bpy
 import numpy as np
 from mathutils import Color, Vector, noise
 
-from common import WORK, args, log, to_model
+from common import WORK, args, drop_specks, log, to_model
 from registry import STRUCTURES
 
 TINT = {
@@ -136,6 +136,8 @@ def complete_endocardium():
 
 
 complete_endocardium()
+specks = {ob.name: drop_specks(ob) for ob in keep}
+log("detached specks and duplicate pieces removed", {k: v for k, v in specks.items() if v})
 parts = {}
 for ob in keep:
     s = STRUCTURES[ob.name]

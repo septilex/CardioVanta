@@ -11,9 +11,11 @@ import os
 import sys
 import traceback
 
+import bmesh
 import bpy
 import numpy as np
 from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import construct as C  # noqa: E402
@@ -70,7 +72,69 @@ S_ivs_rv = C.surface(O["interventricular-septum"], nearer("rv", "lv"))
 S_ivs_lv = C.surface(O["interventricular-septum"], nearer("lv", "rv"))
 S_rv = C.mixed_surface([(O["right-ventricle"], C.endocardial), (O["interventricular-septum"], nearer("rv", "lv"))])
 S_lv = C.mixed_surface([(O["left-ventricle"], C.endocardial), (O["interventricular-septum"], nearer("lv", "rv"))])
-S_epi = C.mixed_surface([(O[n], lambda b, f: not C.endocardial(b, f)) for n in ("right-atrium", "left-atrium", "right-ventricle", "left-ventricle", "interventricular-septum")])
+# The stage-1 endocardial flag is incomplete (it misses lining the BodyParts3D blood pools do not reach). The fat
+# surfaces complete it: a face also lines a chamber if its outward normal runs across a gap to another wall face seen
+# from its front AND the middle of that gap is enclosed by wall in all 14 directions (a cavity). The enclosure test
+# keeps the epicardium of the grooves, where the normal ray meets the neighbouring chamber's outer surface, as
+# epicardium. Without the completion unflagged lining counts as epicardium and fat lands in a chamber.
+WALL_NAMES = ("left-ventricle", "right-ventricle", "interventricular-septum", "right-atrium", "left-atrium", "interatrial-septum")
+_walls = bmesh.new()
+for _n in WALL_NAMES:
+    _walls.from_mesh(O[_n].data)
+WALL_T = BVHTree.FromBMesh(_walls)
+_walls.free()
+_DIRS = [Vector(d).normalized() for d in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1),
+                                          (1, 1, 1), (1, 1, -1), (1, -1, 1), (1, -1, -1), (-1, 1, 1), (-1, 1, -1), (-1, -1, 1), (-1, -1, -1))]
+
+
+def _enclosed(p):
+    return all(WALL_T.ray_cast(p, d, 0.15)[0] is not None for d in _DIRS)
+
+
+def _faces_cavity(c, n):
+    """The normal ray, or one of four rays tilted 35 degrees from it (a normal ray can leave a ventricle through a
+    valve orifice, where there is no wall), crosses a gap to a wall face seen from its front, and the gap is enclosed."""
+    u = n.cross(Vector((0, 0, 1)) if abs(n.z) < 0.9 else Vector((1, 0, 0))).normalized()
+    w = n.cross(u)
+    for d in (n, (n + u * 0.7).normalized(), (n - u * 0.7).normalized(), (n + w * 0.7).normalized(), (n - w * 0.7).normalized()):
+        h = WALL_T.ray_cast(c + n * 0.0003, d, 0.12)
+        if h[0] is not None and h[1].dot(d) < 0 and _enclosed((c + h[0]) / 2):
+            return True
+    return False
+
+
+LINING = {}
+for _n in WALL_NAMES:
+    _b = bmesh.new()
+    _b.from_mesh(O[_n].data)
+    _lay = _b.faces.layers.int.get("endocardial")
+    _flags = []
+    for _f in _b.faces:
+        if _lay is not None and _f[_lay] == 1:
+            _flags.append(True)
+            continue
+        _flags.append(_faces_cavity(_f.calc_center_median(), _f.normal))
+    _b.free()
+    LINING[_n] = _flags
+    log(f"lining {_n}: {sum(_flags)}/{len(_flags)} faces")
+WALL_LINING = [x for _n in WALL_NAMES for x in LINING[_n]]  # in WALL_T's face order
+
+
+def lines_chamber_of(name):
+    return lambda b, f: LINING[name][f.index]
+
+
+def in_chamber(p):
+    """Inside a blood space: in all six axis directions the first wall face met is chamber lining, seen from its front."""
+    for d in _DIRS[:6]:
+        h = WALL_T.ray_cast(p, d, 0.15)
+        if h[0] is None or h[1].dot(d) >= 0 or not WALL_LINING[h[2]]:
+            return False
+    return True
+
+
+S_epi = C.mixed_surface([(O[n], (lambda k: lambda b, f: not LINING[k][f.index])(n)) for n in ("right-atrium", "left-atrium", "right-ventricle", "left-ventricle", "interventricular-septum")])
+S_endo = C.mixed_surface([(O[n], lines_chamber_of(n)) for n in ("right-atrium", "left-atrium", "right-ventricle", "left-ventricle")] + [(O[n], None) for n in ("interventricular-septum", "interatrial-septum")])
 log("surfaces ready")
 
 def disk(S, centre, radius, r, bury, step=0.5 * MM):
@@ -216,20 +280,49 @@ def fat():
     septum = vessels.tree_of(O["interventricular-septum"])
     in_av = lambda v: min(t.find_nearest(v)[3] for t in atria) < 10 * MM
     in_iv = lambda v: septum.find_nearest(v)[3] < 9 * MM and (v - apex_lv).length > 15 * MM and (v - apex_rv).length > 15 * MM
-    s = []
+    s, moved, dropped, shrunk = [], [0], [0], [0]
+    # the coronary sinus ends in its ostium in the right atrium: no fat around its last 10 mm (it would show in the RA)
+    cs_end = vessels.end_near(O["coronary-sinus"], ctree["ra"])[0]
     for names, r, ok in ((("right-coronary-artery", "circumflex-artery", "coronary-sinus", "great-cardiac-vein", "small-cardiac-vein", "left-main-coronary-artery"), 3.2, in_av), (("left-anterior-descending-artery", "anterior-interventricular-vein", "posterior-descending-artery", "middle-cardiac-vein"), 2.4, in_iv)):
         for nm in names:
             for v in V(O[nm]):
                 v = Vector(v)
-                if not ok(v):
+                if not ok(v) or (nm == "coronary-sinus" and (v - cs_end).length < 10 * MM):
                     continue
                 loc, nrm, d = S_epi.near(v)
                 if loc is None or d > 7 * MM:
                     continue
-                out = (v - loc).normalized()
-                s.append((loc - out * 1.0 * MM, r * MM))
-    log("fat samples", len(s))
-    put("epicardial-fat", C.blob("epicardial-fat", s, voxel=0.0005, smooth=12, max_tris=40000))
+                c = loc - (v - loc).normalized() * 1.0 * MM  # placement as before: 1 mm from the surface, away from the vessel
+                # pushed along the epicardial face normal, which always points out of the heart (a vessel point can lie
+                # inside the wall, e.g. the small cardiac vein in the RV wall, so surface-to-vessel can point inward)
+                out = nrm.normalized()
+                # where the wall is thinner than the sphere (atria, RV), move the sphere outward until it clears the
+                # chamber lining by 1 mm (the blob's voxels and smoothing grow it by up to ~0.5 mm): fat lies on the heart
+                # and must never show inside a chamber
+                pushed = False
+                for _ in range(3):  # the nearest lining need not lie straight behind: re-measure after each push
+                    clear = S_endo.near(c)[2] - (r + 1.0) * MM
+                    if clear >= 0:
+                        break
+                    c = c - out * clear
+                    pushed = True
+                moved[0] += pushed
+                if in_chamber(c):  # the groove is not where the wall model says: no fat here
+                    dropped[0] += 1
+                    continue
+                # where pushing could not clear it (near the crux the outward normal runs along the septum), the
+                # sphere is shrunk so that it still stays 1 mm off the lining
+                rr = min(r * MM, S_endo.near(c)[2] - 1.0 * MM)
+                if rr < 0.6 * MM:
+                    dropped[0] += 1
+                    continue
+                shrunk[0] += rr < r * MM
+                s.append((c, rr))
+    log("fat samples", len(s), "moved outward to clear a thin wall", moved[0], "dropped (centre in a chamber or no room)", dropped[0], "shrunk", shrunk[0])
+    ob = C.blob("epicardial-fat", s, voxel=0.0005, smooth=12, max_tris=40000)
+    # pushing and shrinking leaves a few lone spheres off the grooves: isolated pieces under ~6 mm are specks, not fat
+    log("fat specks removed", C.keep_shells(ob, keep=10**6, min_verts=200))
+    put("epicardial-fat", ob)
 
 
 attempt("epicardial-fat", fat)
@@ -541,12 +634,32 @@ def pericardium():
         pts.append(X[np.array([ctree["la"].find_nearest(Vector(x))[3] < 14 * MM for x in X])])
     X = np.vstack(pts)
     X = X[rng.permutation(len(X))[:7000]]
+    # the chambers are filled as well: a union of spheres around the walls alone leaves hollow voids inside the larger
+    # chambers, and each void surface would show as a sheet inside the heart
+    W = np.vstack([V(O[n]) for n in WALL_NAMES])
+    lo, hi = W.min(0), W.max(0)
+    g = np.stack(np.meshgrid(*[np.arange(lo[i], hi[i], 3 * MM) for i in range(3)], indexing="ij"), -1).reshape(-1, 3)
+    def mostly_in_chamber(p):  # four of six rays meet lining (two may leave through orifices: SVC and IVC), none meets epicardium
+        n = 0
+        for d in _DIRS[:6]:
+            h = WALL_T.ray_cast(p, d, 0.15)
+            if h[0] is None:
+                continue
+            if h[1].dot(d) >= 0 or not WALL_LINING[h[2]]:
+                return False
+            n += 1
+        return n >= 4
+
+    fill = np.array([x for x in g if mostly_in_chamber(Vector(x))])
+    log("pericardium: chamber fill points", len(fill))
+    X = np.vstack([X, fill])
     ycut = cc["rv"].y + 2 * MM  # opened anteriorly: the front of the sac is removed
     import bmesh
     for sid, r, thick in (("fibrous-pericardium", 8.0, 1.0), ("parietal-serous-pericardium", 6.6, 0.4)):
         # a hollow shell from two concentric envelopes: the outer surface and the inner one (normals flipped)
         outer = C.blob(sid, [(Vector(x), r * MM) for x in X], voxel=0.0008, smooth=10, max_tris=12000)
         inner = C.blob(sid + "-inner", [(Vector(x), (r - thick) * MM) for x in X], voxel=0.0008, smooth=10, max_tris=12000)
+        log(sid, "detached pieces removed: outer", C.keep_shells(outer), "inner", C.keep_shells(inner))
         b = bmesh.new()
         b.from_mesh(inner.data)
         bmesh.ops.reverse_faces(b, faces=b.faces)

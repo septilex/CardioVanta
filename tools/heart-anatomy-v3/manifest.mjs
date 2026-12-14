@@ -56,7 +56,7 @@ for (const [id, s] of Object.entries(registry.structures)) {
         ontologyId: s.fma,
         displayName: p.name,
         reason:
-          "The FMA label uses older attitudinal names; the display name follows Terminologia Anatomica and was assigned from the measured position (cusps: nearest coronary ostium, or most anterior for the pulmonary valve; LV papillary muscles: the more anterior one is anterolateral).",
+          "The FMA label uses older attitudinal names; the display name follows Terminologia Anatomica and was assigned from the measured position (cusps: nearest coronary ostium, or most anterior for the pulmonary valve; LV papillary muscles: the one arising next to the septum on the inferior wall is posteromedial, the lateral free-wall one is anterolateral; FJ2418's own label, “anterolateral head”, conflicts with its position next to the septum).",
       });
   }
   structures.push({

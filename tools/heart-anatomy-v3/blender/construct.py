@@ -87,6 +87,38 @@ def blob(name, samples, voxel=0.0003, smooth=3, max_tris=None):
     return ob
 
 
+def shells(b):
+    """Connected pieces of a bmesh, as lists of vertices, largest first."""
+    seen, out = set(), []
+    for v in b.verts:
+        if v in seen:
+            continue
+        stack, comp = [v], []
+        seen.add(v)
+        while stack:
+            x = stack.pop()
+            comp.append(x)
+            for e in x.link_edges:
+                w = e.other_vert(x)
+                if w not in seen:
+                    seen.add(w)
+                    stack.append(w)
+        out.append(comp)
+    return sorted(out, key=len, reverse=True)
+
+
+def keep_shells(ob, keep=1, min_verts=0):
+    """Deletes all but the largest `keep` connected pieces (and any under min_verts). Returns the number removed."""
+    b = bmesh.new()
+    b.from_mesh(ob.data)
+    parts = shells(b)
+    drop = [v for i, comp in enumerate(parts) if i >= keep or len(comp) < min_verts for v in comp]
+    bmesh.ops.delete(b, geom=drop, context="VERTS")
+    b.to_mesh(ob.data)
+    b.free()
+    return sum(1 for i, comp in enumerate(parts) if i >= keep or len(comp) < min_verts)
+
+
 def _apply(ob, mod):
     with bpy.context.temp_override(object=ob, active_object=ob, selected_objects=[ob]):
         bpy.ops.object.modifier_apply(modifier=mod.name)

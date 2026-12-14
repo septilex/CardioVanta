@@ -21,7 +21,7 @@ import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
-from common import log
+from common import log, relabel_islands
 
 
 def bm_of(ob):
@@ -125,11 +125,12 @@ def open_end(ob, point, normal, t):
 
 
 def ring_fill_open(ob, point, normal):
-    """Like open_end, but keeps only the annulus between the outer and inner boundary loops."""
+    """Like open_end, but keeps only the annulus between each outer boundary loop and the loop nested inside it."""
     b = bm_of(ob)
     geom = b.verts[:] + b.edges[:] + b.faces[:]
     bmesh.ops.bisect_plane(b, geom=geom, plane_co=point, plane_no=normal, clear_outer=True)
-    bnd = [e for e in b.edges if e.is_boundary]
+    # only the loops the cut made (an open chamber end elsewhere on the same wall is also a boundary)
+    bnd = [e for e in b.edges if e.is_boundary and all(abs((v.co - point).dot(normal)) < 1e-5 for v in e.verts)]
     if not bnd:
         b.free()
         return 0
@@ -149,19 +150,30 @@ def ring_fill_open(ob, point, normal):
                         seen.add(f)
                         stack.append(f)
         loops.append(loop)
-    made = 0
-    if len(loops) >= 2:
-        # outer = longest loop, inner = the loop with the largest perimeter after it; fill only the annulus
-        loops.sort(key=lambda L: -sum(e.calc_length() for e in L))
-        outer, inner = loops[0], loops[1]
+    # one plane can cut several branches (the brachiocephalic plane also cuts the carotid and the subclavian):
+    # each outer loop is paired with the loop nested inside it (its lumen), and only the annulus between them filled
+    def info(L):
+        vs = {v for e in L for v in e.verts}
+        c = sum((v.co for v in vs), Vector()) / len(vs)
+        return vs, c, float(np.mean([(v.co - c).length for v in vs])), sum(e.calc_length() for e in L)
+    loops = sorted(loops, key=lambda L: -sum(e.calc_length() for e in L))
+    meta = [info(L) for L in loops]
+    used, made = set(), 0
+    for i, outer in enumerate(loops):
+        if i in used:
+            continue
+        _, oc, orad, _ = meta[i]
+        inner_i = next((j for j in range(i + 1, len(loops)) if j not in used and (meta[j][1] - oc).length < 0.6 * orad and meta[j][2] < orad), None)
+        if inner_i is None:
+            continue
+        used |= {i, inner_i}
+        inner = loops[inner_i]
+        inner_verts, ic, ir, _ = meta[inner_i]
         res = bmesh.ops.triangle_fill(b, use_beauty=True, use_dissolve=False, edges=outer + inner, normal=normal)
-        inner_verts = {v for e in inner for v in e.verts}
-        ic = sum((v.co for v in inner_verts), Vector()) / len(inner_verts)
         # remove triangles that lie inside the inner loop (all three corners on the inner loop and centre near its centre)
-        ir = np.mean([(v.co - ic).length for v in inner_verts])
         drop = [f for f in res["geom"] if isinstance(f, bmesh.types.BMFace) and (f.calc_center_median() - ic).length < ir * 0.98 and all(v in inner_verts for v in f.verts)]
         bmesh.ops.delete(b, geom=drop, context="FACES")
-        made = len(res["geom"]) - len(drop)
+        made += len(res["geom"]) - len(drop)
     bmesh.ops.recalc_face_normals(b, faces=b.faces)
     b.to_mesh(ob.data)
     b.free()
@@ -189,23 +201,163 @@ def extreme_end(cast, direction, k=40):
     return Vector(V[idx].mean(0)), Vector(d), float((V @ d).max())
 
 
+def free_end_planes(ob_by_dir, t):
+    """[(point, normal)] of the planes that open the free ends; normal points out of the vessel. The cut lies 2t + 2 mm
+    from the cast's tip: the casts' tips are rounded and the inward-offset lumen is crumpled within about t of the tip,
+    so a cut nearer the tip gives a ragged, faceted rim; this far down both surfaces are straight tube."""
+    out = []
+    for cast, d in ob_by_dir:
+        p, n, _ = extreme_end(cast, d)
+        out.append((p - n * (2 * t + 0.002), n))
+    return out
+
+
 def split_back(united, originals, names):
-    """Splits a united hollow tree into named segments: each face goes to the nearest original cast."""
+    """Splits a united hollow tree into named segments. Each vertex gets its distance to every original cast; the
+    distance fields are diffused over the surface first, so the borders between segments run as smooth curves rather
+    than following the jagged nearest-cast boundary on a dense mesh. Faces take the label most of their corners have;
+    islands are given to their neighbours. Each piece also keeps one ring of faces beyond its border: two separately
+    exported meshes leave a hairline crack along a shared border, and the overlap (identical faces, identical
+    colour and normals) hides it. Custom normals come from the united wall, so the border shows no shading crease."""
     trees = [tree_of(o) for o in originals]
     b = bm_of(united)
-    lay = b.faces.layers.int.new("seg")
+    b.verts.ensure_lookup_table()
+    b.faces.ensure_lookup_table()
+    n = len(b.verts)
+    D = np.array([[t.find_nearest(v.co)[3] for t in trees] for v in b.verts])
+    E = np.array([[e.verts[0].index, e.verts[1].index] for e in b.edges])
+    deg = np.bincount(E.ravel(), minlength=n).astype(float)[:, None]
+    for _ in range(25):
+        acc = np.zeros_like(D)
+        np.add.at(acc, E[:, 0], D[E[:, 1]])
+        np.add.at(acc, E[:, 1], D[E[:, 0]])
+        D = 0.5 * D + 0.5 * np.where(deg > 0, acc / np.maximum(deg, 1), D)
+    vlab = D.argmin(1)
+    label = {}
     for f in b.faces:
-        c = f.calc_center_median()
-        f[lay] = int(np.argmin([t.find_nearest(c)[3] for t in trees]))
+        votes = np.bincount([vlab[v.index] for v in f.verts], minlength=len(trees))
+        label[f.index] = int(votes.argmax())
+    log(f"split {names[0]}: label islands relabelled", relabel_islands(b, label, 200))
+    b.normal_update()
+    vn = b.verts.layers.float_vector.new("united_normal")
+    for v in b.verts:
+        v[vn] = v.normal
     out = []
-    for i, n in enumerate(names):
+    for i, name in enumerate(names):
+        own = {f.index for f in b.faces if label[f.index] == i}
+        ring = {g.index for fi in own for v in b.faces[fi].verts for g in v.link_faces}
         p = b.copy()
-        pl = p.faces.layers.int["seg"]
-        bmesh.ops.delete(p, geom=[f for f in p.faces if f[pl] != i], context="FACES")
-        out.append(new_object(n, p))
+        p.faces.ensure_lookup_table()
+        bmesh.ops.delete(p, geom=[f for f in p.faces if f.index not in ring], context="FACES")
+        ob = new_object(name, p)
         p.free()
+        me = ob.data
+        att = me.attributes["united_normal"]
+        nrm = np.empty(len(me.vertices) * 3)
+        att.data.foreach_get("vector", nrm)
+        me.attributes.remove(att)
+        for poly in me.polygons:
+            poly.use_smooth = True
+        me.normals_split_custom_set_from_vertices([tuple(x) for x in nrm.reshape(-1, 3)])
+        out.append(ob)
     b.free()
     return out
+
+
+def trim_at_wall(wall, cast, chamber, end, axis):
+    """Cuts a vein flush with the chamber wall it drains into. BodyParts3D leaves an opening in the atrial wall where
+    each vein attaches and the cast runs on into the chamber, so without this its sealed end stands inside the
+    chamber as a stub. The chamber-wall vertices touching the cast (within 1.5 mm) form a band around the vessel on
+    the wall surface. The cut plane is fitted to that band (so it follows the wall where a vein meets it obliquely),
+    placed at the band's inner edge (90th percentile toward the chamber), and the rim is closed as an annulus.
+    Returns (depth from the end point in mm, angle between plane normal and vessel axis in degrees) or None."""
+    ct = tree_of(cast)
+    W = np.array([list(v.co) for v in chamber.data.vertices])
+    band = W[np.array([ct.find_nearest(Vector(w))[3] for w in W]) < 0.0015]
+    if len(band) < 20:
+        return None
+    a = np.array(axis)
+    n = np.linalg.svd(band - band.mean(0))[2][2]
+    if n @ a < 0:
+        n = -n
+    if n @ a < 0.5:  # band too irregular to give a wall plane (more than 60 degrees off the axis): cut across the axis
+        n = a
+    h = float(np.percentile((band - np.array(end)) @ n, 90))
+    n0 = len(wall.data.vertices)
+    keep = wall.data.copy()
+    ring_fill_open(wall, end + Vector(n) * h, Vector(n))
+    if len(wall.data.vertices) < 0.5 * n0:  # the plane took the vessel itself: keep the untrimmed wall
+        wall.data = keep
+        return None
+    bpy.data.meshes.remove(keep)
+    return round(h * 1000, 1), round(float(np.degrees(np.arccos(min(1.0, n @ a)))))
+
+
+def overlap_ends(seg, hub, reach=0.003, near=0.0015):
+    """BodyParts3D casts of neighbouring segments only touch end to end (flat caps in one plane, sometimes with a gap
+    under 1 mm), and an exact union of touching solids leaves a ledge with cracks along the join. The end of `seg` that
+    meets `hub` is stretched `reach` further along its own axis, into the hub, so the two overlap. Returns the number of
+    vertices moved."""
+    ht = tree_of(hub)
+    V = np.array([list(v.co) for v in seg.data.vertices])
+    d = np.array([ht.find_nearest(Vector(x))[3] for x in V])
+    contact = V[d < near]
+    if len(contact) < 3:
+        return 0
+    c = contact.mean(0)
+    body = V[(np.linalg.norm(V - c, axis=1) < 0.015)]
+    axis = c - body.mean(0)
+    if np.linalg.norm(axis) < 1e-6:
+        return 0
+    axis /= np.linalg.norm(axis)
+    t = (V - c) @ axis
+    w = np.clip((t + 0.004) / 0.004, 0, 1)
+    moved = V + np.outer(w, axis) * reach
+    seg.data.vertices.foreach_set("co", moved.ravel())
+    seg.data.update()
+    return int((w > 0).sum())
+
+
+def remesh(ob, voxel=0.0006, max_faces=18000):
+    """Even, dense surface (voxel remesh) for a united vessel tree: the BodyParts3D casts are coarse (3-4 mm triangles
+    at the junctions and free ends), too coarse to smooth a junction or to open an end with a round rim. Decimated
+    back to max_faces. Returns the face count."""
+    mod = ob.modifiers.new("remesh", "REMESH")
+    mod.mode = "VOXEL"
+    mod.voxel_size = voxel
+    mod.adaptivity = 0.0
+    with bpy.context.temp_override(object=ob, active_object=ob, selected_objects=[ob]):
+        bpy.ops.object.modifier_apply(modifier=mod.name)
+    if len(ob.data.polygons) > max_faces:
+        d = ob.modifiers.new("dec", "DECIMATE")
+        d.ratio = max_faces / len(ob.data.polygons)
+        with bpy.context.temp_override(object=ob, active_object=ob, selected_objects=[ob]):
+            bpy.ops.object.modifier_apply(modifier=d.name)
+    return len(ob.data.polygons)
+
+
+def smooth_junctions(united, segs, band=0.008, rounds=30):
+    """BodyParts3D models each segment of a vessel tree as its own cast, and neighbouring casts differ in radius where
+    they meet, so the united tree has a step (a ledge) at each junction. Vertices within `band` of a junction (points
+    lying on two casts at once) are smoothed, which turns the step into a short taper. Returns the count smoothed."""
+    trees = [tree_of(o) for o in segs]
+    b = bm_of(united)
+    D = np.sort(np.array([[t.find_nearest(v.co)[3] for t in trees] for v in b.verts]), 1)
+    J = np.array([list(v.co) for v, row in zip(b.verts, D) if row[1] < 0.0006])
+    if not len(J):
+        b.free()
+        return 0
+    from mathutils.kdtree import KDTree
+    kd = KDTree(len(J))
+    for i, x in enumerate(J):
+        kd.insert(x, i)
+    kd.balance()
+    sel = [v for v in b.verts if kd.find(v.co)[2] < band]
+    for _ in range(rounds):
+        bmesh.ops.smooth_laplacian_vert(b, verts=sel, lambda_factor=0.5, lambda_border=0.0, use_x=True, use_y=True, use_z=True, preserve_volume=False)
+    b.to_mesh(united.data)
+    b.free()
+    return len(sel)
 
 
 def unite(objs, name):
@@ -234,9 +386,11 @@ def process(objs, cav):
         ("left-superior-pulmonary-vein", "left-atrium", la_c, la_t, 0.0009, [(1, 0, 0)]),
         ("left-inferior-pulmonary-vein", "left-atrium", la_c, la_t, 0.0009, [(1, 0, 0)]),
     ]
+    chamber_objs = {c: copy_object(objs[c], c + "-intact") for c in ("right-atrium", "left-atrium")}  # before any orifice is cut
     for sid, chamber, pool, pool_t, t, free_dirs in venous:
         cast = objs[sid]
         end, axis = end_near(cast, pool_t)
+        planes = free_end_planes([(cast, d) for d in free_dirs], t)
         lum = lumen(cast, t, end_push=(end, axis, 0.012))
         wall = copy_object(cast, sid + "-wall")
         apply_boolean(wall, lum, "DIFFERENCE")
@@ -259,16 +413,19 @@ def process(objs, cav):
         else:
             remove(trial)
             log(f"vessel {sid}: blood pool overlaps {100 - 100 * v1 / max(v0, 1e-12):.0f}% of the wall; pool not subtracted")
+        cut = trim_at_wall(wall, cast, chamber_objs[chamber], end, axis)
+        log(f"vessel {sid}: chamber end trimmed at the wall (depth mm, tilt deg): {cut}")
         apply_boolean(objs[chamber], lum, "DIFFERENCE")
-        for d in free_dirs:
-            p, n, _ = extreme_end(cast, d)
-            ring_fill_open(wall, p - n * (t + 0.0006), n)
+        for q, n in planes:
+            ring_fill_open(wall, q, n)
         remove(lum)
         remove(cast)
         wall.name = sid
         wall.data.name = sid
         objs[sid] = wall
         log(f"vessel {sid}: hollow, open into {chamber}; non-manifold edges {nonmanifold(wall)}")
+    for o in chamber_objs.values():
+        remove(o)
     log("atrial walls after orifices: non-manifold", nonmanifold(objs["right-atrium"]), nonmanifold(objs["left-atrium"]))
 
     # ---- arterial trees (united, hollowed, opened at the valve level and the distal ends, split back) ----
@@ -282,7 +439,14 @@ def process(objs, cav):
     ]
     for names, cusps, t, free in trees:
         segs = [objs[n] for n in names]
+        hub = objs[names[1]] if names[0] == "ascending-aorta" else None
+        if hub is not None:  # every aortic segment meets the arch end to end
+            for seg in segs:
+                if seg is not hub:
+                    log(f"overlap {seg.name} into the arch: vertices moved", overlap_ends(seg, hub))
         united = unite(segs, names[0] + "-tree")
+        log(f"tree {names[0]}: remeshed to", remesh(united), "faces")
+        log(f"tree {names[0]}: junction vertices smoothed", smooth_junctions(united, segs, band=0.010, rounds=40))
         # the root: the plane through the cusps' lowest third, normal along the root axis (out of the vessel, toward the ventricle)
         C = np.vstack([np.array([list(v.co) for v in objs[c].data.vertices]) for c in cusps])
         root_c = C.mean(0)
@@ -291,13 +455,14 @@ def process(objs, cav):
         axis /= np.linalg.norm(axis)
         proj = (C - root_c) @ axis
         base = root_c + axis * np.percentile(proj, 85)
+        planes = free_end_planes([(objs[seg], d) for seg, d in free], t)
         lum = lumen(united, t)
         wall = copy_object(united, names[0] + "-tree-wall")
         apply_boolean(wall, lum, "DIFFERENCE")
+        log(f"tree {names[0]}: volume mm3 solid {volume(united) * 1e9:.0f} lumen {volume(lum) * 1e9:.0f} wall {volume(wall) * 1e9:.0f}; non-manifold solid {nonmanifold(united)} lumen {nonmanifold(lum)}")
         ring_fill_open(wall, Vector(base), Vector(axis))
-        for seg, d in free:
-            p, n, _ = extreme_end(objs[seg], d)
-            ring_fill_open(wall, p - n * (t + 0.0006), n)
+        for q, n in planes:
+            ring_fill_open(wall, q, n)
         pieces = split_back(wall, segs, [n + "-hollow" for n in names])
         for n, piece in zip(names, pieces):
             remove(objs[n])
