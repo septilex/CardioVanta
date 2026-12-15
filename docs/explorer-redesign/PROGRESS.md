@@ -178,3 +178,7 @@ Details, gap list and known flaws: [../heart-anatomy-v3/INTERIOR.md](../heart-an
 - **Internal View works.** Choose a chamber at the top and a part at the bottom. Escape returns from a part to the chamber; the cross returns to the whole heart. The "Inside the Heart" card opens the left ventricle.
 - Wall Layers, Blood Flow and Live Heart are still marked "Coming soon".
 - Recovery branch: `backup/heart-anatomy-v3-pre-slice2-2026-12-14`.
+
+# Phase D1: exterior heart (15 December 2026)
+
+Same 99 structures with a reshaped exterior: [PHASE-D1.md](PHASE-D1.md). D2 (fat and coronary vessels) waits for approval.

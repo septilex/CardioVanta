@@ -13,6 +13,12 @@ Every third-party asset is listed here. Downloads live in `assets-source/`, whic
 
 No paid asset has been bought. No CC BY-SA, NC or editorial asset is incorporated.
 
+## Measurements only
+
+| Source | Licence | Used for | Link |
+| --- | --- | --- | --- |
+| Rodero et al., *Virtual cohort of adult healthy four-chamber heart meshes from CT images*, Zenodo | CC BY 4.0 | averaged outer proportions (`tools/heart-anatomy-v3/ct/healthy-shape.json`); none of its geometry is in the model | https://doi.org/10.5281/zenodo.4590294 |
+
 ## Reference texts (descriptions and construction)
 
 Read on 2026-12-13. Panel descriptions are verbatim excerpts of at most 125 characters, listed per structure in
