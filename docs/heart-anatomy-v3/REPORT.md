@@ -1,15 +1,17 @@
 # Heart anatomy v3: report
 
+> **Slice 2 (15 December 2026)** rebuilt much of the interior and added Internal View. See [INTERIOR.md](INTERIOR.md). The sections below are updated; "Checks run" and "Notes" describe the first build.
+
 - Port 3400: `CardioVanta-heart-realism` (realism v1). Port 3410: `CardioVanta-heart-realism-refinement` (realism v2). Both left running and untouched.
 - v3 folder: `C:\AntiGravity Projects\CardioVanta-heart-anatomy-v3`, branch `feature/heart-anatomy-v3` (from `a0e5d9d`).
 - Blender: 5.2.5 LTS (build date 2026-11-24), portable, `C:\Tools\Blender-5.2.5\blender.exe`; not installed system-wide, not in Git.
 - Command: `node node_modules/next/dist/bin/next dev -H 127.0.0.1 -p 3420`. URL: http://127.0.0.1:3420/explorer?model=anatomy-v3 (Anatomy v3 is the default model).
-- Asset: `public/models/explorer/heart-anatomy-v3.glb`: 97 structures (60 sourced from BodyParts3D, 37 constructed), 592,061 triangles, 7,499,928 bytes (meshopt), after the defect fixes in [FIXES.md](FIXES.md) (was 490,082 triangles and 6,267,472 bytes).
-- Build: `blender/build_sourced.py` → `build_vessels.py` → `build_constructed.py`, then `rebuild.sh <stage.blend>` (export, manifest). Sources and references: [SOURCES.md](SOURCES.md).
+- Asset: `public/models/explorer/heart-anatomy-v3.glb`: 99 structures (60 from BodyParts3D, 39 constructed), 792,496 triangles, 10,150,848 bytes (meshopt), sha256 `20de6b4b2f48...`. Before Slice 2: 97 structures, 592,061 triangles, 7,499,928 bytes.
+- Build: `blender/build_sourced.py` → `build_vessels.py` → `build_constructed.py` → `build_interior.py` → `build_refine.py`, then `rebuild.sh 05_refined.blend` (export, manifest). Sources and references: [SOURCES.md](SOURCES.md).
 
 ## Complete, partial, missing
 
-[CHECKLIST.md](CHECKLIST.md) has 71 rows: **45 present, 20 partial, 6 missing**.
+[CHECKLIST.md](CHECKLIST.md) has 71 rows: **49 present, 16 partial, 6 missing**.
 
 - **Complete:**
   - BodyParts3D exterior, chambers, septa, coronary arteries and cardiac veins.
@@ -22,9 +24,6 @@
   - Fibrous and parietal pericardium, opened anteriorly (toggle, hidden by default).
 - **Partial:**
   - Epicardial fat in the grooves only.
-  - Fossa ovalis as a pale patch, not a depression.
-  - Chordae: the fused fans already in the source leaflets.
-  - Aortic and pulmonary annuli as basal rings.
   - Short intervalvular fibrosa.
   - Membranous septum laid on the muscular septum.
   - Sinuses of Valsalva and sinotubular junction only as shaped in the source.
@@ -44,8 +43,17 @@
 - Panel shows: a verbatim cited excerpt or "Description pending", a plain provenance line, and Source details.
 - Layers: fat, coronary, conduction and pericardium.
 - Cuts: four-chamber, short-axis and valve plane.
+- Internal View: opens each of the four chambers and shows its valve, chordae, papillary muscles, trabeculae or septum alone.
 - Flow and heartbeat are hidden for v3, with the note "Animation is on the v2 model".
 - HRA, v1 and v2 are still selectable. Their assets are unchanged. Their cut, inspect and layer behaviour is the same as before.
+
+## Slice 2 checks
+
+- The GLB reopens in Blender with all 99 meshes.
+- On port 3420, 33 Internal View steps passed: 11 each at 1440, 820 and 390 px wide, with no console errors and no sideways overflow.
+- All four chambers, their 18 part groups and the three cuts were captured and looked at ([screens/slice2/](screens/slice2/)).
+- Jest: 576 passed, 1 skipped. Three suites cannot start because the Prisma client is not generated here. ESLint is clean on the changed files; `tsc` shows only Prisma errors.
+- Not run: a production build, because it rewrites `next-env.d.ts`.
 
 ## Checks run
 

@@ -1,6 +1,6 @@
 # Measures which structures touch in the canonical v3 heart, for the Explorer's Relations tab.
-# Run in Blender on the constructed stage (the file export.py exports), from the repository root:
-#   blender -b assets-source/work/03_constructed.blend --python tools/heart-anatomy-v3/explorer/contacts.py
+# Run in Blender on the refined stage (the file export.py exports), from the repository root:
+#   blender -b assets-source/work/05_refined.blend --python tools/heart-anatomy-v3/explorer/contacts.py
 # Writes src/content/anatomy/heart-anatomy-v3.contacts.json. The UI treats contacts as mutual (see content.ts).
 import os
 ROOT=os.path.abspath(os.path.join(os.path.dirname(__file__),"..","..",".."))
@@ -32,6 +32,6 @@ for a in V:
         n=sum(1 for x in cand if T[b].find_nearest(Vector(x),TH)[0] is not None)
         if n*scale>=15: res.append((b,int(n*scale)))
     res.sort(key=lambda r:-r[1]); out[a]=[{"id":b,"vertices":n} for b,n in res]
-json.dump({"method":"Structures whose surfaces come within 0.5 mm of each other in the exported model (03_constructed.blend), with the number of vertices of the first structure that lie that close; at least 15. Measured geometry, not a textbook relation.","thresholdMm":0.5,"contacts":out},open(os.path.join(ROOT,"src/content/anatomy/heart-anatomy-v3.contacts.json"),"w",encoding="utf-8"),indent=1)
+json.dump({"method":"Structures whose surfaces come within 0.5 mm of each other in the exported model (05_refined.blend), with the number of vertices of the first structure that lie that close; at least 15. Measured geometry, not a textbook relation.","thresholdMm":0.5,"contacts":out},open(os.path.join(ROOT,"src/content/anatomy/heart-anatomy-v3.contacts.json"),"w",encoding="utf-8"),indent=1)
 print("LV",[r["id"] for r in out.get("left-ventricle",[])][:12])
 print("AO",[r["id"] for r in out.get("ascending-aorta",[])][:12])

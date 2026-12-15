@@ -2,7 +2,7 @@
 
 Present: **yes** (built and visible), **partial** (present with a stated shortfall), **no** (not modelled).
 Sourced = BodyParts3D v4.0 geometry (CC BY 4.0), "derived" when it was split, hollowed or opened. Constructed = modelled
-in Blender (`tools/heart-anatomy-v3/blender/build_constructed.py`) from landmarks measured on the sourced geometry,
+in Blender (`build_constructed.py`, `build_interior.py` and `build_refine.py` in `tools/heart-anatomy-v3/blender/`) from landmarks measured on the sourced geometry,
 following the cited description. Screenshots are in [screens/](screens/).
 
 References: **OS1** = [OpenStax A&P 2e, 19.1 Heart Anatomy](https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy);
@@ -34,8 +34,8 @@ References: **OS1** = [OpenStax A&P 2e, 19.1 Heart Anatomy](https://openstax.org
 | 5 | SVC, IVC and coronary sinus openings | yes | Sourced, derived (orifices cut) | VHL/inferior-vena-cava-ostium; VHL/coronary-sinus-ostium | v3-open-ra |
 | 5 | Eustachian valve | yes | Constructed | — | v3-open-ra |
 | 5 | Thebesian valve | yes | Constructed | VHL/coronary-sinus-ostium | v3-open-ra |
-| 5 | Fossa ovalis | partial (pale floor patch; the septum is not thinned into a depression) | Constructed | OS1; VHL/fossa-ovalis | v3-inspect-fossa-ovalis |
-| 5 | Limbus of the fossa ovalis | yes | Constructed | — | v3-open-ra |
+| 5 | Fossa ovalis | yes (1.5 mm hollow with a thin pale floor) | Constructed | OS1; VHL/fossa-ovalis | slice2/internal-right-atrium-septum |
+| 5 | Limbus of the fossa ovalis | yes | Constructed | — | slice2/internal-right-atrium-septum |
 | 5 | Intervenous tubercle | yes | Constructed | — | v3-open-ra |
 | 5 | Tendon of Todaro | yes | Constructed | — (the VHL triangle-of-Koch page returned 404) | v3-open-ra |
 | 5 | Triangle of Koch | partial (a region bounded by built parts; no mesh of its own) | — | — | v3-open-ra |
@@ -44,9 +44,9 @@ References: **OS1** = [OpenStax A&P 2e, 19.1 Heart Anatomy](https://openstax.org
 | 6 | Supraventricular crest | yes | Constructed | VHL/rvot-right-ventricle-outflow-tract | v3-open-rv |
 | 6 | Septal band | yes | Constructed | — | v3-open-rv |
 | 6 | Moderator band | yes | Constructed | OS1; VHL/moderator-band | v3-inspect-moderator-band |
-| 6 | Coarse trabeculae | yes | Constructed | OS1 | v3-open-rv, v3-short-axis |
+| 6 | Coarse trabeculae | yes (77 bundles, 24 free bridges) | Constructed | OS1 | slice2/internal-right-ventricle-trabeculae |
 | 6 | Anterior, posterior and septal papillary muscles | yes | Sourced | VHL/papillary-muscles (RV) | v3-open-rv |
-| 6 | Chordae tendineae | partial (fused chordal fans that are part of the sourced leaflet meshes) | Sourced | OS1 | v3-open-rv |
+| 6 | Chordae tendineae | yes (57 strands; those rising straight from the septum are not modelled) | Constructed along the source's courses | OS1; VHL | slice2/internal-right-ventricle-chordae |
 | 6 | Tricuspid anterior, posterior and septal leaflets | yes | Sourced | OS1 | v3-open-rv, v3-valve-plane |
 | 6 | Tricuspid commissures | partial (gaps between the sourced leaflets; not labelled) | Sourced | — | v3-valve-plane |
 | 7 | Smooth atrial wall | yes | Sourced | — | v3-open-la |
@@ -56,9 +56,9 @@ References: **OS1** = [OpenStax A&P 2e, 19.1 Heart Anatomy](https://openstax.org
 | 7 | Septum primum (valve of the foramen ovale), LA side | yes | Constructed | — | v3-open-la |
 | 7 | Mitral annulus | yes | Constructed | OS1 | v3-valve-plane, v3-skeleton |
 | 8 | Inflow and outflow tracts | partial (regions; not separate parts) | Sourced | — | v3-open-lv |
-| 8 | Fine trabeculae with a smooth upper septum | yes | Constructed | OS1 | v3-open-lv, v3-short-axis |
+| 8 | Fine trabeculae with a smooth upper septum | yes (90 bundles, 20 free bridges) | Constructed | OS1 | slice2/internal-left-ventricle-trabeculae |
 | 8 | Anterolateral and posteromedial papillary muscles | yes (named from measured position: angle from the septum around the LV axis; part a = posteromedial, part b = anterolateral; the FMA label of part a conflicts, see FIXES.md) | Sourced | VHL/papillary-muscles (LV) | fix/after-inspect-posteromedial-papillary |
-| 8 | Chordae tendineae | partial (fused fans in the sourced leaflets) | Sourced | OS1 | v3-open-lv |
+| 8 | Chordae tendineae | yes (39 strands; primary, secondary and tertiary not told apart) | Constructed along the source's courses | OS1; VHL | slice2/internal-left-ventricle-chordae |
 | 8 | Mitral anterior and posterior leaflets | yes | Sourced | VHL/mitral-valve | v3-inspect-anterior-mitral-leaflet |
 | 8 | Scallops A1–A3, P1–P3 | no (leaflets not segmented) | — | — | — |
 | 8 | Mitral commissures | partial (gaps between the sourced leaflets; not labelled) | Sourced | — | v3-valve-plane |
@@ -69,11 +69,11 @@ References: **OS1** = [OpenStax A&P 2e, 19.1 Heart Anatomy](https://openstax.org
 | 9 | Nodules (Arantius) | yes | Constructed | — | v3-valve-plane |
 | 9 | Lunules; interleaflet triangles | no | — | — | — |
 | 9 | Coronary ostia | yes (opened through the aortic wall) | Sourced, derived | — | v3-valve-plane |
-| 10 | Interatrial septum | yes | Sourced, derived (split from the atrial walls) | OS1; VHL/interatrial-septum | v3-four-chamber |
+| 10 | Interatrial septum | yes (one closed plate) | Sourced, derived (rebuilt between the source's two faces) | OS1; VHL/interatrial-septum | slice2/internal-right-atrium-septum |
 | 10 | Interventricular septum, muscular | yes | Sourced, derived (split from the ventricular wall) | OS1; VHL/interventricular-septum | v3-four-chamber, v3-short-axis |
 | 10 | Membranous septum | partial (fibrous patch laid on the sourced muscular septum) | Constructed | — | v3-skeleton |
 | 10 | Mitral and tricuspid annuli | yes | Constructed | OS1 | v3-skeleton |
-| 10 | Aortic and pulmonary annuli | partial (basal rings; the crown-shaped attachments are not modelled) | Constructed | OS1 | v3-skeleton |
+| 10 | Aortic and pulmonary annuli | yes (crown-shaped, along the cusp attachments) | Constructed | OS1 | slice2/internal-right-ventricle-outflow |
 | 10 | Right fibrous trigone (central fibrous body), left fibrous trigone | yes | Constructed | OS1 | v3-skeleton |
 | 10 | Conus tendon | yes | Constructed | — | v3-skeleton |
 | 10 | Intervalvular fibrosa | partial (short) | Constructed | — | v3-skeleton |

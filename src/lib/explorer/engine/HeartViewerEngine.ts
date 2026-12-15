@@ -40,7 +40,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { LV_SECTION, clampSectionMm, longAxisToApex } from "../lvSection";
-import type { AnatomyStructure, CutFrame, CutPlane, HeartViewer, LabelAnchor, ModelFrame, StructureLocation, ViewerLayer, ViewerOptions } from "../types";
+import type { AnatomyStructure, ChamberId, CutFrame, CutPlane, HeartViewer, LabelAnchor, ModelFrame, StructureLocation, ViewerLayer, ViewerOptions } from "../types";
 import {
   AnchorFinder,
   SelectionAnchor,
@@ -226,6 +226,9 @@ export class HeartViewerEngine implements HeartViewer {
   /** Whether a whole-heart cut is on, and which plane (four-chamber unless the model frame offers others). */
   private fourChamber = false;
   private cutPlane: CutPlane = "four-chamber";
+  /** The structures shown on their own (Internal View), the rest ghosted; null for the whole heart. */
+  private group: ReadonlySet<string> | null = null;
+  private pendingGroup: string[] | null = null;
   private fourChamberNow: number = FOUR_CHAMBER.offMm;
   /**
    * The cut last measured from the geometry (slice.ts), with the plane position it was measured at, so the slice is
@@ -370,13 +373,49 @@ export class HeartViewerEngine implements HeartViewer {
 
   /** The plane of the current whole-heart cut (the four-chamber plane unless the frame offers the one chosen). */
   private cutFrame(): CutFrame {
+    return this.frameOf(this.cutPlane) ?? this.modelFrame.fourChamber;
+  }
+
+  private frameOf(plane: CutPlane): CutFrame | undefined {
     const frame = this.modelFrame;
-    return (this.cutPlane === "short-axis" ? frame.shortAxis : this.cutPlane === "valve-plane" ? frame.valvePlane : undefined) ?? frame.fourChamber;
+    if (plane === "four-chamber") return frame.fourChamber;
+    if (plane === "short-axis") return frame.shortAxis;
+    if (plane === "valve-plane") return frame.valvePlane;
+    return frame.interior?.[plane.slice("inside-".length) as ChamberId];
+  }
+
+  setGroup(ids: string[] | null): void {
+    if (this.parts.size === 0) {
+      this.pendingGroup = ids;
+      return;
+    }
+    const known = ids?.filter((id) => this.parts.has(id)) ?? [];
+    const next = known.length ? new Set(known) : null;
+    if (!next && !this.group) return;
+    this.group = next;
+    this.container.dataset.group = known.join(" ");
+    const controls = this.controls;
+    if (next && controls && !this.inspectedId) {
+      const box = new Box3();
+      for (const id of known) {
+        const { center, radius } = this.parts.get(id)!.sphere;
+        box.union(new Box3(center.clone().subScalar(radius), center.clone().addScalar(radius)));
+      }
+      const radius = Math.max(...known.map((id) => this.parts.get(id)!.sphere.center.distanceTo(box.getCenter(new Vector3())) + this.parts.get(id)!.sphere.radius));
+      controls.minDistance = Math.min(this.homeMinDistance, radius * 1.05);
+      this.moveCamera(framePose(box.getCenter(new Vector3()), radius, this.viewDirection(), FOV, this.camera.aspect, DIRECTOR.inspectFit), DIRECTOR.inspectMs);
+    }
+    this.requestRender();
+  }
+
+  /** Whether a structure is solid (not a ghost), so it can be clicked and labelled and hides what is behind it. */
+  private isActive(id: string): boolean {
+    return isInteractive(id, this.inspectedId) && (this.inspectedId !== null || !this.group || this.group.has(id));
   }
 
   /** The realism heart's whole-heart cut (four-chamber long axis; anatomy v3 also short-axis and valve plane), or none. Ignored while inspecting. */
   setCut(plane: CutPlane | null): void {
-    const offered = plane === "four-chamber" || (plane === "short-axis" && !!this.modelFrame.shortAxis) || (plane === "valve-plane" && !!this.modelFrame.valvePlane);
+    const offered = plane !== null && !!this.frameOf(plane);
     const want = offered && !!this.cut && this.options.variant === "realism" && !this.inspectedId;
     const switching = want && this.fourChamber && plane !== this.cutPlane;
     if (want === this.fourChamber && !switching) return;
@@ -387,6 +426,9 @@ export class HeartViewerEngine implements HeartViewer {
     }
     this.fourChamber = want;
     this.container.dataset.cut = want ? plane! : "none";
+    // An opened chamber is looked at from closer than the whole heart.
+    const near = want ? this.cutFrame().radiusM : undefined;
+    if (this.controls) this.controls.minDistance = near ? Math.min(this.homeMinDistance, near) : this.homeMinDistance;
     if (want) this.moveCamera(this.cutPose(this.cutFrame()), DIRECTOR.inspectMs);
     this.requestRender();
   }
@@ -402,6 +444,11 @@ export class HeartViewerEngine implements HeartViewer {
     const point = new Vector3(...fc.pointM);
     const fallback = { target: new Vector3(...fc.targetM), spherical: new Spherical().setFromVector3(n.clone().multiplyScalar(fc.distanceM)) };
     // The camera's right and up axes when it looks along -n with the world up (OrbitControls keeps Y up).
+    if (fc.radiusM) {
+      const v = ((FOV / 2) * Math.PI) / 180;
+      const half = Math.min(v, Math.atan(Math.tan(v) * Math.max(this.camera.aspect, 0.1)));
+      return { target: fallback.target, spherical: new Spherical().setFromVector3((fc.viewFrom ? new Vector3(...fc.viewFrom).normalize() : n.clone()).multiplyScalar(fc.radiusM / Math.tan(half))) };
+    }
     const right = new Vector3(0, 1, 0).cross(n);
     if (right.lengthSq() < 1e-8) right.set(1, 0, 0);
     right.normalize();
@@ -738,6 +785,7 @@ export class HeartViewerEngine implements HeartViewer {
       this.setState("ready");
       if (this.pendingId) this.select(this.pendingId);
       if (this.pendingInspectId) this.inspect(this.pendingInspectId);
+      if (this.pendingGroup) this.setGroup(this.pendingGroup);
       if (this.pendingSection !== null) this.section(this.pendingSection);
       this.requestRender();
       this.warmGhostShaders();
@@ -1196,8 +1244,8 @@ export class HeartViewerEngine implements HeartViewer {
   private interactivePickables(): Mesh[] {
     const inspected = this.inspectedId;
     const shown = this.hiddenCategories.size ? this.pickables.filter((mesh) => mesh.parent?.visible !== false) : this.pickables;
-    if (!inspected) return shown;
-    return shown.filter((mesh) => isInteractive(mesh.userData.structureId as string, inspected));
+    if (!inspected && !this.group) return shown;
+    return shown.filter((mesh) => this.isActive(mesh.userData.structureId as string));
   }
 
   // ─── Rendering ───
@@ -1432,7 +1480,7 @@ export class HeartViewerEngine implements HeartViewer {
     const parts = [...this.parts.values()];
     for (const part of parts) for (const mesh of part.group.children as Mesh[]) mesh.material = part.idMaterial;
     // While inspecting, ghosts are see-through context: they must not count as covering the inspected structure.
-    const hidden = parts.filter((part) => part.group.visible && !isInteractive(part.structure.id, this.inspectedId));
+    const hidden = parts.filter((part) => part.group.visible && !this.isActive(part.structure.id));
     for (const part of hidden) part.group.visible = false;
     this.cut?.useIdMaterial(true);
     const previousTarget = renderer.getRenderTarget();
@@ -1502,10 +1550,10 @@ export class HeartViewerEngine implements HeartViewer {
       const wantSelected = id === this.selectedId ? 1 : 0;
       // The realism heart is sectioned whole: while its section is shown nothing is faded or dimmed (section.ts).
       const wholeCut = this.options.variant === "realism" && (this.sectionTarget !== null || this.fourChamber);
-      const wantDimmed = this.selectedId && !wantSelected && !wholeCut ? 1 : 0;
+      const wantDimmed = this.selectedId && !wantSelected && !wholeCut && !this.group ? 1 : 0;
       // An inspected structure is shown exactly where it sits in the donor heart: no selection lift.
-      const wantLift = wantSelected && !this.inspectedId ? 1 : 0;
-      const wantGhost = wholeCut ? 0 : ghostTarget(id, this.inspectedId);
+      const wantLift = wantSelected && !this.inspectedId && !this.group ? 1 : 0;
+      const wantGhost = wholeCut ? 0 : this.group && !this.inspectedId ? (this.group.has(id) ? 0 : 1) : ghostTarget(id, this.inspectedId);
       let m: boolean;
       [part.selected, m] = settle(part.selected, wantSelected, blend);
       moving ||= m;

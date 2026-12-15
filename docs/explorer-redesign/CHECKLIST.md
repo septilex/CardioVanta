@@ -39,14 +39,14 @@ Status: **Working**, **Partial** or **Not done**.
 | Blood Supply tab | Not done | Shows "pending". No cleared source yet (see PROGRESS.md, licence) | n/a |
 | Mesh proximity tab (was Relations) | Working | Mesh surfaces within 0.5 mm in this model, as clickable chips. Stated as mesh proximity, not established anatomical relationships | `review-desktop-05-lv-proximity.jpg` |
 | Clinical Relevance tab | Not done | Shows "pending", for the same reason as Blood Supply | n/a |
-| Coming-soon states | Working | Internal View, Blood Flow and Relations modes, the two sidebar sections and three side cards are all labelled Coming soon. None pretends to work | `after-desktop-12-soon.jpg` |
+| Coming-soon states | Working | (Slice 1; Internal View now works) Internal View, Blood Flow and Relations modes, the two sidebar sections and three side cards are all labelled Coming soon. None pretends to work | `after-desktop-12-soon.jpg` |
 | Layers (fat, coronary, conduction, pericardium) | Working | Switches in the Layers section | n/a |
 
 ## Design space kept (Step 4)
 
 | Item | Status | Notes |
 |---|---|---|
-| Internal View | Not done | Mode tab reserved. Would use `inspect` plus a camera inside the chamber of the same structure id |
+| Internal View | Done in Slice 2 | Opens each of the four chambers and shows its parts alone. See [PROGRESS.md](PROGRESS.md) |
 | Blood Flow | Not done | Mode tab, sidebar entry and side card reserved |
 | Relations view in 3D | Not done | Mode tab reserved. Contacts data is already in place (`contactsOf`) |
 | Epicardium / myocardium / endocardium | Not done | "Wall layers" card reserved. Needs separate wall meshes or cut-face shading on the same ids |

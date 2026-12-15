@@ -25,9 +25,11 @@ for sid, (layer, cat, tissue, name, fjs, fma, label) in SOURCED.items():
 SPLIT = "cut from the single BodyParts3D ventricular wall along the nearest blood pool (left or right ventricular cavity); faces touching both cavities form the septum"
 for sid in ("left-ventricle", "right-ventricle", "interventricular-septum"):
     STRUCTURES[sid]["split"] = SPLIT
-STRUCTURES["interatrial-septum"]["split"] = "the faces of the right and left atrial walls that line their own atrium and lie within 9 mm of the other atrium's blood pool (the largest such patch on each side)"
+STRUCTURES["interatrial-septum"]["split"] = "rebuilt as one closed plate (blender/build_refine.py) between two sets of source faces: the faces of the right and left atrial walls that line their own atrium and lie within 9 mm of the other atrium's blood pool (the largest such patch on each side); its ragged outline is smoothed and closed, and the fossa ovalis is hollowed on its right side, so its thickness follows the source but its edge and the fossa are constructed"
 for sid in ("right-atrium", "left-atrium"):
     STRUCTURES[sid]["split"] = "less the septal faces, which form the interatrial septum; the orifices of the veins that enter it are cut through the wall (blender/vessels.py)"
+for sid in ("tricuspid-anterior-leaflet", "tricuspid-posterior-leaflet", "tricuspid-septal-leaflet", "mitral-anterior-leaflet", "mitral-posterior-leaflet"):
+    STRUCTURES[sid]["split"] = "less the flat chordal ribbons fused to it in the source, which are rebuilt as a separate structure (blender/build_interior.py); the openings they left are closed"
 # Hollowed (blender/vessels.py): the source models these vessels as solid casts of the lumen.
 WALL_MM = {"superior-vena-cava": 1.2, "inferior-vena-cava": 1.2, "coronary-sinus": 0.7, "right-superior-pulmonary-vein": 0.9,
            "right-inferior-pulmonary-vein": 0.9, "left-superior-pulmonary-vein": 0.9, "left-inferior-pulmonary-vein": 0.9,
@@ -36,6 +38,10 @@ WALL_MM = {"superior-vena-cava": 1.2, "inferior-vena-cava": 1.2, "coronary-sinus
            "right-pulmonary-artery": 1.4, "left-pulmonary-artery": 1.4}
 for sid, mm in WALL_MM.items():
     STRUCTURES[sid]["split"] = f"hollowed: the source's solid lumen cast became a {mm} mm wall (typical adult value) around an open lumen, opened at its cut ends and into its chamber or valve"
+    if sid in ("pulmonary-trunk", "left-pulmonary-artery", "right-pulmonary-artery"):
+        STRUCTURES[sid]["split"] += "; trunk and branches were then joined, resampled at 0.4 mm and parted again along one line (blender/build_refine.py)"
+    elif sid in ("ascending-aorta", "aortic-arch", "descending-aorta", "brachiocephalic-trunk", "left-common-carotid-artery", "left-subclavian-artery"):
+        STRUCTURES[sid]["split"] += "; the wall is closed where it meets the next length of vessel (blender/build_refine.py)"
 STRUCTURES["ascending-aorta"]["split"] += "; the left and right coronary ostia are cut through its wall"
 for sid in ("left-main-coronary-artery", "right-coronary-artery"):
     STRUCTURES[sid]["split"] = "its aortic end opened as an ostium (a 4 mm deep opening; the rest of the artery stays a solid cast)"

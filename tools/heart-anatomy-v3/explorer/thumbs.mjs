@@ -44,14 +44,14 @@ for (const c of ["four-chamber", "short-axis", "valve-plane"]) {
   await p.waitForTimeout(3500);
   await square(`${out}/cut-${c}.png`, 0.9);
 }
-// The four cards under the workspace: the cuts and the whole heart, from the same model.
+// The four cards under the workspace: the opened left ventricle, two cuts and the whole heart, from the same model.
 const card = async (name) => {
   const box = await p.locator(".ux-viewport").boundingBox();
   const h = box.height * 0.86;
   const w = h * 1.16;
   await p.screenshot({ path: `${out}/card-${name}.png`, clip: { x: box.x + (box.width - w) / 2, y: box.y + (box.height - h) / 2, width: w, height: h } });
 };
-for (const [name, cut] of [["inside", "four-chamber"], ["flow", "valve-plane"], ["layers", "short-axis"], ["cycle", null]]) {
+for (const [name, cut] of [["inside", "inside-left-ventricle"], ["flow", "valve-plane"], ["layers", "short-axis"], ["cycle", null]]) {
   await p.evaluate((c) => { window.__hxReview.setCut(c); if (!c) window.__hxReview.resetView(); }, cut);
   await p.waitForTimeout(3500);
   await card(name);

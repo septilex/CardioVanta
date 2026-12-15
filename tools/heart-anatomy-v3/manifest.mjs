@@ -126,6 +126,8 @@ const manifest = {
     "The single BodyParts3D ventricular wall is split into the left and right free walls and the muscular interventricular septum by the nearest blood pool.",
     "The great vessels (solid lumen casts in the source) are hollowed to typical wall thicknesses and opened into their chambers and valves; the atrial walls get the matching orifices; the coronary ostia are cut through the aortic wall.",
     "The IVC and the descending aorta are trimmed a short way from the heart.",
+    "The atrioventricular leaflets are separated from the chordal ribbons fused to them, and the chordae are rebuilt as tapered strands along the ribbons' own courses; the interatrial septum is rebuilt as one closed plate between the source's two faces.",
+    "Surface relief and colour variation in the viewer (epicardium, great vessels, fat) come from the Anatomy Atelier heart by thebuggeddev (https://github.com/thebuggeddev/anatomy, commit 8c0e6f3), used with the creator's permission. None of its geometry is in this model.",
     "Structures the source does not contain are modelled in Blender from cited descriptions and labelled as constructed; the conduction system is schematic.",
   ],
   review: { status: "not-reviewed", note: "Not reviewed by an anatomy expert for CardioVanta." },

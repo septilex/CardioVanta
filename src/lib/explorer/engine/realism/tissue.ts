@@ -115,22 +115,46 @@ export const TISSUE_TEXTURE_FILES = {
   vessel: "vessel-normal.41c420f7.png",
   valve: "valve-normal.d0c85d04.png",
   endo: "endo-normal.cc56dee4.png",
+  // Surface relief and colour variation taken from the Anatomy Atelier heart (thebuggeddev), used with its creator's
+  // permission: tools/heart-anatomy-v3/atelier/README.md.
+  atelierMuscle: "atelier-muscle-normal.e27c69b1.webp",
+  atelierMuscleTint: "atelier-muscle-tint.b1c90c36.webp",
+  atelierLobule: "atelier-lobule-normal.47169346.webp",
+  atelierLobuleTint: "atelier-lobule-tint.559a2971.webp",
+  atelierVessel: "atelier-vessel-normal.874c9c87.webp",
+  atelierVesselTint: "atelier-vessel-tint.a79024e3.webp",
 } as const;
 export type TissueTextureName = keyof typeof TISSUE_TEXTURE_FILES;
 export type TissueTextures = Partial<Record<TissueTextureName, Texture>>;
 
 /**
- * Which map each tissue uses, its tile size (metres) and strength. Myocardium and vessel walls have none: their
- * surface is smooth under the epicardium and adventitia (an earlier fibre texture read as grain). Fat keeps a faint
- * lobule relief; endocardium and valves only a faint undulation.
+ * Which maps each tissue uses, the tile size (metres) and strengths. `tint` is colour relative to the tissue's own
+ * (mid grey = unchanged). Walls, vessels and fat take both from the Anatomy Atelier heart: fine epicardial vessels and
+ * grain, faint rings on the great vessels, lobules in the fat. Endocardium and valves keep only a faint undulation.
  */
-const DETAIL: Record<string, { map: TissueTextureName; tileM: number; strength: number }> = {
-  endocardium: { map: "endo", tileM: 0.03, strength: 0.1 },
-  fat: { map: "fat", tileM: 0.034, strength: 0.22 },
+interface Detail {
+  map: TissueTextureName;
+  tileM: number;
+  strength: number;
+  tint?: TissueTextureName;
+  tintStrength?: number;
+}
+const WALL: Detail = { map: "atelierMuscle", tileM: 0.034, strength: 0.7, tint: "atelierMuscleTint", tintStrength: 0.85 };
+const GREAT_VESSEL: Detail = { map: "atelierVessel", tileM: 0.024, strength: 0.22, tint: "atelierVesselTint", tintStrength: 0.9 };
+const DETAIL: Record<string, Detail> = {
+  ventricle: WALL,
+  atrium: WALL,
+  papillary: { ...WALL, tileM: 0.026, strength: 0.4, tintStrength: 0.6 },
+  aorta: GREAT_VESSEL,
+  pulmonaryArtery: GREAT_VESSEL,
+  pulmonaryVein: GREAT_VESSEL,
+  vena: GREAT_VESSEL,
+  endocardium: { map: "endo", tileM: 0.03, strength: 0.1, tint: "atelierMuscleTint", tintStrength: 0.5 },
+  fat: { map: "atelierLobule", tileM: 0.014, strength: 0.55, tint: "atelierLobuleTint", tintStrength: 0.75 },
   valve: { map: "endo", tileM: 0.012, strength: 0.08 },
 };
 /** The detail maps in use, plus the muscle map the cut face uses (section.ts). */
-const USED_MAPS = new Set<string>([...Object.values(DETAIL).map((d) => d.map), "muscle"]);
+const USED_MAPS = new Set<string>([...Object.values(DETAIL).flatMap((d) => (d.tint ? [d.map, d.tint] : [d.map])), "muscle"]);
 
 let loading: Promise<TissueTextures> | null = null;
 
@@ -153,11 +177,29 @@ export function loadTissueTextures(): Promise<TissueTextures> {
   return loading;
 }
 
-function triplanarDetail(map: Texture, tileM: number, strength: number): ShaderPatch {
+function triplanarDetail(map: Texture, { tileM, strength, tintStrength = 0 }: Detail, tint?: Texture): ShaderPatch {
   return (shader) => {
     shader.uniforms.tissueDetailMap = { value: map };
     shader.uniforms.tissueDetailScale = { value: 1 / tileM };
     shader.uniforms.tissueDetailStrength = { value: strength };
+    if (tint) {
+      shader.uniforms.tissueTintMap = { value: tint };
+      shader.uniforms.tissueTintStrength = { value: tintStrength };
+      // Runs right after the baked vertex colour has been applied, on the tissue's own colour.
+      shader.fragmentShader = shader.fragmentShader
+        .replace("#include <common>", "#include <common>\nuniform sampler2D tissueTintMap;\nuniform float tissueTintStrength;")
+        .replace(
+          "#include <roughnessmap_fragment>",
+          `{
+		vec3 tw = pow( abs( normalize( vRestNormal ) ), vec3( 4.0 ) );
+		tw /= ( tw.x + tw.y + tw.z );
+		vec3 tp = vRestPosition * tissueDetailScale;
+		vec3 ratio = 2.0 * ( texture2D( tissueTintMap, tp.yz ).rgb * tw.x + texture2D( tissueTintMap, tp.zx ).rgb * tw.y + texture2D( tissueTintMap, tp.xy ).rgb * tw.z );
+		diffuseColor.rgb *= mix( vec3( 1.0 ), ratio, tissueTintStrength );
+	}
+	#include <roughnessmap_fragment>`
+        );
+    }
     const varyings = "varying vec3 vRestPosition;\nvarying vec3 vRestNormal;\nvarying mat3 vRestToView;\n";
     shader.vertexShader = shader.vertexShader
       .replace("#include <common>", `#include <common>\n${varyings}`)
@@ -255,9 +297,10 @@ export function tissueMaterial(tissue: string | undefined, patches: ShaderPatch[
   const look = TISSUE_LOOKS[tissue ?? ""] ?? MUSCLE;
   const detail = DETAIL[tissue ?? ""];
   const detailMap = detail ? textures[detail.map] : undefined;
+  const tintMap = detail?.tint ? textures[detail.tint] : undefined;
   const overlay: TissueOverlay = { ghost: { value: 0 }, xray: { value: 0 } };
   patches = [scatterPatch(look), overlayPatch(overlay), ...patches];
-  if (detail && detailMap) patches = [triplanarDetail(detailMap, detail.tileM, detail.strength), ...patches];
+  if (detail && detailMap) patches = [triplanarDetail(detailMap, detail, tintMap), ...patches];
   const material = new MeshPhysicalMaterial({
     color: new Color(1, 1, 1),
     vertexColors: true,
@@ -279,6 +322,6 @@ export function tissueMaterial(tissue: string | undefined, patches: ShaderPatch[
   };
   material.userData.overlay = overlay;
   // Materials with the same patches share compiled programs (the scatter terms differ per tissue look).
-  material.customProgramCacheKey = () => `tissue:${all.length}:${detailMap ? detail?.map : "plain"}:${look.wrap}:${look.scatter.join(",")}`;
+  material.customProgramCacheKey = () => `tissue:${all.length}:${detailMap ? detail?.map : "plain"}:${tintMap ? "tint" : ""}:${look.wrap}:${look.scatter.join(",")}`;
   return material;
 }

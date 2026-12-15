@@ -7,7 +7,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import contacts from "../src/content/anatomy/heart-anatomy-v3.contacts.json";
-import { BY_ID, CUTS, DEFAULT_STRUCTURE, LEARN_CARDS, MODEL_MEASUREMENTS, MODES, PROXIMITY_NOTE, OVERVIEW_LABELS, SECTIONS, SECTION_OF_CATEGORY, STRUCTURES, contactsOf, sectionStructures, thumbOf, cutThumbOf, cardImageOf } from "../src/app/explorer/unified/content";
+import { BY_ID, CUTS, DEFAULT_STRUCTURE, INTERIOR, LEARN_CARDS, MODEL_MEASUREMENTS, MODES, PROXIMITY_NOTE, OVERVIEW_LABELS, SECTIONS, SECTION_OF_CATEGORY, STRUCTURES, contactsOf, sectionStructures, thumbOf, cutThumbOf, cardImageOf } from "../src/app/explorer/unified/content";
 import { FACT_IDS, factsOf } from "../src/app/explorer/unified/facts";
 
 const publicDir = path.join(__dirname, "..", "public");
@@ -70,9 +70,21 @@ describe("unified Explorer content", () => {
     for (const s of STRUCTURES) if (s.description && s.id !== septum.id) expect(s.descriptionWording).toBe("excerpt");
   });
 
+  it("opens all four chambers of the one heart, with only structures that exist", () => {
+    expect(INTERIOR.map((c) => c.id).sort()).toEqual(["left-atrium", "left-ventricle", "right-atrium", "right-ventricle"]);
+    for (const c of INTERIOR) {
+      for (const l of c.labels) expect(BY_ID.has(l.id)).toBe(true);
+      expect(new Set(c.parts.map((p) => p.id)).size).toBe(c.parts.length);
+      for (const p of c.parts) for (const id of p.structures) expect(BY_ID.has(id)).toBe(true);
+    }
+    for (const [chamber, chordae] of [["left-ventricle", "mitral-chordae-tendineae"], ["right-ventricle", "tricuspid-chordae-tendineae"]]) {
+      expect(INTERIOR.find((c) => c.id === chamber)!.parts.flatMap((p) => p.structures)).toContain(chordae);
+    }
+  });
+
   it("marks unfinished modes as coming soon instead of pretending they work", () => {
     const working = MODES.filter((m) => !m.soon).map((m) => m.id);
-    expect(working).toEqual(["exterior", "cross-section"]);
+    expect([...working].sort()).toEqual(["cross-section", "exterior", "internal"]);
     expect(LEARN_CARDS.filter((c) => !c.soon).map((c) => c.id)).toEqual(["inside"]);
   });
 });

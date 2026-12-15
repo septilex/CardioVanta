@@ -5,8 +5,8 @@
  "title": "Heart anatomy v3",
  "asset": {
   "url": "/models/explorer/heart-anatomy-v3.glb",
-  "sha256": "fced255b4b8215ade09eb5873672360f446309050cf81e67fca1542753027641",
-  "bytes": 7499928,
+  "sha256": "20de6b4b2f485b5d43d52d3813ff462fca7015478b31f7509c436e7f16f71f1c",
+  "bytes": 10150848,
   "sourceOffsetM": [
    0,
    0,
@@ -37,6 +37,8 @@
   "The single BodyParts3D ventricular wall is split into the left and right free walls and the muscular interventricular septum by the nearest blood pool.",
   "The great vessels (solid lumen casts in the source) are hollowed to typical wall thicknesses and opened into their chambers and valves; the atrial walls get the matching orifices; the coronary ostia are cut through the aortic wall.",
   "The IVC and the descending aorta are trimmed a short way from the heart.",
+  "The atrioventricular leaflets are separated from the chordal ribbons fused to them, and the chordae are rebuilt as tapered strands along the ribbons' own courses; the interatrial septum is rebuilt as one closed plate between the source's two faces.",
+  "Surface relief and colour variation in the viewer (epicardium, great vessels, fat) come from the Anatomy Atelier heart by thebuggeddev (https://github.com/thebuggeddev/anatomy, commit 8c0e6f3), used with the creator's permission. None of its geometry is in this model.",
   "Structures the source does not contain are modelled in Blender from cited descriptions and labelled as constructed; the conduction system is schematic."
  ],
  "review": {
@@ -54,11 +56,11 @@
    "source": "bodyparts3d",
    "liftMm": 2,
    "centroid": [
-    -0.03586981073021889,
-    -0.0023690045345574617,
-    0.00462886318564415
+    -0.029441125690937042,
+    -0.0008901427499949932,
+    -0.005408052820712328
    ],
-   "radius": 0.052758746214247504,
+   "radius": 0.05375823174144776,
    "sourceLabels": [
     {
      "mesh": "FJ2439",
@@ -100,11 +102,11 @@
    "source": "bodyparts3d",
    "liftMm": 2,
    "centroid": [
-    0.001026310957968235,
-    0.010554889217019081,
-    -0.025377461686730385
+    -0.011378097347915173,
+    0.007147959433495998,
+    -0.021002521738409996
    ],
-   "radius": 0.06361754503238452,
+   "radius": 0.06747011043634524,
    "sourceLabels": [
     {
      "mesh": "FJ2438",
@@ -288,11 +290,11 @@
    "source": "bodyparts3d",
    "liftMm": 0,
    "centroid": [
-    -0.020802047103643417,
-    -0.0018767771543934941,
-    -0.017407558858394623
+    -0.023193523287773132,
+    0.0025246855802834034,
+    -0.017012547701597214
    ],
-   "radius": 0.0336605822757619,
+   "radius": 0.02922440801525509,
    "sourceLabels": [
     {
      "mesh": "FJ2439",
@@ -308,7 +310,7 @@
    "tissue": "atrium",
    "provenance": {
     "kind": "derived",
-    "basis": "BodyParts3D v4.0 element file FJ2439, FJ2438 (FMA9457 + FMA9531, “walls of right and left atrium (septal parts)”), the faces of the right and left atrial walls that line their own atrium and lie within 9 mm of the other atrium's blood pool (the largest such patch on each side)",
+    "basis": "BodyParts3D v4.0 element file FJ2439, FJ2438 (FMA9457 + FMA9531, “walls of right and left atrium (septal parts)”), rebuilt as one closed plate (blender/build_refine.py) between two sets of source faces: the faces of the right and left atrial walls that line their own atrium and lie within 9 mm of the other atrium's blood pool (the largest such patch on each side); its ragged outline is smoothed and closed, and the fossa ovalis is hollowed on its right side, so its thickness follows the source but its edge and the fossa are constructed",
     "sourceMeshes": [
      "FJ2439",
      "FJ2438"
@@ -355,7 +357,7 @@
    "tissue": "aorta",
    "provenance": {
     "kind": "derived",
-    "basis": "BodyParts3D v4.0 element file FJ3413 (FMA3736, “ascending aorta”), hollowed: the source's solid lumen cast became a 2.0 mm wall (typical adult value) around an open lumen, opened at its cut ends and into its chamber or valve; the left and right coronary ostia are cut through its wall",
+    "basis": "BodyParts3D v4.0 element file FJ3413 (FMA3736, “ascending aorta”), hollowed: the source's solid lumen cast became a 2.0 mm wall (typical adult value) around an open lumen, opened at its cut ends and into its chamber or valve; the wall is closed where it meets the next length of vessel (blender/build_refine.py); the left and right coronary ostia are cut through its wall",
     "sourceMeshes": [
      "FJ3413"
     ],
@@ -401,7 +403,7 @@
    "tissue": "aorta",
    "provenance": {
     "kind": "derived",
-    "basis": "BodyParts3D v4.0 element file FJ3411 (FMA3768, “arch of aorta”), hollowed: the source's solid lumen cast became a 2.0 mm wall (typical adult value) around an open lumen, opened at its cut ends and into its chamber or valve",
+    "basis": "BodyParts3D v4.0 element file FJ3411 (FMA3768, “arch of aorta”), hollowed: the source's solid lumen cast became a 2.0 mm wall (typical adult value) around an open lumen, opened at its cut ends and into its chamber or valve; the wall is closed where it meets the next length of vessel (blender/build_refine.py)",
     "sourceMeshes": [
      "FJ3411"
     ],
@@ -439,7 +441,7 @@
    "tissue": "aorta",
    "provenance": {
     "kind": "derived",
-    "basis": "BodyParts3D v4.0 element file FJ3417 (FMA3932, “brachiocephalic artery”), hollowed: the source's solid lumen cast became a 2.0 mm wall (typical adult value) around an open lumen, opened at its cut ends and into its chamber or valve",
+    "basis": "BodyParts3D v4.0 element file FJ3417 (FMA3932, “brachiocephalic artery”), hollowed: the source's solid lumen cast became a 2.0 mm wall (typical adult value) around an open lumen, opened at its cut ends and into its chamber or valve; the wall is closed where it meets the next length of vessel (blender/build_refine.py)",
     "sourceMeshes": [
      "FJ3417"
     ],
@@ -477,7 +479,7 @@
    "tissue": "aorta",
    "provenance": {
     "kind": "derived",
-    "basis": "BodyParts3D v4.0 element file FJ3483 (FMA4058, “left common carotid artery”), hollowed: the source's solid lumen cast became a 2.0 mm wall (typical adult value) around an open lumen, opened at its cut ends and into its chamber or valve",
+    "basis": "BodyParts3D v4.0 element file FJ3483 (FMA4058, “left common carotid artery”), hollowed: the source's solid lumen cast became a 2.0 mm wall (typical adult value) around an open lumen, opened at its cut ends and into its chamber or valve; the wall is closed where it meets the next length of vessel (blender/build_refine.py)",
     "sourceMeshes": [
      "FJ3483"
     ],
@@ -515,7 +517,7 @@
    "tissue": "aorta",
    "provenance": {
     "kind": "derived",
-    "basis": "BodyParts3D v4.0 element file FJ3479 (FMA4694, “left subclavian artery”), hollowed: the source's solid lumen cast became a 2.0 mm wall (typical adult value) around an open lumen, opened at its cut ends and into its chamber or valve",
+    "basis": "BodyParts3D v4.0 element file FJ3479 (FMA4694, “left subclavian artery”), hollowed: the source's solid lumen cast became a 2.0 mm wall (typical adult value) around an open lumen, opened at its cut ends and into its chamber or valve; the wall is closed where it meets the next length of vessel (blender/build_refine.py)",
     "sourceMeshes": [
      "FJ3479"
     ],
@@ -553,7 +555,7 @@
    "tissue": "aorta",
    "provenance": {
     "kind": "derived",
-    "basis": "BodyParts3D v4.0 element file FJ1931 (FMA87217, “descending thoracic aorta”), hollowed: the source's solid lumen cast became a 2.0 mm wall (typical adult value) around an open lumen, opened at its cut ends and into its chamber or valve",
+    "basis": "BodyParts3D v4.0 element file FJ1931 (FMA87217, “descending thoracic aorta”), hollowed: the source's solid lumen cast became a 2.0 mm wall (typical adult value) around an open lumen, opened at its cut ends and into its chamber or valve; the wall is closed where it meets the next length of vessel (blender/build_refine.py)",
     "sourceMeshes": [
      "FJ1931"
     ],
@@ -576,11 +578,11 @@
    "source": "bodyparts3d",
    "liftMm": 1,
    "centroid": [
-    0.004258793778717518,
-    0.038982391357421875,
-    0.019299892708659172
+    0.004066066350787878,
+    0.04026962071657181,
+    0.017693474888801575
    ],
-   "radius": 0.031561032048375036,
+   "radius": 0.029830244589950233,
    "sourceLabels": [
     {
      "mesh": "FJ2966",
@@ -591,7 +593,7 @@
    "tissue": "pulmonaryArtery",
    "provenance": {
     "kind": "derived",
-    "basis": "BodyParts3D v4.0 element file FJ2966 (FMA8612, “pulmonary trunk”), hollowed: the source's solid lumen cast became a 1.4 mm wall (typical adult value) around an open lumen, opened at its cut ends and into its chamber or valve",
+    "basis": "BodyParts3D v4.0 element file FJ2966 (FMA8612, “pulmonary trunk”), hollowed: the source's solid lumen cast became a 1.4 mm wall (typical adult value) around an open lumen, opened at its cut ends and into its chamber or valve; trunk and branches were then joined, resampled at 0.4 mm and parted again along one line (blender/build_refine.py)",
     "sourceMeshes": [
      "FJ2966"
     ],
@@ -622,11 +624,11 @@
    "source": "bodyparts3d",
    "liftMm": 1,
    "centroid": [
-    -0.04031907021999359,
-    0.03411032631993294,
-    -0.02514474280178547
+    -0.04369673132896423,
+    0.03194448724389076,
+    -0.026845397427678108
    ],
-   "radius": 0.06365554168266062,
+   "radius": 0.05901217365887197,
    "sourceLabels": [
     {
      "mesh": "FJ3019",
@@ -637,7 +639,7 @@
    "tissue": "pulmonaryArtery",
    "provenance": {
     "kind": "derived",
-    "basis": "BodyParts3D v4.0 element file FJ3019 (FMA50872, “right pulmonary artery”), hollowed: the source's solid lumen cast became a 1.4 mm wall (typical adult value) around an open lumen, opened at its cut ends and into its chamber or valve",
+    "basis": "BodyParts3D v4.0 element file FJ3019 (FMA50872, “right pulmonary artery”), hollowed: the source's solid lumen cast became a 1.4 mm wall (typical adult value) around an open lumen, opened at its cut ends and into its chamber or valve; trunk and branches were then joined, resampled at 0.4 mm and parted again along one line (blender/build_refine.py)",
     "sourceMeshes": [
      "FJ3019"
     ],
@@ -660,11 +662,11 @@
    "source": "bodyparts3d",
    "liftMm": 1,
    "centroid": [
-    0.022089596837759018,
-    0.04018319770693779,
-    -0.03584197908639908
+    0.02357037179172039,
+    0.03932631015777588,
+    -0.03901153430342674
    ],
-   "radius": 0.06022674993191659,
+   "radius": 0.052537855901207034,
    "sourceLabels": [
     {
      "mesh": "FJ2924",
@@ -675,7 +677,7 @@
    "tissue": "pulmonaryArtery",
    "provenance": {
     "kind": "derived",
-    "basis": "BodyParts3D v4.0 element file FJ2924 (FMA50873, “left pulmonary artery”), hollowed: the source's solid lumen cast became a 1.4 mm wall (typical adult value) around an open lumen, opened at its cut ends and into its chamber or valve",
+    "basis": "BodyParts3D v4.0 element file FJ2924 (FMA50873, “left pulmonary artery”), hollowed: the source's solid lumen cast became a 1.4 mm wall (typical adult value) around an open lumen, opened at its cut ends and into its chamber or valve; trunk and branches were then joined, resampled at 0.4 mm and parted again along one line (blender/build_refine.py)",
     "sourceMeshes": [
      "FJ2924"
     ],
@@ -2590,11 +2592,11 @@
    "source": "bodyparts3d",
    "liftMm": 0,
    "centroid": [
-    -0.02027679607272148,
-    -0.02042180486023426,
-    0.019848031923174858
+    -0.03153522312641144,
+    -0.01367347314953804,
+    0.014063192531466484
    ],
-   "radius": 0.03041370737020191,
+   "radius": 0.018662777351629654,
    "sourceLabels": [
     {
      "mesh": "FJ2421",
@@ -2604,8 +2606,8 @@
    ],
    "tissue": "valve",
    "provenance": {
-    "kind": "sourced",
-    "basis": "BodyParts3D v4.0 element file FJ2421 (FMA7238, “anterior leaflet of tricuspid valve”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "kind": "derived",
+    "basis": "BodyParts3D v4.0 element file FJ2421 (FMA7238, “anterior leaflet of tricuspid valve”), less the flat chordal ribbons fused to it in the source, which are rebuilt as a separate structure (blender/build_interior.py); the openings they left are closed",
     "sourceMeshes": [
      "FJ2421"
     ],
@@ -2636,11 +2638,11 @@
    "source": "bodyparts3d",
    "liftMm": 0,
    "centroid": [
-    -0.02093619853258133,
-    -0.028010930866003036,
-    0.00789404846727848
+    -0.028353476896882057,
+    -0.022685056552290916,
+    0.004025876056402922
    ],
-   "radius": 0.02632055690067078,
+   "radius": 0.013520090077394244,
    "sourceLabels": [
     {
      "mesh": "FJ2433",
@@ -2650,8 +2652,8 @@
    ],
    "tissue": "valve",
    "provenance": {
-    "kind": "sourced",
-    "basis": "BodyParts3D v4.0 element file FJ2433 (FMA7239, “posterior leaflet of tricuspid valve”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "kind": "derived",
+    "basis": "BodyParts3D v4.0 element file FJ2433 (FMA7239, “posterior leaflet of tricuspid valve”), less the flat chordal ribbons fused to it in the source, which are rebuilt as a separate structure (blender/build_interior.py); the openings they left are closed",
     "sourceMeshes": [
      "FJ2433"
     ],
@@ -2682,11 +2684,11 @@
    "source": "bodyparts3d",
    "liftMm": 0,
    "centroid": [
-    -0.014636000618338585,
-    -0.007467023562639952,
-    0.008278168737888336
+    -0.02294982597231865,
+    -0.008592955768108368,
+    0.00402503926306963
    ],
-   "radius": 0.02534791864852821,
+   "radius": 0.014769517876346738,
    "sourceLabels": [
     {
      "mesh": "FJ2436",
@@ -2696,8 +2698,8 @@
    ],
    "tissue": "valve",
    "provenance": {
-    "kind": "sourced",
-    "basis": "BodyParts3D v4.0 element file FJ2436 (FMA7240, “septal leaflet of tricuspid valve”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "kind": "derived",
+    "basis": "BodyParts3D v4.0 element file FJ2436 (FMA7240, “septal leaflet of tricuspid valve”), less the flat chordal ribbons fused to it in the source, which are rebuilt as a separate structure (blender/build_interior.py); the openings they left are closed",
     "sourceMeshes": [
      "FJ2436"
     ],
@@ -2728,11 +2730,11 @@
    "source": "bodyparts3d",
    "liftMm": 0,
    "centroid": [
-    0.009267546236515045,
-    -0.011246776208281517,
-    -0.008891556411981583
+    0.004663511645048857,
+    -0.006365188863128424,
+    -0.019560720771551132
    ],
-   "radius": 0.033149504094878254,
+   "radius": 0.020527394809476504,
    "sourceLabels": [
     {
      "mesh": "FJ2420",
@@ -2742,8 +2744,8 @@
    ],
    "tissue": "valve",
    "provenance": {
-    "kind": "sourced",
-    "basis": "BodyParts3D v4.0 element file FJ2420 (FMA7242, “anterior leaflet of mitral valve”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "kind": "derived",
+    "basis": "BodyParts3D v4.0 element file FJ2420 (FMA7242, “anterior leaflet of mitral valve”), less the flat chordal ribbons fused to it in the source, which are rebuilt as a separate structure (blender/build_interior.py); the openings they left are closed",
     "sourceMeshes": [
      "FJ2420"
     ],
@@ -2774,11 +2776,11 @@
    "source": "bodyparts3d",
    "liftMm": 0,
    "centroid": [
-    0.01703695021569729,
-    -0.016024582087993622,
-    -0.01890181377530098
+    0.0064231473952531815,
+    -0.01310074981302023,
+    -0.026019887998700142
    ],
-   "radius": 0.0334296206152064,
+   "radius": 0.01940823821159333,
    "sourceLabels": [
     {
      "mesh": "FJ2432",
@@ -2788,8 +2790,8 @@
    ],
    "tissue": "valve",
    "provenance": {
-    "kind": "sourced",
-    "basis": "BodyParts3D v4.0 element file FJ2432 (FMA7243, “posterior leaflet of mitral valve”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "kind": "derived",
+    "basis": "BodyParts3D v4.0 element file FJ2432 (FMA7243, “posterior leaflet of mitral valve”), less the flat chordal ribbons fused to it in the source, which are rebuilt as a separate structure (blender/build_interior.py); the openings they left are closed",
     "sourceMeshes": [
      "FJ2432"
     ],
@@ -3096,16 +3098,16 @@
    "source": "constructed",
    "liftMm": 0,
    "centroid": [
-    0.00613368721678853,
-    -0.011199578642845154,
-    0.009352181106805801
+    0.003202862571924925,
+    -0.011781876906752586,
+    0.00794675201177597
    ],
-   "radius": 0.05777028294093807,
+   "radius": 0.061167132106541684,
    "sourceLabels": [],
    "tissue": "fat",
    "provenance": {
     "kind": "constructed",
-    "basis": "Blender: smooth union of spheres (3.4 mm radius in the coronary sulcus, 2.6 mm in the interventricular sulci) centred 1 mm under the epicardium beneath the sourced coronary vessels, so the vessels lie half embedded. Fat outside the grooves (apex, acute margin) is not modelled.",
+    "basis": "Blender: lens-shaped deposits (up to 2.5 mm high and about 6.5 mm to each side in the coronary sulcus, 1.9 mm and 5 mm in the interventricular sulci) spread over the epicardium around the sourced groove vessels, height varied by smooth noise into lobules, at least 1 mm clear of every chamber lining. Fat outside the grooves (apex, acute margin) is not modelled.",
     "references": [
      "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0) — https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
     ]
@@ -3166,16 +3168,16 @@
    "source": "constructed",
    "liftMm": 0,
    "centroid": [
-    -0.046463873237371445,
-    -0.004254050552845001,
-    0.015305347740650177
+    -0.04744740203022957,
+    0.0009980739559978247,
+    0.015639370307326317
    ],
-   "radius": 0.04889158406402025,
+   "radius": 0.041808399396371085,
    "sourceLabels": [],
    "tissue": "endocardium",
    "provenance": {
     "kind": "constructed",
-    "basis": "Blender: muscular ridge (up to 2.6 mm radius, 1 mm buried in the wall) along the lateral right atrial wall from the anterior rim of the SVC orifice to the anterior rim of the IVC orifice",
+    "basis": "Blender: muscular ridge (up to 2.7 mm radius on a broad base sunk into the wall) along the lateral right atrial wall from the anterior rim of the SVC orifice to the anterior rim of the IVC orifice",
     "references": [
      "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Crista Terminalis — https://www.vhlab.umn.edu/atlas/right-atrium/crista-terminalis/index.shtml"
     ]
@@ -3205,16 +3207,16 @@
    "source": "constructed",
    "liftMm": 0,
    "centroid": [
-    -0.03844854608178139,
-    0.011172735132277012,
-    0.01843547262251377
+    -0.03335338830947876,
+    0.01704121008515358,
+    0.01901068165898323
    ],
-   "radius": 0.0543506897866337,
+   "radius": 0.04949500359276894,
    "sourceLabels": [],
    "tissue": "endocardium",
    "provenance": {
     "kind": "constructed",
-    "basis": "Blender: eleven parallel ridges (0.7–1.1 mm radius) running from the crista terminalis toward the tricuspid annulus, stopping short of it (smooth vestibule), plus bundles from the upper crista into the appendage",
+    "basis": "Blender: 38 bundles (0.6–1.15 mm radius) traced over the right atrial lining from the crista terminalis toward the tricuspid annulus and the appendage, fusing where they meet; none within 8 mm of the annulus (smooth vestibule) or behind the crista",
     "references": [
      "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0) — https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy",
      "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Crista Terminalis — https://www.vhlab.umn.edu/atlas/right-atrium/crista-terminalis/index.shtml",
@@ -3246,16 +3248,16 @@
    "source": "constructed",
    "liftMm": 0,
    "centroid": [
-    -0.023660069331526756,
-    -0.0118567468598485,
-    -0.01853405311703682
+    -0.023570645600557327,
+    0.0033790171146392822,
+    -0.017516374588012695
    ],
-   "radius": 0.007687798871501702,
+   "radius": 0.0061970713151117155,
    "sourceLabels": [],
    "tissue": "fibrous",
    "provenance": {
     "kind": "constructed",
-    "basis": "Blender: thin pale patch (6.5 mm radius) on the right atrial face of the sourced interatrial septum, between the septal centre and the IVC orifice. Shown as a paler floor framed by the limbus; the septum itself is not thinned.",
+    "basis": "Blender: thin pale floor of a hollow about 12 mm across on the right atrial face of the interatrial septum; the hollow leaves a septal floor of about 1.5 mm. It was moved 15 mm along the septum from its first placement so that the whole rim lies on the septum; it now lies 12 mm from the AV node and 15 mm from the tricuspid annulus. Size, depth and floor thickness are constructed, not measured.",
     "references": [
      "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0) — https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy",
      "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Fossa Ovalis — https://www.vhlab.umn.edu/atlas/right-atrium/fossa-ovalis/index.shtml"
@@ -3286,16 +3288,16 @@
    "source": "constructed",
    "liftMm": 0,
    "centroid": [
-    -0.023574786260724068,
-    -0.00921415165066719,
-    -0.017870090901851654
+    -0.025436779484152794,
+    0.007093197200447321,
+    -0.014735580421984196
    ],
-   "radius": 0.011369777323263197,
+   "radius": 0.012550676920416916,
    "sourceLabels": [],
    "tissue": "endocardium",
    "provenance": {
     "kind": "constructed",
-    "basis": "Blender: C-shaped muscular rim (up to 2 mm radius) 8.5 mm around the fossa centre, open toward the IVC orifice",
+    "basis": "Blender: C-shaped rim raised about 1.3 mm from the septal plate itself around the fossa, open toward the IVC orifice",
     "references": []
    },
    "colour": "#9a4840",
@@ -3433,16 +3435,16 @@
    "source": "constructed",
    "liftMm": 0,
    "centroid": [
-    0.013585700653493404,
-    -0.03603149950504303,
-    0.03077063336968422
+    0.013371090404689312,
+    -0.03607223182916641,
+    0.031421009451150894
    ],
-   "radius": 0.014522619332643386,
+   "radius": 0.018543631472353463,
    "sourceLabels": [],
    "tissue": "endocardium",
    "provenance": {
     "kind": "constructed",
-    "basis": "Blender: muscular band (1.8 mm radius mid-span, 2.7 mm at the ends) from the septal band, 55 % of the way from the tricuspid valve to the RV apex, across the cavity to the base of the sourced anterior papillary muscle",
+    "basis": "Blender: four fused muscle strands with an oval section, from the septal band across the cavity to the base of the sourced anterior papillary muscle, with roots spreading into the wall at the septum",
     "references": [
      "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0) — https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy",
      "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Moderator Band — https://www.vhlab.umn.edu/atlas/right-ventricle/moderator-band/index.shtml"
@@ -3473,16 +3475,16 @@
    "source": "constructed",
    "liftMm": 0,
    "centroid": [
-    0.011068838648498058,
-    -0.010960062965750694,
-    0.01954508386552334
+    0.012164450250566006,
+    -0.01372175756841898,
+    0.02004539966583252
    ],
-   "radius": 0.027815314861969444,
+   "radius": 0.023713731163364546,
    "sourceLabels": [],
    "tissue": "endocardium",
    "provenance": {
     "kind": "constructed",
-    "basis": "Blender: ridge (up to 3.2 mm radius) on the right ventricular septal surface from 12 mm below the pulmonary valve to the moderator band, with anterior and posterior limbs at its upper end",
+    "basis": "Blender: broad flattened muscle ridge (1.6–2.6 mm half-height) sunk into the right ventricular septal surface, from 12 mm below the pulmonary valve to the moderator band",
     "references": []
    },
    "colour": "#9a4840",
@@ -3533,16 +3535,16 @@
    "source": "constructed",
    "liftMm": 0,
    "centroid": [
-    0.017468785867094994,
-    -0.030681617558002472,
-    0.032142072916030884
+    0.011967182159423828,
+    -0.031338080763816833,
+    0.0304928719997406
    ],
-   "radius": 0.040425197137985314,
+   "radius": 0.04177681125030011,
    "sourceLabels": [],
    "tissue": "endocardium",
    "provenance": {
     "kind": "constructed",
-    "basis": "Blender: network of ridges (0.9–1.3 mm radius, 6.5 mm spacing) on the apical 60 % of the RV endocardium, leaving the outflow tract smooth",
+    "basis": "Blender: 77 coarse bundles (0.75–1.75 mm radius, 12–42 mm long) traced over the RV lining toward the apex with smooth random deflection; many fuse with a neighbour and 24 lift off the wall as free bridges; the outflow tract (within 30 mm of the pulmonary valve) is left smooth. The pattern follows the described character of the trabeculae; individual bundles do not correspond to a particular heart.",
     "references": [
      "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0) — https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
     ]
@@ -3572,16 +3574,16 @@
    "source": "constructed",
    "liftMm": 0,
    "centroid": [
-    0.01846117153763771,
-    0.03207596018910408,
-    0.00007302679296117276
+    0.018613144755363464,
+    0.03188040107488632,
+    -0.00037975204759277403
    ],
-   "radius": 0.010757895460528397,
+   "radius": 0.011526731308570678,
    "sourceLabels": [],
    "tissue": "endocardium",
    "provenance": {
     "kind": "constructed",
-    "basis": "Blender: fine ridge network (0.5–0.75 mm radius) within 16 mm of the appendage tip; the rest of the left atrial wall stays smooth",
+    "basis": "Blender: 27 fine bundles (0.4–0.75 mm radius) traced over the lining of the appendage toward its tip; the rest of the left atrial wall stays smooth",
     "references": [
      "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Left Atrial Appendage — https://www.vhlab.umn.edu/atlas/left-atrium/left-atrial-appendage/index.shtml"
     ]
@@ -3603,16 +3605,16 @@
    "source": "constructed",
    "liftMm": 0,
    "centroid": [
-    -0.014697813428938389,
-    -0.007221332751214504,
-    -0.014897595159709454
+    -0.02293354645371437,
+    0.0035838026087731123,
+    -0.018413599580526352
    ],
-   "radius": 0.008727610453979406,
+   "radius": 0.007530521932787583,
    "sourceLabels": [],
    "tissue": "fibrous",
    "provenance": {
     "kind": "constructed",
-    "basis": "Blender: thin pale patch (7 mm radius) on the left atrial face of the interatrial septum opposite the fossa ovalis",
+    "basis": "Blender: thin pale skin on the left atrial face of the interatrial septum, opposite the fossa ovalis",
     "references": []
    },
    "colour": "#e6dccb",
@@ -3632,16 +3634,16 @@
    "source": "constructed",
    "liftMm": 0,
    "centroid": [
-    0.042027827352285385,
-    -0.025699978694319725,
-    0.017412850633263588
+    0.04192514717578888,
+    -0.0245371051132679,
+    0.013617109507322311
    ],
-   "radius": 0.029259062841334785,
+   "radius": 0.04425868661526942,
    "sourceLabels": [],
    "tissue": "endocardium",
    "provenance": {
     "kind": "constructed",
-    "basis": "Blender: network of fine ridges (0.6–0.85 mm radius, 4.8 mm spacing) on the apical part of the LV; the upper (basal) septum is left smooth",
+    "basis": "Blender: 90 fine bundles (0.45–1.05 mm radius, 9–30 mm long) traced over the LV lining toward the apex with smooth random deflection; many fuse with a neighbour and 20 lift off the wall as free bridges; the upper septum and the outflow are left smooth. The pattern follows the described character of the trabeculae; individual bundles do not correspond to a particular heart.",
     "references": [
      "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0) — https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
     ]
@@ -3660,6 +3662,70 @@
      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
     }
    ]
+  },
+  {
+   "id": "mitral-chordae-tendineae",
+   "name": "Chordae tendineae of the mitral valve",
+   "category": "internal",
+   "meshes": [
+    "mitral-chordae-tendineae"
+   ],
+   "source": "constructed",
+   "liftMm": 0,
+   "centroid": [
+    0.013441675342619419,
+    -0.014214970171451569,
+    -0.013141402043402195
+   ],
+   "radius": 0.02629679803886987,
+   "sourceLabels": [],
+   "tissue": "chorda",
+   "provenance": {
+    "kind": "constructed",
+    "basis": "Blender: 39 tapered, branching strands (0.26 mm radius at the leaflet, up to 0.7 mm near the muscle) rebuilt along the centre lines of the flat chordal ribbons fused to the BodyParts3D leaflets; every strand enters a leaflet, and unmerged strands end inside a papillary muscle. Courses come from the source geometry; thickness and cross-section are constructed. Primary, secondary and tertiary chordae are not told apart.",
+    "references": [
+     "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Mitral Valve — https://www.vhlab.umn.edu/atlas/left-ventricle/mitral-valve/index.shtml",
+     "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Papillary Muscles (left ventricle) — https://www.vhlab.umn.edu/atlas/left-ventricle/papillary-muscles/index.shtml"
+    ]
+   },
+   "colour": "#e4d6c4",
+   "layer": 8,
+   "description": null,
+   "descriptionSource": null,
+   "descriptionWording": null,
+   "descriptionSources": null
+  },
+  {
+   "id": "tricuspid-chordae-tendineae",
+   "name": "Chordae tendineae of the tricuspid valve",
+   "category": "internal",
+   "meshes": [
+    "tricuspid-chordae-tendineae"
+   ],
+   "source": "constructed",
+   "liftMm": 0,
+   "centroid": [
+    -0.017189469188451767,
+    -0.020807314664125443,
+    0.014007938094437122
+   ],
+   "radius": 0.027419626259486088,
+   "sourceLabels": [],
+   "tissue": "chorda",
+   "provenance": {
+    "kind": "constructed",
+    "basis": "Blender: 57 tapered, branching strands (0.26 mm radius at the leaflet, up to 0.7 mm near the muscle) rebuilt along the centre lines of the flat chordal ribbons fused to the BodyParts3D leaflets; every strand enters a leaflet, and unmerged strands end inside a papillary muscle. Courses come from the source geometry; thickness and cross-section are constructed. Chordae rising directly from the septal wall are not modelled.",
+    "references": [
+     "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Tricuspid Valve — https://www.vhlab.umn.edu/atlas/right-atrium/tricuspid-valve/index.shtml",
+     "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Papillary Muscles (right ventricle) — https://www.vhlab.umn.edu/atlas/right-ventricle/papillary-muscles/index.shtml"
+    ]
+   },
+   "colour": "#e4d6c4",
+   "layer": 6,
+   "description": null,
+   "descriptionSource": null,
+   "descriptionWording": null,
+   "descriptionSources": null
   },
   {
    "id": "aortic-nodules",
@@ -3799,7 +3865,7 @@
   },
   {
    "id": "aortic-annulus",
-   "name": "Aortic annulus (basal ring)",
+   "name": "Aortic annulus (crown-shaped cusp attachment)",
    "category": "fibrous",
    "meshes": [
     "aortic-annulus"
@@ -3807,16 +3873,16 @@
    "source": "constructed",
    "liftMm": 0,
    "centroid": [
-    0.0014070537872612476,
-    0.008102133870124817,
-    -0.0022220914252102375
+    -0.002285483293235302,
+    0.010563560761511326,
+    -0.0018291441956534982
    ],
-   "radius": 0.011963987024714247,
+   "radius": 0.014172780468919554,
    "sourceLabels": [],
    "tissue": "fibrous",
    "provenance": {
     "kind": "constructed",
-    "basis": "Blender: ring (1.1 mm radius) through the lowest points of the sourced aortic cusps. A basal ring only; the crown-shaped cusp attachments are not modelled.",
+    "basis": "Blender: one continuous crown-shaped fibrous line (0.75 mm radius) along the curved attachments of the three sourced cusps, rising to a commissure between neighbours. Commissures are placed midway between the corners of neighbouring cusps, which are 5–9 mm apart in the source.",
     "references": [
      "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0) — https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
     ]
@@ -3838,7 +3904,7 @@
   },
   {
    "id": "pulmonary-annulus",
-   "name": "Pulmonary annulus (basal ring)",
+   "name": "Pulmonary annulus (crown-shaped cusp attachment)",
    "category": "fibrous",
    "meshes": [
     "pulmonary-annulus"
@@ -3846,16 +3912,16 @@
    "source": "constructed",
    "liftMm": 0,
    "centroid": [
-    0.007267319597303867,
-    0.01707514002919197,
-    0.030471522361040115
+    0.0049286335706710815,
+    0.020492244511842728,
+    0.024531712755560875
    ],
-   "radius": 0.013578976733205869,
+   "radius": 0.016374327776202183,
    "sourceLabels": [],
    "tissue": "fibrous",
    "provenance": {
     "kind": "constructed",
-    "basis": "Blender: ring (1.0 mm radius) through the lowest points of the sourced pulmonary cusps. A basal ring only.",
+    "basis": "Blender: one continuous crown-shaped fibrous line (0.75 mm radius) along the curved attachments of the three sourced cusps, rising to a commissure between neighbours. Commissures are placed midway between the corners of neighbouring cusps, which are 6–12 mm apart in the source.",
     "references": [
      "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0) — https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
     ]
@@ -4486,38 +4552,38 @@
  "frame": {
   "shortAxis": {
    "normal": [
-    -0.5255663348362798,
-    0.3665148872000966,
-    -0.7677544302362962
+    -0.47787478705437975,
+    0.40425205957280824,
+    -0.7798820168646498
    ],
    "pointM": [
-    0.026454636228109892,
-    -0.021991328014530475,
-    0.007457486732147901
+    0.02768349696507981,
+    -0.019667666979287762,
+    0.005588140235005812
    ],
    "targetM": [
-    0.026454636228109892,
-    -0.021991328014530475,
-    0.007457486732147901
+    0.02768349696507981,
+    -0.019667666979287762,
+    0.005588140235005812
    ],
    "distanceM": 0.22,
    "offMm": 130
   },
   "valvePlane": {
    "normal": [
-    -0.5990427408470715,
-    0.6680876811086246,
-    -0.44136905758030703
+    -0.611824032665325,
+    0.6892337815591869,
+    -0.38810842223631625
    ],
    "pointM": [
-    -0.006456079728993489,
-    0.004530179072638815,
-    0.0018720545900242302
+    -0.006733502445646168,
+    0.00548722294024752,
+    0.001794772399846495
    ],
    "targetM": [
-    -0.006456079728993489,
-    0.004530179072638815,
-    0.0018720545900242302
+    -0.006733502445646168,
+    0.00548722294024752,
+    0.001794772399846495
    ],
    "distanceM": 0.22,
    "offMm": 130
@@ -4528,21 +4594,108 @@
    0.04052704572677612
   ],
   "baseCentreM": [
-   0.005558234705423499,
-   -0.0074187769599406645,
-   -0.02306826003212429
+   0.007921428430365656,
+   -0.0029501980460123704,
+   -0.026663157142012936
   ],
   "tricuspidCentreM": [
-   -0.030672306134541902,
-   -0.01519799379386188,
-   0.009723934359824696
+   -0.034042940391548746,
+   -0.01600756604095985,
+   0.012583617626250475
   ],
-  "extentMm": 93.23015911744955,
+  "extentMm": 93.21518040534038,
+  "interior": {
+   "right-atrium": {
+    "normal": [
+     -0.941179096698761,
+     0.07529432326555252,
+     0.32941266894340515
+    ],
+    "pointM": [
+     -0.03996369615197182,
+     -0.0015308907022699714,
+     0.0044410754926502705
+    ],
+    "targetM": [
+     -0.03996369615197182,
+     -0.0015308907022699714,
+     0.0044410754926502705
+    ],
+    "distanceM": 0.16,
+    "offMm": 130,
+    "radiusM": 0.05943974751482572,
+    "viewFrom": [
+     -0.800000011920929,
+     0.11999999731779099,
+     0.7200000286102295
+    ]
+   },
+   "right-ventricle": {
+    "normal": [
+     -0.0988018810749054,
+     0.1185622587800026,
+     0.988018810749054
+    ],
+    "pointM": [
+     -0.0017308967653661966,
+     -0.011050410568714142,
+     0.02915271930396557
+    ],
+    "targetM": [
+     -0.0017308967653661966,
+     -0.011050410568714142,
+     0.02915271930396557
+    ],
+    "distanceM": 0.16,
+    "offMm": 130,
+    "radiusM": 0.06152243052587066
+   },
+   "left-atrium": {
+    "normal": [
+     0.09656091034412384,
+     0.241402268409729,
+     -0.965609073638916
+    ],
+    "pointM": [
+     -0.008431538939476013,
+     0.0081911226734519,
+     -0.02486540749669075
+    ],
+    "targetM": [
+     -0.008431538939476013,
+     0.0081911226734519,
+     -0.02486540749669075
+    ],
+    "distanceM": 0.16,
+    "offMm": 130,
+    "radiusM": 0.057010614228700775
+   },
+   "left-ventricle": {
+    "normal": [
+     0.8324411511421204,
+     0.08158601075410843,
+     -0.5480743646621704
+    ],
+    "pointM": [
+     0.02408352866768837,
+     -0.011316269636154175,
+     -0.0035778735764324665
+    ],
+    "targetM": [
+     0.02408352866768837,
+     -0.011316269636154175,
+     -0.0035778735764324665
+    ],
+    "distanceM": 0.16,
+    "offMm": 130,
+    "radiusM": 0.058481526124081765
+   }
+  },
   "fourChamber": {
    "normal": [
-    0.12425729208058296,
-    0.9258340140860994,
-    0.35691946392151397
+    0.10012110643056309,
+    0.9070956445296285,
+    0.40884380357600836
    ],
    "pointM": [
     0.049092404544353485,

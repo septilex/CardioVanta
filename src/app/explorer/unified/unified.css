@@ -1085,3 +1085,57 @@
     transition: none !important;
   }
 }
+
+/* Internal View: which chamber is open (above the heart), and what is shown on its own (below it) */
+.ux-inside {
+  position: absolute;
+  left: 14px;
+  z-index: 4;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.ux-inside--rooms {
+  top: 14px;
+  right: 62px;
+}
+.ux-inside--parts {
+  right: 14px;
+  bottom: 12px;
+  justify-content: safe center;
+}
+.ux-inside button {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid #ecdcd6;
+  border-radius: 999px;
+  background: rgba(255, 253, 250, 0.95);
+  color: #3d2a2a;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ux-inside--parts button {
+  min-height: 32px;
+  padding: 0 10px;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+.ux-inside button:hover {
+  border-color: #8a0f2b;
+}
+.ux-inside--rooms button[aria-pressed="true"] {
+  background: #8a0f2b;
+  border-color: #8a0f2b;
+  color: #fff;
+}
+.ux-inside--parts button[aria-pressed="true"] {
+  background: #f7dfdd;
+  border-color: #d9a3a3;
+  color: #8a0f2b;
+  font-weight: 600;
+}

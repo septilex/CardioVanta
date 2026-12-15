@@ -9,6 +9,12 @@ export interface CanonicalViewportProps {
   selectedId: string | null;
   inspectedId: string | null;
   cut: CutPlane | null;
+  /** Only these structures solid, the rest faded (Internal View); null for everything. */
+  group?: string[] | null;
+  /** The structures named on the heart (default: the whole-heart labels). */
+  names?: { id: string; label: string }[];
+  /** Labels stay this far below the top edge (controls lie there in the Internal View). */
+  top?: number;
   layers: Record<ViewerLayer, boolean>;
   reducedMotion: boolean;
   onSelect(id: string | null): void;
@@ -41,8 +47,8 @@ const EDGE = 10;
 const minPixelsFor = (width: number, height: number) => Math.min(MAX_MIN_PIXELS, width * height * MIN_PIXEL_SHARE);
 
 /** Lays the anatomical labels out in two columns beside the heart, keeping them apart vertically. */
-function layout(found: StructureLocation[], width: number, height: number): PlacedLabel[] {
-  const text = new Map(OVERVIEW_LABELS.map((l) => [l.id, l.label]));
+function layout(found: StructureLocation[], names: { id: string; label: string }[], top: number, width: number, height: number): PlacedLabel[] {
+  const text = new Map(names.map((l) => [l.id, l.label]));
   const minPixels = minPixelsFor(width, height);
   const shown = found.filter((f) => f.pixels >= minPixels).sort((a, b) => a.x - b.x);
   if (!shown.length) return [];
@@ -64,7 +70,7 @@ function layout(found: StructureLocation[], width: number, height: number): Plac
     // Pushed past the bottom: shift the column back up.
     const over = column.length ? column[column.length - 1].y + LABEL_H / 2 - (height - 16) : 0;
     if (over > 0) for (const p of column) p.y -= over;
-    for (const p of column) p.y = Math.max(LABEL_H / 2 + 12, p.y);
+    for (const p of column) p.y = Math.max(LABEL_H / 2 + top, p.y);
   }
   // Keep every label wholly inside the viewport (a pill is ~7.4px a character plus padding).
   for (const p of placed) {
@@ -75,7 +81,7 @@ function layout(found: StructureLocation[], width: number, height: number): Plac
   return placed;
 }
 
-export default function CanonicalViewport({ selectedId, inspectedId, cut, layers, reducedMotion, onSelect, onInspect, onState, focusRequest, onVisibility, controlsRef }: CanonicalViewportProps) {
+export default function CanonicalViewport({ selectedId, inspectedId, cut, group = null, names = OVERVIEW_LABELS, top = 12, layers, reducedMotion, onSelect, onInspect, onState, focusRequest, onVisibility, controlsRef }: CanonicalViewportProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<HeartViewer | null>(null);
   const selRef = useRef<HTMLButtonElement>(null);
@@ -86,9 +92,9 @@ export default function CanonicalViewport({ selectedId, inspectedId, cut, layers
   const [moving, setMoving] = useState(true);
   const [labels, setLabels] = useState<PlacedLabel[]>([]);
   const [attempt, setAttempt] = useState(0);
-  const latest = useRef({ onSelect, onInspect, onState, onVisibility, selectedId, inspectedId, cut, layers, reducedMotion });
+  const latest = useRef({ onSelect, onInspect, onState, onVisibility, selectedId, inspectedId, cut, group, names, top, layers, reducedMotion });
   useEffect(() => {
-    latest.current = { onSelect, onInspect, onState, onVisibility, selectedId, inspectedId, cut, layers, reducedMotion };
+    latest.current = { onSelect, onInspect, onState, onVisibility, selectedId, inspectedId, cut, group, names, top, layers, reducedMotion };
   });
   const reported = useRef("");
 
@@ -108,7 +114,7 @@ export default function CanonicalViewport({ selectedId, inspectedId, cut, layers
       }
     }
     if (!anchor || !id) reported.current = "";
-    const onOverview = !latest.current.inspectedId && OVERVIEW_LABELS.some((l) => l.id === id);
+    const onOverview = !latest.current.inspectedId && latest.current.names.some((l) => l.id === id);
     if (!anchor || !id || (onOverview && anchor.state === "visible")) {
       label.hidden = true;
       line.style.display = dot.style.display = "none";
@@ -130,13 +136,13 @@ export default function CanonicalViewport({ selectedId, inspectedId, cut, layers
     if (left + bw > w - 12) left = anchor.x - 70 - bw;
     if (left < 12) left = Math.min(anchor.x + 70, w - bw - 12);
     left = Math.max(12, left);
-    const top = Math.min(Math.max(anchor.y - bh / 2, 12), h - bh - 12);
-    label.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px)`;
+    const y = Math.min(Math.max(anchor.y - bh / 2, latest.current.top), h - bh - 12);
+    label.style.transform = `translate(${Math.round(left)}px, ${Math.round(y)}px)`;
     const ex = left > anchor.x ? left : left + bw;
     line.setAttribute("x1", anchor.x.toFixed(1));
     line.setAttribute("y1", anchor.y.toFixed(1));
     line.setAttribute("x2", ex.toFixed(1));
-    line.setAttribute("y2", (top + bh / 2).toFixed(1));
+    line.setAttribute("y2", (y + bh / 2).toFixed(1));
     dot.setAttribute("cx", anchor.x.toFixed(1));
     dot.setAttribute("cy", anchor.y.toFixed(1));
   }, []);
@@ -148,8 +154,9 @@ export default function CanonicalViewport({ selectedId, inspectedId, cut, layers
       setLabels([]);
       return;
     }
-    const found = viewer.locate(OVERVIEW_LABELS.map((l) => l.id));
-    setLabels(layout(found, stage.clientWidth, stage.clientHeight));
+    const { names, top } = latest.current;
+    const found = viewer.locate(names.map((l) => l.id));
+    setLabels(layout(found, names, top, stage.clientWidth, stage.clientHeight - (top > 12 ? 40 : 0)));
   }, []);
 
   useEffect(() => {
@@ -191,6 +198,7 @@ export default function CanonicalViewport({ selectedId, inspectedId, cut, layers
     viewer.select(now.selectedId);
     viewer.inspect(now.inspectedId);
     viewer.setCut?.(now.inspectedId ? null : now.cut);
+    viewer.setGroup?.(now.inspectedId ? null : now.group);
     return () => {
       delete (window as unknown as { __hxReview?: HeartViewer }).__hxReview;
       viewer.dispose();
@@ -209,6 +217,9 @@ export default function CanonicalViewport({ selectedId, inspectedId, cut, layers
     viewerRef.current?.setCut?.(inspectedId ? null : cut);
   }, [cut, inspectedId]);
   useEffect(() => {
+    viewerRef.current?.setGroup?.(inspectedId ? null : group);
+  }, [group, inspectedId]);
+  useEffect(() => {
     for (const [layer, shown] of Object.entries(layers)) viewerRef.current?.setLayer?.(layer as ViewerLayer, shown);
   }, [layers]);
   useEffect(() => {
@@ -223,7 +234,7 @@ export default function CanonicalViewport({ selectedId, inspectedId, cut, layers
     if (state !== "ready" || moving) return;
     const frame = requestAnimationFrame(relabel);
     return () => cancelAnimationFrame(frame);
-  }, [state, moving, relabel, cut, layers, inspectedId, selectedId]);
+  }, [state, moving, relabel, cut, group, names, layers, inspectedId, selectedId]);
 
   const selected = selectedId ? BY_ID.get(selectedId) : undefined;
   const ready = state === "ready";

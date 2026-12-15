@@ -27,11 +27,11 @@ TINT = {
     "atrium": "#6f2b33",
     "auricle": "#682732",
     "endocardium": "#9a4840",
-    "aorta": "#c99083",
+    "aorta": "#c27d6e",
     "pulmonaryArtery": "#b98a8c",
     "pulmonaryVein": "#8f4f5b",
     "vena": "#5a4d6e",
-    "fat": "#d8b05a",
+    "fat": "#d9b27c",
     "coronaryArtery": "#c23a2e",
     "cardiacVein": "#4f3f72",
     "valve": "#dcc2ad",
@@ -54,7 +54,32 @@ def tint(hexs):
     return [srgb_to_linear(int(h[i : i + 2], 16) / 255) for i in (0, 2, 4)]
 
 
-def bake_colours(ob, tissue):
+def occlusion(ob, tree):
+    """Share of the sky each vertex sees: 28 rays over its outer hemisphere, blocked by any other surface within 14 mm
+    (nearer blockers count more). The sunflower directions are fixed, so the result is the same on every export."""
+    me = ob.data
+    ga = math.pi * (3 - math.sqrt(5))
+    out = np.ones(len(me.vertices))
+    far = 0.014
+    for i, v in enumerate(me.vertices):
+        n = v.normal
+        if n.length < 0.5:
+            continue
+        u = n.cross(Vector((0, 0, 1)) if abs(n.z) < 0.9 else Vector((1, 0, 0))).normalized()
+        w = n.cross(u)
+        o = v.co + n * 0.00025
+        hit = 0.0
+        for k in range(28):
+            r = math.sqrt((k + 0.5) / 28)  # cosine weighted
+            a = k * ga
+            d = tree.ray_cast(o, u * (r * math.cos(a)) + w * (r * math.sin(a)) + n * math.sqrt(1 - r * r), far)[3]
+            if d is not None:
+                hit += 1 - d / far * 0.7
+        out[i] = 1 - hit / 28
+    return out
+
+
+def bake_colours(ob, tissue, ao):
     me = ob.data
     base = np.array(tint(TINT[tissue]))
     endo = np.array(tint(TINT["endocardium"]))
@@ -68,13 +93,19 @@ def bake_colours(ob, tissue):
     out = np.empty((len(me.loops), 4))
     vco = [v.co for v in me.vertices]
     var = 0.06
+    broad = 0.16 if tissue in ("ventricle", "atrium") else 0.08  # slow drift of tone across a structure
+    # pale, thin parts are also looked at on their own: baked shade from their surroundings would turn them grey
+    depth = 0.1 if tissue in ("valve", "fibrous", "chorda") else 0.34
     for p in me.polygons:
         c = endo if flag is not None and flag[p.index] else base
         for li in p.loop_indices:
             v = vco[me.loops[li].vertex_index]
             n = noise.noise(v * 180.0) * 0.6 + noise.noise(v * 700.0) * 0.4
-            out[li, :3] = np.clip(c * (1 + var * n), 0, 1)
-            out[li, 3] = 1.0
+            m = noise.noise(v * 38.0) * 0.7 + noise.noise(v * 85.0) * 0.3
+            o = ao[me.loops[li].vertex_index]
+            tone = np.array([1 + broad * m, 1 + broad * 1.7 * m, 1 + broad * 1.1 * m])  # lighter areas are also warmer
+            out[li, :3] = np.clip(c * (1 + var * n) * tone * (1 - depth * (1 - o)), 0, 1)
+            out[li, 3] = 1 - 1.6 * depth * (1 - o)
     col.data.foreach_set("color", out.ravel())
     me.color_attributes.active_color = col
     mat = bpy.data.materials.get("v3-" + tissue) or bpy.data.materials.new("v3-" + tissue)
@@ -92,6 +123,40 @@ def bake_colours(ob, tissue):
 a = args()
 stage, out, parts_out = a[0], a[1], a[2]
 bpy.ops.wm.open_mainfile(filepath=os.path.join(WORK, stage))
+
+
+def chamber_openings():
+    """Where each chamber is opened for the Internal View: a plane near the middle of its blood space, facing the wall
+    that is taken away (Blender frame: +X left, +Y posterior, +Z superior), and the radius the camera must fit."""
+    # chamber: (toward the viewer, how far beyond the blood space's centre the plane lies, in metres)
+    views = {
+        "right-atrium": ("cavity-ra", (-1.0, -0.35, 0.08), 0.004),  # the free wall: looks at the septum and the valve
+        "right-ventricle": ("cavity-rv", (-0.10, -1.0, 0.12), 0.006),  # the anterior wall; clear of the aorta, which a nearer plane only grazes
+        "left-atrium": ("cavity-la", (0.10, 1.0, 0.25), 0.004),  # the posterior wall between the pulmonary veins
+        "left-ventricle": ("cavity-lv", (0.95, 0.15, 0.10), 0.003),  # the lateral wall: looks at the septum
+    }
+    # the left ventricle is opened along its long axis, square to the four-chamber plane, so both papillary muscles, the
+    # mitral valve and the outflow lie in view
+    V_ = {k: np.array([list(v.co) for n in names for v in bpy.data.objects[n].data.vertices]) for k, names in
+          {"m": ("mitral-anterior-leaflet", "mitral-posterior-leaflet"), "t": ("tricuspid-anterior-leaflet", "tricuspid-posterior-leaflet", "tricuspid-septal-leaflet"), "w": ("left-ventricle",)}.items()}
+    mc, tc = V_["m"].mean(0), V_["t"].mean(0)
+    u = V_["w"][np.argmax(((V_["w"] - mc) ** 2).sum(1))] - mc
+    n = np.cross(u, np.cross(u, tc - mc))  # in the four-chamber plane, at right angles to the long axis
+    views["left-ventricle"] = ("cavity-lv", tuple(n if n @ (mc - tc) > 0 else -n), 0.007)
+    out = {}
+    for chamber, (name, d, off) in views.items():
+        X = np.array([list(v.co) for v in bpy.data.objects[name].data.vertices])
+        c, n = (X.min(0) + X.max(0)) / 2, np.array(d) / np.linalg.norm(d)
+        rel = X - c
+        flat = rel - np.outer(rel @ n, n)
+        out[chamber] = {"normal": list(to_model(n)), "pointM": list(to_model(c + n * off)), "targetM": list(to_model(c + n * off)),
+                        "distanceM": 0.16, "offMm": 130, "radiusM": float(np.linalg.norm(flat, axis=1).max() + 0.010)}
+    # seen a little from the front of its opening, where the fossa ovalis and the valve both face the camera
+    out["right-atrium"]["viewFrom"] = list(to_model(np.array((-0.80, -0.72, 0.12))))
+    return out
+
+
+INTERIOR = chamber_openings()
 keep = []
 for ob in list(bpy.data.objects):
     if ob.type != "MESH" or ob.name not in STRUCTURES:
@@ -138,11 +203,22 @@ def complete_endocardium():
 complete_endocardium()
 specks = {ob.name: drop_specks(ob) for ob in keep}
 log("detached specks and duplicate pieces removed", {k: v for k, v in specks.items() if v})
+import bmesh  # noqa: E402
+from mathutils.bvhtree import BVHTree  # noqa: E402
+
+SACS = ("fibrous-pericardium", "parietal-serous-pericardium")  # wrap the whole heart: they must not shade it
+_all = bmesh.new()
+for ob in keep:
+    if ob.name not in SACS:
+        _all.from_mesh(ob.data)
+ALL = BVHTree.FromBMesh(_all)
+_all.free()
 parts = {}
 for ob in keep:
     s = STRUCTURES[ob.name]
     ob.data.name = ob.name
-    bake_colours(ob, s["tissue"])
+    ao = np.ones(len(ob.data.vertices)) if ob.name in SACS else occlusion(ob, ALL)
+    bake_colours(ob, s["tissue"], ao)
     for p in ob.data.polygons:
         p.use_smooth = True
     V = np.empty(len(ob.data.vertices) * 3)
@@ -211,6 +287,7 @@ def frame():
         "baseCentreM": mc.tolist(),
         "tricuspidCentreM": tc.tolist(),
         "extentMm": extent,
+        "interior": INTERIOR,
         "fourChamber": {"normal": n.tolist(), "pointM": apex.tolist(), "targetM": target.tolist(), "distanceM": 0.28, "offMm": 130},
     }
 

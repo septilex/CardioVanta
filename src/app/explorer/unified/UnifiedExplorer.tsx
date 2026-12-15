@@ -23,7 +23,7 @@ import dynamic from "next/dynamic";
 import localFont from "next/font/local";
 import { useCallback, useEffect, useReducer, useRef, useState, useSyncExternalStore } from "react";
 import { INITIAL_EXPLORER_STATE, explorerReducer } from "../../../lib/explorer/explorerState";
-import type { AnchorState, CutPlane, HeartViewer, ViewerLayer } from "../../../lib/explorer/types";
+import type { AnchorState, ChamberId, HeartViewer, ViewerLayer, WholeHeartCut } from "../../../lib/explorer/types";
 import { AnatomyBrowser } from "./AnatomyBrowser";
 import type { CanonicalViewportProps } from "./CanonicalViewport";
 import { HeartInfo, StructureInfo } from "./InfoPanel";
@@ -31,6 +31,7 @@ import {
   BY_ID,
   CUTS,
   DEFAULT_STRUCTURE,
+  INTERIOR,
   LAYER_DEFS,
   LAYER_OF_CATEGORY,
   LEARN_CARDS,
@@ -64,6 +65,7 @@ const MODE_ICONS: Record<ModeId, LucideIcon> = { exterior: Box, internal: Eye, "
 const DEFAULT_LAYERS: Record<ViewerLayer, boolean> = { fat: true, coronary: true, conduction: false, pericardium: false };
 const START = { ...INITIAL_EXPLORER_STATE, selectedId: DEFAULT_STRUCTURE };
 const TURN_DEGREES = 45;
+const CHAMBERS_BY_ID = new Set<string>(INTERIOR.map((r) => r.id));
 
 const noSubscribe = () => () => {};
 const fullscreenAvailable = () => !!document.fullscreenEnabled;
@@ -78,7 +80,9 @@ export function UnifiedExplorer() {
   const [view, dispatch] = useReducer(explorerReducer, START);
   const { selectedId, inspectedId } = view;
   const [openSection, setOpenSection] = useState<SectionId | null>("chambers");
-  const [cut, setCut] = useState<CutPlane | null>(null);
+  const [cut, setCut] = useState<WholeHeartCut | null>(null);
+  // Internal View: the opened chamber, and which of its parts is shown on its own (null: the opened chamber itself).
+  const [inside, setInside] = useState<{ chamber: ChamberId; part: string | null } | null>(null);
   const [layers, setLayers] = useState<Record<ViewerLayer, boolean>>(DEFAULT_LAYERS);
   const [popover, setPopover] = useState<"cut" | "layers" | null>(null);
   const [announcement, setAnnouncement] = useState("");
@@ -94,7 +98,9 @@ export function UnifiedExplorer() {
   const toolsRef = useRef<HTMLDivElement>(null);
   const noteTimer = useRef<number>(undefined);
 
-  const mode: ModeId = cut ? "cross-section" : "exterior";
+  const mode: ModeId = inside ? "internal" : cut ? "cross-section" : "exterior";
+  const room = inside ? INTERIOR.find((r) => r.id === inside.chamber)! : null;
+  const roomPart = room?.parts.find((p) => p.id === inside?.part) ?? null;
   const selected = selectedId ? BY_ID.get(selectedId) ?? null : null;
 
   const say = useCallback((text: string) => {
@@ -151,8 +157,28 @@ export function UnifiedExplorer() {
     setAnnouncement("Returned to the whole heart.");
   }, [inspectedId]);
 
-  const showCut = (plane: CutPlane | null) => {
+  const openChamber = (chamber: ChamberId, part: string | null = null) => {
+    const def = INTERIOR.find((r) => r.id === chamber)!;
+    if (inspectedId) dispatch({ type: "exitInspect" });
+    setCut(null);
+    setInside({ chamber, part });
+    const shown = def.parts.find((p) => p.id === part);
+    // The chamber (or the part's first structure) becomes the selection, so the panel explains what is on screen.
+    select(shown ? shown.structures[0] : chamber);
+    setAnnouncement(shown ? `${shown.label} of the ${def.label.toLowerCase()} on its own; the rest of the heart is faded.` : `Inside the ${def.label.toLowerCase()}. ${def.text}`);
+  };
+  const leaveInside = () => {
+    setInside(null);
+    if (inspectedId) dispatch({ type: "exitInspect" });
+    viewer.current?.setGroup?.(null);
+    viewer.current?.setCut?.(null);
+    viewer.current?.resetView();
+    setAnnouncement("Returned to the whole heart.");
+  };
+
+  const showCut = (plane: WholeHeartCut | null) => {
     if (plane && inspectedId) dispatch({ type: "exitInspect" });
+    setInside(null);
     setCut(plane);
     const def = CUTS.find((c) => c.id === plane);
     setAnnouncement(def ? `${def.label} cross-section. ${def.text}` : "Cross-section removed.");
@@ -163,6 +189,7 @@ export function UnifiedExplorer() {
   const reset = () => {
     setPopover(null);
     setCut(null);
+    setInside(null);
     setLayers(DEFAULT_LAYERS);
     if (inspectedId) dispatch({ type: "exitInspect" });
     viewer.current?.inspect(null);
@@ -173,14 +200,20 @@ export function UnifiedExplorer() {
   const chooseMode = (id: ModeId) => {
     const def = MODES.find((m) => m.id === id)!;
     if (def.soon) return say(`${def.label} is coming soon. ${def.soon}`);
+    if (id === "internal") {
+      if (inside && !inspectedId) return;
+      const here = CHAMBERS_BY_ID.has(selectedId ?? "") ? (selectedId as ChamberId) : "left-ventricle";
+      return openChamber(inside?.chamber ?? here, inside?.part ?? null);
+    }
     if (id === "cross-section") return showCut(cut ?? "four-chamber");
+    if (inside) return leaveInside();
     exitIsolate();
     if (cut) showCut(null);
   };
 
   const openCard = (card: (typeof LEARN_CARDS)[number]) => {
     if (card.soon) return say(`${card.title} is coming soon. ${card.soon}`);
-    showCut("four-chamber");
+    openChamber("left-ventricle");
     showModel();
   };
 
@@ -209,6 +242,7 @@ export function UnifiedExplorer() {
       if (e.key !== "Escape" || e.defaultPrevented || (e.target as HTMLElement | null)?.closest("input[type=search]")) return;
       if (popover) setPopover(null);
       else if (inspectedId) exitIsolate();
+      else if (inside?.part) setInside({ ...inside, part: null });
       else return;
       e.preventDefault();
     };
@@ -221,7 +255,7 @@ export function UnifiedExplorer() {
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("pointerdown", onPointer);
     };
-  }, [popover, inspectedId, exitIsolate]);
+  }, [popover, inspectedId, exitIsolate, inside]);
 
   useEffect(() => {
     const onChange = () => setFullscreen(!!document.fullscreenElement && document.fullscreenElement === stageRef.current);
@@ -286,7 +320,10 @@ export function UnifiedExplorer() {
             <Viewport
               selectedId={selectedId}
               inspectedId={inspectedId}
-              cut={cut}
+              cut={room ? (roomPart ? null : `inside-${room.id}`) : cut}
+              group={roomPart?.structures ?? null}
+              names={room?.labels}
+              top={room ? 58 : undefined}
               layers={layers}
               reducedMotion={reducedMotion}
               onSelect={select}
@@ -299,13 +336,13 @@ export function UnifiedExplorer() {
               <div className="ux-notice" role="status" data-testid="ux-unseen">
                 <p>
                   <strong>{shortName(selected)}</strong>{" "}
-                  {cut ? "is not visible on this cut." : selVisibility === "unavailable" ? "is outside the current view." : "is hidden from this angle."}
+                  {cut || inside ? "is not visible in this view." : selVisibility === "unavailable" ? "is outside the current view." : "is hidden from this angle."}
                 </p>
                 <button type="button" className="ux-btn ux-btn--primary" onClick={() => isolate(selected.id)}>
                   Isolate it
                 </button>
-                {cut ? (
-                  <button type="button" className="ux-btn" onClick={() => showCut(null)}>
+                {cut || inside ? (
+                  <button type="button" className="ux-btn" onClick={() => (inside ? leaveInside() : showCut(null))}>
                     Whole heart
                   </button>
                 ) : (
@@ -317,8 +354,32 @@ export function UnifiedExplorer() {
             )}
             {inspectedId && (
               <button type="button" className="ux-back" onClick={exitIsolate} title="Return to the whole heart (Escape)">
-                <ArrowLeft aria-hidden="true" size={15} strokeWidth={2} /> Whole heart
+                <ArrowLeft aria-hidden="true" size={15} strokeWidth={2} /> {room ? `Back to ${room.label.toLowerCase()}` : "Whole heart"}
               </button>
+            )}
+            {room && !inspectedId && (
+              <>
+                <div className="ux-inside ux-inside--rooms" role="group" aria-label="Chamber">
+                  {INTERIOR.map((r) => (
+                    <button key={r.id} type="button" aria-pressed={r.id === room.id} data-room={r.id} onClick={() => openChamber(r.id)}>
+                      {r.label}
+                    </button>
+                  ))}
+                  <button type="button" onClick={leaveInside} aria-label="Back to the whole heart" title="Back to the whole heart">
+                    <X aria-hidden="true" size={14} />
+                  </button>
+                </div>
+                <div className="ux-inside ux-inside--parts" role="group" aria-label="Show">
+                  <button type="button" aria-pressed={!roomPart} data-part="all" onClick={() => openChamber(room.id)}>
+                    Everything
+                  </button>
+                  {room.parts.map((p) => (
+                    <button key={p.id} type="button" aria-pressed={roomPart?.id === p.id} data-part={p.id} onClick={() => openChamber(room.id, p.id)}>
+                      {p.label}
+                    </button>
+                  ))}
+                </div>
+              </>
             )}
             {cut && !inspectedId && !unseen && <p className="ux-stage-chip">{CUTS.find((c) => c.id === cut)!.label} cut</p>}
             {fullscreenSupported && (
@@ -455,8 +516,12 @@ export function UnifiedExplorer() {
           <a href={MANIFEST.sources[0].licenseUrl ?? MANIFEST.sources[0].metadata} target="_blank" rel="noreferrer">
             CC BY 4.0
           </a>
-          ; modified for CardioVanta. Parts BodyParts3D does not contain were modelled from cited descriptions and are marked constructed. Not
-          reviewed by an anatomy expert.
+          ; modified for CardioVanta. Parts BodyParts3D does not contain were modelled from cited descriptions and are marked constructed. Surface
+          texture from{" "}
+          <a href="https://github.com/thebuggeddev/anatomy" target="_blank" rel="noreferrer">
+            Anatomy Atelier by thebuggeddev
+          </a>
+          , used with permission. Not reviewed by an anatomy expert.
         </p>
       </footer>
 

@@ -5,7 +5,7 @@
  */
 import contactsData from "../../../content/anatomy/heart-anatomy-v3.contacts.json";
 import { ANATOMY_V3_MANIFEST } from "../../../lib/explorer/manifest";
-import type { AnatomyStructure, CutPlane, StructureCategory, ViewerLayer } from "../../../lib/explorer/types";
+import type { AnatomyStructure, ChamberId, StructureCategory, ViewerLayer, WholeHeartCut } from "../../../lib/explorer/types";
 
 export const MANIFEST = ANATOMY_V3_MANIFEST;
 export const STRUCTURES: AnatomyStructure[] = MANIFEST.structures;
@@ -119,7 +119,7 @@ export const LAYER_OF_CATEGORY: Partial<Record<StructureCategory, ViewerLayer>> 
 };
 
 /** Whole-heart cuts (Cross-Section). The wording is the existing viewer's, describing exactly what each cut removes. */
-export const CUTS: { id: CutPlane; label: string; text: string }[] = [
+export const CUTS: { id: WholeHeartCut; label: string; text: string }[] = [
   { id: "four-chamber", label: "Four-chamber", text: "Cut along the long axis through all four chambers." },
   { id: "short-axis", label: "Short-axis", text: "Cut across both ventricles at the papillary muscles, seen from the base." },
   { id: "valve-plane", label: "Valve plane", text: "The atria and arterial roots removed to show the four valves from above." },
@@ -129,10 +129,121 @@ export const CUTS: { id: CutPlane; label: string; text: string }[] = [
 export type ModeId = "exterior" | "internal" | "cross-section" | "wall-layers" | "blood-flow";
 export const MODES: { id: ModeId; label: string; soon?: string }[] = [
   { id: "exterior", label: "Exterior View" },
-  { id: "internal", label: "Internal View", soon: "A guided view inside each chamber of this heart. Cross-Section already opens the heart." },
+  { id: "internal", label: "Internal View" },
   { id: "cross-section", label: "Cross-Section" },
   { id: "wall-layers", label: "Wall Layers", soon: "Epicardium, myocardium and endocardium as separate layers." },
   { id: "blood-flow", label: "Blood Flow", soon: "Blood moving through the chambers and valves of this heart." },
+];
+
+/** Internal View: each chamber opened on this same heart, what is named inside it, and what can be shown on its own. */
+export interface InteriorPart {
+  id: string;
+  label: string;
+  structures: string[];
+}
+export interface InteriorDef {
+  id: ChamberId;
+  label: string;
+  /** What the opening shows. */
+  text: string;
+  labels: { id: string; label: string }[];
+  parts: InteriorPart[];
+}
+const TRICUSPID = ["tricuspid-anterior-leaflet", "tricuspid-posterior-leaflet", "tricuspid-septal-leaflet"];
+const MITRAL = ["mitral-anterior-leaflet", "mitral-posterior-leaflet"];
+const RV_PAPILLARY = ["rv-anterior-papillary-muscle", "rv-posterior-papillary-muscle", "rv-septal-papillary-muscle"];
+const LV_PAPILLARY = ["lv-papillary-muscle-a", "lv-papillary-muscle-b"];
+
+export const INTERIOR: InteriorDef[] = [
+  {
+    id: "right-atrium",
+    label: "Right atrium",
+    text: "The outer wall is removed. You are looking at the septum between the atria and down to the tricuspid valve.",
+    labels: [
+      { id: "right-atrium", label: "Right atrium" },
+      { id: "fossa-ovalis", label: "Fossa ovalis" },
+      { id: "limbus-fossae-ovalis", label: "Limbus" },
+      { id: "ra-pectinate-muscles", label: "Pectinate muscles" },
+      { id: "crista-terminalis", label: "Crista terminalis" },
+      { id: "tricuspid-septal-leaflet", label: "Tricuspid valve" },
+      { id: "coronary-sinus", label: "Coronary sinus" },
+      { id: "eustachian-valve", label: "Eustachian valve" },
+      { id: "superior-vena-cava", label: "Superior vena cava" },
+      { id: "inferior-vena-cava", label: "Inferior vena cava" },
+    ],
+    parts: [
+      { id: "ridges", label: "Muscle ridges", structures: ["crista-terminalis", "ra-pectinate-muscles"] },
+      { id: "septum", label: "Atrial septum", structures: ["interatrial-septum", "fossa-ovalis", "limbus-fossae-ovalis"] },
+      { id: "valves", label: "Valves", structures: [...TRICUSPID, "tricuspid-annulus", "eustachian-valve", "thebesian-valve"] },
+    ],
+  },
+  {
+    id: "right-ventricle",
+    label: "Right ventricle",
+    text: "The front wall is removed. The tricuspid valve is on the left, the outflow to the pulmonary valve at the top.",
+    labels: [
+      { id: "right-ventricle", label: "Right ventricle" },
+      { id: "tricuspid-anterior-leaflet", label: "Tricuspid valve" },
+      { id: "tricuspid-chordae-tendineae", label: "Chordae tendineae" },
+      { id: "rv-anterior-papillary-muscle", label: "Anterior papillary muscle" },
+      { id: "rv-septal-papillary-muscle", label: "Septal papillary muscle" },
+      { id: "rv-trabeculae", label: "Trabeculae carneae" },
+      { id: "moderator-band", label: "Moderator band" },
+      { id: "supraventricular-crest", label: "Supraventricular crest" },
+      { id: "pulmonary-cusp-a", label: "Pulmonary valve" },
+    ],
+    parts: [
+      { id: "valve", label: "Tricuspid valve", structures: [...TRICUSPID, "tricuspid-annulus", "tricuspid-chordae-tendineae", ...RV_PAPILLARY] },
+      { id: "chordae", label: "Chordae", structures: ["tricuspid-chordae-tendineae"] },
+      { id: "papillary", label: "Papillary", structures: [...RV_PAPILLARY, "moderator-band"] },
+      { id: "trabeculae", label: "Trabeculae", structures: ["rv-trabeculae", "moderator-band", "septal-band", "supraventricular-crest"] },
+      { id: "outflow", label: "Pulmonary valve", structures: ["pulmonary-cusp-a", "pulmonary-cusp-b", "pulmonary-cusp-c", "pulmonary-nodules", "pulmonary-annulus"] },
+    ],
+  },
+  {
+    id: "left-atrium",
+    label: "Left atrium",
+    text: "The back wall is removed. The wall is smooth, and the mitral valve lies ahead of you.",
+    labels: [
+      { id: "left-atrium", label: "Left atrium" },
+      { id: "mitral-anterior-leaflet", label: "Mitral valve" },
+      { id: "interatrial-septum", label: "Atrial septum" },
+      { id: "foramen-ovale-valve", label: "Valve of the foramen ovale" },
+      { id: "la-pectinate-muscles", label: "Appendage muscles" },
+      { id: "left-superior-pulmonary-vein", label: "Left superior pulmonary vein" },
+      { id: "left-inferior-pulmonary-vein", label: "Left inferior pulmonary vein" },
+      { id: "right-superior-pulmonary-vein", label: "Right superior pulmonary vein" },
+      { id: "right-inferior-pulmonary-vein", label: "Right inferior pulmonary vein" },
+    ],
+    parts: [
+      { id: "valve", label: "Mitral valve", structures: [...MITRAL, "mitral-annulus"] },
+      { id: "septum", label: "Atrial septum", structures: ["interatrial-septum", "foramen-ovale-valve"] },
+      { id: "veins", label: "Pulmonary veins", structures: ["left-superior-pulmonary-vein", "left-inferior-pulmonary-vein", "right-superior-pulmonary-vein", "right-inferior-pulmonary-vein"] },
+      { id: "appendage", label: "Appendage muscles", structures: ["la-pectinate-muscles"] },
+    ],
+  },
+  {
+    id: "left-ventricle",
+    label: "Left ventricle",
+    text: "The outer wall is removed. The two papillary muscles anchor the mitral valve; the smooth outflow leads up to the aortic valve.",
+    labels: [
+      { id: "left-ventricle", label: "Left ventricle" },
+      { id: "mitral-anterior-leaflet", label: "Mitral valve" },
+      { id: "mitral-chordae-tendineae", label: "Chordae tendineae" },
+      ...LV_PAPILLARY.map((id) => ({ id, label: BY_ID.get(id)?.name.replace(/^.*?:\s*/, "").replace(/\s*\(.*\)$/, "") ?? "Papillary muscle" })),
+      { id: "lv-trabeculae", label: "Trabeculae carneae" },
+      { id: "interventricular-septum", label: "Ventricular septum" },
+      { id: "aortic-cusp-a", label: "Aortic valve" },
+    ],
+    parts: [
+      { id: "valve", label: "Mitral valve", structures: [...MITRAL, "mitral-annulus", "mitral-chordae-tendineae", ...LV_PAPILLARY] },
+      { id: "chordae", label: "Chordae", structures: ["mitral-chordae-tendineae"] },
+      { id: "papillary", label: "Papillary", structures: LV_PAPILLARY },
+      { id: "trabeculae", label: "Trabeculae", structures: ["lv-trabeculae"] },
+      { id: "septum", label: "Septum", structures: ["interventricular-septum", "membranous-septum"] },
+      { id: "outflow", label: "Aortic valve", structures: ["aortic-cusp-a", "aortic-cusp-b", "aortic-cusp-c", "aortic-nodules", "aortic-annulus"] },
+    ],
+  },
 ];
 
 /** The four cards under the workspace. A card without `soon` opens something that works today. */
@@ -190,4 +301,4 @@ export const PROXIMITY_NOTE =
 
 /** Every structure has a rendered thumbnail of its Inspect view (public/explorer/thumbs/<id>.png). */
 export const thumbOf = (id: string) => `/explorer/thumbs/${id}.png`;
-export const cutThumbOf = (id: CutPlane) => `/explorer/thumbs/cut-${id}.png`;
+export const cutThumbOf = (id: WholeHeartCut) => `/explorer/thumbs/cut-${id}.png`;

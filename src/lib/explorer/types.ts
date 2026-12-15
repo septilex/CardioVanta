@@ -70,10 +70,17 @@ export interface CutFrame {
   targetM: [number, number, number];
   distanceM: number;
   offMm: number;
+  /** Internal View openings: the camera fits this radius around targetM instead of everything the cut leaves. */
+  radiusM?: number;
+  /** Where the camera looks from, when not straight at the cut. */
+  viewFrom?: [number, number, number];
 }
 
 /** The whole-heart cuts; short-axis and valve-plane exist only when the model frame provides them (anatomy v3). */
-export type CutPlane = "four-chamber" | "short-axis" | "valve-plane";
+export type WholeHeartCut = "four-chamber" | "short-axis" | "valve-plane";
+/** The four chambers of the Internal View; each is opened by its own plane (ModelFrame.interior). */
+export type ChamberId = "right-atrium" | "right-ventricle" | "left-atrium" | "left-ventricle";
+export type CutPlane = WholeHeartCut | `inside-${ChamberId}`;
 
 export interface ModelFrame {
   apexM: [number, number, number];
@@ -82,6 +89,7 @@ export interface ModelFrame {
   fourChamber: CutFrame;
   shortAxis?: CutFrame;
   valvePlane?: CutFrame;
+  interior?: Record<ChamberId, CutFrame>;
 }
 
 export interface SourceLabel {
@@ -281,6 +289,8 @@ export interface HeartViewer {
   /** `phase` (0 to 1, paused there) is for review captures. */
   /** The realism heart's whole-heart cut (four-chamber long axis), or none. Ignored while inspecting. */
   setCut?(plane: CutPlane | null): void;
+  /** Shows only these structures, where they sit, with the rest of the heart faded (null: the whole heart again). */
+  setGroup?(ids: string[] | null): void;
   setBeat?(change: { playing?: boolean; speed?: number; rest?: boolean; phase?: number }): void;
   /** Realism heart only: shows or hides one group of blood-flow particles (chambers and great vessels, or coronary). */
   setFlow?(group: "chambers" | "coronary", on: boolean): void;
