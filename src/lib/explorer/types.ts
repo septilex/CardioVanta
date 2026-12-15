@@ -251,6 +251,8 @@ export interface ViewerOptions {
   /** The model's own long axis and cut planes (anatomy v3); default: the HRA frame (lvSection.ts, realism/cuts.ts). */
   frame?: ModelFrame;
   structures: AnatomyStructure[];
+  /** The page behind the heart: "light" brightens the heart a little and dims unselected parts less. Default dark. */
+  stage?: "dark" | "light";
   reducedMotion: boolean;
   callbacks: ViewerCallbacks;
 }
@@ -270,6 +272,8 @@ export interface HeartViewer {
    */
   section(mm: number | null): void;
   resetView(): void;
+  /** Turns the view around the heart's vertical axis by `degrees` (positive: toward the heart's left side). */
+  turn?(degrees: number): void;
   /** Positive zooms in, negative zooms out. */
   zoom(direction: 1 | -1): void;
   setReducedMotion(reduce: boolean): void;

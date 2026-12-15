@@ -170,6 +170,11 @@ export class SelectionOutline {
     this.quadScene.add(this.quad);
   }
 
+  /** The line's colour, sRGB 0-255. */
+  setColour(rgb: readonly [number, number, number]): void {
+    this.columnMaterial.uniforms.uColour.value = rgb.map((c) => c / 255);
+  }
+
   /**
    * Draws the outline of `group` onto the canvas, which must already hold this frame (colour and depth). `rect` is the
    * area to cover in drawing-buffer pixels, `width` the line width and `radius` the search radius in the same units;

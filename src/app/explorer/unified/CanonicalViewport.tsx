@@ -1,7 +1,6 @@
 "use client";
 
-import { Layers3, RotateCcw, ZoomIn, ZoomOut } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { createHeartViewer } from "../../../lib/explorer/engine/HeartViewerEngine";
 import type { AnchorState, CutPlane, HeartViewer, LabelAnchor, StructureLocation, ViewerLayer, ViewerState } from "../../../lib/explorer/types";
 import { BY_ID, MANIFEST, OVERVIEW_LABELS, STRUCTURES, shortName } from "./content";
@@ -19,6 +18,8 @@ export interface CanonicalViewportProps {
   focusRequest?: { id: string; n: number } | null;
   /** Whether the selected structure can be seen, reported once its anchor has settled with the view at rest. */
   onVisibility?(id: string, state: AnchorState): void;
+  /** Filled with the running viewer, so the tool buttons outside this component can turn, zoom and reset it. */
+  controlsRef?: RefObject<HeartViewer | null>;
 }
 
 interface PlacedLabel {
@@ -40,16 +41,21 @@ const EDGE = 10;
 const minPixelsFor = (width: number, height: number) => Math.min(MAX_MIN_PIXELS, width * height * MIN_PIXEL_SHARE);
 
 /** Lays the anatomical labels out in two columns beside the heart, keeping them apart vertically. */
-function layout(found: StructureLocation[], width: number, height: number, centreX: number, selectedId: string | null): PlacedLabel[] {
+function layout(found: StructureLocation[], width: number, height: number): PlacedLabel[] {
   const text = new Map(OVERVIEW_LABELS.map((l) => [l.id, l.label]));
   const minPixels = minPixelsFor(width, height);
-  const placed = found
-    .filter((f) => f.pixels >= minPixels)
-    .map((f): PlacedLabel => {
-      const side = f.x < centreX ? "left" : "right";
-      const reach = Math.min(150, Math.max(70, width * 0.11));
-      return { id: f.id, text: text.get(f.id) ?? f.id, ax: f.x, ay: f.y, x: side === "left" ? f.x - reach : f.x + reach, y: f.y, side };
-    });
+  const shown = found.filter((f) => f.pixels >= minPixels).sort((a, b) => a.x - b.x);
+  if (!shown.length) return [];
+  // The leftmost half is named on the left and the rest on the right, so no label lies across the heart.
+  const onLeft = new Set(shown.slice(0, Math.ceil(shown.length / 2)).map((f) => f.id));
+  const minX = shown[0].x;
+  const maxX = shown[shown.length - 1].x;
+  const reach = Math.min(130, Math.max(50, width * 0.1));
+  const placed = shown.map((f): PlacedLabel => {
+    const side = onLeft.has(f.id) ? "left" : "right";
+    const x = side === "left" ? minX - reach + (f.x - minX) * 0.2 : maxX + reach - (maxX - f.x) * 0.2;
+    return { id: f.id, text: text.get(f.id) ?? f.id, ax: f.x, ay: f.y, x, y: f.y, side };
+  });
   for (const side of ["left", "right"] as const) {
     const column = placed.filter((p) => p.side === side).sort((a, b) => a.y - b.y);
     for (let i = 1; i < column.length; i++) {
@@ -60,16 +66,16 @@ function layout(found: StructureLocation[], width: number, height: number, centr
     if (over > 0) for (const p of column) p.y -= over;
     for (const p of column) p.y = Math.max(LABEL_H / 2 + 12, p.y);
   }
-  // Keep every label wholly inside the viewport (a pill is ~7.5px a character plus padding; the selected one is larger).
+  // Keep every label wholly inside the viewport (a pill is ~7.4px a character plus padding).
   for (const p of placed) {
-    const w = p.id === selectedId ? p.text.length * 8.6 + 60 : p.text.length * 7.5 + 32;
+    const w = p.text.length * 7.4 + 34;
     if (p.side === "left") p.x = Math.min(Math.max(p.x, w + EDGE), Math.max(p.ax - 14, w + EDGE));
     else p.x = Math.max(Math.min(p.x, width - w - EDGE), Math.min(p.ax + 14, width - w - EDGE));
   }
   return placed;
 }
 
-export default function CanonicalViewport({ selectedId, inspectedId, cut, layers, reducedMotion, onSelect, onInspect, onState, focusRequest, onVisibility }: CanonicalViewportProps) {
+export default function CanonicalViewport({ selectedId, inspectedId, cut, layers, reducedMotion, onSelect, onInspect, onState, focusRequest, onVisibility, controlsRef }: CanonicalViewportProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<HeartViewer | null>(null);
   const selRef = useRef<HTMLButtonElement>(null);
@@ -108,8 +114,9 @@ export default function CanonicalViewport({ selectedId, inspectedId, cut, layers
       line.style.display = dot.style.display = "none";
       return;
     }
-    label.hidden = false;
-    const pointable = anchor.state === "visible" || anchor.state === "occluded";
+    // Nothing to point at: the notice above the heart says so and offers a way to it.
+    label.hidden = anchor.state === "occluded" || anchor.state === "unavailable";
+    const pointable = anchor.state === "visible";
     line.style.display = dot.style.display = pointable ? "" : "none";
     label.dataset.state = anchor.state;
     const w = stage.clientWidth;
@@ -142,9 +149,7 @@ export default function CanonicalViewport({ selectedId, inspectedId, cut, layers
       return;
     }
     const found = viewer.locate(OVERVIEW_LABELS.map((l) => l.id));
-    const big = found.filter((f) => f.pixels >= minPixelsFor(stage.clientWidth, stage.clientHeight));
-    const centreX = big.length ? big.reduce((s, f) => s + f.x, 0) / big.length : stage.clientWidth / 2;
-    setLabels(layout(found, stage.clientWidth, stage.clientHeight, centreX, latest.current.selectedId));
+    setLabels(layout(found, stage.clientWidth, stage.clientHeight));
   }, []);
 
   useEffect(() => {
@@ -154,6 +159,7 @@ export default function CanonicalViewport({ selectedId, inspectedId, cut, layers
       modelUrl: MANIFEST.asset.url,
       variant: "realism",
       animated: false,
+      stage: "light",
       frame: MANIFEST.frame,
       structures: STRUCTURES,
       reducedMotion: latest.current.reducedMotion,
@@ -178,6 +184,7 @@ export default function CanonicalViewport({ selectedId, inspectedId, cut, layers
       },
     });
     viewerRef.current = viewer;
+    if (controlsRef) controlsRef.current = viewer;
     if (new URLSearchParams(window.location.search).has("review")) (window as unknown as { __hxReview?: HeartViewer }).__hxReview = viewer;
     const now = latest.current;
     for (const [layer, shown] of Object.entries(now.layers)) viewer.setLayer?.(layer as ViewerLayer, shown);
@@ -188,8 +195,9 @@ export default function CanonicalViewport({ selectedId, inspectedId, cut, layers
       delete (window as unknown as { __hxReview?: HeartViewer }).__hxReview;
       viewer.dispose();
       viewerRef.current = null;
+      if (controlsRef) controlsRef.current = null;
     };
-  }, [attempt, placeSelected]);
+  }, [attempt, placeSelected, controlsRef]);
 
   useEffect(() => {
     viewerRef.current?.inspect(inspectedId);
@@ -243,32 +251,16 @@ export default function CanonicalViewport({ selectedId, inspectedId, cut, layers
             className={l.id === selectedId ? "ux-tag is-selected" : "ux-tag"}
             data-side={l.side}
             data-structure-id={l.id}
-            style={{ transform: `translate(${Math.round(l.side === "left" ? l.x : l.x)}px, ${Math.round(l.y - LABEL_H / 2)}px) translateX(${l.side === "left" ? "-100%" : "0"})` }}
+            style={{ transform: `translate(${Math.round(l.x)}px, ${Math.round(l.y - LABEL_H / 2)}px) translateX(${l.side === "left" ? "-100%" : "0"})` }}
             onClick={() => onSelect(l.id === selectedId ? null : l.id)}
           >
-            {l.id === selectedId && <Layers3 aria-hidden="true" size={15} strokeWidth={2} />}
             {l.text}
           </button>
         ))}
       <button ref={selRef} type="button" className="ux-tag is-selected ux-tag--sel" hidden tabIndex={-1} aria-hidden="true" data-testid="ux-selected-label">
-        <Layers3 aria-hidden="true" size={15} strokeWidth={2} />
         <span>{selected ? shortName(selected) : ""}</span>
-        <small className="ux-tag-hint">{cut && !inspectedId ? "not on this cut" : "hidden"}</small>
       </button>
 
-      {ready && (
-        <div className="ux-view-controls" role="group" aria-label="View controls">
-          <button type="button" onClick={() => viewerRef.current?.resetView()} aria-label="Reset view" title="Reset view">
-            <RotateCcw aria-hidden="true" size={17} strokeWidth={1.75} />
-          </button>
-          <button type="button" onClick={() => viewerRef.current?.zoom(1)} aria-label="Zoom in" title="Zoom in">
-            <ZoomIn aria-hidden="true" size={17} strokeWidth={1.75} />
-          </button>
-          <button type="button" onClick={() => viewerRef.current?.zoom(-1)} aria-label="Zoom out" title="Zoom out">
-            <ZoomOut aria-hidden="true" size={17} strokeWidth={1.75} />
-          </button>
-        </div>
-      )}
       {state === "loading" && (
         <div className="ux-overlay" role="status">
           <p>Loading the heart{progress > 0 ? ` · ${Math.round(progress * 100)}%` : "…"}</p>
@@ -279,7 +271,7 @@ export default function CanonicalViewport({ selectedId, inspectedId, cut, layers
       )}
       {state === "error" && (
         <div className="ux-overlay" role="alert">
-          <p>The 3D heart could not be shown. Search and the structure strip still work.</p>
+          <p>The 3D heart could not be shown. The Heart Anatomy list still works.</p>
           <button type="button" className="ux-btn" onClick={() => setAttempt((n) => n + 1)}>
             Try again
           </button>
@@ -287,7 +279,7 @@ export default function CanonicalViewport({ selectedId, inspectedId, cut, layers
       )}
       {state === "unsupported" && (
         <div className="ux-overlay" role="status">
-          <p>This browser cannot show the 3D heart (WebGL 2 is off or unavailable). Search and the strip still work.</p>
+          <p>This browser cannot show the 3D heart (WebGL 2 is off or unavailable). The Heart Anatomy list still works.</p>
         </div>
       )}
     </div>

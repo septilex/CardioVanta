@@ -9,7 +9,7 @@
  * - occlusion applied to the reflected environment so grooves and cavities do not glow.
  * Ghosting (Inspect) and the see-through shell used while blood flow is shown are shader terms too (ghostPatch).
  */
-import { BackSide, Color, DoubleSide, MeshPhysicalMaterial, NoColorSpace, RepeatWrapping, ShaderChunk, TextureLoader, type Texture } from "three";
+import { BackSide, Color, DoubleSide, MeshPhysicalMaterial, NoColorSpace, RepeatWrapping, ShaderChunk, TextureLoader, Vector4, type Texture } from "three";
 
 export interface TissueLook {
   roughness: number;
@@ -212,8 +212,16 @@ export interface TissueOverlay {
   xray: { value: number };
 }
 
-/** The ghost's neutral grey-ivory (linear RGB): context without the tissue colour, so faded structures never look muddy. */
-const GHOST_IVORY = "vec3( 0.62, 0.58, 0.52 )";
+/**
+ * The ghost's colour (linear RGB): a neutral grey-ivory on the dark stage, so faded structures never look muddy; a soft
+ * rose-brown on a light page, where ivory would vanish, and much thinner there so pale valves still stand out (last
+ * number: opacity). One uniform shared by every tissue material.
+ */
+const GHOST_TONES = { dark: [0.62, 0.58, 0.52, 1], light: [0.3, 0.13, 0.12, 0.42] } as const;
+const ghostTone = { value: new Vector4().fromArray(GHOST_TONES.dark) };
+export function setGhostStage(stage: keyof typeof GHOST_TONES): void {
+  ghostTone.value.fromArray(GHOST_TONES[stage]);
+}
 
 /**
  * Ghost: the colour goes to a neutral grey-ivory and the opacity follows a fresnel term (faces seen edge-on stay
@@ -225,16 +233,17 @@ function overlayPatch(overlay: TissueOverlay): ShaderPatch {
   return (shader) => {
     shader.uniforms.tissueGhost = overlay.ghost;
     shader.uniforms.tissueXray = overlay.xray;
+    shader.uniforms.tissueGhostTone = ghostTone;
     shader.fragmentShader = shader.fragmentShader
-      .replace("#include <common>", "#include <common>\nuniform float tissueGhost;\nuniform float tissueXray;")
+      .replace("#include <common>", "#include <common>\nuniform float tissueGhost;\nuniform float tissueXray;\nuniform vec4 tissueGhostTone;")
       .replace(
         "#include <opaque_fragment>",
         `if ( tissueGhost > 0.0 || tissueXray > 0.0 ) {
 		float facing = abs( dot( normalize( normal ), normalize( vViewPosition ) ) );
 		float fres = pow( 1.0 - facing, 2.0 );
-		outgoingLight = mix( outgoingLight, ${GHOST_IVORY} * ( 0.3 + 0.9 * fres ), tissueGhost );
+		outgoingLight = mix( outgoingLight, tissueGhostTone.rgb * ( 0.3 + 0.9 * fres ), tissueGhost );
 		outgoingLight += outgoingLight * 0.35 * fres * tissueXray;
-		float alpha = mix( 0.05 + 0.4 * fres, 0.16 + 0.62 * fres, tissueXray * ( 1.0 - tissueGhost ) );
+		float alpha = mix( ( 0.05 + 0.4 * fres ) * mix( 1.0, tissueGhostTone.a, tissueGhost ), 0.16 + 0.62 * fres, tissueXray * ( 1.0 - tissueGhost ) );
 		diffuseColor.a *= mix( 1.0, alpha, max( tissueGhost, tissueXray ) );
 	}
 	#include <opaque_fragment>`

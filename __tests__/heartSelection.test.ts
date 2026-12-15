@@ -200,8 +200,10 @@ describe('dimmed colours of non-selected structures', () => {
     // No glow or tint on the selected structure: the only colour change in stepParts is toward `muted` by `dimmed`.
     const step = slice(engine, 'private stepParts(', 'private resize(');
     expect(step).toContain('part.material.color.copy(part.base).lerp(part.muted, part.dimmed);');
-    expect(engine).not.toMatch(/emissive/);
-    expect(engine).toContain('new Color().setRGB(...dimmedLinear([base.r, base.g, base.b]), LinearSRGBColorSpace)');
+    // No added light on the dark stage; the light page warms the selected structure, and only there.
+    expect(engine.match(/emissive/g)).toHaveLength(1);
+    expect(engine).toMatch(/if \(this\.options\.stage === "light"\) part\.material\.emissive/);
+    expect(engine).toContain('new Color().setRGB(...dimmedLinear([base.r, base.g, base.b], this.options.stage === "light" ? SELECTION.dimLight : SELECTION.dim), LinearSRGBColorSpace)');
     expect(engine).not.toMatch(/setHSL\(/);
   });
 });

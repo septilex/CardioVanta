@@ -33,6 +33,14 @@ export const SELECTION = {
     /** Share of each colour's chroma kept while dimmed (1 = all). Mostly luminance, a little desaturation. */
     chroma: 0.8,
   },
+  /** On a light page (ViewerOptions.stage): strong dimming would leave a dark heart on ivory, so it is gentler. */
+  dimLight: { luminance: 0.86, chroma: 0.92 },
+  /** ...and the outline carries more of the selection there, so it is drawn this much wider. */
+  lightWidth: 1.7,
+  /** ...and burgundy around an isolated structure, which stands against the light page itself (sRGB, 0–255). */
+  lightIsolated: [140, 13, 43] as const,
+  /** ...and the selected structure gives off this much warm light (linear RGB). */
+  lightGlow: [0.2, 0.022, 0.02] as const,
 } as const;
 
 /** Outline width in drawing-buffer pixels for a renderer pixel ratio. */
@@ -60,8 +68,10 @@ const LUMA = [0.2126, 0.7152, 0.0722] as const;
  * The dimmed version of a colour, both in linear-light RGB (three.js Color components): a little chroma is removed by
  * moving toward the colour's own luminance, then the whole colour is scaled down. Hue is unchanged.
  */
-export function dimmedLinear(rgb: readonly [number, number, number]): [number, number, number] {
-  const { luminance, chroma } = SELECTION.dim;
+export function dimmedLinear(
+  rgb: readonly [number, number, number],
+  { luminance, chroma }: { luminance: number; chroma: number } = SELECTION.dim
+): [number, number, number] {
   const y = rgb[0] * LUMA[0] + rgb[1] * LUMA[1] + rgb[2] * LUMA[2];
   return rgb.map((c) => (y + (c - y) * chroma) * luminance) as [number, number, number];
 }

@@ -1,6 +1,6 @@
 /**
- * The unified Heart Explorer's navigation and content model. One canonical heart (anatomy v3); every section, label,
- * thumbnail and panel addresses structures by the manifest's ids, so later modes (internal view, blood flow, relations,
+ * The unified Heart Explorer's navigation and content model. One canonical heart (anatomy v3); every category, label,
+ * thumbnail and panel addresses structures by the manifest's ids, so later modes (internal view, blood flow,
  * wall layers, motion) can attach to the same ids.
  */
 import contactsData from "../../../content/anatomy/heart-anatomy-v3.contacts.json";
@@ -11,68 +11,66 @@ export const MANIFEST = ANATOMY_V3_MANIFEST;
 export const STRUCTURES: AnatomyStructure[] = MANIFEST.structures;
 export const BY_ID = new Map(STRUCTURES.map((s) => [s.id, s]));
 
-/** Anatomical navigation (left sidebar). `categories` select the structures a section shows in the strip. */
-export type SectionId = "overview" | "chambers" | "valves" | "vessels" | "interior" | "conduction" | "layers" | "blood-flow" | "relations";
+/** The Heart Anatomy browser: six categories that between them list every structure of the heart. */
+export type SectionId = "chambers" | "valves" | "vessels" | "septa" | "muscles" | "layers";
 
 export interface SectionDef {
   id: SectionId;
   label: string;
-  categories?: StructureCategory[];
-  /** Layers the section turns on so its structures can be seen. */
-  showLayers?: ViewerLayer[];
-  /** Not built yet: shown as Coming soon, not selectable. */
+  /** Listed in this order; a group's label is shown only when the section has more than one group. */
+  groups: { label: string; category: StructureCategory }[];
+  /** Parts of the section that are not modelled yet. */
   soon?: string;
 }
 
 export const SECTIONS: SectionDef[] = [
-  { id: "overview", label: "Overview", categories: ["chamber", "great-vessel", "valve", "septum"] },
-  { id: "chambers", label: "Chambers", categories: ["chamber", "septum"] },
-  { id: "valves", label: "Valves", categories: ["valve", "fibrous"] },
-  { id: "vessels", label: "Vessels", categories: ["great-vessel", "coronary-artery", "cardiac-vein"] },
-  { id: "interior", label: "Interior", categories: ["internal"] },
-  { id: "conduction", label: "Conduction", categories: ["conduction"], showLayers: ["conduction"] },
-  { id: "layers", label: "Layers", categories: ["fat", "pericardium"] },
-  { id: "blood-flow", label: "Blood Flow", soon: "Blood moving through the chambers and valves of this heart." },
-  { id: "relations", label: "Relations", soon: "Neighbouring structures highlighted in the 3D view." },
+  { id: "chambers", label: "Chambers", groups: [{ label: "Chambers", category: "chamber" }] },
+  { id: "valves", label: "Valves", groups: [{ label: "Valves", category: "valve" }] },
+  {
+    id: "vessels",
+    label: "Major Vessels",
+    groups: [
+      { label: "Great vessels", category: "great-vessel" },
+      { label: "Coronary arteries", category: "coronary-artery" },
+      { label: "Cardiac veins", category: "cardiac-vein" },
+    ],
+  },
+  { id: "septa", label: "Septa", groups: [{ label: "Septa", category: "septum" }] },
+  {
+    id: "muscles",
+    label: "Muscles & Structures",
+    groups: [
+      { label: "Inside the chambers", category: "internal" },
+      { label: "Fibrous skeleton", category: "fibrous" },
+      { label: "Conduction system (schematic)", category: "conduction" },
+    ],
+  },
+  {
+    id: "layers",
+    label: "Heart Wall Layers",
+    groups: [
+      { label: "Epicardial fat", category: "fat" },
+      { label: "Pericardium", category: "pericardium" },
+    ],
+    soon: "Epicardium, myocardium and endocardium as separate layers",
+  },
 ];
 
-export const SECTION_OF_CATEGORY: Record<StructureCategory, SectionId> = {
-  chamber: "chambers",
-  septum: "chambers",
-  valve: "valves",
-  fibrous: "valves",
-  "great-vessel": "vessels",
-  "coronary-artery": "vessels",
-  "cardiac-vein": "vessels",
-  internal: "interior",
-  conduction: "conduction",
-  fat: "layers",
-  pericardium: "layers",
-};
+export const SECTION_OF_CATEGORY = Object.fromEntries(
+  SECTIONS.flatMap((s) => s.groups.map((g) => [g.category, s.id]))
+) as Record<StructureCategory, SectionId>;
 
-export function sectionStructures(section: SectionDef): AnatomyStructure[] {
-  if (!section.categories) return [];
-  // Overview: the parts a newcomer looks for first, in a fixed teaching order.
-  if (section.id === "overview") return OVERVIEW_ORDER.map((id) => BY_ID.get(id)).filter((s): s is AnatomyStructure => !!s);
-  return STRUCTURES.filter((s) => section.categories!.includes(s.category));
+const CHAMBER_ORDER = ["right-atrium", "right-ventricle", "left-atrium", "left-ventricle"];
+
+export function groupStructures(category: StructureCategory): AnatomyStructure[] {
+  const list = STRUCTURES.filter((s) => s.category === category);
+  return category === "chamber" ? list.sort((a, b) => CHAMBER_ORDER.indexOf(a.id) - CHAMBER_ORDER.indexOf(b.id)) : list;
 }
 
-const OVERVIEW_ORDER = [
-  "left-ventricle",
-  "right-ventricle",
-  "left-atrium",
-  "right-atrium",
-  "ascending-aorta",
-  "pulmonary-trunk",
-  "superior-vena-cava",
-  "inferior-vena-cava",
-  "mitral-anterior-leaflet",
-  "tricuspid-anterior-leaflet",
-  "aortic-cusp-a",
-  "pulmonary-cusp-a",
-  "interventricular-septum",
-  "interatrial-septum",
-];
+export const sectionStructures = (section: SectionDef): AnatomyStructure[] => section.groups.flatMap((g) => groupStructures(g.category));
+
+/** The structure shown when the page opens without a ?s= link. */
+export const DEFAULT_STRUCTURE = "left-ventricle";
 
 /** The anatomical labels drawn on the whole heart (short names, as a teacher would point). */
 export const OVERVIEW_LABELS: { id: string; label: string }[] = [
@@ -127,25 +125,24 @@ export const CUTS: { id: CutPlane; label: string; text: string }[] = [
   { id: "valve-plane", label: "Valve plane", text: "The atria and arterial roots removed to show the four valves from above." },
 ];
 
-/** Viewing modes (right panel tabs). Modes with `soon` are not built yet and say so. */
-export type ModeId = "3d" | "internal" | "cross-section" | "blood-flow" | "relations";
+/** Viewing modes (the bar under the heart). Modes with `soon` are not built yet and say so. */
+export type ModeId = "exterior" | "internal" | "cross-section" | "wall-layers" | "blood-flow";
 export const MODES: { id: ModeId; label: string; soon?: string }[] = [
-  { id: "3d", label: "3D View" },
-  { id: "internal", label: "Internal View", soon: "A guided camera inside each chamber of this heart." },
+  { id: "exterior", label: "Exterior View" },
+  { id: "internal", label: "Internal View", soon: "A guided view inside each chamber of this heart. Cross-Section already opens the heart." },
   { id: "cross-section", label: "Cross-Section" },
-  { id: "blood-flow", label: "Blood Flow", soon: "Blood moving through the chambers and valves." },
-  { id: "relations", label: "Relations", soon: "Neighbouring structures highlighted in the 3D view." },
+  { id: "wall-layers", label: "Wall Layers", soon: "Epicardium, myocardium and endocardium as separate layers." },
+  { id: "blood-flow", label: "Blood Flow", soon: "Blood moving through the chambers and valves of this heart." },
 ];
 
-/** Information tabs. */
-export type InfoTab = "overview" | "anatomy" | "blood-supply" | "relations" | "clinical";
-export const INFO_TABS: { id: InfoTab; label: string; short?: string }[] = [
-  { id: "overview", label: "Overview" },
-  { id: "anatomy", label: "Anatomy" },
-  { id: "blood-supply", label: "Blood Supply" },
-  { id: "relations", label: "Mesh proximity", short: "Proximity" },
-  { id: "clinical", label: "Clinical Relevance", short: "Clinical" },
+/** The four cards under the workspace. A card without `soon` opens something that works today. */
+export const LEARN_CARDS: { id: string; title: string; text: string; soon?: string }[] = [
+  { id: "inside", title: "Inside the Heart", text: "Explore the four chambers, valves and internal structures." },
+  { id: "cycle", title: "Cardiac Cycle", text: "See how the heart beats and pumps blood.", soon: "This heart does not move yet." },
+  { id: "flow", title: "Blood Flow", text: "Follow the path of blood through the heart and lungs.", soon: "Blood flow is not shown on this heart yet." },
+  { id: "layers", title: "Heart Wall Layers", text: "Explore the epicardium, myocardium and endocardium.", soon: "The wall is still modelled as one layer." },
 ];
+export const cardImageOf = (id: string) => `/explorer/cards/${id}.webp`;
 
 /** Structures that touch in this model (measured, see heart-anatomy-v3.contacts.json), largest contact first. */
 const CONTACTS = (contactsData as { contacts: Record<string, { id: string; vertices: number }[]> }).contacts;

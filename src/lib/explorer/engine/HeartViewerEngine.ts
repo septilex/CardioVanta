@@ -58,7 +58,7 @@ import { LOOK, darkensInnerWalls, keyLightDirection, materialSettings } from "./
 import { SelectionOutline } from "./outline";
 import { REALISM_CUT_FACE_COLOUR, SectionCut, maskByCutFace, sectionHit, stepSectionPlane } from "./section";
 import { sliceMesh } from "./slice";
-import { loadTissueTextures, tissueMaterial, type TissueOverlay, type TissueTextures } from "./realism/tissue";
+import { loadTissueTextures, setGhostStage, tissueMaterial, type TissueOverlay, type TissueTextures } from "./realism/tissue";
 import { BEAT, beatPatch, beatUniforms, cycle, type BeatUniforms } from "./realism/beat";
 import { CUT_TISSUES, FOUR_CHAMBER } from "./realism/cuts";
 import { FlowParticles, flowRoutesUrl, loadFlowRoutes, type FlowGroup, type FlowJson } from "./realism/flow";
@@ -69,6 +69,8 @@ const CLICK_SLOP_PX = 5;
 const SETTLE_MS = 280;
 /** Home framing: distance as a multiple of the one that just fits the heart's (loose) bounding sphere. */
 const HOME_FIT = 0.86;
+/** On the light page the labels stand beside the heart and the stage has no vignette, so the heart fills more of it. */
+const HOME_FIT_LIGHT = 0.74;
 /** Margin around a cut's kept geometry when the camera frames it. */
 const CUT_FIT = 1.15;
 const KEY_ROTATE = Math.PI / 18;
@@ -463,6 +465,16 @@ export class HeartViewerEngine implements HeartViewer {
     this.requestRender();
   }
 
+  turn(degrees: number): void {
+    if (!this.controls) return;
+    // From where a turn already under way is heading, so quick presses add up.
+    const from = this.director.destination ?? this.currentPose();
+    const spherical = from.spherical.clone();
+    spherical.theta += (degrees * Math.PI) / 180;
+    this.moveCamera({ target: from.target.clone(), spherical }, DIRECTOR.resetMs);
+    this.requestRender();
+  }
+
   zoom(direction: 1 | -1): void {
     if (!this.controls) return;
     if (direction > 0) this.controls.dollyIn(ZOOM_STEP);
@@ -596,9 +608,10 @@ export class HeartViewerEngine implements HeartViewer {
 
   private setUpScene() {
     const renderer = this.renderer!;
+    setGhostStage(this.options.stage ?? "dark");
     renderer.outputColorSpace = SRGBColorSpace;
     renderer.toneMapping = ACESFilmicToneMapping;
-    renderer.toneMappingExposure = LOOK.exposure;
+    renderer.toneMappingExposure = this.options.stage === "light" ? LOOK.exposureLight : LOOK.exposure;
     renderer.setClearColor(0x000000, 0);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = PCFShadowMap;
@@ -775,7 +788,7 @@ export class HeartViewerEngine implements HeartViewer {
       // The realism heart's colours are baked into its vertex colours, so its material colour is a white multiplier.
       const base = realism ? new Color(1, 1, 1) : new Color(structureColour(structure));
       // Color components are linear-light, which is what dimmedLinear works in.
-      const muted = new Color().setRGB(...dimmedLinear([base.r, base.g, base.b]), LinearSRGBColorSpace);
+      const muted = new Color().setRGB(...dimmedLinear([base.r, base.g, base.b], this.options.stage === "light" ? SELECTION.dimLight : SELECTION.dim), LinearSRGBColorSpace);
       let material: MeshPhysicalMaterial;
       if (realism) {
         this.beat ??= {
@@ -1157,7 +1170,7 @@ export class HeartViewerEngine implements HeartViewer {
   private wholeHeartPose(direction: Vector3): CameraPose | undefined {
     if (!this.bounds) return undefined;
     // The bounding sphere is loose around this elongated shape, so the model fits comfortably inside it.
-    return framePose(this.bounds.center, this.bounds.radius, direction, FOV, this.camera.aspect, HOME_FIT);
+    return framePose(this.bounds.center, this.bounds.radius, direction, FOV, this.camera.aspect, this.options.stage === "light" && this.camera.aspect > 1 ? HOME_FIT_LIGHT : HOME_FIT);
   }
 
   /** One structure framed from `direction`, centred on its anatomical position (Inspect). */
@@ -1336,16 +1349,17 @@ export class HeartViewerEngine implements HeartViewer {
     const renderer = this.renderer!;
     if (!part) return;
     const ratio = renderer.getPixelRatio();
-    const radius = outlineRadiusPx(ratio);
+    const radius = this.options.stage === "light" ? SELECTION.outline.maxRadiusPx : outlineRadiusPx(ratio);
     const { x: width, y: height } = renderer.getDrawingBufferSize(this.bufferSize);
     const bounds = this.projectedBounds(part.group);
     if (bounds === undefined) return;
     const rect = outlineRect(bounds, width, height, radius + 1);
     if (!rect) return;
     this.outline ??= new SelectionOutline();
+    if (this.options.stage === "light") this.outline.setColour(this.inspectedId ? SELECTION.lightIsolated : SELECTION.outline.colour);
     const opacity = SELECTION.outline.opacity * part.selected;
     const tolerance = SELECTION.outline.depthToleranceMm / 1000; // the model is in metres
-    this.outline.render(renderer, this.camera, part.group, part.idMaterial, rect, outlineWidthPx(ratio), radius, opacity, tolerance);
+    this.outline.render(renderer, this.camera, part.group, part.idMaterial, rect, outlineWidthPx(ratio) * (this.options.stage === "light" ? SELECTION.lightWidth : 1), radius, opacity, tolerance);
   }
 
   /** The selected structure, or while nothing is selected the one whose selection is still fading out. */
@@ -1504,6 +1518,9 @@ export class HeartViewerEngine implements HeartViewer {
       if (part.ghost === 1) ghosted += 1;
       // The selected structure keeps its own colour (no added glow); the others move toward their dimmed colour.
       part.material.color.copy(part.base).lerp(part.muted, part.dimmed);
+      // On a light page an ivory outline cannot carry the selection alone: the structure also warms a little. Not while
+      // it is isolated, where its own colour is what is being looked at.
+      if (this.options.stage === "light") part.material.emissive.setRGB(...SELECTION.lightGlow).multiplyScalar(this.inspectedId ? 0 : part.selected);
       part.group.position.copy(part.outward).multiplyScalar((part.structure.liftMm / 1000) * part.lift);
       this.applyGhost(part);
     }

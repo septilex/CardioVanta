@@ -7,17 +7,27 @@
 import fs from "node:fs";
 import path from "node:path";
 import contacts from "../src/content/anatomy/heart-anatomy-v3.contacts.json";
-import { BY_ID, CUTS, INFO_TABS, MODEL_MEASUREMENTS, MODES, PROXIMITY_NOTE, OVERVIEW_LABELS, SECTIONS, SECTION_OF_CATEGORY, STRUCTURES, contactsOf, sectionStructures, thumbOf, cutThumbOf } from "../src/app/explorer/unified/content";
+import { BY_ID, CUTS, DEFAULT_STRUCTURE, LEARN_CARDS, MODEL_MEASUREMENTS, MODES, PROXIMITY_NOTE, OVERVIEW_LABELS, SECTIONS, SECTION_OF_CATEGORY, STRUCTURES, contactsOf, sectionStructures, thumbOf, cutThumbOf, cardImageOf } from "../src/app/explorer/unified/content";
+import { FACT_IDS, factsOf } from "../src/app/explorer/unified/facts";
 
 const publicDir = path.join(__dirname, "..", "public");
 
 describe("unified Explorer content", () => {
-  it("files every structure under a working sidebar section", () => {
+  it("lists every structure exactly once in the Heart Anatomy browser", () => {
+    const listed = SECTIONS.flatMap((section) => sectionStructures(section).map((s) => s.id));
+    expect([...listed].sort()).toEqual(STRUCTURES.map((s) => s.id).sort());
+    for (const s of STRUCTURES) expect(SECTIONS.map((x) => x.id)).toContain(SECTION_OF_CATEGORY[s.category]);
+    expect(BY_ID.has(DEFAULT_STRUCTURE)).toBe(true);
+  });
+
+  it("cites a US government page for every explanation, and states no dimensions they do not give", () => {
+    for (const id of FACT_IDS) expect(BY_ID.has(id)).toBe(true);
     for (const s of STRUCTURES) {
-      const section = SECTIONS.find((x) => x.id === SECTION_OF_CATEGORY[s.category]);
-      expect(section).toBeDefined();
-      expect(section!.soon).toBeUndefined();
-      expect(sectionStructures(section!).map((x) => x.id)).toContain(s.id);
+      const facts = factsOf(s);
+      if (!facts) continue;
+      expect(facts.sources.length).toBeGreaterThan(0);
+      for (const src of facts.sources) expect(src.url).toMatch(/^https:\/\/(training\.seer\.cancer\.gov|www\.nhlbi\.nih\.gov)\//);
+      expect(JSON.stringify([facts.summary, facts.rows, facts.key])).not.toMatch(/\d\s*(mm|cm|bpm|%)/);
     }
   });
 
@@ -41,10 +51,10 @@ describe("unified Explorer content", () => {
   it("has a rendered thumbnail for every structure and cut", () => {
     for (const s of STRUCTURES) expect(fs.existsSync(path.join(publicDir, thumbOf(s.id)))).toBe(true);
     for (const c of CUTS) expect(fs.existsSync(path.join(publicDir, cutThumbOf(c.id)))).toBe(true);
+    for (const c of LEARN_CARDS) expect(fs.existsSync(path.join(publicDir, cardImageOf(c.id)))).toBe(true);
   });
 
   it("calls measured mesh contact proximity, not anatomical relations", () => {
-    expect(INFO_TABS.find((t) => t.id === "relations")!.label).toBe("Mesh proximity");
     expect(PROXIMITY_NOTE).toMatch(/not an established anatomical relationship/);
     for (const list of Object.values(MODEL_MEASUREMENTS)) for (const m of list) expect(m.label).toMatch(/^Mesh /);
   });
@@ -62,6 +72,7 @@ describe("unified Explorer content", () => {
 
   it("marks unfinished modes as coming soon instead of pretending they work", () => {
     const working = MODES.filter((m) => !m.soon).map((m) => m.id);
-    expect(working).toEqual(["3d", "cross-section"]);
+    expect(working).toEqual(["exterior", "cross-section"]);
+    expect(LEARN_CARDS.filter((c) => !c.soon).map((c) => c.id)).toEqual(["inside"]);
   });
 });

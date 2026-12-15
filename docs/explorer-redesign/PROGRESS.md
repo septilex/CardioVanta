@@ -132,3 +132,39 @@ Screenshots: `screens/review-desktop-*` and `screens/review-mobile-*`.
 - Rotation and zoom sensitivity are unchanged from the old Explorer.
 - Bookmark is not built.
 - The Next.js dev badge overlaps the mobile layout in development only.
+
+# Ivory rebuild, Phase 1 (15 December 2026)
+
+The dark interface is gone from `/explorer`. The page now follows the approved ivory and burgundy design inside the website's own shell (`AppShell`: sidebar, header, breadcrumb). Screenshots: `screens/ivory-*`; before and after side by side in `screens/ivory-before-after-desktop.jpg` and `-mobile.jpg`.
+
+Recovery: branch `backup/explorer-dark-ui-2026-12-15` at `6b9534a`.
+
+## Heart
+
+- The same single v3 model. The GLB, manifest and Blender output are unchanged.
+- "Anatomy Atelier" was not found in the project folders, the user's folders or by web search, so nothing from it is used.
+- The viewer has a light-page look (`ViewerOptions.stage`): brighter exposure, gentler dimming, a warm highlight and outline on the selection, and a thinner ghost. The dark look stays the default for the old component.
+- New viewer action: `turn(degrees)`, used by Rotate.
+
+## What works and what is marked
+
+| Works | Marked "Coming soon" |
+|---|---|
+| Rotate, Zoom, Isolate, Cut (3 planes), Layers (4), Reset, full screen | Live Heart and Heart Rate (shows no number) |
+| Exterior View, Cross-Section | Internal View, Wall Layers, Blood Flow |
+| Inside the Heart card (opens the four-chamber cut) | Cardiac Cycle, Blood Flow and Heart Wall Layers cards |
+| Search and six categories that list all 97 structures once each | Epicardium, myocardium and endocardium as separate layers |
+
+## Information panel
+
+- `facts.ts` holds CardioVanta's own wording, with facts checked on NCI SEER Training and NHLBI pages (US National Institutes of Health), cited under each entry.
+- The design reference shows a left ventricular wall thickness in millimetres. Those pages do not give one, so the panel says only "Thick muscle".
+- Structures without an entry keep the manifest's cited description or say it is pending.
+- Removed: the Blood Supply and Clinical Relevance tabs, which were empty. Provenance, model geometry and mesh proximity moved to "About this part of the model".
+
+## Checks
+
+- Desktop 1280, 1440, 1672 and 1920 wide, tablet 820, phone 390: no sideways overflow.
+- Every control exercised in Chrome on port 3420; site navigation to Assessment Studio and back, and the other routes, still load.
+- Jest: 575 passed. Three suites cannot start because the Prisma client is not generated on this machine.
+- Not run: a production build.

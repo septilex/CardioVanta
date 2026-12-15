@@ -10,6 +10,8 @@ import type { AnatomyStructure, StructureCategory } from "../types";
 
 export const LOOK = {
   exposure: 1.05,
+  /** On a light page the same exposure reads as dull and dark against the ivory. */
+  exposureLight: 1.5,
   environmentIntensity: 0.28,
   /** The realism heart: its tissue materials strengthen reflections themselves (realism/tissue.ts), not the diffuse. */
   realism: { environmentIntensity: 0.3 },
