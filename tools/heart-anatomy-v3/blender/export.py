@@ -157,6 +157,21 @@ def chamber_openings():
 
 
 INTERIOR = chamber_openings()
+
+
+def blood_tree():
+    import bmesh
+    from mathutils.bvhtree import BVHTree
+
+    bm = bmesh.new()
+    for n in ("cavity-la", "cavity-lv", "cavity-ra", "cavity-rv"):
+        bm.from_mesh(bpy.data.objects[n].data)
+    tree = BVHTree.FromBMesh(bm)
+    bm.free()
+    return tree
+
+
+BLOOD = blood_tree()
 keep = []
 for ob in list(bpy.data.objects):
     if ob.type != "MESH" or ob.name not in STRUCTURES:
@@ -168,8 +183,9 @@ WALLS = ("left-ventricle", "right-ventricle", "interventricular-septum", "right-
 
 def complete_endocardium():
     """The stage-1 endocardial flag misses patches where the BodyParts3D blood pools do not fill the chambers. Any wall
-    face whose outward normal runs across a cavity to another chamber wall (within 12 cm) lines a chamber, so it is
-    flagged too; exterior faces send their ray out of the heart."""
+    face whose outward normal runs across a blood pool to another chamber wall (within 12 cm) lines a chamber, so it is
+    flagged too; exterior faces send their ray out of the heart, or across open space to a neighbour (an auricle to the
+    ventricle below it)."""
     import bmesh
     from mathutils.bvhtree import BVHTree
 
@@ -193,7 +209,8 @@ def complete_endocardium():
                 continue
             nrm = Vector(p.normal)
             hit = tree.ray_cast(Vector(p.center) + nrm * 0.0003, nrm, 0.12)
-            if hit[0] is not None and hit[1].dot(nrm) < 0:
+            pool = BLOOD.ray_cast(Vector(p.center) + nrm * 0.0003, nrm, 0.12)
+            if hit[0] is not None and hit[1].dot(nrm) < 0 and pool[0] is not None and pool[3] < hit[3]:
                 flag[p.index] = 1
                 added += 1
         att.data.foreach_set("value", flag)

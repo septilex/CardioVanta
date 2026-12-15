@@ -108,7 +108,7 @@ def resample(path, d, radius=None):
     P = np.asarray(path, float)
     s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
     t = np.linspace(0, s[-1], max(2, int(np.ceil(s[-1] / d)) + 1))
-    Q = np.stack([np.interp(t, s, P[:, i]) for i in range(3)], 1)
+    Q = np.stack([np.interp(t, s, P[:, i]) for i in range(P.shape[1])], 1)
     if radius is None:
         return Q
     return Q, np.interp(t, s, np.broadcast_to(radius, len(P)))

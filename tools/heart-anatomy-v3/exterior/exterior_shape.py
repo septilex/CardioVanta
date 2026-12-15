@@ -312,7 +312,7 @@ def pulmonary():
 
 if __name__ == "__main__":
     move = proportions()
-    aorta()
+    AO = aorta()
     PA = pulmonary()
     if "--stop" not in sys.argv:
         import surface_shape

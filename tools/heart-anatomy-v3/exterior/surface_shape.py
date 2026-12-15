@@ -1,31 +1,10 @@
 """Steps 2 (veins) to 4 of exterior_shape.py: vein joins, outer faces of the chambers, auricles, and what lies on them."""
 import numpy as np
-from scipy import ndimage as ndi
 from scipy.spatial import cKDTree
 
+import auricles
 import field as F
 
-LOBES = {
-    # The auricles of our source are smooth stumps. `body` is the middle line of the appendage with its radii; each lobe is
-    # a short finger from `a` to `b` laid on the surface. Constructed: position from the neighbouring vessels, size of the
-    # lobes (6 to 10 mm) as seen in the Human Organ Atlas hearts; not traced from any of them.
-    "right-atrium": {
-        "body": ([(-46, -11, 18), (-39, -23, 24), (-29, -30, 30), (-20, -32, 33), (-14, -31, 34)], [7.5, 9.5, 8.8, 7.6, 5.8]),
-        "out": (-0.15, -1.0, 0.1),
-        "lobes": [
-            ((-43, 24), (-44, 15), 5.5), ((-38, 27), (-36, 13), 4.2), ((-33, 30), (-31, 19), 5.4), ((-30, 22), (-27, 17), 3.4), ((-26, 33), (-23, 22), 4.4),
-            ((-20, 30), (-18, 24), 4.8), ((-15, 33), (-13, 29), 4.2), ((-36, 35), (-30, 37), 4.0), ((-25, 40), (-20, 39), 3.6), ((-17, 38), (-14, 37), 3.4)],
-        "axes": (0, 2),
-    },
-    "left-atrium": {
-        "body": ([(32, 2, 27), (32.5, -9, 28), (30, -19, 25), (26.5, -27, 19), (23, -31, 14)], [8.6, 9.0, 8.4, 7.0, 5.0]),
-        "out": (0.8, -0.6, 0.1),
-        "lobes": [
-            ((3, 33), (5, 22), 4.6), ((-3, 35), (-2, 19), 5.4), ((-9, 26), (-9, 14.5), 4.0), ((-13, 35), (-15, 16), 5.2), ((-20, 26), (-20, 11), 4.3),
-            ((-22, 33), (-26, 25), 4.4), ((-27, 20), (-27, 9), 4.6), ((-32, 21), (-34, 13), 4.0), ((-10, 41), (-3, 41), 4.0), ((-18, 39), (-14, 40), 3.6), ((4, 21), (6, 12), 4.2), ((-5, 21), (-6, 11), 4.4)],
-        "axes": (1, 2),
-    },
-}
 VEINS = {  # radius at the free end, extra radius at the mouth, wall
     "superior-vena-cava": (11.2, 1.4, 1.3), "inferior-vena-cava": (11.4, 1.6, 1.3),
     "right-superior-pulmonary-vein": (5.8, 1.6, 1.0), "right-inferior-pulmonary-vein": (5.8, 1.6, 1.0),
@@ -197,44 +176,7 @@ def run(M):
         log(f"vessel {n}: {len(T[n])} triangles")
 
     # ---- auricles
-    lobed = {}
-    for n, A in LOBES.items():
-        path, radii = A["body"]
-        path, radii = F.resample(path, 1.0, radii)
-        body = F.smin(now, G.tube(F.smooth(path, 4), radii), 3.0)
-        out, (i, j) = M.unit(A["out"]), A["axes"]
-        fingers = np.full(G.n, 99.0)
-        for (a0, a1), (b0, b1), r in A["lobes"]:
-            s = np.linspace(0, 1, 14)
-            mid = path[np.argmin((path[:, i] - (a0 + b0) / 2) ** 2)]
-            q = np.tile(mid, (14, 1))
-            q[:, i], q[:, j] = a0 + (b0 - a0) * s, a1 + (b1 - a1) * s
-            # from far outside toward the appendage until it meets the surface, then just beneath it
-            ray = q[:, None] + out * np.arange(30, -16, -0.4)[None, :, None]
-            hit = G.at(body, ray.reshape(-1, 3)).reshape(14, -1) < 0.45 * r
-            q = np.where(hit.any(1)[:, None], ray[np.arange(14), hit.argmax(1)], np.nan)
-            ok = ~np.isnan(q[:, 0])
-            q = F.smooth(F.resample(q[ok] - out * 0.98 * r, 1.0), 3)
-            bend = 0.9 + 0.1 * np.sin(np.linspace(0.4, np.pi - 0.2, len(q)))
-            fingers = F.smin(fingers, G.tube(q, r * bend), 1.3)
-        # an uneven surface: the lobes are bent by a smooth random field, then joined to the appendage
-        rng = np.random.default_rng(61 + len(lobed))
-        bent = []
-        for c in range(3):
-            q = ndi.gaussian_filter(rng.standard_normal(G.n).astype(np.float32), 4.0 / G.h)
-            bent.append(np.arange(G.n[c]).reshape([-1 if k == c else 1 for k in range(3)]) + q / q.std() * 1.1 / G.h)
-        fingers = ndi.map_coordinates(fingers, np.array(np.broadcast_arrays(*bent)), order=1, mode="nearest")
-        lobed[n] = ndi.gaussian_filter(F.smin(body, fingers, 1.8), 0.4 / G.h)
-
-    # ---- the auricles as lobed shells on the atrial wall
-    for n, d in lobed.items():
-        rise = now - d
-        shell = np.maximum(d + 0.6 * np.clip(0.6 - rise, 0, None), -(d + 2.4))
-        # it stands on the atrial wall: nothing reaches the chamber lining
-        shell = np.maximum.reduce([shell, 0.12 - rise, -(now + 0.7), 0.6 - blood])
-        v, f = M.surface(G, shell, 400)
-        log(f"auricle of {n}: {len(f)} triangles, rises up to {float(rise[d < 0].max()):.1f} mm above the former surface")
-        V[n + "+auricle"], T[n + "+auricle"], PARENT[n + "+auricle"] = v, f, np.full(len(f), -1)  # joined to it in Blender
+    lobed = auricles.build(M, G, now, blood, vent)
 
     # ---- ridges and tracts of the atria stay under the outer face
     for n in INSIDE_ATRIA:
