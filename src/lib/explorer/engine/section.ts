@@ -50,8 +50,10 @@ import {
   type Intersection,
   type Material,
   type Ray,
+  MeshStandardMaterial,
   type Texture,
 } from "three";
+import { cutFacePatch, type CutKind } from "./realism/studio";
 
 /** The cut face's colour: a neutral warm stone, distinct from every structure colour and from the selection outline. */
 export const CUT_FACE_COLOUR = "#c8bdb2";
@@ -74,6 +76,8 @@ export interface CapGroup {
   colour: string;
   /** Optional cut texture: a tileable normal map, the size (model units) one tile covers, and its strength. */
   detail?: { map: Texture; tile: number; strength?: number };
+  /** Studio look (realism/studio.ts): the cut tissue's own structure, shaded a little moist. */
+  studio?: CutKind;
 }
 
 /** Time constant (ms) of the plane's movement; it settles in about four times this. */
@@ -137,7 +141,7 @@ export class SectionCut {
   readonly plane = new Plane(new Vector3(1, 0, 0), PARKED);
   /** The stencil passes and the cap; kept apart from the structure groups so the ID and outline passes see neither. */
   readonly group = new Group();
-  private readonly caps: { mesh: Mesh<PlaneGeometry, Material>; material: MeshLambertMaterial }[] = [];
+  private readonly caps: { mesh: Mesh<PlaneGeometry, Material>; material: MeshLambertMaterial | MeshStandardMaterial }[] = [];
   private readonly capIdMaterial: MeshBasicMaterial;
   private readonly countMaterials: MeshBasicMaterial[];
   /** Each stencil pass with the mesh it counts, so a hidden structure (a layer switched off) leaves no cut face. */
@@ -216,7 +220,7 @@ export class SectionCut {
     const size = targets.radius * 3;
     const geometry = new PlaneGeometry(size, size);
     groups.forEach((group, k) => {
-      const material = new MeshLambertMaterial({
+      const settings = {
         color: group.colour,
         side: DoubleSide,
         // Wins exact depth ties with the wall where they meet, so the edge of the cut cannot flicker.
@@ -224,7 +228,13 @@ export class SectionCut {
         polygonOffsetFactor: -1,
         polygonOffsetUnits: -1,
         ...capStencil,
-      });
+      } as const;
+      const material = group.studio ? new MeshStandardMaterial({ ...settings, roughness: 0.58, metalness: 0 }) : new MeshLambertMaterial(settings);
+      if (group.studio) {
+        const patch = cutFacePatch(group.studio);
+        material.onBeforeCompile = (shader) => patch(shader);
+        material.customProgramCacheKey = () => `cut:${group.studio}`;
+      }
       if (group.detail) {
         const map = group.detail.map.clone();
         map.repeat.set(size / group.detail.tile, size / group.detail.tile);

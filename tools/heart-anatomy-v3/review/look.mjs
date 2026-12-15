@@ -24,7 +24,7 @@ const DEVICES = {
   desktop: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 },
   mobile: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
 };
-const wanted = only?.split(",");
+const wanted = only ? only.split(",") : null;
 const want = (name) => !wanted || wanted.includes(name);
 
 const browser = await chromium.launch({
@@ -63,22 +63,23 @@ for (const [device, options] of Object.entries(DEVICES)) {
     await page.goto(`${base}/explorer?review=1`, { waitUntil: "domcontentloaded" });
     await page.waitForFunction(() => document.querySelector(".ux-viewport")?.dataset.viewerState === "ready", null, { timeout: 180000 });
     await rest(page);
-    const ms = await page.evaluate(async () => {
-      const gl = document.querySelector(".ux-stage canvas").getContext("webgl2");
-      const px = new Uint8Array(4);
-      const times = [];
-      for (let i = 0; i < 60; i++) {
-        const t = performance.now();
-        window.__hxReview.turn(6);
-        await new Promise((r) => requestAnimationFrame(() => r()));
-        gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); // waits for the GPU
-        times.push(performance.now() - t);
-      }
-      times.sort((a, b) => a - b);
-      return { median: times[30], p90: times[54] };
+    // A real drag across the heart: the time between frames the browser actually shows.
+    const box = await page.locator(".ux-stage canvas").boundingBox();
+    const [x, y] = [box.x + box.width * 0.3, box.y + box.height * 0.5];
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.evaluate(() => {
+      const t = (window.__frames = []);
+      let last = performance.now();
+      const tick = (now) => { t.push(now - last); last = now; if (window.__frames) requestAnimationFrame(tick); };
+      requestAnimationFrame(tick);
     });
+    const end = Date.now() + 4000;
+    for (let i = 0; Date.now() < end; i++) await page.mouse.move(x + 150 * (1 - Math.cos(i / 25)), y + 10 * Math.sin(i / 9));
+    const ms = await page.evaluate(() => { const t = window.__frames.slice(5).sort((a, b) => a - b); window.__frames = null; return { frames: t.length, median: +t[t.length >> 1].toFixed(1), p90: +t[Math.floor(t.length * 0.9)].toFixed(1) }; });
+    await page.mouse.up();
     console.log("GPU:", await page.evaluate(() => { const gl = document.querySelector(".ux-stage canvas").getContext("webgl2"); const e = gl.getExtension("WEBGL_debug_renderer_info"); return e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : "unknown"; }));
-    console.log(`${device} turning, ms per frame (incl. GPU wait):`, ms);
+    console.log(`${device} dragging, ms per frame:`, ms);
   }
   await page.close();
 }

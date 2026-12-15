@@ -306,7 +306,6 @@
   min-width: 0;
   border-radius: 20px;
   background:
-    radial-gradient(34% 7% at 53% 86%, rgb(150 92 80 / 24%), transparent 72%),
     radial-gradient(60% 55% at 53% 42%, #fffaf5, transparent 75%),
     linear-gradient(#fbf0e9, #f9ece4);
   scroll-margin-top: 4.25rem;
@@ -996,9 +995,7 @@
   .ux-stage-card {
     order: 1;
     height: auto;
-    background:
-      radial-gradient(44% 5% at 50% 66%, rgb(150 92 80 / 22%), transparent 72%),
-      linear-gradient(#fbf0e9, #f9ece4);
+    background: linear-gradient(#fbf0e9, #f9ece4);
   }
   .ux-info {
     order: 2;

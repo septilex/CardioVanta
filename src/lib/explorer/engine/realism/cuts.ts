@@ -25,6 +25,9 @@ export const FOUR_CHAMBER = {
 
 /** Cut-face colours per tissue (section.ts cap groups), in drawing order: later groups are drawn over earlier ones. */
 export const CUT_TISSUES = [
+  // the studio look only (v3): great-vessel walls are closed surfaces of their own there; drawn under the muscle, so
+  // the stretch of a vein wall that runs inside the atrial wall does not show as a ring
+  { name: "vessel-wall", colour: "#8f453f" },
   { name: "myocardium", colour: "#7c3731" },
   { name: "fat", colour: "#d6b26c" },
   { name: "coronary-artery", colour: "#c98b84" },

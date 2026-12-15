@@ -11,6 +11,8 @@
  */
 import { BackSide, Color, DoubleSide, MeshPhysicalMaterial, NoColorSpace, RepeatWrapping, ShaderChunk, TextureLoader, Vector4, type Texture } from "three";
 
+import { STUDIO_TISSUES, studioPatch } from "./studio";
+
 export interface TissueLook {
   roughness: number;
   clearcoat: number;
@@ -293,13 +295,16 @@ function overlayPatch(overlay: TissueOverlay): ShaderPatch {
   };
 }
 
-export function tissueMaterial(tissue: string | undefined, patches: ShaderPatch[] = [], textures: TissueTextures = {}): MeshPhysicalMaterial {
-  const look = TISSUE_LOOKS[tissue ?? ""] ?? MUSCLE;
+/** `studio`: the v3 heart's look on the light page (realism/studio.ts). */
+export function tissueMaterial(tissue: string | undefined, patches: ShaderPatch[] = [], textures: TissueTextures = {}, studio = false): MeshPhysicalMaterial {
+  const graded = studio ? STUDIO_TISSUES[tissue ?? ""] : undefined;
+  const look = { ...(TISSUE_LOOKS[tissue ?? ""] ?? MUSCLE), ...graded?.look };
   const detail = DETAIL[tissue ?? ""];
   const detailMap = detail ? textures[detail.map] : undefined;
   const tintMap = detail?.tint ? textures[detail.tint] : undefined;
   const overlay: TissueOverlay = { ghost: { value: 0 }, xray: { value: 0 } };
   patches = [scatterPatch(look), overlayPatch(overlay), ...patches];
+  if (graded) patches = [studioPatch(graded), ...patches];
   if (detail && detailMap) patches = [triplanarDetail(detailMap, detail, tintMap), ...patches];
   const material = new MeshPhysicalMaterial({
     color: new Color(1, 1, 1),
@@ -322,6 +327,6 @@ export function tissueMaterial(tissue: string | undefined, patches: ShaderPatch[
   };
   material.userData.overlay = overlay;
   // Materials with the same patches share compiled programs (the scatter terms differ per tissue look).
-  material.customProgramCacheKey = () => `tissue:${all.length}:${detailMap ? detail?.map : "plain"}:${tintMap ? "tint" : ""}:${look.wrap}:${look.scatter.join(",")}`;
+  material.customProgramCacheKey = () => `tissue:${graded ? "studio:" : ""}${all.length}:${detailMap ? detail?.map : "plain"}:${tintMap ? "tint" : ""}:${look.wrap}:${look.scatter.join(",")}`;
   return material;
 }

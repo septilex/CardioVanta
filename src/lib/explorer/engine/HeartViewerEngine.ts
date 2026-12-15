@@ -61,6 +61,7 @@ import { sliceMesh } from "./slice";
 import { loadTissueTextures, setGhostStage, tissueMaterial, type TissueOverlay, type TissueTextures } from "./realism/tissue";
 import { BEAT, beatPatch, beatUniforms, cycle, type BeatUniforms } from "./realism/beat";
 import { CUT_TISSUES, FOUR_CHAMBER } from "./realism/cuts";
+import { STUDIO, groundShadow, measureNearness, studioEnvironment, studioFilm } from "./realism/studio";
 import { FlowParticles, flowRoutesUrl, loadFlowRoutes, type FlowGroup, type FlowJson } from "./realism/flow";
 import { SELECTION, dimmedLinear, outlineRadiusPx, outlineRect, outlineWidthPx } from "./selection";
 
@@ -274,6 +275,9 @@ export class HeartViewerEngine implements HeartViewer {
   private viewMoving = true;
   /** Incremented every time the view comes to rest; exposed as data-rest-seq for tests and tooling. */
   private restSeq = 0;
+  /** The v3 heart on the light page: its own materials, light and ground shadow (realism/studio.ts). */
+  private readonly studio: boolean;
+  private ground?: ReturnType<typeof groundShadow>;
   private reducedMotion: boolean;
   private frame = 0;
   private lastTime = 0;
@@ -285,6 +289,7 @@ export class HeartViewerEngine implements HeartViewer {
     this.options = options;
     this.modelFrame = options.frame ?? HRA_FRAME;
     this.animated = options.animated ?? true;
+    this.studio = options.variant === "realism" && options.stage === "light";
     this.sectionOffMm = this.modelFrame.extentMm + 2;
     this.sectionNow = this.sectionOffMm;
     this.fourChamberNow = this.modelFrame.fourChamber.offMm;
@@ -629,6 +634,7 @@ export class HeartViewerEngine implements HeartViewer {
     this.outline?.dispose(); // its render targets, shaders and quad
     this.keyLight?.dispose(); // frees its shadow map
     this.environment?.dispose();
+    this.ground?.material.dispose();
     this.parts.clear();
     this.pickables = [];
     if (this.renderer) {
@@ -658,7 +664,7 @@ export class HeartViewerEngine implements HeartViewer {
     setGhostStage(this.options.stage ?? "dark");
     renderer.outputColorSpace = SRGBColorSpace;
     renderer.toneMapping = ACESFilmicToneMapping;
-    renderer.toneMappingExposure = this.options.stage === "light" ? LOOK.exposureLight : LOOK.exposure;
+    renderer.toneMappingExposure = this.studio ? STUDIO.exposure : this.options.stage === "light" ? LOOK.exposureLight : LOOK.exposure;
     renderer.setClearColor(0x000000, 0);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = PCFShadowMap;
@@ -677,19 +683,20 @@ export class HeartViewerEngine implements HeartViewer {
     this.container.prepend(canvas);
 
     const pmrem = new PMREMGenerator(renderer);
-    const room = new RoomEnvironment();
-    this.environment = pmrem.fromScene(room, 0.04).texture;
+    const room = this.studio ? studioEnvironment() : new RoomEnvironment();
+    this.environment = pmrem.fromScene(room instanceof Scene ? room : room.scene, 0.04).texture;
     room.dispose();
     pmrem.dispose();
     this.scene.environment = this.environment;
     // The realism heart's wet tissue needs more of the environment in its reflections (LOOK.realism).
     this.scene.environmentIntensity =
-      this.options.variant === "realism" ? LOOK.realism.environmentIntensity : LOOK.environmentIntensity;
+      this.studio ? STUDIO.environmentIntensity : this.options.variant === "realism" ? LOOK.realism.environmentIntensity : LOOK.environmentIntensity;
 
     // The key and rim lights ride with the camera so every side of the heart is lit the same way. The key light is the
     // only one that casts shadows; it lives in the scene and is re-aimed every frame (aimKeyLight) so its shadow frustum
     // can be fitted to the heart rather than to the camera.
-    const key = new DirectionalLight(LOOK.key.colour, LOOK.key.intensity);
+    const { key: keyLook, rim: rimLook, fill: fillLook } = this.studio ? STUDIO : LOOK;
+    const key = new DirectionalLight(keyLook.colour, keyLook.intensity);
     key.castShadow = true;
     key.shadow.mapSize.set(LOOK.shadow.mapSize, LOOK.shadow.mapSize);
     key.shadow.radius = LOOK.shadow.radius;
@@ -697,9 +704,9 @@ export class HeartViewerEngine implements HeartViewer {
     key.shadow.intensity = LOOK.shadow.intensity;
     key.shadow.autoUpdate = true;
     this.keyLight = key;
-    const rim = new DirectionalLight(LOOK.rim.colour, LOOK.rim.intensity);
+    const rim = new DirectionalLight(rimLook.colour, rimLook.intensity);
     rim.position.set(...LOOK.rim.position);
-    const fill = new HemisphereLight(LOOK.fill.sky, LOOK.fill.ground, LOOK.fill.intensity);
+    const fill = new HemisphereLight(fillLook.sky, fillLook.ground, fillLook.intensity);
     this.camera.add(rim, rim.target);
     this.scene.add(this.camera, fill, key, key.target);
 
@@ -846,7 +853,7 @@ export class HeartViewerEngine implements HeartViewer {
           phase: 0,
           shown: null,
         };
-        material = tissueMaterial(structure.tissue, [beatPatch(this.beat.uniforms)], this.tissueTextures);
+        material = tissueMaterial(structure.tissue, [beatPatch(this.beat.uniforms)], this.tissueTextures, this.studio);
       } else {
         material = new MeshPhysicalMaterial({
           color: base.clone(),
@@ -945,6 +952,7 @@ export class HeartViewerEngine implements HeartViewer {
       });
     }
     this.scene.add(model);
+    if (this.studio) measureNearness([...this.parts.values()].flatMap((p) => (p.group.children as Mesh[]).map((m) => ({ tissue: p.structure.tissue, category: p.structure.category, geometry: m.geometry }))));
     if (this.beat) {
       // The atria contract toward their common centre (measured on the model).
       const centres = ["right-atrium", "left-atrium"].map((id) => this.parts.get(id)?.sphere.center).filter((c): c is Vector3 => !!c);
@@ -961,6 +969,10 @@ export class HeartViewerEngine implements HeartViewer {
     const box = new Box3().setFromObject(model);
     const bounds = box.getBoundingSphere(new Sphere());
     this.bounds = bounds;
+    if (this.studio) {
+      this.ground = groundShadow(box);
+      this.scene.add(this.ground);
+    }
     // Added after the bounds are measured: the particles do not change the framing.
     if (this.flow) {
       model.add(this.flow.group);
@@ -1001,13 +1013,15 @@ export class HeartViewerEngine implements HeartViewer {
         if (tissue === "fibrous") return "valve";
         if (category === "conduction" || category === "pericardium") return category;
         if (category === "fat" || category === "valve" || category === "coronary-artery" || category === "cardiac-vein") return category;
+        if (this.studio && category === "great-vessel") return "vessel-wall";
         return "myocardium";
       };
       const detail = { myocardium: this.tissueTextures.muscle, fat: this.tissueTextures.fat } as Partial<Record<string, Texture>>;
       const capGroups = CUT_TISSUES.map(({ name, colour }) => ({
         name,
-        colour: name === "myocardium" ? REALISM_CUT_FACE_COLOUR : colour,
+        colour: name === "myocardium" ? (this.studio ? STUDIO.cutMuscle : REALISM_CUT_FACE_COLOUR) : colour,
         meshes: parts.filter((p) => tissueOf(p) === name).flatMap((p) => p.group.children as Mesh[]),
+        studio: this.studio ? (name === "myocardium" ? ("muscle" as const) : name === "fat" ? ("fat" as const) : ("plain" as const)) : undefined,
         detail: detail[name] ? { map: detail[name]!, tile: name === "fat" ? 0.016 : 0.009, strength: name === "fat" ? 0.28 : 0.1 } : undefined,
       })).filter((g) => g.meshes.length);
       this.cut = new SectionCut({
@@ -1266,7 +1280,12 @@ export class HeartViewerEngine implements HeartViewer {
     const resetting = this.stepCamera(time);
     const partsMoving = this.stepParts(dt);
     const camera = this.cameraRest!.step(dt, this.interacting, this.pixelsPerRadian());
+    if (this.studio) {
+      const fat = this.parts.get("epicardial-fat");
+      studioFilm.value = fat?.group.visible ? 1 - fat.ghost : 0;
+    }
     this.aimKeyLight();
+    this.stepGround();
     this.renderer!.render(this.scene, this.camera);
     this.renderOutline();
     this.container.dataset.camera = !resetting && camera === "rest" ? "rest" : "moving";
@@ -1410,6 +1429,16 @@ export class HeartViewerEngine implements HeartViewer {
     this.outline.render(renderer, this.camera, part.group, part.idMaterial, rect, outlineWidthPx(ratio) * (this.options.stage === "light" ? SELECTION.lightWidth : 1), radius, opacity, tolerance);
   }
 
+  /** The ground shadow belongs to the whole heart seen from about level; it fades out everywhere else. */
+  private stepGround() {
+    const ground = this.ground;
+    if (!ground) return;
+    const tilt = Math.abs(this.viewDirection().normalize().y);
+    const level = 1 - Math.min(1, Math.max(0, (tilt - 0.3) / 0.35));
+    ground.material.uniforms.strength.value = level;
+    ground.visible = level > 0 && !this.inspectedId && !this.group && !this.fourChamber;
+  }
+
   /** The selected structure, or while nothing is selected the one whose selection is still fading out. */
   private outlinedPart(): Part | undefined {
     const current = this.selectedId ? this.parts.get(this.selectedId) : undefined;
@@ -1483,6 +1512,8 @@ export class HeartViewerEngine implements HeartViewer {
     const hidden = parts.filter((part) => part.group.visible && !this.isActive(part.structure.id));
     for (const part of hidden) part.group.visible = false;
     this.cut?.useIdMaterial(true);
+    const ground = this.ground?.visible;
+    if (this.ground) this.ground.visible = false;
     const previousTarget = renderer.getRenderTarget();
     const previousClear = renderer.getClearColor(new Color());
     const previousAlpha = renderer.getClearAlpha();
@@ -1508,6 +1539,7 @@ export class HeartViewerEngine implements HeartViewer {
       for (const part of hidden) part.group.visible = true;
       for (const part of parts) for (const mesh of part.group.children as Mesh[]) mesh.material = part.material;
       this.cut?.useIdMaterial(false);
+      if (this.ground) this.ground.visible = !!ground;
       renderer.setRenderTarget(previousTarget);
       renderer.setClearColor(previousClear, previousAlpha);
       renderer.shadowMap.autoUpdate = shadowAutoUpdate;
