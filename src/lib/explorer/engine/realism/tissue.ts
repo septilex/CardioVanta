@@ -155,6 +155,15 @@ const DETAIL: Record<string, Detail> = {
   fat: { map: "atelierLobule", tileM: 0.014, strength: 0.55, tint: "atelierLobuleTint", tintStrength: 0.75 },
   valve: { map: "endo", tileM: 0.012, strength: 0.08 },
 };
+/**
+ * The studio look's own choices. The Atelier maps carry creases and yellow-green patches (muscle) and long streaks (veins)
+ * that read as painted fat and as stripes, so its muscle and caval veins use only our own faint undulation, untinted.
+ */
+const STUDIO_DETAIL: Record<string, Detail> = {
+  ventricle: { map: "endo", tileM: 0.03, strength: 0.14 },
+  atrium: { map: "endo", tileM: 0.03, strength: 0.14 },
+  vena: { map: "endo", tileM: 0.03, strength: 0.1 },
+};
 /** The detail maps in use, plus the muscle map the cut face uses (section.ts). */
 const USED_MAPS = new Set<string>([...Object.values(DETAIL).flatMap((d) => (d.tint ? [d.map, d.tint] : [d.map])), "muscle"]);
 
@@ -299,7 +308,7 @@ function overlayPatch(overlay: TissueOverlay): ShaderPatch {
 export function tissueMaterial(tissue: string | undefined, patches: ShaderPatch[] = [], textures: TissueTextures = {}, studio = false): MeshPhysicalMaterial {
   const graded = studio ? STUDIO_TISSUES[tissue ?? ""] : undefined;
   const look = { ...(TISSUE_LOOKS[tissue ?? ""] ?? MUSCLE), ...graded?.look };
-  const detail = DETAIL[tissue ?? ""];
+  const detail = (graded && STUDIO_DETAIL[tissue ?? ""]) || DETAIL[tissue ?? ""];
   const detailMap = detail ? textures[detail.map] : undefined;
   const tintMap = detail?.tint ? textures[detail.tint] : undefined;
   const overlay: TissueOverlay = { ghost: { value: 0 }, xray: { value: 0 } };

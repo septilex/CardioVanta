@@ -9,6 +9,10 @@ Every third-party asset is listed here. Downloads live in `assets-source/`, whic
 | HRA male heart (`heart-male.016ff701e8.glb`, already in repo) | CC BY 4.0 (see `docs/heart-realism/SOURCES.md`) | Not used in v3; remains the v1 and v2 basis | as existing | https://humanatlas.io |
 | Anatomy Atelier by thebuggeddev, `heart.glb`, commit `8c0e6f3` | No licence file. Used with the creator's direct permission, as stated by the project owner | Surface relief and colour only (six `atelier-*.webp` maps); **no geometry**. The file is one closed shell with no interior, apparently AI-generated (its mesh and material carry the Tripo generator's names) | "Surface texture from Anatomy Atelier by thebuggeddev, used with permission" (shown in the Explorer footer) | https://github.com/thebuggeddev/anatomy |
 
+**Change in Phase D2 (15 December 2026):** the two Atelier muscle maps carry creases and yellow-green patches, and the two vessel maps carry long streaks. On the unified heart they are no longer used on the ventricles, the atria or the venae cavae, which now use CardioVanta's own `endo-normal` map at low strength and no colour map. The six files themselves are unchanged (other tissues and the cut faces still use them).
+
+**To do before CardioVanta goes public:** written permission from the Anatomy Atelier owner is needed. The repository has no licence file, and no written copy of the spoken permission is kept.
+
 **To do on publication:** notify the Anatomy Atelier creator when CardioVanta is published on Vercel.
 
 No paid asset has been bought. No CC BY-SA, NC or editorial asset is incorporated.

@@ -1,4 +1,5 @@
-// The heart alone from six fixed directions, through the real page, for before/after comparisons of its exterior (Phase D1).
+// The heart alone from six fixed directions (Phase D1) and three close-ups of the grooves (Phase D2), through the real
+// page, for before/after comparisons of its exterior.
 // node tools/heart-anatomy-v3/review/exterior.mjs <outDir> [baseUrl]
 // Same needs as look.mjs. The camera is the page's own front view, turned by fixed steps with the engine's turn().
 import { mkdirSync } from "node:fs";
@@ -7,6 +8,13 @@ const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_CORE 
 const [out, base = "http://127.0.0.1:3420"] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
 const VIEWS = { anterior: 0, "left-oblique": 45, left: 90, posterior: 180, right: 270, "right-oblique": 315 };
+// Close-ups: what is looked at and from where, in millimetres (+X body-left, +Y posterior, +Z superior).
+const CLOSE = {
+  "close-anterior-groove": [[30, -32, -4], [62, -190, 18]],
+  "close-crux": [[2, 14, -30], [-4, 128, -150]],
+  "close-right-groove": [[-30, -32, -2], [-100, -180, 20]],
+};
+const metres = ([x, y, z]) => [x / 1000, z / 1000, -y / 1000];
 
 const browser = await chromium.launch({
   executablePath: process.env.CHROME ?? "C:/Program Files/Google/Chrome/Application/chrome.exe",
@@ -25,6 +33,11 @@ let at = 0;
 for (const [name, degrees] of Object.entries(VIEWS)) {
   if (degrees !== at) await page.evaluate((d) => window.__hxReview.turn(d), degrees - at);
   at = degrees;
+  await page.waitForTimeout(1200);
+  await page.locator(".ux-viewport").screenshot({ path: `${out}/${name}.png` });
+}
+for (const [name, [target, from]] of Object.entries(CLOSE)) {
+  await page.evaluate(([t, p]) => window.__hxReview.setCamera(t, p), [metres(target), metres(from)]);
   await page.waitForTimeout(1200);
   await page.locator(".ux-viewport").screenshot({ path: `${out}/${name}.png` });
 }

@@ -93,7 +93,7 @@ def bake_colours(ob, tissue, ao):
     out = np.empty((len(me.loops), 4))
     vco = [v.co for v in me.vertices]
     var = 0.06
-    broad = 0.16 if tissue in ("ventricle", "atrium") else 0.08  # slow drift of tone across a structure
+    broad = 0.05 if tissue in ("ventricle", "atrium", "vena") else 0.08  # slow drift of tone across a structure
     # pale, thin parts are also looked at on their own: baked shade from their surroundings would turn them grey
     depth = 0.1 if tissue in ("valve", "fibrous", "chorda") else 0.34
     for p in me.polygons:

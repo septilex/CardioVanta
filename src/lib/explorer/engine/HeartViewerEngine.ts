@@ -61,7 +61,7 @@ import { sliceMesh } from "./slice";
 import { loadTissueTextures, setGhostStage, tissueMaterial, type TissueOverlay, type TissueTextures } from "./realism/tissue";
 import { BEAT, beatPatch, beatUniforms, cycle, type BeatUniforms } from "./realism/beat";
 import { CUT_TISSUES, FOUR_CHAMBER } from "./realism/cuts";
-import { STUDIO, groundShadow, measureNearness, studioEnvironment, studioFilm } from "./realism/studio";
+import { STUDIO, groundShadow, measureThickness, studioEnvironment } from "./realism/studio";
 import { FlowParticles, flowRoutesUrl, loadFlowRoutes, type FlowGroup, type FlowJson } from "./realism/flow";
 import { SELECTION, dimmedLinear, outlineRadiusPx, outlineRect, outlineWidthPx } from "./selection";
 
@@ -952,7 +952,7 @@ export class HeartViewerEngine implements HeartViewer {
       });
     }
     this.scene.add(model);
-    if (this.studio) measureNearness([...this.parts.values()].flatMap((p) => (p.group.children as Mesh[]).map((m) => ({ tissue: p.structure.tissue, category: p.structure.category, geometry: m.geometry }))));
+    if (this.studio) measureThickness([...this.parts.values()].flatMap((p) => (p.group.children as Mesh[]).map((m) => ({ tissue: p.structure.tissue, category: p.structure.category, geometry: m.geometry }))));
     if (this.beat) {
       // The atria contract toward their common centre (measured on the model).
       const centres = ["right-atrium", "left-atrium"].map((id) => this.parts.get(id)?.sphere.center).filter((c): c is Vector3 => !!c);
@@ -1280,10 +1280,6 @@ export class HeartViewerEngine implements HeartViewer {
     const resetting = this.stepCamera(time);
     const partsMoving = this.stepParts(dt);
     const camera = this.cameraRest!.step(dt, this.interacting, this.pixelsPerRadian());
-    if (this.studio) {
-      const fat = this.parts.get("epicardial-fat");
-      studioFilm.value = fat?.group.visible ? 1 - fat.ghost : 0;
-    }
     this.aimKeyLight();
     this.stepGround();
     this.renderer!.render(this.scene, this.camera);
