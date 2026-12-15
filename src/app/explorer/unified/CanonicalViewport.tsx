@@ -38,6 +38,13 @@ interface PlacedLabel {
   side: "left" | "right";
 }
 
+/**
+ * Explorer models are cached for a year as immutable (next.config.ts), but this one keeps its file name when it is
+ * rebuilt. Its content hash in the address makes a browser fetch the rebuilt model instead of reusing an older copy
+ * that lacks the structures listed today.
+ */
+export const MODEL_URL = `${MANIFEST.asset.url}?v=${MANIFEST.asset.sha256.slice(0, 10)}`;
+
 const LABEL_H = 34;
 const LABEL_GAP = 10;
 /** A structure needs this much of the viewport (fraction of its pixels, capped at 900 px) to earn a label. */
@@ -163,7 +170,7 @@ export default function CanonicalViewport({ selectedId, inspectedId, cut, group 
     const stage = stageRef.current;
     if (!stage) return;
     const viewer = createHeartViewer(stage, {
-      modelUrl: MANIFEST.asset.url,
+      modelUrl: MODEL_URL,
       variant: "realism",
       animated: false,
       stage: "light",

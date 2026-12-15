@@ -4,15 +4,21 @@
  * The unified Explorer has one canonical heart (anatomy v3). Its sidebar, labels, contacts and thumbnails must all
  * refer to structure ids that exist in that heart's manifest, so a later layer, flow or motion view can reuse them.
  */
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import contacts from "../src/content/anatomy/heart-anatomy-v3.contacts.json";
-import { BY_ID, CUTS, DEFAULT_STRUCTURE, INTERIOR, LEARN_CARDS, MODEL_MEASUREMENTS, MODES, PROXIMITY_NOTE, OVERVIEW_LABELS, SECTIONS, SECTION_OF_CATEGORY, STRUCTURES, contactsOf, sectionStructures, thumbOf, cutThumbOf, cardImageOf } from "../src/app/explorer/unified/content";
+import { BY_ID, CUTS, DEFAULT_STRUCTURE, INTERIOR, LEARN_CARDS, MANIFEST, MODEL_MEASUREMENTS, MODES, PROXIMITY_NOTE, OVERVIEW_LABELS, SECTIONS, SECTION_OF_CATEGORY, STRUCTURES, contactsOf, sectionStructures, thumbOf, cutThumbOf, cardImageOf } from "../src/app/explorer/unified/content";
 import { FACT_IDS, factsOf } from "../src/app/explorer/unified/facts";
 
 const publicDir = path.join(__dirname, "..", "public");
 
 describe("unified Explorer content", () => {
+  it("ships the model the structure list was made for (its hash also versions the model's address)", () => {
+    const file = fs.readFileSync(path.join(__dirname, "..", "public", MANIFEST.asset.url));
+    expect(createHash("sha256").update(file).digest("hex")).toBe(MANIFEST.asset.sha256);
+  });
+
   it("lists every structure exactly once in the Heart Anatomy browser", () => {
     const listed = SECTIONS.flatMap((section) => sectionStructures(section).map((s) => s.id));
     expect([...listed].sort()).toEqual(STRUCTURES.map((s) => s.id).sort());
