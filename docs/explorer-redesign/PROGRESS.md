@@ -181,4 +181,8 @@ Details, gap list and known flaws: [../heart-anatomy-v3/INTERIOR.md](../heart-an
 
 # Phase D1: exterior heart (15 December 2026)
 
-Same 99 structures with a reshaped exterior: [PHASE-D1.md](PHASE-D1.md). D2 (fat and coronary vessels) waits for approval.
+Same 99 structures with a reshaped exterior: [PHASE-D1.md](PHASE-D1.md). D2 (fat and coronary vessels) followed.
+
+# Phase D2: fat and coronary vessels (17 December 2026)
+
+Even dark-red muscle, ear-shaped auricles, fat built from the grooves, continuous coronary artery and vein trees, and small fixes: [PHASE-D2.md](PHASE-D2.md). Now 103 structures, 984,352 triangles, 12.7 MB. Waiting for review.

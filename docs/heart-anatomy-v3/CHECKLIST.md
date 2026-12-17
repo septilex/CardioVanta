@@ -14,7 +14,7 @@ References: **OS1** = [OpenStax A&P 2e, 19.1 Heart Anatomy](https://openstax.org
 |---|---|---|---|---|---|
 | 1 | Exterior form (four chambers, auricles) | yes | Sourced | BP3D; OS1 | v3-anterior, v3-posterior |
 | 1 | Apex, base, coronary sulcus, anterior and posterior interventricular sulci | yes | Sourced (form) | OS1 | v3-anterior, v3-posterior |
-| 1 | Epicardial fat | partial (grooves only; none at the apex or acute margin) | Constructed | — | v3-anterior, v3-posterior |
+| 1 | Epicardial fat | yes (D2: AV and interventricular grooves, coronary origins, acute margin, light at the apex; none on the open RV surface or underside) | Constructed | OS1; fat references in PHASE-D2.md | v3-anterior, v3-posterior |
 | 2 | Ascending aorta, arch, brachiocephalic trunk, left common carotid, left subclavian, descending aorta | yes (hollow, opened) | Sourced, derived (hollowed; descending aorta trimmed) | OS1 | layer2-great-vessels-superior |
 | 2 | Pulmonary trunk, right and left pulmonary arteries | yes (hollow, opened) | Sourced, derived (hollowed) | OS1 | layer2-great-vessels-superior |
 | 2 | Superior and inferior venae cavae | yes (hollow, open into the RA) | Sourced, derived (hollowed; IVC trimmed) | OS1 | layer2-great-vessels-superior, v3-posterior |
@@ -22,11 +22,12 @@ References: **OS1** = [OpenStax A&P 2e, 19.1 Heart Anatomy](https://openstax.org
 | 2 | Sinuses of Valsalva | partial (as shaped in the source root; not a separate part) | Sourced | — | v3-valve-plane |
 | 2 | Sinotubular junction | partial (as shaped in the source; not a separate part) | Sourced | — | layer2-great-vessels-superior |
 | 2 | Ligamentum arteriosum | yes | Constructed | OS1 | layer2-great-vessels-superior |
-| 3 | Left main, LAD, diagonals, septal perforators, conus branches, circumflex and marginals, RCA, acute marginal, PDA, posterolateral branches | yes | Sourced (LM and RCA ostial ends opened) | — | v3-anterior, v3-posterior |
-| 3 | Variants marked | partial (the source pattern is right dominant, PDA from the RCA; stated here, not shown in the panel) | Sourced | — | v3-posterior |
-| 3 | SA nodal and AV nodal arteries | no | — | — | — |
+| 3 | Left main, LAD, diagonals, septal perforators, conus branches, circumflex and obtuse marginals, RCA, acute marginal, PDA, posterolateral branches | yes (D2: continuous tapered trees from the two coronary openings) | Sourced (BodyParts3D centrelines), rebuilt | VHL coronary arterial page | v3-anterior, v3-posterior |
+| 3 | Variants marked | partial (right dominant, PDA from the RCA; recorded as `coronaryDominance` in the manifest, not shown in the panel) | Sourced | Wikipedia, Coronary circulation | v3-posterior |
+| 3 | SA nodal and AV nodal arteries | yes (D2: from the RCA; reach the SA and AV nodes) | Constructed | VHL coronary arterial page; Wikipedia, Coronary circulation | phase-d2 sheets |
 | 4 | Coronary sinus, great, middle and small cardiac veins, anterior interventricular, left marginal, posterior LV, right marginal, anterior cardiac veins | yes (coronary sinus hollow, opens into the RA) | Sourced | OS1 (coronary sinus) | v3-posterior, v3-open-ra |
-| 4 | Oblique vein of the left atrium; smallest cardiac (Thebesian) veins | no | — | — | — |
+| 4 | Oblique vein of the left atrium | yes (D2: into the start of the coronary sinus) | Constructed | VHL coronary venous page; Anderson 2025 | phase-d2 sheets |
+| 4 | Smallest cardiac (Thebesian) veins | no | — | — | — |
 | 5 | Sinus venarum | partial (smooth posterior wall present; not a separate part) | Sourced | — | v3-open-ra |
 | 5 | Pectinate muscles | yes | Constructed | OS1; VHL/crista-terminalis | v3-open-ra |
 | 5 | Crista terminalis | yes | Constructed | VHL/crista-terminalis | v3-open-ra |

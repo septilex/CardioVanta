@@ -11,6 +11,10 @@ Every third-party asset is listed here. Downloads live in `assets-source/`, whic
 
 **Change in Phase D2 (15 December 2026):** the two Atelier muscle maps carry creases and yellow-green patches, and the two vessel maps carry long streaks. On the unified heart they are no longer used on the ventricles, the atria or the venae cavae, which now use CardioVanta's own `endo-normal` map at low strength and no colour map. The six files themselves are unchanged (other tissues and the cut faces still use them).
 
+**BodyParts3D licence re-checked (Phase D2):** CC Attribution 4.0 International on https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html (last updated 2025/02/27, checked 15 December 2026); version used 4.0 OBJ. The D2 coronary arteries and veins follow its vessel centrelines.
+
+**Phase D2 anatomy references** (auricles, fat, coronary arteries and veins) are listed with links in `docs/explorer-redesign/PHASE-D2.md`.
+
 **To do before CardioVanta goes public:** written permission from the Anatomy Atelier owner is needed. The repository has no licence file, and no written copy of the spoken permission is kept.
 
 **To do on publication:** notify the Anatomy Atelier creator when CardioVanta is published on Vercel.

@@ -36,7 +36,7 @@ These are checks of the model, not of a patient's anatomy. Positions and sizes o
 
 ## Still partial or missing
 
-- Mitral scallops, lunules, interleaflet triangles, nodal arteries, Thebesian veins and pericardial sinuses are not modelled.
+- Mitral scallops, lunules, interleaflet triangles, Thebesian veins and pericardial sinuses are not modelled. (The SA and AV nodal arteries were added in Phase D2.)
 - Wall layers are not separate, because no source separates them reliably.
 - Chordae rising straight from the septum are not modelled, and chordal orders are not told apart.
 - The membranous septum is a patch laid on the muscular septum.
