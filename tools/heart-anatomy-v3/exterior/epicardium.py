@@ -147,6 +147,8 @@ def build(M, G, Q):
     vein = tree(VP.VEINS, barrier)
     for nm, tr in (("arteries", art), ("veins", vein)):
         log(nm + ":", "; ".join(f"{c.key} {len(c.P) * 0.25:.0f} mm, off the muscle {np.median(G.at(muscle, c.P)):.1f}" for c in tr.values()))
+    ostia(M, art)
+    sweep(M, G, art, "arteries", flat=1.0)
     M.COURSES = (art, vein)
     return fat(M, G, Q, art, vein, aorta, trunk, muscle, bed)
 

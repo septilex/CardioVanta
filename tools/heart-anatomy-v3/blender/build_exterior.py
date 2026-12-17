@@ -25,7 +25,7 @@ VESSELS = {  # most triangles kept
 }
 CASTS = tuple(VESSELS) + ("coronary-sinus",)
 AURICLE = 15000
-TREES = {}
+TREES = {"arteries": 76000}
 FAT = 60000
 FLAGS = ("endocardial", "side", "septal")
 

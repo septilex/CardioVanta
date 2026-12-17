@@ -43,8 +43,22 @@ for sid, mm in WALL_MM.items():
     elif sid in ("ascending-aorta", "aortic-arch", "descending-aorta", "brachiocephalic-trunk", "left-common-carotid-artery", "left-subclavian-artery"):
         STRUCTURES[sid]["split"] += "; the wall is closed where it meets the next length of vessel (blender/build_refine.py)"
 STRUCTURES["ascending-aorta"]["split"] += "; the left and right coronary ostia are cut through its wall"
+# Laid out again on the reshaped heart (exterior/epicardium.py, Phase D2).
+for sid, s in STRUCTURES.items():
+    if s["category"] in ("coronary-artery",):
+        what, page = ("arterial", "vhl-coronary-arteries") if s["category"] == "coronary-artery" else ("venous", "vhl-coronary-veins")
+        s["split"] = f"rebuilt: its middle line was taken from the source, laid in the groove or on the surface of the reshaped heart and swept into a tapering tube, joined without a gap to the rest of one continuous {what} tree; widths are typical values, gaps between the source's pieces are bridged"
+        s["refs"] = [page]
+DOMINANCE = {
+    "right-coronary-artery": "Right dominant: it gives the posterior descending artery and goes on to the back of the left ventricle",
+    "posterior-descending-artery": "Right dominant: it springs from the right coronary artery",
+    "posterolateral-branches": "Right dominant: they spring from the right coronary artery",
+    "circumflex-artery": "Right dominant heart: it ends in the left atrioventricular groove before the crux",
+}
+for sid, text in DOMINANCE.items():
+    STRUCTURES[sid]["split"] += ". " + text
 for sid in ("left-main-coronary-artery", "right-coronary-artery"):
-    STRUCTURES[sid]["split"] = "its aortic end opened as an ostium (a 4 mm deep opening; the rest of the artery stays a solid cast)"
+    STRUCTURES[sid]["split"] += ". It opens into its aortic sinus through the wall"
 for sid, c in CONSTRUCTED.items():
     STRUCTURES[sid] = {"kind": "constructed", **c}
 

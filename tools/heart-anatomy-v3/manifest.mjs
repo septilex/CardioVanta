@@ -127,8 +127,9 @@ const manifest = {
     "The great vessels (solid lumen casts in the source) are hollowed to typical wall thicknesses and opened into their chambers and valves; the atrial walls get the matching orifices; the coronary ostia are cut through the aortic wall.",
     "The IVC and the descending aorta are trimmed a short way from the heart.",
     "The atrioventricular leaflets are separated from the chordal ribbons fused to them, and the chordae are rebuilt as tapered strands along the ribbons' own courses; the interatrial septum is rebuilt as one closed plate between the source's two faces.",
-    "The exterior is reshaped (stage 6): the whole heart, inside and outside together, is slimmed and slightly lengthened toward averaged measurements of healthy hearts (Rodero et al., Virtual cohort of adult healthy four-chamber heart meshes from CT images, Zenodo, https://doi.org/10.5281/zenodo.4590294, CC BY 4.0; measurements only, none of its geometry is in this model). The great vessels are rebuilt as round walls along the middle lines of the BodyParts3D vessels and end in square cuts; side branches of the pulmonary veins are left out. The lobes of both auricles are constructed.",
-    "Surface relief and colour variation in the viewer (epicardium, great vessels, fat) come from the Anatomy Atelier heart by thebuggeddev (https://github.com/thebuggeddev/anatomy, commit 8c0e6f3), used with the creator's permission. None of its geometry is in this model.",
+    "The exterior is reshaped (stage 6): the whole heart, inside and outside together, is slimmed and slightly lengthened toward averaged measurements of healthy hearts (Rodero et al., Virtual cohort of adult healthy four-chamber heart meshes from CT images, Zenodo, https://doi.org/10.5281/zenodo.4590294, CC BY 4.0; measurements only, none of its geometry is in this model). The great vessels are rebuilt as round walls along the middle lines of the BodyParts3D vessels and end in square cuts; side branches of the pulmonary veins are left out. Both auricles are constructed as flattened, notched pouches after published measurements.",
+    "The coronary arteries are laid out again along the middle lines of the BodyParts3D vessels as one continuous tree of tapering tubes; the sinoatrial and atrioventricular nodal arteries and the bridges between the source's pieces are constructed.",
+    "Surface relief and colour variation in the viewer (arteries, pulmonary veins and fat) come from the Anatomy Atelier heart by thebuggeddev (https://github.com/thebuggeddev/anatomy, commit 8c0e6f3), used with the creator's permission. None of its geometry is in this model.",
     "Structures the source does not contain are modelled in Blender from cited descriptions and labelled as constructed; the conduction system is schematic.",
   ],
   review: { status: "not-reviewed", note: "Not reviewed by an anatomy expert for CardioVanta." },
@@ -139,13 +140,14 @@ const manifest = {
     { name: "Static model", text: "This model does not beat; the heartbeat, valve motion and blood flow are on the v2 realism model." },
     { name: "Illustrative colours", text: "Colours are illustrative tissue colours, not scanned or histological tissue." },
     { name: "Cut faces", text: "A cut face is one colour per tissue group; the epicardium, myocardium and endocardium are not drawn as separate layers on cut faces." },
-    { name: "Not modelled", text: "Not modelled: the transverse and oblique pericardial sinuses, the mitral scallops (A1–A3, P1–P3) as separate parts, the lunules and interleaflet triangles of the semilunar valves, the SA and AV nodal arteries and the oblique vein of the left atrium." },
+    { name: "Not modelled", text: "Not modelled: the transverse and oblique pericardial sinuses, the mitral scallops (A1–A3, P1–P3) as separate parts, the lunules and interleaflet triangles of the semilunar valves, the smallest cardiac (Thebesian) veins and the oblique vein of the left atrium." },
   ],
   displayCorrections,
   preservedMeshes: [],
   previousAssets: [],
   frame,
   layers: registry.layers,
+  coronaryDominance: "right",
 };
 writeFileSync(path.join(repo, "src/content/anatomy/heart-anatomy-v3.json"), JSON.stringify(manifest, null, 1) + "\n");
 const tris = Object.entries(parts).filter(([k]) => !k.startsWith("_")).reduce((n, [, p]) => n + p.triangles, 0);

@@ -16,6 +16,11 @@ CONSTRUCTED = {
     # layer 2
     "ligamentum-arteriosum": dict(layer=2, category="fibrous", tissue="fibrous", name="Ligamentum arteriosum", refs=["openstax191"],
                                   basis=B + "fibrous cord (1.4–1.8 mm radius) from the top of the pulmonary bifurcation to the concavity of the aortic arch, both ends buried in the vessel walls", note=""),
+    # layers 3 and 4: named vessels the source does not contain
+    "sinoatrial-nodal-artery": dict(layer=3, category="coronary-artery", tissue="coronaryArtery", name="Sinoatrial nodal artery", refs=["vhl-coronary-arteries"],
+                                    basis=B + "thin branch of the first part of the right coronary artery, its origin in most people, drawn over the front of the right atrium under the auricle to the sinoatrial node", note=SCHEMATIC),
+    "atrioventricular-nodal-artery": dict(layer=3, category="coronary-artery", tissue="coronaryArtery", name="Atrioventricular nodal artery", refs=["vhl-coronary-arteries"],
+                                          basis=B + "thin branch of the right coronary artery at the crux, drawn forward into the septum to the atrioventricular node", note=SCHEMATIC),
     # layer 5
     "crista-terminalis": dict(layer=5, category="internal", tissue="endocardium", name="Crista terminalis", refs=["vhl-crista-terminalis"],
                               basis=B + "muscular ridge (up to 2.7 mm radius on a broad base sunk into the wall) along the lateral right atrial wall from the anterior rim of the SVC orifice to the anterior rim of the IVC orifice", note=""),

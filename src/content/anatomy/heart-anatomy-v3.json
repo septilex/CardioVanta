@@ -5,8 +5,8 @@
  "title": "Heart anatomy v3",
  "asset": {
   "url": "/models/explorer/heart-anatomy-v3.glb",
-  "sha256": "e82944ed87c6b8d6c1c5f83653648bf5de2166f0a8f241b4b0c12298110b5926",
-  "bytes": 11699276,
+  "sha256": "87eda07c22d5dcc78c5f650d4377fa645a96ee998a1d43a45d9542dd5f565496",
+  "bytes": 12175864,
   "sourceOffsetM": [
    0,
    0,
@@ -38,8 +38,9 @@
   "The great vessels (solid lumen casts in the source) are hollowed to typical wall thicknesses and opened into their chambers and valves; the atrial walls get the matching orifices; the coronary ostia are cut through the aortic wall.",
   "The IVC and the descending aorta are trimmed a short way from the heart.",
   "The atrioventricular leaflets are separated from the chordal ribbons fused to them, and the chordae are rebuilt as tapered strands along the ribbons' own courses; the interatrial septum is rebuilt as one closed plate between the source's two faces.",
-  "The exterior is reshaped (stage 6): the whole heart, inside and outside together, is slimmed and slightly lengthened toward averaged measurements of healthy hearts (Rodero et al., Virtual cohort of adult healthy four-chamber heart meshes from CT images, Zenodo, https://doi.org/10.5281/zenodo.4590294, CC BY 4.0; measurements only, none of its geometry is in this model). The great vessels are rebuilt as round walls along the middle lines of the BodyParts3D vessels and end in square cuts; side branches of the pulmonary veins are left out. The lobes of both auricles are constructed.",
-  "Surface relief and colour variation in the viewer (epicardium, great vessels, fat) come from the Anatomy Atelier heart by thebuggeddev (https://github.com/thebuggeddev/anatomy, commit 8c0e6f3), used with the creator's permission. None of its geometry is in this model.",
+  "The exterior is reshaped (stage 6): the whole heart, inside and outside together, is slimmed and slightly lengthened toward averaged measurements of healthy hearts (Rodero et al., Virtual cohort of adult healthy four-chamber heart meshes from CT images, Zenodo, https://doi.org/10.5281/zenodo.4590294, CC BY 4.0; measurements only, none of its geometry is in this model). The great vessels are rebuilt as round walls along the middle lines of the BodyParts3D vessels and end in square cuts; side branches of the pulmonary veins are left out. Both auricles are constructed as flattened, notched pouches after published measurements.",
+  "The coronary arteries are laid out again along the middle lines of the BodyParts3D vessels as one continuous tree of tapering tubes; the sinoatrial and atrioventricular nodal arteries and the bridges between the source's pieces are constructed.",
+  "Surface relief and colour variation in the viewer (arteries, pulmonary veins and fat) come from the Anatomy Atelier heart by thebuggeddev (https://github.com/thebuggeddev/anatomy, commit 8c0e6f3), used with the creator's permission. None of its geometry is in this model.",
   "Structures the source does not contain are modelled in Blender from cited descriptions and labelled as constructed; the conduction system is schematic."
  ],
  "review": {
@@ -343,11 +344,11 @@
    "source": "bodyparts3d",
    "liftMm": 1,
    "centroid": [
-    -0.009988614358007908,
-    0.025128375738859177,
-    0.0021033519878983498
+    -0.009929726831614971,
+    0.025018002837896347,
+    0.0022103243973106146
    ],
-   "radius": 0.03182535781003835,
+   "radius": 0.03189645953263261,
    "sourceLabels": [
     {
      "mesh": "FJ3413",
@@ -995,11 +996,11 @@
    "source": "bodyparts3d",
    "liftMm": 0,
    "centroid": [
-    0.0045203110203146935,
-    0.027633963152766228,
-    0.0004547846328932792
+    0.005073419772088528,
+    0.027026956900954247,
+    0.0007365794153884053
    ],
-   "radius": 0.00797162377010132,
+   "radius": 0.012711947276121852,
    "sourceLabels": [
     {
      "mesh": "FJ2737",
@@ -1010,11 +1011,13 @@
    "tissue": "coronaryArtery",
    "provenance": {
     "kind": "derived",
-    "basis": "BodyParts3D v4.0 element file FJ2737 (FMA3855, “trunk of left coronary artery”), its aortic end opened as an ostium (a 4 mm deep opening; the rest of the artery stays a solid cast)",
+    "basis": "BodyParts3D v4.0 element file FJ2737 (FMA3855, “trunk of left coronary artery”), rebuilt: its middle line was taken from the source, laid in the groove or on the surface of the reshaped heart and swept into a tapering tube, joined without a gap to the rest of one continuous arterial tree; widths are typical values, gaps between the source's pieces are bridged. It opens into its aortic sinus through the wall",
     "sourceMeshes": [
      "FJ2737"
     ],
-    "references": []
+    "references": [
+     "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Coronary Arterial Anatomy — https://www.vhlab.umn.edu/atlas/coronary-system-tutorial/coronary-arterial-anatomy.shtml"
+    ]
    },
    "colour": "#c23a2e",
    "layer": 3,
@@ -1033,11 +1036,11 @@
    "source": "bodyparts3d",
    "liftMm": 0,
    "centroid": [
-    0.03319566324353218,
-    -0.012659624218940735,
-    0.03231889382004738
+    0.032986611127853394,
+    -0.004297326318919659,
+    0.030824657529592514
    ],
-   "radius": 0.05500970615373187,
+   "radius": 0.04729895953407975,
    "sourceLabels": [
     {
      "mesh": "FJ2631",
@@ -1047,12 +1050,14 @@
    ],
    "tissue": "coronaryArtery",
    "provenance": {
-    "kind": "sourced",
-    "basis": "BodyParts3D v4.0 element file FJ2631 (FMA74912, “trunk of anterior interventricular branch of left coronary artery”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "kind": "derived",
+    "basis": "BodyParts3D v4.0 element file FJ2631 (FMA74912, “trunk of anterior interventricular branch of left coronary artery”), rebuilt: its middle line was taken from the source, laid in the groove or on the surface of the reshaped heart and swept into a tapering tube, joined without a gap to the rest of one continuous arterial tree; widths are typical values, gaps between the source's pieces are bridged",
     "sourceMeshes": [
      "FJ2631"
     ],
-    "references": []
+    "references": [
+     "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Coronary Arterial Anatomy — https://www.vhlab.umn.edu/atlas/coronary-system-tutorial/coronary-arterial-anatomy.shtml"
+    ]
    },
    "colour": "#c23a2e",
    "layer": 3,
@@ -1071,11 +1076,11 @@
    "source": "bodyparts3d",
    "liftMm": 0,
    "centroid": [
-    0.05075959488749504,
-    -0.018745148554444313,
-    0.028097761794924736
+    0.05142272636294365,
+    -0.014936739578843117,
+    0.02795591950416565
    ],
-   "radius": 0.03626666295574146,
+   "radius": 0.034673712300429926,
    "sourceLabels": [
     {
      "mesh": "FJ2633",
@@ -1130,8 +1135,8 @@
    ],
    "tissue": "coronaryArtery",
    "provenance": {
-    "kind": "sourced",
-    "basis": "BodyParts3D v4.0 element files FJ2633, FJ2634, FJ2635, FJ2636, FJ2637, FJ2638, FJ2639, FJ2640, FJ2642, FJ2648 (FMA3860, “diagonal branch of anterior descending branch of left coronary artery”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "kind": "derived",
+    "basis": "BodyParts3D v4.0 element file FJ2633, FJ2634, FJ2635, FJ2636, FJ2637, FJ2638, FJ2639, FJ2640, FJ2642, FJ2648 (FMA3860, “diagonal branch of anterior descending branch of left coronary artery”), rebuilt: its middle line was taken from the source, laid in the groove or on the surface of the reshaped heart and swept into a tapering tube, joined without a gap to the rest of one continuous arterial tree; widths are typical values, gaps between the source's pieces are bridged",
     "sourceMeshes": [
      "FJ2633",
      "FJ2634",
@@ -1144,7 +1149,9 @@
      "FJ2642",
      "FJ2648"
     ],
-    "references": []
+    "references": [
+     "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Coronary Arterial Anatomy — https://www.vhlab.umn.edu/atlas/coronary-system-tutorial/coronary-arterial-anatomy.shtml"
+    ]
    },
    "colour": "#c23a2e",
    "layer": 3,
@@ -1163,11 +1170,11 @@
    "source": "bodyparts3d",
    "liftMm": 0,
    "centroid": [
-    0.030261654406785965,
-    -0.026226835325360298,
-    0.045182108879089355
+    0.03105258010327816,
+    -0.022037969902157784,
+    0.04592592641711235
    ],
-   "radius": 0.030588297899686513,
+   "radius": 0.026906690500030726,
    "sourceLabels": [
     {
      "mesh": "FJ2632",
@@ -1197,8 +1204,8 @@
    ],
    "tissue": "coronaryArtery",
    "provenance": {
-    "kind": "sourced",
-    "basis": "BodyParts3D v4.0 element files FJ2632, FJ2645, FJ2646, FJ2641, FJ2647 (FMA3870, “right anterior branches of anterior interventricular branch of left coronary artery”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "kind": "derived",
+    "basis": "BodyParts3D v4.0 element file FJ2632, FJ2645, FJ2646, FJ2641, FJ2647 (FMA3870, “right anterior branches of anterior interventricular branch of left coronary artery”), rebuilt: its middle line was taken from the source, laid in the groove or on the surface of the reshaped heart and swept into a tapering tube, joined without a gap to the rest of one continuous arterial tree; widths are typical values, gaps between the source's pieces are bridged",
     "sourceMeshes": [
      "FJ2632",
      "FJ2645",
@@ -1206,7 +1213,9 @@
      "FJ2641",
      "FJ2647"
     ],
-    "references": []
+    "references": [
+     "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Coronary Arterial Anatomy — https://www.vhlab.umn.edu/atlas/coronary-system-tutorial/coronary-arterial-anatomy.shtml"
+    ]
    },
    "colour": "#c23a2e",
    "layer": 3,
@@ -1225,11 +1234,11 @@
    "source": "bodyparts3d",
    "liftMm": 0,
    "centroid": [
-    0.02123269997537136,
-    0.0070845321752130985,
-    0.04083828628063202
+    0.02258804254233837,
+    0.009287800639867783,
+    0.04002654552459717
    ],
-   "radius": 0.019511444281837168,
+   "radius": 0.018256847916445457,
    "sourceLabels": [
     {
      "mesh": "FJ2643",
@@ -1244,13 +1253,15 @@
    ],
    "tissue": "coronaryArtery",
    "provenance": {
-    "kind": "sourced",
-    "basis": "BodyParts3D v4.0 element files FJ2643, FJ2644 (FMA3868, “conus branch of anterior interventricular branch of left coronary artery”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "kind": "derived",
+    "basis": "BodyParts3D v4.0 element file FJ2643, FJ2644 (FMA3868, “conus branch of anterior interventricular branch of left coronary artery”), rebuilt: its middle line was taken from the source, laid in the groove or on the surface of the reshaped heart and swept into a tapering tube, joined without a gap to the rest of one continuous arterial tree; widths are typical values, gaps between the source's pieces are bridged",
     "sourceMeshes": [
      "FJ2643",
      "FJ2644"
     ],
-    "references": []
+    "references": [
+     "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Coronary Arterial Anatomy — https://www.vhlab.umn.edu/atlas/coronary-system-tutorial/coronary-arterial-anatomy.shtml"
+    ]
    },
    "colour": "#c23a2e",
    "layer": 3,
@@ -1269,11 +1280,11 @@
    "source": "bodyparts3d",
    "liftMm": 0,
    "centroid": [
-    0.03051246702671051,
-    -0.010628732852637768,
-    0.03362799063324928
+    0.02862410619854927,
+    -0.009079544804990292,
+    0.03196781501173973
    ],
-   "radius": 0.026136653646475088,
+   "radius": 0.019358584487917115,
    "sourceLabels": [
     {
      "mesh": "FJ2732",
@@ -1293,14 +1304,16 @@
    ],
    "tissue": "coronaryArtery",
    "provenance": {
-    "kind": "sourced",
-    "basis": "BodyParts3D v4.0 element files FJ2732, FJ2733, FJ2734 (FMA3892, “septal branch of anterior interventricular artery”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "kind": "derived",
+    "basis": "BodyParts3D v4.0 element file FJ2732, FJ2733, FJ2734 (FMA3892, “septal branch of anterior interventricular artery”), rebuilt: its middle line was taken from the source, laid in the groove or on the surface of the reshaped heart and swept into a tapering tube, joined without a gap to the rest of one continuous arterial tree; widths are typical values, gaps between the source's pieces are bridged",
     "sourceMeshes": [
      "FJ2732",
      "FJ2733",
      "FJ2734"
     ],
-    "references": []
+    "references": [
+     "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Coronary Arterial Anatomy — https://www.vhlab.umn.edu/atlas/coronary-system-tutorial/coronary-arterial-anatomy.shtml"
+    ]
    },
    "colour": "#c23a2e",
    "layer": 3,
@@ -1311,7 +1324,7 @@
   },
   {
    "id": "circumflex-artery",
-   "name": "Circumflex artery and its marginal branches",
+   "name": "Circumflex artery",
    "category": "coronary-artery",
    "meshes": [
     "circumflex-artery"
@@ -1319,17 +1332,52 @@
    "source": "bodyparts3d",
    "liftMm": 0,
    "centroid": [
-    0.03715868666768074,
-    -0.005372744519263506,
-    -0.016110064461827278
+    0.0313231386244297,
+    0.01029839739203453,
+    -0.01824125275015831
    ],
-   "radius": 0.0557736728035605,
+   "radius": 0.0416855948970011,
    "sourceLabels": [
     {
      "mesh": "FJ2649",
      "label": "circumflex branch of left coronary artery",
      "ontologyId": "FMA3895"
-    },
+    }
+   ],
+   "tissue": "coronaryArtery",
+   "provenance": {
+    "kind": "derived",
+    "basis": "BodyParts3D v4.0 element file FJ2649 (FMA3895, “circumflex branch of left coronary artery”), rebuilt: its middle line was taken from the source, laid in the groove or on the surface of the reshaped heart and swept into a tapering tube, joined without a gap to the rest of one continuous arterial tree; widths are typical values, gaps between the source's pieces are bridged. Right dominant heart: it ends in the left atrioventricular groove before the crux",
+    "sourceMeshes": [
+     "FJ2649"
+    ],
+    "references": [
+     "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Coronary Arterial Anatomy — https://www.vhlab.umn.edu/atlas/coronary-system-tutorial/coronary-arterial-anatomy.shtml"
+    ]
+   },
+   "colour": "#c23a2e",
+   "layer": 3,
+   "description": null,
+   "descriptionSource": null,
+   "descriptionWording": null,
+   "descriptionSources": null
+  },
+  {
+   "id": "obtuse-marginal-branches",
+   "name": "Obtuse marginal branches (from the circumflex)",
+   "category": "coronary-artery",
+   "meshes": [
+    "obtuse-marginal-branches"
+   ],
+   "source": "bodyparts3d",
+   "liftMm": 0,
+   "centroid": [
+    0.04635508731007576,
+    -0.018104108050465584,
+    -0.02121949940919876
+   ],
+   "radius": 0.0362743518826448,
+   "sourceLabels": [
     {
      "mesh": "FJ2650",
      "label": "circumflex branch of left coronary artery",
@@ -1358,17 +1406,18 @@
    ],
    "tissue": "coronaryArtery",
    "provenance": {
-    "kind": "sourced",
-    "basis": "BodyParts3D v4.0 element files FJ2649, FJ2650, FJ2651, FJ2652, FJ2653, FJ2654 (FMA3895, “circumflex branch of left coronary artery”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "kind": "derived",
+    "basis": "BodyParts3D v4.0 element file FJ2650, FJ2651, FJ2652, FJ2653, FJ2654 (FMA3895, “circumflex branch of left coronary artery”), rebuilt: its middle line was taken from the source, laid in the groove or on the surface of the reshaped heart and swept into a tapering tube, joined without a gap to the rest of one continuous arterial tree; widths are typical values, gaps between the source's pieces are bridged",
     "sourceMeshes": [
-     "FJ2649",
      "FJ2650",
      "FJ2651",
      "FJ2652",
      "FJ2653",
      "FJ2654"
     ],
-    "references": []
+    "references": [
+     "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Coronary Arterial Anatomy — https://www.vhlab.umn.edu/atlas/coronary-system-tutorial/coronary-arterial-anatomy.shtml"
+    ]
    },
    "colour": "#c23a2e",
    "layer": 3,
@@ -1387,11 +1436,11 @@
    "source": "bodyparts3d",
    "liftMm": 0,
    "centroid": [
-    -0.01879929192364216,
-    0.0007972393650561571,
-    0.016767192631959915
+    -0.019434096291661263,
+    -0.008159354329109192,
+    0.019260570406913757
    ],
-   "radius": 0.0609886210952666,
+   "radius": 0.058934202401602256,
    "sourceLabels": [
     {
      "mesh": "FJ2723",
@@ -1402,11 +1451,13 @@
    "tissue": "coronaryArtery",
    "provenance": {
     "kind": "derived",
-    "basis": "BodyParts3D v4.0 element file FJ2723 (FMA3802, “trunk of right coronary artery”), its aortic end opened as an ostium (a 4 mm deep opening; the rest of the artery stays a solid cast)",
+    "basis": "BodyParts3D v4.0 element file FJ2723 (FMA3802, “trunk of right coronary artery”), rebuilt: its middle line was taken from the source, laid in the groove or on the surface of the reshaped heart and swept into a tapering tube, joined without a gap to the rest of one continuous arterial tree; widths are typical values, gaps between the source's pieces are bridged. Right dominant: it gives the posterior descending artery and goes on to the back of the left ventricle. It opens into its aortic sinus through the wall",
     "sourceMeshes": [
      "FJ2723"
     ],
-    "references": []
+    "references": [
+     "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Coronary Arterial Anatomy — https://www.vhlab.umn.edu/atlas/coronary-system-tutorial/coronary-arterial-anatomy.shtml"
+    ]
    },
    "colour": "#c23a2e",
    "layer": 3,
@@ -1425,11 +1476,11 @@
    "source": "bodyparts3d",
    "liftMm": 0,
    "centroid": [
-    -0.0004338334547355771,
-    0.017936745658516884,
-    0.04249321669340134
+    -0.0009840981801971793,
+    0.017759129405021667,
+    0.04302959889173508
    ],
-   "radius": 0.01831061902462543,
+   "radius": 0.014170605142377755,
    "sourceLabels": [
     {
      "mesh": "FJ2670",
@@ -1444,13 +1495,15 @@
    ],
    "tissue": "coronaryArtery",
    "provenance": {
-    "kind": "sourced",
-    "basis": "BodyParts3D v4.0 element files FJ2670, FJ2676 (FMA3807, “right conus artery”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "kind": "derived",
+    "basis": "BodyParts3D v4.0 element file FJ2670, FJ2676 (FMA3807, “right conus artery”), rebuilt: its middle line was taken from the source, laid in the groove or on the surface of the reshaped heart and swept into a tapering tube, joined without a gap to the rest of one continuous arterial tree; widths are typical values, gaps between the source's pieces are bridged",
     "sourceMeshes": [
      "FJ2670",
      "FJ2676"
     ],
-    "references": []
+    "references": [
+     "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Coronary Arterial Anatomy — https://www.vhlab.umn.edu/atlas/coronary-system-tutorial/coronary-arterial-anatomy.shtml"
+    ]
    },
    "colour": "#c23a2e",
    "layer": 3,
@@ -1469,11 +1522,11 @@
    "source": "bodyparts3d",
    "liftMm": 0,
    "centroid": [
-    0.0008665346540510654,
-    -0.005529697053134441,
-    0.05143939331173897
+    -0.0025826802011579275,
+    -0.003741648979485035,
+    0.05110834166407585
    ],
-   "radius": 0.027982596981155315,
+   "radius": 0.022854660651714827,
    "sourceLabels": [
     {
      "mesh": "FJ2671",
@@ -1493,14 +1546,16 @@
    ],
    "tissue": "coronaryArtery",
    "provenance": {
-    "kind": "sourced",
-    "basis": "BodyParts3D v4.0 element files FJ2671, FJ2673, FJ2677 (FMA3815, “first anterior ventricular branch of right coronary artery”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "kind": "derived",
+    "basis": "BodyParts3D v4.0 element file FJ2671, FJ2673, FJ2677 (FMA3815, “first anterior ventricular branch of right coronary artery”), rebuilt: its middle line was taken from the source, laid in the groove or on the surface of the reshaped heart and swept into a tapering tube, joined without a gap to the rest of one continuous arterial tree; widths are typical values, gaps between the source's pieces are bridged",
     "sourceMeshes": [
      "FJ2671",
      "FJ2673",
      "FJ2677"
     ],
-    "references": []
+    "references": [
+     "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Coronary Arterial Anatomy — https://www.vhlab.umn.edu/atlas/coronary-system-tutorial/coronary-arterial-anatomy.shtml"
+    ]
    },
    "colour": "#c23a2e",
    "layer": 3,
@@ -1519,11 +1574,11 @@
    "source": "bodyparts3d",
    "liftMm": 0,
    "centroid": [
-    -0.005483302287757397,
-    -0.02956327050924301,
-    0.04872623085975647
+    -0.004845652263611555,
+    -0.03107665851712227,
+    0.04849385842680931
    ],
-   "radius": 0.03165471150208307,
+   "radius": 0.030972186085434263,
    "sourceLabels": [
     {
      "mesh": "FJ2667",
@@ -1553,8 +1608,8 @@
    ],
    "tissue": "coronaryArtery",
    "provenance": {
-    "kind": "sourced",
-    "basis": "BodyParts3D v4.0 element files FJ2667, FJ2668, FJ2672, FJ2674, FJ2675 (FMA3818, “marginal branch of right coronary artery”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "kind": "derived",
+    "basis": "BodyParts3D v4.0 element file FJ2667, FJ2668, FJ2672, FJ2674, FJ2675 (FMA3818, “marginal branch of right coronary artery”), rebuilt: its middle line was taken from the source, laid in the groove or on the surface of the reshaped heart and swept into a tapering tube, joined without a gap to the rest of one continuous arterial tree; widths are typical values, gaps between the source's pieces are bridged",
     "sourceMeshes": [
      "FJ2667",
      "FJ2668",
@@ -1562,7 +1617,9 @@
      "FJ2674",
      "FJ2675"
     ],
-    "references": []
+    "references": [
+     "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Coronary Arterial Anatomy — https://www.vhlab.umn.edu/atlas/coronary-system-tutorial/coronary-arterial-anatomy.shtml"
+    ]
    },
    "colour": "#c23a2e",
    "layer": 3,
@@ -1581,11 +1638,11 @@
    "source": "bodyparts3d",
    "liftMm": 0,
    "centroid": [
-    0.01836690492928028,
-    -0.046891357749700546,
-    0.015583302825689316
+    0.009604718536138535,
+    -0.04607431963086128,
+    0.009615986607968807
    ],
-   "radius": 0.039089203522946724,
+   "radius": 0.03177011629370264,
    "sourceLabels": [
     {
      "mesh": "FJ2692",
@@ -1635,8 +1692,8 @@
    ],
    "tissue": "coronaryArtery",
    "provenance": {
-    "kind": "sourced",
-    "basis": "BodyParts3D v4.0 element files FJ2692, FJ2693, FJ2694, FJ2695, FJ2696, FJ2697, FJ2698, FJ2699, FJ2700 (FMA3840, “posterior interventricular branch of right coronary artery”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "kind": "derived",
+    "basis": "BodyParts3D v4.0 element file FJ2692, FJ2693, FJ2694, FJ2695, FJ2696, FJ2697, FJ2698, FJ2699, FJ2700 (FMA3840, “posterior interventricular branch of right coronary artery”), rebuilt: its middle line was taken from the source, laid in the groove or on the surface of the reshaped heart and swept into a tapering tube, joined without a gap to the rest of one continuous arterial tree; widths are typical values, gaps between the source's pieces are bridged. Right dominant: it springs from the right coronary artery",
     "sourceMeshes": [
      "FJ2692",
      "FJ2693",
@@ -1648,7 +1705,9 @@
      "FJ2699",
      "FJ2700"
     ],
-    "references": []
+    "references": [
+     "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Coronary Arterial Anatomy — https://www.vhlab.umn.edu/atlas/coronary-system-tutorial/coronary-arterial-anatomy.shtml"
+    ]
    },
    "colour": "#c23a2e",
    "layer": 3,
@@ -1667,11 +1726,11 @@
    "source": "bodyparts3d",
    "liftMm": 0,
    "centroid": [
-    0.0027433091308921576,
-    -0.037176549434661865,
-    0.004975590854883194
+    0.005571667570620775,
+    -0.037458762526512146,
+    0.007977225817739964
    ],
-   "radius": 0.014355084626956631,
+   "radius": 0.01685587042561808,
    "sourceLabels": [
     {
      "mesh": "FJ2735",
@@ -1686,13 +1745,15 @@
    ],
    "tissue": "coronaryArtery",
    "provenance": {
-    "kind": "sourced",
-    "basis": "BodyParts3D v4.0 element files FJ2735, FJ2736 (FMA3845, “septal branch of right posterior interventricular artery”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "kind": "derived",
+    "basis": "BodyParts3D v4.0 element file FJ2735, FJ2736 (FMA3845, “septal branch of right posterior interventricular artery”), rebuilt: its middle line was taken from the source, laid in the groove or on the surface of the reshaped heart and swept into a tapering tube, joined without a gap to the rest of one continuous arterial tree; widths are typical values, gaps between the source's pieces are bridged",
     "sourceMeshes": [
      "FJ2735",
      "FJ2736"
     ],
-    "references": []
+    "references": [
+     "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Coronary Arterial Anatomy — https://www.vhlab.umn.edu/atlas/coronary-system-tutorial/coronary-arterial-anatomy.shtml"
+    ]
    },
    "colour": "#c23a2e",
    "layer": 3,
@@ -1711,11 +1772,11 @@
    "source": "bodyparts3d",
    "liftMm": 0,
    "centroid": [
-    0.0342731699347496,
-    -0.043912507593631744,
-    -0.008519153110682964
+    0.025400439277291298,
+    -0.043252598494291306,
+    -0.01644425094127655
    ],
-   "radius": 0.040444077098917175,
+   "radius": 0.036874203164503815,
    "sourceLabels": [
     {
      "mesh": "FJ2714",
@@ -1765,8 +1826,8 @@
    ],
    "tissue": "coronaryArtery",
    "provenance": {
-    "kind": "sourced",
-    "basis": "BodyParts3D v4.0 element files FJ2714, FJ2715, FJ2716, FJ2717, FJ2718, FJ2719, FJ2720, FJ2721, FJ2722 (FMA3837, “first posterior ventricular branch of right coronary artery”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "kind": "derived",
+    "basis": "BodyParts3D v4.0 element file FJ2714, FJ2715, FJ2716, FJ2717, FJ2718, FJ2719, FJ2720, FJ2721, FJ2722 (FMA3837, “first posterior ventricular branch of right coronary artery”), rebuilt: its middle line was taken from the source, laid in the groove or on the surface of the reshaped heart and swept into a tapering tube, joined without a gap to the rest of one continuous arterial tree; widths are typical values, gaps between the source's pieces are bridged. Right dominant: they spring from the right coronary artery",
     "sourceMeshes": [
      "FJ2714",
      "FJ2715",
@@ -1778,7 +1839,9 @@
      "FJ2721",
      "FJ2722"
     ],
-    "references": []
+    "references": [
+     "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Coronary Arterial Anatomy — https://www.vhlab.umn.edu/atlas/coronary-system-tutorial/coronary-arterial-anatomy.shtml"
+    ]
    },
    "colour": "#c23a2e",
    "layer": 3,
@@ -3099,11 +3162,11 @@
    "source": "constructed",
    "liftMm": 0,
    "centroid": [
-    0.004738107323646545,
-    -0.008589486591517925,
-    0.012041599489748478
+    0.004632559139281511,
+    -0.008541167713701725,
+    0.01204077061265707
    ],
-   "radius": 0.06466391960340775,
+   "radius": 0.06476786946799364,
    "sourceLabels": [],
    "tissue": "fat",
    "provenance": {
@@ -3160,6 +3223,68 @@
      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
     }
    ]
+  },
+  {
+   "id": "sinoatrial-nodal-artery",
+   "name": "Sinoatrial nodal artery",
+   "category": "coronary-artery",
+   "meshes": [
+    "sinoatrial-nodal-artery"
+   ],
+   "source": "constructed",
+   "liftMm": 0,
+   "centroid": [
+    -0.031048087403178215,
+    0.02798040769994259,
+    0.014498429372906685
+   ],
+   "radius": 0.017625428364770854,
+   "sourceLabels": [],
+   "tissue": "coronaryArtery",
+   "provenance": {
+    "kind": "constructed",
+    "basis": "Blender: thin branch of the first part of the right coronary artery, its origin in most people, drawn over the front of the right atrium under the auricle to the sinoatrial node. Schematic placement from references; not traced from imaging.",
+    "references": [
+     "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Coronary Arterial Anatomy — https://www.vhlab.umn.edu/atlas/coronary-system-tutorial/coronary-arterial-anatomy.shtml"
+    ]
+   },
+   "colour": "#c23a2e",
+   "layer": 3,
+   "description": null,
+   "descriptionSource": null,
+   "descriptionWording": null,
+   "descriptionSources": null
+  },
+  {
+   "id": "atrioventricular-nodal-artery",
+   "name": "Atrioventricular nodal artery",
+   "category": "coronary-artery",
+   "meshes": [
+    "atrioventricular-nodal-artery"
+   ],
+   "source": "constructed",
+   "liftMm": 0,
+   "centroid": [
+    -0.01432516798377037,
+    -0.02124583162367344,
+    -0.01104070246219635
+   ],
+   "radius": 0.014942306127714756,
+   "sourceLabels": [],
+   "tissue": "coronaryArtery",
+   "provenance": {
+    "kind": "constructed",
+    "basis": "Blender: thin branch of the right coronary artery at the crux, drawn forward into the septum to the atrioventricular node. Schematic placement from references; not traced from imaging.",
+    "references": [
+     "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Coronary Arterial Anatomy — https://www.vhlab.umn.edu/atlas/coronary-system-tutorial/coronary-arterial-anatomy.shtml"
+    ]
+   },
+   "colour": "#c23a2e",
+   "layer": 3,
+   "description": null,
+   "descriptionSource": null,
+   "descriptionWording": null,
+   "descriptionSources": null
   },
   {
    "id": "crista-terminalis",
@@ -4392,11 +4517,11 @@
    "source": "constructed",
    "liftMm": 0,
    "centroid": [
-    -0.001339176669716835,
-    0.0010774416150525212,
-    -0.013223395682871342
+    -0.0013391767861321568,
+    0.0010774425463750958,
+    -0.013223396614193916
    ],
-   "radius": 0.08961449664012579,
+   "radius": 0.08961449756142577,
    "sourceLabels": [],
    "tissue": "pericardium",
    "provenance": {
@@ -4431,11 +4556,11 @@
    "source": "constructed",
    "liftMm": 0,
    "centroid": [
-    0.0005604751640930772,
-    -0.00005595997208729386,
+    0.0005604752223007381,
+    -0.00005595997936325148,
     -0.012031370773911476
    ],
-   "radius": 0.08560420455917873,
+   "radius": 0.08560420453909644,
    "sourceLabels": [],
    "tissue": "serous",
    "provenance": {
@@ -4481,7 +4606,7 @@
   },
   {
    "name": "Not modelled",
-   "text": "Not modelled: the transverse and oblique pericardial sinuses, the mitral scallops (A1–A3, P1–P3) as separate parts, the lunules and interleaflet triangles of the semilunar valves, the SA and AV nodal arteries and the oblique vein of the left atrium."
+   "text": "Not modelled: the transverse and oblique pericardial sinuses, the mitral scallops (A1–A3, P1–P3) as separate parts, the lunules and interleaflet triangles of the semilunar valves, the smallest cardiac (Thebesian) veins and the oblique vein of the left atrium."
   }
  ],
  "displayCorrections": [
@@ -4763,5 +4888,6 @@
    "id": 12,
    "label": "Layer 12 · Pericardium"
   }
- ]
+ ],
+ "coronaryDominance": "right"
 }
