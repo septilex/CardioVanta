@@ -42,6 +42,7 @@ src = np.load(sys.argv[1])
 V = {k[:-2]: src[k] for k in src.files if k.endswith("|v")}
 T = {k[:-2]: src[k] for k in src.files if k.endswith("|f")}
 PARENT = {}
+TREES = {}
 mesh = lambda *names: [(V[n], T[n]) for n in names]
 unit = lambda a: np.asarray(a, float) / np.linalg.norm(a)
 unit_rows = lambda a: a / np.maximum(np.linalg.norm(a, axis=1), 1e-9)[:, None]
@@ -227,6 +228,7 @@ def parts(G, outer, inner, t, named):
         g = np.maximum.reduce([grid(c) for c in joints])
         dip = 0.02 * np.clip(g, 0, None) + 0.35 * np.clip(g, 0, None) ** 2
         d = np.maximum.reduce([outer + dip, -(inner + t) + dip, g - TUCK] + [grid(c) for c in ends])
+        G.part = {**getattr(G, "part", {}), n: d}
         V[n], T[n] = surface(G, d)
         PARENT[n] = np.full(len(T[n]), -1)
         log(f"vessel {n}: {len(T[n])} triangles")
@@ -322,4 +324,6 @@ if __name__ == "__main__":
     for n in V:
         if not n.startswith("cast:"):
             out[n + "|v"], out[n + "|f"], out[n + "|p"] = V[n], T[n], PARENT.get(n, np.arange(len(T[n])))
+    for what, (v, f, face, names) in TREES.items():  # the whole trees, cut into the branches of `names` by `face`
+        out.update({f"tree:{what}|v": v, f"tree:{what}|f": f, f"tree:{what}|face": face, f"tree:{what}|names": np.array(names)})
     np.savez(sys.argv[2], **out)

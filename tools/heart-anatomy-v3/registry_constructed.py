@@ -11,8 +11,8 @@ SCHEMATIC = "Schematic placement from references; not traced from imaging."
 
 CONSTRUCTED = {
     # layer 1
-    "epicardial-fat": dict(layer=1, category="fat", tissue="fat", name="Epicardial fat (coronary and interventricular grooves)", refs=["openstax191"],
-                           basis=B + "lens-shaped deposits (up to 2.5 mm high and about 6.5 mm to each side in the coronary sulcus, 1.9 mm and 5 mm in the interventricular sulci) spread over the epicardium around the sourced groove vessels, height varied by smooth noise into lobules, at least 1 mm clear of every chamber lining", note="Fat outside the grooves (apex, acute margin) is not modelled."),
+    "epicardial-fat": dict(layer=1, category="fat", tissue="fat", name="Epicardial fat (coronary and interventricular grooves)", refs=["openstax191", "iacobellis-2022", "leo-2019"],
+                           basis=B + "fills the atrioventricular and interventricular grooves and lies thinly along the acute margin, at the apex and round the coronary origins, about 1 to 2 mm above the filled groove, thinning out into the muscle; small rounded lobules are modelled, and every vessel keeps its upper side free", note="A moderate amount. Real hearts often carry more, also on the free wall of the right ventricle, which is left bare here."),
     # layer 2
     "ligamentum-arteriosum": dict(layer=2, category="fibrous", tissue="fibrous", name="Ligamentum arteriosum", refs=["openstax191"],
                                   basis=B + "fibrous cord (1.4–1.8 mm radius) from the top of the pulmonary bifurcation to the concavity of the aortic arch, both ends buried in the vessel walls", note=""),

@@ -80,6 +80,30 @@
   "wikipedia-ivs": {
    "title": "Wikipedia, Interventricular septum (facts checked; no text copied)",
    "url": "https://en.wikipedia.org/wiki/Interventricular_septum"
+  },
+  "vhl-coronary-arteries": {
+   "title": "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Coronary Arterial Anatomy",
+   "url": "https://www.vhlab.umn.edu/atlas/coronary-system-tutorial/coronary-arterial-anatomy.shtml"
+  },
+  "vhl-coronary-veins": {
+   "title": "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Coronary Venous Anatomy",
+   "url": "https://www.vhlab.umn.edu/atlas/coronary-system-tutorial/coronary-venous-anatomy.shtml"
+  },
+  "anderson-cs-2025": {
+   "title": "Anderson, Spicer and Sanchez-Quintana 2025, Developmental, normal, and abnormal anatomy of the coronary sinus",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12861964/"
+  },
+  "mantini-2023": {
+   "title": "Mantini et al. 2023, A highly-detailed anatomical study of left atrial auricle as revealed by in-vivo computed tomography",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10568352/"
+  },
+  "iacobellis-2022": {
+   "title": "Iacobellis 2022, Epicardial adipose tissue in contemporary cardiology",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8926097/"
+  },
+  "leo-2019": {
+   "title": "Leo et al. 2019, The Intrusive Nature of Epicardial Adipose Tissue as Revealed by Cardiac Magnetic Resonance",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6657468/"
   }
  },
  "descriptions": {

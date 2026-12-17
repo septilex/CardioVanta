@@ -5,8 +5,8 @@
  "title": "Heart anatomy v3",
  "asset": {
   "url": "/models/explorer/heart-anatomy-v3.glb",
-  "sha256": "71b8479b2f2a36dc01d023f14e1a496653ca4ee4cfc0da8ed3cc02693b2cf147",
-  "bytes": 11481248,
+  "sha256": "e82944ed87c6b8d6c1c5f83653648bf5de2166f0a8f241b4b0c12298110b5926",
+  "bytes": 11699276,
   "sourceOffsetM": [
    0,
    0,
@@ -3099,18 +3099,20 @@
    "source": "constructed",
    "liftMm": 0,
    "centroid": [
-    0.00392459612339735,
-    -0.010995171032845974,
-    0.00869674887508154
+    0.004738107323646545,
+    -0.008589486591517925,
+    0.012041599489748478
    ],
-   "radius": 0.06161074459879067,
+   "radius": 0.06466391960340775,
    "sourceLabels": [],
    "tissue": "fat",
    "provenance": {
     "kind": "constructed",
-    "basis": "Blender: lens-shaped deposits (up to 2.5 mm high and about 6.5 mm to each side in the coronary sulcus, 1.9 mm and 5 mm in the interventricular sulci) spread over the epicardium around the sourced groove vessels, height varied by smooth noise into lobules, at least 1 mm clear of every chamber lining. Fat outside the grooves (apex, acute margin) is not modelled.",
+    "basis": "Blender: fills the atrioventricular and interventricular grooves and lies thinly along the acute margin, at the apex and round the coronary origins, about 1 to 2 mm above the filled groove, thinning out into the muscle; small rounded lobules are modelled, and every vessel keeps its upper side free. A moderate amount. Real hearts often carry more, also on the free wall of the right ventricle, which is left bare here.",
     "references": [
-     "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0) — https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
+     "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0) — https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy",
+     "Iacobellis 2022, Epicardial adipose tissue in contemporary cardiology — https://pmc.ncbi.nlm.nih.gov/articles/PMC8926097/",
+     "Leo et al. 2019, The Intrusive Nature of Epicardial Adipose Tissue as Revealed by Cardiac Magnetic Resonance — https://pmc.ncbi.nlm.nih.gov/articles/PMC6657468/"
     ]
    },
    "colour": "#d8b05a",
@@ -4390,11 +4392,11 @@
    "source": "constructed",
    "liftMm": 0,
    "centroid": [
-    -0.0013497842010110617,
-    0.001078243600204587,
-    -0.013218507170677185
+    -0.001339176669716835,
+    0.0010774416150525212,
+    -0.013223395682871342
    ],
-   "radius": 0.08961966619493819,
+   "radius": 0.08961449664012579,
    "sourceLabels": [],
    "tissue": "pericardium",
    "provenance": {
@@ -4429,11 +4431,11 @@
    "source": "constructed",
    "liftMm": 0,
    "centroid": [
-    0.0005477072554640472,
-    -0.00005561312718782574,
-    -0.012023556046187878
+    0.0005604751640930772,
+    -0.00005595997208729386,
+    -0.012031370773911476
    ],
-   "radius": 0.0856091593612927,
+   "radius": 0.08560420455917873,
    "sourceLabels": [],
    "tissue": "serous",
    "provenance": {

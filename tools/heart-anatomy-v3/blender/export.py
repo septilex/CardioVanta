@@ -230,11 +230,17 @@ for ob in keep:
         _all.from_mesh(ob.data)
 ALL = BVHTree.FromBMesh(_all)
 _all.free()
+_bare = bmesh.new()  # the walls are too coarse to carry the shade of the thin vessels and the fat lying on them: it comes out as spikes
+for ob in keep:
+    if ob.name not in SACS and STRUCTURES[ob.name]["category"] not in ("coronary-artery", "cardiac-vein", "fat"):
+        _bare.from_mesh(ob.data)
+BARE = BVHTree.FromBMesh(_bare)
+_bare.free()
 parts = {}
 for ob in keep:
     s = STRUCTURES[ob.name]
     ob.data.name = ob.name
-    ao = np.ones(len(ob.data.vertices)) if ob.name in SACS else occlusion(ob, ALL)
+    ao = np.ones(len(ob.data.vertices)) if ob.name in SACS else occlusion(ob, BARE if s["tissue"] in ("ventricle", "atrium") else ALL)
     bake_colours(ob, s["tissue"], ao)
     for p in ob.data.polygons:
         p.use_smooth = True

@@ -25,6 +25,8 @@ VESSELS = {  # most triangles kept
 }
 CASTS = tuple(VESSELS) + ("coronary-sinus",)
 AURICLE = 15000
+TREES = {}
+FAT = 60000
 FLAGS = ("endocardial", "side", "septal")
 
 
@@ -58,6 +60,38 @@ def decimate(me, most):
     me = ob.data
     bpy.data.objects.remove(ob)
     return me
+
+
+def tree_parts(what, most):
+    """Thins a whole vessel tree as one surface, then cuts it into its branches: neighbours share their edge exactly, and
+    each keeps the normals of the whole, so no seam shows."""
+    me = new_mesh(what, new[f"tree:{what}|v"], new[f"tree:{what}|f"])
+    me.attributes.new("part", "INT", "FACE").data.foreach_set("value", new[f"tree:{what}|face"].astype(int))
+    me = decimate(me, most)
+    me.calc_loop_triangles()
+    v, f = np.empty(len(me.vertices) * 3), np.empty(len(me.loop_triangles) * 3, int)
+    me.vertices.foreach_get("co", v)
+    me.loop_triangles.foreach_get("vertices", f)
+    part = np.empty(len(me.polygons), int)
+    me.attributes["part"].data.foreach_get("value", part)
+    poly_ = np.empty(len(me.loop_triangles), int)
+    me.loop_triangles.foreach_get("polygon_index", poly_)
+    v, f, part = v.reshape(-1, 3), f.reshape(-1, 3), part[poly_]
+    n = np.zeros_like(v)
+    flat = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]])
+    for k in range(3):
+        np.add.at(n, f[:, k], flat)
+    n /= np.maximum(np.linalg.norm(n, axis=1), 1e-15)[:, None]
+    out = {}
+    for k, name in enumerate(new[f"tree:{what}|names"].tolist()):
+        used, inv = np.unique(f[part == k], return_inverse=True)
+        one = new_mesh(name, v[used] * 1000, inv.reshape(-1, 3))
+        for p in one.polygons:
+            p.use_smooth = True
+        one.normals_split_custom_set_from_vertices(n[used].tolist())
+        out[name] = one
+    bpy.data.meshes.remove(me)
+    return out
 
 
 def joined(a, b):
@@ -94,8 +128,27 @@ give, take = os.path.join(WORK, "06_in.npz"), os.path.join(WORK, "06_out.npz")
 np.savez(give, **data)
 subprocess.run([os.environ.get("EXTERIOR_PYTHON", "python"), "-I", os.path.join(TOOL, "exterior", "exterior_shape.py"), give, take], check=True)
 new = np.load(take)
+in_tree = set()
+
+for what, most in TREES.items():
+    for n, me in tree_parts(what, most).items():
+        ob = bpy.data.objects.get(n)
+        if ob is None:
+            ob = bpy.data.objects.new(n, me)
+            bpy.context.scene.collection.objects.link(ob)
+            names.append(n)
+        else:
+            stale = ob.data
+            ob.data = me
+            ob.matrix_world.identity()
+            bpy.data.meshes.remove(stale)
+        me.name = n
+        in_tree.add(n)
+        log(f"{n}: {len(me.polygons)} faces of the {what}")
 
 for n in names:
+    if n in in_tree:
+        continue
     ob = bpy.data.objects[n]
     old = ob.data
     v, f, parent = new[n + "|v"], new[n + "|f"], new[n + "|p"]
@@ -113,8 +166,16 @@ for n in names:
             values = np.empty(len(old.polygons), int)
             att.data.foreach_get("value", values)
             me.attributes.new(flag, "INT", "FACE").data.foreach_set("value", np.where(parent >= 0, values[poly[n][parent]], 0))
+        if n in ("left-atrium", "right-atrium"):  # the rim of a vein's opening keeps the shading of the wall around it
+            kinds = {}
+            for p in me.polygons:
+                for key in p.edge_keys:
+                    kinds.setdefault(key, set()).add(parent[p.index] >= 0)
+            me.attributes.new("sharp_edge", "BOOLEAN", "EDGE").data.foreach_set("value", [len(kinds[e.key]) > 1 for e in me.edges])
         if n in VESSELS:
             me = decimate(me, VESSELS[n])
+        if n == "epicardial-fat":
+            me = decimate(me, FAT)
         ob.data = me
         ob.matrix_world.identity()
         bpy.data.meshes.remove(old)

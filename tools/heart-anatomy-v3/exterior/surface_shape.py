@@ -3,6 +3,7 @@ import numpy as np
 from scipy.spatial import cKDTree
 
 import auricles
+import epicardium
 import field as F
 
 VEINS = {  # radius at the free end, extra radius at the mouth, wall
@@ -178,6 +179,9 @@ def run(M):
     # ---- auricles
     lobed = auricles.build(M, G, now, blood, vent)
 
+    # ---- fat and vessels on the surface
+    cover = epicardium.build(M, G, {"atria": np.minimum(total, now), "vent": vent, "blood": blood, "pulmonary veins": np.minimum.reduce([tubes[n] for n in M.PV]), **lobed})
+
     # ---- ridges and tracts of the atria stay under the outer face
     for n in INSIDE_ATRIA:
         v = V[n]
@@ -194,7 +198,7 @@ def run(M):
     v += (target + 0.8 * M.unit(target - foot) - foot) * F.step(v[:, 2], v[:, 2].max(), v[:, 2].min())[:, None]
 
     # ---- the sacs keep clear of the new surface
-    whole = np.minimum.reduce([total, vent, *lobed.values()])
+    whole = np.minimum.reduce([total, vent, *lobed.values(), cover])
     for n, gap in zip(M.SACS, (3.6, 2.2)):
         v = V[n]
         vessels = np.minimum.reduce([*tubes.values()])
