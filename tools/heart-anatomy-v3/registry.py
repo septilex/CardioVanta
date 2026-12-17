@@ -62,6 +62,9 @@ for sid in ("left-main-coronary-artery", "right-coronary-artery"):
 STRUCTURES["coronary-sinus"]["split"] += ". It opens into the right atrium"
 STRUCTURES["anterior-cardiac-veins"]["split"] += ". They drain straight into the right atrium"
 STRUCTURES["anterior-cardiac-veins"]["refs"] += ["anderson-cs-2025"]
+STRUCTURES["lv-papillary-muscle-a"]["split"] = "its foot widened into the wall it stands on (exterior/small_parts.py); its head is as sourced"
+for sid in ("right-atrium", "left-atrium"):
+    STRUCTURES[sid]["refs"] = [*STRUCTURES[sid].get("refs", []), "mantini-2023"]  # the auricles, exterior/auricles.py
 for sid, c in CONSTRUCTED.items():
     STRUCTURES[sid] = {"kind": "constructed", **c}
 

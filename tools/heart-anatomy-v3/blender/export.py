@@ -213,6 +213,27 @@ def complete_endocardium():
             if hit[0] is not None and hit[1].dot(nrm) < 0 and pool[0] is not None and pool[3] < hit[3]:
                 flag[p.index] = 1
                 added += 1
+        if n.endswith("atrium"):  # a few outer faces deep in the cleft between the atria pass the test: lone patches go back
+            edge, root = {}, list(range(len(flag)))
+
+            def top(i):
+                while root[i] != i:
+                    root[i] = root[root[i]]
+                    i = root[i]
+                return i
+
+            for p in me.polygons:
+                if flag[p.index]:
+                    for k in p.edge_keys:
+                        root[top(p.index)] = top(edge.setdefault(k, p.index))
+            size = {}
+            for i, x in enumerate(flag):
+                if x:
+                    size[top(i)] = size.get(top(i), 0) + 1
+            lone = [i for i, x in enumerate(flag) if x and size[top(i)] < 60]
+            for i in lone:
+                flag[i] = 0
+            added -= len(lone)
         att.data.foreach_set("value", flag)
         log(f"endocardium {n}: +{added} faces flagged ({sum(flag)}/{len(flag)})")
 

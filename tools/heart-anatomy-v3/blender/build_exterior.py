@@ -27,6 +27,7 @@ CASTS = tuple(VESSELS) + ("coronary-sinus",)
 AURICLE = 15000
 TREES = {"arteries": 76000, "veins": 52000}
 FAT = 60000
+SMALL = {"lv-papillary-muscle-a": 5000, "ligamentum-arteriosum": 1500}
 FLAGS = ("endocardial", "side", "septal")
 
 
@@ -176,6 +177,8 @@ for n in names:
             me = decimate(me, VESSELS[n])
         if n == "epicardial-fat":
             me = decimate(me, FAT)
+        if n in SMALL:
+            me = decimate(me, SMALL[n])
         ob.data = me
         ob.matrix_world.identity()
         bpy.data.meshes.remove(old)

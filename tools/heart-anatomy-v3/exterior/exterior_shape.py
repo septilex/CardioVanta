@@ -79,6 +79,7 @@ def proportions():
     log("proportions: long axis", round(H, 1), "mm; radius factors", ratio.min().round(2), "to", ratio.max().round(2))
     ra = V["right-atrium"]
     ra_tree = cKDTree(ra)
+    vent_tree = cKDTree(np.vstack([V[n] for n in ("right-ventricle", "left-ventricle", "interventricular-septum", "cavity-rv")]))
 
     def move(p):
         q = p - mv - e * CT.SHIFT * H
@@ -99,6 +100,9 @@ def proportions():
         side = 1 - F.step(p[:, 0], -30, -8)
         z = p[:, 2]
         out[:, 2] += near * side * (7.0 * F.step(z, -14, -50) - 6.0 * F.step(z, 12, 46))
+        # and its free side comes in by 3%, away from the ventricles: its size was at the top of all ten (ct/range.py)
+        apart = F.step(vent_tree.query(p, workers=-1)[0], 2, 12)
+        out -= (0.03 * near * apart * (1 - F.step(out[:, 0], -28, -10)))[:, None] * (out - (-24.0, -4.0, 0.0))
         return out
 
     for n in V:

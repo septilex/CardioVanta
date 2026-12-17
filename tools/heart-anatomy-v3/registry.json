@@ -61,7 +61,10 @@
    ],
    "fma": "FMA9457",
    "source_label": "wall of right atrium",
-   "split": "less the septal faces, which form the interatrial septum; the orifices of the veins that enter it are cut through the wall (blender/vessels.py)"
+   "split": "less the septal faces, which form the interatrial septum; the orifices of the veins that enter it are cut through the wall (blender/vessels.py)",
+   "refs": [
+    "mantini-2023"
+   ]
   },
   "left-atrium": {
    "layer": 1,
@@ -74,7 +77,10 @@
    ],
    "fma": "FMA9531",
    "source_label": "wall of left atrium",
-   "split": "less the septal faces, which form the interatrial septum; the orifices of the veins that enter it are cut through the wall (blender/vessels.py)"
+   "split": "less the septal faces, which form the interatrial septum; the orifices of the veins that enter it are cut through the wall (blender/vessels.py)",
+   "refs": [
+    "mantini-2023"
+   ]
   },
   "left-ventricle": {
    "layer": 1,
@@ -838,7 +844,8 @@
     "FJ2418"
    ],
    "fma": "FMA7265",
-   "source_label": "anterolateral head of lateral papillary muscle of left ventricle"
+   "source_label": "anterolateral head of lateral papillary muscle of left ventricle",
+   "split": "its foot widened into the wall it stands on (exterior/small_parts.py); its head is as sourced"
   },
   "lv-papillary-muscle-b": {
    "layer": 8,
@@ -1012,7 +1019,7 @@
    "refs": [
     "openstax191"
    ],
-   "basis": "Blender: fibrous cord (1.4\u20131.8 mm radius) from the top of the pulmonary bifurcation to the concavity of the aortic arch, both ends buried in the vessel walls",
+   "basis": "Blender: short fibrous cord (about 1.2 mm radius, wider at its ends) from the top of the left pulmonary artery, just past its origin, to the underside of the aortic arch, both ends buried in the vessel walls",
    "note": ""
   },
   "sinoatrial-nodal-artery": {

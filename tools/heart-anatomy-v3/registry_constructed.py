@@ -15,7 +15,7 @@ CONSTRUCTED = {
                            basis=B + "fills the atrioventricular and interventricular grooves and lies thinly along the acute margin, at the apex and round the coronary origins, about 1 to 2 mm above the filled groove, thinning out into the muscle; small rounded lobules are modelled, and every vessel keeps its upper side free", note="A moderate amount. Real hearts often carry more, also on the free wall of the right ventricle, which is left bare here."),
     # layer 2
     "ligamentum-arteriosum": dict(layer=2, category="fibrous", tissue="fibrous", name="Ligamentum arteriosum", refs=["openstax191"],
-                                  basis=B + "fibrous cord (1.4–1.8 mm radius) from the top of the pulmonary bifurcation to the concavity of the aortic arch, both ends buried in the vessel walls", note=""),
+                                  basis=B + "short fibrous cord (about 1.2 mm radius, wider at its ends) from the top of the left pulmonary artery, just past its origin, to the underside of the aortic arch, both ends buried in the vessel walls", note=""),
     # layers 3 and 4: named vessels the source does not contain
     "sinoatrial-nodal-artery": dict(layer=3, category="coronary-artery", tissue="coronaryArtery", name="Sinoatrial nodal artery", refs=["vhl-coronary-arteries"],
                                     basis=B + "thin branch of the first part of the right coronary artery, its origin in most people, drawn over the front of the right atrium under the auricle to the sinoatrial node", note=SCHEMATIC),
