@@ -622,7 +622,10 @@
    ],
    "fma": "FMA4706",
    "source_label": "coronary sinus",
-   "split": "hollowed: the source's solid lumen cast became a 0.7 mm wall (typical adult value) around an open lumen, opened at its cut ends and into its chamber or valve"
+   "split": "rebuilt: its middle line was taken from the source, laid in the groove or on the surface of the reshaped heart and swept into a tapering tube, joined without a gap to the rest of one continuous venous tree; widths are typical values, gaps between the source's pieces are bridged. It opens into the right atrium",
+   "refs": [
+    "vhl-coronary-veins"
+   ]
   },
   "great-cardiac-vein": {
    "layer": 4,
@@ -634,7 +637,11 @@
     "FJ2656"
    ],
    "fma": "FMA4707",
-   "source_label": "great cardiac vein"
+   "source_label": "great cardiac vein",
+   "split": "rebuilt: its middle line was taken from the source, laid in the groove or on the surface of the reshaped heart and swept into a tapering tube, joined without a gap to the rest of one continuous venous tree; widths are typical values, gaps between the source's pieces are bridged",
+   "refs": [
+    "vhl-coronary-veins"
+   ]
   },
   "anterior-interventricular-vein": {
    "layer": 4,
@@ -654,7 +661,11 @@
     "FJ2665"
    ],
    "fma": "FMA66403",
-   "source_label": "anterior interventricular vein"
+   "source_label": "anterior interventricular vein",
+   "split": "rebuilt: its middle line was taken from the source, laid in the groove or on the surface of the reshaped heart and swept into a tapering tube, joined without a gap to the rest of one continuous venous tree; widths are typical values, gaps between the source's pieces are bridged",
+   "refs": [
+    "vhl-coronary-veins"
+   ]
   },
   "left-marginal-vein": {
    "layer": 4,
@@ -668,7 +679,11 @@
     "FJ2705"
    ],
    "fma": "FMA4708",
-   "source_label": "left marginal vein"
+   "source_label": "left marginal vein",
+   "split": "rebuilt: its middle line was taken from the source, laid in the groove or on the surface of the reshaped heart and swept into a tapering tube, joined without a gap to the rest of one continuous venous tree; widths are typical values, gaps between the source's pieces are bridged",
+   "refs": [
+    "vhl-coronary-veins"
+   ]
   },
   "posterior-vein-of-left-ventricle": {
    "layer": 4,
@@ -689,7 +704,11 @@
     "FJ2713"
    ],
    "fma": "FMA4712",
-   "source_label": "posterior vein of left ventricle"
+   "source_label": "posterior vein of left ventricle",
+   "split": "rebuilt: its middle line was taken from the source, laid in the groove or on the surface of the reshaped heart and swept into a tapering tube, joined without a gap to the rest of one continuous venous tree; widths are typical values, gaps between the source's pieces are bridged",
+   "refs": [
+    "vhl-coronary-veins"
+   ]
   },
   "middle-cardiac-vein": {
    "layer": 4,
@@ -714,7 +733,11 @@
     "FJ2691"
    ],
    "fma": "FMA4713",
-   "source_label": "middle cardiac vein"
+   "source_label": "middle cardiac vein",
+   "split": "rebuilt: its middle line was taken from the source, laid in the groove or on the surface of the reshaped heart and swept into a tapering tube, joined without a gap to the rest of one continuous venous tree; widths are typical values, gaps between the source's pieces are bridged",
+   "refs": [
+    "vhl-coronary-veins"
+   ]
   },
   "small-cardiac-vein": {
    "layer": 4,
@@ -727,7 +750,11 @@
     "FJ2731"
    ],
    "fma": "FMA4714",
-   "source_label": "small cardiac vein"
+   "source_label": "small cardiac vein",
+   "split": "rebuilt: its middle line was taken from the source, laid in the groove or on the surface of the reshaped heart and swept into a tapering tube, joined without a gap to the rest of one continuous venous tree; widths are typical values, gaps between the source's pieces are bridged",
+   "refs": [
+    "vhl-coronary-veins"
+   ]
   },
   "right-marginal-vein": {
    "layer": 4,
@@ -741,7 +768,11 @@
     "FJ2729"
    ],
    "fma": "FMA4716",
-   "source_label": "right marginal vein"
+   "source_label": "right marginal vein",
+   "split": "rebuilt: its middle line was taken from the source, laid in the groove or on the surface of the reshaped heart and swept into a tapering tube, joined without a gap to the rest of one continuous venous tree; widths are typical values, gaps between the source's pieces are bridged",
+   "refs": [
+    "vhl-coronary-veins"
+   ]
   },
   "anterior-cardiac-veins": {
    "layer": 4,
@@ -754,7 +785,12 @@
     "FJ2730"
    ],
    "fma": "FMA76767",
-   "source_label": "anterior cardiac vein"
+   "source_label": "anterior cardiac vein",
+   "split": "rebuilt: its middle line was taken from the source, laid in the groove or on the surface of the reshaped heart and swept into a tapering tube, joined without a gap to the rest of one continuous venous tree; widths are typical values, gaps between the source's pieces are bridged. They drain straight into the right atrium",
+   "refs": [
+    "vhl-coronary-veins",
+    "anderson-cs-2025"
+   ]
   },
   "rv-anterior-papillary-muscle": {
    "layer": 6,
@@ -1001,6 +1037,19 @@
     "vhl-coronary-arteries"
    ],
    "basis": "Blender: thin branch of the right coronary artery at the crux, drawn forward into the septum to the atrioventricular node",
+   "note": "Schematic placement from references; not traced from imaging."
+  },
+  "oblique-vein-of-left-atrium": {
+   "kind": "constructed",
+   "layer": 4,
+   "category": "cardiac-vein",
+   "tissue": "cardiacVein",
+   "name": "Oblique vein of the left atrium (vein of Marshall)",
+   "refs": [
+    "vhl-coronary-veins",
+    "anderson-cs-2025"
+   ],
+   "basis": "Blender: thin vein drawn down the back of the left atrium to the start of the coronary sinus, where the great cardiac vein ends",
    "note": "Schematic placement from references; not traced from imaging."
   },
   "crista-terminalis": {

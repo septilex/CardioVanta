@@ -5,8 +5,8 @@
  "title": "Heart anatomy v3",
  "asset": {
   "url": "/models/explorer/heart-anatomy-v3.glb",
-  "sha256": "87eda07c22d5dcc78c5f650d4377fa645a96ee998a1d43a45d9542dd5f565496",
-  "bytes": 12175864,
+  "sha256": "6bf8a4bd71f4e13dcf0e1c7c95e190a6f561e3a80ad56a8f6a4ad081c9d2ef54",
+  "bytes": 12580536,
   "sourceOffsetM": [
    0,
    0,
@@ -39,7 +39,7 @@
   "The IVC and the descending aorta are trimmed a short way from the heart.",
   "The atrioventricular leaflets are separated from the chordal ribbons fused to them, and the chordae are rebuilt as tapered strands along the ribbons' own courses; the interatrial septum is rebuilt as one closed plate between the source's two faces.",
   "The exterior is reshaped (stage 6): the whole heart, inside and outside together, is slimmed and slightly lengthened toward averaged measurements of healthy hearts (Rodero et al., Virtual cohort of adult healthy four-chamber heart meshes from CT images, Zenodo, https://doi.org/10.5281/zenodo.4590294, CC BY 4.0; measurements only, none of its geometry is in this model). The great vessels are rebuilt as round walls along the middle lines of the BodyParts3D vessels and end in square cuts; side branches of the pulmonary veins are left out. Both auricles are constructed as flattened, notched pouches after published measurements.",
-  "The coronary arteries are laid out again along the middle lines of the BodyParts3D vessels as one continuous tree of tapering tubes; the sinoatrial and atrioventricular nodal arteries and the bridges between the source's pieces are constructed.",
+  "The coronary arteries and cardiac veins are laid out again along the middle lines of the BodyParts3D vessels as two continuous trees of tapering tubes; the sinoatrial and atrioventricular nodal arteries, the oblique vein of the left atrium and the bridges between the source's pieces are constructed.",
   "Surface relief and colour variation in the viewer (arteries, pulmonary veins and fat) come from the Anatomy Atelier heart by thebuggeddev (https://github.com/thebuggeddev/anatomy, commit 8c0e6f3), used with the creator's permission. None of its geometry is in this model.",
   "Structures the source does not contain are modelled in Blender from cited descriptions and labelled as constructed; the conduction system is schematic."
  ],
@@ -1860,11 +1860,11 @@
    "source": "bodyparts3d",
    "liftMm": 0,
    "centroid": [
-    -0.004597373306751251,
-    -0.022942399606108665,
-    -0.023038003593683243
+    -0.006662691943347454,
+    -0.02395779825747013,
+    -0.023880889639258385
    ],
-   "radius": 0.03314361843148762,
+   "radius": 0.03734028557483085,
    "sourceLabels": [
     {
      "mesh": "FJ2655",
@@ -1875,11 +1875,13 @@
    "tissue": "cardiacVein",
    "provenance": {
     "kind": "derived",
-    "basis": "BodyParts3D v4.0 element file FJ2655 (FMA4706, “coronary sinus”), hollowed: the source's solid lumen cast became a 0.7 mm wall (typical adult value) around an open lumen, opened at its cut ends and into its chamber or valve",
+    "basis": "BodyParts3D v4.0 element file FJ2655 (FMA4706, “coronary sinus”), rebuilt: its middle line was taken from the source, laid in the groove or on the surface of the reshaped heart and swept into a tapering tube, joined without a gap to the rest of one continuous venous tree; widths are typical values, gaps between the source's pieces are bridged. It opens into the right atrium",
     "sourceMeshes": [
      "FJ2655"
     ],
-    "references": []
+    "references": [
+     "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Coronary Venous Anatomy — https://www.vhlab.umn.edu/atlas/coronary-system-tutorial/coronary-venous-anatomy.shtml"
+    ]
    },
    "colour": "#4f3f72",
    "layer": 4,
@@ -1906,11 +1908,11 @@
    "source": "bodyparts3d",
    "liftMm": 0,
    "centroid": [
-    0.023944474756717682,
-    0.01107288058847189,
-    -0.01998974196612835
+    0.03565758466720581,
+    0.010613977909088135,
+    -0.020158234983682632
    ],
-   "radius": 0.030986054711236343,
+   "radius": 0.036966649108549104,
    "sourceLabels": [
     {
      "mesh": "FJ2656",
@@ -1920,12 +1922,14 @@
    ],
    "tissue": "cardiacVein",
    "provenance": {
-    "kind": "sourced",
-    "basis": "BodyParts3D v4.0 element file FJ2656 (FMA4707, “great cardiac vein”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "kind": "derived",
+    "basis": "BodyParts3D v4.0 element file FJ2656 (FMA4707, “great cardiac vein”), rebuilt: its middle line was taken from the source, laid in the groove or on the surface of the reshaped heart and swept into a tapering tube, joined without a gap to the rest of one continuous venous tree; widths are typical values, gaps between the source's pieces are bridged",
     "sourceMeshes": [
      "FJ2656"
     ],
-    "references": []
+    "references": [
+     "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Coronary Venous Anatomy — https://www.vhlab.umn.edu/atlas/coronary-system-tutorial/coronary-venous-anatomy.shtml"
+    ]
    },
    "colour": "#4f3f72",
    "layer": 4,
@@ -1944,11 +1948,11 @@
    "source": "bodyparts3d",
    "liftMm": 0,
    "centroid": [
-    0.039830975234508514,
-    -0.014676026068627834,
-    0.03570639342069626
+    0.0390155203640461,
+    -0.00769141037017107,
+    0.034511782228946686
    ],
-   "radius": 0.05123474578638345,
+   "radius": 0.04506301571230415,
    "sourceLabels": [
     {
      "mesh": "FJ2657",
@@ -1998,8 +2002,8 @@
    ],
    "tissue": "cardiacVein",
    "provenance": {
-    "kind": "sourced",
-    "basis": "BodyParts3D v4.0 element files FJ2657, FJ2658, FJ2659, FJ2660, FJ2661, FJ2662, FJ2663, FJ2664, FJ2665 (FMA66403, “anterior interventricular vein”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "kind": "derived",
+    "basis": "BodyParts3D v4.0 element file FJ2657, FJ2658, FJ2659, FJ2660, FJ2661, FJ2662, FJ2663, FJ2664, FJ2665 (FMA66403, “anterior interventricular vein”), rebuilt: its middle line was taken from the source, laid in the groove or on the surface of the reshaped heart and swept into a tapering tube, joined without a gap to the rest of one continuous venous tree; widths are typical values, gaps between the source's pieces are bridged",
     "sourceMeshes": [
      "FJ2657",
      "FJ2658",
@@ -2011,7 +2015,9 @@
      "FJ2664",
      "FJ2665"
     ],
-    "references": []
+    "references": [
+     "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Coronary Venous Anatomy — https://www.vhlab.umn.edu/atlas/coronary-system-tutorial/coronary-venous-anatomy.shtml"
+    ]
    },
    "colour": "#4f3f72",
    "layer": 4,
@@ -2030,11 +2036,11 @@
    "source": "bodyparts3d",
    "liftMm": 0,
    "centroid": [
-    0.04648331552743912,
-    -0.0230521522462368,
-    -0.01587824895977974
+    0.04730997234582901,
+    -0.02328634262084961,
+    -0.019647035747766495
    ],
-   "radius": 0.0390239207901357,
+   "radius": 0.041188511187782495,
    "sourceLabels": [
     {
      "mesh": "FJ2703",
@@ -2054,14 +2060,16 @@
    ],
    "tissue": "cardiacVein",
    "provenance": {
-    "kind": "sourced",
-    "basis": "BodyParts3D v4.0 element files FJ2703, FJ2704, FJ2705 (FMA4708, “left marginal vein”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "kind": "derived",
+    "basis": "BodyParts3D v4.0 element file FJ2703, FJ2704, FJ2705 (FMA4708, “left marginal vein”), rebuilt: its middle line was taken from the source, laid in the groove or on the surface of the reshaped heart and swept into a tapering tube, joined without a gap to the rest of one continuous venous tree; widths are typical values, gaps between the source's pieces are bridged",
     "sourceMeshes": [
      "FJ2703",
      "FJ2704",
      "FJ2705"
     ],
-    "references": []
+    "references": [
+     "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Coronary Venous Anatomy — https://www.vhlab.umn.edu/atlas/coronary-system-tutorial/coronary-venous-anatomy.shtml"
+    ]
    },
    "colour": "#4f3f72",
    "layer": 4,
@@ -2080,11 +2088,11 @@
    "source": "bodyparts3d",
    "liftMm": 0,
    "centroid": [
-    0.035207223147153854,
-    -0.04321496933698654,
-    -0.00731315603479743
+    0.026866883039474487,
+    -0.04343440383672714,
+    -0.016126956790685654
    ],
-   "radius": 0.046280107366624725,
+   "radius": 0.04020034361121504,
    "sourceLabels": [
     {
      "mesh": "FJ2701",
@@ -2139,8 +2147,8 @@
    ],
    "tissue": "cardiacVein",
    "provenance": {
-    "kind": "sourced",
-    "basis": "BodyParts3D v4.0 element files FJ2701, FJ2702, FJ2706, FJ2707, FJ2708, FJ2709, FJ2710, FJ2711, FJ2712, FJ2713 (FMA4712, “posterior vein of left ventricle”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "kind": "derived",
+    "basis": "BodyParts3D v4.0 element file FJ2701, FJ2702, FJ2706, FJ2707, FJ2708, FJ2709, FJ2710, FJ2711, FJ2712, FJ2713 (FMA4712, “posterior vein of left ventricle”), rebuilt: its middle line was taken from the source, laid in the groove or on the surface of the reshaped heart and swept into a tapering tube, joined without a gap to the rest of one continuous venous tree; widths are typical values, gaps between the source's pieces are bridged",
     "sourceMeshes": [
      "FJ2701",
      "FJ2702",
@@ -2153,7 +2161,9 @@
      "FJ2712",
      "FJ2713"
     ],
-    "references": []
+    "references": [
+     "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Coronary Venous Anatomy — https://www.vhlab.umn.edu/atlas/coronary-system-tutorial/coronary-venous-anatomy.shtml"
+    ]
    },
    "colour": "#4f3f72",
    "layer": 4,
@@ -2172,11 +2182,11 @@
    "source": "bodyparts3d",
    "liftMm": 0,
    "centroid": [
-    0.0216887965798378,
-    -0.04696040228009224,
-    0.015891676768660545
+    0.01129740010946989,
+    -0.04596283659338951,
+    0.010114320553839207
    ],
-   "radius": 0.05315594085823151,
+   "radius": 0.048609979008812365,
    "sourceLabels": [
     {
      "mesh": "FJ2678",
@@ -2251,8 +2261,8 @@
    ],
    "tissue": "cardiacVein",
    "provenance": {
-    "kind": "sourced",
-    "basis": "BodyParts3D v4.0 element files FJ2678, FJ2679, FJ2680, FJ2681, FJ2682, FJ2683, FJ2684, FJ2685, FJ2686, FJ2687, FJ2688, FJ2689, FJ2690, FJ2691 (FMA4713, “middle cardiac vein”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "kind": "derived",
+    "basis": "BodyParts3D v4.0 element file FJ2678, FJ2679, FJ2680, FJ2681, FJ2682, FJ2683, FJ2684, FJ2685, FJ2686, FJ2687, FJ2688, FJ2689, FJ2690, FJ2691 (FMA4713, “middle cardiac vein”), rebuilt: its middle line was taken from the source, laid in the groove or on the surface of the reshaped heart and swept into a tapering tube, joined without a gap to the rest of one continuous venous tree; widths are typical values, gaps between the source's pieces are bridged",
     "sourceMeshes": [
      "FJ2678",
      "FJ2679",
@@ -2269,7 +2279,9 @@
      "FJ2690",
      "FJ2691"
     ],
-    "references": []
+    "references": [
+     "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Coronary Venous Anatomy — https://www.vhlab.umn.edu/atlas/coronary-system-tutorial/coronary-venous-anatomy.shtml"
+    ]
    },
    "colour": "#4f3f72",
    "layer": 4,
@@ -2288,11 +2300,11 @@
    "source": "bodyparts3d",
    "liftMm": 0,
    "centroid": [
-    -0.0261033084243536,
-    -0.025276949629187584,
-    0.019129697233438492
+    -0.028090789914131165,
+    -0.027212604880332947,
+    0.019291678443551064
    ],
-   "radius": 0.03811243209375473,
+   "radius": 0.0417476815450263,
    "sourceLabels": [
     {
      "mesh": "FJ2724",
@@ -2307,13 +2319,15 @@
    ],
    "tissue": "cardiacVein",
    "provenance": {
-    "kind": "sourced",
-    "basis": "BodyParts3D v4.0 element files FJ2724, FJ2731 (FMA4714, “small cardiac vein”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "kind": "derived",
+    "basis": "BodyParts3D v4.0 element file FJ2724, FJ2731 (FMA4714, “small cardiac vein”), rebuilt: its middle line was taken from the source, laid in the groove or on the surface of the reshaped heart and swept into a tapering tube, joined without a gap to the rest of one continuous venous tree; widths are typical values, gaps between the source's pieces are bridged",
     "sourceMeshes": [
      "FJ2724",
      "FJ2731"
     ],
-    "references": []
+    "references": [
+     "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Coronary Venous Anatomy — https://www.vhlab.umn.edu/atlas/coronary-system-tutorial/coronary-venous-anatomy.shtml"
+    ]
    },
    "colour": "#4f3f72",
    "layer": 4,
@@ -2332,11 +2346,11 @@
    "source": "bodyparts3d",
    "liftMm": 0,
    "centroid": [
-    -0.005836084950715303,
-    -0.03832937404513359,
-    0.03690097853541374
+    -0.008636300452053547,
+    -0.04192081093788147,
+    0.03149503469467163
    ],
-   "radius": 0.04580845946599415,
+   "radius": 0.04795743214275471,
    "sourceLabels": [
     {
      "mesh": "FJ2727",
@@ -2356,14 +2370,16 @@
    ],
    "tissue": "cardiacVein",
    "provenance": {
-    "kind": "sourced",
-    "basis": "BodyParts3D v4.0 element files FJ2727, FJ2728, FJ2729 (FMA4716, “right marginal vein”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "kind": "derived",
+    "basis": "BodyParts3D v4.0 element file FJ2727, FJ2728, FJ2729 (FMA4716, “right marginal vein”), rebuilt: its middle line was taken from the source, laid in the groove or on the surface of the reshaped heart and swept into a tapering tube, joined without a gap to the rest of one continuous venous tree; widths are typical values, gaps between the source's pieces are bridged",
     "sourceMeshes": [
      "FJ2727",
      "FJ2728",
      "FJ2729"
     ],
-    "references": []
+    "references": [
+     "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Coronary Venous Anatomy — https://www.vhlab.umn.edu/atlas/coronary-system-tutorial/coronary-venous-anatomy.shtml"
+    ]
    },
    "colour": "#4f3f72",
    "layer": 4,
@@ -2382,11 +2398,11 @@
    "source": "bodyparts3d",
    "liftMm": 0,
    "centroid": [
-    -0.0033394889906048775,
-    -0.0036163281183689833,
-    0.0503254309296608
+    -0.01474351342767477,
+    -0.006098850164562464,
+    0.047960035502910614
    ],
-   "radius": 0.02454167945231995,
+   "radius": 0.02871068568920811,
    "sourceLabels": [
     {
      "mesh": "FJ2725",
@@ -2401,13 +2417,16 @@
    ],
    "tissue": "cardiacVein",
    "provenance": {
-    "kind": "sourced",
-    "basis": "BodyParts3D v4.0 element files FJ2725, FJ2730 (FMA76767, “anterior cardiac vein”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
+    "kind": "derived",
+    "basis": "BodyParts3D v4.0 element file FJ2725, FJ2730 (FMA76767, “anterior cardiac vein”), rebuilt: its middle line was taken from the source, laid in the groove or on the surface of the reshaped heart and swept into a tapering tube, joined without a gap to the rest of one continuous venous tree; widths are typical values, gaps between the source's pieces are bridged. They drain straight into the right atrium",
     "sourceMeshes": [
      "FJ2725",
      "FJ2730"
     ],
-    "references": []
+    "references": [
+     "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Coronary Venous Anatomy — https://www.vhlab.umn.edu/atlas/coronary-system-tutorial/coronary-venous-anatomy.shtml",
+     "Anderson, Spicer and Sanchez-Quintana 2025, Developmental, normal, and abnormal anatomy of the coronary sinus — https://pmc.ncbi.nlm.nih.gov/articles/PMC12861964/"
+    ]
    },
    "colour": "#4f3f72",
    "layer": 4,
@@ -3281,6 +3300,38 @@
    },
    "colour": "#c23a2e",
    "layer": 3,
+   "description": null,
+   "descriptionSource": null,
+   "descriptionWording": null,
+   "descriptionSources": null
+  },
+  {
+   "id": "oblique-vein-of-left-atrium",
+   "name": "Oblique vein of the left atrium (vein of Marshall)",
+   "category": "cardiac-vein",
+   "meshes": [
+    "oblique-vein-of-left-atrium"
+   ],
+   "source": "constructed",
+   "liftMm": 0,
+   "centroid": [
+    0.013171704486012459,
+    -0.001137540559284389,
+    -0.047921739518642426
+   ],
+   "radius": 0.01610101129776479,
+   "sourceLabels": [],
+   "tissue": "cardiacVein",
+   "provenance": {
+    "kind": "constructed",
+    "basis": "Blender: thin vein drawn down the back of the left atrium to the start of the coronary sinus, where the great cardiac vein ends. Schematic placement from references; not traced from imaging.",
+    "references": [
+     "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Coronary Venous Anatomy — https://www.vhlab.umn.edu/atlas/coronary-system-tutorial/coronary-venous-anatomy.shtml",
+     "Anderson, Spicer and Sanchez-Quintana 2025, Developmental, normal, and abnormal anatomy of the coronary sinus — https://pmc.ncbi.nlm.nih.gov/articles/PMC12861964/"
+    ]
+   },
+   "colour": "#4f3f72",
+   "layer": 4,
    "description": null,
    "descriptionSource": null,
    "descriptionWording": null,
@@ -4606,7 +4657,7 @@
   },
   {
    "name": "Not modelled",
-   "text": "Not modelled: the transverse and oblique pericardial sinuses, the mitral scallops (A1–A3, P1–P3) as separate parts, the lunules and interleaflet triangles of the semilunar valves, the smallest cardiac (Thebesian) veins and the oblique vein of the left atrium."
+   "text": "Not modelled: the transverse and oblique pericardial sinuses, the mitral scallops (A1–A3, P1–P3) as separate parts, the lunules and interleaflet triangles of the semilunar valves, and the smallest cardiac (Thebesian) veins."
   }
  ],
  "displayCorrections": [

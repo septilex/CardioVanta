@@ -45,7 +45,7 @@ for sid, mm in WALL_MM.items():
 STRUCTURES["ascending-aorta"]["split"] += "; the left and right coronary ostia are cut through its wall"
 # Laid out again on the reshaped heart (exterior/epicardium.py, Phase D2).
 for sid, s in STRUCTURES.items():
-    if s["category"] in ("coronary-artery",):
+    if s["category"] in ("coronary-artery", "cardiac-vein"):
         what, page = ("arterial", "vhl-coronary-arteries") if s["category"] == "coronary-artery" else ("venous", "vhl-coronary-veins")
         s["split"] = f"rebuilt: its middle line was taken from the source, laid in the groove or on the surface of the reshaped heart and swept into a tapering tube, joined without a gap to the rest of one continuous {what} tree; widths are typical values, gaps between the source's pieces are bridged"
         s["refs"] = [page]
@@ -59,6 +59,9 @@ for sid, text in DOMINANCE.items():
     STRUCTURES[sid]["split"] += ". " + text
 for sid in ("left-main-coronary-artery", "right-coronary-artery"):
     STRUCTURES[sid]["split"] += ". It opens into its aortic sinus through the wall"
+STRUCTURES["coronary-sinus"]["split"] += ". It opens into the right atrium"
+STRUCTURES["anterior-cardiac-veins"]["split"] += ". They drain straight into the right atrium"
+STRUCTURES["anterior-cardiac-veins"]["refs"] += ["anderson-cs-2025"]
 for sid, c in CONSTRUCTED.items():
     STRUCTURES[sid] = {"kind": "constructed", **c}
 

@@ -21,6 +21,8 @@ CONSTRUCTED = {
                                     basis=B + "thin branch of the first part of the right coronary artery, its origin in most people, drawn over the front of the right atrium under the auricle to the sinoatrial node", note=SCHEMATIC),
     "atrioventricular-nodal-artery": dict(layer=3, category="coronary-artery", tissue="coronaryArtery", name="Atrioventricular nodal artery", refs=["vhl-coronary-arteries"],
                                           basis=B + "thin branch of the right coronary artery at the crux, drawn forward into the septum to the atrioventricular node", note=SCHEMATIC),
+    "oblique-vein-of-left-atrium": dict(layer=4, category="cardiac-vein", tissue="cardiacVein", name="Oblique vein of the left atrium (vein of Marshall)", refs=["vhl-coronary-veins", "anderson-cs-2025"],
+                                        basis=B + "thin vein drawn down the back of the left atrium to the start of the coronary sinus, where the great cardiac vein ends", note=SCHEMATIC),
     # layer 5
     "crista-terminalis": dict(layer=5, category="internal", tissue="endocardium", name="Crista terminalis", refs=["vhl-crista-terminalis"],
                               basis=B + "muscular ridge (up to 2.7 mm radius on a broad base sunk into the wall) along the lateral right atrial wall from the anterior rim of the SVC orifice to the anterior rim of the IVC orifice", note=""),
