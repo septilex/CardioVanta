@@ -136,6 +136,11 @@ def build(M, G, Q):
             others = [(b[0], b[1], 0) for b in barrier]
             # own kin: only courses that are neither parent nor a sibling leaving beside it
             P = lay(P, R, how, others, start)
+            if parent == "right atrium" and how == "surface":  # just past the artery it crosses it dives into the atrial wall
+                first = max(int(np.argmin(cKDTree(art["rca"].P).query(P[:30])[0])) - 6, 0)
+                P, R = P[first:], R[first:]
+                dive = (np.maximum(G.at(Q["atria"], P), 0) + 1.8 * R) * (1 - F.step(np.arange(len(P)), 0, 4.5))
+                P = P - M.unit_rows(G.gradient(bed, P)) * dive[:, None]
             P, R = F.resample(P, 0.25, R)
             P = F.smooth(P, 5)
             N = M.unit_rows(G.gradient(bed, P))
