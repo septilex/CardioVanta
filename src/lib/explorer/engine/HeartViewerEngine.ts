@@ -1618,7 +1618,8 @@ export class HeartViewerEngine implements HeartViewer {
       const wholeCut = this.options.variant === "realism" && (this.sectionTarget !== null || this.fourChamber);
       const wantDimmed = this.selectedId && !wantSelected && !wholeCut && !this.group ? 1 : 0;
       // An inspected structure is shown exactly where it sits in the donor heart: no selection lift.
-      const wantLift = wantSelected && !this.inspectedId && !this.group ? 1 : 0;
+      // The v3 heart's parts fit together to a fraction of a millimetre: even 1 mm would push a chamber through its vessels.
+      const wantLift = wantSelected && !this.studio && !this.inspectedId && !this.group ? 1 : 0;
       const wantGhost = wholeCut ? 0 : this.group && !this.inspectedId ? (this.group.has(id) ? 0 : 1) : ghostTarget(id, this.inspectedId);
       let m: boolean;
       [part.selected, m] = settle(part.selected, wantSelected, blend);
