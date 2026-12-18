@@ -1,0 +1,244 @@
+{
+  "savedOn": "2026-12-18",
+  "endpoint": "POST https://cardio-vanta-prod.vercel.app/api/v1/predict",
+  "modelVersion": "1.1.1",
+  "patients": [
+    {
+      "id": "A",
+      "request": {
+        "age": 58,
+        "sex": 1,
+        "trestbps": 140,
+        "chol": 260,
+        "fbs": 0,
+        "restecg": 2,
+        "thalach": 132,
+        "exang": 1,
+        "oldpeak": 1.8,
+        "slope": 1,
+        "cp": 0,
+        "ca": 2,
+        "thal": 3
+      },
+      "response": {
+        "prediction": {
+          "probability": 0.978998646927462,
+          "outcome": "significant_obstructive_cad_present",
+          "probability_definition": "Calibrated model-estimated probability that significant obstructive coronary artery disease is present (angiographic >50% diameter narrowing; UCI 'num' > 0). Research estimate only; not a diagnosis and not clinically validated.",
+          "threshold_applied": null,
+          "class": null,
+          "threshold_status": "no_validated_production_threshold_configured"
+        },
+        "development_range_warning": {
+          "outside_development_range": false,
+          "features": [],
+          "note": null
+        },
+        "explanation": {
+          "intercept": -0.3614649566593082,
+          "contributions": {
+            "age": 0.0037287612350551404,
+            "sex": 0.4333298834226183,
+            "cp": 0.6724032469891478,
+            "trestbps": 0.05173310310340884,
+            "chol": 0.08585464669346718,
+            "fbs": -0.0,
+            "restecg": 0.015929060203644808,
+            "thalach": 0.24277282157161065,
+            "exang": 0.4325308176384882,
+            "oldpeak": 0.24802394592862495,
+            "slope": 0.2526313247622314,
+            "ca": 0.24980614057962686,
+            "thal": 0.5451106904517985
+          },
+          "decision_function_log_odds": 2.872389485920415,
+          "note": "These feature contributions explain the underlying uncalibrated Logistic Regression explanation model's log-odds of significant obstructive CAD being present (positive = toward disease presence). That model is related to, but not identical to, the calibrated ensemble that produces the displayed probability; the contributions do not decompose that calibrated ensemble probability and do not imply clinical causality."
+        },
+        "shap_equivalent_explanation": {
+          "expected_value": 0.11094069728767425,
+          "contributions": {
+            "age": 0.0025422843583238954,
+            "sex": 0.13866556269523783,
+            "cp": 0.45397600428939583,
+            "trestbps": 0.04285418696240224,
+            "chol": 0.04475707410021165,
+            "fbs": -0.0026863506487278866,
+            "restecg": 0.03144624428565976,
+            "thalach": 0.21981401834966055,
+            "exang": 0.2724944151122476,
+            "oldpeak": 0.2548030794336888,
+            "slope": 0.26914085792811226,
+            "ca": 0.460830421801671,
+            "thal": 0.5728109899648566
+          },
+          "decision_function_log_odds": 2.872389485920415,
+          "note": "SHAP-equivalent linear attribution of the uncalibrated explanation model's log-odds of significant obstructive CAD being present, relative to the frozen development background (positive = toward disease presence). These contributions do not decompose the calibrated probability and do not imply clinical causality."
+        },
+        "metadata": {
+          "package_version": "1.1.1",
+          "model_type": "Logistic Regression",
+          "calibration_method": "sigmoid",
+          "outcome_mapping": "interim_legacy_inverted_target_mapping"
+        }
+      }
+    },
+    {
+      "id": "B",
+      "request": {
+        "age": 58,
+        "sex": 1,
+        "trestbps": 140,
+        "chol": 260,
+        "fbs": 0,
+        "restecg": 2,
+        "thalach": 132,
+        "exang": 1,
+        "oldpeak": 1.8,
+        "slope": 1,
+        "cp": 0,
+        "ca": 2,
+        "thal": 2
+      },
+      "response": {
+        "prediction": {
+          "probability": 0.9093174691570046,
+          "outcome": "significant_obstructive_cad_present",
+          "probability_definition": "Calibrated model-estimated probability that significant obstructive coronary artery disease is present (angiographic >50% diameter narrowing; UCI 'num' > 0). Research estimate only; not a diagnosis and not clinically validated.",
+          "threshold_applied": null,
+          "class": null,
+          "threshold_status": "no_validated_production_threshold_configured"
+        },
+        "development_range_warning": {
+          "outside_development_range": false,
+          "features": [],
+          "note": null
+        },
+        "explanation": {
+          "intercept": -0.3614649566593082,
+          "contributions": {
+            "age": 0.0037287612350551404,
+            "sex": 0.4333298834226183,
+            "cp": 0.6724032469891478,
+            "trestbps": 0.05173310310340884,
+            "chol": 0.08585464669346718,
+            "fbs": -0.0,
+            "restecg": 0.015929060203644808,
+            "thalach": 0.24277282157161065,
+            "exang": 0.4325308176384882,
+            "oldpeak": 0.24802394592862495,
+            "slope": 0.2526313247622314,
+            "ca": 0.24980614057962686,
+            "thal": -0.5713488844541204
+          },
+          "decision_function_log_odds": 1.7559299110144957,
+          "note": "These feature contributions explain the underlying uncalibrated Logistic Regression explanation model's log-odds of significant obstructive CAD being present (positive = toward disease presence). That model is related to, but not identical to, the calibrated ensemble that produces the displayed probability; the contributions do not decompose that calibrated ensemble probability and do not imply clinical causality."
+        },
+        "shap_equivalent_explanation": {
+          "expected_value": 0.11094069728767425,
+          "contributions": {
+            "age": 0.0025422843583238954,
+            "sex": 0.13866556269523783,
+            "cp": 0.45397600428939583,
+            "trestbps": 0.04285418696240224,
+            "chol": 0.04475707410021165,
+            "fbs": -0.0026863506487278866,
+            "restecg": 0.03144624428565976,
+            "thalach": 0.21981401834966055,
+            "exang": 0.2724944151122476,
+            "oldpeak": 0.2548030794336888,
+            "slope": 0.26914085792811226,
+            "ca": 0.460830421801671,
+            "thal": -0.5436485849410622
+          },
+          "decision_function_log_odds": 1.7559299110144957,
+          "note": "SHAP-equivalent linear attribution of the uncalibrated explanation model's log-odds of significant obstructive CAD being present, relative to the frozen development background (positive = toward disease presence). These contributions do not decompose the calibrated probability and do not imply clinical causality."
+        },
+        "metadata": {
+          "package_version": "1.1.1",
+          "model_type": "Logistic Regression",
+          "calibration_method": "sigmoid",
+          "outcome_mapping": "interim_legacy_inverted_target_mapping"
+        }
+      }
+    },
+    {
+      "id": "C",
+      "request": {
+        "age": 58,
+        "sex": 1,
+        "trestbps": 140,
+        "chol": 260,
+        "fbs": 0,
+        "restecg": 2,
+        "thalach": 132,
+        "exang": 1,
+        "oldpeak": 1.8,
+        "slope": 1,
+        "cp": 0,
+        "ca": 0,
+        "thal": 2
+      },
+      "response": {
+        "prediction": {
+          "probability": 0.7681372942398041,
+          "outcome": "significant_obstructive_cad_present",
+          "probability_definition": "Calibrated model-estimated probability that significant obstructive coronary artery disease is present (angiographic >50% diameter narrowing; UCI 'num' > 0). Research estimate only; not a diagnosis and not clinically validated.",
+          "threshold_applied": null,
+          "class": null,
+          "threshold_status": "no_validated_production_threshold_configured"
+        },
+        "development_range_warning": {
+          "outside_development_range": false,
+          "features": [],
+          "note": null
+        },
+        "explanation": {
+          "intercept": -0.3614649566593082,
+          "contributions": {
+            "age": 0.0037287612350551404,
+            "sex": 0.4333298834226183,
+            "cp": 0.6724032469891478,
+            "trestbps": 0.05173310310340884,
+            "chol": 0.08585464669346718,
+            "fbs": -0.0,
+            "restecg": 0.015929060203644808,
+            "thalach": 0.24277282157161065,
+            "exang": 0.4325308176384882,
+            "oldpeak": 0.24802394592862495,
+            "slope": 0.2526313247622314,
+            "ca": -0.5548763195902331,
+            "thal": -0.5713488844541204
+          },
+          "decision_function_log_odds": 0.9512474508446358,
+          "note": "These feature contributions explain the underlying uncalibrated Logistic Regression explanation model's log-odds of significant obstructive CAD being present (positive = toward disease presence). That model is related to, but not identical to, the calibrated ensemble that produces the displayed probability; the contributions do not decompose that calibrated ensemble probability and do not imply clinical causality."
+        },
+        "shap_equivalent_explanation": {
+          "expected_value": 0.11094069728767425,
+          "contributions": {
+            "age": 0.0025422843583238954,
+            "sex": 0.13866556269523783,
+            "cp": 0.45397600428939583,
+            "trestbps": 0.04285418696240224,
+            "chol": 0.04475707410021165,
+            "fbs": -0.0026863506487278866,
+            "restecg": 0.03144624428565976,
+            "thalach": 0.21981401834966055,
+            "exang": 0.2724944151122476,
+            "oldpeak": 0.2548030794336888,
+            "slope": 0.26914085792811226,
+            "ca": -0.343852038368189,
+            "thal": -0.5436485849410622
+          },
+          "decision_function_log_odds": 0.9512474508446358,
+          "note": "SHAP-equivalent linear attribution of the uncalibrated explanation model's log-odds of significant obstructive CAD being present, relative to the frozen development background (positive = toward disease presence). These contributions do not decompose the calibrated probability and do not imply clinical causality."
+        },
+        "metadata": {
+          "package_version": "1.1.1",
+          "model_type": "Logistic Regression",
+          "calibration_method": "sigmoid",
+          "outcome_mapping": "interim_legacy_inverted_target_mapping"
+        }
+      }
+    }
+  ]
+}
