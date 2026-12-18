@@ -127,6 +127,8 @@ interface Part {
   sphere: Sphere;
   /** Realism heart: depth-only copies of the meshes, drawn before the x-ray shell so only its nearest layer shows. */
   xrayDepth?: Mesh[];
+  /** The v3 heart: how much of `xrayDepth` has dissolved while the structure fades to a ghost (0–1). */
+  fadeGone?: { value: number };
 }
 
 export function supportsWebGL2(): boolean {
@@ -138,6 +140,24 @@ export function supportsWebGL2(): boolean {
   } catch {
     return false;
   }
+}
+
+const smoothstep = (x: number, from: number, to: number) => {
+  const t = Math.min(1, Math.max(0, (x - from) / (to - from)));
+  return t * t * (3 - 2 * t);
+};
+
+/** Writes only depth, for all but a share `gone` of the pixels (a fixed, evenly spread noise). */
+function fadeDepthMaterial(gone: { value: number }): MeshBasicMaterial {
+  const material = new MeshBasicMaterial({ colorWrite: false, transparent: true, side: FrontSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.fadeGone = gone;
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", "#include <common>\nuniform float fadeGone;")
+      .replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>\n\tif ( fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) ) < fadeGone ) discard;");
+  };
+  material.customProgramCacheKey = () => "fade-depth";
+  return material;
 }
 
 /** Ghosts are drawn after everything else, each structure at a fixed place in that order. */
@@ -646,6 +666,7 @@ export class HeartViewerEngine implements HeartViewer {
     for (const part of this.parts.values()) {
       part.material.dispose();
       part.idMaterial.dispose();
+      if (part.fadeGone) (part.xrayDepth![0].material as Material).dispose();
     }
     for (const material of this.warmMaterials.splice(0)) material.dispose();
     this.cut?.dispose();
@@ -927,7 +948,21 @@ export class HeartViewerEngine implements HeartViewer {
       // The x-ray shell (flow shown) is one see-through layer: a depth-only copy of the outer surfaces is drawn after
       // the particles and the solid interior and just before the shell, so the shell shades only its nearest layer.
       let xrayDepth: Mesh[] | undefined;
-      if (realism && this.beat && !XRAY_SOLID(structure)) {
+      // The v3 heart has no flow; there the copies keep the heart solid while it fades (applyGhost), each structure with
+      // its own amount. Without them every wall shows at once from the first frame: a heart turned inside out.
+      const fadeGone = this.studio ? { value: 0 } : undefined;
+      if (fadeGone) {
+        const material = fadeDepthMaterial(fadeGone);
+        xrayDepth = (group.children as Mesh[]).map((mesh) => {
+          const depth = new Mesh(mesh.geometry, material);
+          depth.name = `${mesh.name}:fade-depth`;
+          depth.visible = false;
+          depth.renderOrder = GHOST_RENDER_ORDER - 1;
+          depth.raycast = () => {};
+          model.add(depth);
+          return depth;
+        });
+      } else if (realism && this.beat && !XRAY_SOLID(structure)) {
         if (!this.xrayDepthMaterial) {
           const patch = beatPatch(this.beat.uniforms);
           this.xrayDepthMaterial = new MeshBasicMaterial({
@@ -982,6 +1017,7 @@ export class HeartViewerEngine implements HeartViewer {
         transparent: false,
         sphere,
         xrayDepth,
+        fadeGone,
       });
     }
     this.scene.add(model);
@@ -1060,7 +1096,7 @@ export class HeartViewerEngine implements HeartViewer {
       this.cut = new SectionCut({
         meshes: capGroups.flatMap((g) => g.meshes),
         materials: parts.map((p) => p.material),
-        idMaterials: [...parts.map((p) => p.idMaterial), ...(this.flow?.materials ?? [])],
+        idMaterials: [...parts.flatMap((p) => (p.fadeGone ? [p.idMaterial, p.xrayDepth![0].material as Material] : [p.idMaterial])), ...(this.flow?.materials ?? [])],
         idColour: part.idMaterial.color,
         centre: sphere.center,
         radius: sphere.radius,
@@ -1679,8 +1715,12 @@ export class HeartViewerEngine implements HeartViewer {
       // muscle inside stay solid, so the valves can be seen opening and closing.
       const vessel = part.structure.category === "coronary-artery" || part.structure.category === "cardiac-vein";
       xray = XRAY_SOLID(part.structure) ? 0 : vessel ? this.xrayVessels : this.xray;
+      // While it is still mostly opaque only a fading structure's nearest surface shows; from there the copy dissolves
+      // pixel by pixel, so the faint inner walls of the finished ghost come in gradually.
+      const fading = !!part.fadeGone && part.ghost > 0 && part.ghost < 1;
+      if (part.fadeGone) part.fadeGone.value = smoothstep(part.ghost, 0.6, 1);
       for (const depth of part.xrayDepth ?? []) {
-        depth.visible = xray > 0 && part.group.visible;
+        depth.visible = (xray > 0 || fading) && part.group.visible;
         depth.position.copy(part.group.position);
       }
       overlay.xray.value = xray;
