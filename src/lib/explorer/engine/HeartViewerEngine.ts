@@ -1768,6 +1768,7 @@ export class HeartViewerEngine implements HeartViewer {
       // computed there. Ghosts are drawn in a fixed order (renderOrder) so they never re-sort and flicker as the camera
       // moves, and the interior (muscles, valves, chordae) drops out once faded: it would only cloud the view.
       overlay.ghost.value = part.ghost;
+      if (this.studio) overlay.glow.value = this.inspectedId ? 0 : part.selected;
       const interior = part.structure.category === "internal" || part.structure.category === "valve";
       // While flow is shown the walls (septa included) are a fresnel x-ray shell over the streams; the valves and the
       // muscle inside stay solid, so the valves can be seen opening and closing.

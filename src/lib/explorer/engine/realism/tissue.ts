@@ -258,6 +258,8 @@ function scatterPatch(look: TissueLook): ShaderPatch {
 export interface TissueOverlay {
   ghost: { value: number };
   xray: { value: number };
+  /** The selected structure's glow (studio look only). */
+  glow: { value: number };
 }
 
 /**
@@ -282,11 +284,17 @@ function overlayPatch(overlay: TissueOverlay): ShaderPatch {
     shader.uniforms.tissueGhost = overlay.ghost;
     shader.uniforms.tissueXray = overlay.xray;
     shader.uniforms.tissueGhostTone = ghostTone;
+    shader.uniforms.tissueGlow = overlay.glow;
     shader.fragmentShader = shader.fragmentShader
-      .replace("#include <common>", "#include <common>\nuniform float tissueGhost;\nuniform float tissueXray;\nuniform vec4 tissueGhostTone;")
+      .replace("#include <common>", "#include <common>\nuniform float tissueGhost;\nuniform float tissueXray;\nuniform float tissueGlow;\nuniform vec4 tissueGhostTone;")
       .replace(
         "#include <opaque_fragment>",
-        `if ( tissueGhost > 0.0 || tissueXray > 0.0 ) {
+        `if ( tissueGlow > 0.0 ) {
+		// Selected: warm light over the whole part, strongest along its edges, so it shows on red muscle and on veins.
+		float edge = pow( 1.0 - abs( dot( normalize( normal ), normalize( vViewPosition ) ) ), 2.0 );
+		outgoingLight += vec3( 1.0, 0.5, 0.18 ) * ( 0.045 + 0.32 * edge ) * tissueGlow;
+	}
+	if ( tissueGhost > 0.0 || tissueXray > 0.0 ) {
 		float facing = abs( dot( normalize( normal ), normalize( vViewPosition ) ) );
 		float fres = pow( 1.0 - facing, 2.0 );
 		outgoingLight = mix( outgoingLight, tissueGhostTone.rgb * ( 0.3 + 0.9 * fres ), tissueGhost );
@@ -306,7 +314,7 @@ export function tissueMaterial(tissue: string | undefined, patches: ShaderPatch[
   const detail = (graded && STUDIO_DETAIL[tissue ?? ""]) || DETAIL[tissue ?? ""];
   const detailMap = detail ? textures[detail.map] : undefined;
   const tintMap = detail?.tint ? textures[detail.tint] : undefined;
-  const overlay: TissueOverlay = { ghost: { value: 0 }, xray: { value: 0 } };
+  const overlay: TissueOverlay = { ghost: { value: 0 }, xray: { value: 0 }, glow: { value: 0 } };
   patches = [scatterPatch(look), overlayPatch(overlay), ...patches];
   if (graded) patches = [studioPatch(graded), ...patches];
   if (detail && detailMap) patches = [triplanarDetail(detailMap, detail, tintMap), ...patches];
