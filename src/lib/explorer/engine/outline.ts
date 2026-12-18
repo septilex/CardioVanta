@@ -10,6 +10,10 @@
  *    next to it and is depth-tested against the frame already on the canvas, so the line disappears wherever a nearer
  *    structure covers the selected one (it never outlines a hidden part).
  *
+ * With a smoothing radius (the light stage) the line instead follows the half-way contour of the blurred mask, centred on
+ * the edge. Where one source mesh was cut in two, the border is a row of triangle teeth a few pixels long; the
+ * contour runs through the middle of them as one even curve, and no gap opens between the line and the edge.
+ *
  * Cost per frame while something is selected: the selected structure's meshes once more plus two rectangles; never one
  * extra draw per structure. Targets are created on first use, resized with the drawing buffer and freed in dispose().
  */
@@ -19,6 +23,7 @@ import {
   Mesh,
   NearestFilter,
   PlaneGeometry,
+  RGFormat,
   RedFormat,
   Scene,
   ShaderMaterial,
@@ -33,6 +38,8 @@ import {
 import { SELECTION, outlineColour, type PixelRect } from "./selection";
 
 const MAX_R = SELECTION.outline.maxRadiusPx;
+/** Largest smoothing reach in drawing-buffer pixels (2.5 standard deviations), a loop bound like MAX_R. */
+const MAX_BLUR = 24;
 
 /**
  * Covers `uRect` (x0, y0, x1, y1 in drawing-buffer pixels) with the 2×2 plane; the camera matrices are not used.
@@ -54,6 +61,7 @@ precision highp int;
 uniform highp sampler2D uMaskDepth;
 uniform int uRadius;
 uniform ivec2 uBuffer;
+uniform float uSigma;
 out vec4 outColor;
 void main() {
   ivec2 p = ivec2(gl_FragCoord.xy);
@@ -70,7 +78,17 @@ void main() {
     }
   }
   float code = bestAbs > ${MAX_R} ? 0.0 : float(best + ${MAX_R + 1});
-  outColor = vec4(code / 255.0, 0.0, 0.0, 1.0);
+  // Second channel: the mask blurred along this row.
+  float sum = 0.0;
+  float weights = 0.0;
+  int reach = min(${MAX_BLUR}, int(ceil(uSigma * 2.5)));
+  if (uSigma > 0.0) for (int i = -reach; i <= reach; i++) {
+    float w = exp(-0.5 * float(i * i) / (uSigma * uSigma));
+    weights += w;
+    int x = p.x + i;
+    if (x >= 0 && x < uBuffer.x && texelFetch(uMaskDepth, ivec2(x, p.y), 0).r < 1.0) sum += w;
+  }
+  outColor = vec4(code / 255.0, weights > 0.0 ? sum / weights : 0.0, 0.0, 1.0);
 }`;
 
 /** Columns: distance to the nearest mask pixel, then the line's coverage, colour and depth. */
@@ -87,6 +105,7 @@ uniform float uOpacity;
 uniform float uNear;
 uniform float uFar;
 uniform float uTolerance;
+uniform float uSigma;
 out vec4 outColor;
 void main() {
   ivec2 p = ivec2(gl_FragCoord.xy);
@@ -105,10 +124,28 @@ void main() {
       nearest = ivec2(p.x + dx, y);
     }
   }
-  // Inside the selected structure (distance 0) or beyond the line: nothing.
-  float reach = uWidth + 1.0;
-  if (best < 0.5 || best >= reach * reach) discard;
-  float coverage = clamp(reach - sqrt(best), 0.0, 1.0) * uOpacity;
+  float coverage;
+  if (uSigma > 0.0) {
+    if (best > 1.0e8) discard;
+    float sum = 0.0;
+    float weights = 0.0;
+    int blur = min(${MAX_BLUR}, int(ceil(uSigma * 2.5)));
+    for (int j = -blur; j <= blur; j++) {
+      float w = exp(-0.5 * float(j * j) / (uSigma * uSigma));
+      weights += w;
+      int y = p.y + j;
+      if (y >= 0 && y < uBuffer.y) sum += w * texelFetch(uRows, ivec2(p.x, y), 0).g;
+    }
+    // Near an edge the blurred mask falls off linearly, so its difference from one half is the distance to the contour.
+    float d = abs(sum / weights - 0.5) * 2.5066 * uSigma;
+    coverage = clamp(uWidth * 0.5 + 0.5 - d, 0.0, 1.0) * uOpacity;
+    if (coverage <= 0.0) discard;
+  } else {
+    // Inside the selected structure (distance 0) or beyond the line: nothing.
+    float reach = uWidth + 1.0;
+    if (best < 0.5 || best >= reach * reach) discard;
+    coverage = clamp(reach - sqrt(best), 0.0, 1.0) * uOpacity;
+  }
   // The selected surface's own depth next to this pixel, so a nearer structure on the canvas hides the line; moved
   // uTolerance (view-space distance) toward the camera so a wall the structure lies against does not break it up.
   float depth = texelFetch(uMaskDepth, nearest, 0).r;
@@ -134,6 +171,7 @@ export class SelectionOutline {
       uSize: { value: new Vector2(1, 1) },
       uBuffer: { value: new Vector2(1, 1) },
       uRadius: { value: 1 },
+      uSigma: { value: 0 },
     });
     this.rowMaterial = new ShaderMaterial({
       glslVersion: GLSL3,
@@ -178,7 +216,7 @@ export class SelectionOutline {
   /**
    * Draws the outline of `group` onto the canvas, which must already hold this frame (colour and depth). `rect` is the
    * area to cover in drawing-buffer pixels, `width` the line width and `radius` the search radius in the same units;
-   * `tolerance` is the depth tolerance in scene units (metres).
+   * `tolerance` is the depth tolerance in scene units (metres); `smoothing` the blur's standard deviation in pixels (0: none).
    */
   render(
     renderer: WebGLRenderer,
@@ -189,7 +227,8 @@ export class SelectionOutline {
     width: number,
     radius: number,
     opacity: number,
-    tolerance: number
+    tolerance: number,
+    smoothing = 0
   ): void {
     const { x: bw, y: bh } = renderer.getDrawingBufferSize(this.size);
     this.ensureTargets(bw, bh);
@@ -208,7 +247,9 @@ export class SelectionOutline {
       for (let i = 0; i < meshes.length; i++) meshes[i].material = materials[i];
 
       // 2. Rows, over the outline rectangle grown by the radius vertically (the column pass reads that far).
-      this.setRect(this.rowMaterial, rect.x0, Math.max(0, rect.y0 - radius), rect.x1, Math.min(bh, rect.y1 + radius), bw, bh, radius);
+      const reach = Math.max(radius, Math.min(MAX_BLUR, Math.ceil(smoothing * 2.5)));
+      this.setRect(this.rowMaterial, rect.x0, Math.max(0, rect.y0 - reach), rect.x1, Math.min(bh, rect.y1 + reach), bw, bh, radius);
+      this.rowMaterial.uniforms.uSigma.value = this.columnMaterial.uniforms.uSigma.value = smoothing;
       this.rowMaterial.uniforms.uMaskDepth.value = mask.depthTexture;
       this.quad.material = this.rowMaterial;
       renderer.setRenderTarget(rows);
@@ -262,6 +303,6 @@ export class SelectionOutline {
     this.rows?.dispose();
     const options = { format: RedFormat, minFilter: NearestFilter, magFilter: NearestFilter, generateMipmaps: false };
     this.mask = new WebGLRenderTarget(width, height, { ...options, depthBuffer: true, depthTexture: new DepthTexture(width, height) });
-    this.rows = new WebGLRenderTarget(width, height, { ...options, depthBuffer: false });
+    this.rows = new WebGLRenderTarget(width, height, { ...options, format: RGFormat, depthBuffer: false });
   }
 }

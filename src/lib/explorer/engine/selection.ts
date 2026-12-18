@@ -35,12 +35,17 @@ export const SELECTION = {
   },
   /** On a light page (ViewerOptions.stage): strong dimming would leave a dark heart on ivory, so it is gentler. */
   dimLight: { luminance: 0.86, chroma: 0.92 },
-  /** ...and the outline carries more of the selection there, so it is drawn this much wider. */
-  lightWidth: 1.7,
-  /** ...and burgundy around an isolated structure, which stands against the light page itself (sRGB, 0–255). */
-  lightIsolated: [140, 13, 43] as const,
-  /** ...and the selected structure gives off this much warm light (linear RGB). */
-  lightGlow: [0.2, 0.022, 0.02] as const,
+  /** ...and the outline is burgundy there (sRGB, 0–255), about 2 CSS px wide. */
+  lightColour: [122, 30, 46] as const,
+  lightWidth: 2.1 / 1.75,
+  /**
+   * ...and, around the chambers, septa and great vessels, smoothed over this many CSS px (a standard deviation). Small
+   * parts are narrower than the blur and keep the plain outline. Must stay well above the line's width: the distance to
+   * the contour is read from the blurred mask, which is flat further out.
+   */
+  lightSmoothing: 3.2,
+  /** ...and the selected structure warms by this very slight tint (linear RGB), which leaves its own shading visible. */
+  lightGlow: [0.075, 0.008, 0.008] as const,
 } as const;
 
 /** Outline width in drawing-buffer pixels for a renderer pixel ratio. */

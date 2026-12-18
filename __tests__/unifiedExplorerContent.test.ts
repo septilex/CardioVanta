@@ -8,8 +8,9 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import contacts from "../src/content/anatomy/heart-anatomy-v3.contacts.json";
-import { BY_ID, CUTS, DEFAULT_STRUCTURE, INTERIOR, LEARN_CARDS, MANIFEST, MODEL_MEASUREMENTS, MODES, PROXIMITY_NOTE, OVERVIEW_LABELS, SECTIONS, SECTION_OF_CATEGORY, STRUCTURES, contactsOf, sectionStructures, thumbOf, cutThumbOf, cardImageOf } from "../src/app/explorer/unified/content";
-import { FACT_IDS, factsOf } from "../src/app/explorer/unified/facts";
+import { BY_ID, CUTS, INTERIOR, MANIFEST, MODEL_MEASUREMENTS, MODES, PROXIMITY_NOTE, SECTIONS, SECTION_OF_CATEGORY, STRUCTURES, contactsOf, isInner, modeOf, sectionStructures, thumbOf, cutThumbOf, viewOf } from "../src/app/explorer/unified/content";
+import views from "../src/content/anatomy/heart-anatomy-v3.views.json";
+import { FACT_IDS, factsOf, neighboursOf, partsOf } from "../src/app/explorer/unified/facts";
 
 const publicDir = path.join(__dirname, "..", "public");
 
@@ -19,26 +20,33 @@ describe("unified Explorer content", () => {
     expect(createHash("sha256").update(file).digest("hex")).toBe(MANIFEST.asset.sha256);
   });
 
-  it("lists every structure exactly once in the Heart Anatomy browser", () => {
+  it("lists every structure exactly once in the structure tree, in groups that are not empty", () => {
     const listed = SECTIONS.flatMap((section) => sectionStructures(section).map((s) => s.id));
     expect([...listed].sort()).toEqual(STRUCTURES.map((s) => s.id).sort());
     for (const s of STRUCTURES) expect(SECTIONS.map((x) => x.id)).toContain(SECTION_OF_CATEGORY[s.category]);
-    expect(BY_ID.has(DEFAULT_STRUCTURE)).toBe(true);
+    for (const section of SECTIONS) expect(sectionStructures(section).length).toBeGreaterThan(0);
   });
 
-  it("cites a US government page for every explanation, and states no dimensions they do not give", () => {
+  it("cites a US government page (or OpenStax) for every explanation, and states no dimensions they do not give", () => {
     for (const id of FACT_IDS) expect(BY_ID.has(id)).toBe(true);
     for (const s of STRUCTURES) {
       const facts = factsOf(s);
       if (!facts) continue;
       expect(facts.sources.length).toBeGreaterThan(0);
-      for (const src of facts.sources) expect(src.url).toMatch(/^https:\/\/(training\.seer\.cancer\.gov|www\.nhlbi\.nih\.gov)\//);
+      for (const src of facts.sources) expect(src.url).toMatch(/^https:\/\/(training\.seer\.cancer\.gov|www\.nhlbi\.nih\.gov|openstax\.org)\//);
       expect(JSON.stringify([facts.summary, facts.rows, facts.key])).not.toMatch(/\d\s*(mm|cm|bpm|%)/);
     }
   });
 
-  it("labels only structures that exist", () => {
-    for (const l of OVERVIEW_LABELS) expect(BY_ID.has(l.id)).toBe(true);
+  it("links and labels only structures that exist", () => {
+    for (const s of STRUCTURES) {
+      for (const [, value] of factsOf(s)?.rows ?? []) {
+        expect(partsOf(value).map((p) => p.text).join("")).not.toMatch(/[{}|]/);
+        for (const p of partsOf(value)) if (p.id) expect(BY_ID.has(p.id)).toBe(true);
+      }
+      expect(neighboursOf(s).length).toBeLessThanOrEqual(3); // with the selected structure, at most four labels
+    }
+    expect(neighboursOf({ id: "right-ventricle" })).toEqual(["right-atrium", "pulmonary-trunk"]);
   });
 
   it("lists contacts measured on this model, between real structures, both ways", () => {
@@ -57,7 +65,6 @@ describe("unified Explorer content", () => {
   it("has a rendered thumbnail for every structure and cut", () => {
     for (const s of STRUCTURES) expect(fs.existsSync(path.join(publicDir, thumbOf(s.id)))).toBe(true);
     for (const c of CUTS) expect(fs.existsSync(path.join(publicDir, cutThumbOf(c.id)))).toBe(true);
-    for (const c of LEARN_CARDS) expect(fs.existsSync(path.join(publicDir, cardImageOf(c.id)))).toBe(true);
   });
 
   it("calls measured mesh contact proximity, not anatomical relations", () => {
@@ -76,21 +83,27 @@ describe("unified Explorer content", () => {
     for (const s of STRUCTURES) if (s.description && s.id !== septum.id) expect(s.descriptionWording).toBe("excerpt");
   });
 
-  it("opens all four chambers of the one heart, with only structures that exist", () => {
+  it("opens all four chambers of the one heart, and every part offered inside one is shown by some view", () => {
     expect(INTERIOR.map((c) => c.id).sort()).toEqual(["left-atrium", "left-ventricle", "right-atrium", "right-ventricle"]);
     for (const c of INTERIOR) {
-      for (const l of c.labels) expect(BY_ID.has(l.id)).toBe(true);
-      expect(new Set(c.parts.map((p) => p.id)).size).toBe(c.parts.length);
-      for (const p of c.parts) for (const id of p.structures) expect(BY_ID.has(id)).toBe(true);
+      expect(viewOf(c.id)).toBe(`inside-${c.id}`);
+      for (const p of c.parts) {
+        expect(BY_ID.has(p.id)).toBe(true);
+        expect(isInner(BY_ID.get(p.id)!)).toBe(true);
+        expect(viewOf(p.id, c.id)).not.toBeNull();
+      }
     }
-    for (const [chamber, chordae] of [["left-ventricle", "mitral-chordae-tendineae"], ["right-ventricle", "tricuspid-chordae-tendineae"]]) {
-      expect(INTERIOR.find((c) => c.id === chamber)!.parts.flatMap((p) => p.structures)).toContain(chordae);
-    }
+    expect(viewOf("moderator-band", "right-ventricle")).toBe("inside-right-ventricle");
+    expect(viewOf("brachiocephalic-trunk")).toBeNull();
   });
 
-  it("marks unfinished modes as coming soon instead of pretending they work", () => {
-    const working = MODES.filter((m) => !m.soon).map((m) => m.id);
-    expect([...working].sort()).toEqual(["cross-section", "exterior", "internal"]);
-    expect(LEARN_CARDS.filter((c) => !c.soon).map((c) => c.id)).toEqual(["inside"]);
+  it("measured the views on the model it ships", () => {
+    expect(views.model).toBe(MANIFEST.asset.sha256);
+    for (const id of Object.keys(views.views)) expect(BY_ID.has(id)).toBe(true);
+  });
+
+  it("offers only the three views that work", () => {
+    expect(MODES.map((m) => m.id)).toEqual(["outside", "inside", "cut"]);
+    expect([modeOf(null), modeOf("inside-left-ventricle"), modeOf("short-axis")]).toEqual(["outside", "inside", "cut"]);
   });
 });

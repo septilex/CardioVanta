@@ -250,7 +250,8 @@ export function AppSidebar({
 }
 
 /** Shared frame for every application page: sidebar, header with breadcrumb, and an actions slot. */
-export function AppShell({ children, actions }: { children: ReactNode; actions?: ReactNode }) {
+/** `brand` replaces the section / page line in the header (the Heart Explorer names itself there, not on the page). */
+export function AppShell({ children, actions, brand }: { children: ReactNode; actions?: ReactNode; brand?: ReactNode }) {
   const pathname = usePathname() ?? "";
   const { section, item } = locate(pathname);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -283,15 +284,17 @@ export function AppShell({ children, actions }: { children: ReactNode; actions?:
           >
             <Menu size={20} strokeWidth={1.75} aria-hidden="true" />
           </button>
-          <p className="cv-crumbs">
-            <span className="cv-crumb-section">{section?.label ?? "CardioVanta"}</span>
-            {item && (
-              <>
-                <span className="cv-crumb-sep" aria-hidden="true">/</span>
-                <span className="cv-crumb-page">{item.label}</span>
-              </>
-            )}
-          </p>
+          {brand ?? (
+            <p className="cv-crumbs">
+              <span className="cv-crumb-section">{section?.label ?? "CardioVanta"}</span>
+              {item && (
+                <>
+                  <span className="cv-crumb-sep" aria-hidden="true">/</span>
+                  <span className="cv-crumb-page">{item.label}</span>
+                </>
+              )}
+            </p>
+          )}
           {actions && <div className="cv-header-actions">{actions}</div>}
         </header>
         {children}
