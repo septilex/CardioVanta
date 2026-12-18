@@ -1,48 +1,15 @@
 "use client";
 
-import {
-  ArrowLeft,
-  ArrowRight,
-  Box,
-  Expand,
-  Eye,
-  Droplet,
-  HeartPulse,
-  Info,
-  Layers,
-  Minus,
-  Plus,
-  RotateCcw,
-  RotateCw,
-  Scissors,
-  Shrink,
-  X,
-  type LucideIcon,
-} from "lucide-react";
+import { ChevronUp, ListTree, Maximize, Minimize, Minus, Plus, RotateCcw } from "lucide-react";
 import dynamic from "next/dynamic";
 import localFont from "next/font/local";
-import { useCallback, useEffect, useReducer, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore } from "react";
 import { INITIAL_EXPLORER_STATE, explorerReducer } from "../../../lib/explorer/explorerState";
-import type { AnchorState, ChamberId, HeartViewer, ViewerLayer, WholeHeartCut } from "../../../lib/explorer/types";
+import type { AnchorState, ChamberId, CutPlane, HeartViewer, ViewerLayer } from "../../../lib/explorer/types";
 import { AnatomyBrowser } from "./AnatomyBrowser";
 import type { CanonicalViewportProps } from "./CanonicalViewport";
 import { HeartInfo, StructureInfo } from "./InfoPanel";
-import {
-  BY_ID,
-  CUTS,
-  DEFAULT_STRUCTURE,
-  INTERIOR,
-  LAYER_DEFS,
-  LAYER_OF_CATEGORY,
-  LEARN_CARDS,
-  MANIFEST,
-  MODES,
-  SECTION_OF_CATEGORY,
-  cardImageOf,
-  shortName,
-  type ModeId,
-  type SectionId,
-} from "./content";
+import { BY_ID, CUTS, INTERIOR, LAYER_OF_CATEGORY, MODES, SECTIONS, SECTION_OF_CATEGORY, isInner, modeOf, shortName, viewOf, type ModeId, type SectionId } from "./content";
 
 // The same headline serif as Assessment Studio.
 const headingSerif = localFont({
@@ -61,11 +28,7 @@ const Viewport = dynamic<CanonicalViewportProps>(() => import("./CanonicalViewpo
   ),
 });
 
-const MODE_ICONS: Record<ModeId, LucideIcon> = { exterior: Box, internal: Eye, "cross-section": Scissors, "wall-layers": Layers, "blood-flow": Droplet };
 const DEFAULT_LAYERS: Record<ViewerLayer, boolean> = { fat: true, coronary: true, conduction: false, pericardium: false };
-const START = { ...INITIAL_EXPLORER_STATE, selectedId: DEFAULT_STRUCTURE };
-const TURN_DEGREES = 45;
-const CHAMBERS_BY_ID = new Set<string>(INTERIOR.map((r) => r.id));
 
 const noSubscribe = () => () => {};
 const fullscreenAvailable = () => !!document.fullscreenEnabled;
@@ -77,79 +40,52 @@ function subscribeReduced(listener: () => void) {
 }
 
 export function UnifiedExplorer() {
-  const [view, dispatch] = useReducer(explorerReducer, START);
+  const [view, dispatch] = useReducer(explorerReducer, INITIAL_EXPLORER_STATE);
   const { selectedId, inspectedId } = view;
   const [openSection, setOpenSection] = useState<SectionId | null>("chambers");
-  const [cut, setCut] = useState<WholeHeartCut | null>(null);
-  // Internal View: the opened chamber, and which of its parts is shown on its own (null: the opened chamber itself).
-  const [inside, setInside] = useState<{ chamber: ChamberId; part: string | null } | null>(null);
-  const [layers, setLayers] = useState<Record<ViewerLayer, boolean>>(DEFAULT_LAYERS);
-  const [popover, setPopover] = useState<"cut" | "layers" | null>(null);
+  // What is opened: a chamber (Inside), a flat cut (Cut), or nothing (Outside).
+  const [plane, setPlane] = useState<CutPlane | null>(null);
+  const [treeOpen, setTreeOpen] = useState(false); // the structure tree as a drawer, on narrower windows
+  const [sheetOpen, setSheetOpen] = useState(false); // the knowledge panel as a bottom sheet, on phones
   const [announcement, setAnnouncement] = useState("");
-  const [note, setNote] = useState<string | null>(null);
   const [fullscreen, setFullscreen] = useState(false);
-  const [focusRequest, setFocusRequest] = useState<{ id: string; n: number } | null>(null);
+  const [flight, setFlight] = useState<{ id: string | null; n: number } | null>(null);
   const [visibility, setVisibility] = useState<{ id: string; state: AnchorState } | null>(null);
   const onVisibility = useCallback((id: string, state: AnchorState) => setVisibility({ id, state }), []);
   const reducedMotion = useSyncExternalStore(subscribeReduced, () => !!window.matchMedia?.(REDUCED).matches, () => false);
   const fullscreenSupported = useSyncExternalStore(noSubscribe, fullscreenAvailable, () => false);
   const viewer = useRef<HeartViewer | null>(null);
   const stageRef = useRef<HTMLElement>(null);
-  const toolsRef = useRef<HTMLDivElement>(null);
-  const noteTimer = useRef<number>(undefined);
+  const treeButton = useRef<HTMLButtonElement>(null);
 
-  const mode: ModeId = inside ? "internal" : cut ? "cross-section" : "exterior";
-  const room = inside ? INTERIOR.find((r) => r.id === inside.chamber)! : null;
-  const roomPart = room?.parts.find((p) => p.id === inside?.part) ?? null;
+  const mode = modeOf(plane);
+  const room = mode === "inside" ? (plane!.slice("inside-".length) as ChamberId) : null;
   const selected = selectedId ? BY_ID.get(selectedId) ?? null : null;
+  const section = selected ? SECTIONS.find((s) => s.id === SECTION_OF_CATEGORY[selected.category])! : null;
 
-  const say = useCallback((text: string) => {
-    window.clearTimeout(noteTimer.current);
-    setNote(text);
-    noteTimer.current = window.setTimeout(() => setNote(null), 6000);
+  // A structure on a hidden layer is shown while it is selected, so nothing invisible is ever selected.
+  const ownLayer = selected ? LAYER_OF_CATEGORY[selected.category] : undefined;
+  const layers = useMemo(() => (ownLayer ? { ...DEFAULT_LAYERS, [ownLayer]: true } : DEFAULT_LAYERS), [ownLayer]);
+
+  /** Move the camera to a structure in the current view, or (null) to that view's standard position. */
+  const fly = useCallback((id: string | null) => setFlight((now) => ({ id, n: (now?.n ?? 0) + 1 })), []);
+
+  const select = useCallback((id: string | null) => {
+    dispatch({ type: "select", id });
+    const s = id ? BY_ID.get(id) : undefined;
+    if (s) setOpenSection(SECTION_OF_CATEGORY[s.category]);
+    setAnnouncement(s ? `Selected: ${s.name}` : "Selection cleared");
   }, []);
-  useEffect(() => () => window.clearTimeout(noteTimer.current), []);
 
-  /** The list, panel and cards can sit below the model (phones, short windows): bring the model back into view. */
-  const showModel = useCallback(() => {
-    const box = stageRef.current?.getBoundingClientRect();
-    if (!box || (box.top >= 0 && box.top < window.innerHeight * 0.4)) return;
-    stageRef.current?.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
-  }, [reducedMotion]);
+  const closeTree = useCallback(() => {
+    setTreeOpen(false);
+    treeButton.current?.focus();
+  }, []);
 
-  const select = useCallback(
-    (id: string | null) => {
-      if (inspectedId && id === inspectedId) return;
-      dispatch({ type: "select", id });
-      const s = id ? BY_ID.get(id) : undefined;
-      if (s) {
-        // A structure on a hidden layer is shown, so selecting it never selects something invisible.
-        const layer = LAYER_OF_CATEGORY[s.category];
-        if (layer) setLayers((now) => (now[layer] ? now : { ...now, [layer]: true }));
-        setOpenSection(SECTION_OF_CATEGORY[s.category]);
-      }
-      setAnnouncement(s ? `Selected: ${s.name}` : "Selection cleared");
-    },
-    [inspectedId]
-  );
-
-  const turnTo = useCallback((id: string) => setFocusRequest((now) => ({ id, n: (now?.n ?? 0) + 1 })), []);
-
-  /** Chosen by name (list, search or panel): select it and bring the model into view. */
   const pick = (id: string) => {
     select(id);
-    showModel();
+    if (treeOpen) closeTree();
   };
-
-  const isolate = useCallback(
-    (id: string | null) => {
-      if (!id || id === inspectedId || !BY_ID.has(id)) return;
-      setCut(null);
-      dispatch({ type: "inspect", id, any: true });
-      setAnnouncement(`${BY_ID.get(id)!.name} isolated. The other structures are faded. Press Escape to return to the whole heart.`);
-    },
-    [inspectedId]
-  );
 
   const exitIsolate = useCallback(() => {
     if (!inspectedId) return;
@@ -157,64 +93,59 @@ export function UnifiedExplorer() {
     setAnnouncement("Returned to the whole heart.");
   }, [inspectedId]);
 
-  const openChamber = (chamber: ChamberId, part: string | null = null) => {
-    const def = INTERIOR.find((r) => r.id === chamber)!;
+  const isolate = useCallback((id: string) => {
+    if (!BY_ID.has(id)) return;
+    setPlane(null);
+    dispatch({ type: "inspect", id, any: true });
+    setAnnouncement(`${BY_ID.get(id)!.name} isolated. The other structures are faded. Press Escape to return to the whole heart.`);
+  }, []);
+
+  const open = (next: CutPlane | null) => {
     if (inspectedId) dispatch({ type: "exitInspect" });
-    setCut(null);
-    setInside({ chamber, part });
-    const shown = def.parts.find((p) => p.id === part);
-    // The chamber (or the part's first structure) becomes the selection, so the panel explains what is on screen.
-    select(shown ? shown.structures[0] : chamber);
-    setAnnouncement(shown ? `${shown.label} of the ${def.label.toLowerCase()} on its own; the rest of the heart is faded.` : `Inside the ${def.label.toLowerCase()}. ${def.text}`);
-  };
-  const leaveInside = () => {
-    setInside(null);
-    if (inspectedId) dispatch({ type: "exitInspect" });
-    viewer.current?.setGroup?.(null);
-    viewer.current?.setCut?.(null);
-    viewer.current?.resetView();
-    setAnnouncement("Returned to the whole heart.");
+    setPlane(next);
+    const chamber = INTERIOR.find((r) => next === `inside-${r.id}`);
+    const cut = CUTS.find((c) => c.id === next);
+    setAnnouncement(chamber ? `Inside the ${chamber.label.toLowerCase()}. ${chamber.text}` : cut ? `${cut.label} cut. ${cut.text}` : "The whole heart from outside.");
   };
 
-  const showCut = (plane: WholeHeartCut | null) => {
-    if (plane && inspectedId) dispatch({ type: "exitInspect" });
-    setInside(null);
-    setCut(plane);
-    const def = CUTS.find((c) => c.id === plane);
-    setAnnouncement(def ? `${def.label} cross-section. ${def.text}` : "Cross-section removed.");
-    // Leaving a cut: back to the standard view rather than staying square-on to a cut face that is gone.
-    if (!plane && cut) viewer.current?.resetView();
+  /** Opens the Inside or Cut view that shows a structure and flies to it; a chamber is simply opened. */
+  const showInside = (id: string) => {
+    const next = viewOf(id, room ?? undefined);
+    if (!next) return;
+    open(next);
+    fly(next === `inside-${id}` ? null : id);
   };
 
-  const reset = () => {
-    setPopover(null);
-    setCut(null);
-    setInside(null);
-    setLayers(DEFAULT_LAYERS);
-    if (inspectedId) dispatch({ type: "exitInspect" });
-    viewer.current?.inspect(null);
-    viewer.current?.resetView();
-    setAnnouncement("View reset.");
+  /** Follows a link: select the structure and fly to it, opening the heart only when it lies inside. */
+  const goTo = (id: string, from?: ChamberId) => {
+    const s = BY_ID.get(id);
+    if (!s) return;
+    select(id);
+    setSheetOpen(false);
+    const chamber = s.category === "chamber" && mode === "inside";
+    open(chamber ? `inside-${id as ChamberId}` : isInner(s) ? viewOf(id, from ?? room ?? undefined) : null);
+    fly(chamber ? null : id);
+  };
+
+  const wholeHeart = () => {
+    select(null);
+    open(null);
+    fly(null);
+    setSheetOpen(false);
   };
 
   const chooseMode = (id: ModeId) => {
-    const def = MODES.find((m) => m.id === id)!;
-    if (def.soon) return say(`${def.label} is coming soon. ${def.soon}`);
-    if (id === "internal") {
-      if (inside && !inspectedId) return;
-      const here = CHAMBERS_BY_ID.has(selectedId ?? "") ? (selectedId as ChamberId) : "left-ventricle";
-      return openChamber(inside?.chamber ?? here, inside?.part ?? null);
+    if (id === mode && !inspectedId) return;
+    if (id === "outside") {
+      open(null);
+      return fly(null);
     }
-    if (id === "cross-section") return showCut(cut ?? "four-chamber");
-    if (inside) return leaveInside();
-    exitIsolate();
-    if (cut) showCut(null);
-  };
-
-  const openCard = (card: (typeof LEARN_CARDS)[number]) => {
-    if (card.soon) return say(`${card.title} is coming soon. ${card.soon}`);
-    openChamber("left-ventricle");
-    showModel();
+    if (id === "cut") return open("four-chamber");
+    // Keep the selection when one of the opened chambers shows it; otherwise start in the left ventricle.
+    const shown = selectedId ? viewOf(selectedId) : null;
+    if (shown && modeOf(shown) === "inside") return open(shown);
+    select("left-ventricle");
+    open("inside-left-ventricle");
   };
 
   // Deep link: /explorer?s=<structure id> opens with that structure selected; the address follows the selection.
@@ -226,36 +157,28 @@ export function UnifiedExplorer() {
       if (id && BY_ID.has(id)) select(id);
     }, 0);
     return () => window.clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- only the address the page was opened with
-  }, []);
+  }, [select]);
   useEffect(() => {
     if (!linked.current) return;
     const url = new URL(window.location.href);
-    if (selectedId && selectedId !== DEFAULT_STRUCTURE) url.searchParams.set("s", selectedId);
+    if (selectedId) url.searchParams.set("s", selectedId);
     else url.searchParams.delete("s");
     window.history.replaceState(window.history.state, "", url);
   }, [selectedId]);
 
-  // Escape steps back one level: an open menu first, then the isolated structure.
+  // Escape steps back one level: the open drawer or sheet first, then the isolated structure.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape" || e.defaultPrevented || (e.target as HTMLElement | null)?.closest("input[type=search]")) return;
-      if (popover) setPopover(null);
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      if (treeOpen) closeTree();
+      else if (sheetOpen) setSheetOpen(false);
       else if (inspectedId) exitIsolate();
-      else if (inside?.part) setInside({ ...inside, part: null });
       else return;
       e.preventDefault();
     };
-    const onPointer = (e: PointerEvent) => {
-      if (popover && !toolsRef.current?.contains(e.target as Node)) setPopover(null);
-    };
     document.addEventListener("keydown", onKey);
-    document.addEventListener("pointerdown", onPointer);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.removeEventListener("pointerdown", onPointer);
-    };
-  }, [popover, inspectedId, exitIsolate, inside]);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [treeOpen, closeTree, sheetOpen, inspectedId, exitIsolate]);
 
   useEffect(() => {
     const onChange = () => setFullscreen(!!document.fullscreenElement && document.fullscreenElement === stageRef.current);
@@ -267,268 +190,166 @@ export function UnifiedExplorer() {
       if (document.fullscreenElement) await document.exitFullscreen();
       else await stageRef.current?.requestFullscreen();
     } catch {
-      say("Full screen is not available here.");
+      setAnnouncement("Full screen is not available here.");
     }
   };
 
-  const share = async () => {
-    const url = new URL(window.location.href);
-    if (selectedId) url.searchParams.set("s", selectedId);
-    try {
-      await navigator.clipboard.writeText(url.href);
-      say("Link copied.");
-    } catch {
-      say("Copy the address bar to share this view.");
-    }
-  };
-
-  const selVisibility = visibility && visibility.id === selectedId && !inspectedId ? visibility.state : null;
-  const unseen = selVisibility === "occluded" || selVisibility === "unavailable";
+  const state = visibility && visibility.id === selectedId && !inspectedId ? visibility.state : null;
+  const unseen = state === "occluded" || state === "unavailable";
+  // A structure that lies inside can only be shown by a view that opens onto it; the rest can always be turned to.
+  const better = selected && isInner(selected) ? viewOf(selected.id, room ?? undefined) : null;
+  const reachable = !!selected && (!isInner(selected) || (!!better && better !== plane));
 
   return (
     <div className={`ux ${headingSerif.variable}`} data-inspecting={!!inspectedId} data-selected-id={selectedId ?? ""}>
-      <header className="ux-hero">
-        <div>
-          <p className="ux-eyebrow">CardioVanta</p>
-          <h1>
-            3D Heart <em>Explorer</em>
-          </h1>
-          <p className="ux-hero-text">Explore the human heart in 3D. Rotate it, select structures and look inside.</p>
-        </div>
-        <div className="ux-live">
-          <button type="button" className="ux-live-toggle" aria-disabled="true" onClick={() => say("Live Heart is coming soon. This heart does not beat yet.")}>
-            <HeartPulse aria-hidden="true" size={26} strokeWidth={1.5} />
-            <span>
-              Live Heart <small>Coming soon</small>
-            </span>
-            <i aria-hidden="true" />
+      <h1 className="sr-only">Heart Explorer</h1>
+      <AnatomyBrowser open={openSection} onOpen={setOpenSection} selectedId={selectedId} onPick={pick} drawerOpen={treeOpen} onClose={closeTree} />
+      {treeOpen && <div className="ux-scrim" aria-hidden="true" onClick={closeTree} />}
+
+      <section className="ux-stage-card ux-stage-wrap" aria-label="3D heart" ref={stageRef} data-mode={mode}>
+        <Viewport
+          selectedId={selectedId}
+          inspectedId={inspectedId}
+          cut={plane}
+          layers={layers}
+          reducedMotion={reducedMotion}
+          onSelect={select}
+          onInspect={isolate}
+          flight={flight}
+          onVisibility={onVisibility}
+          controlsRef={viewer}
+        />
+
+        <div className="ux-top">
+          <button ref={treeButton} type="button" className="ux-ctl ux-tree-btn" aria-label="Structures" aria-expanded={treeOpen} aria-controls="ux-tree" onClick={() => setTreeOpen(true)}>
+            <ListTree aria-hidden="true" size={18} /> <span>Structures</span>
           </button>
-          <div className="ux-rate">
-            <span>
-              Heart Rate <strong>– bpm</strong>
-            </span>
-            <small>Needs Live Heart</small>
-          </div>
-        </div>
-      </header>
-
-      <div className="ux-work">
-        <AnatomyBrowser open={openSection} onOpen={setOpenSection} selectedId={selectedId} onPick={pick} />
-
-        <section className="ux-stage-card" aria-label="3D heart" ref={stageRef}>
-          <div className="ux-stage-wrap">
-            <Viewport
-              selectedId={selectedId}
-              inspectedId={inspectedId}
-              cut={room ? (roomPart ? null : `inside-${room.id}`) : cut}
-              group={roomPart?.structures ?? null}
-              names={room?.labels}
-              top={room ? 58 : undefined}
-              layers={layers}
-              reducedMotion={reducedMotion}
-              onSelect={select}
-              onInspect={isolate}
-              focusRequest={focusRequest}
-              onVisibility={onVisibility}
-              controlsRef={viewer}
-            />
-            {selected && unseen && (
-              <div className="ux-notice" role="status" data-testid="ux-unseen">
-                <p>
-                  <strong>{shortName(selected)}</strong>{" "}
-                  {cut || inside ? "is not visible in this view." : selVisibility === "unavailable" ? "is outside the current view." : "is hidden from this angle."}
-                </p>
-                <button type="button" className="ux-btn ux-btn--primary" onClick={() => isolate(selected.id)}>
-                  Isolate it
-                </button>
-                {cut || inside ? (
-                  <button type="button" className="ux-btn" onClick={() => (inside ? leaveInside() : showCut(null))}>
-                    Whole heart
-                  </button>
-                ) : (
-                  <button type="button" className="ux-btn" onClick={() => turnTo(selected.id)}>
-                    Turn to it
-                  </button>
-                )}
-              </div>
-            )}
-            {inspectedId && (
-              <button type="button" className="ux-back" onClick={exitIsolate} title="Return to the whole heart (Escape)">
-                <ArrowLeft aria-hidden="true" size={15} strokeWidth={2} /> {room ? `Back to ${room.label.toLowerCase()}` : "Whole heart"}
+          {selected && section && (
+            <nav className="ux-crumbs" aria-label="Position in the heart">
+              <button type="button" className="ux-ctl" onClick={wholeHeart}>
+                Whole heart
               </button>
-            )}
-            {room && !inspectedId && (
-              <>
-                <div className="ux-inside ux-inside--rooms" role="group" aria-label="Chamber">
-                  {INTERIOR.map((r) => (
-                    <button key={r.id} type="button" aria-pressed={r.id === room.id} data-room={r.id} onClick={() => openChamber(r.id)}>
-                      {r.label}
-                    </button>
-                  ))}
-                  <button type="button" onClick={leaveInside} aria-label="Back to the whole heart" title="Back to the whole heart">
-                    <X aria-hidden="true" size={14} />
-                  </button>
-                </div>
-                <div className="ux-inside ux-inside--parts" role="group" aria-label="Show">
-                  <button type="button" aria-pressed={!roomPart} data-part="all" onClick={() => openChamber(room.id)}>
-                    Everything
-                  </button>
-                  {room.parts.map((p) => (
-                    <button key={p.id} type="button" aria-pressed={roomPart?.id === p.id} data-part={p.id} onClick={() => openChamber(room.id, p.id)}>
-                      {p.label}
-                    </button>
-                  ))}
-                </div>
-              </>
-            )}
-            {cut && !inspectedId && !unseen && <p className="ux-stage-chip">{CUTS.find((c) => c.id === cut)!.label} cut</p>}
+              <span className="ux-crumb-group">
+                <i aria-hidden="true">/</i> {section.label}
+              </span>
+              <strong aria-current="true">
+                <i aria-hidden="true">/</i> {shortName(selected)}
+              </strong>
+            </nav>
+          )}
+          <p className="ux-badge">Composite model · BodyParts3D + constructed</p>
+        </div>
+
+        <div className="ux-bottom">
+          {selected && unseen && (
+            <div className="ux-notice" role="status" data-testid="ux-unseen">
+              <p>
+                <strong>{shortName(selected)}</strong>{" "}
+                {state === "unavailable" ? "is outside this view." : plane ? "is not visible in this view." : "is hidden from this angle."}
+              </p>
+              {reachable && (
+                <button type="button" className="ux-ctl" onClick={() => goTo(selected.id)}>
+                  Show it
+                </button>
+              )}
+              <button type="button" className="ux-ctl" onClick={() => isolate(selected.id)}>
+                Isolate it
+              </button>
+            </div>
+          )}
+          {mode === "inside" && (
+            <div className="ux-planes" role="group" aria-label="Chamber">
+              {INTERIOR.map((r) => (
+                <button
+                  key={r.id}
+                  type="button"
+                  aria-pressed={r.id === room}
+                  data-room={r.id}
+                  onClick={() => {
+                    select(r.id);
+                    open(`inside-${r.id}`);
+                    fly(null);
+                  }}
+                >
+                  {r.label}
+                </button>
+              ))}
+            </div>
+          )}
+          {mode === "cut" && (
+            <div className="ux-planes" role="group" aria-label="Cut">
+              {CUTS.map((c) => (
+                <button key={c.id} type="button" aria-pressed={c.id === plane} data-cut={c.id} title={c.text} onClick={() => open(c.id)}>
+                  {c.label}
+                </button>
+              ))}
+            </div>
+          )}
+          <p className="ux-hint">
+            Drag to turn · <span className="ux-mouse">scroll</span>
+            <span className="ux-touch">pinch</span> to zoom
+          </p>
+          <div className="ux-modes" role="group" aria-label="View">
+            {MODES.map((m) => (
+              <button key={m.id} type="button" aria-pressed={mode === m.id} data-mode={m.id} onClick={() => chooseMode(m.id)}>
+                {m.label}
+              </button>
+            ))}
+          </div>
+          <div className="ux-zoom" role="group" aria-label="Camera">
+            <button type="button" className="ux-ctl" onClick={() => viewer.current?.zoom(1)} aria-label="Zoom in" title="Zoom in">
+              <Plus aria-hidden="true" size={18} />
+            </button>
+            <button type="button" className="ux-ctl" onClick={() => viewer.current?.zoom(-1)} aria-label="Zoom out" title="Zoom out">
+              <Minus aria-hidden="true" size={18} />
+            </button>
+            <button type="button" className="ux-ctl" onClick={() => viewer.current?.resetView()} aria-label="Reset view" title="Reset view">
+              <RotateCcw aria-hidden="true" size={18} />
+            </button>
             {fullscreenSupported && (
               <button
                 type="button"
-                className="ux-full"
+                className="ux-ctl"
                 onClick={toggleFullscreen}
                 aria-label={fullscreen ? "Exit full screen" : "Full screen"}
                 title={fullscreen ? "Exit full screen" : "Full screen"}
               >
-                {fullscreen ? <Shrink aria-hidden="true" size={16} /> : <Expand aria-hidden="true" size={16} />}
+                {fullscreen ? <Minimize aria-hidden="true" size={18} /> : <Maximize aria-hidden="true" size={18} />}
               </button>
             )}
           </div>
-
-          <div className="ux-tools" ref={toolsRef} role="group" aria-label="View tools">
-            <button type="button" onClick={() => viewer.current?.turn?.(TURN_DEGREES)} title="Turn the heart. You can also drag it.">
-              <RotateCw aria-hidden="true" /> <span>Rotate</span>
-            </button>
-            <div className="ux-zoom" role="group" aria-label="Zoom">
-              <button type="button" onClick={() => viewer.current?.zoom(1)} aria-label="Zoom in" title="Zoom in">
-                <Plus aria-hidden="true" />
-              </button>
-              <button type="button" onClick={() => viewer.current?.zoom(-1)} aria-label="Zoom out" title="Zoom out">
-                <Minus aria-hidden="true" />
-              </button>
-              <span aria-hidden="true">Zoom</span>
-            </div>
-            <button
-              type="button"
-              aria-pressed={!!inspectedId}
-              disabled={!selectedId}
-              onClick={() => (inspectedId ? exitIsolate() : isolate(selectedId))}
-              title={selected ? `Isolate: ${shortName(selected)}` : "Select a structure first"}
-              data-testid="ux-isolate"
-            >
-              <Box aria-hidden="true" /> <span>Isolate</span>
-            </button>
-            <div className="ux-tool">
-              <button type="button" aria-expanded={popover === "cut"} data-on={!!cut} onClick={() => setPopover(popover === "cut" ? null : "cut")}>
-                <Scissors aria-hidden="true" /> <span>Cut</span>
-              </button>
-              {popover === "cut" && (
-                <div className="ux-pop" role="group" aria-label="Cross-section">
-                  <h2>Cross-section</h2>
-                  {CUTS.map((c) => (
-                    <button key={c.id} type="button" aria-pressed={cut === c.id} data-cut={c.id} onClick={() => showCut(cut === c.id ? null : c.id)}>
-                      <strong>{c.label}</strong>
-                      <small>{c.text}</small>
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-            <div className="ux-tool">
-              <button type="button" aria-expanded={popover === "layers"} onClick={() => setPopover(popover === "layers" ? null : "layers")}>
-                <Layers aria-hidden="true" /> <span>Layers</span>
-              </button>
-              {popover === "layers" && (
-                <div className="ux-pop" role="group" aria-label="Layers">
-                  <h2>Show on the heart</h2>
-                  {LAYER_DEFS.map((l) => (
-                    <label key={l.id}>
-                      <input
-                        type="checkbox"
-                        checked={layers[l.id]}
-                        data-testid={`ux-layer-${l.id}`}
-                        onChange={(e) => setLayers((now) => ({ ...now, [l.id]: e.target.checked }))}
-                      />
-                      <span>
-                        {l.label}
-                        {l.note && <small>{l.note}</small>}
-                      </span>
-                    </label>
-                  ))}
-                </div>
-              )}
-            </div>
-            <button type="button" onClick={reset}>
-              <RotateCcw aria-hidden="true" /> <span>Reset</span>
-            </button>
-          </div>
-
-          <div className="ux-modes" role="group" aria-label="View mode">
-            {MODES.map((m) => {
-              const Icon = MODE_ICONS[m.id];
-              return (
-                <button
-                  key={m.id}
-                  type="button"
-                  aria-pressed={m.soon ? undefined : mode === m.id}
-                  aria-disabled={m.soon ? true : undefined}
-                  data-mode={m.id}
-                  onClick={() => chooseMode(m.id)}
-                >
-                  <Icon aria-hidden="true" size={19} strokeWidth={1.6} />
-                  <span>
-                    {m.label}
-                    {m.soon && <small>Coming soon</small>}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </section>
-
-        <section className="ux-info" aria-label="Structure information">
-          {selected ? <StructureInfo key={selected.id} s={selected} onPick={pick} onShare={share} /> : <HeartInfo />}
-        </section>
-      </div>
-
-      <section className="ux-cards" aria-label="Learn more">
-        {LEARN_CARDS.map((c) => (
-          <button key={c.id} type="button" className="ux-learn" aria-disabled={c.soon ? true : undefined} data-card={c.id} onClick={() => openCard(c)}>
-            {/* eslint-disable-next-line @next/next/no-img-element -- small static renders of this model */}
-            <img src={cardImageOf(c.id)} alt="" width={116} height={100} />
-            <span>
-              <strong>{c.title}</strong>
-              <span>{c.text}</span>
-              {c.soon && <em>Coming soon</em>}
-            </span>
-            {!c.soon && (
-              <i aria-hidden="true">
-                <ArrowRight size={16} />
-              </i>
-            )}
-          </button>
-        ))}
+        </div>
       </section>
 
-      <footer className="ux-credit">
-        <p>
-          <strong>Educational composite model</strong>, not your heart and not a diagnosis. Shape from BodyParts3D, © The Database Center for Life Science,{" "}
-          <a href={MANIFEST.sources[0].licenseUrl ?? MANIFEST.sources[0].metadata} target="_blank" rel="noreferrer">
-            CC BY 4.0
-          </a>
-          ; modified for CardioVanta. Parts BodyParts3D does not contain were modelled from cited descriptions and are marked constructed. Not
-          reviewed by an anatomy expert.
-        </p>
-      </footer>
+      <section className="ux-info" aria-label="Structure information" data-open={sheetOpen}>
+        <button type="button" className="ux-sheet-btn" aria-expanded={sheetOpen} onClick={() => setSheetOpen((now) => !now)}>
+          {sheetOpen ? "Show the heart" : "Show details"} <ChevronUp aria-hidden="true" size={18} />
+        </button>
+        {selected ? (
+          <StructureInfo
+            key={selected.id}
+            s={selected}
+            isolated={inspectedId === selected.id}
+            onShowInside={
+              viewOf(selected.id)
+                ? () => {
+                    showInside(selected.id);
+                    setSheetOpen(false);
+                  }
+                : undefined
+            }
+            onIsolate={() => {
+              if (inspectedId) exitIsolate();
+              else isolate(selected.id);
+              setSheetOpen(false);
+            }}
+            onGo={goTo}
+          />
+        ) : (
+          <HeartInfo />
+        )}
+      </section>
 
-      {note && (
-        <p className="ux-toast" role="status">
-          <Info aria-hidden="true" size={16} /> {note}
-          <button type="button" onClick={() => setNote(null)} aria-label="Dismiss">
-            <X aria-hidden="true" size={14} />
-          </button>
-        </p>
-      )}
       <p className="sr-only" role="status" aria-live="polite">
         {announcement}
       </p>

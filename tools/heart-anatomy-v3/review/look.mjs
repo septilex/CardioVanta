@@ -8,8 +8,8 @@ const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_CORE 
 const [out, base = "http://127.0.0.1:3420", only] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
 
-const inside = (room) => ['[data-mode="internal"]', `[data-room="${room}"]`];
-const cut = (plane) => [".ux-tools button[aria-expanded]:has-text('Cut')", `[data-cut="${plane}"]`];
+const inside = (room) => ['[data-mode="inside"]', `[data-room="${room}"]`];
+const cut = (plane) => ['[data-mode="cut"]', `[data-cut="${plane}"]`];
 const VIEWS = {
   front: [],
   "internal-left-ventricle": inside("left-ventricle"),
@@ -45,7 +45,6 @@ for (const [device, options] of Object.entries(DEVICES)) {
     await page.waitForFunction(() => ["ready", "error"].includes(document.querySelector(".ux-viewport")?.dataset.viewerState), null, { timeout: 180000 });
     await rest(page);
     for (const selector of clicks) await page.click(selector);
-    if (view.startsWith("cut-")) await page.click(".ux-tools button[aria-expanded=true]"); // closes the cut menu
     if (clicks.length) await page.waitForTimeout(400);
     await rest(page);
     // The dev-server badge is not part of the page.

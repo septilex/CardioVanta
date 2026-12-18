@@ -130,6 +130,15 @@ describe('selection outline size', () => {
     expect(g).toBeGreaterThanOrEqual(b);
     expect(SELECTION.outline.opacity).toBeLessThanOrEqual(1);
   });
+
+  it('is burgundy, about 2 px wide and smoothed on the light page, with only a slight tint', () => {
+    expect(SELECTION.lightColour).toEqual([122, 30, 46]);
+    const width = SELECTION.outline.widthCssPx * SELECTION.lightWidth;
+    expect(width).toBeCloseTo(2, 0);
+    // The blurred mask tells distances apart only up to about 1.25 standard deviations; the line must end before that.
+    expect(SELECTION.lightSmoothing * 1.25).toBeGreaterThan(width / 2 + 1);
+    expect(Math.max(...SELECTION.lightGlow)).toBeLessThan(0.1);
+  });
 });
 
 describe('outline rectangle (zoom and viewport)', () => {

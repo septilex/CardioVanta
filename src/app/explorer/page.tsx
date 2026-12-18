@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
 import { RouteTransition } from "../../components/motion/RouteTransition";
 import { AppShell } from "../../components/shell/AppNav";
 import { UnifiedExplorer } from "./unified/UnifiedExplorer";
@@ -17,7 +19,22 @@ export const metadata: Metadata = {
 export default function ExplorerPage() {
   return (
     <RouteTransition>
-      <AppShell>
+      <AppShell
+        brand={
+          <p className="ux-brand">
+            <Image src="/brand/cardiovanta-icon-transparent.webp" alt="" width={26} height={28} />
+            <strong>CardioVanta</strong>
+            <span aria-hidden="true">/</span>
+            <strong>Heart Explorer</strong>
+            <small>Explore the human heart in 3D</small>
+          </p>
+        }
+        actions={
+          <Link href="/assessment" className="cv-btn cv-btn--primary">
+            Start assessment
+          </Link>
+        }
+      >
         <main className="ux-main">
           <UnifiedExplorer />
         </main>

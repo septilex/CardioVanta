@@ -493,7 +493,16 @@ export class HeartViewerEngine implements HeartViewer {
    */
   focus(id: string): void {
     const part = this.parts.get(id);
-    if (!part || !this.controls || !this.bounds || this.inspectedId || this.fourChamber) return;
+    if (!part || !this.controls || !this.bounds || this.inspectedId) return;
+    if (this.fourChamber) {
+      // In an opened view the camera keeps that view's own direction, where the cut has cleared the way.
+      const view = this.cutPose(this.cutFrame());
+      const direction = new Vector3().setFromSpherical(view.spherical).normalize();
+      const close = framePose(part.sphere.center, Math.max(part.sphere.radius * 1.8, this.bounds.radius * 0.3), direction, FOV, this.camera.aspect, 1);
+      this.moveCamera(close.spherical.radius < view.spherical.radius ? close : view, DIRECTOR.inspectMs);
+      this.requestRender();
+      return;
+    }
     const current = this.viewDirection().normalize();
     const side = part.sphere.center.clone().sub(this.bounds.center);
     const direction = side.lengthSq() > 1e-10 ? side.normalize().multiplyScalar(0.7).add(current.multiplyScalar(0.3)) : current;
@@ -511,7 +520,9 @@ export class HeartViewerEngine implements HeartViewer {
       ? this.sectionTarget !== null
         ? this.sectionPose(part)
         : this.framing(part, HOME_DIRECTION)
-      : this.homePose();
+      : this.fourChamber
+        ? this.cutPose(this.cutFrame())
+        : this.homePose();
     if (!this.controls || !pose) return;
     this.moveCamera(pose, DIRECTOR.resetMs);
     this.requestRender();
@@ -1419,10 +1430,12 @@ export class HeartViewerEngine implements HeartViewer {
     const rect = outlineRect(bounds, width, height, radius + 1);
     if (!rect) return;
     this.outline ??= new SelectionOutline();
-    if (this.options.stage === "light") this.outline.setColour(this.inspectedId ? SELECTION.lightIsolated : SELECTION.outline.colour);
+    if (this.options.stage === "light") this.outline.setColour(SELECTION.lightColour);
     const opacity = SELECTION.outline.opacity * part.selected;
     const tolerance = SELECTION.outline.depthToleranceMm / 1000; // the model is in metres
-    this.outline.render(renderer, this.camera, part.group, part.idMaterial, rect, outlineWidthPx(ratio) * (this.options.stage === "light" ? SELECTION.lightWidth : 1), radius, opacity, tolerance);
+    const broad = part.structure.category === "chamber" || part.structure.category === "great-vessel" || part.structure.category === "septum";
+    const smoothing = this.options.stage === "light" && broad ? SELECTION.lightSmoothing * ratio : 0;
+    this.outline.render(renderer, this.camera, part.group, part.idMaterial, rect, outlineWidthPx(ratio) * (this.options.stage === "light" ? SELECTION.lightWidth : 1), radius, opacity, tolerance, smoothing);
   }
 
   /** The ground shadow belongs to the whole heart seen from about level; it fades out everywhere else. */
@@ -1835,8 +1848,12 @@ export class HeartViewerEngine implements HeartViewer {
       const e = event as PointerEvent;
       if (e.buttons !== 0 || e.pointerType !== "mouse" || e.timeStamp - hoverAt < 50) return;
       hoverAt = e.timeStamp;
-      canvas.style.cursor = this.hit(e.clientX, e.clientY) ? "pointer" : "grab";
+      const hit = this.hit(e.clientX, e.clientY);
+      canvas.style.cursor = hit ? "pointer" : "grab";
+      const rect = canvas.getBoundingClientRect();
+      this.options.callbacks.onHover?.(structureOf(hit), e.clientX - rect.left, e.clientY - rect.top);
     });
+    for (const type of ["pointerleave", "pointerdown"]) this.listen(canvas, type, () => this.options.callbacks.onHover?.(null, 0, 0));
   }
 
   /** What a click at this client position hits, using the same rectangle and ray as the label anchors. */

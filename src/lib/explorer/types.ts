@@ -229,6 +229,8 @@ export interface ViewerCallbacks {
   onBeat?(beat: BeatState): void;
   /** The view started moving (true) or came to rest (false); labels placed with HeartViewer.locate wait for rest. */
   onView?(moving: boolean): void;
+  /** The structure under a resting mouse pointer (null: none), with the pointer's position in the viewport. */
+  onHover?(id: string | null, x: number, y: number): void;
 }
 
 /** Where a structure shows on screen at rest (HeartViewer.locate): a pixel that shows it, in CSS px of the viewport. */

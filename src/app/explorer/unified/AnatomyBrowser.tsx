@@ -1,10 +1,9 @@
 "use client";
 
-import { ChevronDown, Layers, Search } from "lucide-react";
+import { Minus, Plus, Search, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { AnatomyStructure } from "../../../lib/explorer/types";
-import { CATEGORY_NAMES, SECTIONS, STRUCTURES, groupStructures, shortName, type SectionId } from "./content";
-import { SECTION_ICONS } from "./icons";
+import { CATEGORY_NAMES, MANIFEST, SECTIONS, STRUCTURES, groupStructures, shortName, type SectionId } from "./content";
 
 /** On equal text matches, the structures a learner most likely means come first. */
 const CATEGORY_RANK: Record<string, number> = { chamber: 0, valve: 1, "great-vessel": 2, septum: 3, "coronary-artery": 4, internal: 5, conduction: 6, "cardiac-vein": 7, fibrous: 8, pericardium: 9, fat: 10 };
@@ -24,17 +23,21 @@ function matches(query: string): AnatomyStructure[] {
     .map((m) => m.s);
 }
 
-/** Every structure of the heart, by category, with a search over all of them. */
+/** The structure tree: every structure of the heart by group, with a search over all of them. A drawer on narrower windows. */
 export function AnatomyBrowser({
   open,
   onOpen,
   selectedId,
   onPick,
+  drawerOpen,
+  onClose,
 }: {
   open: SectionId | null;
   onOpen(id: SectionId | null): void;
   selectedId: string | null;
   onPick(id: string): void;
+  drawerOpen: boolean;
+  onClose(): void;
 }) {
   const [query, setQuery] = useState("");
   const results = useMemo(() => matches(query), [query]);
@@ -60,24 +63,28 @@ export function AnatomyBrowser({
   );
 
   return (
-    <aside className="ux-browser" aria-label="Heart Anatomy">
-      <h2>
-        <Layers aria-hidden="true" size={20} strokeWidth={1.6} /> Heart Anatomy
-      </h2>
+    <aside id="ux-tree" className="ux-browser" aria-label="Structures" data-open={drawerOpen}>
       <div className="ux-search">
         <Search aria-hidden="true" size={17} strokeWidth={1.75} />
         <input
           type="search"
-          placeholder="Search heart anatomy…"
-          aria-label="Search heart anatomy"
+          placeholder="Find a structure"
+          aria-label="Find a structure"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter" && results[0]) onPick(results[0].id);
-            if (e.key === "Escape") setQuery("");
+            if (e.key === "Escape" && query) {
+              e.preventDefault();
+              e.nativeEvent.stopImmediatePropagation();
+              setQuery("");
+            }
           }}
           data-testid="ux-search"
         />
+        <button type="button" className="ux-ctl ux-drawer-close" onClick={onClose} aria-label="Close the structure list">
+          <X aria-hidden="true" size={18} />
+        </button>
       </div>
       <div className="ux-browser-list" ref={listRef}>
         {searching ? (
@@ -89,7 +96,6 @@ export function AnatomyBrowser({
           </>
         ) : (
           SECTIONS.map((section) => {
-            const Icon = SECTION_ICONS[section.id];
             const isOpen = open === section.id;
             return (
               <div key={section.id} data-section={section.id}>
@@ -100,9 +106,8 @@ export function AnatomyBrowser({
                   aria-controls={`ux-cat-${section.id}`}
                   onClick={() => onOpen(isOpen ? null : section.id)}
                 >
-                  <Icon aria-hidden="true" size={19} strokeWidth={1.6} />
                   <span>{section.label}</span>
-                  <ChevronDown aria-hidden="true" size={17} />
+                  {isOpen ? <Minus aria-hidden="true" size={14} /> : <Plus aria-hidden="true" size={14} />}
                 </button>
                 <div id={`ux-cat-${section.id}`} className="ux-cat-body" hidden={!isOpen}>
                   {section.groups.map((g) => (
@@ -111,13 +116,19 @@ export function AnatomyBrowser({
                       <ul className="ux-items">{groupStructures(g.category).map(item)}</ul>
                     </div>
                   ))}
-                  {section.soon && <p className="ux-cat-soon">{section.soon}: coming soon.</p>}
                 </div>
               </div>
             );
           })
         )}
       </div>
+      <p className="ux-credit">
+        Educational composite model. Shape from BodyParts3D (
+        <a href={MANIFEST.sources[0].licenseUrl ?? MANIFEST.sources[0].metadata} target="_blank" rel="noreferrer">
+          CC BY 4.0
+        </a>
+        ); some parts constructed from cited sources. Not your heart and not a diagnosis.
+      </p>
     </aside>
   );
 }
