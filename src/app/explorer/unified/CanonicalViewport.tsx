@@ -201,10 +201,11 @@ export default function CanonicalViewport({ selectedId, inspectedId, cut, layers
     else viewerRef.current?.resetView();
   }, [flight]);
 
-  // Labels are measured when the view comes to rest, and again when what is shown changes.
+  // Labels are measured when the view comes to rest, and again when what is shown changes. Measuring reads pixels back,
+  // so it waits a frame: most changes start a movement, which cancels it here and is measured once it is over.
   useEffect(() => {
     if (state !== "ready" || moving) return;
-    const frame = requestAnimationFrame(relabel);
+    let frame = requestAnimationFrame(() => (frame = requestAnimationFrame(relabel)));
     return () => cancelAnimationFrame(frame);
   }, [state, moving, relabel, cut, layers, inspectedId, selectedId]);
 
