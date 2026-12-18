@@ -260,6 +260,8 @@ export interface ViewerOptions {
   animated?: boolean;
   /** The model's own long axis and cut planes (anatomy v3); default: the HRA frame (lvSection.ts, realism/cuts.ts). */
   frame?: ModelFrame;
+  /** What was measured about this model that lets the viewer leave work out (heart-anatomy-v3.drawing.json). */
+  drawing?: { openPieces: readonly string[]; neverOutside: readonly string[] };
   structures: AnatomyStructure[];
   /** The page behind the heart: "light" brightens the heart a little and dims unselected parts less. Default dark. */
   stage?: "dark" | "light";
