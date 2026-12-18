@@ -62,8 +62,39 @@ const seen = await page.evaluate(async (ids) => {
     }
   return [...seen];
 }, ids);
-await b.close();
 // The pericardium is its own layer around the heart: hidden in this measurement, but outside when it is shown.
-const never = M.structures.filter((s) => s.category !== "pericardium" && !seen.includes(s.id)).map((s) => s.id);
+const unseen = M.structures.filter((s) => s.category !== "pericardium" && !seen.includes(s.id)).map((s) => s.id);
+// A part nobody sees can still keep light or shadow off one that is seen. Those that change any pixel are drawn after all.
+const felt = await page.evaluate(async (unseen) => {
+  const v = window.__hxReview, gl = v.renderer.getContext(), skip = v.skipOutside, felt = new Set();
+  v.setLayer("conduction", false);
+  const { center, radius } = v.bounds;
+  const home = v.camera.position.distanceTo(center);
+  const draw = (ids) => {
+    skip.clear();
+    for (const id of ids) skip.add(id);
+    v.shadowDrawn = "";
+    v.stepParts(16);
+    v.draw();
+    const px = new Uint8Array(gl.drawingBufferWidth * gl.drawingBufferHeight * 4);
+    gl.readPixels(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    return px;
+  };
+  const same = (a, c) => a.every((value, i) => Math.abs(value - c[i]) <= 2);
+  for (const distance of [home, radius * 1.3])
+    for (let i = 0; i < 720; i++) {
+      const y = 1 - (2 * (i + 0.5)) / 720, r = Math.sqrt(1 - y * y), a = i * 2.399963;
+      v.camera.position.set(center.x + distance * r * Math.cos(a), center.y + distance * y, center.z + distance * r * Math.sin(a));
+      v.camera.lookAt(center);
+      v.camera.updateMatrixWorld();
+      const all = draw([]);
+      if (same(draw(unseen.filter((id) => !felt.has(id))), all)) continue;
+      for (const id of unseen) if (!felt.has(id) && !same(draw([id]), all)) felt.add(id);
+    }
+  return [...felt];
+}, unseen);
+await b.close();
+console.log("unseen, but change the light on what is seen:", felt.join(", "));
+const never = unseen.filter((id) => !felt.includes(id));
 console.log(never.length, "never seen from outside:", never.join(", "));
 writeFileSync(new URL("heart-anatomy-v3.drawing.json", content), JSON.stringify({ method: "tools/heart-anatomy-v3/explorer/drawing.mjs", model: M.asset.sha256, openPieces: open.map(([id]) => id), neverOutside: never }, null, 1) + "\n");

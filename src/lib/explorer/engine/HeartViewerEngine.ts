@@ -299,6 +299,10 @@ export class HeartViewerEngine implements HeartViewer {
   private axisToApex = new Vector3(...longAxisToApex());
   /** The model's long axis and cut planes (anatomy v3 carries its own; otherwise the HRA frame). */
   private readonly modelFrame: ModelFrame;
+  /** Structures no view of the whole, uncut heart shows (ViewerOptions.drawing); a selected one is drawn all the same. */
+  private readonly skipOutside: Set<string>;
+  /** What the shadow map was last drawn for (shadowKey). */
+  private shadowDrawn = "";
   /** False for a static realism-style model (anatomy v3): no beat, valve motion or flow. */
   private readonly animated: boolean;
   /** Where the section plane rests when it cuts nothing (mm from the apex). */
@@ -327,6 +331,7 @@ export class HeartViewerEngine implements HeartViewer {
     this.options = options;
     this.modelFrame = options.frame ?? HRA_FRAME;
     this.animated = options.animated ?? true;
+    this.skipOutside = new Set(options.drawing?.neverOutside);
     this.studio = options.variant === "realism" && options.stage === "light";
     this.sectionOffMm = this.modelFrame.extentMm + 2;
     this.sectionNow = this.sectionOffMm;
@@ -1668,6 +1673,7 @@ export class HeartViewerEngine implements HeartViewer {
     };
     let moving = false;
     let ghosted = 0;
+    let fading = false;
     // The walls turn see-through while flow is shown on the whole heart (not while inspecting or sectioned).
     const wholeHeart = !!this.flow && !this.inspectedId && this.sectionTarget === null && !this.fourChamber;
     let m0: boolean;
@@ -1694,6 +1700,7 @@ export class HeartViewerEngine implements HeartViewer {
       [part.ghost, m] = settle(part.ghost, wantGhost, ghostBlend);
       moving ||= m;
       if (part.ghost === 1) ghosted += 1;
+      fading ||= part.ghost > 0;
       // The selected structure keeps its own colour (no added glow); the others move toward their dimmed colour.
       part.material.color.copy(part.base).lerp(part.muted, part.dimmed);
       // On a light page an ivory outline cannot carry the selection alone: the structure also warms a little. Not while
@@ -1710,6 +1717,14 @@ export class HeartViewerEngine implements HeartViewer {
     // What a whole-heart cut has removed completely is not drawn at all (applyGhost shows every mesh again each frame).
     if (this.cut?.isActive && this.options.variant === "realism") {
       for (const mesh of this.pickables) if (this.cut.sideOf(mesh) < 0) mesh.visible = false;
+    }
+    // Seen whole from outside (no cut, nothing faded or switched off), the heart hides these completely.
+    const whole = !this.cut?.isActive && !fading && !this.hiddenCategories.has("fat") && !this.hiddenCategories.has("coronary-artery");
+    if (whole) {
+      for (const id of this.skipOutside) {
+        const part = this.parts.get(id);
+        if (part && id !== this.selectedId && part.selected === 0) for (const mesh of part.group.children) mesh.visible = false;
+      }
     }
     // Flow particles belong to the whole-heart view: an inspection (and its section) shows the structure alone.
     if (this.flow) this.flow.group.visible = !this.inspectedId && !this.cut?.isActive;
@@ -1879,8 +1894,23 @@ export class HeartViewerEngine implements HeartViewer {
   private draw() {
     this.aimKeyLight();
     this.stepGround();
+    if (this.studio) {
+      // A static heart: while only the zoom or colours change, the shadow map of the last frame is still right.
+      const key = this.shadowKey();
+      this.renderer!.shadowMap.autoUpdate = false;
+      this.renderer!.shadowMap.needsUpdate = key !== this.shadowDrawn;
+      this.shadowDrawn = key;
+    }
     this.renderer!.render(this.scene, this.camera);
     this.renderOutline();
+  }
+
+  /** Everything the shadow map depends on: the light (it turns with the camera), the cut, and what casts a shadow. */
+  private shadowKey(): string {
+    const { x, y, z, w } = this.camera.quaternion;
+    const { normal, constant } = this.cut?.plane ?? { normal: new Vector3(), constant: 0 };
+    const casting = this.pickables.map((mesh) => (mesh.castShadow && mesh.visible && mesh.parent?.visible !== false ? 1 : 0)).join("");
+    return [x, y, z, w, normal.x, normal.y, normal.z, constant, casting].join();
   }
 
   /** Flow particle sizes are in metres: pixels per metre at unit distance for the current drawing buffer. */
