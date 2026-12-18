@@ -183,8 +183,8 @@ The live assessment interface requires all 13 inputs before generating an analys
 | `exang` | Exercise-Induced Angina | Choice | No, Yes |
 | `oldpeak` | ST Depression Induced by Exercise | Numeric | mm, as labelled in the form |
 | `slope` | Slope of Peak Exercise ST Segment | Choice | Upsloping, Flat, Downsloping |
-| `ca` | Number of Major Vessels | Choice | 0, 1, 2, 3, 4 |
-| `thal` | Thallium Stress Test | Choice | Unknown, Normal, Fixed Defect, Reversible Defect |
+| `ca` | Number of Major Vessels | Choice | 0, 1, 2, 3 |
+| `thal` | Thallium Stress Test | Choice | Normal, Fixed Defect, Reversible Defect |
 
 **Schema details to verify:** how each UI choice maps to its encoded model value; the exact order expected by the model; numeric bounds; treatment of unknown or missing categorical values; and the API error returned for incomplete or invalid payloads. The form's helper text is not, by itself, a backend validation specification.
 

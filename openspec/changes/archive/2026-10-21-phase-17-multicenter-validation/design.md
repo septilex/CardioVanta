@@ -179,7 +179,7 @@ Evaluation uses a 3-fold LOCO procedure across the 736 patients:
 ### 7. Provenance, Licensing & Clinical Scope
 
 - **Attribution**: UCI Machine Learning Repository Heart Disease Dataset:
-  *Janosi, A., Steinbrunn, W., Pfisterer, M., & Detrano, R. (1988). Heart Disease. UCI Machine Learning Repository. DOI: 10.24432/C56327.*
+  *Janosi, A., Steinbrunn, W., Pfisterer, M., & Detrano, R. (1988). Heart Disease. UCI Machine Learning Repository. DOI: 10.24432/C52P4X.*
 - **Licensing Compliance**: Full compliance with the Creative Commons Attribution 4.0 International (CC BY 4.0) license.
 - **Regulatory & Clinical Disclaimer**: Open-source license compliance governs copyright and intellectual property distribution only; it does **not** constitute, imply, or substitute for clinical validation, ethical clearance, medical device certification, or regulatory approval (e.g. FDA 510(k), CE mark, SaMD) for clinical use.
 

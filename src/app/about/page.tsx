@@ -43,7 +43,7 @@ const FLOW: { title: string; body: ReactNode }[] = [
     title: "Machine-learning model",
     body: (
       <>
-        Model <code>cardiovanta-lr13</code> 1.0.0: class-balanced logistic regression. The registry verifies every file&apos;s
+        Model <code>cardiovanta-lr13</code> 1.1.1: class-balanced logistic regression. The registry verifies every file&apos;s
         SHA-256 before loading it.
       </>
     ),
@@ -52,8 +52,8 @@ const FLOW: { title: string; body: ReactNode }[] = [
     title: "Probability estimation",
     body: (
       <>
-        Five sigmoid-calibrated members are averaged into the probability of significant obstructive coronary artery
-        disease, read from the disease label the model declares.
+        One sigmoid calibration turns the model&apos;s score into the probability of significant obstructive coronary
+        artery disease, read from the disease label the model declares.
       </>
     ),
   },

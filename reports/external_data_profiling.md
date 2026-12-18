@@ -3,7 +3,7 @@
 ## 1. Executive Summary & Provenance Verification
 
 - **Dataset**: UCI Heart Disease (UCI Machine Learning Repository ID: 45)
-- **DOI**: [10.24432/C56327](https://doi.org/10.24432/C56327)
+- **DOI**: [10.24432/C52P4X](https://doi.org/10.24432/C52P4X)
 - **License**: [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/) (`CC-BY-4.0`)
 - **Curator**: David W. Aha, July 1988
 
@@ -11,7 +11,7 @@
 > **Regulatory & Clinical Disclaimer**: Open-source licensing compliance governs copyright and distribution only. It does NOT constitute, imply, or substitute for clinical validation, ethical clearance, medical device certification, or regulatory approval (such as FDA 510(k), CE mark, or SaMD classification) for clinical, diagnostic, or therapeutic patient care.
 
 ### Formal Citation Attribution
-1. **Janosi, A., Steinbrunn, W., Pfisterer, M., & Detrano, R. (1988).** *Heart Disease.* UCI Machine Learning Repository. https://doi.org/10.24432/C56327
+1. **Janosi, A., Steinbrunn, W., Pfisterer, M., & Detrano, R. (1988).** *Heart Disease.* UCI Machine Learning Repository. https://doi.org/10.24432/C52P4X
 2. **Detrano, R., Janosi, A., Steinbrunn, W., Pfisterer, M., Schmid, J., Sandhu, S., Guppy, K., Lee, S., & Froelicher, V. (1989).** *International application of a new probability algorithm for the diagnosis of coronary artery disease.* American Journal of Cardiology, 64(5), 304–310.
 
 ## 2. Cryptographic Integrity & File Manifest

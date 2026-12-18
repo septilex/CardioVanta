@@ -133,7 +133,7 @@ const ERAS: { name: string; items: Milestone[] }[] = [
         status: "info",
         body: (
           <>
-            Found that the production recipe is under-confident (calibration slope about 1.29). Pooled out-of-fold
+            Found that the recipe of model 1.0.0 was under-confident (calibration slope about 1.29). Pooled out-of-fold
             calibration brought it to about 1.02 in 10 of 10 repeats; class weighting had no effect.
           </>
         ),
@@ -200,15 +200,26 @@ const ERAS: { name: string; items: Milestone[] }[] = [
       {
         date: "3 Nov 2026",
         title: "Production verification",
-        status: "open",
-        label: "Open blocker",
-        body: <>A read-only check confirmed that the live deployment still serves the inverted, pre-correction output.</>,
+        status: "info",
+        label: "Since resolved",
+        body: <>A read-only check found that the live deployment still served the inverted, pre-correction output.</>,
       },
       {
         date: "4 Nov 2026",
         title: "Prediction containment",
         status: "done",
-        body: <>Predictions are switched off by a committed setting until corrected serving code is verified in production.</>,
+        body: <>Predictions were switched off by a committed setting until corrected serving code was running in production.</>,
+      },
+      {
+        date: "11 Nov 2026",
+        title: "Predictions re-enabled",
+        status: "done",
+        body: (
+          <>
+            With the corrected serving code deployed, the setting was switched back on and is covered by tests that check
+            known probabilities (<code>d04f88c</code>).
+          </>
+        ),
       },
     ],
   },
@@ -271,10 +282,10 @@ const DOCS: { href: string; title: string; note: string }[] = [
   { href: "reports/r6_feature_codebook_resolution.md", title: "R6 Codebook resolution", note: "Unresolved feature codes" },
   { href: "reports/r7_unverified_feature_ablation.md", title: "R7 Unverified feature ablation", note: "Dependence on ca, thal, slope" },
   { href: "reports/phase17_multicenter_validation.md", title: "Phase 17 Multicenter validation", note: "Cross-cohort research" },
-  { href: "artifacts/models/cardiovanta-lr13/1.0.0/model_card.md", title: "Model card: cardiovanta-lr13 1.0.0", note: "The deployed model" },
+  { href: "artifacts/models/cardiovanta-lr13/1.0.0/model_card.md", title: "Model card: cardiovanta-lr13 1.0.0", note: "The first model, replaced by 1.1.1" },
   { href: "cardiovanta_ml/contracts/feature_schema.v2.json", title: "Clinical feature contract v2.1.0", note: "Inputs, codes and evidence levels" },
-  { href: "docs/reports/PRODUCTION_VERIFICATION_2026-11-03.md", title: "Production verification", note: "3 Nov 2026 blocker" },
-  { href: "docs/reports/PREDICTION_CONTAINMENT_2026-11-04.md", title: "Prediction containment", note: "Why predictions are paused" },
+  { href: "docs/reports/PRODUCTION_VERIFICATION_2026-11-03.md", title: "Production verification", note: "3 Nov 2026 check, since resolved" },
+  { href: "docs/reports/PREDICTION_CONTAINMENT_2026-11-04.md", title: "Prediction containment", note: "Why predictions were paused in November 2026" },
   { href: "docs/reports/CARDIOVANTA_ULTIMATE_MASTER_ENGINEERING_REPORT.md", title: "Master engineering report", note: "Full history and evidence levels" },
 ];
 
@@ -283,7 +294,7 @@ export default function ResearchPage() {
     <DocShell>
       <section className="doc-hero" aria-labelledby="research-title">
         <div className="doc-hero-inner">
-          <p className="doc-hero-eyebrow cv-rise" style={order(0)}>Research · model cardiovanta-lr13 1.0.0</p>
+          <p className="doc-hero-eyebrow cv-rise" style={order(0)}>Research · model cardiovanta-lr13 1.1.1</p>
           <h1 id="research-title" className="cv-rise" style={order(1)}>Research &amp; Evidence</h1>
           <p className="doc-hero-lede cv-rise" style={order(2)}>
             What CardioVanta has investigated, measured and established about its cardiovascular machine-learning
@@ -314,8 +325,8 @@ export default function ResearchPage() {
               <h3>Modelling approach</h3>
               <p>
                 L2-regularised logistic regression (C = 0.1, class-balanced) with scaled continuous inputs and one-hot
-                categorical inputs, sigmoid-calibrated as five averaged members. Fitted on 242 development rows of the
-                Kaggle redistribution of the UCI Cleveland data.
+                categorical inputs, and one sigmoid calibration fitted on pooled out-of-fold scores. Fitted on 242
+                development rows of the Kaggle redistribution of the UCI Cleveland data.
               </p>
             </article>
             <article className="doc-card">
@@ -424,9 +435,9 @@ export default function ResearchPage() {
             <article className="doc-card reveal">
               <h3>How the estimate is produced</h3>
               <p>
-                The 13 inputs are validated against the contract, transformed, and scored by five calibrated logistic
-                models whose probabilities are averaged. The disease-present label is declared in the model&apos;s
-                metadata, not assumed.
+                The 13 inputs are validated against the contract, transformed, and scored by one logistic regression. One
+                sigmoid calibration turns that score into the probability. The disease-present label is declared in the
+                model&apos;s metadata, not assumed.
               </p>
             </article>
             <article className="doc-card reveal">
@@ -478,15 +489,14 @@ export default function ResearchPage() {
               <span className="doc-tag is-open">Calibration</span>
               <h3>Calibration and generalisation</h3>
               <p>
-                The deployed recipe is under-confident (slope about 1.27). The confirmed fix is not yet in a released
-                model, and calibration on other populations is unknown.
+                The first model, 1.0.0, was under-confident (slope about 1.27). The confirmed fix has been served since
+                1.1.0 (slope about 1.00 on the development data). Calibration on other populations is unknown.
               </p>
             </article>
           </div>
           <div className="doc-callout reveal">
             <p>
               <strong>Not a diagnostic tool.</strong> CardioVanta must not be used to diagnose, treat or triage anyone.
-              Predictions are currently paused in deployment while the prediction service is verified.
             </p>
           </div>
         </section>
