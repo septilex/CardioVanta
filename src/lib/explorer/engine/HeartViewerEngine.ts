@@ -80,6 +80,13 @@ const CUT_FIT = 1.15;
 const KEY_ROTATE = Math.PI / 18;
 const ZOOM_STEP = 0.8;
 const MAX_PIXELS = 2_600_000;
+/**
+ * A graphics chip that cannot keep up draws a moving heart at a lower resolution, one step lower whenever the last
+ * PACE_FRAMES frames took longer than `slowMs` on average, one higher after a movement faster than `fastMs`. A heart at
+ * rest is always drawn at full resolution.
+ */
+const MOTION_SCALES = [1, 0.75, 0.55] as const;
+const PACE = { frames: 8, slowMs: 20, fastMs: 9 };
 const DAMPING = 0.12;
 /** How long after the last change of size the view still counts as being resized. */
 const RESIZE_SETTLE_MS = 150;
@@ -301,6 +308,11 @@ export class HeartViewerEngine implements HeartViewer {
   private readonly modelFrame: ModelFrame;
   /** Structures no view of the whole, uncut heart shows (ViewerOptions.drawing); a selected one is drawn all the same. */
   private readonly skipOutside: Set<string>;
+  /** The resolution of a moving heart (paceResolution). */
+  private inMotion = false;
+  private motionStep = 0;
+  private pace = { ms: 0, frames: 0 };
+  private paceMs = PACE.slowMs;
   /** What the shadow map was last drawn for (shadowKey). */
   private shadowDrawn = "";
   /** False for a static realism-style model (anatomy v3): no beat, valve motion or flow. */
@@ -1377,11 +1389,13 @@ export class HeartViewerEngine implements HeartViewer {
   private renderFrame(time: number) {
     this.frame = 0;
     this.perf?.begin();
-    const dt = this.lastTime ? Math.min(time - this.lastTime, 100) : 1000 / 60;
+    const frameMs = this.lastTime ? time - this.lastTime : 0;
+    const dt = frameMs ? Math.min(frameMs, 100) : 1000 / 60;
     this.lastTime = time;
     const resetting = this.stepCamera(time);
     const partsMoving = this.stepParts(dt);
     const camera = this.cameraRest!.step(dt, this.interacting, this.pixelsPerRadian());
+    this.paceResolution(resetting || camera === "moving", frameMs);
     this.draw();
     this.perf?.end();
     const resizing = performance.now() < this.resizingUntil;
@@ -1862,7 +1876,7 @@ export class HeartViewerEngine implements HeartViewer {
     const width = this.container.clientWidth;
     const height = this.container.clientHeight;
     if (!width || !height) return;
-    const ratio = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(MAX_PIXELS / (width * height)));
+    const ratio = this.pixelRatio(width, height);
     const aspect = width / height;
     if (renderer.getPixelRatio() === ratio && this.stageSize.x === width && this.stageSize.y === height) return;
     // A narrower or wider view (the side menu, the window) keeps the same part of the heart in it. A change of height
@@ -1879,6 +1893,35 @@ export class HeartViewerEngine implements HeartViewer {
     this.resizingUntil = performance.now() + RESIZE_SETTLE_MS;
     this.draw();
     this.requestRender();
+  }
+
+  private pixelRatio(width: number, height: number): number {
+    const full = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(MAX_PIXELS / (width * height)));
+    return this.inMotion ? full * MOTION_SCALES[this.motionStep] : full;
+  }
+
+  /** Called before a frame is drawn: picks the resolution for a moving or a resting heart (MOTION_SCALES). */
+  private paceResolution(moving: boolean, frameMs: number) {
+    if (!this.studio) return;
+    // One long gap (other work, not the speed of the drawing) counts as 100 ms at most: alone it does not tip the average.
+    if (moving && this.inMotion && frameMs > 0) {
+      this.pace.ms += Math.min(frameMs, 100);
+      this.pace.frames += 1;
+      if (this.pace.frames === PACE.frames) {
+        this.paceMs = this.pace.ms / PACE.frames;
+        this.pace = { ms: 0, frames: 0 };
+        if (this.paceMs > PACE.slowMs) this.motionStep = Math.min(this.motionStep + 1, MOTION_SCALES.length - 1);
+      }
+    }
+    if (moving !== this.inMotion) {
+      if (moving && this.paceMs < PACE.fastMs) this.motionStep = Math.max(this.motionStep - 1, 0);
+      this.pace = { ms: 0, frames: 0 };
+      this.inMotion = moving;
+    }
+    const ratio = this.pixelRatio(this.stageSize.x, this.stageSize.y);
+    if (this.renderer!.getPixelRatio() === ratio) return;
+    this.renderer!.setPixelRatio(ratio); // clears the canvas; the frame is drawn right after
+    this.updateFlowScale();
   }
 
   /** Moves the camera (and any move under way) along its line of sight, to `factor` times its distance. */
