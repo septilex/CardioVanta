@@ -352,9 +352,12 @@ export function isoSplit(positions, normals, index, labels, adj, { iterations = 
       const l = Math.hypot(...nn) || 1;
       nor.push(nn[0] / l, nn[1] / l, nn[2] / l);
       lab.push(la);
-      emit(a, mab, g, la), emit(a, g, mca, la);
-      emit(b, mbc, g, lb), emit(b, g, mab, lb);
-      emit(c, mca, g, lc), emit(c, g, mbc, lc);
+      emit(a, mab, g, la);
+      emit(a, g, mca, la);
+      emit(b, mbc, g, lb);
+      emit(b, g, mab, lb);
+      emit(c, mca, g, lc);
+      emit(c, g, mbc, lc);
       continue;
     }
     // two labels: rotate so the odd one out is last

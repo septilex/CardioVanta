@@ -1,4 +1,4 @@
-// Procedural surface-detail textures for the realism heart (M4): tileable normal maps generated from periodic noise,
+// Procedural surface-detail textures for the Explorer hearts: tileable normal and tint maps generated from periodic noise,
 // written as PNG. Nothing here is scanned or photographed. Run: node tools/heart-realism/textures.mjs
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
@@ -45,27 +45,24 @@ function pfbm(u, v, px, py, octaves, seed) {
   return sum / norm;
 }
 
-/** Periodic cellular noise: [f1, f2] in cell units, `cells` x `cells` feature points across the tile. */
-function pworley(u, v, cells, seed) {
+/** Periodic rounded lobules, `cells` x `cells` across the tile: about 1 at a lobule's centre, falling softly to 0 in the seams. */
+function plobules(u, v, cells, seed) {
   const x = u * cells;
   const y = v * cells;
   const i = Math.floor(x);
   const j = Math.floor(y);
-  let f1 = 9;
-  let f2 = 9;
-  for (let a = -1; a <= 1; a++)
-    for (let b = -1; b <= 1; b++) {
+  let sum = 0;
+  for (let a = -2; a <= 2; a++)
+    for (let b = -2; b <= 2; b++) {
       const ci = i + a;
       const cj = j + b;
       const wi = ((ci % cells) + cells) % cells;
       const wj = ((cj % cells) + cells) % cells;
-      const d = Math.hypot(ci + hash2(wi, wj, seed) - x, cj + hash2(wi, wj, seed + 1) - y);
-      if (d < f1) {
-        f2 = f1;
-        f1 = d;
-      } else if (d < f2) f2 = d;
+      const dx = ci + 0.15 + 0.7 * hash2(wi, wj, seed) - x;
+      const dy = cj + 0.15 + 0.7 * hash2(wi, wj, seed + 1) - y;
+      sum += Math.exp(-9 * (dx * dx + dy * dy));
     }
-  return [f1, f2];
+  return Math.max(0, 1 + Math.log(sum) / 5);
 }
 
 // ── height fields (u, v in [0, 1)); each returns roughly [-1, 1]
@@ -81,10 +78,8 @@ const HEIGHTS = {
   },
   // Fat: rounded lobules with shallow seams, plus a little grain.
   fat: (u, v) => {
-    const [f1, f2] = pworley(u, v, 9, 31);
-    const lobe = 1 - Math.min(1, f1 * f1 * 1.6);
-    const seam = Math.min(1, (f2 - f1) * 4);
-    return 0.75 * lobe * seam + 0.25 * pfbm(u, v, 24, 24, 2, 37) - 0.35;
+    const warp = 0.02 * pfbm(u, v, 6, 6, 2, 33);
+    return 0.9 * plobules(u + warp, v - warp, 9, 31) + 0.1 * pfbm(u, v, 24, 24, 2, 37) - 0.5;
   },
   // Vessel adventitia: faint longitudinal fibres.
   vessel: (u, v) => 0.6 * pfbm(u, v, 6, 40, 3, 41) + 0.4 * pfbm(u, v, 8, 8, 2, 43),
@@ -93,6 +88,41 @@ const HEIGHTS = {
   // Endocardium: smooth and wet, only a gentle undulation.
   endo: (u, v) => pfbm(u, v, 4, 4, 4, 59),
 };
+
+// ── tint fields: colour relative to the tissue's own, per channel (0 = unchanged, 0.1 = 10% lighter)
+
+const TINTS = {
+  // Muscle and lining: soft, broad variation of depth, a little stronger in green and blue so darker parts look redder.
+  muscle: (u, v) => {
+    const n = 0.7 * pfbm(u, v, 4, 4, 3, 61) + 0.3 * pfbm(u, v, 14, 14, 2, 67);
+    return [0.16 * n, 0.24 * n, 0.22 * n];
+  },
+  // Fat: paler lobule centres and warmer seams on the same cells as the fat normal map, with a slow drift between them.
+  fat: (u, v) => {
+    const warp = 0.02 * pfbm(u, v, 6, 6, 2, 33);
+    const lobe = plobules(u + warp, v - warp, 9, 31) - 0.5;
+    const drift = pfbm(u, v, 3, 3, 3, 71);
+    return [0.1 * lobe + 0.06 * drift, 0.2 * lobe + 0.12 * drift, 0.3 * lobe + 0.16 * drift];
+  },
+  // Great vessel wall: faint mottling, no streaks.
+  vessel: (u, v) => {
+    const n = 0.6 * pfbm(u, v, 5, 5, 3, 73) + 0.4 * pfbm(u, v, 18, 18, 2, 79);
+    return [0.16 * n, 0.26 * n, 0.24 * n];
+  },
+};
+
+/** Mid grey = unchanged; every channel is centred on its own mean, so a tint never shifts the tissue's average colour. */
+function tintMap(tint) {
+  const v = new Float32Array(SIZE * SIZE * 3);
+  const mean = [0, 0, 0];
+  for (let y = 0; y < SIZE; y++)
+    for (let x = 0; x < SIZE; x++)
+      tint(x / SIZE, y / SIZE).forEach((c, k) => {
+        v[(y * SIZE + x) * 3 + k] = c;
+        mean[k] += c / (SIZE * SIZE);
+      });
+  return Uint8Array.from(v, (c, i) => Math.max(0, Math.min(255, Math.round(127.5 * (1 + c - mean[i % 3])))));
+}
 
 function normalMap(height, strength) {
   const h = new Float32Array(SIZE * SIZE);
@@ -147,16 +177,18 @@ const STRENGTH = { muscle: 22, fat: 14, vessel: 16, valve: 18, endo: 10 };
 mkdirSync(OUT, { recursive: true });
 for (const f of readdirSync(OUT)) if (f.endsWith(".png")) rmSync(resolve(OUT, f));
 const written = {};
-for (const [name, height] of Object.entries(HEIGHTS)) {
-  const data = png(normalMap(height, STRENGTH[name]), SIZE, SIZE);
-  const file = `${name}-normal.${createHash("sha256").update(data).digest("hex").slice(0, 8)}.png`;
+function write(key, label, rgb) {
+  const data = png(rgb, SIZE, SIZE);
+  const file = `${label}.${createHash("sha256").update(data).digest("hex").slice(0, 8)}.png`;
   writeFileSync(resolve(OUT, file), data);
-  written[name] = file;
+  written[key] = file;
   console.log(file, (data.length / 1024).toFixed(0), "KB");
 }
+for (const [name, height] of Object.entries(HEIGHTS)) write(name, `${name}-normal`, normalMap(height, STRENGTH[name]));
+for (const [name, tint] of Object.entries(TINTS)) write(`${name}Tint`, `${name}-tint`, tintMap(tint));
 // Keep the viewer's list of files (src/lib/explorer/engine/realism/tissue.ts) in step with what was written.
 const TISSUE_TS = resolve(ROOT, "src/lib/explorer/engine/realism/tissue.ts");
 let ts = readFileSync(TISSUE_TS, "utf8");
-for (const [name, file] of Object.entries(written)) ts = ts.replace(new RegExp(`(\\n\\s*${name}: )"${name}-normal\\.[0-9a-f]+\\.png"`), `$1"${file}"`);
+for (const [name, file] of Object.entries(written)) ts = ts.replace(new RegExp(`(\\n\\s*${name}: )"[a-z]+-(?:normal|tint)\\.[0-9a-f]+\\.png"`), `$1"${file}"`);
 writeFileSync(TISSUE_TS, ts);
-writeFileSync(resolve(OUT, "textures.json"), JSON.stringify({ generator: "tools/heart-realism/textures.mjs", kind: "procedural normal maps", size: SIZE, files: written }, null, 2) + "\n");
+writeFileSync(resolve(OUT, "textures.json"), JSON.stringify({ generator: "tools/heart-realism/textures.mjs", kind: "procedural normal and tint maps", size: SIZE, files: written }, null, 2) + "\n");

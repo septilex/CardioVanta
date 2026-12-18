@@ -1644,15 +1644,15 @@
           "symbols": [
             {
               "symbol": "predict",
-              "line": 39
+              "line": 48
             },
             {
               "symbol": "fetchResearchEvaluations",
-              "line": 98
+              "line": 122
             },
             {
               "symbol": "ApiError",
-              "line": 17
+              "line": 18
             }
           ]
         },
@@ -1661,11 +1661,11 @@
           "symbols": [
             {
               "symbol": "runPrediction",
-              "line": 609
+              "line": 799
             },
             {
               "symbol": "AssessmentForm",
-              "line": 534
+              "line": 646
             }
           ]
         }
@@ -1884,11 +1884,11 @@
           "symbols": [
             {
               "symbol": "predict",
-              "line": 39
+              "line": 48
             },
             {
               "symbol": "fetchResearchEvaluations",
-              "line": 98
+              "line": 122
             }
           ]
         },
@@ -2299,7 +2299,7 @@
           "symbols": [
             {
               "symbol": "AssessmentForm",
-              "line": 534
+              "line": 646
             }
           ]
         }
@@ -2360,11 +2360,11 @@
           "symbols": [
             {
               "symbol": "AppSidebar",
-              "line": 85
+              "line": 120
             },
             {
-              "symbol": "MobileNav",
-              "line": 127
+              "symbol": "AppShell",
+              "line": 253
             }
           ]
         }
@@ -2374,8 +2374,8 @@
           "path": "__tests__/navigation.test.tsx",
           "tests": [
             {
-              "name": "offers the same four sections on narrow screens",
-              "line": 52
+              "name": "shows the section and page in the header and opens the drawer from the menu button",
+              "line": 101
             }
           ]
         },

@@ -45,7 +45,10 @@ for (const [name, list] of groups) {
     }
   }
   let open = 0, over = 0;
-  for (const c of edges.values()) c === 1 ? open++ : c > 2 && over++;
+  for (const c of edges.values()) {
+    if (c === 1) open++;
+    else if (c > 2) over++;
+  }
   if (open || over) bad++;
   console.log(`${open || over ? "OPEN  " : "closed"} ${name}: ${tris} triangles, ${open} open edges, ${over} edges shared by >2`);
 }

@@ -516,12 +516,8 @@ export function UnifiedExplorer() {
           <a href={MANIFEST.sources[0].licenseUrl ?? MANIFEST.sources[0].metadata} target="_blank" rel="noreferrer">
             CC BY 4.0
           </a>
-          ; modified for CardioVanta. Parts BodyParts3D does not contain were modelled from cited descriptions and are marked constructed. Surface
-          texture from{" "}
-          <a href="https://github.com/thebuggeddev/anatomy" target="_blank" rel="noreferrer">
-            Anatomy Atelier by thebuggeddev
-          </a>
-          , used with permission. Not reviewed by an anatomy expert.
+          ; modified for CardioVanta. Parts BodyParts3D does not contain were modelled from cited descriptions and are marked constructed. Not
+          reviewed by an anatomy expert.
         </p>
       </footer>
 

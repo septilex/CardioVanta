@@ -76,7 +76,10 @@ export async function compressGlb(buffer) {
     const raw = new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
     const encoded = MeshoptEncoder.encodeGltfBuffer(raw, count, stride, mode);
     const pad = (4 - (packed % 4)) % 4;
-    if (pad) chunks.push(Buffer.alloc(pad)), (packed += pad);
+    if (pad) {
+      chunks.push(Buffer.alloc(pad));
+      packed += pad;
+    }
     fallback += (4 - (fallback % 4)) % 4;
     bufferViews.push({
       buffer: 1,

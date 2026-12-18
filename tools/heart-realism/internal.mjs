@@ -47,7 +47,10 @@ export function cavityLabels(grid, wall) {
     const queue = new Int32Array(size);
     let head = 0;
     let tail = 0;
-    for (let i = 0; i < size; i++) if (dReach[i] <= BALL_MM && !solid[i]) (out[i] = 0), (queue[tail++] = i);
+    for (let i = 0; i < size; i++) if (dReach[i] <= BALL_MM && !solid[i]) {
+      out[i] = 0;
+      queue[tail++] = i;
+    }
     while (head < tail) {
       const i = queue[head++];
       const d = out[i] + grid.h;
@@ -735,7 +738,7 @@ export function interiorFrame(grid, field, cav, vessels, lvApex) {
   const ru = V.norm(V.sub(tricuspid.centre, rvA));
   const rs = perp(V.sub(cen["left-ventricle"], cen["right-ventricle"]), ru);
   const ra = perp(V.sub([0, 0, 1], V.mul(rs, V.dot([0, 0, 1], rs))), ru);
-  const commAt = (x, y) => V.add(tv.ann(x.a1), V.mul(tv.normal, 9)); // commissure between leaflet x and the next
+  const commAt = (x) => V.add(tv.ann(x.a1), V.mul(tv.normal, 9)); // commissure between leaflet x and the next
   const rvPap = [
     papillary(grid, field, { apex: rvA, top: tricuspid.centre, frac: 0.5, dir: V.norm(V.add(V.mul(ra, 0.75), V.mul(rs, -0.66))), target: commAt(tvAnterior), r1: 5, r2: 3, lenFrac: 0.45, seed: 7 }),
     papillary(grid, field, { apex: rvA, top: tricuspid.centre, frac: 0.45, dir: V.norm(V.add(V.mul(ra, -0.9), V.mul(rs, -0.3))), target: commAt(tvPosterior), r1: 3.8, r2: 2.4, lenFrac: 0.4, seed: 9 }),

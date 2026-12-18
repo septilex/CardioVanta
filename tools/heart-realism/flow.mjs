@@ -18,7 +18,7 @@ import { LV_APEX_MM, centroidMm } from "./assemble.mjs";
 import { GEO_MM, INTERNAL, cavityLabels, interiorFrame, interiorWall } from "./internal.mjs";
 import { edt } from "./lib/field.mjs";
 import { adjacency } from "./lib/mesh.mjs";
-import { V, pathLength, resample, smoothPath } from "./lib/paths.mjs";
+import { V, resample, smoothPath } from "./lib/paths.mjs";
 import { COMPONENTS, ROOT, heartGrid, loadSource, log, vesselKey, wallField } from "./stages.mjs";
 
 const MODEL_DIR = resolve(ROOT, "public/models/explorer");
@@ -120,7 +120,11 @@ function cavityPath(grid, free, clear, a, b) {
       for (let i = -1; i <= 1; i++) if (i || j || k) offs.push([i, j, k, Math.hypot(i, j, k) * h]);
   const scratch = (cavityPath.scratch ??= { dist: new Float32Array(grid.size).fill(Infinity), from: new Int32Array(grid.size).fill(-1), done: new Uint8Array(grid.size), touched: [] });
   const { dist, from, done, touched } = scratch;
-  for (const i of touched) (dist[i] = Infinity), (from[i] = -1), (done[i] = 0);
+  for (const i of touched) {
+    dist[i] = Infinity;
+    from[i] = -1;
+    done[i] = 0;
+  }
   touched.length = 0;
   dist[s] = 0;
   touched.push(s);
@@ -172,7 +176,10 @@ function tubeCentreline({ positions, index }) {
   for (let v = 0; v < remap.length; v++) {
     const key = `${Math.round(positions[3 * v] * 100)},${Math.round(positions[3 * v + 1] * 100)},${Math.round(positions[3 * v + 2] * 100)}`;
     let id = ids.get(key);
-    if (id === undefined) ids.set(key, (id = pts.length)) && pts.push([positions[3 * v], positions[3 * v + 1], positions[3 * v + 2]]);
+    if (id === undefined) {
+      ids.set(key, (id = pts.length));
+      pts.push([positions[3 * v], positions[3 * v + 1], positions[3 * v + 2]]);
+    }
     remap[v] = id;
   }
   const welded = Uint32Array.from(index, (v) => remap[v]);
@@ -187,7 +194,10 @@ function tubeCentreline({ positions, index }) {
       for (let o = offsets[u]; o < offsets[u + 1]; o++) {
         const w = list[o];
         const nd = d[u] + V.dist(pts[u], pts[w]);
-        if (nd < d[w]) (d[w] = nd), heap.push(nd, w);
+        if (nd < d[w]) {
+          d[w] = nd;
+          heap.push(nd, w);
+        }
       }
     }
     return d;
@@ -203,7 +213,10 @@ function tubeCentreline({ positions, index }) {
     while (stack.length) {
       const u = stack.pop();
       size++;
-      for (let o = offsets[u]; o < offsets[u + 1]; o++) if (comp[list[o]] < 0) (comp[list[o]] = c), stack.push(list[o]);
+      for (let o = offsets[u]; o < offsets[u + 1]; o++) if (comp[list[o]] < 0) {
+        comp[list[o]] = c;
+        stack.push(list[o]);
+      }
     }
     if (size > bestSize) [bestComp, bestSize] = [c, size];
     c++;
@@ -335,7 +348,6 @@ function chamberRoutes(grid, source, cav, inner, frame) {
 
   const tube = (mesh) => tubeCentreline(source.get(mesh));
   const { cen, mitral, tricuspid, aortic, pulmonary, svc, ivc, lvA, rvA } = frame;
-  const stj = frame.valves.av.stj ?? V.add(aortic.centre, V.mul(aortic.normal, 16));
 
   // Right heart: venae cavae -> right atrium -> tricuspid -> right ventricle -> pulmonary valve -> pulmonary arteries.
   const svcT = until(orient(tube("VH_M_superior_vena_cava"), V.add(svc, [0, 80, 0])), svc);

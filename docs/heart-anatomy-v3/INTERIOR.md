@@ -6,7 +6,7 @@ One heart, `heart-anatomy-v3.glb`. Pictures: [screens/slice2/](screens/slice2/).
 
 | Resource | Compared with v3 | Used for |
 |---|---|---|
-| Anatomy Atelier `heart.glb` | Richer surface relief and colour. One closed shell with nothing inside; coronary branches do not follow real anatomy; vessel stumps are duplicated; atria are not separate. Named by an AI 3D generator (Tripo) | Surface relief and colour of muscle, fat and great vessels. No geometry |
+| Anatomy Atelier `heart.glb` | (Its maps were removed on 18 December 2026.) Richer surface relief and colour. One closed shell with nothing inside; coronary branches do not follow real anatomy; vessel stumps are duplicated; atria are not separate. Named by an AI 3D generator (Tripo) | Surface relief and colour of muscle, fat and great vessels. No geometry |
 | Anatomy Atelier viewer code | Six hand-placed hotspots, an uncapped clipping plane. Our engine already has picking on every part, filled cut faces and isolation. `OrganViewer.tsx` was not read | Nothing copied |
 | Innerbody heart page | Names chambers, valves, chordae, septa and wall layers. The page text does not mention papillary muscles or trabeculae. All rights reserved | Factual check of names only. No image, text or mesh |
 | BodyParts3D v4.0 | Real separate chambers, valves, papillary muscles and coronary vessels | Still the base of the model |

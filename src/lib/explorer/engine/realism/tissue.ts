@@ -104,7 +104,7 @@ export const bakedColourPatch: ShaderPatch = (shader) => {
 };
 
 /**
- * Procedural surface detail (tools/heart-realism/textures.mjs): tileable normal maps generated from periodic noise,
+ * Procedural surface detail (tools/heart-realism/textures.mjs): tileable normal and tint maps generated from periodic noise,
  * nothing scanned. The model has no texture coordinates, so the maps are projected along the three axes of the model's
  * own (rest) space and blended by the surface normal (triplanar), which also keeps the detail fixed to the tissue when
  * the heart moves. Only the tissue's normal is perturbed: the clearcoat keeps the smooth geometric normal, like a wet
@@ -113,26 +113,21 @@ export const bakedColourPatch: ShaderPatch = (shader) => {
 export const TISSUE_TEXTURE_DIR = "/models/explorer/realism-textures/";
 export const TISSUE_TEXTURE_FILES = {
   muscle: "muscle-normal.3e49c8c8.png",
-  fat: "fat-normal.150a915f.png",
+  fat: "fat-normal.e8d65bb2.png",
   vessel: "vessel-normal.41c420f7.png",
   valve: "valve-normal.d0c85d04.png",
   endo: "endo-normal.cc56dee4.png",
-  // Surface relief and colour variation taken from the Anatomy Atelier heart (thebuggeddev), used with its creator's
-  // permission: tools/heart-anatomy-v3/atelier/README.md.
-  atelierMuscle: "atelier-muscle-normal.e27c69b1.webp",
-  atelierMuscleTint: "atelier-muscle-tint.b1c90c36.webp",
-  atelierLobule: "atelier-lobule-normal.47169346.webp",
-  atelierLobuleTint: "atelier-lobule-tint.559a2971.webp",
-  atelierVessel: "atelier-vessel-normal.874c9c87.webp",
-  atelierVesselTint: "atelier-vessel-tint.a79024e3.webp",
+  // Colour variation, from the same generator.
+  muscleTint: "muscle-tint.20102fb8.png",
+  fatTint: "fat-tint.1d8a2a8d.png",
+  vesselTint: "vessel-tint.ec1b8c07.png",
 } as const;
 export type TissueTextureName = keyof typeof TISSUE_TEXTURE_FILES;
 export type TissueTextures = Partial<Record<TissueTextureName, Texture>>;
 
 /**
  * Which maps each tissue uses, the tile size (metres) and strengths. `tint` is colour relative to the tissue's own
- * (mid grey = unchanged). Walls, vessels and fat take both from the Anatomy Atelier heart: fine epicardial vessels and
- * grain, faint rings on the great vessels, lobules in the fat. Endocardium and valves keep only a faint undulation.
+ * (mid grey = unchanged). Walls, great vessels and fat take both; valves keep only a faint undulation.
  */
 interface Detail {
   map: TissueTextureName;
@@ -141,23 +136,23 @@ interface Detail {
   tint?: TissueTextureName;
   tintStrength?: number;
 }
-const WALL: Detail = { map: "atelierMuscle", tileM: 0.034, strength: 0.7, tint: "atelierMuscleTint", tintStrength: 0.85 };
-const GREAT_VESSEL: Detail = { map: "atelierVessel", tileM: 0.024, strength: 0.22, tint: "atelierVesselTint", tintStrength: 0.9 };
+const WALL: Detail = { map: "endo", tileM: 0.03, strength: 0.14, tint: "muscleTint", tintStrength: 0.6 };
+const GREAT_VESSEL: Detail = { map: "endo", tileM: 0.024, strength: 0.12, tint: "vesselTint", tintStrength: 0.8 };
 const DETAIL: Record<string, Detail> = {
   ventricle: WALL,
   atrium: WALL,
-  papillary: { ...WALL, tileM: 0.026, strength: 0.4, tintStrength: 0.6 },
+  papillary: { ...WALL, tileM: 0.026, strength: 0.12 },
   aorta: GREAT_VESSEL,
   pulmonaryArtery: GREAT_VESSEL,
   pulmonaryVein: GREAT_VESSEL,
   vena: GREAT_VESSEL,
-  endocardium: { map: "endo", tileM: 0.03, strength: 0.1, tint: "atelierMuscleTint", tintStrength: 0.5 },
-  fat: { map: "atelierLobule", tileM: 0.014, strength: 0.55, tint: "atelierLobuleTint", tintStrength: 0.75 },
+  endocardium: { map: "endo", tileM: 0.03, strength: 0.1, tint: "muscleTint", tintStrength: 0.5 },
+  fat: { map: "fat", tileM: 0.026, strength: 0.4, tint: "fatTint", tintStrength: 0.8 },
   valve: { map: "endo", tileM: 0.012, strength: 0.08 },
 };
 /**
- * The studio look's own choices. The Atelier maps carry creases and yellow-green patches (muscle) and long streaks (veins)
- * that read as painted fat and as stripes, so its muscle and caval veins use only our own faint undulation, untinted.
+ * The studio look's own choices: its muscle and caval veins use only a faint undulation, untinted, so nothing on them
+ * reads as painted fat or as stripes.
  */
 const STUDIO_DETAIL: Record<string, Detail> = {
   ventricle: { map: "endo", tileM: 0.03, strength: 0.14 },

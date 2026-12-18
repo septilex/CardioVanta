@@ -173,7 +173,7 @@ Recovery: branch `backup/explorer-dark-ui-2026-12-15` at `6b9534a`.
 
 Details, gap list and known flaws: [../heart-anatomy-v3/INTERIOR.md](../heart-anatomy-v3/INTERIOR.md). Still one heart; nothing pushed, merged or deployed.
 
-- **Anatomy Atelier** (https://github.com/thebuggeddev/anatomy): its heart is a single shell with no interior, so only its surface relief and colour are used. Credit is in the Explorer footer. **Notify the creator when CardioVanta is published on Vercel.**
+- **Anatomy Atelier** (https://github.com/thebuggeddev/anatomy): its surface relief and colour were used at this point. Removed on 18 December 2026; see the end of this page.
 - **Interior rebuilt:** chordae, atrial septum with fossa and limbus, trabeculae, pectinates, moderator and septal bands, semilunar annuli, fat, great artery walls.
 - **Internal View works.** Choose a chamber at the top and a part at the bottom. Escape returns from a part to the chamber; the cross returns to the whole heart. The "Inside the Heart" card opens the left ventricle.
 - Wall Layers, Blood Flow and Live Heart are still marked "Coming soon".
@@ -186,3 +186,7 @@ Same 99 structures with a reshaped exterior: [PHASE-D1.md](PHASE-D1.md). D2 (fat
 # Phase D2: fat and coronary vessels (17 December 2026)
 
 Even dark-red muscle, ear-shaped auricles, fat built from the grooves, continuous coronary artery and vein trees, and small fixes: [PHASE-D2.md](PHASE-D2.md). Now 103 structures, 984,352 triangles, 12.7 MB. Waiting for review.
+
+# Own surface maps (18 December 2026)
+
+The six Anatomy Atelier maps, their scripts and their credit are removed. The fat, great vessels and chamber lining now use maps from CardioVanta's own generator, `tools/heart-realism/textures.mjs`.

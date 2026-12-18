@@ -63,6 +63,8 @@ export function HeartExplorer({ manifest: fixedManifest = HEART_MANIFEST, Viewpo
   const [variant, setVariant] = useState<ModelVariant>("anatomy-v3");
   useEffect(() => {
     const asked = new URLSearchParams(window.location.search).get("model");
+    // Read after hydration on purpose: the page is prerendered, so the server cannot know the query string.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (modelSwitch && asked && asked in MODEL_VARIANTS) setVariant(asked as ModelVariant);
   }, [modelSwitch]);
   const manifest = modelSwitch ? MODEL_VARIANTS[variant].manifest : fixedManifest;
