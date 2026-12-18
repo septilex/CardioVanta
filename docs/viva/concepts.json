@@ -1287,9 +1287,9 @@
     "category": "Frontend —",
     "points": 0.2,
     "initial": "FULL",
-    "evidence": "Client-side routing uses Next.js Link navigation and usePathname active-state matching in src/components/shell/AppNav.tsx (NAV_ITEMS, AppSidebar, MobileNav) across /, /assessment, /research, and /about.",
+    "evidence": "Client-side routing uses Next.js Link navigation and usePathname active-state matching in src/components/shell/AppNav.tsx (AppSidebar, AppShell) and src/components/shell/navigation.ts (NAV_SECTIONS, locate) across /, /assessment, /research, and /about.",
     "source": "src/components/shell/AppNav.tsx",
-    "symbol": "AppSidebar, MobileNav",
+    "symbol": "AppSidebar, AppShell",
     "tests": "__tests__/navigation.test.tsx",
     "meaning": "Client-side routing changes App Router pages through Next links while preserving the shared shell.",
     "demo": "Navigate Research → Workspace → Research or Heart Analysis; inspect active navigation and keyboard-accessible links.",
@@ -1301,9 +1301,15 @@
       {
         "path": "src/components/shell/AppNav.tsx",
         "symbols": [
-          "NAV_ITEMS",
           "AppSidebar",
-          "MobileNav"
+          "AppShell"
+        ]
+      },
+      {
+        "path": "src/components/shell/navigation.ts",
+        "symbols": [
+          "NAV_SECTIONS",
+          "locate"
         ]
       }
     ],
@@ -1311,9 +1317,8 @@
       {
         "path": "__tests__/navigation.test.tsx",
         "tests": [
-          "links every section to its route (no inert items)",
-          "does not mark Overview as current inside the app",
-          "offers the same four sections on narrow screens"
+          "links only the modules that exist; planned ones say Coming Soon",
+          "shows the section and page in the header and opens the drawer from the menu button"
         ]
       }
     ]
@@ -1364,7 +1369,7 @@
       {
         "path": "__tests__/formValidation.test.tsx",
         "tests": [
-          "accepts the form defaults",
+          "accepts a complete, contract-valid profile",
           "clears the message once the value is corrected, then lets the person continue"
         ]
       }
@@ -1824,7 +1829,7 @@
         "path": "src/components/shell/AppNav.tsx",
         "symbols": [
           "AppSidebar",
-          "MobileNav"
+          "AppShell"
         ]
       }
     ],
@@ -1832,7 +1837,7 @@
       {
         "path": "__tests__/navigation.test.tsx",
         "tests": [
-          "offers the same four sections on narrow screens"
+          "shows the section and page in the header and opens the drawer from the menu button"
         ]
       },
       {

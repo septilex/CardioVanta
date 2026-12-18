@@ -109,7 +109,7 @@ proof(21, "backend/app/core/config.py", "Settings, SECRET_SETTINGS, require_secr
 proof(22, "src/lib/api.ts", "prediction API helpers; workspaceRequest in src/lib/workspace.ts", "__tests__/encoding-and-coldstart.test.tsx; __tests__/workspace.test.tsx",
       "Async fetching lets the UI await remote results while displaying loading and error states.",
       "Submit a synthetic assessment or research import and inspect the network request plus pending, success and failure UI.")
-proof(23, "src/components/shell/AppNav.tsx", "AppSidebar, MobileNav", "__tests__/navigation.test.tsx",
+proof(23, "src/components/shell/AppNav.tsx", "AppSidebar, AppShell", "__tests__/navigation.test.tsx",
       "Client-side routing changes App Router pages through Next links while preserving the shared shell.",
       "Navigate Research → Workspace → Research or Heart Analysis; inspect active navigation and keyboard-accessible links.")
 proof(24, "src/components/research/Workspace.tsx", "Workspace controlled email/password fields", "__tests__/workspace.test.tsx; __tests__/interactions.test.tsx",
@@ -808,9 +808,10 @@ catalog_ref(
 catalog_ref(
     23,
     "Client-side routing uses Next.js Link navigation and usePathname active-state matching in "
-    "src/components/shell/AppNav.tsx (NAV_ITEMS, AppSidebar, MobileNav) across /, /assessment, /research, and /about.",
-    [("src/components/shell/AppNav.tsx", ["NAV_ITEMS", "AppSidebar", "MobileNav"])],
-    [("__tests__/navigation.test.tsx", ["links every section to its route (no inert items)", "does not mark Overview as current inside the app", "offers the same four sections on narrow screens"])],
+    "src/components/shell/AppNav.tsx (AppSidebar, AppShell) and src/components/shell/navigation.ts (NAV_SECTIONS, locate) across /, /assessment, /research, and /about.",
+    [("src/components/shell/AppNav.tsx", ["AppSidebar", "AppShell"]),
+     ("src/components/shell/navigation.ts", ["NAV_SECTIONS", "locate"])],
+    [("__tests__/navigation.test.tsx", ["links only the modules that exist; planned ones say Coming Soon", "shows the section and page in the header and opens the drawer from the menu button"])],
     "None.",
 )
 catalog_ref(
@@ -822,7 +823,7 @@ catalog_ref(
      ("src/components/research/Support.tsx", ["Support"]),
      ("src/app/assessment/page.tsx", ["AssessmentForm"])],
     [("__tests__/workspace.test.tsx", ["controlled sign-in submits credentials and displays a safe error"]),
-     ("__tests__/formValidation.test.tsx", ["accepts the form defaults", "clears the message once the value is corrected, then lets the person continue"])],
+     ("__tests__/formValidation.test.tsx", ["accepts a complete, contract-valid profile", "clears the message once the value is corrected, then lets the person continue"])],
     "None.",
 )
 catalog_ref(
@@ -888,8 +889,8 @@ catalog_ref(
     "Responsive layout and styling uses CSS grid, Flexbox, fluid clamp typography, focus outlines, and mobile media "
     "queries in src/app/workspace.css (workspace-page, workspace-form) and src/app/globals.css.",
     [("src/app/workspace.css", ["workspace-page", "workspace-form", "workspace-users"]),
-     ("src/components/shell/AppNav.tsx", ["AppSidebar", "MobileNav"])],
-    [("__tests__/navigation.test.tsx", ["offers the same four sections on narrow screens"]),
+     ("src/components/shell/AppNav.tsx", ["AppSidebar", "AppShell"])],
+    [("__tests__/navigation.test.tsx", ["shows the section and page in the header and opens the drawer from the menu button"]),
      ("__tests__/workspace.test.tsx", ["disabled accounts preserve public assessment access"])],
     "Playwright visual overflow checks are scripted in scripts/verify_workspace_ui.cjs outside default Jest runs.",
 )

@@ -1,0 +1,327 @@
+{
+ "_note": "Descriptions are verbatim excerpts (at most 125 characters, cut at clause boundaries and marked with an ellipsis) from the pages named in 'sources', read on 2026-12-13. Structures without an entry show 'Description pending'. Entries marked \"wording\": \"cardiovanta\" are not excerpts: they are written in CardioVanta's own words from facts checked on every page listed in their \"refs\" (read 2026-12-14); no sentence is copied.",
+ "sources": {
+  "openstax191": {
+   "title": "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0)",
+   "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
+  },
+  "openstax192": {
+   "title": "OpenStax, Anatomy and Physiology 2e, 19.2 Cardiac Muscle and Electrical Activity (CC BY 4.0)",
+   "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-2-cardiac-muscle-and-electrical-activity"
+  },
+  "vhl-fossa-ovalis": {
+   "title": "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Fossa Ovalis",
+   "url": "https://www.vhlab.umn.edu/atlas/right-atrium/fossa-ovalis/index.shtml"
+  },
+  "vhl-crista-terminalis": {
+   "title": "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Crista Terminalis",
+   "url": "https://www.vhlab.umn.edu/atlas/right-atrium/crista-terminalis/index.shtml"
+  },
+  "vhl-right-atrial-appendage": {
+   "title": "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Right Atrial Appendage",
+   "url": "https://www.vhlab.umn.edu/atlas/right-atrium/right-atrial-appendage/index.shtml"
+  },
+  "vhl-ivc-ostium": {
+   "title": "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Inferior Vena Cava Ostium",
+   "url": "https://www.vhlab.umn.edu/atlas/right-atrium/inferior-vena-cava-ostium/index.shtml"
+  },
+  "vhl-cs-ostium": {
+   "title": "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Coronary Sinus Ostium",
+   "url": "https://www.vhlab.umn.edu/atlas/cardiac-veins/coronary-sinus-ostium/index.shtml"
+  },
+  "vhl-moderator-band": {
+   "title": "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Moderator Band",
+   "url": "https://www.vhlab.umn.edu/atlas/right-ventricle/moderator-band/index.shtml"
+  },
+  "vhl-rvot": {
+   "title": "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): RVOT (Right Ventricular Outflow Tract)",
+   "url": "https://www.vhlab.umn.edu/atlas/right-ventricle/rvot-right-ventricle-outflow-tract/index.shtml"
+  },
+  "vhl-rv-papillary": {
+   "title": "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Papillary Muscles (right ventricle)",
+   "url": "https://www.vhlab.umn.edu/atlas/right-ventricle/papillary-muscles/index.shtml"
+  },
+  "vhl-laa": {
+   "title": "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Left Atrial Appendage",
+   "url": "https://www.vhlab.umn.edu/atlas/left-atrium/left-atrial-appendage/index.shtml"
+  },
+  "vhl-pv-ostia": {
+   "title": "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Pulmonary Vein Ostia",
+   "url": "https://www.vhlab.umn.edu/atlas/left-atrium/pulmonary-vein-ostia/index.shtml"
+  },
+  "vhl-mitral": {
+   "title": "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Mitral Valve",
+   "url": "https://www.vhlab.umn.edu/atlas/left-ventricle/mitral-valve/index.shtml"
+  },
+  "vhl-lv-papillary": {
+   "title": "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Papillary Muscles (left ventricle)",
+   "url": "https://www.vhlab.umn.edu/atlas/left-ventricle/papillary-muscles/index.shtml"
+  },
+  "vhl-aortic-valve": {
+   "title": "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Aortic Valve",
+   "url": "https://www.vhlab.umn.edu/atlas/left-ventricle/aortic-valve/index.shtml"
+  },
+  "vhl-pulmonary-valve": {
+   "title": "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Pulmonary Valve",
+   "url": "https://www.vhlab.umn.edu/atlas/pulmonary-artery/pulmonary-valve/index.shtml"
+  },
+  "vhl-ias": {
+   "title": "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Interatrial Septum",
+   "url": "https://www.vhlab.umn.edu/atlas/right-atrium/interatrial-septum/index.shtml"
+  },
+  "vhl-ivs": {
+   "title": "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Interventricular Septum",
+   "url": "https://www.vhlab.umn.edu/atlas/left-ventricle/interventricular-septum/index.shtml"
+  },
+  "vhl-tricuspid": {
+   "title": "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Tricuspid Valve",
+   "url": "https://www.vhlab.umn.edu/atlas/right-atrium/tricuspid-valve/index.shtml"
+  },
+  "wikipedia-ivs": {
+   "title": "Wikipedia, Interventricular septum (facts checked; no text copied)",
+   "url": "https://en.wikipedia.org/wiki/Interventricular_septum"
+  },
+  "vhl-coronary-arteries": {
+   "title": "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Coronary Arterial Anatomy",
+   "url": "https://www.vhlab.umn.edu/atlas/coronary-system-tutorial/coronary-arterial-anatomy.shtml"
+  },
+  "vhl-coronary-veins": {
+   "title": "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Coronary Venous Anatomy",
+   "url": "https://www.vhlab.umn.edu/atlas/coronary-system-tutorial/coronary-venous-anatomy.shtml"
+  },
+  "anderson-cs-2025": {
+   "title": "Anderson, Spicer and Sanchez-Quintana 2025, Developmental, normal, and abnormal anatomy of the coronary sinus",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12861964/"
+  },
+  "mantini-2023": {
+   "title": "Mantini et al. 2023, A highly-detailed anatomical study of left atrial auricle as revealed by in-vivo computed tomography",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10568352/"
+  },
+  "iacobellis-2022": {
+   "title": "Iacobellis 2022, Epicardial adipose tissue in contemporary cardiology",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8926097/"
+  },
+  "leo-2019": {
+   "title": "Leo et al. 2019, The Intrusive Nature of Epicardial Adipose Tissue as Revealed by Cardiac Magnetic Resonance",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6657468/"
+  }
+ },
+ "descriptions": {
+  "right-atrium": {
+   "text": "The right atrium serves as the receiving chamber for blood returning to the heart from the systemic circulation.",
+   "ref": "openstax191"
+  },
+  "left-atrium": {
+   "text": "…blood returns to the left atrium high in oxygen via one of the four pulmonary veins…",
+   "ref": "openstax191"
+  },
+  "right-ventricle": {
+   "text": "The right ventricle receives blood from the right atrium through the tricuspid valve.",
+   "ref": "openstax191"
+  },
+  "left-ventricle": {
+   "text": "The left ventricle is the major pumping chamber for the systemic circuit…",
+   "ref": "openstax191"
+  },
+  "interatrial-septum": {
+   "text": "Located between the two atria is the interatrial septum.",
+   "ref": "openstax191"
+  },
+  "interventricular-septum": {
+   "text": "The wall between the left and right ventricles. Most of it is thick muscle; a much smaller upper part is thin and membranous (a separate structure in this model). Because the ventricles develop far higher pressure than the atria, it is much thicker than the interatrial septum. Unlike the interatrial septum, it is normally closed once it forms before birth; a hole in it is a ventricular septal defect.",
+   "refs": [
+    "wikipedia-ivs",
+    "openstax191"
+   ],
+   "wording": "cardiovanta"
+  },
+  "ascending-aorta": {
+   "text": "…pumps oxygenated blood into the aorta and on to the many branches of the systemic circuit…",
+   "ref": "openstax191"
+  },
+  "pulmonary-trunk": {
+   "text": "The right ventricle pumps deoxygenated blood into the pulmonary trunk, which leads toward the lungs…",
+   "ref": "openstax191"
+  },
+  "superior-vena-cava": {
+   "text": "The superior vena cava drains blood from regions superior to the diaphragm…",
+   "ref": "openstax191"
+  },
+  "inferior-vena-cava": {
+   "text": "The inferior vena cava drains blood from areas inferior to the diaphragm: the lower limbs and abdominopelvic region…",
+   "ref": "openstax191"
+  },
+  "right-superior-pulmonary-vein": {
+   "text": "Right and left pulmonary veins enter the posterior left atrial wall",
+   "ref": "vhl-pv-ostia"
+  },
+  "right-inferior-pulmonary-vein": {
+   "text": "Right and left pulmonary veins enter the posterior left atrial wall",
+   "ref": "vhl-pv-ostia"
+  },
+  "left-superior-pulmonary-vein": {
+   "text": "Right and left pulmonary veins enter the posterior left atrial wall",
+   "ref": "vhl-pv-ostia"
+  },
+  "left-inferior-pulmonary-vein": {
+   "text": "Right and left pulmonary veins enter the posterior left atrial wall",
+   "ref": "vhl-pv-ostia"
+  },
+  "coronary-sinus": {
+   "text": "…the large coronary vein called the coronary sinus that drains the heart myocardium empty into the right atrium.",
+   "ref": "openstax191"
+  },
+  "rv-anterior-papillary-muscle": {
+   "text": "The three right ventricular papillary muscles originate in ventricular wall, and attach to anterior, posterior…",
+   "ref": "vhl-rv-papillary"
+  },
+  "rv-posterior-papillary-muscle": {
+   "text": "The three right ventricular papillary muscles originate in ventricular wall, and attach to anterior, posterior…",
+   "ref": "vhl-rv-papillary"
+  },
+  "rv-septal-papillary-muscle": {
+   "text": "The three right ventricular papillary muscles originate in ventricular wall, and attach to anterior, posterior…",
+   "ref": "vhl-rv-papillary"
+  },
+  "lv-papillary-muscle-a": {
+   "text": "Originate in ventricular wall; attached to anterior and posterior mitral valve cusps via chordae tendineae.",
+   "ref": "vhl-lv-papillary"
+  },
+  "lv-papillary-muscle-b": {
+   "text": "Originate in ventricular wall; attached to anterior and posterior mitral valve cusps via chordae tendineae.",
+   "ref": "vhl-lv-papillary"
+  },
+  "tricuspid-anterior-leaflet": {
+   "text": "Between the right atrium and the right ventricle is the right atrioventricular valve, or tricuspid valve.",
+   "ref": "openstax191"
+  },
+  "tricuspid-posterior-leaflet": {
+   "text": "Between the right atrium and the right ventricle is the right atrioventricular valve, or tricuspid valve.",
+   "ref": "openstax191"
+  },
+  "tricuspid-septal-leaflet": {
+   "text": "Between the right atrium and the right ventricle is the right atrioventricular valve, or tricuspid valve.",
+   "ref": "openstax191"
+  },
+  "mitral-anterior-leaflet": {
+   "text": "Between left atrium and left ventricle; includes posterior and anterior cusps",
+   "ref": "vhl-mitral"
+  },
+  "mitral-posterior-leaflet": {
+   "text": "Between left atrium and left ventricle; includes posterior and anterior cusps",
+   "ref": "vhl-mitral"
+  },
+  "aortic-cusp-a": {
+   "text": "Between left ventricle and aorta; includes noncoronary (posterior semilunar), right coronary (semilunar)…",
+   "ref": "vhl-aortic-valve"
+  },
+  "aortic-cusp-b": {
+   "text": "Between left ventricle and aorta; includes noncoronary (posterior semilunar), right coronary (semilunar)…",
+   "ref": "vhl-aortic-valve"
+  },
+  "aortic-cusp-c": {
+   "text": "Between left ventricle and aorta; includes noncoronary (posterior semilunar), right coronary (semilunar)…",
+   "ref": "vhl-aortic-valve"
+  },
+  "pulmonary-cusp-a": {
+   "text": "Emerging from the right ventricle at the base of the pulmonary trunk is the pulmonary semilunar valve…",
+   "ref": "openstax191"
+  },
+  "pulmonary-cusp-b": {
+   "text": "Emerging from the right ventricle at the base of the pulmonary trunk is the pulmonary semilunar valve…",
+   "ref": "openstax191"
+  },
+  "pulmonary-cusp-c": {
+   "text": "Emerging from the right ventricle at the base of the pulmonary trunk is the pulmonary semilunar valve…",
+   "ref": "openstax191"
+  },
+  "ligamentum-arteriosum": {
+   "text": "…the ligamentum arteriosum, the remnant of the fetal shunt called the ductus arteriosus…",
+   "ref": "openstax191"
+  },
+  "crista-terminalis": {
+   "text": "smooth muscular ridge in superior portion of right atrium that divides musculi pectinati and the right atrial appendage…",
+   "ref": "vhl-crista-terminalis"
+  },
+  "ra-pectinate-muscles": {
+   "text": "…the anterior surface demonstrates prominent ridges of muscle called the pectinate muscles…",
+   "ref": "openstax191"
+  },
+  "fossa-ovalis": {
+   "text": "…the interatrial septum bears an oval-shaped depression known as the fossa ovalis…",
+   "ref": "openstax191"
+  },
+  "moderator-band": {
+   "text": "…a band of cardiac muscle, also covered by endocardium, known as the moderator band…",
+   "ref": "openstax191"
+  },
+  "rv-trabeculae": {
+   "text": "The walls of the ventricle are lined with trabeculae carneae, ridges of cardiac muscle covered by endocardium.",
+   "ref": "openstax191"
+  },
+  "lv-trabeculae": {
+   "text": "The walls of the ventricle are lined with trabeculae carneae, ridges of cardiac muscle covered by endocardium.",
+   "ref": "openstax191"
+  },
+  "tricuspid-annulus": {
+   "text": "…heavily reinforced with dense connective tissue called the cardiac skeleton, or skeleton of the heart.",
+   "ref": "openstax191"
+  },
+  "mitral-annulus": {
+   "text": "…heavily reinforced with dense connective tissue called the cardiac skeleton, or skeleton of the heart.",
+   "ref": "openstax191"
+  },
+  "aortic-annulus": {
+   "text": "…heavily reinforced with dense connective tissue called the cardiac skeleton, or skeleton of the heart.",
+   "ref": "openstax191"
+  },
+  "pulmonary-annulus": {
+   "text": "…heavily reinforced with dense connective tissue called the cardiac skeleton, or skeleton of the heart.",
+   "ref": "openstax191"
+  },
+  "right-fibrous-trigone": {
+   "text": "…heavily reinforced with dense connective tissue called the cardiac skeleton, or skeleton of the heart.",
+   "ref": "openstax191"
+  },
+  "left-fibrous-trigone": {
+   "text": "…heavily reinforced with dense connective tissue called the cardiac skeleton, or skeleton of the heart.",
+   "ref": "openstax191"
+  },
+  "sa-node": {
+   "text": "Normal cardiac rhythm is established by the sinoatrial (SA) node, a specialized clump of myocardial conducting cells…",
+   "ref": "openstax192"
+  },
+  "internodal-pathways": {
+   "text": "The internodal pathways consist of three bands (anterior, middle, and posterior) that lead directly from the SA node…",
+   "ref": "openstax192"
+  },
+  "av-node": {
+   "text": "The atrioventricular (AV) node is a second clump of specialized myocardial conductive cells…",
+   "ref": "openstax192"
+  },
+  "bundle-of-his": {
+   "text": "Arising from the AV node, the atrioventricular bundle, or bundle of His, proceeds through the interventricular septum…",
+   "ref": "openstax192"
+  },
+  "left-bundle-branch": {
+   "text": "The left bundle branch supplies the left ventricle, and the right bundle branch the right ventricle.",
+   "ref": "openstax192"
+  },
+  "right-bundle-branch": {
+   "text": "The left bundle branch supplies the left ventricle, and the right bundle branch the right ventricle.",
+   "ref": "openstax192"
+  },
+  "purkinje-fibres": {
+   "text": "The Purkinje fibers are additional myocardial conductive fibers that spread the impulse…",
+   "ref": "openstax192"
+  },
+  "fibrous-pericardium": {
+   "text": "The fibrous pericardium is made of tough, dense connective tissue that protects the heart…",
+   "ref": "openstax191"
+  },
+  "parietal-serous-pericardium": {
+   "text": "…the parietal pericardium, which is fused to the fibrous pericardium…",
+   "ref": "openstax191"
+  }
+ }
+}

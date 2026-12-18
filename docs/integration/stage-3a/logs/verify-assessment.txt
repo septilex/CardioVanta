@@ -1,0 +1,13 @@
+ 320px ok (discover, 9 guided questions empty and filled, review, advanced filled, empty and demo, demo)
+ 360px ok (discover, 9 guided questions empty and filled, review, advanced filled, empty and demo, demo)
+ 390px ok (discover, 9 guided questions empty and filled, review, advanced filled, empty and demo, demo)
+ 414px ok (discover, 9 guided questions empty and filled, review, advanced filled, empty and demo, demo)
+ 600px ok (discover, 9 guided questions empty and filled, review, advanced filled, empty and demo, demo)
+ 768px ok (discover, 9 guided questions empty and filled, review, advanced filled, empty and demo, demo)
+ 820px ok (discover, 9 guided questions empty and filled, review, advanced filled, empty and demo, demo)
+1024px ok (discover, 9 guided questions empty and filled, review, advanced filled, empty and demo, demo)
+1280px ok (discover, 9 guided questions empty and filled, review, advanced filled, empty and demo, demo)
+1440px ok (discover, 9 guided questions empty and filled, review, advanced filled, empty and demo, demo)
+1920px ok (discover, 9 guided questions empty and filled, review, advanced filled, empty and demo, demo)
+
+All 11 widths passed across 26 screens each.

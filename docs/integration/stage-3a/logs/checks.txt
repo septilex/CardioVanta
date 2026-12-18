@@ -1,0 +1,27 @@
+npm ci: exit 0
+prisma generate (local client only): exit 0
+tsc --noEmit: exit 0
+npm run lint (eslint . --max-warnings 0): exit 0
+
+jest --ci:
+Test Suites: 1 skipped, 39 passed, 39 of 40 total
+Tests:       3 skipped, 515 passed, 518 total
+Snapshots:   0 total
+
+npm run build:
+┌─────────────────────────────────────────────────────────┐
+└─────────────────────────────────────────────────────────┘
+✓ Running next.config.ts took 30ms
+✓ Compiled successfully in 4.0s
+✓ Generating static pages using 11 workers (11/11) in 374ms
+┌ ○ /
+├ ○ /_not-found
+├ ○ /about
+├ ○ /assessment
+├ ○ /explorer
+├ ƒ /platform-status
+├ ○ /research
+├ ○ /research-studio
+├ ƒ /research/evaluations
+├ ○ /research/workspace
+└ ○ /support

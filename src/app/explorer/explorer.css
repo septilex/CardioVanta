@@ -1,0 +1,852 @@
+/* 3D Heart Explorer. Shell tokens come from app-shell.css; the viewport keeps its own deep, warm background. */
+.hx-main {
+  flex: 1 0 auto;
+}
+.hx {
+  --hx-stage-bg: radial-gradient(ellipse 70% 65% at 50% 44%, #2f2629 0%, #1f191b 58%, #151113 100%);
+  --hx-on-stage: #efe9e1;
+  --hx-on-stage-2: rgb(239 233 225 / 68%);
+  display: grid;
+  gap: 1.25rem;
+  padding: clamp(1.25rem, 1rem + 1vw, 2rem) var(--cv-page-x) 3rem;
+}
+
+/* ─── Intro ─── */
+.hx-intro-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+.hx-model-switch {
+  display: inline-flex;
+  padding: 0.2rem;
+  border: 1px solid var(--cv-border, rgb(0 0 0 / 10%));
+  border-radius: 999px;
+  background: var(--cv-surface, #fff);
+}
+.hx-model-switch button {
+  padding: 0.4rem 0.9rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--cv-ink-2);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.hx-model-switch button[aria-checked="true"] {
+  background: var(--cv-burgundy);
+  color: #fff;
+}
+.hx-model-switch button:focus-visible {
+  outline: 2px solid var(--cv-burgundy);
+  outline-offset: 2px;
+}
+.hx-intro {
+  display: grid;
+  gap: 0.4rem;
+  max-width: 46rem;
+}
+.hx-eyebrow {
+  margin: 0;
+  color: var(--cv-burgundy);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.hx-intro h1 {
+  margin: 0;
+  color: var(--cv-charcoal);
+  font-family: var(--cv-font-display), Georgia, serif;
+  font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.4rem);
+  line-height: 1.1;
+}
+.hx-intro p:last-child {
+  margin: 0;
+  color: var(--cv-ink-2);
+  line-height: 1.6;
+}
+
+/* ─── Layout ─── */
+.hx-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(17rem, 21rem);
+  gap: 1rem;
+  align-items: start;
+}
+
+/* ─── Viewport ─── */
+.hx-viewport {
+  position: relative;
+  height: clamp(26rem, calc(100dvh - 17.5rem), 54rem);
+  overflow: hidden;
+  border-radius: var(--cv-radius);
+  background: var(--hx-stage-bg);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 4%), var(--cv-shadow-md);
+  color: var(--hx-on-stage);
+}
+.hx-stage {
+  position: absolute;
+  inset: 0;
+}
+.hx-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  outline: none;
+}
+.hx-canvas:active {
+  cursor: grabbing;
+}
+.hx-canvas:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--cv-focus, #c94a5b);
+  border-radius: var(--cv-radius);
+}
+.hx-leader {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.hx-leader line {
+  stroke: var(--hx-on-stage);
+  stroke-width: 1;
+  stroke-opacity: 0.75;
+}
+.hx-leader circle {
+  fill: #1f191b;
+  stroke: var(--hx-on-stage);
+  stroke-width: 1.5;
+}
+.hx-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  gap: 0.1rem;
+  max-width: min(16rem, 60%);
+  padding: 0.45rem 0.7rem;
+  border-radius: var(--cv-radius-sm);
+  background: var(--cv-ivory);
+  box-shadow: 0 6px 18px -8px rgb(0 0 0 / 55%);
+  color: var(--cv-charcoal);
+  pointer-events: none;
+  will-change: transform;
+}
+.hx-label[hidden] {
+  display: none;
+}
+.hx-label-name {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.hx-label-hint {
+  display: none;
+  color: var(--cv-ink-3);
+  font-size: 0.75rem;
+}
+.hx-label.is-occluded .hx-label-hint--occluded,
+.hx-label.is-unclear .hx-label-hint--unclear,
+.hx-label.is-unavailable .hx-label-hint--unavailable {
+  display: block;
+}
+.hx-viewport:has(.hx-label.is-occluded) .hx-leader line {
+  stroke-dasharray: 3 3;
+}
+
+.hx-hint {
+  position: absolute;
+  top: 0.85rem;
+  left: 1rem;
+  margin: 0;
+  color: var(--hx-on-stage-2);
+  font-size: 0.75rem;
+  pointer-events: none;
+}
+.hx-hint-touch {
+  display: none;
+}
+@media (hover: none) {
+  .hx-hint-pointer {
+    display: none;
+  }
+  .hx-hint-touch {
+    display: inline;
+  }
+}
+
+/* Provenance: one badge on every view, saying where what is on screen comes from. */
+.hx-provenance {
+  position: absolute;
+  top: 0.7rem;
+  right: 0.85rem;
+  margin: 0;
+  padding: 0.22rem 0.6rem;
+  border: 1px solid rgb(239 233 225 / 18%);
+  border-radius: 999px;
+  background: rgb(20 16 18 / 55%);
+  color: var(--hx-on-stage);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+}
+
+/* Inspect: where you are (Heart / Group / Structure); "Heart" steps back to the whole heart. */
+.hx-crumbs {
+  position: absolute;
+  top: 0.6rem;
+  left: 0.85rem;
+  max-width: calc(100% - 14rem);
+}
+.hx-crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.15rem 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--hx-on-stage-2);
+  font-size: 0.8rem;
+}
+.hx-crumbs li + li::before {
+  content: "/";
+  margin-right: 0.45rem;
+  color: rgb(239 233 225 / 38%);
+}
+.hx-crumbs li[aria-current="page"] {
+  color: var(--hx-on-stage);
+  font-weight: 600;
+}
+.hx-crumbs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.28rem 0.6rem 0.28rem 0.45rem;
+  border: 1px solid rgb(239 233 225 / 18%);
+  border-radius: var(--cv-radius-sm);
+  background: rgb(20 16 18 / 62%);
+  color: var(--hx-on-stage);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--cv-dur-fast, 150ms) ease, border-color var(--cv-dur-fast, 150ms) ease;
+}
+.hx-crumbs button:hover {
+  border-color: rgb(239 233 225 / 34%);
+  background: rgb(46 38 41 / 85%);
+}
+.hx-crumbs button:focus-visible {
+  outline: 2px solid var(--hx-on-stage);
+  outline-offset: 2px;
+}
+/* The structure's name while a section is shown: a quieter link back to plain Inspect. */
+.hx-crumbs .hx-crumb-link {
+  padding: 0.28rem 0.45rem;
+  border-color: transparent;
+  background: transparent;
+  color: var(--hx-on-stage-2);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Section: one plane across the left ventricle's long axis; the slider moves it from the apex to the base. */
+.hx-section {
+  position: absolute;
+  bottom: 0.85rem;
+  left: 0.85rem;
+  display: grid;
+  gap: 0.3rem;
+  width: min(22rem, calc(100% - 11rem));
+  padding: 0.55rem 0.75rem 0.6rem;
+  border: 1px solid rgb(239 233 225 / 16%);
+  border-radius: var(--cv-radius-sm);
+  background: rgb(20 16 18 / 72%);
+  color: var(--hx-on-stage);
+  font-size: 0.78rem;
+}
+.hx-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+.hx-section-head button {
+  padding: 0.3rem 0.55rem;
+  border: 1px solid rgb(239 233 225 / 22%);
+  border-radius: var(--cv-radius-sm);
+  background: transparent;
+  color: var(--hx-on-stage);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--cv-dur-fast, 150ms) ease, border-color var(--cv-dur-fast, 150ms) ease;
+}
+.hx-section-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.hx-section-head .hx-section-toggle {
+  padding: 0.2rem 0.3rem 0.2rem 0;
+  border-color: transparent;
+}
+.hx-section-toggle svg {
+  transition: transform var(--cv-dur-fast, 150ms) ease;
+}
+.hx-section[data-open="true"] .hx-section-toggle svg {
+  transform: rotate(180deg);
+}
+.hx-section-head button:hover:not(:disabled) {
+  border-color: rgb(239 233 225 / 40%);
+  background: rgb(46 38 41 / 85%);
+}
+.hx-section-head button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.hx-section-head button:focus-visible,
+.hx-section input:focus-visible {
+  outline: 2px solid var(--hx-on-stage);
+  outline-offset: 2px;
+}
+.hx-section-track {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--hx-on-stage-2);
+}
+.hx-section input {
+  width: 100%;
+  min-height: 1.75rem; /* a comfortable touch target */
+  margin: 0;
+  accent-color: #c8bdb2; /* the cut face's colour (engine/section.ts) */
+  cursor: pointer;
+}
+.hx-section-readout {
+  display: grid;
+  gap: 0.1rem;
+  margin: 0;
+}
+.hx-section-shape {
+  min-height: 1.2em;
+  color: var(--hx-on-stage-2);
+}
+.hx-section-source {
+  margin: 0;
+  color: var(--hx-on-stage-2);
+  font-size: 0.7rem;
+}
+
+/*
+ * The realism heart's toolbar: one compact row at the bottom left (play, speed, rest, flow, More), with an overflow
+ * drawer above it for the layers and the four-chamber cut. The beat status and flow legend are a caption at the top
+ * left, so nothing sits over the heart's centre.
+ */
+.hx-toolbar {
+  position: absolute;
+  bottom: 0.85rem;
+  left: 0.85rem;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.3rem;
+  max-width: calc(100% - 10.5rem);
+  padding: 0.3rem;
+  border: 1px solid rgb(239 233 225 / 16%);
+  border-radius: var(--cv-radius-sm);
+  background: rgb(20 16 18 / 72%);
+  color: var(--hx-on-stage);
+  font-size: 0.78rem;
+}
+.hx-toolbar button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 2rem;
+  padding: 0 0.55rem;
+  border: 1px solid rgb(239 233 225 / 16%);
+  border-radius: var(--cv-radius-sm);
+  background: transparent;
+  color: var(--hx-on-stage);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.hx-toolbar button:hover:not(:disabled) {
+  border-color: rgb(239 233 225 / 34%);
+  background: rgb(46 38 41 / 85%);
+}
+.hx-toolbar button:focus-visible {
+  outline: 2px solid var(--hx-on-stage);
+  outline-offset: 2px;
+}
+.hx-toolbar button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.hx-beat-speeds {
+  display: inline-flex;
+  flex: none;
+  gap: 0.15rem;
+}
+.hx-beat-speeds button {
+  padding: 0 0.4rem;
+}
+.hx-beat-speeds button[aria-checked="true"],
+.hx-toolbar button[aria-pressed="true"],
+.hx-toolbar button[aria-expanded="true"] {
+  border-color: var(--hx-on-stage);
+  background: rgb(239 233 225 / 14%);
+}
+.hx-beat-play[aria-pressed="true"] {
+  border-color: rgb(239 233 225 / 16%);
+  background: transparent;
+}
+.hx-flow {
+  display: inline-flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.3rem;
+  padding-left: 0.4rem;
+  border-left: 1px solid rgb(239 233 225 / 14%);
+}
+.hx-flow-title {
+  margin-right: 0.1rem;
+  color: var(--hx-on-stage-2);
+}
+.hx-drawer {
+  position: absolute;
+  bottom: calc(100% + 0.4rem);
+  left: 0;
+  display: grid;
+  gap: 0.45rem;
+  width: max-content;
+  max-width: min(24rem, calc(100vw - 3rem));
+  padding: 0.5rem;
+  border: 1px solid rgb(239 233 225 / 16%);
+  border-radius: var(--cv-radius-sm);
+  background: rgb(20 16 18 / 86%);
+}
+.hx-drawer .hx-flow {
+  padding-left: 0;
+  border-left: 0;
+}
+.hx-drawer .hx-flow-title {
+  min-width: 3.2rem;
+}
+.hx-drawer-note {
+  max-width: 22rem;
+  margin: 0;
+  color: var(--hx-on-stage-2);
+  font-size: 0.7rem;
+}
+/* Beat status and flow legend: a small caption under the hint (or the breadcrumb while inspecting). */
+.hx-status {
+  position: absolute;
+  top: 2.1rem;
+  left: 1rem;
+  display: grid;
+  gap: 0.15rem;
+  max-width: min(26rem, calc(100% - 2rem));
+  margin: 0;
+  color: var(--hx-on-stage-2);
+  font-size: 0.7rem;
+  line-height: 1.35;
+  pointer-events: none;
+}
+.hx-viewport[data-mode="inspecting"] .hx-status {
+  top: 3.3rem;
+}
+.hx-flow-key {
+  color: var(--hx-on-stage-2);
+  font-size: 0.7rem;
+}
+.hx-flow-dot {
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.55rem;
+  margin: 0 0.15rem 0 0.1rem;
+  border-radius: 50%;
+  vertical-align: -0.05rem;
+}
+.hx-flow-dot--red {
+  background: #e23a4c;
+}
+.hx-flow-dot--blue {
+  background: #4a78ec;
+}
+
+.hx-controls {
+  position: absolute;
+  right: 0.85rem;
+  bottom: 0.85rem;
+  display: flex;
+  gap: 0.35rem;
+}
+.hx-controls button {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid rgb(239 233 225 / 16%);
+  border-radius: var(--cv-radius-sm);
+  background: rgb(20 16 18 / 62%);
+  color: var(--hx-on-stage);
+  cursor: pointer;
+  transition: background-color var(--cv-dur-fast, 150ms) ease, border-color var(--cv-dur-fast, 150ms) ease;
+}
+.hx-controls button:hover {
+  border-color: rgb(239 233 225 / 34%);
+  background: rgb(46 38 41 / 85%);
+}
+.hx-controls button:focus-visible {
+  outline: 2px solid var(--hx-on-stage);
+  outline-offset: 2px;
+}
+
+.hx-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.6rem;
+  padding: 1.5rem;
+  text-align: center;
+}
+.hx-overlay p {
+  max-width: 28rem;
+  margin: 0;
+  color: var(--hx-on-stage-2);
+  line-height: 1.5;
+}
+.hx-overlay .hx-overlay-title {
+  color: var(--hx-on-stage);
+  font-weight: 600;
+}
+.hx-progress {
+  width: 10rem;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 1px;
+  background: rgb(239 233 225 / 14%);
+}
+.hx-progress span {
+  display: block;
+  height: 100%;
+  background: var(--hx-on-stage);
+  transform-origin: left;
+  transition: transform 120ms linear;
+}
+
+/* ─── Side panel ─── */
+.hx-panel {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+.hx-details {
+  display: grid;
+  gap: 0.45rem;
+  padding: 1.1rem 1.2rem;
+  border: 1px solid var(--cv-line);
+  border-radius: var(--cv-radius);
+  background: var(--cv-paper);
+}
+.hx-details-kind {
+  margin: 0;
+  color: var(--cv-burgundy);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.hx-details h2 {
+  margin: 0;
+  color: var(--cv-charcoal);
+  font-family: var(--cv-font-display), Georgia, serif;
+  font-size: 1.35rem;
+  line-height: 1.2;
+}
+.hx-details-note {
+  margin: 0;
+  color: var(--cv-ink-2);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+.hx-details-source {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.4rem;
+  margin: 0;
+  color: var(--cv-ink-3);
+  font-size: 0.75rem;
+}
+.hx-details-source code {
+  overflow-wrap: anywhere;
+  font-size: 0.72rem;
+}
+/* Realism heart: a plain sentence, with the exact basis, mesh names and references behind "Source details". */
+div.hx-details-source {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.8rem;
+}
+div.hx-details-source p {
+  margin: 0;
+}
+.hx-source-details summary {
+  width: max-content;
+  color: var(--cv-burgundy);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.hx-source-details summary:focus-visible {
+  outline: 2px solid var(--cv-burgundy);
+  outline-offset: 2px;
+}
+.hx-source-details[open] {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.72rem;
+}
+.hx-source-refs {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0;
+  padding-left: 1rem;
+}
+/* Inspect / Back to whole heart: one button that changes role, so keyboard focus never jumps. */
+.hx-action {
+  justify-self: start;
+  margin-top: 0.35rem;
+  padding: 0.5rem 1.05rem;
+  border: 1px solid var(--cv-burgundy);
+  border-radius: var(--cv-radius-sm);
+  background: var(--cv-burgundy);
+  color: var(--cv-ivory);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--cv-dur-fast, 150ms) ease, color var(--cv-dur-fast, 150ms) ease;
+}
+.hx-action:hover {
+  background: var(--cv-burgundy-strong, var(--cv-burgundy));
+}
+.hx-action--back {
+  background: transparent;
+  color: var(--cv-burgundy);
+}
+.hx-action--back:hover {
+  background: var(--cv-hover);
+}
+.hx-action:focus-visible {
+  outline: 2px solid var(--cv-focus, #c94a5b);
+  outline-offset: 2px;
+}
+.hx-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.hx-clear {
+  justify-self: start;
+  margin-top: 0.2rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cv-burgundy);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.hx-list {
+  display: grid;
+  gap: 0.9rem;
+  max-height: calc(clamp(26rem, calc(100dvh - 17.5rem), 54rem) - 10rem);
+  overflow-y: auto;
+  padding: 0.9rem 0.6rem 0.9rem 0.9rem;
+  border: 1px solid var(--cv-line);
+  border-radius: var(--cv-radius);
+  background: var(--cv-paper);
+  overscroll-behavior: contain;
+}
+.hx-list h3 {
+  margin: 0 0 0.3rem 0.4rem;
+  color: var(--cv-ink-3);
+  font-family: var(--cv-font-body), system-ui, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.hx-list ul {
+  display: grid;
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hx-list button {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.42rem 0.5rem;
+  border: 0;
+  border-radius: var(--cv-radius-sm);
+  background: none;
+  color: var(--cv-charcoal);
+  font: inherit;
+  font-size: 0.875rem;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+}
+.hx-list button:hover {
+  background: var(--cv-hover);
+}
+.hx-list button[aria-pressed="true"] {
+  background: var(--cv-active);
+  color: var(--cv-burgundy-strong);
+  font-weight: 600;
+}
+.hx-swatch {
+  flex: none;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  /* Colour set inline per structure from palette.ts, the same source as the 3D model. */
+}
+.hx-list-note {
+  margin: 0 0.4rem;
+  color: var(--cv-ink-3);
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+/* ─── Credit ─── */
+.hx-credit {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 62rem;
+  color: var(--cv-ink-3);
+  font-size: 0.8rem;
+  line-height: 1.55;
+}
+.hx-credit p {
+  margin: 0;
+}
+.hx-credit strong {
+  color: var(--cv-ink-2);
+}
+.hx-credit a {
+  color: var(--cv-ink-2);
+  text-underline-offset: 2px;
+}
+.hx-credit summary {
+  color: var(--cv-ink-2);
+  font-weight: 600;
+  cursor: pointer;
+}
+.hx-credit ul {
+  margin: 0.4rem 0 0;
+  padding-left: 1.1rem;
+}
+
+/* ─── Narrow screens: model on top, list below ─── */
+@media (max-width: 63.99rem) {
+  .hx-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hx-viewport {
+    height: clamp(20rem, 62svh, 34rem);
+  }
+  .hx-list {
+    max-height: none;
+  }
+}
+
+/* Phones: the breadcrumb takes the whole top row; the provenance badge moves beside the camera buttons. */
+@media (max-width: 39.99rem) {
+  .hx-crumbs {
+    right: 0.85rem;
+    max-width: none;
+  }
+  .hx-provenance {
+    top: auto;
+    right: auto;
+    bottom: 1.15rem;
+    left: 0.85rem;
+  }
+  /* The toolbar wraps above the badge and the camera buttons; its drawer opens inline as a last row. */
+  .hx-toolbar {
+    right: 0.85rem;
+    bottom: 3.85rem;
+    flex-wrap: wrap;
+    max-width: none;
+  }
+  .hx-drawer {
+    position: static;
+    flex-basis: 100%;
+    width: auto;
+    border: 0;
+    background: transparent;
+  }
+  /* The section control takes the full width above the badge and the camera buttons. */
+  .hx-section {
+    right: 0.85rem;
+    bottom: 3.85rem;
+    width: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hx-progress span,
+  .hx-controls button,
+  .hx-crumbs button,
+  .hx-section-head button,
+  .hx-action {
+    transition: none;
+  }
+}
+
+/* Anatomy v3: the static model's toolbar (layers and cut; no heartbeat or flow) */
+.hx-toolbar--static .hx-static-note {
+  font-size: 0.75rem;
+  color: var(--hx-muted, #7a6a64);
+  padding: 0 0.25rem;
+  white-space: nowrap;
+}
+.hx-description-source {
+  font-size: 0.8em;
+  overflow-wrap: anywhere;
+}
+/* Anatomy v3: four layers and three cuts wrap onto a second row instead of running under the view controls. */
+.hx-toolbar--static {
+  flex-wrap: wrap;
+}
+.hx-toolbar--static .hx-flow {
+  flex: 0 1 auto;
+}

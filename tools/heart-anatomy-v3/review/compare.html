@@ -1,0 +1,140 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+body{margin:0;background:#f6f1e7;font:14px system-ui;color:#3a1d1d}
+#grid{display:grid;grid-template-columns:repeat(3,560px);gap:6px;padding:6px}
+.cell{position:relative;width:560px;height:560px;background:#fff}
+.cell span{position:absolute;left:8px;top:6px;background:#fffd;padding:2px 6px;border-radius:4px}
+canvas{display:block}
+</style>
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+</head><body><div id="grid"></div>
+<script type="module">
+import * as THREE from "three";
+import { OBJLoader } from "three/addons/loaders/OBJLoader.js";
+import { FBXLoader } from "three/addons/loaders/FBXLoader.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+
+const q = new URLSearchParams(location.search);
+const SRC = q.get("src");
+const COL = {
+  valve: 0xeadcc4, artery: 0xc8443c, vein: 0x5a5a9a, muscle: 0xa8443a, wall: 0xa8443a, cavity: null, other: 0xb07060,
+};
+function kind(n) {
+  n = n.toLowerCase();
+  if (/cavity/.test(n)) return "cavity";
+  if (/leaflet|cusp|valve/.test(n)) return "valve";
+  if (/papillary/.test(n)) return "muscle";
+  if (/vein|sinus|vena|venous/.test(n)) return "vein";
+  if (/arter|aort|branch|trunk|carotid|subclavian|brachioceph/.test(n)) return "artery";
+  if (/atri|ventric|wall|heart|myocard/.test(n)) return "wall";
+  return "other";
+}
+function paint(root, nameOf) {
+  const meshes = [];
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    const k = kind(nameOf(o));
+    if (k === "cavity") { o.visible = false; return; }
+    o.material = new THREE.MeshStandardMaterial({ color: COL[k], roughness: 0.55, metalness: 0, side: THREE.DoubleSide });
+    o.userData.kind = k;
+    meshes.push(o);
+  });
+  return meshes;
+}
+
+async function loadBP3D() {
+  const ids = await (await fetch("/bp3d_heart.json")).json();
+  const g = new THREE.Group();
+  const loader = new OBJLoader();
+  for (const [fj, name] of ids) {
+    const o = await loader.loadAsync(`/src/bodyparts3d/heart_obj/${fj}.obj`);
+    o.traverse((m) => { if (m.isMesh) m.name = name; });
+    g.add(o);
+  }
+  // BP3D frame: mm, +X patient left, -Y anterior, +Z superior -> explorer frame (+X left, +Y up, +Z anterior), metres
+  g.scale.setScalar(0.001);
+  g.rotation.x = -Math.PI / 2;
+  return { root: g, nameOf: (o) => o.name };
+}
+async function loadHRA() {
+  const gl = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync("/models/heart-male.016ff701e8.glb");
+  return { root: gl.scene, nameOf: (o) => { let n = ""; for (let p = o; p; p = p.parent) n += " " + p.name; return n; } };
+}
+async function loadZA() {
+  const all = await new FBXLoader().loadAsync("/src/z-anatomy/CardioVascular41.fbx");
+  let heart = null;
+  const hn = []; all.traverse((o) => { if (/heart/i.test(o.name)) hn.push(o.name + ":" + o.type + ":" + o.children.length); if (!heart && /^Heartg$/.test(o.name)) heart = o; });
+  console.log("HEARTNAMES", hn.slice(0, 40).join(" | "));
+  const keep = new Set();
+  heart.traverse((o) => keep.add(o));
+  // great vessels near the heart for parity with the others
+  all.traverse((o) => { if (/^(Ascending_aorta|Aortic_arch|Pulmonary_trunk|Superior_vena_cava|Inferior_vena_cava_\(thoracic_part\)|Inferior_vena_cava_thoracic_part|Left_pulmonary_artery|Right_pulmonary_artery|.*pulmonary_vein)$/.test(o.name)) o.traverse((c) => keep.add(c)); });
+  all.traverse((o) => { if (o.isMesh && !keep.has(o)) o.visible = false; if (o.isMesh && /(j|t)$/.test(o.name) && !/leaflet$/i.test(o.name)) o.visible = false; });
+  return { root: all, nameOf: (o) => { let n = ""; for (let p = o; p; p = p.parent) n += " " + p.name; return n; }, za: true };
+}
+
+const L = { bp3d: loadBP3D, hra: loadHRA, za: loadZA }[SRC];
+const { root, nameOf, za } = await L();
+const scene = new THREE.Scene();
+scene.add(root);
+if (za) { root.rotation.set(Number(q.get("rx") || 0), Number(q.get("ry") || 0), 0); }
+root.updateMatrixWorld(true);
+const meshes = paint(root, nameOf).filter((m) => m.visible && m.parent && (() => { for (let p = m; p; p = p.parent) if (!p.visible) return false; return true; })());
+
+// Geometry landmarks in world frame
+const box = new THREE.Box3(); const valveC = new THREE.Vector3(); let nv = 0;
+const wallPts = [];
+for (const m of meshes) {
+  const b = new THREE.Box3().setFromObject(m);
+  if (m.userData.kind !== "artery" && m.userData.kind !== "vein") box.union(b);
+  if (m.userData.kind === "valve") { valveC.add(b.getCenter(new THREE.Vector3())); nv++; }
+}
+valveC.divideScalar(Math.max(nv, 1));
+const centre = box.getCenter(new THREE.Vector3());
+// apex: wall/muscle vertex farthest from valve centroid
+let apex = centre.clone(), best = 0; const v = new THREE.Vector3();
+for (const m of meshes) {
+  if (m.userData.kind !== "wall") continue;
+  const pos = m.geometry.attributes.position;
+  for (let i = 0; i < pos.count; i += 7) {
+    v.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld);
+    const d = v.distanceTo(valveC); if (d > best) { best = d; apex.copy(v); }
+  }
+}
+const axis = valveC.clone().sub(apex).normalize();
+const size = box.getSize(new THREE.Vector3()).length() * Number(q.get("z") || 1);
+console.log("SRC", SRC, "box", box.min.toArray().map(x=>x.toFixed(3)), box.max.toArray().map(x=>x.toFixed(3)), "apex", apex.toArray().map(x=>x.toFixed(3)), "axis", axis.toArray().map(x=>x.toFixed(2)), "nv", nv);
+
+scene.add(new THREE.HemisphereLight(0xfff6ee, 0x4a3030, 1.4));
+const key = new THREE.DirectionalLight(0xffffff, 2.2); scene.add(key); scene.add(key.target);
+
+const views = [];
+// 1 anterior
+views.push({ label: `${SRC}: anterior`, eye: centre.clone().add(new THREE.Vector3(0, 0, 1).multiplyScalar(size * 1.1)), at: centre, up: new THREE.Vector3(0, 1, 0), clip: [] });
+// 2 four-chamber-ish: plane containing long axis and the left-right direction; keep posterior part, view from anterior
+const ant = new THREE.Vector3(0, 0, 1); const n4 = ant.clone().sub(axis.clone().multiplyScalar(ant.dot(axis))).normalize();
+const off4 = Number(q.get("c4") || 0) * size;
+const p4 = new THREE.Plane().setFromNormalAndCoplanarPoint(n4.clone().negate(), valveC.clone().add(n4.clone().multiplyScalar(off4)));
+views.push({ label: `${SRC}: four-chamber cut (long-axis plane)`, eye: valveC.clone().add(n4.clone().multiplyScalar(size * 1.0)), at: valveC.clone().lerp(apex, 0.4), up: axis.clone(), clip: [p4] });
+// 3 valve plane from above: cut perpendicular to long axis just above valve centroid, keep ventricles
+const offv = Number(q.get("cv") || 0.0) * size;
+const pv = new THREE.Plane().setFromNormalAndCoplanarPoint(axis.clone().negate(), valveC.clone().add(axis.clone().multiplyScalar(offv)));
+views.push({ label: `${SRC}: valve plane from above (atria removed)`, eye: valveC.clone().add(axis.clone().multiplyScalar(size * 0.9)), at: valveC, up: n4.clone(), clip: [pv] });
+
+const grid = document.getElementById("grid");
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(560, 560); renderer.localClippingEnabled = false;
+const cam = new THREE.PerspectiveCamera(30, 1, size * 0.01, size * 10);
+for (const vw of views) {
+  cam.position.copy(vw.eye); cam.up.copy(vw.up); cam.lookAt(vw.at); cam.updateMatrixWorld();
+  key.position.copy(vw.eye).add(new THREE.Vector3(0.3, 0.5, 0.2).multiplyScalar(size)); key.target.position.copy(vw.at);
+  renderer.clippingPlanes = vw.clip;
+  renderer.setClearColor(0xffffff); renderer.render(scene, cam);
+  const c = document.createElement("div"); c.className = "cell";
+  const img = new Image(); img.src = renderer.domElement.toDataURL(); c.appendChild(img);
+  const s = document.createElement("span"); s.textContent = vw.label; c.appendChild(s);
+  grid.appendChild(c);
+}
+window.__done = true;
+</script></body></html>

@@ -1,0 +1,99 @@
+/* Research Studio landing page. Tokens come from app-shell.css. */
+.rs-page {
+  display: grid;
+  gap: 2.5rem;
+  max-width: 72rem;
+  padding: clamp(2rem, 1.5rem + 2vw, 3.5rem) var(--cv-page-x) 4rem;
+}
+.rs-intro {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 44rem;
+}
+.rs-eyebrow {
+  margin: 0;
+  color: var(--cv-burgundy);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.rs-intro h1 {
+  margin: 0;
+  color: var(--cv-charcoal);
+  font-family: var(--cv-font-display), Georgia, serif;
+  font-size: clamp(2rem, 1.5rem + 2vw, 2.75rem);
+  line-height: 1.1;
+}
+.rs-intro p:last-child {
+  margin: 0;
+  color: var(--cv-ink-2);
+  font-size: 1rem;
+  line-height: 1.65;
+}
+.rs-heading {
+  margin: 0 0 1rem;
+  color: var(--cv-charcoal);
+  font-family: var(--cv-font-body), system-ui, sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.rs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rs-grid > li {
+  display: flex;
+}
+.rs-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 1.25rem;
+  border: 1px solid var(--cv-line);
+  border-radius: var(--cv-radius);
+  background: var(--cv-paper);
+  box-shadow: var(--cv-shadow-sm);
+  text-decoration: none;
+}
+.rs-card--link {
+  transition: border-color var(--cv-dur-fast) var(--cv-ease-out), box-shadow var(--cv-dur-base) var(--cv-ease-out);
+}
+.rs-card--link:hover {
+  border-color: var(--cv-taupe);
+  box-shadow: var(--cv-shadow-md);
+}
+.rs-card--planned {
+  background: var(--cv-surface-2);
+  box-shadow: none;
+}
+.rs-card-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  color: var(--cv-charcoal);
+  font-size: 1rem;
+  font-weight: 600;
+}
+.rs-card-text {
+  flex: 1;
+  color: var(--cv-ink-2);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+.rs-card--planned .rs-card-text {
+  color: var(--cv-ink-3);
+}
+.rs-card-cta {
+  color: var(--cv-burgundy);
+  font-size: 0.875rem;
+  font-weight: 600;
+}

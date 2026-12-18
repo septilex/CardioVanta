@@ -1,5 +1,6 @@
 import { PredictRequest, PredictResponse } from "../types";
 import { PREDICTION_AVAILABILITY, UNAVAILABLE_CODE } from "./predictionAvailability";
+import { errorFromResponse, isPredictResponse, makeError, type NormalizedApiError } from "./apiErrors";
 
 const getApiBaseUrl = () => {
   const envUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
@@ -15,10 +16,18 @@ const getApiBaseUrl = () => {
 export const API_BASE_URL = getApiBaseUrl();
 
 export class ApiError extends Error {
-  constructor(public message: string, public status?: number, public code?: string) {
+  /** For prediction requests: the failure in the shape the assessment renders (see apiErrors.ts). */
+  public normalized?: NormalizedApiError;
+
+  constructor(public message: string, public status?: number, public code?: string, normalized?: NormalizedApiError) {
     super(message);
     this.name = "ApiError";
+    this.normalized = normalized;
   }
+}
+
+function predictionError(normalized: NormalizedApiError, code?: string): ApiError {
+  return new ApiError(normalized.message, normalized.status, code, normalized);
 }
 
 /**
@@ -39,34 +48,49 @@ export function warmUpPredictionService(): void {
 export async function predict(data: PredictRequest, signal?: AbortSignal): Promise<PredictResponse> {
   // Containment (Phase 10): never send a prediction request while predictions are unavailable.
   if (!PREDICTION_AVAILABILITY.enabled) {
-    throw new ApiError(PREDICTION_AVAILABILITY.notice, 503, UNAVAILABLE_CODE);
+    throw predictionError(makeError("unavailable", { message: PREDICTION_AVAILABILITY.notice, status: 503 }), UNAVAILABLE_CODE);
   }
 
   const url = `${API_BASE_URL}/api/v1/predict`;
 
-  const response = await fetch(url, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(data),
-    signal,
-  });
-
-  if (!response.ok) {
-    let errorMessage = "An unknown error occurred while predicting.";
-    let errorCode: string | undefined;
-    try {
-      const errData = await response.json();
-      errorMessage = errData.detail || errorMessage;
-      errorCode = typeof errData.code === "string" ? errData.code : undefined;
-    } catch {
-      // Ignored
-    }
-    throw new ApiError(errorMessage, response.status, errorCode);
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(data),
+      signal,
+    });
+  } catch (err) {
+    // An abort (reset, newer request, timeout) is not a failure to report; the caller decides what it means.
+    if (err instanceof Error && err.name === "AbortError") throw err;
+    throw predictionError(makeError("network"));
   }
 
-  const result: PredictResponse = await response.json();
+  // Every failure becomes the same predictable shape; nothing from the body is shown except vetted text.
+  if (!response.ok) {
+    let body: unknown;
+    try {
+      body = await response.json();
+    } catch {
+      body = undefined;
+    }
+    const normalized = errorFromResponse(response.status, body, UNAVAILABLE_CODE, PREDICTION_AVAILABILITY.notice);
+    // The service's own error code (a short identifier, never shown) stays on the error for callers that branch on it.
+    const code = body && typeof body === "object" ? (body as { code?: unknown }).code : undefined;
+    throw predictionError(normalized, typeof code === "string" ? code : undefined);
+  }
+
+  let parsed: unknown;
+  try {
+    parsed = await response.json();
+  } catch {
+    throw predictionError(makeError("malformed", { status: response.status }));
+  }
+  if (!isPredictResponse(parsed)) throw predictionError(makeError("malformed", { status: response.status }));
+  const result = parsed as PredictResponse;
   const token = response.headers.get("X-Explanation-Token");
   if (token) result.explanation_token = token;
   return result;

@@ -441,7 +441,7 @@ Read the status on each concept before claiming completion. Mocked tests are not
 
 **Meaning and purpose:** Client-side routing changes App Router pages through Next links while preserving the shared shell.
 
-**Open:** [src/components/shell/AppNav.tsx](../../src/components/shell/AppNav.tsx) — `AppSidebar, MobileNav`.
+**Open:** [src/components/shell/AppNav.tsx](../../src/components/shell/AppNav.tsx) — `AppSidebar, AppShell`.
 
 **Demonstration and expected behavior:** Navigate Research → Workspace → Research or Heart Analysis; inspect active navigation and keyboard-accessible links.
 

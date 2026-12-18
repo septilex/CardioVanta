@@ -1,0 +1,89 @@
+{
+  "baseUrl": "http://127.0.0.1:3410",
+  "model": "default",
+  "log": [
+    {
+      "id": "1-anterior",
+      "label": "Anterior",
+      "notes": [],
+      "errors": [],
+      "beat": "rest",
+      "flow": "off",
+      "sectionMm": null
+    },
+    {
+      "id": "2-posterior",
+      "label": "Posterior",
+      "notes": [],
+      "errors": [],
+      "beat": "rest",
+      "flow": "off",
+      "sectionMm": null
+    },
+    {
+      "id": "3-aiv-groove",
+      "label": "Close-up of the anterior interventricular groove",
+      "notes": [],
+      "errors": [],
+      "beat": "rest",
+      "flow": "off",
+      "sectionMm": null
+    },
+    {
+      "id": "4-four-chamber",
+      "label": "Four-chamber cut",
+      "notes": [
+        "no four-chamber cut in this build: whole heart shown from the four-chamber camera"
+      ],
+      "errors": [],
+      "beat": "rest",
+      "flow": "off",
+      "sectionMm": null
+    },
+    {
+      "id": "5-short-axis",
+      "label": "Short-axis section, mid-ventricle",
+      "notes": [],
+      "errors": [],
+      "beat": "rest-for-section",
+      "flow": "off",
+      "sectionMm": "45.00"
+    },
+    {
+      "id": "6-valve-plane",
+      "label": "Valve plane from above",
+      "notes": [],
+      "errors": [],
+      "beat": "rest-for-section",
+      "flow": "off",
+      "sectionMm": "98.00"
+    },
+    {
+      "id": "7-lv-inspect",
+      "label": "Left ventricle in Inspect",
+      "notes": [],
+      "errors": [],
+      "beat": "rest",
+      "flow": "off",
+      "sectionMm": null
+    },
+    {
+      "id": "8a-flow-chambers",
+      "label": "Flow: chambers and vessels",
+      "notes": [],
+      "errors": [],
+      "beat": "paused",
+      "flow": "chambers",
+      "sectionMm": null
+    },
+    {
+      "id": "8b-flow-coronary",
+      "label": "Flow: coronary",
+      "notes": [],
+      "errors": [],
+      "beat": "paused",
+      "flow": "coronary",
+      "sectionMm": null
+    }
+  ]
+}

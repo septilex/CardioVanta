@@ -34,6 +34,9 @@ const syneFont = localFont({
   variable: "--cv-font-syne",
 });
 
+// The full-screen CardioVanta loader that plays between sections. Switched off for now; set to true to restore it.
+const TRANSITION_LOADER_ENABLED = false;
+
 export const metadata: Metadata = {
   title: "CardioVanta | Intelligent Cardiovascular Insight",
   description: "A research and educational model estimate of existing significant obstructive coronary artery disease, not a diagnosis or future-event prediction.",
@@ -48,7 +51,7 @@ export default function RootLayout({
     <html lang="en" data-scroll-behavior="smooth">
       <body className={`${bodyFont.variable} ${displayFont.variable} ${syneFont.variable}`}>
         {children}
-        <TransitionLoaderGate />
+        {TRANSITION_LOADER_ENABLED && <TransitionLoaderGate />}
         <AmbientEffects />
         <SmoothScroll />
       </body>

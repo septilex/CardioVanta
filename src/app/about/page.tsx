@@ -110,7 +110,7 @@ const TECH: { group: string; items: string[] }[] = [
 
 export default function AboutPage() {
   return (
-    <DocShell section="About">
+    <DocShell>
       <section className="doc-hero" aria-labelledby="about-title">
         <div className="doc-hero-inner">
           <p className="doc-hero-eyebrow cv-rise" style={order(0)}>About</p>

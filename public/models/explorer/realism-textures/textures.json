@@ -1,0 +1,15 @@
+{
+  "generator": "tools/heart-realism/textures.mjs",
+  "kind": "procedural normal and tint maps",
+  "size": 512,
+  "files": {
+    "muscle": "muscle-normal.3e49c8c8.png",
+    "fat": "fat-normal.e8d65bb2.png",
+    "vessel": "vessel-normal.41c420f7.png",
+    "valve": "valve-normal.d0c85d04.png",
+    "endo": "endo-normal.cc56dee4.png",
+    "muscleTint": "muscle-tint.20102fb8.png",
+    "fatTint": "fat-tint.1d8a2a8d.png",
+    "vesselTint": "vessel-tint.ec1b8c07.png"
+  }
+}

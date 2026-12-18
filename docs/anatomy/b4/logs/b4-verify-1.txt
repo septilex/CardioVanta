@@ -1,0 +1,13 @@
+WebGL renderer: ANGLE (Intel, Intel(R) UHD Graphics (0x00009A68) Direct3D11 vs_5_0 ps_5_0, D3D11)
+perf, idle: 217 rAF ticks in 1.5 s with 0 draw calls (render on demand: 0 means nothing was drawn)
+perf, Inspect transition (desktop 1440x900): 47 frames, median 20.8 ms, p95 28.0 ms, max 395.8 ms; 63 draw calls and 432414 triangles per rendered frame
+inspect: orbit target = LV centre (24.0, -11.8, 3.9 mm); camera 418.9 -> 253.3 mm; LV anchor vs unlifted point: 6.32 px while selected, 0.000 px while inspecting
+inspect: outline crosses 72/72 radial rays from the LV centre (silhouette radius ~166 px)
+ghost click at canvas (506, 528), outside the LV silhouette
+perf, orbit drag while inspecting: 87 frames, median 20.8 ms, p95 27.9 ms; 63 draw calls, 432414 triangles per frame
+zoom while inspecting: 253.3 -> 181.7 mm
+interrupt by drag: orbit stopped 28.9 mm from the LV centre; Reset view re-centred it
+GPU objects after repeated inspections unchanged: {"Texture":12,"Framebuffer":43,"Renderbuffer":1,"Program":10,"Buffer":104}
+reduced motion: Inspect at rest 78 ms after the click; ghosts cleared within two frames of Back
+
+All Inspect checks passed.

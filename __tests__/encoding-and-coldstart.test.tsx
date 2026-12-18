@@ -7,7 +7,9 @@
  */
 import React from 'react';
 import { render, within } from '@testing-library/react';
-import Page, { initialData } from '../src/app/assessment/page';
+import Page from '../src/app/assessment/page';
+import { EMPTY_VALUES } from '../src/app/assessment/studio/fields';
+import { begin } from '../testing/assessmentStudio';
 import { warmUpPredictionService } from '../src/lib/api';
 import { CATEGORICAL_LABELS } from '../src/types/generated-features';
 
@@ -22,10 +24,11 @@ jest.mock('../src/lib/api', () => ({
   ApiError: class ApiError extends Error {},
 }));
 
+// Each coded input is a radio group of choice cards; read the contract label of every card, in display order.
 const optionTexts = (id: string) =>
   within(document.getElementById(id) as HTMLElement)
-    .getAllByRole('option')
-    .map((o) => o.textContent);
+    .getAllByRole('radio', { hidden: true }) // inactive stages are hidden
+    .map((r) => r.closest('label')?.querySelector('.st-choice-label')?.textContent);
 
 describe('Categorical encoding (contract 2.1.0)', () => {
   it('labels the training codes with their patient-matched meaning', () => {
@@ -36,24 +39,29 @@ describe('Categorical encoding (contract 2.1.0)', () => {
 
   it('lists options in clinical order, normal finding first, and sends the training code', () => {
     render(<Page />);
+    begin();
     expect(optionTexts('restecg')).toEqual(['Normal', 'ST-T Wave Abnormality', 'Left Ventricular Hypertrophy']);
     expect(optionTexts('slope')).toEqual(['Upsloping', 'Flat', 'Downsloping']);
     expect(optionTexts('thal')).toEqual(['Normal', 'Fixed Defect', 'Reversible Defect']);
-    const normalEcg = within(document.getElementById('restecg') as HTMLElement).getByRole('option', { name: 'Normal' });
-    expect((normalEcg as HTMLOptionElement).value).toBe('1');
+    const normalEcg = within(document.getElementById('restecg') as HTMLElement).getByRole('radio', { name: /^Normal/, hidden: true });
+    expect((normalEcg as HTMLInputElement).value).toBe('1');
   });
 
   it('does not offer missing-value codes as findings', () => {
     render(<Page />);
+    begin();
     expect(optionTexts('ca')).toEqual(['0', '1', '2', '3']);
     expect(optionTexts('thal')).not.toContain('Not recorded');
   });
 
-  it('defaults to normal findings', () => {
-    expect(CATEGORICAL_LABELS.restecg[initialData.restecg]).toBe('Normal');
-    expect(CATEGORICAL_LABELS.slope[initialData.slope]).toBe('Upsloping');
-    expect(CATEGORICAL_LABELS.thal[initialData.thal]).toBe('Normal');
-    expect(initialData.oldpeak).toBe(0);
+  it('pre-selects no finding: every coded input starts with no choice card chosen', () => {
+    render(<Page />);
+    begin();
+    for (const id of ['sex', 'fbs', 'restecg', 'exang', 'slope', 'cp', 'ca', 'thal']) {
+      expect(document.getElementById(id)).toHaveAttribute('role', 'radiogroup');
+      expect(document.querySelectorAll(`input[name="${id}"]:checked`)).toHaveLength(0);
+    }
+    expect(Object.values(EMPTY_VALUES).every((v) => Number.isNaN(v))).toBe(true);
   });
 });
 
