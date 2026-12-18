@@ -85,6 +85,11 @@ export type CoverageSource = (area: ScreenRect) => CoverageMap;
 export interface ClipAwareness {
   resolve(hits: Intersection[], ray: Ray): Intersection | undefined;
   keep(world: Vector3): boolean;
+  /**
+   * The stretch of a ray in which something can be shown, or null when none of it can. When it is given, only the
+   * nearest surface within it is looked for (rayTrees.ts); undefined: every hit is needed.
+   */
+  span?(ray: Ray): { near: number; far: number } | null | undefined;
 }
 
 /** Ring radii tried around a candidate, largest first. A candidate's margin is the largest ring that passes. */
@@ -137,6 +142,11 @@ export class AnchorFinder {
     if (!width || !height) return undefined;
     this.ndc.set((x / width) * 2 - 1, -((y / height) * 2 - 1));
     this.raycaster.setFromCamera(this.ndc, this.camera);
+    const span = this.clip?.span ? this.clip.span(this.raycaster.ray) : undefined;
+    if (span === null) return undefined;
+    this.raycaster.near = span?.near ?? 0;
+    this.raycaster.far = span?.far ?? Infinity;
+    this.raycaster.firstHitOnly = span !== undefined;
     const hits = this.raycaster.intersectObjects(this.pickables() as Object3D[], false);
     return this.clip ? this.clip.resolve(hits, this.raycaster.ray) : hits[0];
   }

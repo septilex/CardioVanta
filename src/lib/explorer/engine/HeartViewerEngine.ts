@@ -57,6 +57,7 @@ import { decodePickId, encodePickId } from "./pickId";
 import { LOOK, darkensInnerWalls, keyLightDirection, materialSettings } from "./look";
 import { SelectionOutline } from "./outline";
 import { perfOverlay, type PerfOverlay } from "./perfOverlay";
+import { growRayTrees } from "./rayTrees";
 import { REALISM_CUT_FACE_COLOUR, SectionCut, maskByCutFace, sectionHit, stepSectionPlane } from "./section";
 import { sliceMesh } from "./slice";
 import { loadTissueTextures, setGhostStage, tissueMaterial, type TissueOverlay, type TissueTextures } from "./realism/tissue";
@@ -759,6 +760,14 @@ export class HeartViewerEngine implements HeartViewer {
             // the realism heart is cut whole
             (hit) => this.options.variant === "realism" || hit.object.userData.structureId === LV_SECTION.structureId
           ),
+        span: (ray) => {
+          const plane = this.cut?.isActive ? this.cut.plane : null;
+          if (!plane) return { near: 0, far: Infinity };
+          if (this.options.variant !== "realism") return undefined; // only one structure is cut: every hit counts
+          const crossing = ray.distanceToPlane(plane);
+          if (plane.distanceToPoint(ray.origin) >= 0) return { near: 0, far: crossing ?? Infinity };
+          return crossing === null ? null : { near: crossing, far: Infinity };
+        },
         keep: (world) => !this.cut?.isActive || this.cut.plane.distanceToPoint(world) >= 0,
       }
     );
@@ -811,6 +820,7 @@ export class HeartViewerEngine implements HeartViewer {
       if (this.pendingSection !== null) this.section(this.pendingSection);
       this.requestRender();
       this.warmGhostShaders();
+      void growRayTrees(this.pickables, () => this.disposed);
     } catch (error) {
       if (this.disposed || (error instanceof DOMException && error.name === "AbortError")) return;
       this.setState("error", error instanceof Error ? error.message : "The model could not be loaded.");
