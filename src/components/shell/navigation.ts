@@ -33,7 +33,12 @@ export const NAV_SECTIONS: NavSection[] = [
     icon: Rotate3d,
     items: [{ label: "Heart Explorer", href: "/explorer" }],
   },
-  { id: "knowledge", label: "Heart Health Knowledge Centre", icon: BookHeart, items: [] },
+  {
+    id: "knowledge",
+    label: "Heart Health Knowledge Centre",
+    icon: BookHeart,
+    items: [{ label: "Topics and Inputs", href: "/knowledge", nested: true }],
+  },
   { id: "assistant", label: "AI Heart Assistant", icon: MessageSquareHeart, items: [] },
   { id: "global", label: "Global Cardiovascular Intelligence", icon: Globe, items: [] },
   {

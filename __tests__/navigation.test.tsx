@@ -69,7 +69,7 @@ describe('Sidebar navigation', () => {
     }
   });
 
-  it.each(['Heart Health Knowledge Centre', 'AI Heart Assistant', 'Global Cardiovascular Intelligence'])(
+  it.each(['AI Heart Assistant', 'Global Cardiovascular Intelligence'])(
     'marks %s as coming soon without linking anywhere',
     (name) => {
       render(<AppSidebar />);
@@ -89,6 +89,8 @@ describe('Sidebar navigation', () => {
     ['/research', 'Research Studio', 'Research & Evidence'],
     ['/research/evaluations', 'Research Studio', 'Model Evaluations'],
     ['/explorer', '3D Heart Explorer', 'Heart Explorer'],
+    ['/knowledge', 'Heart Health Knowledge Centre', 'Topics and Inputs'],
+    ['/knowledge/thallium-stress-test', 'Heart Health Knowledge Centre', 'Topics and Inputs'],
   ])('on %s opens %s and marks %s as the current page', (path, section, page) => {
     mockPath = path;
     render(<AppSidebar />);
