@@ -25,7 +25,7 @@ Two things cause most of the lag, and neither is the graphics card: **clicks tes
 | 12 | Raycasting without a hierarchy | **Confirmed, main cause of click lag** | Five sidebar clicks spend 2.4 s in `raycast`. One ray costs about 14 ms, and choosing a label's anchor point fires dozens | `three-mesh-bvh`, stopping at the first hit |
 | 13 | React state updated every frame | **Ruled out** | 0 to 1 commits while orbiting, 2 during 3 s of hover | None |
 | 14 | Canvas remounting, model reloading | **Ruled out** | No model request and a constant geometry count across all clicks. The only request is the favicon, when the address changes | None |
-| 15 | Shaders compiled on first use | **Confirmed, main cause of the freezes** | `getProgramInfoLog` blocks for 2.0 s at load and 1.9 s at the first Isolate (14 programs). `warmGhostShaders` was meant to prevent it but compiled the wrong variants: without the clipping plane, the vertex colours or the material's own cache key, so none was reused | Compile the real variants in the background |
+| 15 | Shaders compiled on first use | **Confirmed, main cause of the freezes** | `getProgramInfoLog` blocks for 2.0 s at load and 1.9 s at the first Isolate (14 programs). `warmGhostShaders` was meant to prevent it but compiled the wrong variants: without the vertex colours and the material's own cache key, so none was reused | Compile the real variants in the background |
 | 16 | Heartbeat on the CPU | Not applicable | This model is static (`animated: false`) | None |
 | 17 | Memory leaks | **Ruled out** | Heap and all counts flat over 20 clicks | None |
 | 18 | Heavy CSS over the canvas | **Ruled out** | No `backdrop-filter` or large shadow on the page | None |
