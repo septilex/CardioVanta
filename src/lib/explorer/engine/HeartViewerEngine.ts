@@ -311,6 +311,7 @@ export class HeartViewerEngine implements HeartViewer {
   /** The resolution of a moving heart (paceResolution). */
   private inMotion = false;
   private motionStep = 0;
+  private rehearseFrame = 0;
   private pace = { ms: 0, frames: 0 };
   private paceMs = PACE.slowMs;
   /** What the shadow map was last drawn for (shadowKey). */
@@ -687,6 +688,7 @@ export class HeartViewerEngine implements HeartViewer {
     this.disposed = true;
     this.abort.abort();
     cancelAnimationFrame(this.frame);
+    cancelAnimationFrame(this.rehearseFrame);
     for (const cleanup of this.cleanups.splice(0)) cleanup();
     this.perf?.dispose();
     this.controls?.dispose();
@@ -1853,6 +1855,33 @@ export class HeartViewerEngine implements HeartViewer {
       standIn.dispose();
       flat.dispose();
     }
+    if (this.studio && !this.disposed) this.rehearseFrame = requestAnimationFrame(() => this.rehearse());
+  }
+
+  /**
+   * The graphics driver leaves the rest of its work (uploading the hidden parts, building the pipelines) to the first
+   * real draw. So the cut and the fading heart are drawn once, unseen: the normal frame replaces them before the
+   * browser paints. Skipped when one of them is already on screen.
+   */
+  private rehearse() {
+    const { cut, bounds } = this;
+    const renderer = this.renderer;
+    if (this.disposed || !renderer || !cut || !bounds || cut.isActive || this.inspectedId || this.group || this.viewMoving) return;
+    const parts = [...this.parts.values()];
+    for (const mesh of this.pickables) mesh.visible = true;
+    const { normal, pointM } = this.cutFrame();
+    cut.set(new Vector3(...normal).negate(), new Vector3(...pointM));
+    renderer.render(this.scene, this.camera);
+    cut.set(null);
+    parts.forEach((part, i) => {
+      for (const mesh of part.group.children as Mesh[]) mesh.material = this.warmMaterials[i];
+      for (const depth of part.xrayDepth ?? []) depth.visible = part.group.visible;
+    });
+    renderer.render(this.scene, this.camera);
+    for (const part of parts) for (const mesh of part.group.children as Mesh[]) mesh.material = part.material;
+    this.shadowDrawn = "";
+    this.stepParts(0);
+    this.draw();
   }
 
   /**
