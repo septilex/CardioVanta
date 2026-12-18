@@ -23,6 +23,7 @@ import {
   PCFShadowMap,
   PMREMGenerator,
   PlaneGeometry,
+  Quaternion,
   PerspectiveCamera,
   SRGBColorSpace,
   Scene,
@@ -50,7 +51,7 @@ import {
   type CoverageMap,
   type ScreenRect,
 } from "./anchors";
-import { CameraDirector, DIRECTOR, fitDistance, framePose, type CameraPose } from "./cameraDirector";
+import { CameraDirector, DIRECTOR, easeInOut, fitDistance, framePose, type CameraPose } from "./cameraDirector";
 import { CameraRestTracker } from "./cameraRest";
 import { ghostLook, ghostTarget, isInteractive } from "./ghost";
 import { structureColour } from "./palette";
@@ -256,6 +257,11 @@ export class HeartViewerEngine implements HeartViewer {
   /** Whether a whole-heart cut is on, and which plane (four-chamber unless the model frame offers others). */
   private fourChamber = false;
   private cutPlane: CutPlane = "four-chamber";
+  /**
+   * Switching from one open cut to another: where the plane was (unit normal to the removed side, distance from the
+   * heart's centre along it) and how far it has swung to the new one (0–1). It keeps pace with the camera.
+   */
+  private swing?: { normal: Vector3; offset: number; k: number };
   /** The structures shown on their own (Internal View), the rest ghosted; null for the whole heart. */
   private group: ReadonlySet<string> | null = null;
   private pendingGroup: string[] | null = null;
@@ -460,9 +466,13 @@ export class HeartViewerEngine implements HeartViewer {
     if (want === this.fourChamber && !switching) return;
     if (want) {
       this.cutPlane = plane!;
-      // Another plane: it sweeps in from outside like the first.
-      if (switching) this.fourChamberNow = this.cutFrame().offMm;
-    }
+      // Another plane: the open cut swings over to it, so the heart does not close and get sliced open again.
+      const plane0 = this.cut!.plane;
+      if (switching && this.cut!.isActive && this.bounds) {
+        this.swing = { normal: plane0.normal.clone().negate(), offset: plane0.distanceToPoint(this.bounds.center), k: 0 };
+        this.fourChamberNow = 0;
+      } else if (switching) this.fourChamberNow = this.cutFrame().offMm;
+    } else this.swing = undefined;
     this.fourChamber = want;
     this.container.dataset.cut = want ? plane! : "none";
     // An opened chamber is looked at from closer than the whole heart.
@@ -1197,6 +1207,20 @@ export class HeartViewerEngine implements HeartViewer {
     const { mm: now, moving } = stepSectionPlane(this.fourChamberNow, target, dt, this.reducedMotion, 140);
     this.fourChamberNow = now;
     const n = new Vector3(...fc.normal);
+    const swing = this.swing;
+    if (swing && this.bounds) {
+      swing.k = this.reducedMotion ? 1 : Math.min(1, swing.k + dt / DIRECTOR.inspectMs);
+      const e = easeInOut(swing.k);
+      const centre = this.bounds.center;
+      const offset = n.dot(new Vector3(...fc.pointM).sub(centre));
+      const turn = new Quaternion().slerp(new Quaternion().setFromUnitVectors(swing.normal, n), e);
+      const normal = swing.normal.clone().applyQuaternion(turn);
+      cut.setIdColour(new Color(0, 0, 0));
+      cut.set(normal.clone().negate(), centre.clone().addScaledVector(normal, swing.offset + (offset - swing.offset) * e));
+      cut.follow(new Vector3());
+      if (swing.k < 1) return true;
+      this.swing = undefined;
+    }
     if (this.fourChamber || moving) {
       cut.setIdColour(new Color(0, 0, 0));
       cut.set(n.clone().negate(), new Vector3(...fc.pointM).addScaledVector(n, now / 1000));
