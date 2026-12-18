@@ -1,0 +1,415 @@
+{
+ "when": "2026-12-18T16:02:08.597Z",
+ "url": "http://127.0.0.1:3420/explorer?perf=1",
+ "W": 1440,
+ "H": 900,
+ "dpr": 1,
+ "machine": {
+  "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 Laptop GPU (0x000025A5) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "dpr": 1,
+  "screen": [
+   1680,
+   1050
+  ],
+  "canvas": [
+   682,
+   810
+  ],
+  "css": [
+   682,
+   810
+  ],
+  "cores": 8
+ },
+ "results": {
+  "__heartMs": 4117,
+  "load": {
+   "fpsWhole": 55.2,
+   "fpsMoving": 1.7,
+   "p95": 2048.5,
+   "worst": 2048.5,
+   "over33": 8,
+   "longTasks": 4,
+   "longestTask": 1706,
+   "longTotal": 2535,
+   "responses": [],
+   "commits": 17,
+   "framesDrawn": 2,
+   "callsMedian": 189,
+   "trisMedian": 1822256,
+   "links": 38,
+   "reads": 0,
+   "requests": [
+    "/explorer?perf=1",
+    "/_next/static/media/Inter_Bold-s.p.4421omqeymgmp.woff2",
+    "/_next/static/media/Inter_Medium-s.p.1d14jwmkqqa0f.woff2",
+    "/_next/static/media/Inter_Regular-s.p.2qdljeg3s-lsl.woff2",
+    "/_next/static/media/Inter_SemiBold-s.p.2dov6rjg62vru.woff2",
+    "/_next/static/media/PlayfairDisplay_Bold-s.p.0nie7e_p69_i8.woff2",
+    "/_next/static/media/PlayfairDisplay_Regular-s.p.2zfucbp6idj7x.woff2",
+    "/_next/static/media/SourceSerif4_Bold-s.p.3yrx7comk54ni.woff2",
+    "/_next/static/media/Syne_400-s.p.3kpbcf3p8md1o.woff2",
+    "/_next/static/media/Syne_500-s.p.09nafuy2k7c8e.woff2",
+    "/_next/static/media/Syne_600-s.p.3inyaat1cpvyq.woff2",
+    "/_next/static/media/Syne_700-s.p.2z7d2ekxdhgzp.woff2",
+    "/_next/static/media/Syne_800-s.p.1omd3wkpkvxvd.woff2",
+    "/_next/image?url=%2Fbrand%2Fcardiovanta-icon-transparent.webp&w=256&q=75",
+    "/_next/image?url=%2Fbrand%2Fcardiovanta-horizontal-transparent.webp&w=640&q=75",
+    "/_next/static/chunks/src_1taq30ap24dvr._.css",
+    "/_next/static/chunks/src_app_0q842gpkya645._.css",
+    "/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_0fb9-g",
+    "/_next/static/chunks/1daa_next_dist_compiled_react-dom_cjs_react-dom-client_deve",
+    "/_next/static/chunks/1q96_modules_next_dist_compiled_react-dom_cjs_react-dom_dev",
+    "/_next/static/chunks/node_modules_next_dist_compiled_react-dom_0grqycjrj6mju._.j",
+    "/_next/static/chunks/node_modules_next_dist_compiled_react-server-dom-turbopack_",
+    "/_next/static/chunks/node_modules_next_dist_compiled_next-devtools_index_090k2jm",
+    "/_next/static/chunks/node_modules_next_dist_compiled_1amofcmz--cdp._.js",
+    "/_next/static/chunks/node_modules_next_dist_client_1165-soo5tfpf._.js",
+    "/_next/static/chunks/node_modules_next_dist_05y3oi5z9mc_3._.js",
+    "/_next/static/chunks/node_modules_%40swc_helpers_cjs_1r9vbqwj2323d._.js",
+    "/_next/static/chunks/_1anvha4rlo79g._.js",
+    "/_next/static/chunks/turbopack-_11q0wbt2n0d9y._.js",
+    "/_next/static/chunks/_143nd5a_5zhf3._.js",
+    "/_next/static/chunks/_131e68i9zbs5v._.js",
+    "/_next/static/chunks/src_app_explorer_unified_CanonicalViewport_tsx_00jza1uqssvh",
+    "/_next/static/chunks/src_1d37_zx5poez6._.js",
+    "/_next/static/chunks/node_modules_1h0bl6m1gii92._.js",
+    "/_next/image?url=%2Fbrand%2Fcardiovanta-icon-transparent.webp&w=32&q=75",
+    "/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_1mojsa",
+    "/favicon.ico?favicon.2vob68tjqpejf.ico",
+    "/_next/static/chunks/src_0e_334ki0pvst._.js",
+    "/_next/static/chunks/node_modules_three_build_three_core_18d0oq6so9l-t.js",
+    "/_next/static/chunks/node_modules_three_build_three_module_03rsyo66totzs.js",
+    "/_next/static/chunks/node_modules_three_examples_jsm_1_t6drt51ob7k._.js",
+    "/models/explorer/heart-anatomy-v3.glb?v=1faf10c091",
+    "/models/explorer/heart-anatomy-v3.glb?v=1faf10c091",
+    "/models/explorer/realism-textures/muscle-normal.3e49c8c8.png",
+    "/models/explorer/realism-textures/fat-normal.e8d65bb2.png",
+    "/models/explorer/realism-textures/endo-normal.cc56dee4.png",
+    "/models/explorer/realism-textures/muscle-tint.20102fb8.png",
+    "/models/explorer/realism-textures/fat-tint.1d8a2a8d.png",
+    "/models/explorer/realism-textures/vessel-tint.ec1b8c07.png"
+   ],
+   "before": null,
+   "after": {
+    "heapMB": 56,
+    "geometries": 95,
+    "textures": 10,
+    "programs": 28
+   }
+  },
+  "idle": {
+   "fpsWhole": 144,
+   "fpsMoving": null,
+   "p95": 0,
+   "worst": 7.1,
+   "over33": 0,
+   "longTasks": 0,
+   "longestTask": 0,
+   "longTotal": 0,
+   "responses": [],
+   "commits": 0,
+   "framesDrawn": 0,
+   "callsMedian": 0,
+   "trisMedian": 0,
+   "links": 0,
+   "reads": 0,
+   "requests": [],
+   "before": {
+    "heapMB": 56,
+    "geometries": 95,
+    "textures": 10,
+    "programs": 28
+   },
+   "after": {
+    "heapMB": 56,
+    "geometries": 95,
+    "textures": 10,
+    "programs": 28
+   }
+  },
+  "orbit": {
+   "fpsWhole": 143,
+   "fpsMoving": 143.5,
+   "p95": 7,
+   "worst": 20.9,
+   "over33": 0,
+   "longTasks": 0,
+   "longestTask": 0,
+   "longTotal": 0,
+   "responses": [
+    24
+   ],
+   "commits": 1,
+   "framesDrawn": 530,
+   "callsMedian": 189,
+   "trisMedian": 1822256,
+   "links": 0,
+   "reads": 0,
+   "requests": [],
+   "before": {
+    "heapMB": 56,
+    "geometries": 95,
+    "textures": 10,
+    "programs": 28
+   },
+   "after": {
+    "heapMB": 58,
+    "geometries": 95,
+    "textures": 10,
+    "programs": 28
+   }
+  },
+  "hover": {
+   "fpsWhole": 128.3,
+   "fpsMoving": 140.3,
+   "p95": 7.1,
+   "worst": 27.8,
+   "over33": 0,
+   "longTasks": 0,
+   "longestTask": 0,
+   "longTotal": 0,
+   "responses": [],
+   "commits": 2,
+   "framesDrawn": 37,
+   "callsMedian": 189,
+   "trisMedian": 1822256,
+   "links": 0,
+   "reads": 0,
+   "requests": [],
+   "before": {
+    "heapMB": 58,
+    "geometries": 95,
+    "textures": 10,
+    "programs": 28
+   },
+   "after": {
+    "heapMB": 58,
+    "geometries": 95,
+    "textures": 10,
+    "programs": 28
+   }
+  },
+  "sidebar": {
+   "fpsWhole": 101.9,
+   "fpsMoving": 59.4,
+   "p95": 20.8,
+   "worst": 368,
+   "over33": 10,
+   "longTasks": 11,
+   "longestTask": 371,
+   "longTotal": 2502,
+   "responses": [
+    352,
+    168,
+    256,
+    160,
+    216
+   ],
+   "commits": 20,
+   "framesDrawn": 249,
+   "callsMedian": 192,
+   "trisMedian": 1839111,
+   "links": 3,
+   "reads": 15,
+   "requests": [
+    "/favicon.ico?favicon.2vob68tjqpejf.ico",
+    "/favicon.ico?favicon.2vob68tjqpejf.ico",
+    "/favicon.ico?favicon.2vob68tjqpejf.ico",
+    "/favicon.ico?favicon.2vob68tjqpejf.ico",
+    "/favicon.ico?favicon.2vob68tjqpejf.ico"
+   ],
+   "before": {
+    "heapMB": 58,
+    "geometries": 95,
+    "textures": 10,
+    "programs": 28
+   },
+   "after": {
+    "heapMB": 60,
+    "geometries": 96,
+    "textures": 14,
+    "programs": 31
+   }
+  },
+  "inspect": {
+   "fpsWhole": 108.2,
+   "fpsMoving": 79.6,
+   "p95": 13.8,
+   "worst": 1708.1,
+   "over33": 4,
+   "longTasks": 5,
+   "longestTask": 1699,
+   "longTotal": 2091,
+   "responses": [
+    208,
+    1728,
+    24
+   ],
+   "commits": 16,
+   "framesDrawn": 387,
+   "callsMedian": 192,
+   "trisMedian": 1834809,
+   "links": 14,
+   "reads": 7,
+   "requests": [
+    "/favicon.ico?favicon.2vob68tjqpejf.ico",
+    "/favicon.ico?favicon.2vob68tjqpejf.ico"
+   ],
+   "before": {
+    "heapMB": 56,
+    "geometries": 95,
+    "textures": 10,
+    "programs": 28
+   },
+   "after": {
+    "heapMB": 60,
+    "geometries": 96,
+    "textures": 14,
+    "programs": 42
+   }
+  },
+  "modes": {
+   "fpsWhole": 122,
+   "fpsMoving": 107.5,
+   "p95": 7.1,
+   "worst": 444.3,
+   "over33": 6,
+   "longTasks": 5,
+   "longestTask": 447,
+   "longTotal": 1145,
+   "responses": [
+    256,
+    56,
+    48
+   ],
+   "commits": 12,
+   "framesDrawn": 507,
+   "callsMedian": 388,
+   "trisMedian": 3657079,
+   "links": 3,
+   "reads": 10,
+   "requests": [
+    "/favicon.ico?favicon.2vob68tjqpejf.ico"
+   ],
+   "before": {
+    "heapMB": 56,
+    "geometries": 95,
+    "textures": 10,
+    "programs": 28
+   },
+   "after": {
+    "heapMB": 60,
+    "geometries": 97,
+    "textures": 15,
+    "programs": 31
+   }
+  },
+  "modes2": {
+   "fpsWhole": 126.4,
+   "fpsMoving": 114.4,
+   "p95": 7,
+   "worst": 444.4,
+   "over33": 5,
+   "longTasks": 3,
+   "longestTask": 445,
+   "longTotal": 885,
+   "responses": [
+    48,
+    48,
+    48
+   ],
+   "commits": 12,
+   "framesDrawn": 520,
+   "callsMedian": 388,
+   "trisMedian": 3657079,
+   "links": 0,
+   "reads": 9,
+   "requests": [],
+   "before": {
+    "heapMB": 60,
+    "geometries": 97,
+    "textures": 15,
+    "programs": 31
+   },
+   "after": {
+    "heapMB": 60,
+    "geometries": 97,
+    "textures": 15,
+    "programs": 31
+   }
+  },
+  "repeat": {
+   "fpsWhole": 104.9,
+   "fpsMoving": 99,
+   "p95": 7.1,
+   "worst": 201.4,
+   "over33": 21,
+   "longTasks": 21,
+   "longestTask": 192,
+   "longTotal": 2918,
+   "responses": [
+    216,
+    144,
+    192,
+    88,
+    208,
+    144,
+    192,
+    88,
+    200,
+    144,
+    184,
+    88,
+    200,
+    144,
+    184,
+    88,
+    200,
+    144,
+    184,
+    88
+   ],
+   "commits": 23,
+   "framesDrawn": 870,
+   "callsMedian": 192,
+   "trisMedian": 1839111,
+   "links": 0,
+   "reads": 22,
+   "requests": [
+    "/favicon.ico?favicon.2vob68tjqpejf.ico",
+    "/favicon.ico?favicon.2vob68tjqpejf.ico",
+    "/favicon.ico?favicon.2vob68tjqpejf.ico",
+    "/favicon.ico?favicon.2vob68tjqpejf.ico",
+    "/favicon.ico?favicon.2vob68tjqpejf.ico",
+    "/favicon.ico?favicon.2vob68tjqpejf.ico",
+    "/favicon.ico?favicon.2vob68tjqpejf.ico",
+    "/favicon.ico?favicon.2vob68tjqpejf.ico",
+    "/favicon.ico?favicon.2vob68tjqpejf.ico",
+    "/favicon.ico?favicon.2vob68tjqpejf.ico",
+    "/favicon.ico?favicon.2vob68tjqpejf.ico",
+    "/favicon.ico?favicon.2vob68tjqpejf.ico",
+    "/favicon.ico?favicon.2vob68tjqpejf.ico",
+    "/favicon.ico?favicon.2vob68tjqpejf.ico",
+    "/favicon.ico?favicon.2vob68tjqpejf.ico",
+    "/favicon.ico?favicon.2vob68tjqpejf.ico",
+    "/favicon.ico?favicon.2vob68tjqpejf.ico",
+    "/favicon.ico?favicon.2vob68tjqpejf.ico",
+    "/favicon.ico?favicon.2vob68tjqpejf.ico",
+    "/favicon.ico?favicon.2vob68tjqpejf.ico"
+   ],
+   "before": {
+    "heapMB": 60,
+    "geometries": 97,
+    "textures": 15,
+    "programs": 31
+   },
+   "after": {
+    "heapMB": 60,
+    "geometries": 97,
+    "textures": 15,
+    "programs": 31
+   }
+  }
+ }
+}
