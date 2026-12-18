@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { createHeartViewer } from "../../../lib/explorer/engine/HeartViewerEngine";
 import type { AnchorState, CutPlane, HeartViewer, LabelAnchor, StructureLocation, ViewerLayer, ViewerState } from "../../../lib/explorer/types";
+import DRAWING from "../../../content/anatomy/heart-anatomy-v3.drawing.json";
 import { BY_ID, MANIFEST, STRUCTURES, shortName } from "./content";
 import { neighboursOf } from "./facts";
 
@@ -137,6 +138,7 @@ export default function CanonicalViewport({ selectedId, inspectedId, cut, layers
       animated: false,
       stage: "light",
       frame: MANIFEST.frame,
+      drawing: DRAWING,
       structures: STRUCTURES,
       reducedMotion: latest.current.reducedMotion,
       callbacks: {

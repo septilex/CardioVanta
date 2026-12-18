@@ -1065,6 +1065,7 @@ export class HeartViewerEngine implements HeartViewer {
         centre: sphere.center,
         radius: sphere.radius,
         capGroups,
+        openPieces: this.options.drawing && new Set(this.options.drawing.openPieces),
       });
       this.cut.syncVisibility();
       this.scene.add(this.cut.group);
@@ -1642,6 +1643,10 @@ export class HeartViewerEngine implements HeartViewer {
       this.container.dataset.ghosted = String(ghosted);
     }
     if (this.stepSection(dt)) moving = true;
+    // What a whole-heart cut has removed completely is not drawn at all (applyGhost shows every mesh again each frame).
+    if (this.cut?.isActive && this.options.variant === "realism") {
+      for (const mesh of this.pickables) if (this.cut.sideOf(mesh) < 0) mesh.visible = false;
+    }
     // Flow particles belong to the whole-heart view: an inspection (and its section) shows the structure alone.
     if (this.flow) this.flow.group.visible = !this.inspectedId && !this.cut?.isActive;
     if (this.stepBeat(dt)) moving = true;

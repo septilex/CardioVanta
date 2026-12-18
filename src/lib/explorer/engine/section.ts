@@ -134,6 +134,8 @@ export interface SectionTargets {
    * given, `meshes`, `capColour` and `capDetail` are not used.
    */
   capGroups?: CapGroup[];
+  /** Structures (userData.structureId) whose surface is closed only with its neighbours; when not given, all of them. */
+  openPieces?: ReadonlySet<string>;
 }
 
 export class SectionCut {
@@ -145,10 +147,12 @@ export class SectionCut {
   private readonly capIdMaterial: MeshBasicMaterial;
   private readonly countMaterials: MeshBasicMaterial[];
   /** Each stencil pass with the mesh it counts, so a hidden structure (a layer switched off) leaves no cut face. */
-  private readonly passes: { pass: Mesh; source: Mesh }[] = [];
+  private readonly passes: { pass: Mesh; source: Mesh; group: number }[] = [];
   private readonly targets: SectionTargets;
   private readonly capOrientation = new Quaternion();
   private active = false;
+  private readonly half = new Vector3();
+  private readonly middle = new Vector3();
 
   constructor(targets: SectionTargets) {
     this.targets = targets;
@@ -191,7 +195,7 @@ export class SectionCut {
           pass.frustumCulled = false;
           pass.raycast = () => {}; // never picked
           this.group.add(pass);
-          this.passes.push({ pass, source: mesh });
+          this.passes.push({ pass, source: mesh, group: k });
         }
       }
     });
@@ -253,9 +257,43 @@ export class SectionCut {
     });
   }
 
-  /** Stencil passes follow their meshes' visibility (and their structure group's): hidden structures are not capped. */
+  /**
+   * Which stencil passes and cut faces are drawn: those of shown structures (a hidden layer is not capped) that the
+   * plane really crosses. A closed surface that lies wholly on one side counts to zero everywhere, so drawing it costs
+   * time and adds nothing, except stray pixels where its edges do not cancel exactly: specks floating on the plane. An
+   * open piece on the kept side still has to be counted as long as the plane touches the surface it is a piece of.
+   */
   syncVisibility(): void {
-    for (const { pass, source } of this.passes) pass.visible = source.visible && source.parent?.visible !== false;
+    const { openPieces } = this.targets;
+    const isOpen = (mesh: Mesh) => !openPieces || openPieces.has(mesh.userData.structureId as string);
+    const sides = new Map<Mesh, -1 | 0 | 1>();
+    const openCut = new Set<number>();
+    for (const { source, group } of this.passes) {
+      if (sides.has(source)) continue;
+      const side = this.sideOf(source);
+      sides.set(source, side);
+      if (side <= 0 && isOpen(source)) openCut.add(group);
+    }
+    const drawn = new Set<number>();
+    for (const { pass, source, group } of this.passes) {
+      const side = sides.get(source)!;
+      pass.visible = source.parent?.visible !== false && (side === 0 || (side > 0 && isOpen(source) && openCut.has(group)));
+      if (pass.visible) drawn.add(group);
+    }
+    this.caps.forEach(({ mesh }, k) => (mesh.visible = drawn.has(k)));
+  }
+
+  /** Where a mesh lies: 1 wholly on the kept side, -1 wholly on the removed side (nothing of it is drawn), 0 crossed. */
+  sideOf(mesh: Mesh): -1 | 0 | 1 {
+    const box = mesh.geometry.boundingBox;
+    if (!this.active || !box) return 0;
+    const { normal } = this.plane;
+    const half = box.getSize(this.half).multiplyScalar(0.5);
+    const centre = box.getCenter(this.middle);
+    if (mesh.parent) centre.add(mesh.parent.position); // a structure's group only ever translates
+    const reach = Math.abs(normal.x) * half.x + Math.abs(normal.y) * half.y + Math.abs(normal.z) * half.z;
+    const distance = this.plane.distanceToPoint(centre);
+    return distance > reach ? 1 : distance < -reach ? -1 : 0;
   }
 
   /** The ID colour the cut faces use in the ID render (linear RGB), e.g. none for a whole-heart cut. */
@@ -289,6 +327,7 @@ export class SectionCut {
       mesh.quaternion.copy(this.capOrientation);
       mesh.updateMatrix();
     }
+    this.syncVisibility();
   }
 
   /** Moves the stencil passes with the ventricle's group (it lifts a little while selected outside Inspect). */
