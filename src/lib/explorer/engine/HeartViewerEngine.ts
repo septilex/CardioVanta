@@ -56,6 +56,7 @@ import { structureColour } from "./palette";
 import { decodePickId, encodePickId } from "./pickId";
 import { LOOK, darkensInnerWalls, keyLightDirection, materialSettings } from "./look";
 import { SelectionOutline } from "./outline";
+import { perfOverlay, type PerfOverlay } from "./perfOverlay";
 import { REALISM_CUT_FACE_COLOUR, SectionCut, maskByCutFace, sectionHit, stepSectionPlane } from "./section";
 import { sliceMesh } from "./slice";
 import { loadTissueTextures, setGhostStage, tissueMaterial, type TissueOverlay, type TissueTextures } from "./realism/tissue";
@@ -283,6 +284,7 @@ export class HeartViewerEngine implements HeartViewer {
   private lastTime = 0;
   private resizeFrame = 0;
   private disposed = false;
+  private perf?: PerfOverlay;
 
   constructor(container: HTMLElement, options: ViewerOptions) {
     this.container = container;
@@ -310,6 +312,7 @@ export class HeartViewerEngine implements HeartViewer {
       this.setState("unsupported");
       return;
     }
+    this.perf = perfOverlay(this.renderer, this);
     this.setUpScene();
     void this.load();
   }
@@ -629,6 +632,7 @@ export class HeartViewerEngine implements HeartViewer {
     cancelAnimationFrame(this.frame);
     cancelAnimationFrame(this.resizeFrame);
     for (const cleanup of this.cleanups.splice(0)) cleanup();
+    this.perf?.dispose();
     this.controls?.dispose();
     this.scene.traverse((object: Object3D) => {
       if (object instanceof Mesh) object.geometry.dispose();
@@ -1286,6 +1290,7 @@ export class HeartViewerEngine implements HeartViewer {
    */
   private renderFrame(time: number) {
     this.frame = 0;
+    this.perf?.begin();
     const dt = this.lastTime ? Math.min(time - this.lastTime, 100) : 1000 / 60;
     this.lastTime = time;
     const resetting = this.stepCamera(time);
@@ -1295,6 +1300,7 @@ export class HeartViewerEngine implements HeartViewer {
     this.stepGround();
     this.renderer!.render(this.scene, this.camera);
     this.renderOutline();
+    this.perf?.end();
     this.container.dataset.camera = !resetting && camera === "rest" ? "rest" : "moving";
     if (resetting || partsMoving || camera === "moving") {
       if (!this.viewMoving) {

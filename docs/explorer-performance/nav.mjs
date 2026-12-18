@@ -1,0 +1,11 @@
+import { createRequire } from "node:module"; import { mkdirSync, writeFileSync } from "node:fs";
+const { chromium } = createRequire(process.env.PLAYWRIGHT_FROM ?? import.meta.url)("playwright-core");
+const [url, out] = process.argv.slice(2); mkdirSync(out, { recursive: true });
+const b = await chromium.launch({ executablePath: process.env.LOCALAPPDATA + "/BraveSoftware/Brave-Browser/Application/brave.exe", headless: false, args: ["--window-position=0,0", "--window-size=1480,1020", "--disable-backgrounding-occluded-windows"] });
+const p = await b.newPage({ viewport: { width: 1440, height: 900 } }); await p.goto(url); await p.waitForFunction(() => document.querySelector(".ux-stage")?.dataset.camera === "rest", null, { timeout: 120000 }); await p.mouse.move(900, 500); await p.waitForTimeout(1500);
+await p.evaluate(() => { window.__w = []; const c = document.querySelector(".ux-stage canvas"), s = document.querySelector(".ux-stage"); const f = () => { const r = (c.width / c.height) / (s.clientWidth / s.clientHeight); window.__w.push([Math.round(performance.now()), s.clientWidth, c.width, +r.toFixed(3)]); requestAnimationFrame(f); }; requestAnimationFrame(f); });
+const c = await p.context().newCDPSession(p); let t0 = Date.now(); c.on("Page.screencastFrame", (f) => { c.send("Page.screencastFrameAck", { sessionId: f.sessionId }).catch(() => {}); writeFileSync(`${out}/nav-${String(Math.round(f.metadata.timestamp * 1000 - t0)).padStart(5, "0")}.jpg`, Buffer.from(f.data, "base64")); });
+await c.send("Page.startScreencast", { format: "jpeg", quality: 70, everyNthFrame: 1 }); t0 = Date.now();
+await p.mouse.move(5, 400); await p.waitForTimeout(1200); await p.mouse.move(900, 500); await p.waitForTimeout(1200);
+const w = await p.evaluate(() => window.__w); const ch = w.filter((x, i) => i && (x[1] !== w[i - 1][1] || x[2] !== w[i - 1][2])); console.log("stage/canvas changes", ch.length, JSON.stringify(ch.slice(0, 12)), "frames with wrong aspect", w.filter((x) => Math.abs(x[3] - 1) > 0.01).length, "worst", Math.max(...w.map((x) => x[3])), Math.min(...w.map((x) => x[3])));
+await b.close();
