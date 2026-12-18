@@ -23,7 +23,6 @@ import {
   PCFShadowMap,
   PMREMGenerator,
   PlaneGeometry,
-  Quaternion,
   PerspectiveCamera,
   SRGBColorSpace,
   Scene,
@@ -51,7 +50,7 @@ import {
   type CoverageMap,
   type ScreenRect,
 } from "./anchors";
-import { CameraDirector, DIRECTOR, easeInOut, fitDistance, framePose, type CameraPose } from "./cameraDirector";
+import { CameraDirector, DIRECTOR, easeInOut, fitDistance, framePose, lerpPose, type CameraPose } from "./cameraDirector";
 import { CameraRestTracker } from "./cameraRest";
 import { ghostLook, ghostTarget, isInteractive } from "./ghost";
 import { structureColour } from "./palette";
@@ -1213,8 +1212,9 @@ export class HeartViewerEngine implements HeartViewer {
       const e = easeInOut(swing.k);
       const centre = this.bounds.center;
       const offset = n.dot(new Vector3(...fc.pointM).sub(centre));
-      const turn = new Quaternion().slerp(new Quaternion().setFromUnitVectors(swing.normal, n), e);
-      const normal = swing.normal.clone().applyQuaternion(turn);
+      // The same way round as the camera goes (lerpPose), so the open side keeps facing it.
+      const pose = (v: Vector3) => ({ target: centre, spherical: new Spherical().setFromVector3(v) });
+      const normal = new Vector3().setFromSpherical(lerpPose(pose(swing.normal), pose(n), e).spherical).normalize();
       cut.setIdColour(new Color(0, 0, 0));
       cut.set(normal.clone().negate(), centre.clone().addScaledVector(normal, swing.offset + (offset - swing.offset) * e));
       cut.follow(new Vector3());
@@ -1608,6 +1608,8 @@ export class HeartViewerEngine implements HeartViewer {
     this.cut?.useIdMaterial(true);
     const ground = this.ground?.visible;
     if (this.ground) this.ground.visible = false;
+    const copies = parts.flatMap((part) => part.xrayDepth ?? []).filter((mesh) => mesh.visible);
+    for (const mesh of copies) mesh.visible = false;
     const previousTarget = renderer.getRenderTarget();
     const previousClear = renderer.getClearColor(new Color());
     const previousAlpha = renderer.getClearAlpha();
@@ -1634,6 +1636,7 @@ export class HeartViewerEngine implements HeartViewer {
       for (const part of parts) for (const mesh of part.group.children as Mesh[]) mesh.material = part.material;
       this.cut?.useIdMaterial(false);
       if (this.ground) this.ground.visible = !!ground;
+      for (const mesh of copies) mesh.visible = true;
       renderer.setRenderTarget(previousTarget);
       renderer.setClearColor(previousClear, previousAlpha);
       renderer.shadowMap.autoUpdate = shadowAutoUpdate;
@@ -1742,7 +1745,7 @@ export class HeartViewerEngine implements HeartViewer {
       // While it is still mostly opaque only a fading structure's nearest surface shows; from there the copy dissolves
       // pixel by pixel, so the faint inner walls of the finished ghost come in gradually.
       const fading = !!part.fadeGone && part.ghost > 0 && part.ghost < 1;
-      if (part.fadeGone) part.fadeGone.value = smoothstep(part.ghost, 0.6, 1);
+      if (part.fadeGone) part.fadeGone.value = smoothstep(part.ghost, 0.8, 1);
       for (const depth of part.xrayDepth ?? []) {
         depth.visible = (xray > 0 || fading) && part.group.visible;
         depth.position.copy(part.group.position);
