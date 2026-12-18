@@ -1,0 +1,1084 @@
+{
+  "generated_for": "CardioVanta Knowledge Centre, Phase 0",
+  "source": {
+    "branch": "origin/main",
+    "commit": "e079c6b6943d8c6f4a13b4f6aa398498e1979ff2",
+    "commit_date": "2026-12-18"
+  },
+  "counts": {
+    "inputs": 13,
+    "result_factors": 13,
+    "encoded_model_columns": 27
+  },
+  "validation_messages": {
+    "texts": [
+      "Enter a value.",
+      "Enter a number.",
+      "Enter a value greater than 0.",
+      "Choose one of the listed options."
+    ],
+    "source": "src/lib/assessmentValidation.ts:29-48"
+  },
+  "inputs": [
+    {
+      "id": "age",
+      "label": "Age",
+      "contract_label": "Age",
+      "contract_type": "continuous",
+      "stage": "Patient Profile",
+      "input_type": "number field",
+      "unit": "years",
+      "required": true,
+      "missing_value_policy": "rejected",
+      "form_opens_with": 58,
+      "form_opens_with_note": "Synthetic sample value; empty after Start Blank Assessment, Exit sample mode or Reset",
+      "help_text": "Age in years when the measurements were taken.",
+      "comes_from": "Patient record",
+      "specialist_investigation": false,
+      "allowed_range": {
+        "min": null,
+        "max": null,
+        "rule": "greater than 0; decimals allowed; no upper limit"
+      },
+      "development_range": {
+        "min": 29.0,
+        "max": 77.0,
+        "behaviour": "outside is accepted and flagged"
+      },
+      "transformation": {
+        "kind": "standardise (value - mean) / scale",
+        "mean": 54.28926,
+        "scale": 9.13439,
+        "unit_conversion": null
+      },
+      "coefficients_toward_disease": {
+        "num__age": 0.00918
+      },
+      "background_means": {
+        "num__age": 0.12926
+      },
+      "model_feature": "age",
+      "permutation_importance_roc_auc_drop": 0.00056,
+      "importance_rank": 10,
+      "sources": {
+        "label": "src/app/assessment/page.tsx:74",
+        "help": "src/app/assessment/studio/fields.ts:100",
+        "sample_value": "src/app/assessment/studio/fields.ts:176-179",
+        "contract": "cardiovanta_ml/contracts/feature_schema.v2.json:89-101",
+        "generated_type": "src/types/generated-features.ts:97",
+        "transformation": "cardiovanta_ml/inference/portable.py:83-93",
+        "coefficients": "artifacts/model-1.1.1/model.json (key estimator)",
+        "validation": "src/lib/assessmentValidation.ts:29-48; cardiovanta_ml/contracts/physical_input_policy.json:4-8"
+      }
+    },
+    {
+      "id": "sex",
+      "label": "Sex",
+      "contract_label": "Sex",
+      "contract_type": "binary",
+      "stage": "Patient Profile",
+      "input_type": "choice cards (radio group)",
+      "unit": null,
+      "required": true,
+      "missing_value_policy": "rejected",
+      "form_opens_with": 1,
+      "form_opens_with_note": "Synthetic sample value; empty after Start Blank Assessment, Exit sample mode or Reset",
+      "help_text": "Sex as recorded at baseline. The training data records it as female or male.",
+      "comes_from": "Patient record",
+      "specialist_investigation": false,
+      "options_in_form_order": [
+        {
+          "code": 0,
+          "label": "Female",
+          "clinical_meaning": "female"
+        },
+        {
+          "code": 1,
+          "label": "Male",
+          "clinical_meaning": "male"
+        }
+      ],
+      "codes_accepted_by_api_but_not_offered": [],
+      "transformation": {
+        "kind": "passed through as 0 or 1",
+        "unit_conversion": null
+      },
+      "coefficients_toward_disease": {
+        "bin__sex": 0.43333
+      },
+      "background_means": {
+        "bin__sex": 0.68
+      },
+      "model_feature": "sex",
+      "permutation_importance_roc_auc_drop": 0.01349,
+      "importance_rank": 5,
+      "sources": {
+        "label": "src/app/assessment/page.tsx:75",
+        "help": "src/app/assessment/studio/fields.ts:101",
+        "sample_value": "src/app/assessment/studio/fields.ts:176-179",
+        "contract": "cardiovanta_ml/contracts/feature_schema.v2.json:102-115",
+        "generated_type": "src/types/generated-features.ts:115",
+        "transformation": "cardiovanta_ml/inference/portable.py:83-93",
+        "coefficients": "artifacts/model-1.1.1/model.json (key estimator)",
+        "options_order_and_omissions": "src/app/assessment/page.tsx:95-114"
+      }
+    },
+    {
+      "id": "trestbps",
+      "label": "Resting Blood Pressure",
+      "contract_label": "Resting Blood Pressure",
+      "contract_type": "continuous",
+      "stage": "Vitals & Laboratory",
+      "input_type": "number field",
+      "unit": "mm Hg",
+      "required": true,
+      "missing_value_policy": "rejected",
+      "form_opens_with": 140,
+      "form_opens_with_note": "Synthetic sample value; empty after Start Blank Assessment, Exit sample mode or Reset",
+      "help_text": "The upper (systolic) number of a blood pressure reading taken at rest, in mm Hg.",
+      "comes_from": "Blood pressure cuff",
+      "specialist_investigation": false,
+      "allowed_range": {
+        "min": null,
+        "max": null,
+        "rule": "greater than 0; decimals allowed; no upper limit"
+      },
+      "development_range": {
+        "min": 94.0,
+        "max": 200.0,
+        "behaviour": "outside is accepted and flagged"
+      },
+      "transformation": {
+        "kind": "standardise (value - mean) / scale",
+        "mean": 131.70661,
+        "scale": 17.95727,
+        "unit_conversion": null
+      },
+      "coefficients_toward_disease": {
+        "num__trestbps": 0.11202
+      },
+      "background_means": {
+        "num__trestbps": 0.07927
+      },
+      "model_feature": "trestbps",
+      "permutation_importance_roc_auc_drop": -0.00127,
+      "importance_rank": 13,
+      "sources": {
+        "label": "src/app/assessment/page.tsx:76",
+        "help": "src/app/assessment/studio/fields.ts:102-105",
+        "sample_value": "src/app/assessment/studio/fields.ts:176-179",
+        "contract": "cardiovanta_ml/contracts/feature_schema.v2.json:132-144",
+        "generated_type": "src/types/generated-features.ts:175",
+        "transformation": "cardiovanta_ml/inference/portable.py:83-93",
+        "coefficients": "artifacts/model-1.1.1/model.json (key estimator)",
+        "validation": "src/lib/assessmentValidation.ts:29-48; cardiovanta_ml/contracts/physical_input_policy.json:4-8"
+      }
+    },
+    {
+      "id": "chol",
+      "label": "Serum Cholesterol",
+      "contract_label": "Serum Cholesterol",
+      "contract_type": "continuous",
+      "stage": "Vitals & Laboratory",
+      "input_type": "number field",
+      "unit": "mg/dl",
+      "required": true,
+      "missing_value_policy": "rejected",
+      "form_opens_with": 260,
+      "form_opens_with_note": "Synthetic sample value; empty after Start Blank Assessment, Exit sample mode or Reset",
+      "help_text": "Total serum cholesterol in mg/dl. To convert from mmol/L, multiply by 38.67.",
+      "comes_from": "Blood test",
+      "specialist_investigation": false,
+      "allowed_range": {
+        "min": null,
+        "max": null,
+        "rule": "greater than 0; decimals allowed; no upper limit"
+      },
+      "development_range": {
+        "min": 126.0,
+        "max": 564.0,
+        "behaviour": "outside is accepted and flagged"
+      },
+      "transformation": {
+        "kind": "standardise (value - mean) / scale",
+        "mean": 244.8843,
+        "scale": 47.74843,
+        "unit_conversion": null
+      },
+      "coefficients_toward_disease": {
+        "num__chol": 0.2712
+      },
+      "background_means": {
+        "num__chol": 0.15154
+      },
+      "model_feature": "chol",
+      "permutation_importance_roc_auc_drop": 0.0084,
+      "importance_rank": 6,
+      "sources": {
+        "label": "src/app/assessment/page.tsx:77",
+        "help": "src/app/assessment/studio/fields.ts:106-109",
+        "sample_value": "src/app/assessment/studio/fields.ts:176-179",
+        "contract": "cardiovanta_ml/contracts/feature_schema.v2.json:145-157",
+        "generated_type": "src/types/generated-features.ts:193",
+        "transformation": "cardiovanta_ml/inference/portable.py:83-93",
+        "coefficients": "artifacts/model-1.1.1/model.json (key estimator)",
+        "validation": "src/lib/assessmentValidation.ts:29-48; cardiovanta_ml/contracts/physical_input_policy.json:4-8"
+      }
+    },
+    {
+      "id": "fbs",
+      "label": "Fasting Blood Sugar > 120 mg/dl",
+      "contract_label": "Fasting Blood Sugar > 120 mg/dl",
+      "contract_type": "binary",
+      "stage": "Vitals & Laboratory",
+      "input_type": "choice cards (radio group)",
+      "unit": null,
+      "required": true,
+      "missing_value_policy": "rejected",
+      "form_opens_with": 0,
+      "form_opens_with_note": "Synthetic sample value; empty after Start Blank Assessment, Exit sample mode or Reset",
+      "help_text": "Whether fasting blood glucose was above 120 mg/dl (about 6.7 mmol/L).",
+      "comes_from": "Fasting blood test",
+      "specialist_investigation": false,
+      "options_in_form_order": [
+        {
+          "code": 0,
+          "label": "False",
+          "clinical_meaning": "fasting blood sugar <= 120 mg/dl"
+        },
+        {
+          "code": 1,
+          "label": "True",
+          "clinical_meaning": "fasting blood sugar > 120 mg/dl"
+        }
+      ],
+      "codes_accepted_by_api_but_not_offered": [],
+      "transformation": {
+        "kind": "passed through as 0 or 1",
+        "unit_conversion": null
+      },
+      "coefficients_toward_disease": {
+        "bin__fbs": 0.01414
+      },
+      "background_means": {
+        "bin__fbs": 0.19
+      },
+      "model_feature": "fbs",
+      "permutation_importance_roc_auc_drop": -0.00056,
+      "importance_rank": 11,
+      "sources": {
+        "label": "src/app/assessment/page.tsx:78",
+        "help": "src/app/assessment/studio/fields.ts:110-113",
+        "sample_value": "src/app/assessment/studio/fields.ts:176-179",
+        "contract": "cardiovanta_ml/contracts/feature_schema.v2.json:158-171",
+        "generated_type": "src/types/generated-features.ts:211",
+        "transformation": "cardiovanta_ml/inference/portable.py:83-93",
+        "coefficients": "artifacts/model-1.1.1/model.json (key estimator)",
+        "options_order_and_omissions": "src/app/assessment/page.tsx:95-114"
+      }
+    },
+    {
+      "id": "restecg",
+      "label": "Resting ECG Results",
+      "contract_label": "Resting ECG Results",
+      "contract_type": "categorical",
+      "stage": "Vitals & Laboratory",
+      "input_type": "choice cards (radio group)",
+      "unit": null,
+      "required": true,
+      "missing_value_policy": "rejected",
+      "form_opens_with": 2,
+      "form_opens_with_note": "Synthetic sample value; empty after Start Blank Assessment, Exit sample mode or Reset",
+      "help_text": "The finding of a resting 12-lead electrocardiogram, as read by a clinician.",
+      "comes_from": "Resting ECG",
+      "specialist_investigation": false,
+      "options_in_form_order": [
+        {
+          "code": 1,
+          "label": "Normal",
+          "clinical_meaning": "normal; UCI restecg 0"
+        },
+        {
+          "code": 2,
+          "label": "ST-T Wave Abnormality",
+          "clinical_meaning": "ST-T wave abnormality; UCI restecg 1"
+        },
+        {
+          "code": 0,
+          "label": "Left Ventricular Hypertrophy",
+          "clinical_meaning": "probable or definite left ventricular hypertrophy (Estes' criteria); UCI restecg 2"
+        }
+      ],
+      "codes_accepted_by_api_but_not_offered": [],
+      "transformation": {
+        "kind": "one-hot, one column per code",
+        "unit_conversion": null
+      },
+      "coefficients_toward_disease": {
+        "cat__restecg_0": 0.12068,
+        "cat__restecg_1": -0.13721,
+        "cat__restecg_2": 0.01593
+      },
+      "background_means": {
+        "cat__restecg_0": 0.46,
+        "cat__restecg_1": 0.52,
+        "cat__restecg_2": 0.02
+      },
+      "model_feature": "restecg",
+      "permutation_importance_roc_auc_drop": 0.00139,
+      "importance_rank": 9,
+      "sources": {
+        "label": "src/app/assessment/page.tsx:79",
+        "help": "src/app/assessment/studio/fields.ts:114",
+        "sample_value": "src/app/assessment/studio/fields.ts:176-179",
+        "contract": "cardiovanta_ml/contracts/feature_schema.v2.json:172-186",
+        "generated_type": "src/types/generated-features.ts:235",
+        "transformation": "cardiovanta_ml/inference/portable.py:83-93",
+        "coefficients": "artifacts/model-1.1.1/model.json (key estimator)",
+        "options_order_and_omissions": "src/app/assessment/page.tsx:95-114"
+      }
+    },
+    {
+      "id": "thalach",
+      "label": "Maximum Heart Rate Achieved",
+      "contract_label": "Maximum Heart Rate Achieved",
+      "contract_type": "continuous",
+      "stage": "Exercise Response",
+      "input_type": "number field",
+      "unit": "bpm",
+      "required": true,
+      "missing_value_policy": "rejected",
+      "form_opens_with": 132,
+      "form_opens_with_note": "Synthetic sample value; empty after Start Blank Assessment, Exit sample mode or Reset",
+      "help_text": "The highest heart rate reached during the exercise test, in beats per minute.",
+      "comes_from": "Exercise stress test",
+      "specialist_investigation": true,
+      "allowed_range": {
+        "min": null,
+        "max": null,
+        "rule": "greater than 0; decimals allowed; no upper limit"
+      },
+      "development_range": {
+        "min": 71.0,
+        "max": 202.0,
+        "behaviour": "outside is accepted and flagged"
+      },
+      "transformation": {
+        "kind": "standardise (value - mean) / scale",
+        "mean": 150.12397,
+        "scale": 21.93249,
+        "unit_conversion": null
+      },
+      "coefficients_toward_disease": {
+        "num__thalach": -0.29379
+      },
+      "background_means": {
+        "num__thalach": -0.07815
+      },
+      "model_feature": "thalach",
+      "permutation_importance_roc_auc_drop": 0.0021,
+      "importance_rank": 8,
+      "sources": {
+        "label": "src/app/assessment/page.tsx:80",
+        "help": "src/app/assessment/studio/fields.ts:115-119",
+        "sample_value": "src/app/assessment/studio/fields.ts:176-179",
+        "contract": "cardiovanta_ml/contracts/feature_schema.v2.json:187-199",
+        "generated_type": "src/types/generated-features.ts:265",
+        "transformation": "cardiovanta_ml/inference/portable.py:83-93",
+        "coefficients": "artifacts/model-1.1.1/model.json (key estimator)",
+        "validation": "src/lib/assessmentValidation.ts:29-48; cardiovanta_ml/contracts/physical_input_policy.json:4-8"
+      }
+    },
+    {
+      "id": "exang",
+      "label": "Exercise Induced Angina",
+      "contract_label": "Exercise Induced Angina",
+      "contract_type": "binary",
+      "stage": "Exercise Response",
+      "input_type": "choice cards (radio group)",
+      "unit": null,
+      "required": true,
+      "missing_value_policy": "rejected",
+      "form_opens_with": 1,
+      "form_opens_with_note": "Synthetic sample value; empty after Start Blank Assessment, Exit sample mode or Reset",
+      "help_text": "Whether chest pain (angina) was brought on during the exercise test.",
+      "comes_from": "Exercise stress test",
+      "specialist_investigation": true,
+      "options_in_form_order": [
+        {
+          "code": 0,
+          "label": "No",
+          "clinical_meaning": "no exercise-induced angina"
+        },
+        {
+          "code": 1,
+          "label": "Yes",
+          "clinical_meaning": "exercise-induced angina"
+        }
+      ],
+      "codes_accepted_by_api_but_not_offered": [],
+      "transformation": {
+        "kind": "passed through as 0 or 1",
+        "unit_conversion": null
+      },
+      "coefficients_toward_disease": {
+        "bin__exang": 0.43253
+      },
+      "background_means": {
+        "bin__exang": 0.37
+      },
+      "model_feature": "exang",
+      "permutation_importance_roc_auc_drop": -0.00077,
+      "importance_rank": 12,
+      "sources": {
+        "label": "src/app/assessment/page.tsx:81",
+        "help": "src/app/assessment/studio/fields.ts:120-124",
+        "sample_value": "src/app/assessment/studio/fields.ts:176-179",
+        "contract": "cardiovanta_ml/contracts/feature_schema.v2.json:200-213",
+        "generated_type": "src/types/generated-features.ts:283",
+        "transformation": "cardiovanta_ml/inference/portable.py:83-93",
+        "coefficients": "artifacts/model-1.1.1/model.json (key estimator)",
+        "options_order_and_omissions": "src/app/assessment/page.tsx:95-114"
+      }
+    },
+    {
+      "id": "oldpeak",
+      "label": "ST Depression Induced by Exercise",
+      "contract_label": "ST Depression Induced by Exercise",
+      "contract_type": "continuous",
+      "stage": "Exercise Response",
+      "input_type": "number field",
+      "unit": "mm",
+      "required": true,
+      "missing_value_policy": "rejected",
+      "form_opens_with": 1.8,
+      "form_opens_with_note": "Synthetic sample value; empty after Start Blank Assessment, Exit sample mode or Reset",
+      "help_text": "How far the ST segment fell during exercise compared with rest, in millimetres. 0 means no depression.",
+      "comes_from": "Exercise ECG",
+      "specialist_investigation": true,
+      "allowed_range": {
+        "min": null,
+        "max": null,
+        "rule": "any finite number (negative allowed)"
+      },
+      "development_range": {
+        "min": 0.0,
+        "max": 6.2,
+        "behaviour": "outside is accepted and flagged"
+      },
+      "transformation": {
+        "kind": "standardise (value - mean) / scale",
+        "mean": 1.0719,
+        "scale": 1.20376,
+        "unit_conversion": null
+      },
+      "coefficients_toward_disease": {
+        "num__oldpeak": 0.41006
+      },
+      "background_means": {
+        "num__oldpeak": -0.01653
+      },
+      "model_feature": "oldpeak",
+      "permutation_importance_roc_auc_drop": 0.01688,
+      "importance_rank": 4,
+      "sources": {
+        "label": "src/app/assessment/page.tsx:82",
+        "help": "src/app/assessment/studio/fields.ts:125-129",
+        "sample_value": "src/app/assessment/studio/fields.ts:176-179",
+        "contract": "cardiovanta_ml/contracts/feature_schema.v2.json:214-226",
+        "generated_type": "src/types/generated-features.ts:307",
+        "transformation": "cardiovanta_ml/inference/portable.py:83-93",
+        "coefficients": "artifacts/model-1.1.1/model.json (key estimator)",
+        "validation": "src/lib/assessmentValidation.ts:29-48; cardiovanta_ml/contracts/physical_input_policy.json:4-8"
+      }
+    },
+    {
+      "id": "slope",
+      "label": "Slope of Peak Exercise ST Segment",
+      "contract_label": "Slope of Peak Exercise ST Segment",
+      "contract_type": "categorical",
+      "stage": "Exercise Response",
+      "input_type": "choice cards (radio group)",
+      "unit": null,
+      "required": true,
+      "missing_value_policy": "rejected",
+      "form_opens_with": 1,
+      "form_opens_with_note": "Synthetic sample value; empty after Start Blank Assessment, Exit sample mode or Reset",
+      "help_text": "The shape of the ST segment at peak exercise: upsloping, flat or downsloping.",
+      "comes_from": "Exercise ECG",
+      "specialist_investigation": true,
+      "options_in_form_order": [
+        {
+          "code": 2,
+          "label": "Upsloping",
+          "clinical_meaning": "upsloping; UCI slope 1"
+        },
+        {
+          "code": 1,
+          "label": "Flat",
+          "clinical_meaning": "flat; UCI slope 2"
+        },
+        {
+          "code": 0,
+          "label": "Downsloping",
+          "clinical_meaning": "downsloping; UCI slope 3"
+        }
+      ],
+      "codes_accepted_by_api_but_not_offered": [],
+      "transformation": {
+        "kind": "one-hot, one column per code",
+        "unit_conversion": null
+      },
+      "coefficients_toward_disease": {
+        "cat__slope_0": 0.0028,
+        "cat__slope_1": 0.25263,
+        "cat__slope_2": -0.25603
+      },
+      "background_means": {
+        "cat__slope_0": 0.1,
+        "cat__slope_1": 0.42,
+        "cat__slope_2": 0.48
+      },
+      "model_feature": "slope",
+      "permutation_importance_roc_auc_drop": 0.00234,
+      "importance_rank": 7,
+      "sources": {
+        "label": "src/app/assessment/page.tsx:83",
+        "help": "src/app/assessment/studio/fields.ts:130-134",
+        "sample_value": "src/app/assessment/studio/fields.ts:176-179",
+        "contract": "cardiovanta_ml/contracts/feature_schema.v2.json:227-241",
+        "generated_type": "src/types/generated-features.ts:325",
+        "transformation": "cardiovanta_ml/inference/portable.py:83-93",
+        "coefficients": "artifacts/model-1.1.1/model.json (key estimator)",
+        "options_order_and_omissions": "src/app/assessment/page.tsx:95-114"
+      }
+    },
+    {
+      "id": "cp",
+      "label": "Chest Pain Type",
+      "contract_label": "Chest Pain Type",
+      "contract_type": "categorical",
+      "stage": "Diagnostic Markers",
+      "input_type": "choice cards (radio group)",
+      "unit": null,
+      "required": true,
+      "missing_value_policy": "rejected",
+      "form_opens_with": 0,
+      "form_opens_with_note": "Synthetic sample value; empty after Start Blank Assessment, Exit sample mode or Reset",
+      "help_text": "The type of chest pain reported, as classified by a clinician. Asymptomatic means no chest pain.",
+      "comes_from": "Clinical history",
+      "specialist_investigation": false,
+      "options_in_form_order": [
+        {
+          "code": 0,
+          "label": "Asymptomatic",
+          "clinical_meaning": "asymptomatic"
+        },
+        {
+          "code": 1,
+          "label": "Atypical Angina",
+          "clinical_meaning": "atypical angina"
+        },
+        {
+          "code": 2,
+          "label": "Non-anginal Pain",
+          "clinical_meaning": "non-anginal pain"
+        },
+        {
+          "code": 3,
+          "label": "Typical Angina",
+          "clinical_meaning": "typical angina"
+        }
+      ],
+      "codes_accepted_by_api_but_not_offered": [],
+      "transformation": {
+        "kind": "one-hot, one column per code",
+        "unit_conversion": null
+      },
+      "coefficients_toward_disease": {
+        "cat__cp_0": 0.6724,
+        "cat__cp_1": -0.0872,
+        "cat__cp_2": -0.39991,
+        "cat__cp_3": -0.18589
+      },
+      "background_means": {
+        "cat__cp_0": 0.52,
+        "cat__cp_1": 0.16,
+        "cat__cp_2": 0.27,
+        "cat__cp_3": 0.05
+      },
+      "model_feature": "cp",
+      "permutation_importance_roc_auc_drop": 0.0319,
+      "importance_rank": 2,
+      "sources": {
+        "label": "src/app/assessment/page.tsx:84",
+        "help": "src/app/assessment/studio/fields.ts:135-138",
+        "sample_value": "src/app/assessment/studio/fields.ts:176-179",
+        "contract": "cardiovanta_ml/contracts/feature_schema.v2.json:116-131",
+        "generated_type": "src/types/generated-features.ts:139",
+        "transformation": "cardiovanta_ml/inference/portable.py:83-93",
+        "coefficients": "artifacts/model-1.1.1/model.json (key estimator)",
+        "options_order_and_omissions": "src/app/assessment/page.tsx:95-114"
+      }
+    },
+    {
+      "id": "ca",
+      "label": "Number of Major Vessels",
+      "contract_label": "Number of Major Vessels",
+      "contract_type": "categorical",
+      "stage": "Diagnostic Markers",
+      "input_type": "choice cards (radio group)",
+      "unit": null,
+      "required": true,
+      "missing_value_policy": "rejected",
+      "form_opens_with": 2,
+      "form_opens_with_note": "Synthetic sample value; empty after Start Blank Assessment, Exit sample mode or Reset",
+      "help_text": "How many of the major coronary vessels (0 to 3) were coloured by fluoroscopy.",
+      "comes_from": "Coronary fluoroscopy",
+      "specialist_investigation": true,
+      "options_in_form_order": [
+        {
+          "code": 0,
+          "label": "0",
+          "clinical_meaning": "0 major vessels"
+        },
+        {
+          "code": 1,
+          "label": "1",
+          "clinical_meaning": "1 major vessel"
+        },
+        {
+          "code": 2,
+          "label": "2",
+          "clinical_meaning": "2 major vessels"
+        },
+        {
+          "code": 3,
+          "label": "3",
+          "clinical_meaning": "3 major vessels"
+        }
+      ],
+      "codes_accepted_by_api_but_not_offered": [
+        {
+          "code": 4,
+          "label": "Not recorded",
+          "clinical_meaning": "missing in the source data (UCI '?'); not a clinical category"
+        }
+      ],
+      "transformation": {
+        "kind": "one-hot, one column per code",
+        "unit_conversion": null
+      },
+      "coefficients_toward_disease": {
+        "cat__ca_0": -0.55488,
+        "cat__ca_1": 0.27091,
+        "cat__ca_2": 0.24981,
+        "cat__ca_3": 0.0977,
+        "cat__ca_4": -0.06413
+      },
+      "background_means": {
+        "cat__ca_0": 0.55,
+        "cat__ca_1": 0.23,
+        "cat__ca_2": 0.1,
+        "cat__ca_3": 0.09,
+        "cat__ca_4": 0.03
+      },
+      "model_feature": "ca",
+      "permutation_importance_roc_auc_drop": 0.02106,
+      "importance_rank": 3,
+      "sources": {
+        "label": "src/app/assessment/page.tsx:85",
+        "help": "src/app/assessment/studio/fields.ts:139-143",
+        "sample_value": "src/app/assessment/studio/fields.ts:176-179",
+        "contract": "cardiovanta_ml/contracts/feature_schema.v2.json:242-258",
+        "generated_type": "src/types/generated-features.ts:355",
+        "transformation": "cardiovanta_ml/inference/portable.py:83-93",
+        "coefficients": "artifacts/model-1.1.1/model.json (key estimator)",
+        "options_order_and_omissions": "src/app/assessment/page.tsx:95-114"
+      }
+    },
+    {
+      "id": "thal",
+      "label": "Thallium Stress Test",
+      "contract_label": "Thallium Stress Test",
+      "contract_type": "categorical",
+      "stage": "Diagnostic Markers",
+      "input_type": "choice cards (radio group)",
+      "unit": null,
+      "required": true,
+      "missing_value_policy": "rejected",
+      "form_opens_with": 3,
+      "form_opens_with_note": "Synthetic sample value; empty after Start Blank Assessment, Exit sample mode or Reset",
+      "help_text": "The result of a thallium myocardial perfusion scan: normal, a fixed defect or a reversible defect.",
+      "comes_from": "Thallium perfusion scan",
+      "specialist_investigation": true,
+      "options_in_form_order": [
+        {
+          "code": 2,
+          "label": "Normal",
+          "clinical_meaning": "normal; UCI thal 3"
+        },
+        {
+          "code": 1,
+          "label": "Fixed Defect",
+          "clinical_meaning": "fixed defect; UCI thal 6"
+        },
+        {
+          "code": 3,
+          "label": "Reversible Defect",
+          "clinical_meaning": "reversible defect; UCI thal 7"
+        }
+      ],
+      "codes_accepted_by_api_but_not_offered": [
+        {
+          "code": 0,
+          "label": "Not recorded",
+          "clinical_meaning": "missing in the source data (UCI '?'); not a clinical category"
+        }
+      ],
+      "transformation": {
+        "kind": "one-hot, one column per code",
+        "unit_conversion": null
+      },
+      "coefficients_toward_disease": {
+        "cat__thal_0": -0.01614,
+        "cat__thal_1": 0.04178,
+        "cat__thal_2": -0.57135,
+        "cat__thal_3": 0.54511
+      },
+      "background_means": {
+        "cat__thal_0": 0.01,
+        "cat__thal_1": 0.04,
+        "cat__thal_2": 0.49,
+        "cat__thal_3": 0.46
+      },
+      "model_feature": "thal",
+      "permutation_importance_roc_auc_drop": 0.04682,
+      "importance_rank": 1,
+      "sources": {
+        "label": "src/app/assessment/page.tsx:86",
+        "help": "src/app/assessment/studio/fields.ts:144-148",
+        "sample_value": "src/app/assessment/studio/fields.ts:176-179",
+        "contract": "cardiovanta_ml/contracts/feature_schema.v2.json:259-274",
+        "generated_type": "src/types/generated-features.ts:397",
+        "transformation": "cardiovanta_ml/inference/portable.py:83-93",
+        "coefficients": "artifacts/model-1.1.1/model.json (key estimator)",
+        "options_order_and_omissions": "src/app/assessment/page.tsx:95-114"
+      }
+    }
+  ],
+  "result": {
+    "probability": {
+      "label": "Modelled probability of significant obstructive CAD",
+      "format": "percentage, one decimal",
+      "scale_marks": [
+        0,
+        50,
+        100
+      ],
+      "risk_bands": null,
+      "threshold_in_use": null,
+      "threshold_text": "No validated decision threshold is configured. Probability only.",
+      "sources": [
+        "src/app/assessment/page.tsx:361",
+        "src/app/assessment/page.tsx:383-392",
+        "src/app/assessment/page.tsx:151-165",
+        "src/lib/clinicalFormat.ts:26-45",
+        "src/lib/api.ts:57"
+      ]
+    },
+    "factors": [
+      {
+        "id": "age",
+        "display_name": "Age",
+        "encoded_columns": [
+          "num__age"
+        ],
+        "sources": {
+          "display_name": "src/app/assessment/page.tsx:74",
+          "name_lookup": "src/app/assessment/page.tsx:180",
+          "contribution": "cardiovanta_ml/inference/explain.py:72-95",
+          "column_grouping": "cardiovanta_ml/inference/explain.py:35-45"
+        }
+      },
+      {
+        "id": "sex",
+        "display_name": "Sex",
+        "encoded_columns": [
+          "bin__sex"
+        ],
+        "sources": {
+          "display_name": "src/app/assessment/page.tsx:75",
+          "name_lookup": "src/app/assessment/page.tsx:180",
+          "contribution": "cardiovanta_ml/inference/explain.py:72-95",
+          "column_grouping": "cardiovanta_ml/inference/explain.py:35-45"
+        }
+      },
+      {
+        "id": "trestbps",
+        "display_name": "Resting Blood Pressure",
+        "encoded_columns": [
+          "num__trestbps"
+        ],
+        "sources": {
+          "display_name": "src/app/assessment/page.tsx:76",
+          "name_lookup": "src/app/assessment/page.tsx:180",
+          "contribution": "cardiovanta_ml/inference/explain.py:72-95",
+          "column_grouping": "cardiovanta_ml/inference/explain.py:35-45"
+        }
+      },
+      {
+        "id": "chol",
+        "display_name": "Serum Cholesterol",
+        "encoded_columns": [
+          "num__chol"
+        ],
+        "sources": {
+          "display_name": "src/app/assessment/page.tsx:77",
+          "name_lookup": "src/app/assessment/page.tsx:180",
+          "contribution": "cardiovanta_ml/inference/explain.py:72-95",
+          "column_grouping": "cardiovanta_ml/inference/explain.py:35-45"
+        }
+      },
+      {
+        "id": "fbs",
+        "display_name": "Fasting Blood Sugar > 120 mg/dl",
+        "encoded_columns": [
+          "bin__fbs"
+        ],
+        "sources": {
+          "display_name": "src/app/assessment/page.tsx:78",
+          "name_lookup": "src/app/assessment/page.tsx:180",
+          "contribution": "cardiovanta_ml/inference/explain.py:72-95",
+          "column_grouping": "cardiovanta_ml/inference/explain.py:35-45"
+        }
+      },
+      {
+        "id": "restecg",
+        "display_name": "Resting ECG Results",
+        "encoded_columns": [
+          "cat__restecg_0",
+          "cat__restecg_1",
+          "cat__restecg_2"
+        ],
+        "sources": {
+          "display_name": "src/app/assessment/page.tsx:79",
+          "name_lookup": "src/app/assessment/page.tsx:180",
+          "contribution": "cardiovanta_ml/inference/explain.py:72-95",
+          "column_grouping": "cardiovanta_ml/inference/explain.py:35-45"
+        }
+      },
+      {
+        "id": "thalach",
+        "display_name": "Maximum Heart Rate Achieved",
+        "encoded_columns": [
+          "num__thalach"
+        ],
+        "sources": {
+          "display_name": "src/app/assessment/page.tsx:80",
+          "name_lookup": "src/app/assessment/page.tsx:180",
+          "contribution": "cardiovanta_ml/inference/explain.py:72-95",
+          "column_grouping": "cardiovanta_ml/inference/explain.py:35-45"
+        }
+      },
+      {
+        "id": "exang",
+        "display_name": "Exercise Induced Angina",
+        "encoded_columns": [
+          "bin__exang"
+        ],
+        "sources": {
+          "display_name": "src/app/assessment/page.tsx:81",
+          "name_lookup": "src/app/assessment/page.tsx:180",
+          "contribution": "cardiovanta_ml/inference/explain.py:72-95",
+          "column_grouping": "cardiovanta_ml/inference/explain.py:35-45"
+        }
+      },
+      {
+        "id": "oldpeak",
+        "display_name": "ST Depression Induced by Exercise",
+        "encoded_columns": [
+          "num__oldpeak"
+        ],
+        "sources": {
+          "display_name": "src/app/assessment/page.tsx:82",
+          "name_lookup": "src/app/assessment/page.tsx:180",
+          "contribution": "cardiovanta_ml/inference/explain.py:72-95",
+          "column_grouping": "cardiovanta_ml/inference/explain.py:35-45"
+        }
+      },
+      {
+        "id": "slope",
+        "display_name": "Slope of Peak Exercise ST Segment",
+        "encoded_columns": [
+          "cat__slope_0",
+          "cat__slope_1",
+          "cat__slope_2"
+        ],
+        "sources": {
+          "display_name": "src/app/assessment/page.tsx:83",
+          "name_lookup": "src/app/assessment/page.tsx:180",
+          "contribution": "cardiovanta_ml/inference/explain.py:72-95",
+          "column_grouping": "cardiovanta_ml/inference/explain.py:35-45"
+        }
+      },
+      {
+        "id": "cp",
+        "display_name": "Chest Pain Type",
+        "encoded_columns": [
+          "cat__cp_0",
+          "cat__cp_1",
+          "cat__cp_2",
+          "cat__cp_3"
+        ],
+        "sources": {
+          "display_name": "src/app/assessment/page.tsx:84",
+          "name_lookup": "src/app/assessment/page.tsx:180",
+          "contribution": "cardiovanta_ml/inference/explain.py:72-95",
+          "column_grouping": "cardiovanta_ml/inference/explain.py:35-45"
+        }
+      },
+      {
+        "id": "ca",
+        "display_name": "Number of Major Vessels",
+        "encoded_columns": [
+          "cat__ca_0",
+          "cat__ca_1",
+          "cat__ca_2",
+          "cat__ca_3",
+          "cat__ca_4"
+        ],
+        "sources": {
+          "display_name": "src/app/assessment/page.tsx:85",
+          "name_lookup": "src/app/assessment/page.tsx:180",
+          "contribution": "cardiovanta_ml/inference/explain.py:72-95",
+          "column_grouping": "cardiovanta_ml/inference/explain.py:35-45"
+        }
+      },
+      {
+        "id": "thal",
+        "display_name": "Thallium Stress Test",
+        "encoded_columns": [
+          "cat__thal_0",
+          "cat__thal_1",
+          "cat__thal_2",
+          "cat__thal_3"
+        ],
+        "sources": {
+          "display_name": "src/app/assessment/page.tsx:86",
+          "name_lookup": "src/app/assessment/page.tsx:180",
+          "contribution": "cardiovanta_ml/inference/explain.py:72-95",
+          "column_grouping": "cardiovanta_ml/inference/explain.py:35-45"
+        }
+      }
+    ],
+    "contribution_methods": [
+      {
+        "shown_on": [
+          "Result tab (top 3 in each direction)",
+          "Why tab (all 13)"
+        ],
+        "name": "SHAP-equivalent",
+        "formula": "coefficient * (encoded value - background mean), summed over an input's columns",
+        "scale": "log-odds of the uncalibrated model; does not add up to the displayed probability",
+        "sources": [
+          "cardiovanta_ml/inference/explain.py:72-95",
+          "src/app/assessment/page.tsx:337-345",
+          "src/app/assessment/page.tsx:453-470",
+          "src/app/assessment/page.tsx:534-567"
+        ]
+      },
+      {
+        "shown_on": [
+          "Technical audit tab"
+        ],
+        "name": "Linear contribution",
+        "formula": "coefficient * encoded value, summed over an input's columns, starting from the intercept",
+        "scale": "log-odds of the uncalibrated model",
+        "sources": [
+          "cardiovanta_ml/inference/explain.py:48-69",
+          "src/app/assessment/page.tsx:569-591"
+        ]
+      }
+    ],
+    "direction_labels": [
+      "Toward a higher estimate",
+      "Toward a lower estimate"
+    ],
+    "direction_labels_source": "src/app/assessment/page.tsx:453-470"
+  },
+  "model": {
+    "id": "cardiovanta-lr13",
+    "version": "1.1.1",
+    "algorithm": "Logistic regression with sigmoid (Platt) calibration",
+    "library": "scikit-learn 1.9.1 for training; NumPy for serving",
+    "hyperparameters": {
+      "C": 0.1,
+      "class_weight": "balanced",
+      "solver": "lbfgs",
+      "random_state": 42
+    },
+    "calibration": {
+      "method": "sigmoid",
+      "cv": 5,
+      "duplicate_aware_grouping": true,
+      "ensemble": false,
+      "a": -1.3763273457910457,
+      "b": -0.11140480447535386
+    },
+    "stored_intercept": 0.3614649566593082,
+    "stored_label_orientation": "0 = disease present, 1 = disease absent; coefficients in this file have the sign reversed so that positive means toward disease",
+    "explanation_expected_value_stored_orientation": -0.11094069728767425,
+    "files": "artifacts/model-1.1.1/",
+    "endpoint": "POST /api/v1/predict",
+    "sources": [
+      "backend/app/core/config.py:100-101",
+      "artifacts/model-1.1.1/metadata.json",
+      "artifacts/model-1.1.1/model.json",
+      "backend/app/api/endpoints/predict.py:19-152"
+    ]
+  },
+  "dataset": {
+    "name": "UCI Heart Disease (Cleveland), from a Kaggle redistribution",
+    "file": "data/raw/heart.csv",
+    "rows": 303,
+    "development_rows": 242,
+    "locked_test_rows": 61,
+    "duplicate_rows": 1,
+    "target": {
+      "column": "target",
+      "0": "disease present",
+      "1": "disease absent",
+      "definition": "more than 50% diameter narrowing in a major vessel"
+    },
+    "doi": "10.24432/C52P4X",
+    "conflicting_doi_in_repo": "10.24432/C56327",
+    "licence": "CC BY 4.0",
+    "sources": [
+      "README.md:156-158",
+      "README.md:464-466",
+      "reports/r6_feature_codebook_resolution.md:57-70",
+      "data/external/raw/heart-disease.names:214-217"
+    ]
+  },
+  "metrics": {
+    "nested_cv_242": {
+      "protocol": "20 repeats of 5-fold nested, duplicate-aware cross-validation",
+      "roc_auc": 0.9109,
+      "pr_auc": 0.9013,
+      "log_loss": 0.3739,
+      "brier": 0.116,
+      "ece": 0.0398,
+      "calibration_slope": 1.003,
+      "source": "reports/h2_1_calibration_confirmation.md:35-45"
+    },
+    "external_validation": null
+  },
+  "not_found": [
+    "Locked-test result for model 1.1.1",
+    "External validation of the 13-input model",
+    "ROC curve or confusion matrix for the served model with disease as the positive class",
+    "Jupyter notebooks",
+    "FAQ page"
+  ]
+}
