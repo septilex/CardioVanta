@@ -115,6 +115,13 @@ export class CameraDirector {
     return { pose, done: t >= 1 };
   }
 
+  /** The view changed shape: both ends of the move under way go to `factor` times their distance. */
+  scale(factor: number): void {
+    if (!this.move) return;
+    this.move.from.spherical.radius *= factor;
+    this.move.to.spherical.radius *= factor;
+  }
+
   /** Stops the move where it is (the user took over the camera). */
   cancel(): void {
     this.move = undefined;

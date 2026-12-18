@@ -50,7 +50,7 @@ import {
   type CoverageMap,
   type ScreenRect,
 } from "./anchors";
-import { CameraDirector, DIRECTOR, framePose, type CameraPose } from "./cameraDirector";
+import { CameraDirector, DIRECTOR, fitDistance, framePose, type CameraPose } from "./cameraDirector";
 import { CameraRestTracker } from "./cameraRest";
 import { ghostLook, ghostTarget, isInteractive } from "./ghost";
 import { structureColour } from "./palette";
@@ -81,6 +81,8 @@ const KEY_ROTATE = Math.PI / 18;
 const ZOOM_STEP = 0.8;
 const MAX_PIXELS = 2_600_000;
 const DAMPING = 0.12;
+/** How long after the last change of size the view still counts as being resized. */
+const RESIZE_SETTLE_MS = 150;
 /** Longest the loading message waits for shaders; after that the first frame compiles what is left itself. */
 const WARM_LIMIT_MS = 8000;
 const HOME_DIRECTION = new Vector3(0.12, 0.1, 1).normalize();
@@ -225,6 +227,8 @@ export class HeartViewerEngine implements HeartViewer {
   private readonly outlineBox = new Box3();
   private readonly outlineCorner = new Vector3();
   private readonly bufferSize = new Vector2();
+  /** The viewport's size in CSS pixels, as last applied. */
+  private readonly stageSize = new Vector2();
   /** Every scripted camera move (Reset view, entering and leaving Inspect) goes through the director. */
   private readonly director = new CameraDirector();
   private selectedId: string | null = null;
@@ -306,7 +310,8 @@ export class HeartViewerEngine implements HeartViewer {
   private reducedMotion: boolean;
   private frame = 0;
   private lastTime = 0;
-  private resizeFrame = 0;
+  /** While the window or a panel is being resized (performance.now() time), the view counts as moving. */
+  private resizingUntil = 0;
   private disposed = false;
   /** The solid heart's shaders are compiled: from here on frames may be drawn and the model can be used. */
   private warmed = false;
@@ -656,7 +661,6 @@ export class HeartViewerEngine implements HeartViewer {
     this.disposed = true;
     this.abort.abort();
     cancelAnimationFrame(this.frame);
-    cancelAnimationFrame(this.resizeFrame);
     for (const cleanup of this.cleanups.splice(0)) cleanup();
     this.perf?.dispose();
     this.controls?.dispose();
@@ -814,10 +818,8 @@ export class HeartViewerEngine implements HeartViewer {
       this.setState("error", "The 3D view lost its graphics context.");
     });
 
-    const observer = new ResizeObserver(() => {
-      cancelAnimationFrame(this.resizeFrame);
-      this.resizeFrame = requestAnimationFrame(() => this.resize());
-    });
+    // Runs after layout and before the browser paints: resized and drawn here, no frame is ever stretched or empty.
+    const observer = new ResizeObserver(() => this.resize());
     observer.observe(this.container);
     this.cleanups.push(() => observer.disconnect());
     this.resize();
@@ -1351,13 +1353,11 @@ export class HeartViewerEngine implements HeartViewer {
     const resetting = this.stepCamera(time);
     const partsMoving = this.stepParts(dt);
     const camera = this.cameraRest!.step(dt, this.interacting, this.pixelsPerRadian());
-    this.aimKeyLight();
-    this.stepGround();
-    this.renderer!.render(this.scene, this.camera);
-    this.renderOutline();
+    this.draw();
     this.perf?.end();
-    this.container.dataset.camera = !resetting && camera === "rest" ? "rest" : "moving";
-    if (resetting || partsMoving || camera === "moving") {
+    const resizing = performance.now() < this.resizingUntil;
+    this.container.dataset.camera = !resetting && !resizing && camera === "rest" ? "rest" : "moving";
+    if (resetting || partsMoving || resizing || camera === "moving") {
       if (!this.viewMoving) {
         this.viewMoving = true;
         this.options.callbacks.onView?.(true);
@@ -1821,12 +1821,39 @@ export class HeartViewerEngine implements HeartViewer {
     const height = this.container.clientHeight;
     if (!width || !height) return;
     const ratio = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(MAX_PIXELS / (width * height)));
+    const aspect = width / height;
+    if (renderer.getPixelRatio() === ratio && this.stageSize.x === width && this.stageSize.y === height) return;
+    // A narrower or wider view (the side menu, the window) keeps the same part of the heart in it. A change of height
+    // alone already scales the heart with the view.
+    if (this.warmed && this.stageSize.x !== width) this.scaleDistance(fitDistance(1, FOV, aspect) / fitDistance(1, FOV, this.camera.aspect));
+    this.stageSize.set(width, height);
     renderer.setPixelRatio(ratio);
     renderer.setSize(width, height, false);
-    this.camera.aspect = width / height;
+    this.camera.aspect = aspect;
     this.camera.updateProjectionMatrix();
     this.updateFlowScale();
+    if (!this.warmed) return;
+    // Setting the size cleared the canvas: draw now. Labels and the anchor follow once the size has settled.
+    this.resizingUntil = performance.now() + RESIZE_SETTLE_MS;
+    this.draw();
     this.requestRender();
+  }
+
+  /** Moves the camera (and any move under way) along its line of sight, to `factor` times its distance. */
+  private scaleDistance(factor: number) {
+    if (factor === 1) return;
+    this.director.scale(factor);
+    const pose = this.currentPose();
+    pose.spherical.radius *= factor;
+    this.applyPose(pose);
+  }
+
+  /** Draws the scene as it stands. */
+  private draw() {
+    this.aimKeyLight();
+    this.stepGround();
+    this.renderer!.render(this.scene, this.camera);
+    this.renderOutline();
   }
 
   /** Flow particle sizes are in metres: pixels per metre at unit distance for the current drawing buffer. */
