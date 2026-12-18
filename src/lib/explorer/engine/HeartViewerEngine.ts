@@ -12,7 +12,6 @@ import {
   Color,
   DirectionalLight,
   DoubleSide,
-  Float32BufferAttribute,
   FrontSide,
   Group,
   HemisphereLight,
@@ -23,6 +22,7 @@ import {
   MeshPhysicalMaterial,
   PCFShadowMap,
   PMREMGenerator,
+  PlaneGeometry,
   PerspectiveCamera,
   SRGBColorSpace,
   Scene,
@@ -32,6 +32,7 @@ import {
   Vector3,
   WebGLRenderTarget,
   WebGLRenderer,
+  type Material,
   type Object3D,
   type Texture,
 } from "three";
@@ -80,6 +81,8 @@ const KEY_ROTATE = Math.PI / 18;
 const ZOOM_STEP = 0.8;
 const MAX_PIXELS = 2_600_000;
 const DAMPING = 0.12;
+/** Longest the loading message waits for shaders; after that the first frame compiles what is left itself. */
+const WARM_LIMIT_MS = 8000;
 const HOME_DIRECTION = new Vector3(0.12, 0.1, 1).normalize();
 const KEY_DIRECTION = new Vector3(...keyLightDirection());
 /** Where the section plane rests while it is off: just beyond the base, so it cuts nothing. */
@@ -215,7 +218,7 @@ export class HeartViewerEngine implements HeartViewer {
   private homeMinDistance = 0;
   /** How many structures are fully faded (exposed as data-ghosted for tests and tooling). */
   private ghostedCount = -1;
-  /** Material copies that keep the precompiled ghost shader variants alive (warmGhostShaders). */
+  /** Material copies that keep the precompiled ghost shader variants alive (warmInteractions). */
   private warmMaterials: MeshPhysicalMaterial[] = [];
   /** The left ventricle's cross-section (section.ts); created with the model when the ventricle is present. */
   private cut?: SectionCut;
@@ -285,6 +288,8 @@ export class HeartViewerEngine implements HeartViewer {
   private lastTime = 0;
   private resizeFrame = 0;
   private disposed = false;
+  /** The solid heart's shaders are compiled: from here on frames may be drawn and the model can be used. */
+  private warmed = false;
   private perf?: PerfOverlay;
 
   constructor(container: HTMLElement, options: ViewerOptions) {
@@ -321,7 +326,7 @@ export class HeartViewerEngine implements HeartViewer {
   // ─── Public API ───
 
   select(id: string | null): void {
-    if (this.parts.size === 0) {
+    if (!this.warmed) {
       this.pendingId = id;
       return;
     }
@@ -330,7 +335,7 @@ export class HeartViewerEngine implements HeartViewer {
   }
 
   inspect(id: string | null): void {
-    if (this.parts.size === 0) {
+    if (!this.warmed) {
       this.pendingInspectId = id;
       return;
     }
@@ -365,7 +370,7 @@ export class HeartViewerEngine implements HeartViewer {
   }
 
   section(mm: number | null): void {
-    if (this.parts.size === 0) {
+    if (!this.warmed) {
       this.pendingSection = mm;
       return;
     }
@@ -394,7 +399,7 @@ export class HeartViewerEngine implements HeartViewer {
   }
 
   setGroup(ids: string[] | null): void {
-    if (this.parts.size === 0) {
+    if (!this.warmed) {
       this.pendingGroup = ids;
       return;
     }
@@ -778,7 +783,7 @@ export class HeartViewerEngine implements HeartViewer {
     // Double-click a structure to inspect it (the first click of the pair has already selected it).
     this.listen(canvas, "dblclick", (event) => {
       const e = event as MouseEvent;
-      if (this.parts.size === 0 || e.button !== 0) return;
+      if (!this.warmed || e.button !== 0) return;
       const id = structureOf(this.hit(e.clientX, e.clientY));
       if (id) this.options.callbacks.onInspect?.(id);
     });
@@ -813,13 +818,16 @@ export class HeartViewerEngine implements HeartViewer {
       if (this.disposed) return;
       this.buildParts(gltf.scene);
       callbacks.onProgress(1);
+      await this.warmHeart();
+      if (this.disposed) return;
+      this.warmed = true;
       this.setState("ready");
       if (this.pendingId) this.select(this.pendingId);
       if (this.pendingInspectId) this.inspect(this.pendingInspectId);
       if (this.pendingGroup) this.setGroup(this.pendingGroup);
       if (this.pendingSection !== null) this.section(this.pendingSection);
       this.requestRender();
-      this.warmGhostShaders();
+      void this.warmInteractions();
       void growRayTrees(this.pickables, () => this.disposed);
     } catch (error) {
       if (this.disposed || (error instanceof DOMException && error.name === "AbortError")) return;
@@ -1290,7 +1298,7 @@ export class HeartViewerEngine implements HeartViewer {
   // ─── Rendering ───
 
   private requestRender() {
-    if (this.disposed || !this.renderer || this.frame) return;
+    if (this.disposed || !this.renderer || !this.warmed || this.frame) return;
     this.frame = requestAnimationFrame((time) => this.renderFrame(time));
   }
 
@@ -1640,12 +1648,18 @@ export class HeartViewerEngine implements HeartViewer {
     return moving;
   }
 
+  /**
+   * Structures whose winding was checked (chambers, great vessels) fade as a single outer shell; every realism surface
+   * is closed and wound outward except the valve leaflets.
+   */
+  private fadesAsShell(part: Part): boolean {
+    return this.options.variant === "realism" ? part.structure.category !== "valve" : darkensInnerWalls(part.structure);
+  }
+
   /** Applies a part's ghost amount to its material and shadows (ghost.ts). */
   private applyGhost(part: Part) {
     const realism = this.options.variant === "realism";
-    // Structures whose winding was checked (chambers, great vessels) fade as a single outer shell; every realism
-    // surface is closed and wound outward except the valve leaflets.
-    const look = ghostLook(part.ghost, realism ? part.structure.category !== "valve" : darkensInnerWalls(part.structure));
+    const look = ghostLook(part.ghost, this.fadesAsShell(part));
     const material = part.material;
     const overlay = material.userData.overlay as TissueOverlay | undefined;
     let xray = 0;
@@ -1674,7 +1688,7 @@ export class HeartViewerEngine implements HeartViewer {
     const side = look.doubleSided ? DoubleSide : FrontSide;
     if (transparent !== part.transparent || material.side !== side) {
       // Opaque/transparent and double/single-sided materials compile to different shader variants; three.js caches
-      // them, and warmGhostShaders() compiles the ghost variants ahead of time so the first inspection does not stall.
+      // them, and warmInteractions() compiles the ghost variants ahead of time so the first inspection does not stall.
       part.transparent = transparent;
       material.transparent = transparent;
       material.side = side;
@@ -1686,63 +1700,72 @@ export class HeartViewerEngine implements HeartViewer {
   }
 
   /**
-   * Compiles the shader variants ghosts use (transparent, and single-sided where applicable) in the background after
-   * the model loads, using throwaway copies of the structures' materials on a tiny triangle, so the first inspection
-   * does not pause for shader compilation. three.js reuses the cached programs when a real material switches over.
+   * Compiles the shader variants the solid heart uses without blocking the page, so the first frame does not freeze it.
+   * The loading message stays up meanwhile, and nothing is drawn until `warmed` is set.
    */
-  private warmGhostShaders() {
-    const renderer = this.renderer;
-    if (!renderer) return;
-    const scene = new Scene();
-    const geometry = new BufferGeometry();
-    geometry.setAttribute("position", new Float32BufferAttribute([0, 0, 0, 1e-4, 0, 0, 0, 1e-4, 0], 3));
-    geometry.setAttribute("normal", new Float32BufferAttribute([0, 0, 1, 0, 0, 1, 0, 0, 1], 3));
-    const materials: MeshPhysicalMaterial[] = [];
-    const seen = new Set<string>();
+  private async warmHeart(): Promise<void> {
+    const items: [BufferGeometry, Material][] = [];
+    this.scene.traverse((object) => {
+      if (object instanceof Mesh) items.push([object.geometry as BufferGeometry, object.material as Material]);
+    });
+    await Promise.race([this.compileVariants(items, null), new Promise((resolve) => setTimeout(resolve, WARM_LIMIT_MS))]);
+  }
+
+  /**
+   * Compiles, in the background once the heart is on screen, what is first needed by a click: the faded structures
+   * (Inspect), the ID render behind labels and picking, the selection outline and the cut's passes in the ID render.
+   */
+  private async warmInteractions(): Promise<void> {
+    const ghosts: [BufferGeometry, Material][] = [];
+    const ids: [BufferGeometry, Material][] = [];
     for (const part of this.parts.values()) {
-      const outerShellOnly = darkensInnerWalls(part.structure);
-      const key = `${part.structure.category}:${outerShellOnly}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      for (const amount of [0.3, 1]) {
-        const look = ghostLook(amount, outerShellOnly);
-        const material = part.material.clone();
-        material.onBeforeCompile = part.material.onBeforeCompile;
-        material.transparent = look.transparent;
-        material.side = look.doubleSided ? DoubleSide : FrontSide;
-        material.depthWrite = look.depthWrite;
-        material.opacity = look.opacity;
-        const mesh = new Mesh(geometry, material);
-        mesh.castShadow = look.castShadow;
-        mesh.receiveShadow = true;
-        scene.add(mesh);
-        materials.push(material);
-      }
+      const geometry = (part.group.children[0] as Mesh).geometry;
+      const look = ghostLook(0.5, this.fadesAsShell(part));
+      const material = part.material.clone();
+      // clone() leaves these two out, and without them the copy compiles a different program.
+      material.onBeforeCompile = part.material.onBeforeCompile;
+      material.customProgramCacheKey = part.material.customProgramCacheKey;
+      material.clippingPlanes = part.material.clippingPlanes;
+      material.transparent = look.transparent;
+      material.side = look.doubleSided ? DoubleSide : FrontSide;
+      ghosts.push([geometry, material]);
+      // The copies stay alive until dispose(): three.js deletes a program as soon as no material uses it.
+      this.warmMaterials.push(material);
+      ids.push([geometry, part.idMaterial]);
     }
-    // The section's own materials (stencil count and cut face) are compiled now too, on the same tiny triangle.
-    for (const material of this.cut?.materials() ?? []) scene.add(new Mesh(geometry, material));
-    // The copies stay alive until dispose(): three.js deletes a program as soon as no material uses it, so disposing
-    // them now would throw the compiled variants away again. The triangle's buffers are released once compiled.
-    this.warmMaterials = materials;
-    const release = () => geometry.dispose();
-    // Lights and environment come from the real scene, so the compiled programs match the ones a ghost will ask for.
-    const onCanvas = renderer.compileAsync(scene, this.camera, this.scene);
-    // The section's stencil passes and the cut face's ID material are also drawn into the ID render target (label
-    // anchors, outline), and three.js compiles a separate program for a render target (no tone mapping, linear output).
-    // compileAsync picks those settings up from the current render target when it is called, so a 1x1 stand-in for the
-    // ID target is set just for that call.
-    const idScene = new Scene();
-    for (const material of this.cut?.materials() ?? []) idScene.add(new Mesh(geometry, material));
+    const flat = new PlaneGeometry();
+    for (const material of this.cut?.materials() ?? []) ids.push([flat, material]);
+    this.outline ??= new SelectionOutline();
+    const { rows, columns } = this.outline.materials();
+    // A render target gets its own programs (no tone mapping, linear output); a 1x1 one stands in for the real ones.
     const standIn = new WebGLRenderTarget(1, 1, { stencilBuffer: true });
-    const previousTarget = renderer.getRenderTarget();
-    renderer.setRenderTarget(standIn);
-    const inTarget = renderer.compileAsync(idScene, this.camera, this.scene);
-    renderer.setRenderTarget(previousTarget);
-    const done = () => {
+    try {
+      await Promise.all([
+        this.compileVariants(ghosts, null),
+        this.compileVariants(ids, standIn),
+        // The outline is drawn in a scene of its own, without lights, which also changes the program.
+        this.compileVariants([[flat, columns]], null, false),
+        this.compileVariants([[flat, rows]], standIn, false),
+      ]);
+    } finally {
       standIn.dispose();
-      release();
-    };
-    Promise.all([onCanvas, inTarget]).then(done, done);
+      flat.dispose();
+    }
+  }
+
+  /**
+   * Compiles each material as it will be drawn with that geometry (its vertex colours pick the variant) into `target`.
+   * Nothing is drawn.
+   */
+  private compileVariants(items: readonly [BufferGeometry, Material][], target: WebGLRenderTarget | null, lit = true): Promise<unknown> {
+    const renderer = this.renderer!;
+    const previousTarget = renderer.getRenderTarget();
+    const scene = new Scene();
+    for (const [geometry, material] of items) scene.add(new Mesh(geometry, material));
+    renderer.setRenderTarget(target);
+    const job = renderer.compileAsync(scene, this.camera, lit ? this.scene : null);
+    renderer.setRenderTarget(previousTarget);
+    return job;
   }
 
   private resize() {
@@ -1879,7 +1902,7 @@ export class HeartViewerEngine implements HeartViewer {
   }
 
   private pick(clientX: number, clientY: number) {
-    if (this.parts.size === 0) return;
+    if (!this.warmed) return;
     const hit = this.hit(clientX, clientY);
     const id = structureOf(hit);
     this.container.dataset.hitMesh = hit ? hit.object.name : "";

@@ -208,6 +208,11 @@ export class SelectionOutline {
     this.quadScene.add(this.quad);
   }
 
+  /** The two passes' materials, to compile ahead of the first selection. */
+  materials(): { rows: Material; columns: Material } {
+    return { rows: this.rowMaterial, columns: this.columnMaterial };
+  }
+
   /** The line's colour, sRGB 0-255. */
   setColour(rgb: readonly [number, number, number]): void {
     this.columnMaterial.uniforms.uColour.value = rgb.map((c) => c / 255);
