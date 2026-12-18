@@ -2068,7 +2068,6 @@ export class HeartViewerEngine implements HeartViewer {
   private listenPicking(canvas: HTMLCanvasElement) {
     let down: { x: number; y: number; id: number } | null = null;
     let pointers = 0;
-    let hoverAt = 0;
     this.listen(canvas, "pointerdown", (event) => {
       const e = event as PointerEvent;
       pointers += 1;
@@ -2087,8 +2086,7 @@ export class HeartViewerEngine implements HeartViewer {
     this.listen(canvas, "pointercancel", release);
     this.listen(canvas, "pointermove", (event) => {
       const e = event as PointerEvent;
-      if (e.buttons !== 0 || e.pointerType !== "mouse" || e.timeStamp - hoverAt < 50) return;
-      hoverAt = e.timeStamp;
+      if (e.buttons !== 0 || e.pointerType !== "mouse") return;
       const hit = this.hit(e.clientX, e.clientY);
       canvas.style.cursor = hit ? "pointer" : "grab";
       const rect = canvas.getBoundingClientRect();
