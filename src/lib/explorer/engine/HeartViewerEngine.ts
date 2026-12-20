@@ -1421,7 +1421,10 @@ export class HeartViewerEngine implements HeartViewer {
     this.lastTime = 0;
     if (camera === "rest") {
       const part = this.selectedId ? this.parts.get(this.selectedId) : undefined;
-      if (part) this.anchor!.settle(part.target);
+      if (part) {
+        if (this.anchor!.id !== part.target.id) this.anchor!.select(part.target, null);
+        this.anchor!.settle(part.target);
+      }
     }
     this.emitAnchor(camera === "rest");
     if (camera === "rest") {
@@ -2027,7 +2030,10 @@ export class HeartViewerEngine implements HeartViewer {
     this.selectedId = id;
     const part = id ? this.parts.get(id) : undefined;
     if (part) {
-      this.anchor!.select(part.target, clickedWorld);
+      // The studio hides labels during the lift. A tree selection can wait for the
+      // settled pose instead of blocking its first frame on a redundant ID readback.
+      if (this.studio && !clickedWorld) this.anchor!.clear();
+      else this.anchor!.select(part.target, clickedWorld);
       this.container.dataset.selectedId = part.structure.id;
     } else {
       this.anchor!.clear();
