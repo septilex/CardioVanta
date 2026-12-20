@@ -67,7 +67,8 @@ def build(M, G, Q):
         n = len(P)
         k = np.arange(n)
         left = n - 1 - k
-        want = 0.3 * R - 1.7 * R * (1 - F.step(left, 0, 6))  # the tip sinks into the muscle
+        # the larger a vessel, the deeper it lies in its groove; the tip sinks into the muscle
+        want = (R * (0.3 - 0.45 * F.step(R, 0.45, 1.1) - 0.25 * F.step(R, 1.9, 2.6)) if not others else 0.3 * R) - 1.7 * R * (1 - F.step(left, 0, 6))
         on = np.ones(n) if how == "surface" else np.zeros(n)
         if how.startswith("deep "):
             on = F.step(k, float(how[5:]) - 8, float(how[5:]))
@@ -143,6 +144,8 @@ def build(M, G, Q):
                 P = P - M.unit_rows(G.gradient(bed, P)) * dive[:, None]
             P, R = F.resample(P, 0.25, R)
             P = F.smooth(P, 5)
+            if key == "san":  # past the auricle it runs within the atrial wall to the node
+                P = P - M.unit_rows(G.gradient(bed, P)) * 1.5 * F.step(np.linspace(0, 1, len(P)), 0.45, 0.62)[:, None]
             N = M.unit_rows(G.gradient(bed, P))
             done[key] = Course(key, name, parent, P, R, N)
         return done
