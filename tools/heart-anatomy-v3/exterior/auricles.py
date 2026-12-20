@@ -18,21 +18,21 @@ AURICLES = {
         # across the front of the heart: the directions are body-left and up
         "line": [(-43, 22), (-36, 23), (-28, 25), (-20, 27.5), (-12, 30)],
         "half": [13.5, 12.5, 9.8, 6.8, 3.4],
-        "thick": 8.5, "lobe": 6.4, "notch": 2.0, "free": 8, "seed": 5,
+        "thick": 7.0, "lobe": 6.4, "notch": 2.5, "free": 10, "seed": 5,
     },
     "left-atrium": {
         # round the pulmonary trunk: the directions are along its surface (mm, 0 = its left side, minus = forward) and up
-        "line": [(15, 26), (7, 27), (-1, 26), (-8, 22.5), (-12.5, 17), (-13.5, 11.5)],
-        "half": [6.5, 6.8, 7.6, 7.4, 6.0, 3.6],
-        "thick": 7.5, "lobe": 6.0, "notch": 1.8, "free": 9, "seed": 11,
+        "line": [(15, 26), (7, 26.5), (0, 25), (-6, 21.5), (-9.5, 16.5), (-10, 11.5)],
+        "half": [5.6, 5.4, 5.7, 5.5, 4.5, 2.6],
+        "thick": 5.6, "lobe": 5.4, "notch": 2.3, "free": 9, "seed": 11,
     },
 }
 WALL = 2.0
 
 
 def outline(p, A):
-    """Distance inside (positive) the notched outline at flat points p, and a furrow pattern running in from the
-    notches, how far (0 to 1) the pouch has risen from its atrium, and where it still opens into it."""
+    """Distance inside (positive) the plain outline at flat points p, the same inside the notched one, a furrow pattern
+    running in from the notches, how far (0 to 1) the pouch has risen from its atrium, and where it still opens into it."""
     line, half = F.resample(np.array(A["line"], float), 0.25, np.array(A["half"], float))
     line = F.smooth(line, 10)
     tree = cKDTree(line)
@@ -56,7 +56,7 @@ def outline(p, A):
     depth = rng.uniform(0.55, 1.25, 61)
     cut = (1 - arch) * A["notch"] * (depth[k - 1] * (1 - x) + depth[k] * x)
     root = F.step(at, 1.0, A["free"])  # no notches where the pouch leaves the atrium
-    return inside - cut * root, (1 - arch) * root, F.step(at, -2.0, 8.0), 1 - F.step(at, 8.0, 18.0)
+    return inside, inside - cut * root, (1 - arch) * root, F.step(at, 0.0, 15.0), 1 - F.step(at, 8.0, 18.0)
 
 
 def unit(a):
@@ -95,20 +95,22 @@ def build(M, G, now, blood, vent):
         behind = F.smin(F.smin(now, artery + 0.5, 9.0), vent + 0.5, 4.0)  # what it lies on, hollows bridged
         behind = G.blur(behind, 1.5)
         p = flat[near]
-        e, furrow, rises, root = outline(p, A)
-        w = 0.62 * A["thick"]
-        round_ = np.sqrt(np.clip(1 - (1 - np.clip(e / w, 0, 1)) ** 2, 0, 1))
-        high = A["thick"] * rises * round_ * (1 - 0.10 * furrow * (1 - F.step(e, 2, 9)))
+        plain, e, furrow, rises, root = outline(p, A)
+        dome = lambda x: np.sqrt(np.clip(1 - (1 - np.clip(x, 0, 1)) ** 2, 0, 1))
+        # one smooth, flattened body; only its rim follows the notches. Near the atrium its sides slope out flat.
+        body = dome(plain / (0.8 * A["thick"] + 7 * (1 - rises)))
+        high = A["thick"] * rises * body * (0.35 + 0.65 * dome(e / 2.6)) * (1 - 0.06 * furrow * (1 - F.step(e, 1, 6)))
         h = behind[near]
         # a rounded slab between the surface behind and `high`, closed by the outline
         d = np.full(G.n, 99.0)
-        d[near] = np.maximum.reduce([h - high, -e * 0.8, 0.2 - h - 6 * root])
+        # where it has not risen yet it stays under the atrium, so the blend below leaves no step there
+        d[near] = np.maximum.reduce([h - high + 3.2 * (1 - F.step(high, 0.0, 3.0)), -e * 0.8, 0.2 - h - 6 * root])
         d = ndi.gaussian_filter(np.clip(d, -8, 8), 0.55 / G.h)
         whole = F.smin(now, d, 3.0)
         rise = now - whole
-        shell = np.maximum(whole + 1.5 * np.clip(0.5 - rise, 0, None), -(whole + WALL))
+        shell = np.maximum(whole + 1.5 * np.clip(0.3 - rise, 0, None), -(whole + WALL))
         # it stands on the atrial wall: nothing reaches the chamber lining or the artery behind it
-        shell = np.maximum.reduce([shell, 0.12 - rise, -(now + 1.6), 0.4 - blood, 0.25 - artery])
+        shell = np.maximum.reduce([shell, 0.06 - rise, -(now + 1.6), 0.4 - blood, 0.25 - artery])
         v, f = M.surface(G, shell, 400)
         M.log(f"auricle of {n}: {len(f)} triangles, {v.min(0).round()} to {v.max(0).round()}")
         M.V[n + "+auricle"], M.T[n + "+auricle"], M.PARENT[n + "+auricle"] = v, f, np.full(len(f), -1)  # joined in Blender
