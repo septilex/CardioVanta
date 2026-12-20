@@ -4,7 +4,7 @@
  *
  * - Each tissue's baked vertex colour is graded to a target colour, keeping the baked variation and occlusion.
  * - One small tiling 3D noise texture, sampled in the model's rest space, varies colour, roughness and wetness.
- * - Muscle is one even, glossy deep red. Fat exists only as its own geometry and is never painted on muscle. Where the
+ * - Muscle has a broken wet film, with lighter atria and warm edges. Fat exists only as its own geometry and is never painted on muscle. Where the
  *   fat itself thins out, the muscle shows through its edge: a distance measured when the model loads
  *   (measureThickness), stored as one extra number per vertex.
  */
@@ -33,10 +33,10 @@ import type { ShaderPatch, TissueLook } from "./tissue";
 export const STUDIO = {
   /** Freshly cut myocardium: darker and redder than the lit outer surface. */
   cutMuscle: "#7d2a28",
-  exposure: 1.12,
-  environmentIntensity: 0.5,
-  key: { colour: 0xffe9d6, intensity: 2.3 },
-  rim: { colour: 0xffd9c8, intensity: 1.5 },
+  exposure: 1.09,
+  environmentIntensity: 0.61,
+  key: { colour: 0xffefdf, intensity: 2.05 },
+  rim: { colour: 0xffc8b3, intensity: 2.35 },
   fill: { sky: 0xfff3ea, ground: 0x8a5a50, intensity: 0.45 },
 } as const;
 
@@ -51,22 +51,22 @@ interface StudioTissue {
   kind?: "muscle" | "fat";
 }
 
-const WALL: Partial<TissueLook> = { roughness: 0.57, clearcoat: 0.46, clearcoatRoughness: 0.3, sheen: 0, wrap: 0.3, scatter: [0.92, 0.5, 0.48] };
-const VESSEL: Partial<TissueLook> = { roughness: 0.52, clearcoat: 0.36, clearcoatRoughness: 0.3, sheen: 0, wrap: 0.3 };
+const WALL: Partial<TissueLook> = { roughness: 0.51, clearcoat: 0.53, clearcoatRoughness: 0.26, sheen: 0, wrap: 0.3, scatter: [0.92, 0.5, 0.48] };
+const VESSEL: Partial<TissueLook> = { roughness: 0.46, clearcoat: 0.41, clearcoatRoughness: 0.26, sheen: 0, wrap: 0.3 };
 const LINING: Partial<TissueLook> = { roughness: 0.5, clearcoat: 0.42, clearcoatRoughness: 0.28, sheen: 0, wrap: 0.34, scatter: [0.92, 0.54, 0.52] };
 
 export const STUDIO_TISSUES: Record<string, StudioTissue> = {
-  ventricle: { mean: [0.209, 0.04, 0.033], colour: "#7c2224", mottle: 0.12, look: WALL, kind: "muscle" },
-  atrium: { mean: [0.201, 0.038, 0.035], colour: "#7a2329", mottle: 0.12, look: WALL, kind: "muscle" },
+  ventricle: { mean: [0.209, 0.04, 0.033], colour: "#78151c", mottle: 0.27, look: WALL, kind: "muscle" },
+  atrium: { mean: [0.201, 0.038, 0.035], colour: "#a03840", mottle: 0.23, look: WALL, kind: "muscle" },
   papillary: { mean: [0.191, 0.028, 0.022], colour: "#7a2a24", mottle: 0.4, look: LINING },
   endocardium: { mean: [0.254, 0.051, 0.04], colour: "#88372f", mottle: 0.4, look: LINING },
-  aorta: { mean: [0.473, 0.18, 0.137], colour: "#8e3230", mottle: 0.18, look: VESSEL },
-  pulmonaryArtery: { mean: [0.445, 0.233, 0.241], colour: "#7c4557", mottle: 0.18, look: VESSEL },
-  vena: { mean: [0.092, 0.067, 0.14], colour: "#5a3650", mottle: 0.12, look: VESSEL },
-  pulmonaryVein: { mean: [0.216, 0.061, 0.082], colour: "#8c3a35", mottle: 0.18, look: VESSEL },
-  coronaryArtery: { mean: [0.414, 0.032, 0.021], colour: "#92211e", mottle: 0.25, look: { ...VESSEL, clearcoat: 0.42 } },
-  cardiacVein: { mean: [0.061, 0.039, 0.132], colour: "#563258", mottle: 0.25, look: { ...VESSEL, clearcoat: 0.42 } },
-  fat: { mean: [0.562, 0.361, 0.163], colour: "#dfae62", mottle: 0.2, look: { roughness: 0.56, clearcoat: 0.28, clearcoatRoughness: 0.38, sheen: 0, wrap: 0.5, scatter: [1.0, 0.78, 0.56] }, kind: "fat" },
+  aorta: { mean: [0.473, 0.18, 0.137], colour: "#ac3933", mottle: 0.18, look: VESSEL },
+  pulmonaryArtery: { mean: [0.445, 0.233, 0.241], colour: "#784875", mottle: 0.18, look: VESSEL },
+  vena: { mean: [0.092, 0.067, 0.14], colour: "#49366f", mottle: 0.12, look: VESSEL },
+  pulmonaryVein: { mean: [0.216, 0.061, 0.082], colour: "#a33839", mottle: 0.18, look: VESSEL },
+  coronaryArtery: { mean: [0.414, 0.032, 0.021], colour: "#ce2820", mottle: 0.25, look: { ...VESSEL, clearcoat: 0.42 } },
+  cardiacVein: { mean: [0.061, 0.039, 0.132], colour: "#463588", mottle: 0.25, look: { ...VESSEL, clearcoat: 0.42 } },
+  fat: { mean: [0.562, 0.361, 0.163], colour: "#edb052", mottle: 0.2, look: { roughness: 0.56, clearcoat: 0.28, clearcoatRoughness: 0.38, sheen: 0, wrap: 0.5, scatter: [1.0, 0.78, 0.56] }, kind: "fat" },
   valve: { mean: [0.676, 0.511, 0.395], colour: "#dcbfa8", mottle: 0.16, look: { roughness: 0.52, clearcoat: 0.34, clearcoatRoughness: 0.3, sheen: 0 } },
   chorda: { mean: [0.755, 0.656, 0.537], colour: "#dcc7b0", mottle: 0.12, look: { roughness: 0.5, clearcoat: 0.36, clearcoatRoughness: 0.3, sheen: 0 } },
   fibrous: { mean: [0.73, 0.658, 0.551], colour: "#d8c0a8", mottle: 0.16, look: { roughness: 0.55, clearcoat: 0.3, clearcoatRoughness: 0.32, sheen: 0 } },
@@ -143,10 +143,10 @@ uniform vec3 studioMuscle;`
 	} else if ( studioKind == 2.0 ) {
 		// Fat: thin margins show the muscle through them.
 		float thick = smoothstep( 0.12, 0.95, vStudioNear + ( sGrain.g - 0.5 ) * 0.3 + ( sFine.g - 0.5 ) * 0.12 );
-		diffuseColor.rgb = mix( mix( studioMuscle * 1.05, diffuseColor.rgb, 0.06 ), diffuseColor.rgb, thick * 0.86 );
+		diffuseColor.rgb = mix( mix( studioMuscle * 1.05, diffuseColor.rgb, 0.06 ), diffuseColor.rgb, thick * 0.82 );
 	}
 	diffuseColor.rgb *= mix( 0.72, 1.0, smoothstep( 0.46, 0.95, bakedAO ) );
-	roughnessFactor = clamp( roughnessFactor + ( ( sGrain.b - 0.5 ) * 0.34 + ( sFine.b - 0.5 ) * 0.16 ) * ( studioKind == 1.0 ? 0.3 : 1.0 ), 0.3, 0.95 );
+	roughnessFactor = clamp( roughnessFactor + ( ( sGrain.b - 0.5 ) * 0.34 + ( sFine.b - 0.5 ) * 0.16 ) * ( studioKind == 1.0 ? 0.65 : 1.0 ), 0.3, 0.95 );
 	// Outer muscle: wetter and drier areas a few centimetres across, so it does not shine evenly like moulded plastic.
 	float sWet = texture( studioNoise, vStudio * 1.5 ).b * 0.65 + sBroad.b * 0.35 - 0.5;
 	if ( studioKind == 1.0 ) roughnessFactor = clamp( roughnessFactor + sWet * 0.4, 0.35, 0.9 );`
@@ -156,15 +156,16 @@ uniform vec3 studioMuscle;`
         `#include <clearcoat_normal_fragment_maps>
 	#ifdef USE_CLEARCOAT
 		// The moist film follows the tissue's relief, so highlights break up instead of reading as varnish.
-		clearcoatNormal = normalize( mix( clearcoatNormal, normal, 0.7 ) );
+		vec3 film = (sFine.xyz - .5) * .078 + (sGrain.yzx - .5) * .095;
+		clearcoatNormal = normalize( mix( clearcoatNormal, normal, .82 ) + film );
 	#endif`
       )
       .replace(
         "#include <lights_physical_fragment>",
         `#include <lights_physical_fragment>
 	#ifdef USE_CLEARCOAT
-		if ( studioKind == 1.0 ) material.clearcoatRoughness = clamp( material.clearcoatRoughness + sWet * 0.34, 0.16, 0.6 );
-		material.clearcoat *= mix( studioKind == 1.0 ? 0.8 : 0.25, 1.15, smoothstep( 0.3, 0.7, sBroad.a * 0.45 + sGrain.a * 0.55 ) );
+		if ( studioKind == 1.0 ) material.clearcoatRoughness = clamp( material.clearcoatRoughness + sWet * .29 + (sGrain.a - .5) * .16, .17, .49 );
+		material.clearcoat *= mix( studioKind == 1.0 ? 0.38 : 0.32, 1.22, smoothstep( 0.3, 0.7, sBroad.a * 0.45 + sGrain.a * 0.55 ) );
 	#endif`
       )
       .replace(
@@ -172,7 +173,11 @@ uniform vec3 studioMuscle;`
         `#include <aomap_fragment>
 	// Light carried through thin, edge-on tissue.
 	float sEdge = pow( 1.0 - saturate( dot( normal, geometryViewDir ) ), 3.0 );
-	reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3( 0.75, 0.3, 0.24 ) * sEdge;`
+	reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3( .83, .34, .22 ) * sEdge;
+	if (studioKind == 1.0 || studioKind == 2.0) {
+		float thin = studioKind == 2.0 ? 1.0 - vStudioNear : saturate(studioGrade.r - .32);
+		reflectedLight.indirectDiffuse += vec3(.145, .012, .003) * sEdge * (.45 + thin) * bakedAO;
+	}`
       );
   };
 }
@@ -239,8 +244,8 @@ export function studioEnvironment(): { scene: Scene; dispose(): void } {
   scene.add(room);
   const panels: [number, number, number, number, number, [number, number, number]][] = [
     // x, y, z, width, height, light
-    [-7, 5, 6, 7, 6, [7, 6.3, 5.6]],
-    [8, 3, 2, 3, 8, [4.2, 3.7, 3.5]],
+    [-7, 5, 6, 8, 4, [8, 7.3, 6.7]],
+    [8, 3, 2, 2, 8, [5.2, 5.5, 6.1]],
     [0, 9.5, 0, 9, 9, [4.6, 4.3, 4.0]],
     [3, 2, -9, 10, 5, [2.6, 2.2, 2.0]],
   ];

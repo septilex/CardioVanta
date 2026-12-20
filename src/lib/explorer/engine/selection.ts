@@ -34,9 +34,9 @@ export const SELECTION = {
     chroma: 0.8,
   },
   /** On a light page (ViewerOptions.stage): strong dimming would leave a dark heart on ivory, so it is gentler. */
-  dimLight: { luminance: 0.86, chroma: 0.92 },
-  /** ...and the outline is burgundy there (sRGB, 0–255), about 2 CSS px wide. */
-  lightColour: [122, 30, 46] as const,
+  dimLight: { luminance: 0.76, chroma: 0.9 },
+  /** ...and the outline is pale peach there (sRGB, 0–255), about 2 CSS px wide. */
+  lightColour: [255, 206, 164] as const,
   lightWidth: 2.1 / 1.75,
   /**
    * ...and, around the chambers, septa and great vessels, smoothed over this many CSS px (a standard deviation). Small
@@ -45,7 +45,7 @@ export const SELECTION = {
    */
   lightSmoothing: 3.2,
   /** ...and the selected structure warms by this very slight tint (linear RGB), which leaves its own shading visible. */
-  lightGlow: [0.075, 0.008, 0.008] as const,
+  lightGlow: [0.09, 0.015, 0.008] as const,
 } as const;
 
 /** Outline width in drawing-buffer pixels for a renderer pixel ratio. */

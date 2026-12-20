@@ -136,7 +136,7 @@ interface Detail {
   tint?: TissueTextureName;
   tintStrength?: number;
 }
-const WALL: Detail = { map: "endo", tileM: 0.03, strength: 0.14, tint: "muscleTint", tintStrength: 0.6 };
+const WALL: Detail = { map: "endo", tileM: 0.024, strength: 0.21, tint: "muscleTint", tintStrength: 0.6 };
 const GREAT_VESSEL: Detail = { map: "endo", tileM: 0.024, strength: 0.12, tint: "vesselTint", tintStrength: 0.8 };
 const DETAIL: Record<string, Detail> = {
   ventricle: WALL,
@@ -155,8 +155,8 @@ const DETAIL: Record<string, Detail> = {
  * reads as painted fat or as stripes.
  */
 const STUDIO_DETAIL: Record<string, Detail> = {
-  ventricle: { map: "endo", tileM: 0.03, strength: 0.14 },
-  atrium: { map: "endo", tileM: 0.03, strength: 0.14 },
+  ventricle: { map: "endo", tileM: 0.024, strength: 0.21 },
+  atrium: { map: "endo", tileM: 0.024, strength: 0.21 },
   vena: { map: "endo", tileM: 0.03, strength: 0.1 },
 };
 /** The detail maps in use, plus the muscle map the cut face uses (section.ts). */
