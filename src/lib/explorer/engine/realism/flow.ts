@@ -181,6 +181,7 @@ void main() {
 const FRAGMENT = /* glsl */ `
 #include <clipping_planes_pars_fragment>
 uniform float opacity;
+uniform float lift;
 uniform float tailWidth;
 varying vec3 vTint;
 varying vec2 vLocal;
@@ -193,8 +194,10 @@ void main() {
 	if ( r > 1.0 ) discard;
 	float along = vLength > 0.0 ? clamp( vLocal.x / vLength, 0.0, 1.0 ) : 1.0;
 	bool comet = tailWidth < 1.0;
-	float alpha = ( 1.0 - smoothstep( comet ? 0.3 : 0.56, 1.0, r ) ) * ( comet ? along * ( 2.0 - along ) : mix( 0.48, 1.0, along ) ) * vFade;
-	vec3 colour = mix( vTint, vec3( 1.0 ), ( comet ? 0.14 : 0.29 ) * along * ( 1.0 - r ) );
+	float alpha = ( 1.0 - smoothstep( comet ? 0.3 : 0.56, 1.0, r ) ) * ( comet ? along * ( 2.0 - along ) : mix( 0.48, 1.0, along ) ) * mix( vFade, 1.0, lift );
+	// Lighter than the shaded walls of an opened cavity, so the stream stands out from them.
+	vec3 colour = min( vTint + lift * vec3( .45, .5, .25 ), 1.0 );
+	colour = mix( colour, vec3( 1.0 ), ( comet ? 0.14 : 0.29 ) * along * ( 1.0 - r ) );
 	gl_FragColor = vec4( colour, opacity * alpha );
 	#include <colorspace_fragment>
 }
@@ -327,8 +330,9 @@ export class FlowParticles {
     if (!this.studio) return;
     for (const layer of this.layers.values()) {
       layer.material.depthTest = inside;
-      layer.material.uniforms.opacity.value = inside ? 0.8 : 0.11;
-      layer.material.uniforms.sizeM.value = inside ? 0.0005 : 0.00045;
+      layer.material.uniforms.opacity.value = inside ? 0.95 : 0.11;
+			layer.material.uniforms.lift.value = inside ? 0.25 : 0;
+      layer.material.uniforms.sizeM.value = inside ? 0.0006 : 0.00045;
     }
   }
 
@@ -598,6 +602,7 @@ function makeLayer(group: FlowGroup, json: RouteJson[], beat: BeatUniforms): Lay
       pointScale: { value: 800 },
       sizeM: { value: FLOW.sizeM[group] },
       // The v3 streaks taper to a point.
+      lift: { value: 0 },
       tailWidth: { value: studio ? 0.35 : 1 },
       resolution: { value: [1000, 1000] },
       opacity: { value: 0.95 },
