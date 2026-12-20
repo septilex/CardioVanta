@@ -50,7 +50,7 @@ interface StudioTissue {
   kind?: "muscle" | "fat";
 }
 
-const WALL: Partial<TissueLook> = { roughness: 0.5, clearcoat: 0.62, clearcoatRoughness: 0.24, sheen: 0, wrap: 0.3, scatter: [0.92, 0.5, 0.48] };
+const WALL: Partial<TissueLook> = { roughness: 0.57, clearcoat: 0.46, clearcoatRoughness: 0.3, sheen: 0, wrap: 0.3, scatter: [0.92, 0.5, 0.48] };
 const VESSEL: Partial<TissueLook> = { roughness: 0.52, clearcoat: 0.36, clearcoatRoughness: 0.3, sheen: 0, wrap: 0.3 };
 const LINING: Partial<TissueLook> = { roughness: 0.5, clearcoat: 0.42, clearcoatRoughness: 0.28, sheen: 0, wrap: 0.34, scatter: [0.92, 0.54, 0.52] };
 
@@ -139,7 +139,10 @@ uniform vec3 studioMuscle;`
 		diffuseColor.rgb = mix( mix( studioMuscle * 1.25, diffuseColor.rgb, 0.3 ), diffuseColor.rgb, thick );
 	}
 	diffuseColor.rgb *= mix( 0.72, 1.0, smoothstep( 0.46, 0.95, bakedAO ) );
-	roughnessFactor = clamp( roughnessFactor + ( ( sGrain.b - 0.5 ) * 0.34 + ( sFine.b - 0.5 ) * 0.16 ) * ( studioKind == 1.0 ? 0.4 : 1.0 ), 0.3, 0.95 );`
+	roughnessFactor = clamp( roughnessFactor + ( ( sGrain.b - 0.5 ) * 0.34 + ( sFine.b - 0.5 ) * 0.16 ) * ( studioKind == 1.0 ? 0.3 : 1.0 ), 0.3, 0.95 );
+	// Outer muscle: wetter and drier areas a few centimetres across, so it does not shine evenly like moulded plastic.
+	float sWet = texture( studioNoise, vStudio * 1.5 ).b * 0.65 + sBroad.b * 0.35 - 0.5;
+	if ( studioKind == 1.0 ) roughnessFactor = clamp( roughnessFactor + sWet * 0.4, 0.35, 0.9 );`
       )
       .replace(
         "#include <clearcoat_normal_fragment_maps>",
@@ -153,6 +156,7 @@ uniform vec3 studioMuscle;`
         "#include <lights_physical_fragment>",
         `#include <lights_physical_fragment>
 	#ifdef USE_CLEARCOAT
+		if ( studioKind == 1.0 ) material.clearcoatRoughness = clamp( material.clearcoatRoughness + sWet * 0.34, 0.16, 0.6 );
 		material.clearcoat *= mix( studioKind == 1.0 ? 0.8 : 0.25, 1.15, smoothstep( 0.3, 0.7, sBroad.a * 0.45 + sGrain.a * 0.55 ) );
 	#endif`
       )
