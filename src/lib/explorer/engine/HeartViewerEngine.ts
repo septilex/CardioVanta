@@ -78,6 +78,14 @@ const SETTLE_MS = 280;
 const HOME_FIT = 0.86;
 /** On the light page: the whole heart stays clear of the bar above it and the message and buttons below it. */
 const HOME_FIT_LIGHT = 0.96;
+/** What stays free around an opened heart (CSS pixels): the breadcrumb row above, the heartbeat controls below. */
+const CUT_INSET = {
+  wideFrom: 660,
+  wide: { top: 84, bottom: 72, side: 24 },
+  narrow: { top: 116, bottom: 100, side: 18 },
+  /** A little further back: the samples are not every vertex, and the beating heart moves. */
+  beat: 1.03,
+} as const;
 /** Margin around a cut's kept geometry when the camera frames it. */
 const CUT_FIT = 1.15;
 const KEY_ROTATE = Math.PI / 18;
@@ -515,6 +523,7 @@ export class HeartViewerEngine implements HeartViewer {
     const n = new Vector3(...fc.normal).normalize();
     const point = new Vector3(...fc.pointM);
     const fallback = { target: new Vector3(...fc.targetM), spherical: new Spherical().setFromVector3(n.clone().multiplyScalar(fc.distanceM)) };
+    if (this.studio) return this.fitCut(fc, n, point) ?? fallback;
     // The camera's right and up axes when it looks along -n with the world up (OrbitControls keeps Y up).
     if (fc.radiusM) {
       const v = ((FOV / 2) * Math.PI) / 180;
@@ -551,6 +560,49 @@ export class HeartViewerEngine implements HeartViewer {
     // Measured at the plane; the kept geometry lies beyond it, so it appears no larger than this.
     const distance = Math.max((maxR - minR) / 2 / Math.tan(halfH), (maxU - minU) / 2 / Math.tan(halfV)) * CUT_FIT;
     return { target, spherical: new Spherical().setFromVector3(n.clone().multiplyScalar(distance)) };
+  }
+
+  /**
+   * The closest camera that keeps everything a cut leaves inside the free part of the card: below the breadcrumb, above
+   * the heartbeat controls and clear of the sides (CUT_INSET). Solved exactly in perspective: a point `r` to the right
+   * and `d` toward the camera stays inside when r - x <= b (D - d), so the distance D follows from the extremes of
+   * r + b d over all points, and the camera's offset x is the middle of what is left.
+   */
+  private fitCut(fc: CutFrame, n: Vector3, point: Vector3): CameraPose | null {
+    const back = fc.viewFrom ? new Vector3(...fc.viewFrom).normalize() : n.clone();
+    const right = new Vector3(0, 1, 0).cross(back).normalize();
+    const up = back.clone().cross(right);
+    const { clientWidth: width, clientHeight: height } = this.container;
+    if (!width || !height || right.lengthSq() < 0.5) return null;
+    const inset = width > CUT_INSET.wideFrom ? CUT_INSET.wide : CUT_INSET.narrow;
+    const tan = Math.tan((FOV / 2) * (Math.PI / 180));
+    const perPixel = (2 * tan) / height;
+    const side = (width / 2 - inset.side) * perPixel;
+    const above = (height / 2 - inset.top) * perPixel;
+    const below = (height / 2 - inset.bottom) * perPixel;
+    if (side <= 0 || above + below <= 0) return null;
+    const extent = { right: -Infinity, left: Infinity, top: -Infinity, bottom: Infinity };
+    const p = new Vector3();
+    for (const part of this.parts.values()) {
+      if (!part.group.visible) continue;
+      for (const sample of part.samples) {
+        p.copy(sample).sub(point);
+        if (p.dot(n) > 0) continue; // on the removed side
+        const r = p.dot(right);
+        const u = p.dot(up);
+        const d = p.dot(back);
+        extent.right = Math.max(extent.right, r + side * d);
+        extent.left = Math.min(extent.left, r - side * d);
+        extent.top = Math.max(extent.top, u + above * d);
+        extent.bottom = Math.min(extent.bottom, u - below * d);
+      }
+    }
+    const distance = Math.max((extent.right - extent.left) / (2 * side), (extent.top - extent.bottom) / (above + below)) * CUT_INSET.beat;
+    if (!Number.isFinite(distance)) return null;
+    const x = (extent.right + extent.left) / 2;
+    const y = (extent.top - above * distance + extent.bottom + below * distance) / 2;
+    const target = point.clone().addScaledVector(right, x).addScaledVector(up, y);
+    return { target, spherical: new Spherical().setFromVector3(back.multiplyScalar(distance)) };
   }
 
   /**
