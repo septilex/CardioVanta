@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { NAV_LATERAL } from "../../lib/motion";
 import { placeOf, suggestionsFor } from "./content/suggestions";
+import { nextBubble } from "./engine/next";
 import type { Bubble as BubbleContent } from "./engine/state";
 import { dispatch, getSnapshot, useAssistant } from "./store";
 import { useAssistantContext } from "./useAssistantContext";
@@ -14,6 +15,11 @@ const BUBBLE_MS = 12_000;
 
 const openPanel = () => dispatch({ type: "panel", open: true });
 const closePanel = () => dispatch({ type: "panel", open: false });
+/** Once a second: says the next best thing, if there is one. */
+function speak() {
+  const next = nextBubble(getSnapshot(), Date.now());
+  if (next) dispatch({ type: "bubble-show", ...next });
+}
 const showAgain = () => dispatch({ type: "mode", mode: getSnapshot().modeBeforeHidden });
 
 /** A link to a suggestion. From the Assessment it opens a new tab: leaving the page would clear the visitor's entries. */
@@ -175,8 +181,7 @@ export default function HeartAssistant() {
   const onExplorer = useAssistant((s) => s.visit.page === "explorer");
   const mascot = useRef<HTMLButtonElement>(null);
 
-  const onTick = useCallback(() => {}, []);
-  useAssistantContext(onTick);
+  useAssistantContext(speak);
 
   const focusMascot = useCallback(() => {
     // After the panel is gone; the mascot itself may have just been swapped for the tab.
