@@ -1,0 +1,12 @@
+﻿10 hearts: 01 02 03 04 05 06 07 08 09 12
+living.npz
+  length: 1.215 | ten hearts mean 1.160, range 1.089 to 1.248 | inside
+  width (left to right): 1.412 | ten hearts mean 1.451, range 1.385 to 1.532 | inside
+  depth (front to back): 1.048 | ten hearts mean 1.147, range 0.960 to 1.213 | inside
+  length / width: 0.861 | ten hearts mean 0.801, range 0.720 to 0.862 | inside
+  width / depth: 1.347 | ten hearts mean 1.271, range 1.148 to 1.481 | inside
+  apex width at 90% of the length: 0.478 | ten hearts mean 0.539, range 0.420 to 0.691 | inside
+  right atrium, mean radius: 0.430 | ten hearts mean 0.379, range 0.351 to 0.434 | inside
+  right atrium, height: 0.788 | ten hearts mean 0.702, range 0.636 to 0.803 | inside
+  ventricular surface, 20% to 95% of the length: 89% of directions inside the ten; mean difference from their average 9.2%
+  the same for each real heart against the other nine: 55% to 95%

@@ -1,0 +1,63 @@
+{
+ "when": "2026-12-20T17:33:31.088Z",
+ "url": "http://127.0.0.1:3487/explorer?perf=1",
+ "W": 1440,
+ "H": 900,
+ "dpr": 1,
+ "machine": {
+  "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 Laptop GPU (0x000025A5) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "dpr": 1,
+  "screen": [
+   1680,
+   1050
+  ],
+  "canvas": [
+   682,
+   810
+  ],
+  "css": [
+   682,
+   810
+  ],
+  "cores": 9
+ },
+ "results": {
+  "inspect": {
+   "fpsWhole": 141.9,
+   "fpsMoving": 139.4,
+   "p95": 7,
+   "worst": 48.5,
+   "over33": 2,
+   "longTasks": 1,
+   "longestTask": 51,
+   "longTotal": 51,
+   "responses": [
+    56,
+    24,
+    16
+   ],
+   "commits": 16,
+   "framesDrawn": 418,
+   "callsMedian": 202,
+   "trisMedian": 1899657,
+   "links": 1,
+   "reads": 6,
+   "requests": [
+    "/favicon.ico?favicon.2vob68tjqpejf.ico",
+    "/favicon.ico?favicon.2vob68tjqpejf.ico"
+   ],
+   "before": {
+    "heapMB": 73,
+    "geometries": 96,
+    "textures": 12,
+    "programs": 40
+   },
+   "after": {
+    "heapMB": 75,
+    "geometries": 97,
+    "textures": 16,
+    "programs": 41
+   }
+  }
+ }
+}

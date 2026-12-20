@@ -1,0 +1,82 @@
+﻿structures 103 103 same names True | triangles 982258 970170
+cavity lv: 102 -> 102 ml
+cavity rv: 106 -> 107 ml
+cavity ra: 76 -> 58 ml
+cavity la: 52 -> 45 ml
+mitral-anterior-leaflet on mitral-annulus: rebuilt; nearest 0.04 -> 0.06
+mitral-posterior-leaflet on mitral-annulus: rebuilt; nearest 0.05 -> 0.02
+mitral-chordae-tendineae on mitral-anterior-leaflet: rebuilt; nearest 0.02 -> 0.05
+mitral-chordae-tendineae on lv-papillary-muscle-a: rebuilt; nearest 0.04 -> 0.08
+mitral-chordae-tendineae on lv-papillary-muscle-b: rebuilt; nearest 0.03 -> 0.07
+lv-papillary-muscle-a on left-ventricle: rebuilt; nearest 0.44 -> 0.11
+lv-papillary-muscle-b on left-ventricle: rebuilt; nearest 0.05 -> 0.02
+tricuspid-septal-leaflet on tricuspid-annulus: rebuilt; nearest 0.08 -> 0.03
+tricuspid-chordae-tendineae on rv-anterior-papillary-muscle: rebuilt; nearest 0.06 -> 0.08
+rv-anterior-papillary-muscle on right-ventricle: 147 touching points, now median 0.68 mm, 95% 0.94; nearest 0.03 -> 0.03
+moderator-band on interventricular-septum: 978 touching points, now median 0.44 mm, 95% 0.93; nearest 0.04 -> 0.04
+aortic-cusp-a on aortic-annulus: rebuilt; nearest 0.06 -> 0.01
+aortic-annulus on ascending-aorta: rebuilt; nearest 0.04 -> 0.04
+pulmonary-cusp-a on pulmonary-annulus: rebuilt; nearest 0.02 -> 0.02
+pulmonary-annulus on pulmonary-trunk: rebuilt; nearest 0.03 -> 0.02
+lv-trabeculae on left-ventricle: 16145 touching points, now median 0.42 mm, 95% 0.92; nearest 0.01 -> 0.01
+ra-pectinate-muscles on right-atrium: 16291 touching points, now median 0.47 mm, 95% 0.95; nearest 0.02 -> 0.01
+crista-terminalis on right-atrium: 2627 touching points, now median 0.80 mm, 95% 0.95; nearest 0.01 -> 0.02
+left-anterior-descending-artery on epicardial-fat: 2371 touching points, now median 0.66 mm, 95% 1.47; nearest 0.03 -> 0.02
+right-coronary-artery on ascending-aorta: 544 touching points, now median 0.31 mm, 95% 0.87; nearest 0.02 -> 0.02
+left-main-coronary-artery on ascending-aorta: 413 touching points, now median 0.23 mm, 95% 0.84; nearest 0.02 -> 0.02
+ligamentum-arteriosum on aortic-arch: 280 touching points, now median 0.51 mm, 95% 0.94; nearest 0.06 -> 0.05
+ligamentum-arteriosum on left-pulmonary-artery: 182 touching points, now median 0.49 mm, 95% 0.98; nearest 0.03 -> 0.08
+coronary-sinus on right-atrium: 738 touching points, now median 0.56 mm, 95% 1.58; nearest 0.01 -> 0.02
+stretched: right-coronary-artery 1% 0.68 99% 1.50
+ok    arteries: 17 named branches in 2 piece(s): 9 branches | 8 branches
+ok    acute-marginal-artery joins right-coronary-artery along 32 shared points
+ok    atrioventricular-nodal-artery joins right-coronary-artery along 20 shared points
+ok    circumflex-artery joins left-main-coronary-artery along 15 shared points
+ok    diagonal-branches joins left-anterior-descending-artery along 89 shared points
+ok    lad-conus-branch joins left-anterior-descending-artery along 27 shared points
+ok    lad-right-ventricular-branches joins left-anterior-descending-artery along 75 shared points
+ok    left-anterior-descending-artery joins left-main-coronary-artery along 43 shared points
+ok    left-main-coronary-artery opens in the wall of the aorta (0.01 mm), nearest cusp Aortic valve: left coronary cusp
+ok    obtuse-marginal-branches joins circumflex-artery along 93 shared points
+ok    pda-septal-branches joins posterior-descending-artery along 55 shared points
+ok    posterior-descending-artery joins right-coronary-artery along 38 shared points
+ok    posterolateral-branches joins right-coronary-artery along 28 shared points
+ok    rca-anterior-ventricular-branches joins right-coronary-artery along 25 shared points
+ok    right-conus-artery joins right-coronary-artery along 23 shared points
+ok    right-coronary-artery opens in the wall of the aorta (0.03 mm), nearest cusp Aortic valve: right coronary cusp
+ok    septal-perforators joins left-anterior-descending-artery along 77 shared points
+ok    sinoatrial-nodal-artery joins right-coronary-artery along 23 shared points
+ok    veins: 10 named branches in 1 piece(s): 10 branches
+ok    anterior-cardiac-veins ends in the wall of the right atrium (0.06 mm)
+ok    anterior-interventricular-vein joins great-cardiac-vein along 59 shared points
+ok    coronary-sinus ends in the wall of the right atrium (0.02 mm)
+ok    great-cardiac-vein joins coronary-sinus along 32 shared points
+ok    left-marginal-vein joins great-cardiac-vein along 25 shared points
+ok    middle-cardiac-vein joins coronary-sinus along 27 shared points
+ok    oblique-vein-of-left-atrium joins coronary-sinus along 22 shared points
+ok    posterior-vein-of-left-ventricle joins coronary-sinus along 28 shared points
+ok    right-marginal-vein joins small-cardiac-vein along 47 shared points
+ok    small-cardiac-vein joins coronary-sinus along 8 shared points
+ok    sinoatrial-nodal-artery reaches sa-node (0.05 mm)
+ok    atrioventricular-nodal-artery reaches av-node (0.05 mm)
+493 pairs of structures touched before; now apart: 19
+  apart: aortic-cusp-b left-main-coronary-artery 99.0
+  apart: aortic-cusp-c intervalvular-fibrosa 1.07
+  apart: conus-tendon pulmonary-cusp-b 99.0
+  apart: coronary-sinus tricuspid-chordae-tendineae 1.82
+  apart: epicardial-fat pulmonary-cusp-a 1.79
+  apart: interventricular-septum pulmonary-cusp-a 1.14
+  apart: interventricular-septum tricuspid-chordae-tendineae 1.08
+  apart: left-atrium pulmonary-cusp-c 1.84
+  apart: left-ventricle mitral-chordae-tendineae 3.16
+  apart: lv-papillary-muscle-a moderator-band 2.09
+  apart: lv-papillary-muscle-a right-ventricle 99.0
+  apart: lv-papillary-muscle-a rv-trabeculae 99.0
+  apart: mitral-annulus mitral-chordae-tendineae 3.1
+  apart: pulmonary-cusp-a right-atrium 99.0
+  apart: pulmonary-cusp-a right-coronary-artery 99.0
+  apart: right-atrium tricuspid-anterior-leaflet 1.09
+  apart: right-bundle-branch tricuspid-chordae-tendineae 1.82
+  apart: right-ventricle tricuspid-chordae-tendineae 2.27
+  apart: tricuspid-annulus tricuspid-chordae-tendineae 99.0
+everything holds
