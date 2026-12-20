@@ -65,7 +65,7 @@ export const STUDIO_TISSUES: Record<string, StudioTissue> = {
   pulmonaryVein: { mean: [0.216, 0.061, 0.082], colour: "#8c3a35", mottle: 0.32, look: VESSEL },
   coronaryArtery: { mean: [0.414, 0.032, 0.021], colour: "#92211e", mottle: 0.25, look: { ...VESSEL, clearcoat: 0.42 } },
   cardiacVein: { mean: [0.061, 0.039, 0.132], colour: "#563258", mottle: 0.25, look: { ...VESSEL, clearcoat: 0.42 } },
-  fat: { mean: [0.562, 0.361, 0.163], colour: "#d0ae7c", mottle: 0.34, look: { roughness: 0.62, clearcoat: 0.2, clearcoatRoughness: 0.42, sheen: 0, wrap: 0.5, scatter: [1.0, 0.78, 0.56] }, kind: "fat" },
+  fat: { mean: [0.562, 0.361, 0.163], colour: "#cca36a", mottle: 0.24, look: { roughness: 0.56, clearcoat: 0.28, clearcoatRoughness: 0.38, sheen: 0, wrap: 0.5, scatter: [1.0, 0.78, 0.56] }, kind: "fat" },
   valve: { mean: [0.676, 0.511, 0.395], colour: "#dcbfa8", mottle: 0.16, look: { roughness: 0.52, clearcoat: 0.34, clearcoatRoughness: 0.3, sheen: 0 } },
   chorda: { mean: [0.755, 0.656, 0.537], colour: "#dcc7b0", mottle: 0.12, look: { roughness: 0.5, clearcoat: 0.36, clearcoatRoughness: 0.3, sheen: 0 } },
   fibrous: { mean: [0.73, 0.658, 0.551], colour: "#d8c0a8", mottle: 0.16, look: { roughness: 0.55, clearcoat: 0.3, clearcoatRoughness: 0.32, sheen: 0 } },
@@ -135,8 +135,8 @@ uniform vec3 studioMuscle;`
 	diffuseColor.rgb *= mix( vec3( 1.0 ), mix( vec3( 0.42, 0.34, 0.4 ), vec3( 1.5, 1.62, 1.5 ), smoothstep( 0.28, 0.72, sTone ) ), studioMottle );
 	if ( studioKind > 1.5 ) {
 		// Fat: thin margins show the muscle through them.
-		float thick = smoothstep( 0.12, 0.8, vStudioNear + ( sGrain.g - 0.5 ) * 0.5 + ( sFine.g - 0.5 ) * 0.25 );
-		diffuseColor.rgb = mix( mix( studioMuscle * 1.25, diffuseColor.rgb, 0.3 ), diffuseColor.rgb, thick );
+		float thick = smoothstep( 0.12, 0.95, vStudioNear + ( sGrain.g - 0.5 ) * 0.3 + ( sFine.g - 0.5 ) * 0.12 );
+		diffuseColor.rgb = mix( mix( studioMuscle * 1.05, diffuseColor.rgb, 0.08 ), diffuseColor.rgb, thick * 0.92 );
 	}
 	diffuseColor.rgb *= mix( 0.72, 1.0, smoothstep( 0.46, 0.95, bakedAO ) );
 	roughnessFactor = clamp( roughnessFactor + ( ( sGrain.b - 0.5 ) * 0.34 + ( sFine.b - 0.5 ) * 0.16 ) * ( studioKind == 1.0 ? 0.3 : 1.0 ), 0.3, 0.95 );
@@ -321,7 +321,7 @@ class Grid {
 }
 
 /** Fat this thick (m) over the muscle is fully fat-coloured. */
-const FAT_FULL_M = 0.0035;
+const FAT_FULL_M = 0.0018;
 
 /** Adds `studioNear` (0–1) to the fat: how thick it lies over the nearest muscle. Positions and normals are only read. */
 export function measureThickness(surfaces: Surface[]): void {

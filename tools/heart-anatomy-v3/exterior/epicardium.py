@@ -240,9 +240,9 @@ def sweep(M, G, courses, what, flat):
 
 # where the fat lies: course, from and to (share of its length), half-width at both ends, height over the filled groove
 FAT = [
-    ("rca", 0.0, 1.0, 7.5, 6.5, 1.6), ("lcx", 0.0, 1.0, 7.5, 6.5, 1.5), ("gcv", 0.0, 1.0, 6.5, 6.5, 1.4), ("cs", 0.06, 1.0, 5.5, 7.0, 1.2), ("lm", 0.0, 1.0, 6.5, 7.0, 1.3),
-    ("lad", 0.0, 0.97, 8.5, 5.0, 2.0), ("aiv", 0.0, 0.85, 7.0, 4.2, 1.8), ("pda", 0.0, 0.95, 7.5, 4.6, 1.9), ("mcv", 0.0, 0.75, 6.5, 4.2, 1.8),
-    ("am", 0.0, 0.8, 5.5, 3.2, 1.6), ("con", 0.0, 0.35, 4.5, 2.5, 1.2), ("pl", 0.0, 0.2, 5.0, 2.5, 1.2), ("om1", 0.0, 0.15, 5.0, 2.5, 1.2), ("d1", 0.0, 0.15, 4.5, 2.2, 1.2),
+    ("rca", 0.0, 1.0, 7.5, 6.5, 1.0), ("lcx", 0.0, 1.0, 7.5, 6.5, 1.0), ("gcv", 0.0, 1.0, 6.5, 6.5, 0.9), ("cs", 0.0, 1.0, 6.5, 7.0, 0.9), ("lm", 0.0, 1.0, 6.5, 7.0, 0.9),
+    ("lad", 0.0, 0.97, 8.5, 5.4, 1.4), ("aiv", 0.0, 0.85, 7.0, 4.6, 1.3), ("pda", 0.0, 0.95, 7.5, 5.0, 1.35), ("mcv", 0.0, 0.75, 6.5, 4.6, 1.25),
+    ("am", 0.0, 0.8, 5.5, 3.4, 1.1), ("con", 0.0, 0.35, 4.5, 2.5, 0.8), ("pl", 0.0, 0.2, 5.0, 2.5, 0.8), ("om1", 0.0, 0.15, 5.0, 2.5, 0.8), ("d1", 0.0, 0.15, 4.5, 2.2, 0.8),
 ]
 
 
@@ -271,26 +271,28 @@ def fat(M, G, Q, art, vein, aorta, trunk, muscle, bed):
     rng = np.random.default_rng(3)
     wave = ndi.gaussian_filter(rng.standard_normal(G.n).astype(np.float32), 3.2 / G.h)
     wave = G.at(wave / wave.std(), x)  # an uneven margin
+    deep = ndi.gaussian_filter(rng.standard_normal(G.n).astype(np.float32), 5.0 / G.h)
+    deep = np.clip(1 + 0.28 * G.at(deep / deep.std(), x), 0.4, 1.5)  # and an uneven amount
     lines = [(all_[k].P, a, b, w0, w1, high) for k, a, b, w0, w1, high in FAT]
-    lines.append((all_["lad"].P[int(0.9 * len(all_["lad"].P)) :], 0.0, 1.0, 6.0, 6.0, 1.1))  # the apex
+    lines.append((all_["lad"].P[int(0.9 * len(all_["lad"].P)) :], 0.0, 1.0, 6.0, 6.0, 1.0))  # the apex
     for P, a, b, w0, w1, high in lines:
         P = P[int(a * len(P)) : int(np.ceil(b * len(P)))]
         u = np.linspace(0, 1, len(P))
         on = P - M.unit_rows(G.gradient(bed, P)) * G.at(bed, P)[:, None]  # its course on the filled surface
         dist, j = cKDTree(on).query(x, workers=-1, distance_upper_bound=14)
         hit = np.isfinite(dist)
-        l = np.sqrt(np.maximum(dist[hit] ** 2 - h[hit] ** 2, 0)) + 1.0 * wave[hit]
+        l = np.sqrt(np.maximum(dist[hit] ** 2 - h[hit] ** 2, 0)) + 1.5 * wave[hit]
         w = (w0 + (w1 - w0) * u)[j[hit]]
-        top = high * (1 - 0.6 * u[j[hit]] ** 2 * (w1 < w0)) * (1 - (l / w) ** 2)
-        top = np.where(l > w, -0.9 * (l - w), top)
+        top = deep[hit] * high * (1 - 0.5 * u[j[hit]] ** 2 * (w1 < w0)) * np.clip(1 - (np.maximum(l, 0) / w) ** 2, 0, 1) ** 1.15
+        top = np.where(l > w, -0.9 * (l - w), top)  # its edge runs out flat on the muscle
         lay[hit] = np.maximum(lay[hit], top)
-    # lobules: rounded cells about 4 mm wide with creases between them
-    seeds = np.argwhere(np.ones(tuple((np.array(g.n) * g.h / 4.0).astype(int) + 1))) * 4.0 + g.lo
-    seeds = seeds + rng.uniform(-1.7, 1.7, seeds.shape)
+    # lobules: rounded cells about 3.5 mm wide with creases between them
+    seeds = np.argwhere(np.ones(tuple((np.array(g.n) * g.h / 3.4).astype(int) + 1))) * 3.4 + g.lo
+    seeds = seeds + rng.uniform(-1.5, 1.5, seeds.shape)
     d2, _ = cKDTree(seeds).query(x, k=2, workers=-1)
     crease = F.step(d2[:, 1] - d2[:, 0], 0.0, 2.2)
     full = F.step(lay, -0.1, 0.8)
-    lay = lay + full * (0.8 * crease - 0.5)
+    lay = lay + full * (0.6 * crease - 0.4)
     # the vessels lie in it with their upper side free
     cap = np.full(len(x), 99.0)
     hole = np.full(len(x), 99.0)
@@ -298,15 +300,20 @@ def fat(M, G, Q, art, vein, aorta, trunk, muscle, bed):
         if np.median(G.at(muscle, c.P)) < -1.5:
             continue
         at = G.at(bed, c.P)
-        at = at + 4 * np.clip(-at, 0, None)  # a tip that sinks into the muscle does not pull the fat down with it
+        tip = 1 - F.step(np.arange(len(at))[::-1], 20, 36)
+        at = at + 4 * np.clip(-at - 0.45 * c.R, 0, None) * tip  # a tip that sinks into the muscle does not pull the fat down with it
         dist, j = cKDTree(c.P).query(x, workers=-1, distance_upper_bound=9)
         hit = np.isfinite(dist)
         flat = NORMAL if c.key in vein else 1.0
         R = c.R[j[hit]]
         l = np.sqrt(np.maximum(dist[hit] ** 2 - (h[hit] - at[j[hit]]) ** 2, 0))
-        cap[hit] = np.minimum(cap[hit], at[j[hit]] + 0.15 * R / flat + 0.8 * np.maximum(l - R, 0))
-        up = ((x[hit] - c.P[j[hit]]) * c.N[j[hit]]).sum(1)
+        cap[hit] = np.minimum(cap[hit], at[j[hit]] + 0.35 * R / flat + 0.8 * np.maximum(l - R, 0))
+        along = M.unit_rows(np.gradient(c.P, axis=0))
+        square = M.unit_rows(c.N - along * (c.N * along).sum(1)[:, None])  # outward, square to the course
+        up = ((x[hit] - c.P[j[hit]]) * square[j[hit]]).sum(1)
         hole[hit] = np.minimum(hole[hit], np.sqrt(np.maximum(dist[hit] ** 2 + (flat**2 - 1) * up**2, 0)) - R * flat**0.4)
+        side = np.sqrt(np.maximum(dist[hit] ** 2 - up**2, 0))  # and nothing arches over it, however deep its groove
+        hole[hit] = np.minimum(hole[hit], np.maximum(side - 0.9 * R, 0.4 * R / flat - up))
     top = h - np.minimum(lay, cap)
     d = np.full(g.n, 4.0, np.float32)
     d[tuple(band.T)] = np.maximum.reduce([top, -(floor[tuple(band.T)] + 0.9), -(hole + 0.12), 0.5 - lining, 1.5 - beyond])
