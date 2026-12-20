@@ -385,6 +385,12 @@
     left: calc(anchor(--ha-stage left, 0px) + 14px);
   }
 }
+/* It stands still here: an endless animation, even a tiny one, cost every click on the heart a frame (measured: 24 ms
+   to paint without it, 32 ms with it). It still hops when it has a tip. */
+.ha[data-dock="explorer"] .ha-figure,
+.ha[data-dock="explorer"] .ha-mascot::before {
+  animation: none;
+}
 .ha[data-dock="explorer"] .ha-bubble {
   right: auto;
   left: 0;
@@ -403,6 +409,14 @@
 .ha[data-dock="explorer"] .ha-tab::after {
   inset: 0 -16px 0 0;
 }
+/* With room beside the mascot, the bubble stands there, under the heart instead of over it. */
+@media (min-width: 1400px) {
+  .ha[data-dock="explorer"] .ha-bubble {
+    bottom: 16px;
+    left: calc(100% + 14px);
+    border-radius: 16px 16px 16px 4px;
+  }
+}
 /* The structure list slides over this corner on narrower windows. */
 @media (max-width: 1099.98px) {
   body:has(.ux-browser[data-open="true"]) .ha[data-dock="explorer"] {
@@ -415,6 +429,7 @@
   .ha {
     --ha-size: 64px;
     --ha-gap: 12px;
+    bottom: calc(6px + env(safe-area-inset-bottom));
   }
   .ha[data-dock="explorer"] {
     bottom: calc(148px + 8px);
@@ -426,6 +441,14 @@
   /* The information sheet covers the heart while it is open. */
   body:has(.ux-info[data-open="true"]) .ha[data-dock="explorer"] {
     visibility: hidden;
+  }
+  /* Under the header: near the thumb it would cover the page's buttons or the very input it is about. */
+  .ha[data-dock="right"] .ha-bubble {
+    position: fixed;
+    inset: calc(68px + env(safe-area-inset-top)) 12px auto;
+    width: auto;
+    max-width: none;
+    border-radius: 16px;
   }
   .ha .ha-panel,
   .ha[data-dock="explorer"] .ha-panel {
