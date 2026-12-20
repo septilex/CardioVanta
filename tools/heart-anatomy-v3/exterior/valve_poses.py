@@ -59,7 +59,7 @@ def close(name, parts):
         i,parent,ring,across,slot = row[:5].astype(int)
         start = lines[n,0] + (shift[parent,ring] if parent>=0 else 0)
         if row[5]:
-            end = lines[n,0] + row[5]*(edges[i][slot]-lines[n,0])
+            end = start + row[5]*(edges[i][slot]-start)
         else:
             end = lines[n,-1] + (targets[i]-grids[i])[across,slot]
         rest = lines[n,0] + f*(lines[n,-1]-lines[n,0])

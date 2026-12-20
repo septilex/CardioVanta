@@ -63,7 +63,7 @@ import { perfOverlay, type PerfOverlay } from "./perfOverlay";
 import { growRayTrees } from "./rayTrees";
 import { REALISM_CUT_FACE_COLOUR, SectionCut, maskByCutFace, sectionHit, stepSectionPlane } from "./section";
 import { sliceMesh } from "./slice";
-import { loadTissueTextures, setGhostStage, setTransparent, SHEER_TISSUE, tissueMaterial, type TissueOverlay, type TissueTextures } from "./realism/tissue";
+import { loadTissueTextures, setGhostStage, setTransparent, sheerTissue, tissueMaterial, type TissueOverlay, type TissueTextures } from "./realism/tissue";
 import { bindValves, loadValvePoses } from "./realism/valves";
 import { BEAT, beatPatch, beatUniforms, cycle, type BeatUniforms } from "./realism/beat";
 import { CUT_TISSUES, FOUR_CHAMBER } from "./realism/cuts";
@@ -1016,8 +1016,8 @@ export class HeartViewerEngine implements HeartViewer {
           this.beatDepth.onBeforeCompile = (shader) => deform(shader);
           this.beatDepth.customProgramCacheKey = () => "studio:beat-shadow";
         }
-        const cusp = this.studio && /^(aortic|pulmonary)-cusp-/.test(structure.id);
-        material = tissueMaterial(cusp ? SHEER_TISSUE : structure.tissue, [beatPatch(this.beat.uniforms)], this.tissueTextures, this.studio, this.wallLayers);
+        const sheer = this.studio ? sheerTissue(structure.id) : undefined;
+				material = tissueMaterial(sheer ?? structure.tissue, [beatPatch(this.beat.uniforms)], this.tissueTextures, this.studio, this.wallLayers);
       } else {
         material = new MeshPhysicalMaterial({
           color: base.clone(),
@@ -1202,7 +1202,7 @@ export class HeartViewerEngine implements HeartViewer {
       const detail = { myocardium: this.tissueTextures.muscle, fat: this.tissueTextures.fat } as Partial<Record<string, Texture>>;
       const capGroups = CUT_TISSUES.map(({ name, colour }) => ({
         name,
-        colour: name === "myocardium" ? (this.studio ? STUDIO.cutMuscle : REALISM_CUT_FACE_COLOUR) : colour,
+        colour: name === "myocardium" ? (this.studio ? STUDIO.cutMuscle : REALISM_CUT_FACE_COLOUR) : ((this.studio && STUDIO.cutFaces[name]) || colour),
         meshes: parts.filter((p) => tissueOf(p) === name).flatMap((p) => p.group.children as Mesh[]),
         layers: name === "myocardium" ? this.wallLayers : undefined,
         studio: this.studio ? (name === "myocardium" ? ("muscle" as const) : name === "fat" ? ("fat" as const) : ("plain" as const)) : undefined,

@@ -1,5 +1,5 @@
 {
- "model": "6773f2fe00855e68420871921c9634a6fe015275cfe9b6581014c6402b1675b8",
+ "model": "d60300467b5663fbbae3907886a714dc0b670e9f45124413ac2e28002fb5a47a",
  "method": "Structures whose surfaces come within 0.5 mm of each other in 07_living.blend, with the number of vertices of the first structure that lie that close; at least 15. Measured geometry, not a textbook relation.",
  "thresholdMm": 0.5,
  "contacts": {
@@ -70,18 +70,18 @@
    },
    {
     "id": "tricuspid-annulus",
-    "vertices": 210
+    "vertices": 137
    },
    {
     "id": "intervenous-tubercle",
     "vertices": 131
    },
    {
-    "id": "tricuspid-septal-leaflet",
-    "vertices": 78
+    "id": "small-cardiac-vein",
+    "vertices": 72
    },
    {
-    "id": "small-cardiac-vein",
+    "id": "tricuspid-septal-leaflet",
     "vertices": 72
    },
    {
@@ -103,10 +103,6 @@
    {
     "id": "fossa-ovalis",
     "vertices": 27
-   },
-   {
-    "id": "tricuspid-posterior-leaflet",
-    "vertices": 22
    },
    {
     "id": "anterior-cardiac-veins",
@@ -167,10 +163,6 @@
     "vertices": 237
    },
    {
-    "id": "mitral-annulus",
-    "vertices": 209
-   },
-   {
     "id": "ascending-aorta",
     "vertices": 163
    },
@@ -193,6 +185,10 @@
    {
     "id": "descending-aorta",
     "vertices": 96
+   },
+   {
+    "id": "mitral-annulus",
+    "vertices": 92
    },
    {
     "id": "anterior-interventricular-vein",
@@ -269,16 +265,16 @@
     "vertices": 191
    },
    {
-    "id": "mitral-annulus",
-    "vertices": 147
-   },
-   {
     "id": "posterior-vein-of-left-ventricle",
     "vertices": 131
    },
    {
     "id": "posterolateral-branches",
     "vertices": 115
+   },
+   {
+    "id": "mitral-annulus",
+    "vertices": 108
    },
    {
     "id": "diagonal-branches",
@@ -293,10 +289,6 @@
     "vertices": 70
    },
    {
-    "id": "mitral-posterior-leaflet",
-    "vertices": 68
-   },
-   {
     "id": "right-atrium",
     "vertices": 67
    },
@@ -306,11 +298,15 @@
    },
    {
     "id": "mitral-anterior-leaflet",
-    "vertices": 56
+    "vertices": 52
    },
    {
     "id": "ascending-aorta",
     "vertices": 51
+   },
+   {
+    "id": "mitral-posterior-leaflet",
+    "vertices": 44
    },
    {
     "id": "lv-papillary-muscle-b",
@@ -383,12 +379,12 @@
     "vertices": 223
    },
    {
-    "id": "tricuspid-annulus",
-    "vertices": 162
-   },
-   {
     "id": "right-coronary-artery",
     "vertices": 136
+   },
+   {
+    "id": "tricuspid-annulus",
+    "vertices": 131
    },
    {
     "id": "ascending-aorta",
@@ -401,10 +397,6 @@
    {
     "id": "middle-cardiac-vein",
     "vertices": 107
-   },
-   {
-    "id": "tricuspid-anterior-leaflet",
-    "vertices": 85
    },
    {
     "id": "anterior-interventricular-vein",
@@ -431,16 +423,16 @@
     "vertices": 55
    },
    {
+    "id": "tricuspid-anterior-leaflet",
+    "vertices": 54
+   },
+   {
     "id": "purkinje-fibres",
     "vertices": 53
    },
    {
     "id": "pulmonary-annulus",
     "vertices": 50
-   },
-   {
-    "id": "tricuspid-septal-leaflet",
-    "vertices": 49
    },
    {
     "id": "right-conus-artery",
@@ -455,12 +447,16 @@
     "vertices": 45
    },
    {
-    "id": "tricuspid-posterior-leaflet",
-    "vertices": 45
-   },
-   {
     "id": "anterior-cardiac-veins",
     "vertices": 41
+   },
+   {
+    "id": "tricuspid-septal-leaflet",
+    "vertices": 38
+   },
+   {
+    "id": "tricuspid-posterior-leaflet",
+    "vertices": 29
    },
    {
     "id": "supraventricular-crest",
@@ -561,16 +557,16 @@
     "vertices": 30
    },
    {
-    "id": "mitral-anterior-leaflet",
-    "vertices": 23
-   },
-   {
     "id": "right-bundle-branch",
     "vertices": 23
    },
    {
+    "id": "mitral-anterior-leaflet",
+    "vertices": 20
+   },
+   {
     "id": "mitral-annulus",
-    "vertices": 22
+    "vertices": 20
    },
    {
     "id": "ascending-aorta",
@@ -1549,20 +1545,16 @@
     "vertices": 101
    },
    {
-    "id": "tricuspid-posterior-leaflet",
-    "vertices": 79
-   },
-   {
-    "id": "tricuspid-septal-leaflet",
-    "vertices": 70
-   },
-   {
     "id": "circumflex-artery",
     "vertices": 63
    },
    {
-    "id": "tricuspid-annulus",
-    "vertices": 53
+    "id": "tricuspid-posterior-leaflet",
+    "vertices": 63
+   },
+   {
+    "id": "tricuspid-septal-leaflet",
+    "vertices": 57
    },
    {
     "id": "tendon-of-todaro",
@@ -1583,6 +1575,10 @@
    {
     "id": "left-marginal-vein",
     "vertices": 32
+   },
+   {
+    "id": "tricuspid-annulus",
+    "vertices": 31
    },
    {
     "id": "oblique-vein-of-left-atrium",
@@ -1839,12 +1835,12 @@
     "vertices": 30
    },
    {
-    "id": "moderator-band",
-    "vertices": 26
+    "id": "tricuspid-chordae-tendineae",
+    "vertices": 30
    },
    {
-    "id": "tricuspid-chordae-tendineae",
-    "vertices": 21
+    "id": "moderator-band",
+    "vertices": 26
    }
   ],
   "rv-posterior-papillary-muscle": [
@@ -1884,7 +1880,7 @@
    },
    {
     "id": "tricuspid-chordae-tendineae",
-    "vertices": 19
+    "vertices": 20
    }
   ],
   "lv-papillary-muscle-a": [
@@ -1901,12 +1897,12 @@
     "vertices": 45
    },
    {
-    "id": "left-bundle-branch",
-    "vertices": 35
+    "id": "mitral-chordae-tendineae",
+    "vertices": 38
    },
    {
-    "id": "mitral-chordae-tendineae",
-    "vertices": 32
+    "id": "left-bundle-branch",
+    "vertices": 35
    },
    {
     "id": "left-ventricle",
@@ -1924,7 +1920,7 @@
    },
    {
     "id": "mitral-chordae-tendineae",
-    "vertices": 19
+    "vertices": 33
    },
    {
     "id": "left-bundle-branch",
@@ -1938,139 +1934,135 @@
   "tricuspid-anterior-leaflet": [
    {
     "id": "right-ventricle",
-    "vertices": 557
+    "vertices": 381
    },
    {
     "id": "tricuspid-annulus",
-    "vertices": 526
+    "vertices": 380
    },
    {
     "id": "tricuspid-chordae-tendineae",
-    "vertices": 222
+    "vertices": 187
    },
    {
     "id": "tricuspid-posterior-leaflet",
-    "vertices": 86
+    "vertices": 90
    },
    {
     "id": "tricuspid-septal-leaflet",
-    "vertices": 81
-   },
-   {
-    "id": "interventricular-septum",
-    "vertices": 26
+    "vertices": 84
    }
   ],
   "tricuspid-posterior-leaflet": [
    {
-    "id": "right-ventricle",
-    "vertices": 703
+    "id": "tricuspid-chordae-tendineae",
+    "vertices": 540
    },
    {
     "id": "tricuspid-annulus",
-    "vertices": 667
+    "vertices": 424
    },
    {
-    "id": "tricuspid-chordae-tendineae",
-    "vertices": 309
+    "id": "right-ventricle",
+    "vertices": 418
    },
    {
     "id": "coronary-sinus",
-    "vertices": 307
+    "vertices": 215
    },
    {
     "id": "tricuspid-anterior-leaflet",
-    "vertices": 171
+    "vertices": 142
    },
    {
     "id": "tricuspid-septal-leaflet",
-    "vertices": 118
+    "vertices": 101
    },
    {
     "id": "right-atrium",
-    "vertices": 42
+    "vertices": 30
    }
   ],
   "tricuspid-septal-leaflet": [
    {
     "id": "right-ventricle",
-    "vertices": 710
-   },
-   {
-    "id": "tricuspid-annulus",
-    "vertices": 583
+    "vertices": 433
    },
    {
     "id": "tricuspid-chordae-tendineae",
-    "vertices": 255
+    "vertices": 431
+   },
+   {
+    "id": "tricuspid-annulus",
+    "vertices": 416
    },
    {
     "id": "right-atrium",
-    "vertices": 183
-   },
-   {
-    "id": "interventricular-septum",
-    "vertices": 175
+    "vertices": 184
    },
    {
     "id": "coronary-sinus",
-    "vertices": 146
-   },
-   {
-    "id": "tricuspid-posterior-leaflet",
-    "vertices": 129
+    "vertices": 112
    },
    {
     "id": "tricuspid-anterior-leaflet",
-    "vertices": 95
+    "vertices": 109
+   },
+   {
+    "id": "tricuspid-posterior-leaflet",
+    "vertices": 104
+   },
+   {
+    "id": "interventricular-septum",
+    "vertices": 19
    }
   ],
   "mitral-anterior-leaflet": [
    {
     "id": "mitral-annulus",
-    "vertices": 653
+    "vertices": 506
    },
    {
     "id": "left-ventricle",
-    "vertices": 322
-   },
-   {
-    "id": "interventricular-septum",
-    "vertices": 151
+    "vertices": 330
    },
    {
     "id": "mitral-chordae-tendineae",
-    "vertices": 137
+    "vertices": 316
+   },
+   {
+    "id": "interventricular-septum",
+    "vertices": 110
    },
    {
     "id": "mitral-posterior-leaflet",
-    "vertices": 105
+    "vertices": 96
    },
    {
     "id": "intervalvular-fibrosa",
-    "vertices": 67
+    "vertices": 69
    },
    {
     "id": "left-fibrous-trigone",
-    "vertices": 26
+    "vertices": 20
    }
   ],
   "mitral-posterior-leaflet": [
    {
-    "id": "left-ventricle",
-    "vertices": 713
+    "id": "mitral-annulus",
+    "vertices": 549
    },
    {
-    "id": "mitral-annulus",
-    "vertices": 672
+    "id": "left-ventricle",
+    "vertices": 405
    },
    {
     "id": "mitral-chordae-tendineae",
-    "vertices": 208
+    "vertices": 231
    },
    {
     "id": "mitral-anterior-leaflet",
-    "vertices": 126
+    "vertices": 111
    }
   ],
   "aortic-cusp-a": [
@@ -2955,46 +2947,46 @@
   ],
   "mitral-chordae-tendineae": [
    {
-    "id": "mitral-posterior-leaflet",
-    "vertices": 545
+    "id": "mitral-anterior-leaflet",
+    "vertices": 1347
    },
    {
-    "id": "mitral-anterior-leaflet",
-    "vertices": 270
+    "id": "mitral-posterior-leaflet",
+    "vertices": 1215
    },
    {
     "id": "lv-papillary-muscle-b",
-    "vertices": 110
+    "vertices": 62
    },
    {
     "id": "lv-papillary-muscle-a",
-    "vertices": 88
+    "vertices": 50
    }
   ],
   "tricuspid-chordae-tendineae": [
    {
     "id": "tricuspid-septal-leaflet",
-    "vertices": 486
+    "vertices": 1089
    },
    {
     "id": "tricuspid-anterior-leaflet",
-    "vertices": 405
+    "vertices": 857
    },
    {
     "id": "tricuspid-posterior-leaflet",
-    "vertices": 387
-   },
-   {
-    "id": "rv-posterior-papillary-muscle",
-    "vertices": 80
+    "vertices": 493
    },
    {
     "id": "rv-septal-papillary-muscle",
-    "vertices": 63
+    "vertices": 49
    },
    {
     "id": "rv-anterior-papillary-muscle",
-    "vertices": 60
+    "vertices": 41
+   },
+   {
+    "id": "rv-posterior-papillary-muscle",
+    "vertices": 41
    }
   ],
   "aortic-nodules": [
@@ -3028,65 +3020,65 @@
   "mitral-annulus": [
    {
     "id": "left-ventricle",
-    "vertices": 1452
+    "vertices": 1664
    },
    {
     "id": "mitral-anterior-leaflet",
-    "vertices": 1125
+    "vertices": 1463
    },
    {
     "id": "mitral-posterior-leaflet",
-    "vertices": 1111
-   },
-   {
-    "id": "left-atrium",
-    "vertices": 331
+    "vertices": 1458
    },
    {
     "id": "interventricular-septum",
-    "vertices": 247
+    "vertices": 294
    },
    {
     "id": "intervalvular-fibrosa",
-    "vertices": 224
+    "vertices": 230
+   },
+   {
+    "id": "left-atrium",
+    "vertices": 196
    },
    {
     "id": "left-fibrous-trigone",
-    "vertices": 81
+    "vertices": 97
    },
    {
     "id": "left-inferior-pulmonary-vein",
-    "vertices": 67
+    "vertices": 56
    }
   ],
   "tricuspid-annulus": [
    {
     "id": "right-ventricle",
-    "vertices": 1574
+    "vertices": 1665
    },
    {
     "id": "tricuspid-anterior-leaflet",
-    "vertices": 1188
+    "vertices": 1431
    },
    {
     "id": "tricuspid-septal-leaflet",
-    "vertices": 750
+    "vertices": 867
    },
    {
     "id": "tricuspid-posterior-leaflet",
-    "vertices": 570
+    "vertices": 668
    },
    {
     "id": "right-atrium",
-    "vertices": 503
+    "vertices": 554
    },
    {
     "id": "coronary-sinus",
-    "vertices": 116
+    "vertices": 114
    },
    {
     "id": "interventricular-septum",
-    "vertices": 36
+    "vertices": 18
    }
   ],
   "aortic-annulus": [
@@ -3206,11 +3198,11 @@
    },
    {
     "id": "mitral-annulus",
-    "vertices": 145
+    "vertices": 115
    },
    {
     "id": "mitral-anterior-leaflet",
-    "vertices": 113
+    "vertices": 70
    }
   ],
   "intervalvular-fibrosa": [
@@ -3224,11 +3216,11 @@
    },
    {
     "id": "mitral-annulus",
-    "vertices": 417
+    "vertices": 365
    },
    {
     "id": "mitral-anterior-leaflet",
-    "vertices": 301
+    "vertices": 250
    },
    {
     "id": "left-atrium",

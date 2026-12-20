@@ -307,8 +307,12 @@ function overlayPatch(overlay: TissueOverlay): ShaderPatch {
   };
 }
 
-/** Tissue so thin that it is drawn partly see-through (studio look only). */
-export const SHEER_TISSUE = "cusp";
+/** Tissues so thin that they are drawn partly see-through (studio look only): outflow cusps, mitral and tricuspid leaflets. */
+const SHEER_TISSUES = new Set(["cusp", "leaflet"]);
+
+/** The look of a valve part that is a sheer membrane, or undefined. */
+export const sheerTissue = (id: string): string | undefined =>
+	/^(aortic|pulmonary)-cusp-/.test(id) ? "cusp" : /^(mitral|tricuspid)-\w+-leaflet$/.test(id) ? "leaflet" : undefined;
 
 /**
  * Switches a material between the solid heart and the transparent pass (ghosts, x-ray). A sheer material covers only some
@@ -356,7 +360,7 @@ export function tissueMaterial(tissue: string | undefined, patches: ShaderPatch[
     for (const patch of all) patch(shader);
   };
   material.userData.overlay = overlay;
-  if (graded && tissue === SHEER_TISSUE) {
+  if (graded && tissue && SHEER_TISSUES.has(tissue)) {
     material.userData.sheer = true;
     setTransparent(material, false);
   }
