@@ -1,275 +1,264 @@
 {
- "method": "Structures whose surfaces come within 0.5 mm of each other in the exported model (05_refined.blend), with the number of vertices of the first structure that lie that close; at least 15. Measured geometry, not a textbook relation.",
+ "model": "c9404af68971f66a65c41df57d4d9e3eac25e726e22eb1b4fb00d0765cff787e",
+ "method": "Structures whose surfaces come within 0.5 mm of each other in 07_living.blend, with the number of vertices of the first structure that lie that close; at least 15. Measured geometry, not a textbook relation.",
  "thresholdMm": 0.5,
  "contacts": {
   "right-atrium": [
    {
-    "id": "left-atrium",
-    "vertices": 4006
+    "id": "right-ventricle",
+    "vertices": 3990
    },
    {
     "id": "interatrial-septum",
-    "vertices": 3609
+    "vertices": 2083
    },
    {
-    "id": "superior-vena-cava",
-    "vertices": 1884
-   },
-   {
-    "id": "inferior-vena-cava",
-    "vertices": 1810
-   },
-   {
-    "id": "epicardial-fat",
-    "vertices": 1735
-   },
-   {
-    "id": "right-ventricle",
-    "vertices": 1718
+    "id": "left-atrium",
+    "vertices": 2046
    },
    {
     "id": "ra-pectinate-muscles",
-    "vertices": 1663
+    "vertices": 1938
+   },
+   {
+    "id": "epicardial-fat",
+    "vertices": 1403
+   },
+   {
+    "id": "inferior-vena-cava",
+    "vertices": 923
    },
    {
     "id": "internodal-pathways",
-    "vertices": 987
+    "vertices": 738
    },
    {
-    "id": "fossa-ovalis",
-    "vertices": 913
-   },
-   {
-    "id": "foramen-ovale-valve",
-    "vertices": 496
+    "id": "superior-vena-cava",
+    "vertices": 723
    },
    {
     "id": "coronary-sinus",
-    "vertices": 401
-   },
-   {
-    "id": "limbus-fossae-ovalis",
-    "vertices": 398
-   },
-   {
-    "id": "right-coronary-artery",
-    "vertices": 282
-   },
-   {
-    "id": "right-superior-pulmonary-vein",
-    "vertices": 238
-   },
-   {
-    "id": "tendon-of-todaro",
-    "vertices": 237
+    "vertices": 426
    },
    {
     "id": "left-ventricle",
-    "vertices": 232
+    "vertices": 414
    },
    {
-    "id": "crista-terminalis",
-    "vertices": 201
+    "id": "right-coronary-artery",
+    "vertices": 388
+   },
+   {
+    "id": "right-superior-pulmonary-vein",
+    "vertices": 380
    },
    {
     "id": "ascending-aorta",
-    "vertices": 175
+    "vertices": 374
    },
    {
-    "id": "sinoatrial-nodal-artery",
-    "vertices": 151
+    "id": "crista-terminalis",
+    "vertices": 354
    },
    {
-    "id": "pulmonary-cusp-a",
-    "vertices": 70
+    "id": "limbus-fossae-ovalis",
+    "vertices": 258
    },
    {
-    "id": "atrioventricular-nodal-artery",
-    "vertices": 68
-   },
-   {
-    "id": "small-cardiac-vein",
-    "vertices": 44
-   },
-   {
-    "id": "tricuspid-posterior-leaflet",
-    "vertices": 43
-   },
-   {
-    "id": "anterior-cardiac-veins",
-    "vertices": 35
-   },
-   {
-    "id": "tricuspid-septal-leaflet",
-    "vertices": 32
-   },
-   {
-    "id": "tricuspid-anterior-leaflet",
-    "vertices": 28
-   },
-   {
-    "id": "sa-node",
-    "vertices": 28
+    "id": "tendon-of-todaro",
+    "vertices": 219
    },
    {
     "id": "tricuspid-annulus",
+    "vertices": 210
+   },
+   {
+    "id": "intervenous-tubercle",
+    "vertices": 131
+   },
+   {
+    "id": "tricuspid-septal-leaflet",
+    "vertices": 78
+   },
+   {
+    "id": "small-cardiac-vein",
+    "vertices": 72
+   },
+   {
+    "id": "foramen-ovale-valve",
+    "vertices": 63
+   },
+   {
+    "id": "atrioventricular-nodal-artery",
+    "vertices": 53
+   },
+   {
+    "id": "sinoatrial-nodal-artery",
+    "vertices": 50
+   },
+   {
+    "id": "sa-node",
+    "vertices": 45
+   },
+   {
+    "id": "fossa-ovalis",
+    "vertices": 27
+   },
+   {
+    "id": "tricuspid-posterior-leaflet",
+    "vertices": 22
+   },
+   {
+    "id": "anterior-cardiac-veins",
     "vertices": 20
    }
   ],
   "left-atrium": [
    {
-    "id": "interatrial-septum",
-    "vertices": 3147
+    "id": "left-ventricle",
+    "vertices": 2667
    },
    {
     "id": "right-atrium",
-    "vertices": 2263
+    "vertices": 2011
+   },
+   {
+    "id": "interatrial-septum",
+    "vertices": 1822
    },
    {
     "id": "epicardial-fat",
-    "vertices": 1816
+    "vertices": 1287
    },
    {
     "id": "left-inferior-pulmonary-vein",
-    "vertices": 1267
+    "vertices": 996
    },
    {
     "id": "left-superior-pulmonary-vein",
-    "vertices": 1074
-   },
-   {
-    "id": "left-ventricle",
-    "vertices": 1026
-   },
-   {
-    "id": "right-ventricle",
-    "vertices": 712
+    "vertices": 835
    },
    {
     "id": "right-inferior-pulmonary-vein",
-    "vertices": 707
+    "vertices": 627
    },
    {
-    "id": "right-superior-pulmonary-vein",
-    "vertices": 665
-   },
-   {
-    "id": "foramen-ovale-valve",
-    "vertices": 446
-   },
-   {
-    "id": "pulmonary-trunk",
-    "vertices": 313
-   },
-   {
-    "id": "fossa-ovalis",
-    "vertices": 260
-   },
-   {
-    "id": "left-anterior-descending-artery",
-    "vertices": 226
-   },
-   {
-    "id": "coronary-sinus",
-    "vertices": 198
-   },
-   {
-    "id": "anterior-interventricular-vein",
-    "vertices": 185
-   },
-   {
-    "id": "oblique-vein-of-left-atrium",
-    "vertices": 185
-   },
-   {
-    "id": "great-cardiac-vein",
-    "vertices": 157
-   },
-   {
-    "id": "internodal-pathways",
-    "vertices": 152
+    "id": "right-ventricle",
+    "vertices": 603
    },
    {
     "id": "la-pectinate-muscles",
-    "vertices": 132
+    "vertices": 458
    },
    {
-    "id": "pulmonary-cusp-c",
-    "vertices": 76
+    "id": "right-superior-pulmonary-vein",
+    "vertices": 444
+   },
+   {
+    "id": "pulmonary-trunk",
+    "vertices": 405
+   },
+   {
+    "id": "coronary-sinus",
+    "vertices": 315
+   },
+   {
+    "id": "foramen-ovale-valve",
+    "vertices": 237
    },
    {
     "id": "mitral-annulus",
-    "vertices": 68
-   },
-   {
-    "id": "bundle-of-his",
-    "vertices": 62
+    "vertices": 209
    },
    {
     "id": "ascending-aorta",
-    "vertices": 57
+    "vertices": 163
+   },
+   {
+    "id": "left-anterior-descending-artery",
+    "vertices": 154
+   },
+   {
+    "id": "circumflex-artery",
+    "vertices": 121
+   },
+   {
+    "id": "fossa-ovalis",
+    "vertices": 102
+   },
+   {
+    "id": "oblique-vein-of-left-atrium",
+    "vertices": 100
+   },
+   {
+    "id": "descending-aorta",
+    "vertices": 96
+   },
+   {
+    "id": "anterior-interventricular-vein",
+    "vertices": 81
+   },
+   {
+    "id": "internodal-pathways",
+    "vertices": 76
+   },
+   {
+    "id": "left-main-coronary-artery",
+    "vertices": 70
+   },
+   {
+    "id": "intervenous-tubercle",
+    "vertices": 62
+   },
+   {
+    "id": "great-cardiac-vein",
+    "vertices": 55
+   },
+   {
+    "id": "interventricular-septum",
+    "vertices": 51
    },
    {
     "id": "lad-conus-branch",
     "vertices": 51
    },
    {
-    "id": "interventricular-septum",
-    "vertices": 43
-   },
-   {
-    "id": "circumflex-artery",
-    "vertices": 42
-   },
-   {
-    "id": "mitral-posterior-leaflet",
-    "vertices": 41
-   },
-   {
-    "id": "descending-aorta",
-    "vertices": 33
-   },
-   {
-    "id": "mitral-anterior-leaflet",
-    "vertices": 28
-   },
-   {
-    "id": "left-main-coronary-artery",
-    "vertices": 27
+    "id": "septal-perforators",
+    "vertices": 46
    },
    {
     "id": "left-pulmonary-artery",
-    "vertices": 26
+    "vertices": 39
    },
    {
-    "id": "atrioventricular-nodal-artery",
+    "id": "right-fibrous-trigone",
+    "vertices": 31
+   },
+   {
+    "id": "left-fibrous-trigone",
+    "vertices": 30
+   },
+   {
+    "id": "bundle-of-his",
+    "vertices": 24
+   },
+   {
+    "id": "intervalvular-fibrosa",
     "vertices": 23
-   },
-   {
-    "id": "septal-perforators",
-    "vertices": 22
-   },
-   {
-    "id": "intervenous-tubercle",
-    "vertices": 18
-   },
-   {
-    "id": "diagonal-branches",
-    "vertices": 15
    }
   ],
   "left-ventricle": [
    {
     "id": "left-atrium",
-    "vertices": 713
-   },
-   {
-    "id": "epicardial-fat",
-    "vertices": 634
+    "vertices": 644
    },
    {
     "id": "lv-trabeculae",
     "vertices": 536
+   },
+   {
+    "id": "epicardial-fat",
+    "vertices": 375
    },
    {
     "id": "interventricular-septum",
@@ -281,59 +270,51 @@
    },
    {
     "id": "mitral-annulus",
-    "vertices": 163
+    "vertices": 147
    },
    {
     "id": "posterior-vein-of-left-ventricle",
-    "vertices": 135
-   },
-   {
-    "id": "aortic-cusp-c",
-    "vertices": 125
+    "vertices": 131
    },
    {
     "id": "posterolateral-branches",
     "vertices": 115
    },
    {
-    "id": "aortic-cusp-b",
-    "vertices": 102
-   },
-   {
     "id": "diagonal-branches",
-    "vertices": 87
-   },
-   {
-    "id": "mitral-anterior-leaflet",
-    "vertices": 87
-   },
-   {
-    "id": "coronary-sinus",
     "vertices": 82
    },
    {
-    "id": "right-atrium",
-    "vertices": 75
-   },
-   {
-    "id": "mitral-posterior-leaflet",
-    "vertices": 72
+    "id": "coronary-sinus",
+    "vertices": 81
    },
    {
     "id": "anterior-interventricular-vein",
-    "vertices": 69
+    "vertices": 70
+   },
+   {
+    "id": "mitral-posterior-leaflet",
+    "vertices": 68
+   },
+   {
+    "id": "right-atrium",
+    "vertices": 67
    },
    {
     "id": "purkinje-fibres",
     "vertices": 67
    },
    {
-    "id": "lv-papillary-muscle-b",
-    "vertices": 52
+    "id": "mitral-anterior-leaflet",
+    "vertices": 56
    },
    {
     "id": "ascending-aorta",
-    "vertices": 50
+    "vertices": 51
+   },
+   {
+    "id": "lv-papillary-muscle-b",
+    "vertices": 41
    },
    {
     "id": "left-inferior-pulmonary-vein",
@@ -345,14 +326,10 @@
    },
    {
     "id": "left-main-coronary-artery",
-    "vertices": 27
+    "vertices": 26
    },
    {
-    "id": "aortic-cusp-a",
-    "vertices": 25
-   },
-   {
-    "id": "left-anterior-descending-artery",
+    "id": "obtuse-marginal-branches",
     "vertices": 24
    },
    {
@@ -360,24 +337,20 @@
     "vertices": 24
    },
    {
-    "id": "obtuse-marginal-branches",
-    "vertices": 22
+    "id": "left-anterior-descending-artery",
+    "vertices": 23
    },
    {
     "id": "left-marginal-vein",
-    "vertices": 22
-   },
-   {
-    "id": "right-coronary-artery",
     "vertices": 21
    },
    {
-    "id": "aortic-annulus",
-    "vertices": 19
+    "id": "circumflex-artery",
+    "vertices": 20
    },
    {
-    "id": "circumflex-artery",
-    "vertices": 18
+    "id": "right-coronary-artery",
+    "vertices": 20
    },
    {
     "id": "great-cardiac-vein",
@@ -386,143 +359,139 @@
   ],
   "right-ventricle": [
    {
-    "id": "epicardial-fat",
-    "vertices": 1165
+    "id": "right-atrium",
+    "vertices": 1020
    },
    {
-    "id": "right-atrium",
-    "vertices": 1054
+    "id": "epicardial-fat",
+    "vertices": 688
    },
    {
     "id": "rv-trabeculae",
-    "vertices": 470
-   },
-   {
-    "id": "pulmonary-cusp-a",
-    "vertices": 306
+    "vertices": 469
    },
    {
     "id": "interventricular-septum",
-    "vertices": 256
-   },
-   {
-    "id": "pulmonary-cusp-b",
-    "vertices": 231
-   },
-   {
-    "id": "pulmonary-trunk",
-    "vertices": 218
+    "vertices": 292
    },
    {
     "id": "left-ventricle",
-    "vertices": 188
+    "vertices": 246
    },
    {
-    "id": "pulmonary-cusp-c",
-    "vertices": 156
-   },
-   {
-    "id": "left-atrium",
-    "vertices": 141
-   },
-   {
-    "id": "right-coronary-artery",
-    "vertices": 121
-   },
-   {
-    "id": "middle-cardiac-vein",
-    "vertices": 110
-   },
-   {
-    "id": "ascending-aorta",
-    "vertices": 96
+    "id": "pulmonary-trunk",
+    "vertices": 223
    },
    {
     "id": "tricuspid-annulus",
-    "vertices": 96
+    "vertices": 162
    },
    {
-    "id": "pulmonary-annulus",
-    "vertices": 96
+    "id": "right-coronary-artery",
+    "vertices": 136
    },
    {
-    "id": "left-anterior-descending-artery",
-    "vertices": 72
+    "id": "ascending-aorta",
+    "vertices": 125
+   },
+   {
+    "id": "left-atrium",
+    "vertices": 124
+   },
+   {
+    "id": "middle-cardiac-vein",
+    "vertices": 107
    },
    {
     "id": "tricuspid-anterior-leaflet",
-    "vertices": 71
+    "vertices": 85
+   },
+   {
+    "id": "anterior-interventricular-vein",
+    "vertices": 70
+   },
+   {
+    "id": "left-anterior-descending-artery",
+    "vertices": 69
    },
    {
     "id": "rv-posterior-papillary-muscle",
     "vertices": 69
    },
    {
-    "id": "anterior-interventricular-vein",
+    "id": "posterior-descending-artery",
     "vertices": 68
    },
    {
-    "id": "aortic-cusp-a",
-    "vertices": 66
-   },
-   {
-    "id": "posterior-descending-artery",
-    "vertices": 65
-   },
-   {
-    "id": "tricuspid-posterior-leaflet",
-    "vertices": 56
+    "id": "pulmonary-annulus",
+    "vertices": 61
    },
    {
     "id": "lad-right-ventricular-branches",
-    "vertices": 53
+    "vertices": 55
+   },
+   {
+    "id": "right-marginal-vein",
+    "vertices": 55
    },
    {
     "id": "purkinje-fibres",
     "vertices": 53
    },
    {
-    "id": "right-marginal-vein",
-    "vertices": 52
+    "id": "tricuspid-septal-leaflet",
+    "vertices": 49
    },
    {
     "id": "right-conus-artery",
-    "vertices": 49
+    "vertices": 48
+   },
+   {
+    "id": "coronary-sinus",
+    "vertices": 48
    },
    {
     "id": "rca-anterior-ventricular-branches",
     "vertices": 45
    },
    {
-    "id": "coronary-sinus",
-    "vertices": 45
-   },
-   {
-    "id": "tricuspid-septal-leaflet",
+    "id": "tricuspid-posterior-leaflet",
     "vertices": 45
    },
    {
     "id": "anterior-cardiac-veins",
-    "vertices": 40
+    "vertices": 41
+   },
+   {
+    "id": "supraventricular-crest",
+    "vertices": 29
    },
    {
     "id": "rv-anterior-papillary-muscle",
     "vertices": 28
    },
    {
-    "id": "supraventricular-crest",
-    "vertices": 18
+    "id": "pulmonary-cusp-c",
+    "vertices": 27
+   },
+   {
+    "id": "pulmonary-cusp-b",
+    "vertices": 25
+   },
+   {
+    "id": "pulmonary-cusp-a",
+    "vertices": 20
    },
    {
     "id": "interatrial-septum",
     "vertices": 17
    },
    {
-    "id": "lad-conus-branch",
-    "vertices": 16
+    "id": "acute-marginal-artery",
+    "vertices": 17
    },
    {
-    "id": "acute-marginal-artery",
+    "id": "lad-conus-branch",
     "vertices": 16
    }
   ],
@@ -537,39 +506,27 @@
    },
    {
     "id": "right-ventricle",
-    "vertices": 292
-   },
-   {
-    "id": "lv-papillary-muscle-a",
-    "vertices": 265
-   },
-   {
-    "id": "aortic-cusp-a",
-    "vertices": 220
+    "vertices": 299
    },
    {
     "id": "left-ventricle",
-    "vertices": 205
-   },
-   {
-    "id": "pulmonary-cusp-c",
-    "vertices": 159
+    "vertices": 200
    },
    {
     "id": "purkinje-fibres",
     "vertices": 150
    },
    {
+    "id": "lv-papillary-muscle-a",
+    "vertices": 134
+   },
+   {
     "id": "pulmonary-trunk",
-    "vertices": 131
+    "vertices": 130
    },
    {
-    "id": "aortic-cusp-b",
-    "vertices": 103
-   },
-   {
-    "id": "aortic-annulus",
-    "vertices": 70
+    "id": "epicardial-fat",
+    "vertices": 72
    },
    {
     "id": "septal-band",
@@ -584,16 +541,8 @@
     "vertices": 60
    },
    {
-    "id": "epicardial-fat",
-    "vertices": 58
-   },
-   {
-    "id": "pulmonary-cusp-a",
-    "vertices": 55
-   },
-   {
-    "id": "aortic-cusp-c",
-    "vertices": 46
+    "id": "aortic-annulus",
+    "vertices": 48
    },
    {
     "id": "rv-septal-papillary-muscle",
@@ -604,32 +553,40 @@
     "vertices": 36
    },
    {
+    "id": "aortic-cusp-a",
+    "vertices": 33
+   },
+   {
     "id": "membranous-septum",
     "vertices": 30
    },
    {
-    "id": "pulmonary-annulus",
-    "vertices": 27
+    "id": "mitral-anterior-leaflet",
+    "vertices": 23
    },
    {
     "id": "right-bundle-branch",
     "vertices": 23
    },
    {
-    "id": "mitral-anterior-leaflet",
-    "vertices": 19
-   },
-   {
-    "id": "pulmonary-cusp-b",
-    "vertices": 19
-   },
-   {
-    "id": "left-atrium",
-    "vertices": 18
+    "id": "mitral-annulus",
+    "vertices": 22
    },
    {
     "id": "ascending-aorta",
     "vertices": 18
+   },
+   {
+    "id": "pulmonary-annulus",
+    "vertices": 17
+   },
+   {
+    "id": "pulmonary-cusp-c",
+    "vertices": 16
+   },
+   {
+    "id": "left-atrium",
+    "vertices": 15
    },
    {
     "id": "conus-tendon",
@@ -639,309 +596,309 @@
   "interatrial-septum": [
    {
     "id": "left-atrium",
-    "vertices": 3406
+    "vertices": 3016
    },
    {
     "id": "right-atrium",
-    "vertices": 2587
+    "vertices": 2311
    },
    {
     "id": "foramen-ovale-valve",
-    "vertices": 507
+    "vertices": 520
    },
    {
     "id": "limbus-fossae-ovalis",
-    "vertices": 455
+    "vertices": 469
    },
    {
     "id": "fossa-ovalis",
-    "vertices": 358
+    "vertices": 362
    },
    {
     "id": "internodal-pathways",
-    "vertices": 227
+    "vertices": 239
    },
    {
     "id": "right-superior-pulmonary-vein",
-    "vertices": 164
+    "vertices": 186
    },
    {
     "id": "left-ventricle",
-    "vertices": 148
+    "vertices": 166
    },
    {
     "id": "coronary-sinus",
-    "vertices": 138
+    "vertices": 155
+   },
+   {
+    "id": "epicardial-fat",
+    "vertices": 139
    },
    {
     "id": "tendon-of-todaro",
-    "vertices": 106
+    "vertices": 114
    },
    {
     "id": "right-ventricle",
-    "vertices": 54
+    "vertices": 64
    },
    {
     "id": "bundle-of-his",
-    "vertices": 53
+    "vertices": 55
    },
    {
     "id": "av-node",
-    "vertices": 21
+    "vertices": 22
    },
    {
     "id": "intervenous-tubercle",
-    "vertices": 18
+    "vertices": 20
    }
   ],
   "ascending-aorta": [
    {
     "id": "aortic-arch",
-    "vertices": 634
-   },
-   {
-    "id": "aortic-cusp-c",
-    "vertices": 494
+    "vertices": 644
    },
    {
     "id": "fibrous-pericardium",
-    "vertices": 468
-   },
-   {
-    "id": "aortic-cusp-a",
-    "vertices": 411
+    "vertices": 455
    },
    {
     "id": "epicardial-fat",
-    "vertices": 266
+    "vertices": 386
    },
    {
     "id": "parietal-serous-pericardium",
-    "vertices": 237
-   },
-   {
-    "id": "aortic-cusp-b",
-    "vertices": 226
+    "vertices": 262
    },
    {
     "id": "pulmonary-trunk",
-    "vertices": 194
-   },
-   {
-    "id": "right-coronary-artery",
-    "vertices": 165
+    "vertices": 188
    },
    {
     "id": "right-ventricle",
-    "vertices": 161
-   },
-   {
-    "id": "left-main-coronary-artery",
-    "vertices": 156
+    "vertices": 184
    },
    {
     "id": "right-atrium",
+    "vertices": 168
+   },
+   {
+    "id": "right-coronary-artery",
+    "vertices": 167
+   },
+   {
+    "id": "left-main-coronary-artery",
     "vertices": 152
    },
    {
     "id": "left-ventricle",
+    "vertices": 134
+   },
+   {
+    "id": "aortic-cusp-a",
     "vertices": 121
    },
    {
-    "id": "aortic-annulus",
-    "vertices": 120
+    "id": "aortic-cusp-b",
+    "vertices": 109
    },
    {
-    "id": "right-pulmonary-artery",
+    "id": "aortic-cusp-c",
+    "vertices": 109
+   },
+   {
+    "id": "aortic-annulus",
     "vertices": 74
    },
    {
-    "id": "left-atrium",
-    "vertices": 59
+    "id": "right-pulmonary-artery",
+    "vertices": 58
    },
    {
-    "id": "left-pulmonary-artery",
-    "vertices": 32
+    "id": "left-atrium",
+    "vertices": 57
    },
    {
     "id": "interventricular-septum",
-    "vertices": 31
+    "vertices": 36
    },
    {
     "id": "ra-pectinate-muscles",
-    "vertices": 30
+    "vertices": 32
    },
    {
     "id": "supraventricular-crest",
-    "vertices": 28
+    "vertices": 30
    }
   ],
   "aortic-arch": [
    {
     "id": "ascending-aorta",
-    "vertices": 707
-   },
-   {
-    "id": "brachiocephalic-trunk",
-    "vertices": 700
+    "vertices": 814
    },
    {
     "id": "descending-aorta",
-    "vertices": 599
+    "vertices": 642
+   },
+   {
+    "id": "brachiocephalic-trunk",
+    "vertices": 567
    },
    {
     "id": "fibrous-pericardium",
-    "vertices": 537
+    "vertices": 502
    },
    {
     "id": "left-subclavian-artery",
-    "vertices": 465
+    "vertices": 439
    },
    {
     "id": "left-common-carotid-artery",
-    "vertices": 410
+    "vertices": 380
    },
    {
     "id": "parietal-serous-pericardium",
-    "vertices": 371
+    "vertices": 267
    },
    {
     "id": "right-pulmonary-artery",
-    "vertices": 105
+    "vertices": 100
    },
    {
     "id": "superior-vena-cava",
-    "vertices": 52
-   },
-   {
-    "id": "pulmonary-trunk",
-    "vertices": 48
+    "vertices": 55
    },
    {
     "id": "ligamentum-arteriosum",
-    "vertices": 38
+    "vertices": 34
+   },
+   {
+    "id": "pulmonary-trunk",
+    "vertices": 32
    },
    {
     "id": "left-pulmonary-artery",
-    "vertices": 31
+    "vertices": 21
    }
   ],
   "brachiocephalic-trunk": [
    {
     "id": "aortic-arch",
-    "vertices": 510
+    "vertices": 329
    },
    {
     "id": "left-common-carotid-artery",
-    "vertices": 84
+    "vertices": 33
    }
   ],
   "left-common-carotid-artery": [
    {
     "id": "aortic-arch",
-    "vertices": 347
+    "vertices": 222
    },
    {
     "id": "left-subclavian-artery",
-    "vertices": 174
+    "vertices": 180
    },
    {
     "id": "brachiocephalic-trunk",
-    "vertices": 94
+    "vertices": 57
    }
   ],
   "left-subclavian-artery": [
    {
     "id": "aortic-arch",
-    "vertices": 359
+    "vertices": 275
    },
    {
     "id": "left-common-carotid-artery",
-    "vertices": 162
+    "vertices": 132
    }
   ],
   "descending-aorta": [
    {
     "id": "aortic-arch",
-    "vertices": 547
+    "vertices": 543
    },
    {
     "id": "fibrous-pericardium",
-    "vertices": 155
+    "vertices": 172
    },
    {
     "id": "parietal-serous-pericardium",
-    "vertices": 124
+    "vertices": 136
    },
    {
     "id": "left-atrium",
-    "vertices": 109
+    "vertices": 118
    }
   ],
   "pulmonary-trunk": [
    {
     "id": "left-pulmonary-artery",
-    "vertices": 509
-   },
-   {
-    "id": "pulmonary-cusp-a",
-    "vertices": 292
+    "vertices": 555
    },
    {
     "id": "right-ventricle",
-    "vertices": 272
+    "vertices": 266
    },
    {
     "id": "left-atrium",
-    "vertices": 249
+    "vertices": 232
    },
    {
     "id": "ascending-aorta",
-    "vertices": 244
-   },
-   {
-    "id": "right-pulmonary-artery",
-    "vertices": 242
-   },
-   {
-    "id": "interventricular-septum",
-    "vertices": 204
-   },
-   {
-    "id": "fibrous-pericardium",
-    "vertices": 203
-   },
-   {
-    "id": "pulmonary-cusp-b",
-    "vertices": 177
+    "vertices": 232
    },
    {
     "id": "epicardial-fat",
-    "vertices": 165
+    "vertices": 213
    },
    {
-    "id": "pulmonary-cusp-c",
-    "vertices": 163
+    "id": "right-pulmonary-artery",
+    "vertices": 204
    },
    {
-    "id": "pulmonary-annulus",
-    "vertices": 104
+    "id": "interventricular-septum",
+    "vertices": 191
+   },
+   {
+    "id": "fibrous-pericardium",
+    "vertices": 182
    },
    {
     "id": "parietal-serous-pericardium",
-    "vertices": 104
+    "vertices": 135
    },
    {
-    "id": "aortic-cusp-a",
-    "vertices": 92
+    "id": "pulmonary-cusp-a",
+    "vertices": 88
+   },
+   {
+    "id": "pulmonary-annulus",
+    "vertices": 79
    },
    {
     "id": "supraventricular-crest",
-    "vertices": 73
+    "vertices": 72
+   },
+   {
+    "id": "pulmonary-cusp-c",
+    "vertices": 30
    },
    {
     "id": "aortic-arch",
-    "vertices": 44
+    "vertices": 25
+   },
+   {
+    "id": "pulmonary-cusp-b",
+    "vertices": 25
+   },
+   {
+    "id": "aortic-cusp-a",
+    "vertices": 19
    },
    {
     "id": "left-ventricle",
@@ -949,159 +906,163 @@
    },
    {
     "id": "aortic-annulus",
-    "vertices": 16
+    "vertices": 15
    }
   ],
   "right-pulmonary-artery": [
    {
     "id": "fibrous-pericardium",
-    "vertices": 711
+    "vertices": 775
    },
    {
     "id": "left-pulmonary-artery",
-    "vertices": 422
+    "vertices": 408
    },
    {
     "id": "parietal-serous-pericardium",
-    "vertices": 352
+    "vertices": 393
    },
    {
     "id": "pulmonary-trunk",
-    "vertices": 166
+    "vertices": 146
    },
    {
     "id": "aortic-arch",
-    "vertices": 129
+    "vertices": 106
    },
    {
     "id": "ascending-aorta",
-    "vertices": 102
+    "vertices": 86
    }
   ],
   "left-pulmonary-artery": [
    {
     "id": "right-pulmonary-artery",
-    "vertices": 446
+    "vertices": 422
    },
    {
     "id": "pulmonary-trunk",
-    "vertices": 395
+    "vertices": 351
    },
    {
     "id": "fibrous-pericardium",
-    "vertices": 107
+    "vertices": 96
    },
    {
     "id": "aortic-arch",
-    "vertices": 77
-   },
-   {
-    "id": "ascending-aorta",
-    "vertices": 60
+    "vertices": 75
    },
    {
     "id": "parietal-serous-pericardium",
-    "vertices": 51
+    "vertices": 66
+   },
+   {
+    "id": "ascending-aorta",
+    "vertices": 43
    },
    {
     "id": "left-atrium",
-    "vertices": 50
+    "vertices": 37
+   },
+   {
+    "id": "ligamentum-arteriosum",
+    "vertices": 17
    }
   ],
   "superior-vena-cava": [
    {
     "id": "right-atrium",
-    "vertices": 621
-   },
-   {
-    "id": "fibrous-pericardium",
-    "vertices": 155
+    "vertices": 500
    },
    {
     "id": "internodal-pathways",
-    "vertices": 146
+    "vertices": 164
+   },
+   {
+    "id": "fibrous-pericardium",
+    "vertices": 143
    },
    {
     "id": "parietal-serous-pericardium",
-    "vertices": 126
+    "vertices": 121
    },
    {
     "id": "aortic-arch",
-    "vertices": 55
+    "vertices": 54
    },
    {
     "id": "crista-terminalis",
-    "vertices": 47
+    "vertices": 49
    },
    {
     "id": "sa-node",
-    "vertices": 40
+    "vertices": 48
    },
    {
     "id": "ascending-aorta",
-    "vertices": 35
+    "vertices": 39
    },
    {
     "id": "ra-pectinate-muscles",
-    "vertices": 18
+    "vertices": 20
    }
   ],
   "inferior-vena-cava": [
    {
     "id": "right-atrium",
-    "vertices": 627
+    "vertices": 606
    },
    {
     "id": "epicardial-fat",
-    "vertices": 256
-   },
-   {
-    "id": "fibrous-pericardium",
-    "vertices": 59
+    "vertices": 258
    },
    {
     "id": "tendon-of-todaro",
-    "vertices": 57
+    "vertices": 58
+   },
+   {
+    "id": "fibrous-pericardium",
+    "vertices": 56
    },
    {
     "id": "parietal-serous-pericardium",
-    "vertices": 48
+    "vertices": 46
    },
    {
     "id": "internodal-pathways",
-    "vertices": 33
+    "vertices": 39
    }
   ],
   "right-superior-pulmonary-vein": [
    {
-    "id": "left-atrium",
-    "vertices": 314
+    "id": "right-atrium",
+    "vertices": 315
    },
    {
-    "id": "right-atrium",
-    "vertices": 272
+    "id": "left-atrium",
+    "vertices": 288
    },
    {
     "id": "fibrous-pericardium",
-    "vertices": 218
+    "vertices": 245
    },
    {
     "id": "parietal-serous-pericardium",
-    "vertices": 182
+    "vertices": 200
    },
    {
     "id": "interatrial-septum",
-    "vertices": 136
+    "vertices": 152
    },
    {
     "id": "right-inferior-pulmonary-vein",
-    "vertices": 32
+    "vertices": 34
    }
   ],
   "right-inferior-pulmonary-vein": [
    {
     "id": "left-atrium",
-    "vertices": 487
+    "vertices": 445
    },
    {
     "id": "right-superior-pulmonary-vein",
@@ -1111,11 +1072,11 @@
   "left-superior-pulmonary-vein": [
    {
     "id": "left-atrium",
-    "vertices": 615
+    "vertices": 613
    },
    {
     "id": "parietal-serous-pericardium",
-    "vertices": 158
+    "vertices": 159
    },
    {
     "id": "fibrous-pericardium",
@@ -1123,7 +1084,7 @@
    },
    {
     "id": "epicardial-fat",
-    "vertices": 37
+    "vertices": 41
    },
    {
     "id": "left-inferior-pulmonary-vein",
@@ -1133,7 +1094,7 @@
   "left-inferior-pulmonary-vein": [
    {
     "id": "left-atrium",
-    "vertices": 630
+    "vertices": 570
    },
    {
     "id": "parietal-serous-pericardium",
@@ -1145,7 +1106,7 @@
    },
    {
     "id": "oblique-vein-of-left-atrium",
-    "vertices": 57
+    "vertices": 58
    },
    {
     "id": "left-ventricle",
@@ -1153,37 +1114,29 @@
    },
    {
     "id": "epicardial-fat",
-    "vertices": 34
-   },
-   {
-    "id": "mitral-posterior-leaflet",
-    "vertices": 26
+    "vertices": 53
    },
    {
     "id": "left-superior-pulmonary-vein",
     "vertices": 24
-   },
-   {
-    "id": "mitral-annulus",
-    "vertices": 15
    }
   ],
   "left-main-coronary-artery": [
    {
     "id": "ascending-aorta",
-    "vertices": 321
-   },
-   {
-    "id": "epicardial-fat",
-    "vertices": 264
+    "vertices": 317
    },
    {
     "id": "left-ventricle",
-    "vertices": 209
+    "vertices": 212
    },
    {
     "id": "left-atrium",
-    "vertices": 193
+    "vertices": 192
+   },
+   {
+    "id": "epicardial-fat",
+    "vertices": 177
    },
    {
     "id": "right-ventricle",
@@ -1194,10 +1147,6 @@
     "vertices": 52
    },
    {
-    "id": "aortic-cusp-b",
-    "vertices": 26
-   },
-   {
     "id": "circumflex-artery",
     "vertices": 18
    }
@@ -1205,35 +1154,35 @@
   "left-anterior-descending-artery": [
    {
     "id": "epicardial-fat",
-    "vertices": 1532
+    "vertices": 873
    },
    {
     "id": "right-ventricle",
-    "vertices": 795
+    "vertices": 780
    },
    {
     "id": "left-atrium",
-    "vertices": 528
+    "vertices": 407
    },
    {
     "id": "left-ventricle",
-    "vertices": 222
+    "vertices": 219
+   },
+   {
+    "id": "diagonal-branches",
+    "vertices": 132
    },
    {
     "id": "septal-perforators",
     "vertices": 132
    },
    {
-    "id": "diagonal-branches",
-    "vertices": 131
-   },
-   {
     "id": "anterior-interventricular-vein",
-    "vertices": 113
+    "vertices": 129
    },
    {
     "id": "lad-right-ventricular-branches",
-    "vertices": 111
+    "vertices": 112
    },
    {
     "id": "circumflex-artery",
@@ -1244,52 +1193,52 @@
     "vertices": 52
    },
    {
-    "id": "great-cardiac-vein",
-    "vertices": 44
+    "id": "lad-conus-branch",
+    "vertices": 42
    },
    {
-    "id": "lad-conus-branch",
-    "vertices": 43
+    "id": "great-cardiac-vein",
+    "vertices": 42
    },
    {
     "id": "lv-trabeculae",
-    "vertices": 28
+    "vertices": 29
    }
   ],
   "diagonal-branches": [
    {
     "id": "left-ventricle",
-    "vertices": 2560
+    "vertices": 2548
    },
    {
     "id": "epicardial-fat",
-    "vertices": 537
+    "vertices": 265
    },
    {
     "id": "anterior-interventricular-vein",
-    "vertices": 168
+    "vertices": 165
    },
    {
     "id": "left-anterior-descending-artery",
-    "vertices": 137
+    "vertices": 136
    },
    {
     "id": "right-ventricle",
-    "vertices": 105
+    "vertices": 109
    },
    {
     "id": "left-atrium",
-    "vertices": 34
+    "vertices": 30
    }
   ],
   "lad-right-ventricular-branches": [
    {
     "id": "right-ventricle",
-    "vertices": 1239
+    "vertices": 1212
    },
    {
     "id": "epicardial-fat",
-    "vertices": 719
+    "vertices": 207
    },
    {
     "id": "left-anterior-descending-artery",
@@ -1297,29 +1246,29 @@
    },
    {
     "id": "anterior-interventricular-vein",
-    "vertices": 78
+    "vertices": 82
    },
    {
     "id": "rv-trabeculae",
-    "vertices": 66
+    "vertices": 62
    },
    {
     "id": "rv-anterior-papillary-muscle",
-    "vertices": 39
+    "vertices": 48
    }
   ],
   "lad-conus-branch": [
    {
     "id": "right-ventricle",
-    "vertices": 559
+    "vertices": 570
    },
    {
     "id": "epicardial-fat",
-    "vertices": 259
+    "vertices": 246
    },
    {
     "id": "left-atrium",
-    "vertices": 102
+    "vertices": 97
    },
    {
     "id": "left-anterior-descending-artery",
@@ -1328,20 +1277,16 @@
   ],
   "septal-perforators": [
    {
-    "id": "lv-papillary-muscle-a",
-    "vertices": 154
-   },
-   {
     "id": "left-anterior-descending-artery",
-    "vertices": 134
-   },
-   {
-    "id": "left-atrium",
-    "vertices": 82
+    "vertices": 135
    },
    {
     "id": "epicardial-fat",
-    "vertices": 66
+    "vertices": 83
+   },
+   {
+    "id": "left-atrium",
+    "vertices": 77
    },
    {
     "id": "right-ventricle",
@@ -1351,19 +1296,19 @@
   "circumflex-artery": [
    {
     "id": "epicardial-fat",
-    "vertices": 1516
+    "vertices": 1427
    },
    {
     "id": "left-atrium",
-    "vertices": 343
+    "vertices": 339
    },
    {
     "id": "left-ventricle",
-    "vertices": 311
+    "vertices": 320
    },
    {
     "id": "coronary-sinus",
-    "vertices": 171
+    "vertices": 168
    },
    {
     "id": "great-cardiac-vein",
@@ -1375,7 +1320,7 @@
    },
    {
     "id": "left-anterior-descending-artery",
-    "vertices": 81
+    "vertices": 80
    },
    {
     "id": "right-ventricle",
@@ -1383,7 +1328,7 @@
    },
    {
     "id": "left-superior-pulmonary-vein",
-    "vertices": 26
+    "vertices": 24
    },
    {
     "id": "left-main-coronary-artery",
@@ -1393,11 +1338,11 @@
   "obtuse-marginal-branches": [
    {
     "id": "left-ventricle",
-    "vertices": 1565
+    "vertices": 1591
    },
    {
     "id": "epicardial-fat",
-    "vertices": 375
+    "vertices": 277
    },
    {
     "id": "circumflex-artery",
@@ -1405,73 +1350,73 @@
    },
    {
     "id": "left-marginal-vein",
-    "vertices": 98
+    "vertices": 91
    },
    {
     "id": "great-cardiac-vein",
-    "vertices": 83
+    "vertices": 90
    }
   ],
   "right-coronary-artery": [
    {
     "id": "epicardial-fat",
-    "vertices": 3616
+    "vertices": 3054
    },
    {
     "id": "right-ventricle",
-    "vertices": 826
+    "vertices": 870
    },
    {
     "id": "ascending-aorta",
-    "vertices": 389
+    "vertices": 393
    },
    {
     "id": "right-atrium",
-    "vertices": 363
+    "vertices": 325
    },
    {
     "id": "small-cardiac-vein",
-    "vertices": 207
-   },
-   {
-    "id": "pulmonary-cusp-a",
-    "vertices": 178
+    "vertices": 240
    },
    {
     "id": "left-ventricle",
-    "vertices": 172
+    "vertices": 176
    },
    {
     "id": "anterior-cardiac-veins",
-    "vertices": 65
+    "vertices": 67
    },
    {
     "id": "posterior-descending-artery",
-    "vertices": 55
+    "vertices": 56
+   },
+   {
+    "id": "middle-cardiac-vein",
+    "vertices": 48
    },
    {
     "id": "acute-marginal-artery",
-    "vertices": 45
-   },
-   {
-    "id": "rca-anterior-ventricular-branches",
-    "vertices": 42
-   },
-   {
-    "id": "posterolateral-branches",
-    "vertices": 40
+    "vertices": 47
    },
    {
     "id": "right-marginal-vein",
+    "vertices": 41
+   },
+   {
+    "id": "rca-anterior-ventricular-branches",
+    "vertices": 40
+   },
+   {
+    "id": "posterolateral-branches",
     "vertices": 38
    },
    {
     "id": "sinoatrial-nodal-artery",
-    "vertices": 38
+    "vertices": 37
    },
    {
     "id": "right-conus-artery",
-    "vertices": 34
+    "vertices": 36
    },
    {
     "id": "atrioventricular-nodal-artery",
@@ -1479,161 +1424,149 @@
    },
    {
     "id": "inferior-vena-cava",
-    "vertices": 29
-   },
-   {
-    "id": "middle-cardiac-vein",
-    "vertices": 21
-   },
-   {
-    "id": "interventricular-septum",
-    "vertices": 15
+    "vertices": 26
    }
   ],
   "right-conus-artery": [
    {
     "id": "right-ventricle",
-    "vertices": 708
+    "vertices": 717
    },
    {
     "id": "epicardial-fat",
-    "vertices": 227
+    "vertices": 101
    },
    {
     "id": "right-coronary-artery",
-    "vertices": 39
+    "vertices": 36
    }
   ],
   "rca-anterior-ventricular-branches": [
    {
     "id": "right-ventricle",
-    "vertices": 991
+    "vertices": 1006
    },
    {
     "id": "epicardial-fat",
-    "vertices": 116
-   },
-   {
-    "id": "right-coronary-artery",
-    "vertices": 40
+    "vertices": 80
    },
    {
     "id": "anterior-cardiac-veins",
+    "vertices": 40
+   },
+   {
+    "id": "right-coronary-artery",
     "vertices": 38
    }
   ],
   "acute-marginal-artery": [
    {
     "id": "right-ventricle",
-    "vertices": 1070
+    "vertices": 1103
    },
    {
     "id": "epicardial-fat",
-    "vertices": 985
+    "vertices": 223
    },
    {
     "id": "right-coronary-artery",
-    "vertices": 52
+    "vertices": 54
    }
   ],
   "posterior-descending-artery": [
    {
-    "id": "epicardial-fat",
-    "vertices": 1425
+    "id": "right-ventricle",
+    "vertices": 1213
    },
    {
-    "id": "right-ventricle",
-    "vertices": 1194
+    "id": "epicardial-fat",
+    "vertices": 622
    },
    {
     "id": "left-ventricle",
-    "vertices": 366
+    "vertices": 370
    },
    {
     "id": "middle-cardiac-vein",
-    "vertices": 130
+    "vertices": 111
    },
    {
     "id": "pda-septal-branches",
-    "vertices": 93
+    "vertices": 94
    },
    {
     "id": "right-coronary-artery",
-    "vertices": 49
+    "vertices": 48
    }
   ],
   "pda-septal-branches": [
    {
     "id": "interventricular-septum",
-    "vertices": 173
+    "vertices": 178
    },
    {
     "id": "rv-trabeculae",
-    "vertices": 100
+    "vertices": 104
    },
    {
     "id": "posterior-descending-artery",
-    "vertices": 88
-   },
-   {
-    "id": "epicardial-fat",
-    "vertices": 29
+    "vertices": 87
    },
    {
     "id": "right-ventricle",
-    "vertices": 25
+    "vertices": 26
+   },
+   {
+    "id": "epicardial-fat",
+    "vertices": 16
    }
   ],
   "posterolateral-branches": [
    {
     "id": "left-ventricle",
-    "vertices": 1654
+    "vertices": 1640
    },
    {
     "id": "posterior-vein-of-left-ventricle",
-    "vertices": 135
-   },
-   {
-    "id": "epicardial-fat",
-    "vertices": 71
+    "vertices": 143
    },
    {
     "id": "right-coronary-artery",
-    "vertices": 46
+    "vertices": 48
    }
   ],
   "coronary-sinus": [
    {
     "id": "epicardial-fat",
-    "vertices": 723
-   },
-   {
-    "id": "right-atrium",
-    "vertices": 391
-   },
-   {
-    "id": "left-atrium",
-    "vertices": 384
+    "vertices": 730
    },
    {
     "id": "left-ventricle",
-    "vertices": 372
+    "vertices": 361
+   },
+   {
+    "id": "left-atrium",
+    "vertices": 354
+   },
+   {
+    "id": "right-atrium",
+    "vertices": 349
    },
    {
     "id": "right-ventricle",
-    "vertices": 166
+    "vertices": 202
    },
    {
     "id": "interatrial-septum",
-    "vertices": 141
+    "vertices": 161
    },
    {
     "id": "thebesian-valve",
-    "vertices": 116
+    "vertices": 101
    },
    {
     "id": "tricuspid-posterior-leaflet",
-    "vertices": 92
+    "vertices": 79
    },
    {
     "id": "tricuspid-septal-leaflet",
@@ -1641,7 +1574,15 @@
    },
    {
     "id": "circumflex-artery",
-    "vertices": 65
+    "vertices": 63
+   },
+   {
+    "id": "tricuspid-annulus",
+    "vertices": 53
+   },
+   {
+    "id": "tendon-of-todaro",
+    "vertices": 44
    },
    {
     "id": "great-cardiac-vein",
@@ -1649,69 +1590,61 @@
    },
    {
     "id": "middle-cardiac-vein",
-    "vertices": 38
-   },
-   {
-    "id": "tendon-of-todaro",
-    "vertices": 35
+    "vertices": 36
    },
    {
     "id": "posterior-vein-of-left-ventricle",
-    "vertices": 33
+    "vertices": 34
    },
    {
     "id": "left-marginal-vein",
-    "vertices": 31
-   },
-   {
-    "id": "interventricular-septum",
-    "vertices": 30
+    "vertices": 32
    },
    {
     "id": "oblique-vein-of-left-atrium",
     "vertices": 30
    },
    {
-    "id": "internodal-pathways",
-    "vertices": 22
+    "id": "interventricular-septum",
+    "vertices": 29
    },
    {
-    "id": "tricuspid-chordae-tendineae",
-    "vertices": 20
+    "id": "internodal-pathways",
+    "vertices": 26
    }
   ],
   "great-cardiac-vein": [
    {
     "id": "epicardial-fat",
-    "vertices": 757
+    "vertices": 598
    },
    {
     "id": "left-ventricle",
-    "vertices": 294
+    "vertices": 301
    },
    {
     "id": "left-atrium",
-    "vertices": 239
+    "vertices": 176
    },
    {
     "id": "parietal-serous-pericardium",
-    "vertices": 107
+    "vertices": 101
    },
    {
     "id": "circumflex-artery",
-    "vertices": 89
-   },
-   {
-    "id": "anterior-interventricular-vein",
-    "vertices": 78
+    "vertices": 87
    },
    {
     "id": "fibrous-pericardium",
-    "vertices": 63
+    "vertices": 79
+   },
+   {
+    "id": "anterior-interventricular-vein",
+    "vertices": 77
    },
    {
     "id": "left-marginal-vein",
-    "vertices": 39
+    "vertices": 40
    },
    {
     "id": "coronary-sinus",
@@ -1729,31 +1662,31 @@
   "anterior-interventricular-vein": [
    {
     "id": "epicardial-fat",
-    "vertices": 1518
+    "vertices": 847
    },
    {
     "id": "right-ventricle",
-    "vertices": 822
+    "vertices": 831
    },
    {
     "id": "left-ventricle",
-    "vertices": 745
+    "vertices": 761
    },
    {
     "id": "left-atrium",
-    "vertices": 301
+    "vertices": 200
    },
    {
     "id": "diagonal-branches",
-    "vertices": 125
+    "vertices": 129
    },
    {
     "id": "left-anterior-descending-artery",
-    "vertices": 113
+    "vertices": 128
    },
    {
     "id": "lad-right-ventricular-branches",
-    "vertices": 78
+    "vertices": 82
    },
    {
     "id": "great-cardiac-vein",
@@ -1761,21 +1694,21 @@
    },
    {
     "id": "rv-anterior-papillary-muscle",
-    "vertices": 38
+    "vertices": 39
    }
   ],
   "left-marginal-vein": [
    {
     "id": "left-ventricle",
-    "vertices": 579
+    "vertices": 589
    },
    {
     "id": "parietal-serous-pericardium",
-    "vertices": 69
+    "vertices": 71
    },
    {
     "id": "obtuse-marginal-branches",
-    "vertices": 52
+    "vertices": 51
    },
    {
     "id": "great-cardiac-vein",
@@ -1789,7 +1722,7 @@
   "posterior-vein-of-left-ventricle": [
    {
     "id": "left-ventricle",
-    "vertices": 1015
+    "vertices": 1008
    },
    {
     "id": "posterolateral-branches",
@@ -1797,29 +1730,33 @@
    },
    {
     "id": "coronary-sinus",
-    "vertices": 37
+    "vertices": 36
    }
   ],
   "middle-cardiac-vein": [
    {
-    "id": "epicardial-fat",
-    "vertices": 976
-   },
-   {
     "id": "right-ventricle",
-    "vertices": 917
+    "vertices": 924
    },
    {
     "id": "left-ventricle",
-    "vertices": 440
+    "vertices": 438
+   },
+   {
+    "id": "epicardial-fat",
+    "vertices": 382
    },
    {
     "id": "posterior-descending-artery",
-    "vertices": 99
+    "vertices": 84
    },
    {
     "id": "small-cardiac-vein",
-    "vertices": 41
+    "vertices": 40
+   },
+   {
+    "id": "right-coronary-artery",
+    "vertices": 33
    },
    {
     "id": "coronary-sinus",
@@ -1829,83 +1766,83 @@
   "small-cardiac-vein": [
    {
     "id": "epicardial-fat",
-    "vertices": 1176
+    "vertices": 1031
    },
    {
     "id": "right-coronary-artery",
-    "vertices": 257
+    "vertices": 292
    },
    {
     "id": "anterior-cardiac-veins",
-    "vertices": 114
+    "vertices": 116
    },
    {
     "id": "right-atrium",
-    "vertices": 90
+    "vertices": 103
    },
    {
     "id": "right-marginal-vein",
-    "vertices": 64
+    "vertices": 68
    },
    {
     "id": "middle-cardiac-vein",
-    "vertices": 39
+    "vertices": 42
    },
    {
     "id": "inferior-vena-cava",
-    "vertices": 22
+    "vertices": 29
    }
   ],
   "right-marginal-vein": [
    {
     "id": "right-ventricle",
-    "vertices": 786
-   },
-   {
-    "id": "epicardial-fat",
-    "vertices": 79
+    "vertices": 792
    },
    {
     "id": "small-cardiac-vein",
-    "vertices": 64
+    "vertices": 69
+   },
+   {
+    "id": "epicardial-fat",
+    "vertices": 51
    },
    {
     "id": "right-coronary-artery",
-    "vertices": 43
+    "vertices": 46
    },
    {
     "id": "rv-trabeculae",
-    "vertices": 42
+    "vertices": 36
    },
    {
     "id": "rv-anterior-papillary-muscle",
-    "vertices": 32
+    "vertices": 33
    }
   ],
   "anterior-cardiac-veins": [
    {
     "id": "right-ventricle",
-    "vertices": 969
+    "vertices": 994
    },
    {
     "id": "epicardial-fat",
-    "vertices": 212
+    "vertices": 190
    },
    {
     "id": "small-cardiac-vein",
-    "vertices": 122
+    "vertices": 128
    },
    {
     "id": "right-coronary-artery",
-    "vertices": 97
+    "vertices": 102
    },
    {
     "id": "right-atrium",
-    "vertices": 76
+    "vertices": 82
    },
    {
     "id": "rca-anterior-ventricular-branches",
-    "vertices": 24
+    "vertices": 28
    }
   ],
   "rv-anterior-papillary-muscle": [
@@ -1914,12 +1851,12 @@
     "vertices": 42
    },
    {
-    "id": "tricuspid-chordae-tendineae",
-    "vertices": 31
-   },
-   {
     "id": "rv-trabeculae",
     "vertices": 30
+   },
+   {
+    "id": "tricuspid-chordae-tendineae",
+    "vertices": 28
    },
    {
     "id": "moderator-band",
@@ -1937,7 +1874,7 @@
    },
    {
     "id": "tricuspid-chordae-tendineae",
-    "vertices": 24
+    "vertices": 23
    },
    {
     "id": "interventricular-septum",
@@ -1954,12 +1891,12 @@
     "vertices": 98
    },
    {
-    "id": "tricuspid-chordae-tendineae",
-    "vertices": 56
-   },
-   {
     "id": "septal-band",
     "vertices": 35
+   },
+   {
+    "id": "tricuspid-chordae-tendineae",
+    "vertices": 21
    },
    {
     "id": "supraventricular-crest",
@@ -1968,606 +1905,630 @@
   ],
   "lv-papillary-muscle-a": [
    {
-    "id": "interventricular-septum",
-    "vertices": 683
-   },
-   {
-    "id": "rv-trabeculae",
-    "vertices": 374
-   },
-   {
     "id": "lv-trabeculae",
-    "vertices": 160
+    "vertices": 506
+   },
+   {
+    "id": "interventricular-septum",
+    "vertices": 392
    },
    {
     "id": "purkinje-fibres",
-    "vertices": 82
-   },
-   {
-    "id": "mitral-chordae-tendineae",
-    "vertices": 25
+    "vertices": 45
    },
    {
     "id": "left-bundle-branch",
-    "vertices": 15
-   }
-  ],
-  "lv-papillary-muscle-b": [
-   {
-    "id": "left-ventricle",
-    "vertices": 61
+    "vertices": 35
    },
    {
-    "id": "lv-trabeculae",
-    "vertices": 48
+    "id": "left-ventricle",
+    "vertices": 31
    },
    {
     "id": "mitral-chordae-tendineae",
     "vertices": 24
    }
   ],
-  "tricuspid-anterior-leaflet": [
+  "lv-papillary-muscle-b": [
    {
-    "id": "tricuspid-annulus",
-    "vertices": 338
+    "id": "lv-trabeculae",
+    "vertices": 362
    },
    {
+    "id": "left-ventricle",
+    "vertices": 288
+   },
+   {
+    "id": "mitral-chordae-tendineae",
+    "vertices": 19
+   },
+   {
+    "id": "left-bundle-branch",
+    "vertices": 19
+   },
+   {
+    "id": "purkinje-fibres",
+    "vertices": 18
+   }
+  ],
+  "tricuspid-anterior-leaflet": [
+   {
     "id": "right-ventricle",
-    "vertices": 296
+    "vertices": 557
+   },
+   {
+    "id": "tricuspid-annulus",
+    "vertices": 526
    },
    {
     "id": "tricuspid-chordae-tendineae",
-    "vertices": 214
+    "vertices": 201
    },
    {
     "id": "tricuspid-posterior-leaflet",
-    "vertices": 68
+    "vertices": 86
    },
    {
-    "id": "right-atrium",
-    "vertices": 36
+    "id": "tricuspid-septal-leaflet",
+    "vertices": 81
    },
    {
     "id": "interventricular-septum",
-    "vertices": 25
+    "vertices": 26
    }
   ],
   "tricuspid-posterior-leaflet": [
    {
     "id": "right-ventricle",
-    "vertices": 157
-   },
-   {
-    "id": "tricuspid-chordae-tendineae",
-    "vertices": 130
-   },
-   {
-    "id": "tricuspid-septal-leaflet",
-    "vertices": 66
-   },
-   {
-    "id": "coronary-sinus",
-    "vertices": 60
+    "vertices": 703
    },
    {
     "id": "tricuspid-annulus",
-    "vertices": 53
+    "vertices": 667
    },
    {
-    "id": "right-atrium",
-    "vertices": 37
+    "id": "tricuspid-chordae-tendineae",
+    "vertices": 333
+   },
+   {
+    "id": "coronary-sinus",
+    "vertices": 307
    },
    {
     "id": "tricuspid-anterior-leaflet",
-    "vertices": 33
+    "vertices": 171
+   },
+   {
+    "id": "tricuspid-septal-leaflet",
+    "vertices": 118
+   },
+   {
+    "id": "right-atrium",
+    "vertices": 42
    }
   ],
   "tricuspid-septal-leaflet": [
    {
     "id": "right-ventricle",
-    "vertices": 184
-   },
-   {
-    "id": "tricuspid-chordae-tendineae",
-    "vertices": 162
+    "vertices": 710
    },
    {
     "id": "tricuspid-annulus",
-    "vertices": 129
+    "vertices": 583
+   },
+   {
+    "id": "tricuspid-chordae-tendineae",
+    "vertices": 304
    },
    {
     "id": "right-atrium",
-    "vertices": 106
-   },
-   {
-    "id": "tricuspid-posterior-leaflet",
-    "vertices": 39
-   },
-   {
-    "id": "coronary-sinus",
-    "vertices": 29
+    "vertices": 183
    },
    {
     "id": "interventricular-septum",
-    "vertices": 25
+    "vertices": 175
+   },
+   {
+    "id": "coronary-sinus",
+    "vertices": 146
+   },
+   {
+    "id": "tricuspid-posterior-leaflet",
+    "vertices": 129
+   },
+   {
+    "id": "tricuspid-anterior-leaflet",
+    "vertices": 95
    }
   ],
   "mitral-anterior-leaflet": [
    {
+    "id": "mitral-annulus",
+    "vertices": 653
+   },
+   {
     "id": "left-ventricle",
-    "vertices": 254
+    "vertices": 322
    },
    {
     "id": "mitral-chordae-tendineae",
-    "vertices": 223
-   },
-   {
-    "id": "mitral-annulus",
-    "vertices": 188
+    "vertices": 211
    },
    {
     "id": "interventricular-septum",
-    "vertices": 90
+    "vertices": 151
    },
    {
-    "id": "left-atrium",
-    "vertices": 82
+    "id": "mitral-posterior-leaflet",
+    "vertices": 105
    },
    {
     "id": "intervalvular-fibrosa",
-    "vertices": 21
+    "vertices": 67
+   },
+   {
+    "id": "left-fibrous-trigone",
+    "vertices": 26
    }
   ],
   "mitral-posterior-leaflet": [
    {
-    "id": "mitral-chordae-tendineae",
-    "vertices": 116
-   },
-   {
     "id": "left-ventricle",
-    "vertices": 94
+    "vertices": 713
    },
    {
     "id": "mitral-annulus",
-    "vertices": 84
+    "vertices": 672
    },
    {
-    "id": "left-atrium",
-    "vertices": 28
+    "id": "mitral-chordae-tendineae",
+    "vertices": 220
+   },
+   {
+    "id": "mitral-anterior-leaflet",
+    "vertices": 126
    }
   ],
   "aortic-cusp-a": [
    {
+    "id": "aortic-annulus",
+    "vertices": 2229
+   },
+   {
     "id": "ascending-aorta",
-    "vertices": 160
+    "vertices": 1544
+   },
+   {
+    "id": "aortic-cusp-c",
+    "vertices": 341
+   },
+   {
+    "id": "aortic-cusp-b",
+    "vertices": 336
+   },
+   {
+    "id": "pulmonary-trunk",
+    "vertices": 296
    },
    {
     "id": "interventricular-septum",
-    "vertices": 75
+    "vertices": 289
    },
    {
+    "id": "supraventricular-crest",
+    "vertices": 46
+   },
+   {
+    "id": "aortic-nodules",
+    "vertices": 32
+   }
+  ],
+  "aortic-cusp-b": [
+   {
     "id": "aortic-annulus",
-    "vertices": 45
+    "vertices": 2170
+   },
+   {
+    "id": "ascending-aorta",
+    "vertices": 987
+   },
+   {
+    "id": "aortic-cusp-a",
+    "vertices": 337
+   },
+   {
+    "id": "aortic-cusp-c",
+    "vertices": 333
+   },
+   {
+    "id": "left-atrium",
+    "vertices": 90
+   },
+   {
+    "id": "aortic-nodules",
+    "vertices": 28
+   }
+  ],
+  "aortic-cusp-c": [
+   {
+    "id": "aortic-annulus",
+    "vertices": 2271
+   },
+   {
+    "id": "ascending-aorta",
+    "vertices": 1135
+   },
+   {
+    "id": "aortic-cusp-a",
+    "vertices": 336
+   },
+   {
+    "id": "aortic-cusp-b",
+    "vertices": 329
+   },
+   {
+    "id": "interventricular-septum",
+    "vertices": 267
+   },
+   {
+    "id": "right-fibrous-trigone",
+    "vertices": 163
+   },
+   {
+    "id": "left-ventricle",
+    "vertices": 145
+   },
+   {
+    "id": "left-atrium",
+    "vertices": 90
+   },
+   {
+    "id": "aortic-nodules",
+    "vertices": 32
+   }
+  ],
+  "pulmonary-cusp-a": [
+   {
+    "id": "pulmonary-annulus",
+    "vertices": 2095
+   },
+   {
+    "id": "pulmonary-trunk",
+    "vertices": 789
+   },
+   {
+    "id": "pulmonary-cusp-c",
+    "vertices": 308
+   },
+   {
+    "id": "pulmonary-cusp-b",
+    "vertices": 298
    },
    {
     "id": "right-ventricle",
-    "vertices": 44
+    "vertices": 247
+   },
+   {
+    "id": "pulmonary-nodules",
+    "vertices": 27
+   }
+  ],
+  "pulmonary-cusp-b": [
+   {
+    "id": "pulmonary-annulus",
+    "vertices": 2129
+   },
+   {
+    "id": "right-ventricle",
+    "vertices": 696
+   },
+   {
+    "id": "pulmonary-trunk",
+    "vertices": 373
+   },
+   {
+    "id": "pulmonary-cusp-c",
+    "vertices": 306
+   },
+   {
+    "id": "pulmonary-cusp-a",
+    "vertices": 301
    },
    {
     "id": "epicardial-fat",
     "vertices": 34
    },
    {
-    "id": "pulmonary-trunk",
-    "vertices": 33
-   },
-   {
-    "id": "aortic-cusp-b",
-    "vertices": 19
-   },
-   {
-    "id": "supraventricular-crest",
-    "vertices": 17
-   }
-  ],
-  "aortic-cusp-b": [
-   {
-    "id": "ascending-aorta",
-    "vertices": 81
-   },
-   {
-    "id": "left-ventricle",
-    "vertices": 76
-   },
-   {
-    "id": "aortic-annulus",
-    "vertices": 54
-   },
-   {
-    "id": "interventricular-septum",
-    "vertices": 45
-   },
-   {
-    "id": "epicardial-fat",
-    "vertices": 33
-   },
-   {
-    "id": "left-atrium",
+    "id": "pulmonary-nodules",
     "vertices": 28
-   },
-   {
-    "id": "aortic-cusp-a",
-    "vertices": 17
-   },
-   {
-    "id": "aortic-cusp-c",
-    "vertices": 17
-   }
-  ],
-  "aortic-cusp-c": [
-   {
-    "id": "ascending-aorta",
-    "vertices": 46
-   },
-   {
-    "id": "left-ventricle",
-    "vertices": 33
-   },
-   {
-    "id": "left-atrium",
-    "vertices": 29
-   },
-   {
-    "id": "aortic-cusp-b",
-    "vertices": 16
-   }
-  ],
-  "pulmonary-cusp-a": [
-   {
-    "id": "right-ventricle",
-    "vertices": 148
-   },
-   {
-    "id": "pulmonary-trunk",
-    "vertices": 114
-   },
-   {
-    "id": "pulmonary-annulus",
-    "vertices": 71
-   },
-   {
-    "id": "epicardial-fat",
-    "vertices": 46
-   },
-   {
-    "id": "right-atrium",
-    "vertices": 37
-   },
-   {
-    "id": "right-coronary-artery",
-    "vertices": 33
-   },
-   {
-    "id": "interventricular-septum",
-    "vertices": 19
-   }
-  ],
-  "pulmonary-cusp-b": [
-   {
-    "id": "right-ventricle",
-    "vertices": 116
-   },
-   {
-    "id": "pulmonary-trunk",
-    "vertices": 65
-   },
-   {
-    "id": "pulmonary-annulus",
-    "vertices": 61
-   },
-   {
-    "id": "pulmonary-cusp-c",
-    "vertices": 16
    }
   ],
   "pulmonary-cusp-c": [
    {
-    "id": "pulmonary-trunk",
-    "vertices": 88
+    "id": "pulmonary-annulus",
+    "vertices": 2112
    },
    {
-    "id": "interventricular-septum",
-    "vertices": 69
+    "id": "pulmonary-trunk",
+    "vertices": 682
    },
    {
     "id": "right-ventricle",
-    "vertices": 63
+    "vertices": 487
    },
    {
-    "id": "pulmonary-annulus",
-    "vertices": 56
+    "id": "interventricular-septum",
+    "vertices": 347
    },
    {
-    "id": "epicardial-fat",
-    "vertices": 22
+    "id": "pulmonary-cusp-a",
+    "vertices": 312
    },
    {
     "id": "pulmonary-cusp-b",
-    "vertices": 18
+    "vertices": 310
+   },
+   {
+    "id": "epicardial-fat",
+    "vertices": 39
+   },
+   {
+    "id": "pulmonary-nodules",
+    "vertices": 28
    }
   ],
   "epicardial-fat": [
    {
     "id": "right-ventricle",
-    "vertices": 7199
+    "vertices": 5281
    },
    {
     "id": "left-ventricle",
-    "vertices": 4496
+    "vertices": 3268
    },
    {
     "id": "left-atrium",
-    "vertices": 2977
+    "vertices": 1923
    },
    {
     "id": "right-coronary-artery",
-    "vertices": 2160
+    "vertices": 1614
    },
    {
     "id": "right-atrium",
-    "vertices": 1729
-   },
-   {
-    "id": "left-anterior-descending-artery",
-    "vertices": 1097
-   },
-   {
-    "id": "coronary-sinus",
-    "vertices": 816
-   },
-   {
-    "id": "anterior-interventricular-vein",
-    "vertices": 786
-   },
-   {
-    "id": "ascending-aorta",
-    "vertices": 775
-   },
-   {
-    "id": "posterior-descending-artery",
-    "vertices": 736
+    "vertices": 1282
    },
    {
     "id": "circumflex-artery",
-    "vertices": 664
+    "vertices": 711
    },
    {
-    "id": "middle-cardiac-vein",
-    "vertices": 627
+    "id": "ascending-aorta",
+    "vertices": 692
    },
    {
-    "id": "great-cardiac-vein",
-    "vertices": 613
+    "id": "coronary-sinus",
+    "vertices": 666
    },
    {
-    "id": "acute-marginal-artery",
-    "vertices": 606
+    "id": "left-anterior-descending-artery",
+    "vertices": 571
+   },
+   {
+    "id": "anterior-interventricular-vein",
+    "vertices": 521
    },
    {
     "id": "small-cardiac-vein",
-    "vertices": 471
+    "vertices": 459
+   },
+   {
+    "id": "great-cardiac-vein",
+    "vertices": 421
    },
    {
     "id": "pulmonary-trunk",
-    "vertices": 444
-   },
-   {
-    "id": "lad-right-ventricular-branches",
-    "vertices": 419
+    "vertices": 398
    },
    {
     "id": "inferior-vena-cava",
-    "vertices": 370
+    "vertices": 358
    },
    {
-    "id": "diagonal-branches",
-    "vertices": 288
+    "id": "posterior-descending-artery",
+    "vertices": 347
+   },
+   {
+    "id": "middle-cardiac-vein",
+    "vertices": 261
    },
    {
     "id": "obtuse-marginal-branches",
-    "vertices": 224
+    "vertices": 170
    },
    {
-    "id": "pulmonary-cusp-a",
-    "vertices": 193
-   },
-   {
-    "id": "left-main-coronary-artery",
-    "vertices": 179
-   },
-   {
-    "id": "aortic-cusp-b",
-    "vertices": 129
-   },
-   {
-    "id": "anterior-cardiac-veins",
-    "vertices": 127
-   },
-   {
-    "id": "right-conus-artery",
-    "vertices": 119
+    "id": "acute-marginal-artery",
+    "vertices": 156
    },
    {
     "id": "interventricular-septum",
-    "vertices": 114
+    "vertices": 148
    },
    {
-    "id": "pulmonary-cusp-c",
-    "vertices": 110
+    "id": "diagonal-branches",
+    "vertices": 135
    },
    {
-    "id": "aortic-cusp-a",
-    "vertices": 83
+    "id": "lad-right-ventricular-branches",
+    "vertices": 106
    },
    {
-    "id": "rv-trabeculae",
-    "vertices": 73
+    "id": "left-main-coronary-artery",
+    "vertices": 105
    },
    {
     "id": "lad-conus-branch",
-    "vertices": 71
+    "vertices": 105
    },
    {
-    "id": "sinoatrial-nodal-artery",
-    "vertices": 70
-   },
-   {
-    "id": "rca-anterior-ventricular-branches",
-    "vertices": 58
-   },
-   {
-    "id": "posterolateral-branches",
-    "vertices": 54
-   },
-   {
-    "id": "right-marginal-vein",
-    "vertices": 50
-   },
-   {
-    "id": "oblique-vein-of-left-atrium",
-    "vertices": 47
-   },
-   {
-    "id": "left-superior-pulmonary-vein",
-    "vertices": 43
+    "id": "anterior-cardiac-veins",
+    "vertices": 105
    },
    {
     "id": "rv-posterior-papillary-muscle",
-    "vertices": 43
+    "vertices": 99
    },
    {
-    "id": "lv-trabeculae",
-    "vertices": 42
-   },
-   {
-    "id": "left-inferior-pulmonary-vein",
-    "vertices": 37
-   },
-   {
-    "id": "parietal-serous-pericardium",
-    "vertices": 29
-   },
-   {
-    "id": "septal-perforators",
-    "vertices": 27
-   },
-   {
-    "id": "atrioventricular-nodal-artery",
-    "vertices": 23
+    "id": "rv-trabeculae",
+    "vertices": 81
    },
    {
     "id": "ra-pectinate-muscles",
-    "vertices": 19
+    "vertices": 70
+   },
+   {
+    "id": "interatrial-septum",
+    "vertices": 63
+   },
+   {
+    "id": "left-inferior-pulmonary-vein",
+    "vertices": 61
+   },
+   {
+    "id": "rca-anterior-ventricular-branches",
+    "vertices": 54
+   },
+   {
+    "id": "lv-trabeculae",
+    "vertices": 54
+   },
+   {
+    "id": "right-conus-artery",
+    "vertices": 51
+   },
+   {
+    "id": "left-superior-pulmonary-vein",
+    "vertices": 41
+   },
+   {
+    "id": "septal-perforators",
+    "vertices": 39
+   },
+   {
+    "id": "sinoatrial-nodal-artery",
+    "vertices": 36
+   },
+   {
+    "id": "right-marginal-vein",
+    "vertices": 32
+   },
+   {
+    "id": "atrioventricular-nodal-artery",
+    "vertices": 30
+   },
+   {
+    "id": "parietal-serous-pericardium",
+    "vertices": 30
+   },
+   {
+    "id": "oblique-vein-of-left-atrium",
+    "vertices": 25
    },
    {
     "id": "supraventricular-crest",
     "vertices": 19
-   },
-   {
-    "id": "pda-septal-branches",
-    "vertices": 17
    }
   ],
   "ligamentum-arteriosum": [
    {
     "id": "aortic-arch",
-    "vertices": 146
+    "vertices": 144
    },
    {
     "id": "left-pulmonary-artery",
-    "vertices": 102
+    "vertices": 93
    }
   ],
   "sinoatrial-nodal-artery": [
    {
-    "id": "right-atrium",
-    "vertices": 339
+    "id": "ra-pectinate-muscles",
+    "vertices": 173
    },
    {
-    "id": "ra-pectinate-muscles",
-    "vertices": 163
+    "id": "right-atrium",
+    "vertices": 128
    },
    {
     "id": "epicardial-fat",
-    "vertices": 111
+    "vertices": 77
    },
    {
     "id": "right-coronary-artery",
-    "vertices": 42
+    "vertices": 41
    },
    {
     "id": "crista-terminalis",
-    "vertices": 33
+    "vertices": 37
    },
    {
     "id": "sa-node",
-    "vertices": 18
+    "vertices": 23
    }
   ],
   "atrioventricular-nodal-artery": [
    {
     "id": "right-atrium",
-    "vertices": 174
-   },
-   {
-    "id": "left-atrium",
-    "vertices": 73
+    "vertices": 170
    },
    {
     "id": "epicardial-fat",
-    "vertices": 56
+    "vertices": 65
    },
    {
-    "id": "right-ventricle",
-    "vertices": 51
+    "id": "left-atrium",
+    "vertices": 61
    },
    {
     "id": "left-ventricle",
-    "vertices": 43
+    "vertices": 50
+   },
+   {
+    "id": "right-ventricle",
+    "vertices": 49
    },
    {
     "id": "interatrial-septum",
-    "vertices": 36
+    "vertices": 39
    },
    {
     "id": "right-coronary-artery",
-    "vertices": 33
+    "vertices": 32
    },
    {
     "id": "internodal-pathways",
-    "vertices": 31
+    "vertices": 32
    },
    {
     "id": "bundle-of-his",
-    "vertices": 24
+    "vertices": 25
    },
    {
     "id": "av-node",
-    "vertices": 15
+    "vertices": 19
    }
   ],
   "oblique-vein-of-left-atrium": [
    {
     "id": "left-inferior-pulmonary-vein",
-    "vertices": 367
+    "vertices": 371
    },
    {
     "id": "left-atrium",
-    "vertices": 295
+    "vertices": 243
    },
    {
     "id": "epicardial-fat",
-    "vertices": 61
+    "vertices": 37
    },
    {
     "id": "coronary-sinus",
@@ -2577,79 +2538,79 @@
   "crista-terminalis": [
    {
     "id": "right-atrium",
-    "vertices": 721
+    "vertices": 735
    },
    {
     "id": "ra-pectinate-muscles",
-    "vertices": 315
+    "vertices": 336
    },
    {
     "id": "sa-node",
-    "vertices": 175
+    "vertices": 206
    },
    {
     "id": "internodal-pathways",
-    "vertices": 154
+    "vertices": 169
    },
    {
     "id": "superior-vena-cava",
-    "vertices": 113
+    "vertices": 121
    }
   ],
   "ra-pectinate-muscles": [
    {
     "id": "right-atrium",
-    "vertices": 10044
+    "vertices": 8862
    },
    {
     "id": "crista-terminalis",
-    "vertices": 756
+    "vertices": 831
    },
    {
     "id": "internodal-pathways",
-    "vertices": 747
-   },
-   {
-    "id": "ascending-aorta",
-    "vertices": 318
+    "vertices": 814
    },
    {
     "id": "epicardial-fat",
-    "vertices": 262
+    "vertices": 771
+   },
+   {
+    "id": "ascending-aorta",
+    "vertices": 341
    },
    {
     "id": "sinoatrial-nodal-artery",
-    "vertices": 173
+    "vertices": 178
    },
    {
     "id": "sa-node",
-    "vertices": 74
+    "vertices": 83
    },
    {
     "id": "superior-vena-cava",
-    "vertices": 56
+    "vertices": 64
    }
   ],
   "fossa-ovalis": [
    {
-    "id": "right-atrium",
-    "vertices": 845
-   },
-   {
     "id": "interatrial-septum",
-    "vertices": 843
-   },
-   {
-    "id": "left-atrium",
-    "vertices": 504
+    "vertices": 839
    },
    {
     "id": "foramen-ovale-valve",
-    "vertices": 197
+    "vertices": 269
+   },
+   {
+    "id": "left-atrium",
+    "vertices": 153
+   },
+   {
+    "id": "right-atrium",
+    "vertices": 47
    },
    {
     "id": "internodal-pathways",
-    "vertices": 35
+    "vertices": 42
    }
   ],
   "limbus-fossae-ovalis": [
@@ -2659,111 +2620,111 @@
    },
    {
     "id": "right-atrium",
-    "vertices": 494
+    "vertices": 509
    },
    {
     "id": "internodal-pathways",
-    "vertices": 52
+    "vertices": 58
    },
    {
     "id": "intervenous-tubercle",
-    "vertices": 47
+    "vertices": 51
    },
    {
     "id": "tendon-of-todaro",
-    "vertices": 25
-   },
-   {
-    "id": "left-atrium",
-    "vertices": 16
+    "vertices": 26
    }
   ],
   "eustachian-valve": [
    {
     "id": "inferior-vena-cava",
-    "vertices": 296
+    "vertices": 301
    }
   ],
   "thebesian-valve": [
    {
     "id": "coronary-sinus",
-    "vertices": 1225
+    "vertices": 1137
    },
    {
     "id": "right-ventricle",
-    "vertices": 166
+    "vertices": 192
    },
    {
     "id": "tendon-of-todaro",
-    "vertices": 158
+    "vertices": 169
    }
   ],
   "tendon-of-todaro": [
    {
     "id": "right-atrium",
-    "vertices": 765
-   },
-   {
-    "id": "inferior-vena-cava",
-    "vertices": 327
+    "vertices": 757
    },
    {
     "id": "right-ventricle",
-    "vertices": 306
+    "vertices": 342
+   },
+   {
+    "id": "inferior-vena-cava",
+    "vertices": 330
    },
    {
     "id": "interatrial-septum",
-    "vertices": 306
+    "vertices": 318
    },
    {
     "id": "coronary-sinus",
-    "vertices": 130
+    "vertices": 157
    },
    {
     "id": "thebesian-valve",
-    "vertices": 58
+    "vertices": 59
    },
    {
     "id": "bundle-of-his",
     "vertices": 37
    },
    {
+    "id": "limbus-fossae-ovalis",
+    "vertices": 27
+   },
+   {
     "id": "left-atrium",
     "vertices": 26
    },
    {
-    "id": "limbus-fossae-ovalis",
-    "vertices": 25
-   },
-   {
     "id": "left-ventricle",
-    "vertices": 22
+    "vertices": 24
    },
    {
     "id": "right-fibrous-trigone",
+    "vertices": 22
+   },
+   {
+    "id": "epicardial-fat",
     "vertices": 19
    }
   ],
   "intervenous-tubercle": [
    {
     "id": "right-atrium",
-    "vertices": 693
+    "vertices": 818
    },
    {
     "id": "left-atrium",
-    "vertices": 198
+    "vertices": 193
    },
    {
     "id": "limbus-fossae-ovalis",
-    "vertices": 146
+    "vertices": 153
    },
    {
     "id": "interatrial-septum",
-    "vertices": 119
+    "vertices": 133
    },
    {
     "id": "right-superior-pulmonary-vein",
-    "vertices": 21
+    "vertices": 24
    }
   ],
   "moderator-band": [
@@ -2794,10 +2755,6 @@
    {
     "id": "septal-band",
     "vertices": 316
-   },
-   {
-    "id": "lv-papillary-muscle-a",
-    "vertices": 117
    }
   ],
   "septal-band": [
@@ -2833,7 +2790,7 @@
   "supraventricular-crest": [
    {
     "id": "interventricular-septum",
-    "vertices": 392
+    "vertices": 389
    },
    {
     "id": "septal-band",
@@ -2844,20 +2801,16 @@
     "vertices": 181
    },
    {
-    "id": "aortic-cusp-a",
-    "vertices": 169
-   },
-   {
     "id": "right-ventricle",
-    "vertices": 107
+    "vertices": 114
    },
    {
     "id": "pulmonary-trunk",
-    "vertices": 105
+    "vertices": 101
    },
    {
     "id": "ascending-aorta",
-    "vertices": 79
+    "vertices": 78
    },
    {
     "id": "left-ventricle",
@@ -2869,29 +2822,21 @@
    },
    {
     "id": "epicardial-fat",
-    "vertices": 27
-   },
-   {
-    "id": "aortic-annulus",
-    "vertices": 15
+    "vertices": 30
    }
   ],
   "rv-trabeculae": [
    {
     "id": "right-ventricle",
-    "vertices": 5522
+    "vertices": 5541
    },
    {
     "id": "interventricular-septum",
-    "vertices": 4553
+    "vertices": 4615
    },
    {
     "id": "rv-posterior-papillary-muscle",
-    "vertices": 1718
-   },
-   {
-    "id": "lv-papillary-muscle-a",
-    "vertices": 1569
+    "vertices": 1711
    },
    {
     "id": "rv-anterior-papillary-muscle",
@@ -2910,10 +2855,6 @@
     "vertices": 401
    },
    {
-    "id": "epicardial-fat",
-    "vertices": 131
-   },
-   {
     "id": "rv-septal-papillary-muscle",
     "vertices": 121
    },
@@ -2922,30 +2863,34 @@
     "vertices": 118
    },
    {
-    "id": "pda-septal-branches",
-    "vertices": 56
+    "id": "epicardial-fat",
+    "vertices": 94
    },
    {
-    "id": "right-marginal-vein",
-    "vertices": 20
+    "id": "pda-septal-branches",
+    "vertices": 53
+   },
+   {
+    "id": "lad-right-ventricular-branches",
+    "vertices": 17
    }
   ],
   "la-pectinate-muscles": [
    {
     "id": "left-atrium",
-    "vertices": 5219
+    "vertices": 5031
    },
    {
     "id": "left-main-coronary-artery",
-    "vertices": 105
+    "vertices": 102
    },
    {
     "id": "epicardial-fat",
-    "vertices": 63
+    "vertices": 89
    },
    {
     "id": "circumflex-artery",
-    "vertices": 27
+    "vertices": 28
    }
   ],
   "foramen-ovale-valve": [
@@ -2955,19 +2900,19 @@
    },
    {
     "id": "left-atrium",
-    "vertices": 1173
-   },
-   {
-    "id": "right-atrium",
-    "vertices": 452
+    "vertices": 443
    },
    {
     "id": "fossa-ovalis",
-    "vertices": 195
+    "vertices": 261
    },
    {
     "id": "internodal-pathways",
-    "vertices": 118
+    "vertices": 130
+   },
+   {
+    "id": "right-atrium",
+    "vertices": 95
    }
   ],
   "lv-trabeculae": [
@@ -2980,16 +2925,16 @@
     "vertices": 6413
    },
    {
+    "id": "lv-papillary-muscle-a",
+    "vertices": 2423
+   },
+   {
     "id": "purkinje-fibres",
     "vertices": 1895
    },
    {
-    "id": "lv-papillary-muscle-a",
-    "vertices": 1435
-   },
-   {
     "id": "lv-papillary-muscle-b",
-    "vertices": 1023
+    "vertices": 1135
    },
    {
     "id": "left-bundle-branch",
@@ -2997,273 +2942,233 @@
    },
    {
     "id": "epicardial-fat",
-    "vertices": 181
-   },
-   {
-    "id": "left-anterior-descending-artery",
-    "vertices": 79
+    "vertices": 178
    },
    {
     "id": "right-ventricle",
-    "vertices": 75
+    "vertices": 87
+   },
+   {
+    "id": "left-anterior-descending-artery",
+    "vertices": 72
    },
    {
     "id": "left-atrium",
-    "vertices": 66
+    "vertices": 65
    }
   ],
   "mitral-chordae-tendineae": [
    {
     "id": "mitral-posterior-leaflet",
-    "vertices": 1200
+    "vertices": 294
    },
    {
     "id": "mitral-anterior-leaflet",
-    "vertices": 1093
+    "vertices": 273
    },
    {
     "id": "lv-papillary-muscle-b",
-    "vertices": 463
+    "vertices": 114
    },
    {
     "id": "lv-papillary-muscle-a",
-    "vertices": 436
-   },
-   {
-    "id": "left-ventricle",
-    "vertices": 382
-   },
-   {
-    "id": "mitral-annulus",
-    "vertices": 24
+    "vertices": 85
    }
   ],
   "tricuspid-chordae-tendineae": [
    {
-    "id": "tricuspid-anterior-leaflet",
-    "vertices": 1063
-   },
-   {
     "id": "tricuspid-septal-leaflet",
-    "vertices": 714
+    "vertices": 390
    },
    {
     "id": "tricuspid-posterior-leaflet",
-    "vertices": 672
+    "vertices": 309
+   },
+   {
+    "id": "tricuspid-anterior-leaflet",
+    "vertices": 252
    },
    {
     "id": "rv-septal-papillary-muscle",
-    "vertices": 392
-   },
-   {
-    "id": "right-ventricle",
-    "vertices": 359
-   },
-   {
-    "id": "interventricular-septum",
-    "vertices": 246
-   },
-   {
-    "id": "rv-anterior-papillary-muscle",
-    "vertices": 219
+    "vertices": 110
    },
    {
     "id": "rv-posterior-papillary-muscle",
-    "vertices": 171
+    "vertices": 81
    },
    {
-    "id": "coronary-sinus",
-    "vertices": 135
-   },
-   {
-    "id": "tricuspid-annulus",
-    "vertices": 53
-   },
-   {
-    "id": "right-bundle-branch",
-    "vertices": 36
+    "id": "rv-anterior-papillary-muscle",
+    "vertices": 80
    }
   ],
   "aortic-nodules": [
    {
-    "id": "aortic-cusp-b",
-    "vertices": 725
-   },
-   {
     "id": "aortic-cusp-a",
-    "vertices": 373
+    "vertices": 266
    },
    {
     "id": "aortic-cusp-c",
-    "vertices": 220
+    "vertices": 264
+   },
+   {
+    "id": "aortic-cusp-b",
+    "vertices": 263
    }
   ],
   "pulmonary-nodules": [
    {
     "id": "pulmonary-cusp-a",
-    "vertices": 660
-   },
-   {
-    "id": "pulmonary-cusp-c",
-    "vertices": 424
+    "vertices": 254
    },
    {
     "id": "pulmonary-cusp-b",
-    "vertices": 378
+    "vertices": 251
    },
    {
-    "id": "parietal-serous-pericardium",
-    "vertices": 135
+    "id": "pulmonary-cusp-c",
+    "vertices": 250
    }
   ],
   "mitral-annulus": [
    {
     "id": "left-ventricle",
-    "vertices": 713
+    "vertices": 1452
    },
    {
     "id": "mitral-anterior-leaflet",
-    "vertices": 517
+    "vertices": 1125
    },
    {
     "id": "mitral-posterior-leaflet",
-    "vertices": 457
+    "vertices": 1111
    },
    {
     "id": "left-atrium",
-    "vertices": 387
-   },
-   {
-    "id": "intervalvular-fibrosa",
-    "vertices": 106
-   },
-   {
-    "id": "left-inferior-pulmonary-vein",
-    "vertices": 52
-   },
-   {
-    "id": "left-fibrous-trigone",
-    "vertices": 32
+    "vertices": 331
    },
    {
     "id": "interventricular-septum",
-    "vertices": 22
+    "vertices": 247
+   },
+   {
+    "id": "intervalvular-fibrosa",
+    "vertices": 224
+   },
+   {
+    "id": "left-fibrous-trigone",
+    "vertices": 81
+   },
+   {
+    "id": "left-inferior-pulmonary-vein",
+    "vertices": 67
    }
   ],
   "tricuspid-annulus": [
    {
-    "id": "tricuspid-anterior-leaflet",
-    "vertices": 530
+    "id": "right-ventricle",
+    "vertices": 1574
    },
    {
-    "id": "right-ventricle",
-    "vertices": 510
+    "id": "tricuspid-anterior-leaflet",
+    "vertices": 1188
    },
    {
     "id": "tricuspid-septal-leaflet",
-    "vertices": 310
+    "vertices": 750
    },
    {
     "id": "tricuspid-posterior-leaflet",
-    "vertices": 167
+    "vertices": 570
    },
    {
     "id": "right-atrium",
-    "vertices": 100
+    "vertices": 503
+   },
+   {
+    "id": "coronary-sinus",
+    "vertices": 116
    },
    {
     "id": "interventricular-septum",
-    "vertices": 18
+    "vertices": 36
    }
   ],
   "aortic-annulus": [
    {
-    "id": "ascending-aorta",
-    "vertices": 1185
-   },
-   {
     "id": "aortic-cusp-a",
-    "vertices": 1126
+    "vertices": 990
    },
    {
     "id": "aortic-cusp-c",
-    "vertices": 1012
+    "vertices": 989
    },
    {
     "id": "aortic-cusp-b",
-    "vertices": 965
+    "vertices": 988
    },
    {
     "id": "interventricular-septum",
-    "vertices": 679
+    "vertices": 585
+   },
+   {
+    "id": "ascending-aorta",
+    "vertices": 442
    },
    {
     "id": "left-ventricle",
-    "vertices": 196
+    "vertices": 152
    },
    {
     "id": "pulmonary-trunk",
-    "vertices": 153
-   },
-   {
-    "id": "left-atrium",
-    "vertices": 90
-   },
-   {
-    "id": "conus-tendon",
-    "vertices": 82
-   },
-   {
-    "id": "supraventricular-crest",
-    "vertices": 51
-   },
-   {
-    "id": "right-ventricle",
-    "vertices": 33
-   },
-   {
-    "id": "epicardial-fat",
-    "vertices": 23
+    "vertices": 102
    },
    {
     "id": "right-fibrous-trigone",
-    "vertices": 23
+    "vertices": 83
+   },
+   {
+    "id": "supraventricular-crest",
+    "vertices": 40
+   },
+   {
+    "id": "left-atrium",
+    "vertices": 29
+   },
+   {
+    "id": "conus-tendon",
+    "vertices": 19
    }
   ],
   "pulmonary-annulus": [
    {
-    "id": "pulmonary-cusp-a",
-    "vertices": 1375
-   },
-   {
-    "id": "pulmonary-trunk",
-    "vertices": 1177
-   },
-   {
     "id": "pulmonary-cusp-b",
-    "vertices": 1105
+    "vertices": 986
    },
    {
     "id": "pulmonary-cusp-c",
-    "vertices": 1080
+    "vertices": 986
+   },
+   {
+    "id": "pulmonary-cusp-a",
+    "vertices": 968
+   },
+   {
+    "id": "pulmonary-trunk",
+    "vertices": 387
    },
    {
     "id": "right-ventricle",
-    "vertices": 819
+    "vertices": 297
    },
    {
     "id": "interventricular-septum",
-    "vertices": 253
-   },
-   {
-    "id": "epicardial-fat",
-    "vertices": 90
+    "vertices": 138
    }
   ],
   "right-fibrous-trigone": [
    {
     "id": "left-atrium",
-    "vertices": 238
+    "vertices": 242
    },
    {
     "id": "left-ventricle",
@@ -3275,11 +3180,15 @@
    },
    {
     "id": "aortic-cusp-c",
-    "vertices": 73
+    "vertices": 63
    },
    {
     "id": "bundle-of-his",
     "vertices": 48
+   },
+   {
+    "id": "aortic-annulus",
+    "vertices": 36
    },
    {
     "id": "intervalvular-fibrosa",
@@ -3287,7 +3196,7 @@
    },
    {
     "id": "tendon-of-todaro",
-    "vertices": 15
+    "vertices": 17
    }
   ],
   "left-fibrous-trigone": [
@@ -3301,15 +3210,15 @@
    },
    {
     "id": "left-atrium",
-    "vertices": 248
+    "vertices": 229
    },
    {
     "id": "mitral-annulus",
-    "vertices": 170
+    "vertices": 145
    },
    {
     "id": "mitral-anterior-leaflet",
-    "vertices": 88
+    "vertices": 113
    }
   ],
   "intervalvular-fibrosa": [
@@ -3323,19 +3232,15 @@
    },
    {
     "id": "mitral-annulus",
-    "vertices": 404
+    "vertices": 417
    },
    {
     "id": "mitral-anterior-leaflet",
-    "vertices": 264
-   },
-   {
-    "id": "aortic-cusp-c",
-    "vertices": 161
+    "vertices": 301
    },
    {
     "id": "left-atrium",
-    "vertices": 138
+    "vertices": 63
    },
    {
     "id": "right-fibrous-trigone",
@@ -3352,16 +3257,8 @@
     "vertices": 119
    },
    {
-    "id": "aortic-cusp-a",
-    "vertices": 112
-   },
-   {
-    "id": "pulmonary-cusp-b",
-    "vertices": 89
-   },
-   {
     "id": "aortic-annulus",
-    "vertices": 62
+    "vertices": 18
    }
   ],
   "membranous-septum": [
@@ -3377,23 +3274,23 @@
   "sa-node": [
    {
     "id": "crista-terminalis",
-    "vertices": 640
+    "vertices": 672
    },
    {
     "id": "superior-vena-cava",
-    "vertices": 336
+    "vertices": 350
    },
    {
     "id": "right-atrium",
-    "vertices": 307
+    "vertices": 304
    },
    {
     "id": "internodal-pathways",
-    "vertices": 149
+    "vertices": 156
    },
    {
     "id": "ra-pectinate-muscles",
-    "vertices": 90
+    "vertices": 100
    },
    {
     "id": "sinoatrial-nodal-artery",
@@ -3403,81 +3300,85 @@
   "internodal-pathways": [
    {
     "id": "right-atrium",
-    "vertices": 2780
+    "vertices": 2809
    },
    {
     "id": "ra-pectinate-muscles",
-    "vertices": 497
+    "vertices": 524
    },
    {
     "id": "interatrial-septum",
-    "vertices": 407
-   },
-   {
-    "id": "left-atrium",
-    "vertices": 370
+    "vertices": 424
    },
    {
     "id": "superior-vena-cava",
-    "vertices": 358
+    "vertices": 379
    },
    {
     "id": "crista-terminalis",
-    "vertices": 286
+    "vertices": 314
+   },
+   {
+    "id": "left-atrium",
+    "vertices": 313
    },
    {
     "id": "foramen-ovale-valve",
-    "vertices": 126
+    "vertices": 127
    },
    {
     "id": "sa-node",
-    "vertices": 97
+    "vertices": 104
    },
    {
     "id": "inferior-vena-cava",
-    "vertices": 71
+    "vertices": 76
    },
    {
     "id": "coronary-sinus",
-    "vertices": 64
+    "vertices": 69
    },
    {
     "id": "limbus-fossae-ovalis",
-    "vertices": 48
+    "vertices": 51
+   },
+   {
+    "id": "right-ventricle",
+    "vertices": 39
    },
    {
     "id": "fossa-ovalis",
-    "vertices": 34
+    "vertices": 38
    },
    {
     "id": "ascending-aorta",
-    "vertices": 27
+    "vertices": 34
+   },
+   {
+    "id": "av-node",
+    "vertices": 30
+   },
+   {
+    "id": "bundle-of-his",
+    "vertices": 26
    },
    {
     "id": "atrioventricular-nodal-artery",
     "vertices": 25
    },
    {
-    "id": "av-node",
-    "vertices": 24
-   },
-   {
-    "id": "bundle-of-his",
-    "vertices": 24
-   },
-   {
-    "id": "right-ventricle",
-    "vertices": 18
+    "id": "tendon-of-todaro",
+    "vertices": 22
    }
   ],
   "av-node": [
    {
     "id": "bundle-of-his",
-    "vertices": 243
+    "vertices": 252
    },
    {
     "id": "left-atrium",
-    "vertices": 184
+    "vertices": 183
    },
    {
     "id": "interatrial-septum",
@@ -3485,41 +3386,41 @@
    },
    {
     "id": "internodal-pathways",
-    "vertices": 70
+    "vertices": 72
    },
    {
     "id": "atrioventricular-nodal-artery",
-    "vertices": 52
+    "vertices": 54
    },
    {
     "id": "right-atrium",
-    "vertices": 34
+    "vertices": 27
    }
   ],
   "bundle-of-his": [
    {
     "id": "left-atrium",
-    "vertices": 192
+    "vertices": 187
    },
    {
     "id": "interatrial-septum",
-    "vertices": 170
-   },
-   {
-    "id": "right-fibrous-trigone",
-    "vertices": 85
+    "vertices": 172
    },
    {
     "id": "av-node",
-    "vertices": 84
+    "vertices": 87
+   },
+   {
+    "id": "right-fibrous-trigone",
+    "vertices": 86
    },
    {
     "id": "left-ventricle",
-    "vertices": 58
+    "vertices": 62
    },
    {
     "id": "interventricular-septum",
-    "vertices": 58
+    "vertices": 57
    },
    {
     "id": "tendon-of-todaro",
@@ -3527,11 +3428,11 @@
    },
    {
     "id": "atrioventricular-nodal-artery",
-    "vertices": 31
+    "vertices": 30
    },
    {
     "id": "internodal-pathways",
-    "vertices": 26
+    "vertices": 27
    }
   ],
   "left-bundle-branch": [
@@ -3549,15 +3450,15 @@
    },
    {
     "id": "lv-papillary-muscle-a",
-    "vertices": 158
-   },
-   {
-    "id": "lv-papillary-muscle-b",
-    "vertices": 79
+    "vertices": 142
    },
    {
     "id": "membranous-septum",
     "vertices": 67
+   },
+   {
+    "id": "lv-papillary-muscle-b",
+    "vertices": 65
    },
    {
     "id": "purkinje-fibres",
@@ -3567,7 +3468,7 @@
   "right-bundle-branch": [
    {
     "id": "interventricular-septum",
-    "vertices": 1403
+    "vertices": 1414
    },
    {
     "id": "moderator-band",
@@ -3588,10 +3489,6 @@
    {
     "id": "purkinje-fibres",
     "vertices": 45
-   },
-   {
-    "id": "tricuspid-chordae-tendineae",
-    "vertices": 38
    }
   ],
   "purkinje-fibres": [
@@ -3616,16 +3513,16 @@
     "vertices": 1444
    },
    {
-    "id": "lv-papillary-muscle-a",
-    "vertices": 703
-   },
-   {
     "id": "moderator-band",
     "vertices": 400
    },
    {
     "id": "rv-anterior-papillary-muscle",
     "vertices": 246
+   },
+   {
+    "id": "lv-papillary-muscle-a",
+    "vertices": 245
    },
    {
     "id": "rv-posterior-papillary-muscle",
@@ -3637,7 +3534,7 @@
    },
    {
     "id": "lv-papillary-muscle-b",
-    "vertices": 66
+    "vertices": 64
    },
    {
     "id": "right-bundle-branch",
@@ -3651,57 +3548,57 @@
   "fibrous-pericardium": [
    {
     "id": "parietal-serous-pericardium",
-    "vertices": 1935
+    "vertices": 2139
    },
    {
     "id": "right-pulmonary-artery",
-    "vertices": 135
+    "vertices": 147
    },
    {
     "id": "superior-vena-cava",
     "vertices": 69
    },
    {
-    "id": "aortic-arch",
-    "vertices": 46
-   },
-   {
-    "id": "ascending-aorta",
-    "vertices": 37
-   },
-   {
     "id": "descending-aorta",
-    "vertices": 34
+    "vertices": 35
    },
    {
     "id": "inferior-vena-cava",
     "vertices": 33
    },
    {
+    "id": "aortic-arch",
+    "vertices": 32
+   },
+   {
+    "id": "ascending-aorta",
+    "vertices": 30
+   },
+   {
     "id": "pulmonary-trunk",
-    "vertices": 21
+    "vertices": 20
    },
    {
     "id": "left-pulmonary-artery",
-    "vertices": 18
+    "vertices": 17
    }
   ],
   "parietal-serous-pericardium": [
    {
     "id": "fibrous-pericardium",
-    "vertices": 2657
-   },
-   {
-    "id": "superior-vena-cava",
-    "vertices": 70
+    "vertices": 2795
    },
    {
     "id": "right-pulmonary-artery",
-    "vertices": 67
+    "vertices": 74
+   },
+   {
+    "id": "superior-vena-cava",
+    "vertices": 71
    },
    {
     "id": "ascending-aorta",
-    "vertices": 47
+    "vertices": 45
    },
    {
     "id": "descending-aorta",
@@ -3712,31 +3609,31 @@
     "vertices": 30
    },
    {
-    "id": "aortic-arch",
-    "vertices": 25
-   },
-   {
     "id": "pulmonary-trunk",
-    "vertices": 23
+    "vertices": 22
    },
    {
     "id": "left-superior-pulmonary-vein",
     "vertices": 21
    },
    {
+    "id": "aortic-arch",
+    "vertices": 20
+   },
+   {
     "id": "right-superior-pulmonary-vein",
     "vertices": 20
    },
    {
-    "id": "left-pulmonary-artery",
-    "vertices": 16
+    "id": "great-cardiac-vein",
+    "vertices": 18
    },
    {
     "id": "left-inferior-pulmonary-vein",
     "vertices": 16
    },
    {
-    "id": "great-cardiac-vein",
+    "id": "left-pulmonary-artery",
     "vertices": 15
    },
    {

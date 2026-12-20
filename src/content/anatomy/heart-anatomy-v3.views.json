@@ -1,275 +1,271 @@
 {
  "method": "Visible pixels of each inner structure in each opened view, 1440 x 900 window (tools/heart-anatomy-v3/explorer/views.mjs).",
- "model": "1faf10c091df480d183e5781a85f55db3d3c6b464fc89ac4d14ebd001e6afddc",
+ "model": "c9404af68971f66a65c41df57d4d9e3eac25e726e22eb1b4fb00d0765cff787e",
  "views": {
   "interventricular-septum": {
-   "inside-right-atrium": 2,
-   "inside-right-ventricle": 15375,
-   "inside-left-atrium": 3859,
-   "inside-left-ventricle": 24234,
-   "four-chamber": 4085,
-   "short-axis": 7809,
-   "valve-plane": 603
+   "inside-right-atrium": 4899,
+   "inside-right-ventricle": 38811,
+   "inside-left-atrium": 9916,
+   "inside-left-ventricle": 52070,
+   "four-chamber": 11859,
+   "short-axis": 9619,
+   "valve-plane": 4537
   },
   "interatrial-septum": {
-   "inside-right-atrium": 7950,
-   "inside-right-ventricle": 1711,
-   "inside-left-atrium": 9539,
-   "inside-left-ventricle": 4124,
-   "four-chamber": 295,
-   "valve-plane": 460
+   "inside-right-atrium": 13434,
+   "inside-right-ventricle": 2719,
+   "inside-left-atrium": 15912,
+   "inside-left-ventricle": 9055,
+   "four-chamber": 619,
+   "valve-plane": 330
   },
   "rv-anterior-papillary-muscle": {
-   "four-chamber": 1681,
-   "short-axis": 6613,
-   "valve-plane": 971
+   "four-chamber": 5792,
+   "short-axis": 10721,
+   "valve-plane": 3929
   },
   "rv-posterior-papillary-muscle": {
-   "inside-right-ventricle": 2284,
-   "four-chamber": 2253,
-   "short-axis": 2942,
-   "valve-plane": 782
+   "inside-right-ventricle": 4607,
+   "four-chamber": 7064,
+   "short-axis": 3341,
+   "valve-plane": 1344
   },
   "rv-septal-papillary-muscle": {
-   "inside-right-ventricle": 3115
+   "inside-right-atrium": 287,
+   "inside-right-ventricle": 6617,
+   "short-axis": 1
   },
   "lv-papillary-muscle-a": {
-   "inside-right-ventricle": 1450,
-   "inside-left-atrium": 2110,
-   "inside-left-ventricle": 14102,
-   "four-chamber": 1018,
-   "short-axis": 4572,
-   "valve-plane": 361
+   "inside-left-atrium": 4631,
+   "inside-left-ventricle": 28650,
+   "four-chamber": 1100,
+   "short-axis": 13760,
+   "valve-plane": 4450
   },
   "lv-papillary-muscle-b": {
-   "inside-right-ventricle": 1393,
-   "inside-left-atrium": 163,
-   "four-chamber": 2213,
-   "short-axis": 4096,
-   "valve-plane": 641
+   "inside-right-ventricle": 3,
+   "inside-left-atrium": 344,
+   "four-chamber": 3935,
+   "short-axis": 4294,
+   "valve-plane": 3857
   },
   "tricuspid-anterior-leaflet": {
-   "inside-right-atrium": 1956,
-   "inside-right-ventricle": 2053,
-   "four-chamber": 416,
-   "valve-plane": 1560
+   "inside-right-atrium": 1944,
+   "inside-right-ventricle": 4897,
+   "four-chamber": 1515,
+   "valve-plane": 6653
   },
   "tricuspid-posterior-leaflet": {
-   "inside-right-atrium": 655,
-   "inside-right-ventricle": 398,
-   "four-chamber": 275,
-   "valve-plane": 1291
+   "inside-right-atrium": 1456,
+   "inside-right-ventricle": 419,
+   "four-chamber": 985,
+   "valve-plane": 2378
   },
   "tricuspid-septal-leaflet": {
-   "inside-right-atrium": 1552,
-   "inside-right-ventricle": 457,
-   "four-chamber": 500,
-   "valve-plane": 336
+   "inside-right-atrium": 3856,
+   "inside-right-ventricle": 925,
+   "four-chamber": 218,
+   "valve-plane": 1512
   },
   "mitral-anterior-leaflet": {
-   "inside-left-atrium": 3738,
-   "inside-left-ventricle": 1484,
-   "four-chamber": 687,
-   "valve-plane": 1576
+   "inside-left-atrium": 11205,
+   "inside-left-ventricle": 3232,
+   "four-chamber": 581,
+   "valve-plane": 4524
   },
   "mitral-posterior-leaflet": {
-   "inside-left-atrium": 930,
-   "inside-left-ventricle": 1566,
-   "four-chamber": 515,
-   "valve-plane": 3286
+   "inside-left-atrium": 2022,
+   "inside-left-ventricle": 872,
+   "four-chamber": 3692,
+   "valve-plane": 7076
   },
   "aortic-cusp-a": {
-   "inside-left-ventricle": 900,
-   "valve-plane": 98
+   "inside-left-ventricle": 1602,
+   "valve-plane": 90
   },
-  "aortic-cusp-b": {
-   "inside-left-ventricle": 375,
-   "valve-plane": 303
-  },
+  "aortic-cusp-b": {},
   "aortic-cusp-c": {
-   "inside-left-ventricle": 652,
-   "valve-plane": 32
+   "inside-left-ventricle": 166
   },
   "pulmonary-cusp-a": {
-   "inside-right-ventricle": 1574,
-   "valve-plane": 2078
+   "inside-right-ventricle": 1111,
+   "valve-plane": 2131
   },
   "pulmonary-cusp-b": {
-   "inside-right-ventricle": 2232,
-   "short-axis": 1710,
-   "valve-plane": 306
+   "inside-right-ventricle": 947,
+   "short-axis": 2114,
+   "valve-plane": 144
   },
   "pulmonary-cusp-c": {
-   "inside-right-ventricle": 96,
-   "valve-plane": 1167
+   "inside-right-ventricle": 1503,
+   "valve-plane": 1698
   },
   "crista-terminalis": {
-   "inside-right-ventricle": 22,
-   "four-chamber": 508,
-   "valve-plane": 342
+   "inside-right-atrium": 2,
+   "four-chamber": 1192,
+   "valve-plane": 616
   },
   "ra-pectinate-muscles": {
-   "inside-right-atrium": 1261,
-   "inside-right-ventricle": 249,
-   "four-chamber": 76,
-   "valve-plane": 17
+   "inside-right-atrium": 2382,
+   "inside-right-ventricle": 476,
+   "four-chamber": 172,
+   "valve-plane": 6
   },
   "fossa-ovalis": {
-   "inside-right-atrium": 1227,
-   "inside-right-ventricle": 2
+   "inside-right-atrium": 2009
   },
   "limbus-fossae-ovalis": {
-   "inside-right-atrium": 1460,
-   "inside-right-ventricle": 481
+   "inside-right-atrium": 2560,
+   "inside-right-ventricle": 133
   },
   "eustachian-valve": {
-   "four-chamber": 303,
-   "valve-plane": 500
+   "four-chamber": 932,
+   "valve-plane": 1013
   },
   "thebesian-valve": {
-   "inside-right-atrium": 46,
-   "four-chamber": 10,
-   "valve-plane": 51
+   "inside-right-atrium": 74,
+   "four-chamber": 23,
+   "valve-plane": 84
   },
   "tendon-of-todaro": {
-   "inside-right-atrium": 45,
-   "four-chamber": 1,
-   "valve-plane": 81
+   "inside-right-atrium": 74,
+   "valve-plane": 138
   },
   "intervenous-tubercle": {
-   "inside-right-atrium": 778,
-   "inside-right-ventricle": 505,
-   "four-chamber": 42
+   "inside-right-atrium": 1342,
+   "inside-right-ventricle": 720
   },
   "moderator-band": {
-   "inside-right-ventricle": 356,
-   "four-chamber": 591,
-   "short-axis": 738,
-   "valve-plane": 204
+   "inside-right-ventricle": 700,
+   "four-chamber": 1825,
+   "short-axis": 1147,
+   "valve-plane": 466
   },
   "septal-band": {
-   "inside-right-ventricle": 1858,
-   "four-chamber": 2,
-   "short-axis": 5
+   "inside-right-ventricle": 3856,
+   "four-chamber": 1,
+   "short-axis": 3
   },
   "supraventricular-crest": {
-   "inside-right-ventricle": 1689
+   "inside-right-ventricle": 3764,
+   "valve-plane": 32
   },
   "rv-trabeculae": {
-   "inside-right-ventricle": 3361,
-   "four-chamber": 1437,
-   "short-axis": 5730,
-   "valve-plane": 428
+   "inside-right-atrium": 438,
+   "inside-right-ventricle": 8092,
+   "four-chamber": 4587,
+   "short-axis": 8547,
+   "valve-plane": 2901
   },
   "la-pectinate-muscles": {
-   "inside-left-ventricle": 170,
-   "valve-plane": 69
+   "inside-left-ventricle": 207
   },
   "foramen-ovale-valve": {
-   "inside-left-atrium": 2064,
-   "inside-left-ventricle": 1103
+   "inside-left-atrium": 3785,
+   "inside-left-ventricle": 1606
   },
   "lv-trabeculae": {
-   "inside-right-ventricle": 101,
-   "inside-left-ventricle": 523,
-   "four-chamber": 1350,
-   "short-axis": 4704,
-   "valve-plane": 290
+   "inside-right-ventricle": 22,
+   "inside-left-ventricle": 476,
+   "four-chamber": 3271,
+   "short-axis": 5569,
+   "valve-plane": 1888
   },
   "mitral-chordae-tendineae": {
-   "inside-left-atrium": 2889,
-   "inside-left-ventricle": 3269,
-   "four-chamber": 2528,
-   "valve-plane": 670
+   "inside-left-atrium": 3863,
+   "inside-left-ventricle": 3284,
+   "four-chamber": 3303,
+   "valve-plane": 1621
   },
   "tricuspid-chordae-tendineae": {
-   "inside-right-atrium": 3,
-   "inside-right-ventricle": 5037,
-   "four-chamber": 2654,
-   "short-axis": 548,
-   "valve-plane": 889
+   "inside-right-atrium": 5354,
+   "inside-right-ventricle": 7178,
+   "four-chamber": 4852,
+   "short-axis": 498,
+   "valve-plane": 1967
   },
   "aortic-nodules": {},
   "pulmonary-nodules": {
-   "inside-right-ventricle": 19,
-   "valve-plane": 1
+   "inside-right-ventricle": 23,
+   "valve-plane": 57
   },
   "mitral-annulus": {
-   "inside-left-atrium": 340,
-   "inside-left-ventricle": 116,
-   "four-chamber": 8,
-   "valve-plane": 333
+   "inside-left-atrium": 963,
+   "inside-left-ventricle": 314,
+   "four-chamber": 426,
+   "valve-plane": 663
   },
   "tricuspid-annulus": {
-   "inside-right-atrium": 720,
-   "inside-right-ventricle": 2,
-   "four-chamber": 66,
-   "valve-plane": 423
+   "inside-right-atrium": 543,
+   "inside-right-ventricle": 5,
+   "four-chamber": 135,
+   "valve-plane": 263
   },
   "aortic-annulus": {
-   "inside-left-ventricle": 4,
-   "valve-plane": 17
+   "inside-left-ventricle": 266,
+   "valve-plane": 19
   },
   "pulmonary-annulus": {
-   "inside-right-ventricle": 222,
-   "valve-plane": 15
+   "inside-right-ventricle": 41,
+   "short-axis": 530,
+   "valve-plane": 95
   },
   "right-fibrous-trigone": {
-   "inside-left-ventricle": 157
+   "inside-left-ventricle": 154
   },
   "left-fibrous-trigone": {
-   "inside-left-ventricle": 146
+   "inside-left-ventricle": 183
   },
   "intervalvular-fibrosa": {
-   "inside-left-ventricle": 6
+   "inside-left-atrium": 61,
+   "inside-left-ventricle": 67
   },
   "conus-tendon": {
-   "inside-right-ventricle": 113,
-   "inside-left-ventricle": 17,
-   "valve-plane": 36
+   "inside-right-ventricle": 397,
+   "inside-left-ventricle": 69,
+   "valve-plane": 184
   },
   "membranous-septum": {
-   "inside-left-ventricle": 628,
-   "valve-plane": 76
+   "inside-left-ventricle": 2003,
+   "valve-plane": 329
   },
   "sa-node": {},
   "internodal-pathways": {
-   "inside-right-atrium": 689,
-   "inside-right-ventricle": 71,
-   "inside-left-atrium": 74,
-   "inside-left-ventricle": 51,
-   "four-chamber": 77,
-   "valve-plane": 272
+   "inside-right-atrium": 1144,
+   "inside-right-ventricle": 155,
+   "inside-left-atrium": 136,
+   "inside-left-ventricle": 77,
+   "four-chamber": 182,
+   "valve-plane": 685
   },
   "av-node": {
-   "inside-left-atrium": 18,
-   "inside-left-ventricle": 7
+   "inside-left-atrium": 33,
+   "inside-left-ventricle": 12
   },
   "bundle-of-his": {
-   "inside-left-atrium": 76,
-   "inside-left-ventricle": 99,
-   "four-chamber": 2,
-   "valve-plane": 21
+   "inside-left-atrium": 152,
+   "inside-left-ventricle": 446,
+   "valve-plane": 91
   },
   "left-bundle-branch": {
-   "inside-left-atrium": 200,
-   "inside-left-ventricle": 777,
-   "four-chamber": 173,
-   "short-axis": 512,
-   "valve-plane": 13
+   "inside-left-atrium": 490,
+   "inside-left-ventricle": 1747,
+   "four-chamber": 434,
+   "short-axis": 805,
+   "valve-plane": 312
   },
   "right-bundle-branch": {
-   "inside-right-ventricle": 165,
-   "four-chamber": 35,
-   "short-axis": 53,
-   "valve-plane": 2
+   "inside-right-atrium": 157,
+   "inside-right-ventricle": 416,
+   "four-chamber": 97,
+   "short-axis": 69
   },
   "purkinje-fibres": {
-   "inside-right-ventricle": 51,
-   "inside-left-ventricle": 83,
-   "four-chamber": 165,
-   "short-axis": 546,
-   "valve-plane": 16
+   "inside-right-ventricle": 151,
+   "inside-left-ventricle": 127,
+   "four-chamber": 354,
+   "short-axis": 684,
+   "valve-plane": 153
   }
  }
 }

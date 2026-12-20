@@ -4,7 +4,7 @@
 # Writes src/content/anatomy/heart-anatomy-v3.contacts.json. The UI treats contacts as mutual (see content.ts).
 import os
 ROOT=os.path.abspath(os.path.join(os.path.dirname(__file__),"..","..",".."))
-import bpy, json, numpy as np
+import bpy, json, hashlib, numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
@@ -12,6 +12,11 @@ M=json.load(open(os.path.join(ROOT,"src/content/anatomy/heart-anatomy-v3.json"),
 ids=[s["id"] for s in M["structures"]]
 obs={o.name:o for o in bpy.data.objects if o.type=="MESH"}
 missing=[i for i in ids if i not in obs]; print("MISSING",missing)
+if missing:
+    raise ValueError(missing)
+asset=os.path.join(ROOT, "public", M["asset"]["url"].lstrip("/"))
+digest=hashlib.sha256(open(asset,"rb").read()).hexdigest()
+assert digest==M["asset"]["sha256"]
 V={};B={};T={}
 for i in ids:
     if i not in obs: continue
@@ -32,6 +37,6 @@ for a in V:
         n=sum(1 for x in cand if T[b].find_nearest(Vector(x),TH)[0] is not None)
         if n*scale>=15: res.append((b,int(n*scale)))
     res.sort(key=lambda r:-r[1]); out[a]=[{"id":b,"vertices":n} for b,n in res]
-json.dump({"method":"Structures whose surfaces come within 0.5 mm of each other in the exported model (05_refined.blend), with the number of vertices of the first structure that lie that close; at least 15. Measured geometry, not a textbook relation.","thresholdMm":0.5,"contacts":out},open(os.path.join(ROOT,"src/content/anatomy/heart-anatomy-v3.contacts.json"),"w",encoding="utf-8"),indent=1)
+json.dump({"model":digest, "method":f"Structures whose surfaces come within 0.5 mm of each other in {os.path.basename(bpy.data.filepath)}, with the number of vertices of the first structure that lie that close; at least 15. Measured geometry, not a textbook relation.","thresholdMm":0.5,"contacts":out},open(os.path.join(ROOT,"src/content/anatomy/heart-anatomy-v3.contacts.json"),"w",encoding="utf-8"),indent=1)
 print("LV",[r["id"] for r in out.get("left-ventricle",[])][:12])
 print("AO",[r["id"] for r in out.get("ascending-aorta",[])][:12])
