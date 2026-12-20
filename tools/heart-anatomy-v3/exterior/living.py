@@ -184,7 +184,8 @@ def arterial(name):
         patch[:,:,2] -= 1.6*np.sin(pi*s)*belly
         for j,h in [(0,1),(-1,-2)]:
             patch[:,j]=.96*patch[:,j]+.04*patch[:,h]
-        replace(keys[index],membrane(centre+patch@axes,.36-.20*s+.04*belly))
+        thickness = .82 if name=='pulmonary' else 1.
+        replace(keys[index],membrane(centre+patch@axes,thickness*(.36-.20*s+.04*belly)))
         node = tm.creation.icosphere(subdivisions=2)
         orient = unit(boundary(np.array([t[40]]))[0])
         node.vertices = centre + (node.vertices*[.69,.69,.87]+.47*orient+[0,0,5.08])@axes
@@ -197,4 +198,184 @@ av('mitral',['lv-papillary-muscle-a','lv-papillary-muscle-b'])
 av('tricuspid',['rv-'+s+'-papillary-muscle' for s in ['anterior','posterior','septal']])
 for valve in ('aortic','pulmonary'):
     arterial(valve)
+
+
+def raster(g, m, axis=2):
+    """Triangle crossings of parallel grid lines. Sum signed crossings for overlapping walls."""
+    order = np.roll(np.arange(3),2-axis)
+    shape = np.array(g.n)[order]
+    out = np.zeros(shape,np.int16)
+    for faces in np.array_split(m.faces,1+len(m.faces)//3000):
+        a,b,c = np.moveaxis(((m.vertices[faces]-g.lo)/g.h)[:,:,order],1,0)
+        lo = np.maximum(np.ceil(np.minimum(np.minimum(a,b),c)[:,:2]).astype(int),0)
+        hi = np.minimum(np.floor(np.maximum(np.maximum(a,b),c)[:,:2]).astype(int)+1,shape[:2])
+        size = np.maximum(0,hi-lo)
+        count = size.prod(1)
+        k = np.repeat(np.arange(len(a)),count)
+        off = np.arange(len(k))-(count.cumsum()-count)[k]
+        x,y = lo[k,0]+off//size[k,1],lo[k,1]+off%size[k,1]
+        u,w = b-a,c-a
+        dx,dy = x-a[k,0],y-a[k,1]
+        det = np.cross(u,w)[k,2]
+        with np.errstate(divide='ignore',invalid='ignore'):
+            r = (dx*w[k,1]-dy*w[k,0])/det
+            s = (dy*u[k,0]-dx*u[k,1])/det
+        ok = (r>=0)&(s>=0)&(r+s<=1)
+        j = k[ok]
+        z = np.ceil(a[j,2]+r[ok]*u[j,2]+s[ok]*w[j,2]).astype(int)
+        np.add.at(out,(x[ok],y[ok],z.clip(0,shape[2]-1)),-np.sign(det[ok]).astype(np.int16))
+    return (out.cumsum(2,dtype=np.int16)>0).transpose(np.argsort(order))
+
+
+def contour(g,field,budget,largest=True):
+    from skimage.measure import marching_cubes
+    v,f,_,_ = marching_cubes(field.astype('f'),.5,allow_degenerate=False)
+    m = tm.Trimesh(g.lo+v*g.h,f,process=False)
+    if largest:
+        m = max(m.split(only_watertight=False),key=lambda x:len(x.faces))
+    if len(m.faces)>budget:
+        original = m
+        m = original.simplify_quadric_decimation(face_count=budget)
+        if not m.is_watertight or not m.is_winding_consistent:
+            import manifold3d as mf
+            solid = mf.Manifold(mf.Mesh(np.array(original.vertices,dtype='f'),np.array(original.faces,dtype='uint32')))
+            assert solid.status()==mf.Error.NoError
+            lo,hi = 0.,1.
+            for _ in range(9):
+                tol = (lo+hi)/2
+                reduced = solid.simplify(tol)
+                if reduced.num_tri()>budget:
+                    lo = tol
+                else:
+                    hi = tol
+            out = solid.simplify(hi).to_mesh()
+            m = tm.Trimesh(out.vert_properties[:,:3],out.tri_verts,process=False)
+    if m.volume<0:
+        m.invert()
+    return m
+
+
+def blur(field,sigma):
+    return ndi.gaussian_filter(field.astype('f'),sigma)
+
+
+def papillary():
+    # D2 widened the foot against both sides of the septum. Limit its extent
+    # by the LV cast plus an overlap into the LV wall. Keep the chord insertions.
+    a,b = ['lv-papillary-muscle-'+s for s in 'ab']
+    g = F.Grid([5.017,-51.019,-51.033],[65,24,1],.38)
+    lv = raster(g,mesh('cavity-lv'))
+    muscle = raster(g,mesh(a))
+    limit = ndi.binary_dilation(lv,iterations=5)
+    rv = ndi.binary_dilation(raster(g,mesh('cavity-rv')),iterations=4)
+    keep = (muscle & limit & ~rv)
+    # Blend the lower lateral attachment toward the free wall.
+    def root(n,field,reach):
+        x,y,z = np.ogrid[tuple(slice(i) for i in g.n)]
+        envelope = ndi.maximum_filter1d(field,size=reach,axis=0,origin=(reach-1)//2)
+        wide = envelope & limit & ~rv & (y*g.h+g.lo[1] < (6 if n==b else -18))
+        muscle = np.maximum(blur(field,1),blur(wide,2.6))
+        smoothed = contour(g,muscle,7000)
+        replace(n,smoothed)
+    root(a,keep,19)
+    root(b,raster(g,mesh(b)),33)
+
+
+def reshape():
+    # Compress around the RA centre along the same LV long axis as ct/range.py.
+    # Use the same map on every ID, including the caval mouths, sinus and branches.
+    mv = V('mitral-annulus').mean(0)
+    wall = np.vstack([V('left-ventricle'),V('interventricular-septum')])
+    u = unit(wall[np.linalg.norm(wall-mv,axis=1).argmax()]-mv)
+    for k,p in d.items():
+        if not k.endswith('|v'):
+            continue
+        x,y,z = p.T.copy()
+        pole = p@u+14
+        weight = F.step(-x,4,27)*F.step(55-np.abs(z),0,21)
+        p -= (.21*pole*weight)[:,None]*u
+        p[:,2] -= .035*z*weight*F.step(-x,16,39)
+        # Raise the front wall of the pouch and scallop only the mobile margin.
+        a = F.step(x,-43,-28)*F.step(-x,4,12)*F.step(-y,15,34)*F.step(z,5,15)*F.step(43-z,0,9)
+        mid = 25+.28*(x+28)
+        lip = F.step(abs(z-mid),2,8)
+        p[:,1] -= a*(2.9-1.35*lip+.48*np.cos(.87*x))
+        p[:,2] += a*lip*np.sign(z-mid)*(1.35*np.sin(.88*x+.18*z)+.6)
+        # Descend earlier under the arch, easing the ligament down with the branch.
+        w = F.step(x,-6,12)*F.step(y,-5,29)*F.step(z,27,45)*F.step(69-z,0,11)
+        p[:,1] -= w*F.step(y,15,46)*5.2
+        p[:,2] -= w*4.3
+
+
+def atrium(n,budget):
+    # Reunite the hollow appendage and wall, suppressing isolated non-manifold
+    # slivers at the venous entries. Majority vote avoids open-edge ray streaks.
+    p = V(n)
+    g = F.Grid(p.min(0)-2.137,p.max(0)+2.203,.36)
+    a = mesh(n)
+    occupied = sum(raster(g,a,i).astype('B') for i in range(3))>=2
+    shell = contour(g,blur(occupied,1.18),budget)
+    source = cKDTree(a.triangles_center).query(shell.triangles_center)[1]
+    for flag in ('endocardial','septal'):
+        d[n+'|'+flag] = d[n+'|'+flag][source]
+    replace(n,shell)
+
+
+papillary()
+reshape()
+atrium('right-atrium',72000)
+atrium('left-atrium',58000)
+
+
+def close_seam():
+    # One double-backed border around the chip removed at the outflow in D2.
+    # Span the narrow strip with a minimum-cost polygon triangulation.
+    names = ['left-ventricle','right-ventricle','interventricular-septum']
+    wall = tm.util.concatenate([mesh(n) for n in names])
+    wall.merge_vertices()
+    border = wall.edges[tm.grouping.group_rows(wall.edges_sorted,require_count=1)]
+    next_id = dict(border)
+    ids = [border[0,0]]
+    for _ in range(len(border)-1):
+        ids.append(next_id[ids[-1]])
+    assert len(set(ids))==len(border) and next_id[ids[-1]]==ids[0]
+    p = wall.vertices[ids[::-1]]
+    size = len(p)
+    cost = np.zeros((size,size))
+    split = {}
+    existing = set(map(tuple,wall.edges_sorted))
+    ring = ids[::-1]
+    for length in range(2,size):
+        for i in range(size-length):
+            j = i+length
+            k = np.arange(i+1,j)
+            score = cost[i,k]+cost[k,j]+np.linalg.norm(p[k]-p[i],axis=1)+np.linalg.norm(p[k]-p[j],axis=1)
+            split[i,j] = k[score.argmin()]
+            diagonal = tuple(sorted((ring[i],ring[j])))
+            cost[i,j] = score.min() + (1e6 if diagonal in existing else 0)
+    faces = []
+    def bridge(i,j):
+        if j>i+1:
+            k = split[i,j]
+            faces.append([i,k,j])
+            bridge(i,k)
+            bridge(k,j)
+    bridge(0,size-1)
+    n = 'right-ventricle'
+    d[n+'|f'] = np.vstack([d[n+'|f'],np.array(faces)+len(V(n))])
+    d[n+'|v'] = np.vstack([V(n),p])
+    d[n+'|rebuild'] = True
+    for flag in ('endocardial','side'):
+        d[n+'|'+flag] = np.r_[d[n+'|'+flag],np.zeros(len(faces),int)]
+    wall = tm.util.concatenate([mesh(n) for n in names])
+    wall.merge_vertices()
+    print('Ventricular shell',wall.is_volume,wall.is_watertight,wall.is_winding_consistent)
+    assert wall.is_volume
+
+
+close_seam()
+for name in ('ra','rv','la','lv'):
+    pool = mesh('cavity-'+name)
+    assert pool.is_volume and pool.euler_number==2
+    print('Closed source blood cast',name,round(pool.volume/1000,1),'ml')
 np.savez(WORK/'living.npz',**d)
