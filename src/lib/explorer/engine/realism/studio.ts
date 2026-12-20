@@ -22,6 +22,7 @@ import {
   PlaneGeometry,
   RepeatWrapping,
   RGBAFormat,
+  RGFormat,
   Scene,
   ShaderMaterial,
   type Box3,
@@ -65,7 +66,7 @@ export const STUDIO_TISSUES: Record<string, StudioTissue> = {
   pulmonaryVein: { mean: [0.216, 0.061, 0.082], colour: "#8c3a35", mottle: 0.18, look: VESSEL },
   coronaryArtery: { mean: [0.414, 0.032, 0.021], colour: "#92211e", mottle: 0.25, look: { ...VESSEL, clearcoat: 0.42 } },
   cardiacVein: { mean: [0.061, 0.039, 0.132], colour: "#563258", mottle: 0.25, look: { ...VESSEL, clearcoat: 0.42 } },
-  fat: { mean: [0.562, 0.361, 0.163], colour: "#cca36a", mottle: 0.24, look: { roughness: 0.56, clearcoat: 0.28, clearcoatRoughness: 0.38, sheen: 0, wrap: 0.5, scatter: [1.0, 0.78, 0.56] }, kind: "fat" },
+  fat: { mean: [0.562, 0.361, 0.163], colour: "#dfae62", mottle: 0.2, look: { roughness: 0.56, clearcoat: 0.28, clearcoatRoughness: 0.38, sheen: 0, wrap: 0.5, scatter: [1.0, 0.78, 0.56] }, kind: "fat" },
   valve: { mean: [0.676, 0.511, 0.395], colour: "#dcbfa8", mottle: 0.16, look: { roughness: 0.52, clearcoat: 0.34, clearcoatRoughness: 0.3, sheen: 0 } },
   chorda: { mean: [0.755, 0.656, 0.537], colour: "#dcc7b0", mottle: 0.12, look: { roughness: 0.5, clearcoat: 0.36, clearcoatRoughness: 0.3, sheen: 0 } },
   fibrous: { mean: [0.73, 0.658, 0.551], colour: "#d8c0a8", mottle: 0.16, look: { roughness: 0.55, clearcoat: 0.3, clearcoatRoughness: 0.32, sheen: 0 } },
@@ -106,7 +107,7 @@ export function studioPatch(tissue: StudioTissue): ShaderPatch {
     shader.uniforms.studioNoise = { value: studioNoise() };
     shader.uniforms.studioGrade = { value: target.map((c, i) => c / tissue.mean[i]) };
     shader.uniforms.studioMottle = { value: tissue.mottle };
-    shader.uniforms.studioKind = { value: tissue.kind === "fat" ? 2 : tissue.kind === "muscle" ? 1 : 0 };
+    shader.uniforms.studioKind = { value: tissue.kind === "fat" ? 2 : tissue.kind === "muscle" ? 1 : tissue === STUDIO_TISSUES.valve ? 3 : tissue === STUDIO_TISSUES.pulmonaryVein ? 4 : 0 };
     shader.uniforms.studioMuscle = { value: linear(STUDIO_TISSUES.ventricle.colour) };
     shader.vertexShader = shader.vertexShader
       .replace("#include <common>", "#include <common>\nattribute float studioNear;\nvarying vec3 vStudio;\nvarying float vStudioNear;")
@@ -133,10 +134,16 @@ uniform vec3 studioMuscle;`
 	float sTone = sBroad.r * 0.5 + sGrain.r * 0.32 + sFine.r * 0.18;
 	diffuseColor.rgb *= studioGrade;
 	diffuseColor.rgb *= mix( vec3( 1.0 ), mix( vec3( 0.42, 0.34, 0.4 ), vec3( 1.5, 1.62, 1.5 ), smoothstep( 0.28, 0.72, sTone ) ), studioMottle );
-	if ( studioKind > 1.5 ) {
+	if ( studioKind == 4.0 ) {
+		diffuseColor.rgb = mix( studioMuscle, diffuseColor.rgb, smoothstep( 0., 1., vStudioNear ) );
+	} else if ( studioKind == 3.0 ) {
+		// Approximate transmission at grazing angles without alpha sorting in cut and ID passes.
+		float rim = pow( 1.0 - abs( dot( normalize( vViewPosition ), normalize( vNormal ) ) ), 2.0 );
+		diffuseColor.rgb = mix( diffuseColor.rgb, vec3(.69,.32,.235), rim * .4 );
+	} else if ( studioKind == 2.0 ) {
 		// Fat: thin margins show the muscle through them.
 		float thick = smoothstep( 0.12, 0.95, vStudioNear + ( sGrain.g - 0.5 ) * 0.3 + ( sFine.g - 0.5 ) * 0.12 );
-		diffuseColor.rgb = mix( mix( studioMuscle * 1.05, diffuseColor.rgb, 0.08 ), diffuseColor.rgb, thick * 0.92 );
+		diffuseColor.rgb = mix( mix( studioMuscle * 1.05, diffuseColor.rgb, 0.06 ), diffuseColor.rgb, thick * 0.86 );
 	}
 	diffuseColor.rgb *= mix( 0.72, 1.0, smoothstep( 0.46, 0.95, bakedAO ) );
 	roughnessFactor = clamp( roughnessFactor + ( ( sGrain.b - 0.5 ) * 0.34 + ( sFine.b - 0.5 ) * 0.16 ) * ( studioKind == 1.0 ? 0.3 : 1.0 ), 0.3, 0.95 );
@@ -173,8 +180,25 @@ uniform vec3 studioMuscle;`
 /** Cut-face kinds: what a tissue's section looks like. */
 export type CutKind = "muscle" | "fat" | "plain";
 
+/** Rest-space coverage of the two heart wall linings, baked by exterior/layers.py. */
+export async function loadWallLayers(signal: AbortSignal): Promise<Data3DTexture | undefined> {
+  try {
+    const res = await fetch("/models/explorer/heart-layers-v1.bin", { signal });
+    if (!res.ok || !res.body) return;
+    const bytes = await new Response(res.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+    if (bytes.byteLength !== 128 ** 3 * 2 || signal.aborted) return;
+    const volume = new Data3DTexture(new Uint8Array(bytes), 128, 128, 128);
+    volume.format = RGFormat;
+    volume.magFilter = volume.minFilter = LinearFilter;
+    volume.needsUpdate = true;
+    return volume;
+  } catch {
+    return undefined; // Retain the base muscle material if the optional map cannot load.
+  }
+}
+
 /** Cut tissue: fibre bundles and pale connective tissue in muscle, lobules in fat, slight unevenness elsewhere. */
-export function cutFacePatch(kind: CutKind): ShaderPatch {
+export function cutFacePatch(kind: CutKind, layers?: Data3DTexture): ShaderPatch {
   const body = {
     muscle: `
 	// Short bundles whose direction wanders, broad darker and paler areas, and a fine moist grain.
@@ -185,7 +209,11 @@ export function cutFacePatch(kind: CutKind): ShaderPatch {
 	float broad = texture( studioNoise, vCut * 4.5 ).b * 0.6 + texture( studioNoise, vCut * 12.0 ).a * 0.4;
 	float tone = bundles * 0.34 + grain * 0.22 + broad * 0.44;
 	diffuseColor.rgb *= mix( vec3( 0.62, 0.5, 0.52 ), vec3( 1.32, 1.4, 1.34 ), smoothstep( 0.3, 0.7, tone ) );
-	diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.42, 0.15, 0.11 ), smoothstep( 0.66, 0.8, bundles ) * 0.25 );`,
+	diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.42, 0.15, 0.11 ), smoothstep( 0.66, 0.8, bundles ) * 0.25 );
+	${layers ? `
+	vec2 lining = texture( wallLayers, vec3(vCut.x, -vCut.z, vCut.y) / .128 + .5 ).rg;
+	diffuseColor.rgb = mix( diffuseColor.rgb, vec3(.48,.205,.074), smoothstep(.32,.86,lining.r)*.72 );
+	diffuseColor.rgb = mix( diffuseColor.rgb, vec3(.55,.175,.125), smoothstep(.32,.86,lining.g)*.76 );` : ""}`,
     fat: `
 	float lobes = texture( studioNoise, vCut * 13.0 ).r * 0.6 + texture( studioNoise, vCut * 38.0 ).g * 0.4;
 	diffuseColor.rgb *= mix( vec3( 0.74, 0.6, 0.5 ), vec3( 1.16, 1.18, 1.3 ), smoothstep( 0.3, 0.7, lobes ) );`,
@@ -194,11 +222,12 @@ export function cutFacePatch(kind: CutKind): ShaderPatch {
   }[kind];
   return (shader) => {
     shader.uniforms.studioNoise = { value: studioNoise() };
+    if (layers) shader.uniforms.wallLayers = { value: layers };
     shader.vertexShader = shader.vertexShader
       .replace("#include <common>", "#include <common>\nvarying vec3 vCut;")
       .replace("#include <begin_vertex>", "#include <begin_vertex>\n\tvCut = ( modelMatrix * vec4( position, 1.0 ) ).xyz;");
     shader.fragmentShader = shader.fragmentShader
-      .replace("#include <common>", "#include <common>\nvarying vec3 vCut;\nuniform highp sampler3D studioNoise;")
+      .replace("#include <common>", "#include <common>\nvarying vec3 vCut;\nuniform highp sampler3D studioNoise;\nuniform highp sampler3D wallLayers;")
       .replace("#include <color_fragment>", `#include <color_fragment>${body}`);
   };
 }
@@ -326,10 +355,15 @@ const FAT_FULL_M = 0.0018;
 /** Adds `studioNear` (0–1) to the fat: how thick it lies over the nearest muscle. Positions and normals are only read. */
 export function measureThickness(surfaces: Surface[]): void {
   const muscle = new Grid(surfaces.filter((s) => STUDIO_TISSUES[s.tissue ?? ""]?.kind === "muscle"), 0.008);
-  for (const { geometry } of surfaces.filter((s) => s.category === "fat")) {
+  const atria = new Grid(surfaces.filter((s) => s.tissue === "atrium"), 0.006);
+  for (const { geometry, tissue } of surfaces.filter((s) => s.category === "fat" || s.tissue === "pulmonaryVein")) {
     const p = geometry.getAttribute("position");
     const out = new Float32Array(p.count);
-    for (let i = 0; i < p.count; i++) out[i] = Math.min(1, Math.max(0, (muscle.nearest(p.getX(i), p.getY(i), p.getZ(i))?.above ?? FAT_FULL_M) / FAT_FULL_M));
+    for (let i = 0; i < p.count; i++) {
+      const vein = tissue === "pulmonaryVein";
+      const hit = (vein ? atria : muscle).nearest(p.getX(i), p.getY(i), p.getZ(i));
+      out[i] = hit ? Math.min(1, Math.max(0, vein ? (hit.distance - 0.001) / 0.004 : hit.above / FAT_FULL_M)) : 1;
+    }
     geometry.setAttribute("studioNear", new BufferAttribute(out, 1));
   }
 }

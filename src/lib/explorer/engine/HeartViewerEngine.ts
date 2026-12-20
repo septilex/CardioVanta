@@ -64,7 +64,7 @@ import { sliceMesh } from "./slice";
 import { loadTissueTextures, setGhostStage, tissueMaterial, type TissueOverlay, type TissueTextures } from "./realism/tissue";
 import { BEAT, beatPatch, beatUniforms, cycle, type BeatUniforms } from "./realism/beat";
 import { CUT_TISSUES, FOUR_CHAMBER } from "./realism/cuts";
-import { STUDIO, groundShadow, measureThickness, studioEnvironment } from "./realism/studio";
+import { STUDIO, groundShadow, loadWallLayers, measureThickness, studioEnvironment } from "./realism/studio";
 import { FlowParticles, flowRoutesUrl, loadFlowRoutes, type FlowGroup, type FlowJson } from "./realism/flow";
 import { SELECTION, dimmedLinear, outlineRadiusPx, outlineRect, outlineWidthPx } from "./selection";
 
@@ -253,6 +253,7 @@ export class HeartViewerEngine implements HeartViewer {
   private warmMaterials: MeshPhysicalMaterial[] = [];
   /** The left ventricle's cross-section (section.ts); created with the model when the ventricle is present. */
   private cut?: SectionCut;
+  private wallLayers?: Awaited<ReturnType<typeof loadWallLayers>>;
   /** Requested section plane, in millimetres from the apex; null while no section is shown. */
   private sectionTarget: number | null = null;
   /** Where the plane is now (mm from the apex); sectionOffMm when it cuts nothing. */
@@ -702,6 +703,7 @@ export class HeartViewerEngine implements HeartViewer {
     }
     for (const material of this.warmMaterials.splice(0)) material.dispose();
     this.cut?.dispose();
+    this.wallLayers?.dispose();
     this.flow?.dispose();
     this.xrayDepthMaterial?.dispose();
     this.idTarget?.dispose();
@@ -861,11 +863,14 @@ export class HeartViewerEngine implements HeartViewer {
       // The realism heart's procedural detail maps load alongside the model (realism/tissue.ts).
       const textures = this.options.variant === "realism" ? loadTissueTextures() : null;
       const flowRoutes = this.options.variant === "realism" && this.animated ? loadFlowRoutes(flowRoutesUrl(modelUrl)) : null;
+      const layers = this.studio ? loadWallLayers(this.abort.signal) : undefined;
       const buffer = await this.readWithProgress(response);
       // The realism heart is meshopt-compressed (tools/heart-realism/compress.mjs); the decoder ships with three.js.
       const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(buffer, "");
       if (textures) this.tissueTextures = await textures;
       if (flowRoutes) this.flowData = await flowRoutes;
+      this.wallLayers = await layers;
+      if (this.disposed) this.wallLayers?.dispose();
       if (this.disposed) return;
       this.buildParts(gltf.scene);
       callbacks.onProgress(1);
@@ -1120,6 +1125,7 @@ export class HeartViewerEngine implements HeartViewer {
         name,
         colour: name === "myocardium" ? (this.studio ? STUDIO.cutMuscle : REALISM_CUT_FACE_COLOUR) : colour,
         meshes: parts.filter((p) => tissueOf(p) === name).flatMap((p) => p.group.children as Mesh[]),
+        layers: name === "myocardium" ? this.wallLayers : undefined,
         studio: this.studio ? (name === "myocardium" ? ("muscle" as const) : name === "fat" ? ("fat" as const) : ("plain" as const)) : undefined,
         detail: detail[name] ? { map: detail[name]!, tile: name === "fat" ? 0.016 : 0.009, strength: name === "fat" ? 0.28 : 0.1 } : undefined,
       })).filter((g) => g.meshes.length);

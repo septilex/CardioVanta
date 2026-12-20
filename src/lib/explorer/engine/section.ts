@@ -47,6 +47,7 @@ import {
   Vector3,
   ZeroStencilOp,
   type BufferGeometry,
+  type Data3DTexture,
   type Intersection,
   type Material,
   type Ray,
@@ -78,6 +79,7 @@ export interface CapGroup {
   detail?: { map: Texture; tile: number; strength?: number };
   /** Studio look (realism/studio.ts): the cut tissue's own structure, shaded a little moist. */
   studio?: CutKind;
+  layers?: Data3DTexture;
 }
 
 /** Time constant (ms) of the plane's movement; it settles in about four times this. */
@@ -235,7 +237,7 @@ export class SectionCut {
       } as const;
       const material = group.studio ? new MeshStandardMaterial({ ...settings, roughness: 0.58, metalness: 0 }) : new MeshLambertMaterial(settings);
       if (group.studio) {
-        const patch = cutFacePatch(group.studio);
+        const patch = cutFacePatch(group.studio, group.layers);
         material.onBeforeCompile = (shader) => patch(shader);
         material.customProgramCacheKey = () => `cut:${group.studio}`;
       }
