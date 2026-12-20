@@ -672,6 +672,7 @@ export class HeartViewerEngine implements HeartViewer {
     if (!flow) return;
     const groups = (["chambers", "coronary"] as FlowGroup[]).filter((g) => this.flowShown[g]);
     for (const g of ["chambers", "coronary"] as FlowGroup[]) flow.setShown(g, this.flowShown[g]);
+    if (this.beat) flow.pose(this.beat.phase);
     this.container.dataset.flow = groups.join(" ") || "off";
     this.requestRender();
   }
@@ -872,7 +873,7 @@ export class HeartViewerEngine implements HeartViewer {
       if (!response.ok) throw new Error(`The model could not be downloaded (HTTP ${response.status}).`);
       // The realism heart's procedural detail maps load alongside the model (realism/tissue.ts).
       const textures = this.options.variant === "realism" ? loadTissueTextures() : null;
-      const flowRoutes = this.options.variant === "realism" && this.animated && !this.studio ? loadFlowRoutes(flowRoutesUrl(modelUrl)) : null;
+      const flowRoutes = this.options.variant === "realism" && this.animated ? loadFlowRoutes(flowRoutesUrl(modelUrl)) : null;
       const valvePoses = this.studio && this.animated ? loadValvePoses(this.abort.signal) : undefined;
       const layers = this.studio ? loadWallLayers(this.abort.signal) : undefined;
       const buffer = await this.readWithProgress(response);
@@ -1665,6 +1666,8 @@ export class HeartViewerEngine implements HeartViewer {
     const hidden = parts.filter((part) => part.group.visible && !this.isActive(part.structure.id));
     for (const part of hidden) part.group.visible = false;
     this.cut?.useIdMaterial(true);
+    const flowVisible = this.flow?.group.visible;
+    if (this.flow) this.flow.group.visible = false;
     const ground = this.ground?.visible;
     if (this.ground) this.ground.visible = false;
     const copies = parts.flatMap((part) => part.xrayDepth ?? []).filter((mesh) => mesh.visible);
@@ -1695,6 +1698,7 @@ export class HeartViewerEngine implements HeartViewer {
       for (const part of parts) for (const mesh of part.group.children as Mesh[]) mesh.material = part.material;
       this.cut?.useIdMaterial(false);
       if (this.ground) this.ground.visible = !!ground;
+      if (this.flow) this.flow.group.visible = !!flowVisible;
       for (const mesh of copies) mesh.visible = true;
       renderer.setRenderTarget(previousTarget);
       renderer.setClearColor(previousClear, previousAlpha);
@@ -1729,7 +1733,7 @@ export class HeartViewerEngine implements HeartViewer {
     let ghosted = 0;
     let fading = false;
     // The walls turn see-through while flow is shown on the whole heart (not while inspecting or sectioned).
-    const wholeHeart = !!this.flow && !this.inspectedId && this.sectionTarget === null && !this.fourChamber;
+    const wholeHeart = !this.studio && !!this.flow && !this.inspectedId && this.sectionTarget === null && !this.fourChamber;
     let m0: boolean;
     [this.xray, moving] = settle(this.xray, wholeHeart && this.flow!.isShown("chambers") ? 1 : 0, blend);
     [this.xrayVessels, m0] = settle(this.xrayVessels, wholeHeart && this.flow!.anyShown ? 1 : 0, blend);
@@ -1781,7 +1785,10 @@ export class HeartViewerEngine implements HeartViewer {
       }
     }
     // Flow particles belong to the whole-heart view: an inspection (and its section) shows the structure alone.
-    if (this.flow) this.flow.group.visible = !this.inspectedId && !this.cut?.isActive;
+    if (this.flow) {
+      this.flow.group.visible = !this.inspectedId && !this.group && (this.studio || !this.cut?.isActive);
+      this.flow.section(!!this.cut?.isActive);
+    }
     return moving;
   }
 

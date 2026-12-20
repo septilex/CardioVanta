@@ -21,7 +21,7 @@ import { BEAT_GLSL, cycle, type BeatUniforms } from "./beat";
 export const FLOW_ROUTES_URL = "/models/explorer/heart-male-realism-flow.a853a071bc.json";
 /** Flow routes for the v2 heart (written by tools/heart-realism/flow.mjs, which updates this name). */
 export const FLOW_ROUTES_URL_V2 = "/models/explorer/heart-male-realism-v2-flow.0c0fa624c3.json";
-export const flowRoutesUrl = (modelUrl: string) => (modelUrl.includes("heart-male-realism-v2") ? FLOW_ROUTES_URL_V2 : FLOW_ROUTES_URL);
+export const flowRoutesUrl = (modelUrl: string) => (modelUrl.includes("heart-anatomy-v3") ? "/models/explorer/heart-flow-v3.json" : modelUrl.includes("heart-male-realism-v2") ? FLOW_ROUTES_URL_V2 : FLOW_ROUTES_URL);
 
 export type FlowGroup = "chambers" | "coronary";
 
@@ -190,8 +190,8 @@ void main() {
 	float r = length( vec2( dx, vLocal.y ) ) * 2.0;
 	if ( r > 1.0 ) discard;
 	float along = vLength > 0.0 ? clamp( vLocal.x / vLength, 0.0, 1.0 ) : 1.0;
-	float alpha = ( 1.0 - smoothstep( 0.5, 1.0, r ) ) * mix( 0.35, 1.0, along ) * vFade;
-	vec3 colour = mix( vTint, vec3( 1.0 ), 0.15 * along * ( 1.0 - r ) );
+	float alpha = ( 1.0 - smoothstep( 0.56, 1.0, r ) ) * mix( 0.48, 1.0, along ) * vFade;
+	vec3 colour = mix( vTint, vec3( 1.0 ), mix(.26,.62,step(vTint.b,vTint.r)) * along * ( 1.0 - r ) );
 	gl_FragColor = vec4( colour, opacity * alpha );
 	#include <colorspace_fragment>
 }
@@ -218,7 +218,11 @@ export class FlowParticles {
   private readonly layers = new Map<FlowGroup, Layer>();
   private readonly shown: Record<FlowGroup, boolean> = { chambers: false, coronary: false };
 
+  private readonly studio: boolean;
+  private turns = 0;
+
   constructor(data: FlowJson, beat: BeatUniforms) {
+    this.studio = data.schemaVersion === 3;
     this.group.name = "realism-flow";
     for (const group of ["chambers", "coronary"] as FlowGroup[]) {
       const mine = data.routes.filter((r) => r.group === group);
@@ -229,7 +233,8 @@ export class FlowParticles {
       this.group.add(layer.mesh);
     }
     // Place every particle (and its streak) for the resting pose.
-    for (const group of this.layers.keys()) this.update(group, 0, 0);
+    if (this.studio) this.pose(.82);
+    else for (const group of this.layers.keys()) this.update(group, 0, 0);
   }
 
   /** Every particle material (they take the section's clipping plane). */
@@ -260,9 +265,64 @@ export class FlowParticles {
     }
   }
 
+  // Outside, only a hint shines through the walls. In a section, the real cut
+  // plane and depth buffer hide the removed stream and everything behind tissue.
+  section(inside: boolean) {
+    if (!this.studio) return;
+    for (const layer of this.layers.values()) {
+      layer.material.depthTest = inside;
+      layer.material.uniforms.opacity.value = inside ? .98 : .145;
+      layer.material.uniforms.sizeM.value = inside ? .00124 : .0009;
+    }
+  }
+
+  /** Each seed is a parcel in a repeating stream. Two cumulative volume curves
+   * place it upstream, between valves, or downstream. Each curve is flat for
+   * the full time its valve is closed. No per-frame integration or pile-up. */
+  pose(phase: number) {
+    const layer = this.layers.get("chambers");
+    if (!this.studio || !layer) return;
+    const { route, routes, ox, oy, seg, head, tail, fade } = layer;
+    const ramp = (a: number, b: number) => {
+      const t = Math.max(0, Math.min(1, (phase-a)/(b-a)));
+      return t*t*(3-2*t);
+    };
+    const incoming = .74*ramp(.485,.706) + .26*ramp(.84,.968);
+    const outgoing = ramp(.094,.326);
+    const volume = 1.68 + incoming - outgoing;
+    const { av, sl } = cycle(phase);
+    for (let i = 0; i < route.length; i++) {
+      const r = routes[route[i]];
+      const u = ((i*.61803399 % 1)*4 + this.turns + incoming + 1.35) % 4 - 1.35;
+      const part = Math.min(1,Math.max(0,u/volume));
+      const distance = u < 0 ? r.avAt*(1+u/1.34)
+        : u > volume ? r.slAt+(r.length-r.slAt)*(u-volume)/.86
+        : r.avAt+(r.slAt-r.avAt)*part;
+      const s = Math.max(0,Math.min(r.length,distance));
+      let k = seg[i];
+      while (k < r.cum.length-2 && r.cum[k+1] < s) k++;
+      while (k && r.cum[k] > s) k--;
+      seg[i] = k;
+      const speed = (1-part)*av + part*sl;
+      const trail = Math.max(0,s-.00024-.0031*speed);
+      let j = k;
+      while (j && r.cum[j] > trail) j--;
+      place(r,k,s,ox[i]*.77,oy[i]*.77,head.array as Float32Array,i);
+      place(r,j,trail,ox[i]*.77,oy[i]*.77,tail.array as Float32Array,i);
+      const gate = Math.min(1,av+Math.abs(s-r.avAt)/.006,sl+Math.abs(s-r.slAt)/.005);
+      fade.setX(i,Math.min(1,s/.006,(r.length-s)/.006)*gate);
+    }
+    head.needsUpdate = tail.needsUpdate = fade.needsUpdate = true;
+  }
+
   /** Moves the shown particles on by `dPhase` of a beat, at phase `phase`. */
   advance(phase: number, dPhase: number) {
     if (dPhase <= 0) return;
+    if (this.studio) {
+      if (phase+dPhase>=1) this.turns = (this.turns+1)%4;
+      if (this.anyShown) this.pose((phase+dPhase)%1);
+      return;
+    }
     for (const group of this.layers.keys()) if (this.shown[group]) this.update(group, phase, dPhase);
   }
 
@@ -395,7 +455,8 @@ function place(r: Route, k: number, s: number, ox: number, oy: number, out: Floa
 
 function makeLayer(group: FlowGroup, json: RouteJson[], beat: BeatUniforms): Layer {
   const routes = json.map(toRoute);
-  const total = FLOW.count[group];
+  const studio = beat.beatStudio.value > 0;
+  const total = studio ? (window.innerWidth < 600 ? 520 : 940) : FLOW.count[group];
   // particles in proportion to each route's share of the flow times its length (chambers), or its weight (coronary,
   // where the weight already holds length and calibre)
   const share = json.map((j, i) => (group === "chambers" ? j.weight * routes[i].length : j.weight));
@@ -412,6 +473,7 @@ function makeLayer(group: FlowGroup, json: RouteJson[], beat: BeatUniforms): Lay
   let i = 0;
   counts.forEach((c, ri) => {
     const r = routes[ri];
+    if (studio) r.colour.set(json[ri].colour === "blue" ? "#766aff" : "#ff5037");
     for (let n = 0; n < c; n++, i++) {
       route[i] = ri;
       s[i] = Math.random() * r.length;
