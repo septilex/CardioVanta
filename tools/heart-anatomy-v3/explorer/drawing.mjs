@@ -40,7 +40,7 @@ function unbalanced(mesh) {
 const open = M.structures.map((s) => [s.id, s.meshes.reduce((n, m) => n + unbalanced(meshes.get(m)), 0)]).filter(([, n]) => n > 0);
 console.log("open pieces:", open.map(([id, n]) => `${id} (${n})`).join(", "));
 
-const b = await chromium.launch({ executablePath: process.env.BRAVE ?? `${process.env.LOCALAPPDATA}/BraveSoftware/Brave-Browser/Application/brave.exe`, headless: false });
+const b = await chromium.launch({ executablePath: process.env.BRAVE ?? `${process.env.LOCALAPPDATA}/BraveSoftware/Brave-Browser/Application/brave.exe`, args: ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"] });
 const page = await b.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
 await page.goto(`${base}/explorer?review`);
 await page.waitForFunction(() => document.querySelector(".ux-viewport")?.dataset.viewerState === "ready" && !!window.__hxReview, null, { timeout: 180000 });

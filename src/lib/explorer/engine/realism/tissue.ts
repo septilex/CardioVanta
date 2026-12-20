@@ -9,7 +9,7 @@
  * - occlusion applied to the reflected environment so grooves and cavities do not glow.
  * Ghosting (Inspect) and the see-through shell used while blood flow is shown are shader terms too (ghostPatch).
  */
-import { BackSide, Color, DoubleSide, MeshPhysicalMaterial, NoColorSpace, RepeatWrapping, ShaderChunk, TextureLoader, Vector4, type Texture } from "three";
+import { AddEquation, BackSide, Color, CustomBlending, DoubleSide, OneFactor, ZeroFactor, NormalBlending, MeshPhysicalMaterial, NoColorSpace, RepeatWrapping, ShaderChunk, TextureLoader, Vector4, type Material, type Texture } from "three";
 
 import { STUDIO, STUDIO_TISSUES, studioPatch } from "./studio";
 
@@ -307,6 +307,24 @@ function overlayPatch(overlay: TissueOverlay): ShaderPatch {
   };
 }
 
+/** Tissue so thin that it is drawn partly see-through (studio look only). */
+export const SHEER_TISSUE = "cusp";
+
+/**
+ * Switches a material between the solid heart and the transparent pass (ghosts, x-ray). A sheer material covers only some
+ * of each pixel's samples while it is solid: no sorting, and the depth and section passes stay as they are. Its alpha
+ * must not reach the canvas, or the page would show through the heart.
+ */
+export function setTransparent(material: Material, transparent: boolean): void {
+  material.transparent = transparent;
+  if (!material.userData.sheer) return;
+  material.alphaToCoverage = !transparent;
+  material.blending = transparent ? NormalBlending : CustomBlending;
+  material.blendEquation = AddEquation;
+  material.blendSrc = material.blendSrcAlpha = material.blendDstAlpha = OneFactor;
+  material.blendDst = ZeroFactor;
+}
+
 /** `studio`: the v3 heart's look on the light page (realism/studio.ts). */
 export function tissueMaterial(tissue: string | undefined, patches: ShaderPatch[] = [], textures: TissueTextures = {}, studio = false): MeshPhysicalMaterial {
   const graded = studio ? STUDIO_TISSUES[tissue ?? ""] : undefined;
@@ -338,6 +356,10 @@ export function tissueMaterial(tissue: string | undefined, patches: ShaderPatch[
     for (const patch of all) patch(shader);
   };
   material.userData.overlay = overlay;
+  if (graded && tissue === SHEER_TISSUE) {
+    material.userData.sheer = true;
+    setTransparent(material, false);
+  }
   // Materials with the same patches share compiled programs (the scatter terms differ per tissue look).
   material.customProgramCacheKey = () => `tissue:${graded ? "studio:" : ""}${all.length}:${detailMap ? detail?.map : "plain"}:${tintMap ? "tint" : ""}:${look.wrap}:${look.scatter.join(",")}`;
   return material;

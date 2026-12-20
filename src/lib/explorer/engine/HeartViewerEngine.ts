@@ -63,7 +63,7 @@ import { perfOverlay, type PerfOverlay } from "./perfOverlay";
 import { growRayTrees } from "./rayTrees";
 import { REALISM_CUT_FACE_COLOUR, SectionCut, maskByCutFace, sectionHit, stepSectionPlane } from "./section";
 import { sliceMesh } from "./slice";
-import { loadTissueTextures, setGhostStage, tissueMaterial, type TissueOverlay, type TissueTextures } from "./realism/tissue";
+import { loadTissueTextures, setGhostStage, setTransparent, SHEER_TISSUE, tissueMaterial, type TissueOverlay, type TissueTextures } from "./realism/tissue";
 import { bindValves, loadValvePoses } from "./realism/valves";
 import { BEAT, beatPatch, beatUniforms, cycle, type BeatUniforms } from "./realism/beat";
 import { CUT_TISSUES, FOUR_CHAMBER } from "./realism/cuts";
@@ -1016,7 +1016,8 @@ export class HeartViewerEngine implements HeartViewer {
           this.beatDepth.onBeforeCompile = (shader) => deform(shader);
           this.beatDepth.customProgramCacheKey = () => "studio:beat-shadow";
         }
-        material = tissueMaterial(structure.tissue, [beatPatch(this.beat.uniforms)], this.tissueTextures, this.studio);
+        const cusp = this.studio && /^(aortic|pulmonary)-cusp-/.test(structure.id);
+        material = tissueMaterial(cusp ? SHEER_TISSUE : structure.tissue, [beatPatch(this.beat.uniforms)], this.tissueTextures, this.studio);
       } else {
         material = new MeshPhysicalMaterial({
           color: base.clone(),
@@ -1893,7 +1894,7 @@ export class HeartViewerEngine implements HeartViewer {
       // Opaque/transparent and double/single-sided materials compile to different shader variants; three.js caches
       // them, and warmInteractions() compiles the ghost variants ahead of time so the first inspection does not stall.
       part.transparent = transparent;
-      material.transparent = transparent;
+      setTransparent(material, transparent);
       material.side = side;
       material.needsUpdate = true;
     }
@@ -1929,7 +1930,7 @@ export class HeartViewerEngine implements HeartViewer {
       material.onBeforeCompile = part.material.onBeforeCompile;
       material.customProgramCacheKey = part.material.customProgramCacheKey;
       material.clippingPlanes = part.material.clippingPlanes;
-      material.transparent = look.transparent;
+      setTransparent(material, look.transparent);
       material.side = look.doubleSided ? DoubleSide : FrontSide;
       ghosts.push([geometry, material]);
       // The copies stay alive until dispose(): three.js deletes a program as soon as no material uses it.

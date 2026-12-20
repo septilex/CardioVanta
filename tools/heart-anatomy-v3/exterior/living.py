@@ -208,21 +208,25 @@ def arterial(name):
         base[:,2] = 6.4-11.2*np.sin(pi*u)**.82
         crowns.extend(base[:-1])
         # Each pair shares the same contact line from the central nodule to its commissure.
-        line = np.where((u<.5)[:,None], base[0],base[-1])*np.abs(2*u-1)[:,None]
-        line[:,2] = 5.35+1.05*np.abs(2*u-1)**2
+        # It bows sideways and sags toward the middle, the same way for both neighbours.
+        out = np.abs(2*u-1)[:,None]
+        ends = np.where((u<.5)[:,None], base[0],base[-1])
+        aside = unit(np.cross([0,0,1],ends))
+        line = ends*out+aside*1.1*np.sin(pi*out)
+        line[:,2] = 4.5+1.9*out[:,0]**1.7
         belly = np.sin(pi*u)**.8
         patch = base+(line-base)*s[...,None]
-        patch[:,:,:2] += np.sin(pi*s)[...,None]*belly[:,None]*unit(base[:,:2])*2.95
-        patch[:,:,2] -= 1.6*np.sin(pi*s)*belly
+        patch[:,:,:2] += np.sin(pi*s)[...,None]*belly[:,None]*unit(base[:,:2])*2.5
+        patch[:,:,2] -= 3.*np.sin(pi*s)**.9*belly
         for j,h in [(0,1),(-1,-2)]:
             patch[:,j]=.96*patch[:,j]+.04*patch[:,h]
         thickness = .82 if name=='pulmonary' else 1.
-        replace(keys[index],membrane(centre+patch@axes,thickness*(.36-.20*s+.04*belly)))
+        replace(keys[index],membrane(centre+patch@axes,thickness*(.27-.14*s+.03*belly)))
         node = tm.creation.icosphere(subdivisions=2)
         orient = unit(boundary(np.array([t[40]]))[0])
-        node.vertices = centre + (node.vertices*[.69,.69,.87]+.47*orient+[0,0,5.08])@axes
+        node.vertices = centre + (node.vertices*[.69,.69,.87]*.8+.4*orient+[0,0,4.3])@axes
         nodes.append(node)
-    replace(name+'-annulus',tube(centre+np.array(crowns)@axes,.48,closed=True))
+    replace(name+'-annulus',tube(centre+np.array(crowns)@axes,.36,closed=True))
     replace(name+'-nodules',tm.util.concatenate(nodes))
 
 
@@ -528,4 +532,26 @@ def great_tree(names):
 great_tree(['ascending-aorta','aortic-arch','descending-aorta','brachiocephalic-trunk',
             'left-common-carotid-artery','left-subclavian-artery'])
 great_tree(['pulmonary-trunk','left-pulmonary-artery','right-pulmonary-artery'])
+
+
+def conus():
+    # The tendon ran straight from root to root and lay bare across the outflow cavity.
+    # Carry it through the wall between the two, clear of both cavities.
+    p = V('conus-tendon')
+    axis = np.linalg.svd(p-p.mean(0),full_matrices=False)[2][0]
+    t = (p-p.mean(0))@axis
+    path = np.array([p[abs(t-s)<.6].mean(0) for s in np.linspace(t.min(),t.max(),25)])
+    for _ in range(40):
+        for pool in (mesh('cavity-rv'),mesh('cavity-lv')):
+            near,_,face = tm.proximity.closest_point(pool,path)
+            bare = tm.proximity.signed_distance(pool,path)>-2.2
+            path[bare] = (near+pool.face_normals[face]*2.2)[bare]
+        path = ndi.gaussian_filter1d(path,1.2,axis=0,mode='nearest')
+    replace('conus-tendon',tube(path,.8))
+    wall = tm.util.concatenate([mesh(n) for n in ['left-ventricle','right-ventricle','interventricular-septum']])
+    wall.merge_vertices()
+    assert wall.contains(V('conus-tendon')).all()
+
+
+conus()
 np.savez(WORK/'living.npz',**d)

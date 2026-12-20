@@ -71,6 +71,8 @@ export const STUDIO_TISSUES: Record<string, StudioTissue> = {
   cardiacVein: { mean: [0.061, 0.039, 0.132], colour: "#3c2f64", mottle: 0.25, look: { ...VESSEL, clearcoat: 0.42 } },
   fat: { mean: [0.562, 0.361, 0.163], colour: "#edb052", mottle: 0.2, look: { roughness: 0.56, clearcoat: 0.28, clearcoatRoughness: 0.38, sheen: 0, wrap: 0.5, scatter: [1.0, 0.78, 0.56] }, kind: "fat" },
   valve: { mean: [0.676, 0.511, 0.395], colour: "#dcbfa8", mottle: 0.16, look: { roughness: 0.52, clearcoat: 0.34, clearcoatRoughness: 0.3, sheen: 0 } },
+  /** Aortic and pulmonary cusps: the valve's tissue, thin enough to see through a little (SHEER_TISSUE in tissue.ts). */
+  cusp: { mean: [0.676, 0.511, 0.395], colour: "#d3a791", mottle: 0.2, look: { roughness: 0.5, clearcoat: 0.5, clearcoatRoughness: 0.11, sheen: 0, wrap: 0.55, scatter: [1.0, 0.74, 0.66] } },
   chorda: { mean: [0.755, 0.656, 0.537], colour: "#dcc7b0", mottle: 0.12, look: { roughness: 0.5, clearcoat: 0.36, clearcoatRoughness: 0.3, sheen: 0 } },
   fibrous: { mean: [0.73, 0.658, 0.551], colour: "#d8c0a8", mottle: 0.16, look: { roughness: 0.55, clearcoat: 0.3, clearcoatRoughness: 0.32, sheen: 0 } },
 };
@@ -110,7 +112,7 @@ export function studioPatch(tissue: StudioTissue): ShaderPatch {
     shader.uniforms.studioNoise = { value: studioNoise() };
     shader.uniforms.studioGrade = { value: target.map((c, i) => c / tissue.mean[i]) };
     shader.uniforms.studioMottle = { value: tissue.mottle };
-    shader.uniforms.studioKind = { value: tissue.kind === "fat" ? 2 : tissue.kind === "muscle" ? 1 : tissue === STUDIO_TISSUES.valve ? 3 : tissue === STUDIO_TISSUES.pulmonaryVein ? 4 : 0 };
+    shader.uniforms.studioKind = { value: tissue.kind === "fat" ? 2 : tissue.kind === "muscle" ? 1 : tissue === STUDIO_TISSUES.valve ? 3 : tissue === STUDIO_TISSUES.pulmonaryVein ? 4 : tissue === STUDIO_TISSUES.cusp ? 5 : 0 };
     shader.uniforms.studioMuscle = { value: linear(STUDIO_TISSUES.ventricle.colour) };
     shader.vertexShader = shader.vertexShader
       .replace("#include <common>", "#include <common>\nattribute float studioNear;\nvarying vec3 vStudio;\nvarying float vStudioNear;")
@@ -143,7 +145,12 @@ uniform vec3 studioMuscle;`
 		// Approximate transmission at grazing angles without alpha sorting in cut and ID passes.
 		float rim = pow( 1.0 - abs( dot( normalize( vViewPosition ), normalize( vNormal ) ) ), 2.0 );
 		diffuseColor.rgb = mix( diffuseColor.rgb, vec3(.69,.32,.235), rim * .4 );
-	} else if ( studioKind == 2.0 ) {
+	} else if ( studioKind == 5.0 ) {
+			// A thin membrane: what lies behind shows through where it is seen face on, less where it is seen along itself.
+			float along = 1.0 - abs( dot( normalize( vViewPosition ), normalize( vNormal ) ) );
+			diffuseColor.rgb = mix( diffuseColor.rgb, vec3( .62, .2, .16 ), .16 + .3 * along * along );
+			diffuseColor.a *= clamp( .6 + .16 * ( sBroad.g * .5 + sGrain.g * .5 - .5 ) + .45 * along * along, 0.0, 1.0 );
+		} else if ( studioKind == 2.0 ) {
 		// Fat: thin margins show the muscle through them.
 		float thick = smoothstep( 0.12, 0.95, vStudioNear + ( sGrain.g - 0.5 ) * 0.3 + ( sFine.g - 0.5 ) * 0.12 );
 		diffuseColor.rgb = mix( mix( studioMuscle * 1.05, diffuseColor.rgb, 0.06 ), diffuseColor.rgb, thick * 0.82 );
