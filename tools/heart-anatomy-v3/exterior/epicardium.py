@@ -68,7 +68,7 @@ def build(M, G, Q):
         k = np.arange(n)
         left = n - 1 - k
         # the larger a vessel, the deeper it lies in its groove; the tip sinks into the muscle
-        want = (R * (0.3 - 0.45 * F.step(R, 0.45, 1.1) - 0.25 * F.step(R, 1.9, 2.6)) if not others else 0.3 * R) - 1.7 * R * (1 - F.step(left, 0, 6))
+        want = R * (0.3 - 0.45 * F.step(R, 0.45, 1.1) - 0.25 * F.step(R, 1.9, 2.6)) - 1.7 * R * (1 - F.step(left, 0, 6))
         on = np.ones(n) if how == "surface" else np.zeros(n)
         if how.startswith("deep "):
             on = F.step(k, float(how[5:]) - 8, float(how[5:]))
@@ -99,7 +99,7 @@ def build(M, G, Q):
                     along = np.gradient(Z, axis=0)
                     side = M.unit_rows(np.cross(N, along))
                     side *= np.sign((away * side).sum() + 1e-6)  # elsewhere it keeps to the side it is mostly on
-                    away += 1.2 * upward + 0.9 * side * (1 - F.step(np.linalg.norm(upward, axis=1), 0.2, 0.6))[:, None]
+                    away += 0.7 * upward + 0.9 * side * (1 - F.step(np.linalg.norm(upward, axis=1), 0.2, 0.6))[:, None]
                     far = np.linalg.norm(away, axis=1)
                     push = np.clip(gap, 0, 1.2) * F.step(k, skip, skip + 5)
                     beside = F.step(far, 0.25, 0.9)
@@ -143,7 +143,9 @@ def build(M, G, Q):
                 dive = (np.maximum(G.at(Q["atria"], P), 0) + 1.8 * R) * (1 - F.step(np.arange(len(P)), 0, 4.5))
                 P = P - M.unit_rows(G.gradient(bed, P)) * dive[:, None]
             P, R = F.resample(P, 0.25, R)
-            P = F.smooth(P, 5)
+            P = F.smooth(P, 22 if key == "gcv" else 5)
+            if key == "obl":  # the back of the atrium dips beside the veins, a little under the smoothed surface
+                P = P - M.unit_rows(G.gradient(bed, P)) * 0.4 * F.step(np.arange(len(P)), 12, 40)[:, None]
             if key == "san":  # past the auricle it runs within the atrial wall to the node
                 P = P - M.unit_rows(G.gradient(bed, P)) * 1.5 * F.step(np.linspace(0, 1, len(P)), 0.45, 0.62)[:, None]
             N = M.unit_rows(G.gradient(bed, P))
@@ -209,9 +211,10 @@ def sweep(M, G, courses, what, flat):
         q[hit] = np.sqrt(np.maximum((away**2).sum(1) + (flat**2 - 1) * up**2, 0)) - c.R[j[hit]] * flat**0.4
         q = q.reshape(d[s].shape)
         k = float(np.clip(1.1 * c.R[0], 0.5, 1.4))
-        near = q < own[s]
+        mine = q - 2.0 * (c.name == VP.CS)  # the mouths of its tributaries belong to the coronary sinus
+        near = mine < own[s]
         lab[s] = np.where(near, names.index(c.name), lab[s])
-        own[s] = np.minimum(own[s], q)
+        own[s] = np.minimum(own[s], mine)
         d[s] = F.smin(d[s], q, k)
     for c in courses.values():
         if getattr(c, "mouth", False):  # open into the aorta
