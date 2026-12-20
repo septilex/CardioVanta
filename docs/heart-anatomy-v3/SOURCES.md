@@ -13,7 +13,7 @@ Every third-party asset is listed here. Downloads live in `assets-source/`, whic
 
 **BodyParts3D licence re-checked (Phase D2):** CC Attribution 4.0 International on https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html (last updated 2025/02/27, checked 15 December 2026); version used 4.0 OBJ. The D2 coronary arteries and veins follow its vessel centrelines.
 
-**Phase D2 anatomy references** (auricles, fat, coronary arteries and veins) are listed with links in `docs/explorer-redesign/PHASE-D2.md`.
+**Phase D2 anatomy references** (auricles, fat, coronary arteries and veins) are listed with links in `docs/explorer-redesign/PHASE-D2.md`. The great vessels' widths and the division of the pulmonary trunk (20 December 2026) are listed there too; the licence page above was read again that day, unchanged.
 
 No paid asset has been bought. No CC BY-SA, NC or editorial asset is incorporated.
 

@@ -1,39 +1,42 @@
-# Phase D2: exterior fixes, fat and coronary vessels (17 December 2026)
+# Phase D2: exterior fixes, fat and coronary vessels
 
-Branch `feature/explorer-redesign`, from D1 `2508966`. Backup ref before D2: `backup/heart-anatomy-v3-pre-d2-2026-12-15`.
+Finished 20 December 2026 on local `main`. Nothing was pushed, merged or deployed.
 
-![Front and back, D1 and D2](screens/phase-d2/front-back.jpg)
-![Front left and front right, D1 and D2](screens/phase-d2/oblique.jpg)
-![Left and right side, D1 and D2](screens/phase-d2/sides.jpg)
-![Close-ups: front interventricular groove, back crux, right AV groove](screens/phase-d2/close-ups.jpg)
-![Cut and chamber views after D2](screens/phase-d2/cut-views.jpg)
+D2 was done in two parts. Part 1 (17 December) rebuilt the fat and the vessels. Part 2 (20 December) fixed what still looked wrong on the outside. "Before" here means part 1's result, commit `0dfc8f5`.
 
-D1 and D2 use the same page, camera positions and image size. The views are front, back, front left, front right, left side and right side, plus three close-ups.
+![Front and back, before and after](screens/phase-d2-part-2/front-back.jpg)
+![Front left and front right, before and after](screens/phase-d2-part-2/oblique.jpg)
+![Left and right side, before and after](screens/phase-d2-part-2/sides.jpg)
+![Close-ups, before and after](screens/phase-d2-part-2/close-ups.jpg)
+![Cut and chamber views, after](screens/phase-d2-part-2/cut-and-inside-after.jpg)
 
-## What changed
+Before and after use the same page, camera positions and image size.
 
-| Step | Commit | Change |
-| --- | --- | --- |
-| 1 Muscle | `60ac5a8` | Ventricles, atria and caval veins no longer use the Atelier muscle and vessel maps, which had creases, yellow-green patches and long streaks. They use CardioVanta's own `endo-normal` map at low strength and an even dark red. |
-| 2 Auricles | `b369c96` | Both auricles are flatter and ear-shaped, with a notched edge, in their own atrium's colour. Sized from Mantini 2023 (right auricle 21.6 ± 3.4 × 26.6 ± 4.3 mm; left 16 to 51 mm long). |
-| 3 Fat | `535801d` | New fat, built from the grooves: both AV grooves, both interventricular grooves, around the coronary origins, along the acute margin and lightly at the apex. It is made of lobules with thin edges. There is none on the open right ventricular surface, none on the underside and none inside any chamber. Vessels sit in the fat with their upper surface showing. It is one selectable structure, "Epicardial fat". In cut faces it is its own layer. |
-| 4 Arteries | `dd3d9f5` | The coronary arteries were rebuilt as tapered tubes along BodyParts3D centrelines, with smooth joins and tips that taper into the surface. The left tree runs LM, then LAD (diagonals, septal perforators, right ventricular branches, left conus branch) and circumflex (obtuse marginals). The right tree runs RCA, then conus, SA nodal, anterior RV branches, acute marginal, PDA (with septal branches), posterolateral and AV nodal at the crux. Right dominance is recorded in the manifest (`coronaryDominance: "right"`). New structures: SA nodal artery, AV nodal artery, obtuse marginal branches. |
-| 5 Veins | `c630790` | The veins were rebuilt the same way. They are slightly wider and flatter than the arteries, in a muted blue-violet. The coronary sinus drains into the right atrium. Feeding it are the great cardiac vein (from the anterior interventricular vein), the left marginal vein, the posterior vein of the left ventricle, the middle cardiac vein, the small cardiac vein (with the right marginal vein) and the oblique vein of the left atrium (new). The anterior cardiac veins drain directly into the right atrium. |
-| 6 Small fixes | `7d3482e` | The floating LV papillary muscle (a) now has a foot on the wall (gap 5.79 → 0.44 mm). The ligamentum arteriosum is a short cord from the top of the left pulmonary artery to the underside of the arch. The pulmonary vein openings have clean sleeves and lining. Proportion re-check (below): the right atrium's free side moves in by 3%. |
-| Fix | `486048c` | Just past the RCA, the anterior cardiac veins now dive into the right atrial wall. Before, they stopped as a stub on the surface. |
-| Fix | `25d2803` | Small lone patches inside the atria take the colour round them. This removes dark triangles inside the right atrium and red shards on its back. The Relations tab contacts were refreshed. |
+## What changed in part 2
 
-Still 103 structures: D1's 99 (none removed or renamed in meaning) plus the SA nodal artery, AV nodal artery, obtuse marginal branches and oblique vein of the left atrium. They appear under the existing categories, with no interface change. Every chamber, valve, chord and septum is kept.
+| Step | Commit | Already fixed in part 1 | Changed now |
+| --- | --- | --- | --- |
+| 1 Painted fat, streaks, gloss | `92c4b9d` | Painted fat and the streaks on the caval veins | Outer muscle shines less, with soft wetter and drier areas a few centimetres across. No dirt or fine noise. |
+| 2 Auricles | `3850655` | Colour of their own atrium; hollow and joined | Smooth, flattened bodies with the notches only on the free edge. The step where the right auricle met the atrium is gone. The left one is smaller, narrower and hooks round the pulmonary trunk. |
+| 3 Fat | `0c9af6a` | One structure; none on the open right ventricle, on the underside or in a chamber | The layer over the grooves is set about a third lower and is uneven, in small lobules. Total fat went from 15.7 to 13.6 ml. Thin edges show the muscle through them. Nothing arches over a vessel. |
+| 4 Arteries | `8989807` | Complete and joined, right dominant | The larger arteries lie lower in their grooves. |
+| 5 Veins | `dce72eb` | All drain at the right place | They lie lower and run more smoothly; the wiggle in the great cardiac vein is gone. The small cardiac vein now joins the coronary sinus itself. |
+| 6 Great vessels | `c829b41` | End directions and joints | The pulmonary trunk was wider than the aorta (1.11 times). It is now 0.83. Each pulmonary artery ends in two lobar branches. All free ends have a slight flare, an oblique cut and a rounded lip. |
+| 7 Small fixes | none | Papillary muscle foot, ligamentum arteriosum, pulmonary vein lining | **Skipped:** all fixed in part 1 and still holding. Proportions were measured again (below). |
+
+![Steps 1 to 5, left to right](screens/phase-d2-part-2/steps-1-to-5.jpg)
+
+Step 6 also removed a loose chip of right ventricular muscle (2,088 triangles). It sat 4.5 mm off the ventricle, behind the pulmonary trunk, and touched nothing once the trunk had its proper width.
+
+All 103 structures are kept: the 99 of D1 and the 4 vessels added in part 1. Every chamber, valve, chord and septum is kept. The interface did not change. The small panel pictures and the list of touching parts were made again to match the model.
 
 ## Vessels
 
-All checked by `tools/heart-anatomy-v3/exterior/check.py` on the final build. "Joins" means the two tubes share centreline points, so there is no gap.
-
-The arteries form two trees, one from each coronary opening, each joined to the aorta. The left tree has 9 branches and the right tree has 8. The veins form one tree of 10 branches.
+Checked by `tools/heart-anatomy-v3/exterior/check.py` on the final build. A distance is the gap between the vessel and the place it opens, drains or ends.
 
 | Name | Connected | Correct opening or drainage | Reference link |
 | --- | --- | --- | --- |
-| Left main coronary artery | yes | opens in the aorta at the left coronary cusp (0.02 mm) | [vhlab arterial](https://www.vhlab.umn.edu/atlas/coronary-system-tutorial/coronary-arterial-anatomy.shtml) |
+| Left main coronary artery | yes | opens in the aorta at the left coronary cusp (0.01 mm) | [vhlab arterial](https://www.vhlab.umn.edu/atlas/coronary-system-tutorial/coronary-arterial-anatomy.shtml) |
 | Left anterior descending | yes | from the LM | [vhlab arterial](https://www.vhlab.umn.edu/atlas/coronary-system-tutorial/coronary-arterial-anatomy.shtml) |
 | Diagonal branches | yes | from the LAD | [vhlab arterial](https://www.vhlab.umn.edu/atlas/coronary-system-tutorial/coronary-arterial-anatomy.shtml) |
 | Septal perforators | yes | from the LAD, into the septum | [vhlab arterial](https://www.vhlab.umn.edu/atlas/coronary-system-tutorial/coronary-arterial-anatomy.shtml) |
@@ -43,14 +46,14 @@ The arteries form two trees, one from each coronary opening, each joined to the 
 | Obtuse marginal branches | yes | from the circumflex | [vhlab arterial](https://www.vhlab.umn.edu/atlas/coronary-system-tutorial/coronary-arterial-anatomy.shtml) |
 | Right coronary artery | yes | opens in the aorta at the right coronary cusp (0.02 mm) | [vhlab arterial](https://www.vhlab.umn.edu/atlas/coronary-system-tutorial/coronary-arterial-anatomy.shtml) |
 | Conus branch (RCA) | yes | from the RCA | [vhlab arterial](https://www.vhlab.umn.edu/atlas/coronary-system-tutorial/coronary-arterial-anatomy.shtml) |
-| Sinoatrial nodal artery | yes | from the RCA; reaches the SA node (0.18 mm) | [vhlab arterial](https://www.vhlab.umn.edu/atlas/coronary-system-tutorial/coronary-arterial-anatomy.shtml) ("in three-fifth of the population" from the RCA) |
+| Sinoatrial nodal artery | yes | from the RCA; reaches the SA node (0.06 mm) | [vhlab arterial](https://www.vhlab.umn.edu/atlas/coronary-system-tutorial/coronary-arterial-anatomy.shtml) ("in three-fifth of the population" from the RCA) |
 | Anterior right ventricular branches | yes | from the RCA | none read; course from BodyParts3D |
 | Acute marginal artery | yes | from the RCA | [vhlab arterial](https://www.vhlab.umn.edu/atlas/coronary-system-tutorial/coronary-arterial-anatomy.shtml) |
 | Posterior descending artery | yes | from the RCA (right dominant) | [vhlab arterial](https://www.vhlab.umn.edu/atlas/coronary-system-tutorial/coronary-arterial-anatomy.shtml); [Wikipedia, Coronary circulation](https://en.wikipedia.org/wiki/Coronary_circulation) |
 | Septal branches of the PDA | yes | from the PDA | none read separately; course from BodyParts3D |
 | Posterolateral branches | yes | from the RCA | [Wikipedia, Coronary circulation](https://en.wikipedia.org/wiki/Coronary_circulation) |
-| Atrioventricular nodal artery | yes | from the RCA near the crux; reaches the AV node (0.10 mm) | [Wikipedia, Coronary circulation](https://en.wikipedia.org/wiki/Coronary_circulation) |
-| Coronary sinus | yes | drains into the right atrium (0.03 mm) | [vhlab venous](https://www.vhlab.umn.edu/atlas/coronary-system-tutorial/coronary-venous-anatomy.shtml) |
+| Atrioventricular nodal artery | yes | from the RCA near the crux; reaches the AV node (0.05 mm) | [Wikipedia, Coronary circulation](https://en.wikipedia.org/wiki/Coronary_circulation) |
+| Coronary sinus | yes | drains into the right atrium (0.01 mm) | [vhlab venous](https://www.vhlab.umn.edu/atlas/coronary-system-tutorial/coronary-venous-anatomy.shtml) |
 | Great cardiac vein | yes | into the coronary sinus | [vhlab venous](https://www.vhlab.umn.edu/atlas/coronary-system-tutorial/coronary-venous-anatomy.shtml) |
 | Anterior interventricular vein | yes | into the great cardiac vein | [vhlab venous](https://www.vhlab.umn.edu/atlas/coronary-system-tutorial/coronary-venous-anatomy.shtml) |
 | Left marginal vein | yes | into the great cardiac vein | [vhlab venous](https://www.vhlab.umn.edu/atlas/coronary-system-tutorial/coronary-venous-anatomy.shtml) |
@@ -59,94 +62,225 @@ The arteries form two trees, one from each coronary opening, each joined to the 
 | Small cardiac vein | yes | into the coronary sinus | [vhlab venous](https://www.vhlab.umn.edu/atlas/coronary-system-tutorial/coronary-venous-anatomy.shtml) |
 | Right marginal vein | yes | into the small cardiac vein | none read; course from BodyParts3D |
 | Oblique vein of the left atrium | yes | into the coronary sinus, at its start | [vhlab venous](https://www.vhlab.umn.edu/atlas/coronary-system-tutorial/coronary-venous-anatomy.shtml); [Anderson 2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC12861964/) |
-| Anterior cardiac veins | yes | directly into the right atrium (0.05 mm) | [Anderson 2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC12861964/) ("directly to the right atrial chamber") |
+| Anterior cardiac veins | yes | directly into the right atrium (0.06 mm) | [Anderson 2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC12861964/) ("directly to the right atrial chamber") |
 
-Dominance: right, as in the BodyParts3D source and about 70% of people ([Wikipedia, Coronary circulation](https://en.wikipedia.org/wiki/Coronary_circulation): "Approximately 70% … right-dominant, 20% co-dominant, 10% left-dominant").
+Right dominant, as in the BodyParts3D source and about 70% of people ([Wikipedia, Coronary circulation](https://en.wikipedia.org/wiki/Coronary_circulation)).
+
+The arteries are two trees, one from each coronary opening: 9 branches on the left and 8 on the right. They meet only through the aorta, as in a real heart. The veins are one tree of 10 branches.
+
+## Pulmonary trunk width
+
+| | Pulmonary trunk / ascending aorta |
+| --- | --- |
+| Before | 1.11 |
+| After | 0.83 |
+| 813 healthy adults | 0.87 (25.9 mm / 30.0 mm) |
+
+- Healthy widths: [PMC4425684](https://pmc.ncbi.nlm.nih.gov/articles/PMC4425684/).
+- Division under the arch, the left artery passing in front of the descending aorta, and the longer right one behind the superior vena cava: [LibreTexts Cardiology 1.5](https://med.libretexts.org/Bookshelves/Medicine/Textbook_of_Cardiology/01:_Anatomy/1.05:_Aorta_Pulmonary_Arteries_and_Coronary_Arteries). Lobar branches: [Wikipedia, Pulmonary artery](https://en.wikipedia.org/wiki/Pulmonary_artery).
+- The lobar branches are constructed, not from BodyParts3D. The model's credits say so.
 
 ## Auricle and fat references
 
-- **Auricles.** [Mantini 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10568352/) gives shape and size. Visible Heart Lab pages for the [right](https://www.vhlab.umn.edu/atlas/right-atrium/right-atrial-appendage/index.shtml) and [left](https://www.vhlab.umn.edu/atlas/left-atrium/left-atrial-appendage/index.shtml) atrial appendages. [OpenStax 19.1](https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy) describes the auricles.
-- **Fat.** [OpenStax 19.1](https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy) (fat-filled sulci), [Iacobellis 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC8926097/), [Leo 2019](https://pmc.ncbi.nlm.nih.gov/articles/PMC6657468/), [PMC4978122](https://pmc.ncbi.nlm.nih.gov/articles/PMC4978122/), [PMC5003780](https://pmc.ncbi.nlm.nih.gov/articles/PMC5003780/). [PMC12925773](https://pmc.ncbi.nlm.nih.gov/articles/PMC12925773/) notes that a real right ventricular free wall often carries much fat. The brief's "none on the open RV surface" is a choice for clarity, not anatomy.
-- No readable source was found for fat at the acute margin and apex, or for "crux" as the AV nodal artery's exact start. Those follow the brief. StatPearls (captcha), AJR (403) and Radiopaedia (402) could not be read and are not cited.
+- **Auricles:** [Mantini 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10568352/). Right: triangular, with irregular margins, 21.6 ± 3.4 × 26.6 ± 4.3 mm. Left: finger-shaped, 16 to 51 mm long. Also the Visible Heart Lab pages on the [right](https://www.vhlab.umn.edu/atlas/right-atrium/right-atrial-appendage/index.shtml) and [left](https://www.vhlab.umn.edu/atlas/left-atrium/left-atrial-appendage/index.shtml) appendages, and [OpenStax 19.1](https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy).
+- **Fat:** [OpenStax 19.1](https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy) (fat-filled grooves), [Iacobellis 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC8926097/), [Leo 2019](https://pmc.ncbi.nlm.nih.gov/articles/PMC6657468/), [PMC4978122](https://pmc.ncbi.nlm.nih.gov/articles/PMC4978122/), [PMC5003780](https://pmc.ncbi.nlm.nih.gov/articles/PMC5003780/).
+- A real right ventricle often carries much fat on its open surface ([PMC12925773](https://pmc.ncbi.nlm.nih.gov/articles/PMC12925773/)). Leaving it bare is the brief's choice for clarity, not anatomy.
+- No readable source was found for fat at the acute margin and the apex. Those follow the brief.
 - The dream image was used for mood only.
+
+## Proportions against ten healthy CT hearts
+
+Measured by `tools/heart-anatomy-v3/ct/range.py`. Sizes are divided by the cube root of ventricular volume, so hearts of different size compare fairly.
+
+| Measure | Before | After | Ten hearts: mean | Ten hearts: range | |
+| --- | --- | --- | --- | --- | --- |
+| Length | 1.220 | 1.220 | 1.160 | 1.089 to 1.248 | inside |
+| Width | 1.420 | 1.420 | 1.451 | 1.385 to 1.532 | inside |
+| Depth | 1.046 | 1.046 | 1.147 | 0.960 to 1.213 | inside |
+| Length / width | 0.859 | 0.859 | 0.801 | 0.720 to 0.862 | inside |
+| Width / depth | 1.357 | 1.357 | 1.271 | 1.148 to 1.481 | inside |
+| Apex width at 90% of length | 0.496 | 0.496 | 0.539 | 0.420 to 0.691 | inside |
+| Right atrium, mean radius | 0.425 | 0.423 | 0.379 | 0.351 to 0.434 | inside |
+| Right atrium, height | 0.938 | 0.938 | 0.702 | 0.636 to 0.803 | **outside** |
+
+The right atrium is taller than in all ten hearts. Bringing it inside needs about a 15% reshape. That is not a small adjustment, so it was left.
+
+## Triangles, draw calls and file size
+
+The lag-fix documents set no written limit, so the "before" numbers were used as the limit.
+
+| | Before (the limit) | After |
+| --- | --- | --- |
+| Triangles in the model | 984,352 | 982,258 |
+| File size | 12,696,300 bytes | 12,662,312 bytes |
+| Draw calls, Outside | 145 | 145 |
+| Draw calls, Inside (left ventricle) | 299 | 295 |
+| Draw calls, Cut (four chambers) | 246 | 246 |
+| Triangles drawn per frame, Outside | 1,661,274 | 1,657,336 |
+| Triangles drawn per frame, Inside | 3,118,339 | 3,056,543 |
+| Triangles drawn per frame, Cut | 2,899,282 | 2,890,738 |
+
+Nothing went over. Draw calls were read in Brave at 1440 × 900 while turning the heart, with the old and the new model on the same page.
+
+## Contacts check
+
+Result: "everything holds". Every vessel is joined, every vessel reaches its opening or drainage, and no piece floats.
+
+Of 491 pairs of parts that touched before, 7 no longer do. None is a part coming loose:
+
+- The pulmonary trunk and the right atrium (2.87 mm) and right coronary artery (1.64 mm), and the left auricle's inner muscles and the pulmonary trunk and left pulmonary artery (1.74 mm each): the trunk is narrower now.
+- The great cardiac vein and the left inferior pulmonary vein (2.01 mm): its course is smoother.
+- The great cardiac vein and the oblique vein: both now meet the coronary sinus instead of each other.
+- The fat and the interatrial septum (3.34 mm): the fat is thinner there.
+
+No Jest or other test suite was run, as the brief asked.
 
 ## Licences
 
-- **BodyParts3D:** Creative Commons Attribution 4.0 International, per its [licence page](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html) (last updated 2025/02/27, checked 15 December 2026). Version used: 4.0 OBJ. The credit in the manifest is "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International".
-- **Anatomy Atelier:** removed completely on 18 December 2026. The surface maps are now CardioVanta's own, generated by `tools/heart-realism/textures.mjs`. The D2 sheets above show them; the geometry did not change.
-- **Four Sketchfab donor files:** none were in Downloads, so none were used.
-- **Rodero et al. CT cohort:** [Zenodo 4590294](https://doi.org/10.5281/zenodo.4590294), CC BY 4.0. Used for measurements only.
-
-## Proportion re-check against the ten healthy CT hearts
-
-Measured by `tools/heart-anatomy-v3/ct/range.py`, scaled by the cube root of ventricular volume.
-
-| Measure | D1 | D2 | Ten hearts | |
-| --- | --- | --- | --- | --- |
-| Length | 1.220 | 1.220 | 1.089 to 1.248 | inside |
-| Width | 1.420 | 1.420 | 1.385 to 1.532 | inside |
-| Depth | 1.046 | 1.046 | 0.960 to 1.213 | inside |
-| Length / width | 0.859 | 0.859 | 0.720 to 0.862 | inside |
-| Width / depth | 1.357 | 1.357 | 1.148 to 1.481 | inside |
-| Apex width at 90% of length | 0.496 | 0.496 | 0.420 to 0.691 | inside |
-| Right atrium, mean radius | 0.434 | 0.425 | 0.351 to 0.434 | inside, was at the top |
-| Right atrium, height | 0.954 | 0.938 | 0.636 to 0.803 | **outside** |
-
-- On the ventricular surface, 91% of directions fall inside the ten hearts, with a mean difference of 8.6% (each real heart against the other nine: 55% to 95%).
-- The right atrium radius measure is now area-weighted. The old one jumped between polar bins, and under it D1 read 0.434 against a top of 0.416.
-- Small adjustment made: the right atrium's free side moved in by 3%, away from the ventricles. Its cavity went from 83 to 76 ml; the other cavities are unchanged (LV 102, RV 106, LA 52 ml).
-- Not fixed: the right atrium is taller than all ten hearts. Bringing it inside needs a reshape of about 15%, which is not a small adjustment. A 6% global try cut the atrium to 69 ml, pushed length/width outside the range and broke the anterior cardiac veins, so it was dropped.
-
-## Triangles and file size
-
-| Build | Structures | Triangles | GLB bytes |
-| --- | --- | --- | --- |
-| D1 `2508966` | 99 | 882,233 | 11,593,508 |
-| Step 1 | 99 | not recounted (material only) | 11,593,508 |
-| Step 2 | 99 | not recounted | 11,481,248 |
-| Step 3 fat | 99 | 898,753 | 11,699,276 |
-| Step 4 arteries | 102 | 939,205 | 12,175,864 |
-| Step 5 veins | 103 | 972,415 | 12,580,536 |
-| Step 6 small fixes | 103 | 984,349 | 12,698,772 |
-| Final `25d2803` | 103 | 984,352 | 12,696,300 |
-
-D1 to D2: +102,119 triangles (+11.6%), +1.10 MB (11.6 → 12.7 MB).
-
-## Contacts check (`exterior/check.py`)
-
-Result: "everything holds".
-
-- Artery and vein trees are connected (above). Each vessel starts at its opening or ends at its drainage point. Nothing floats.
-- Valves, chords, papillary muscles, the moderator band, trabeculae, pectinate muscles and the crista terminalis still touch their neighbours (all median 0.36 to 0.68 mm).
-- The ligamentum arteriosum touches the arch (0.04 mm) and the left pulmonary artery (0.07 mm).
-- Of 474 pairs that touched in D1, 29 are now apart. None of these is a part coming loose:
-  - 8 pairs at "99" mm: in D1, stray pieces of the old vessels touched neighbours they do not meet in anatomy (for example LAD with PDA, AIV with the middle cardiac vein). The new trees do not.
-  - Fat and the mitral annulus (3.46 mm) and the left superior pulmonary vein (1.45 mm): fat is kept clear of the rings and veins on purpose.
-  - Left atrium with the pulmonary annulus and cusp (2.25 and 2.29 mm): an old auricle lump that step 2 removed.
-  - Septal perforators with the septum, LV and RV trabeculae (1.2 to 2.3 mm): the new perforators run inside the septum, not on its lining.
-  - Vessels and nearby walls (1.2 to 3.5 mm), such as the middle cardiac vein and right atrium (1.34 mm) and the pectinate muscles and RCA (2.51 mm). The new vessels lie on the surface, not in it.
-- Jest and other test suites were not run, as the brief asked.
+- **BodyParts3D:** Creative Commons Attribution 4.0 International, from its [licence page](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html), last updated 27 February 2025, read again on 20 December 2026. Data version 4.0 (OBJ). Credit: "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International".
+- **Anatomy Atelier:** its repository has no licence file, and no written permission is on record. Nothing from it is in the app: its six surface maps were removed on 18 December 2026 and replaced by maps CardioVanta generates itself. The old files are still in the project's Git history.
+- **Four Sketchfab donor files:** none was downloaded, so none was used.
+- **Rodero et al. CT hearts:** [Zenodo 4590294](https://doi.org/10.5281/zenodo.4590294), CC BY 4.0, used for measurements only.
 
 ## What still looks wrong
 
-- The great cardiac vein wiggles slightly beside the left pulmonary veins.
-- The sleeve edge of the right inferior pulmonary vein is uneven. There is a small ledge inside the left inferior pulmonary vein opening.
-- A small ragged strip remains in the cleft between the atria (from D1).
-- There are tiny dark dimples on the left auricle tip.
-- A long pocket in the LV wall near the septum (from D1).
-- Veins cross over arteries in several places. Near the small cardiac vein, the anterior cardiac veins cross or almost merge with it.
-- A small cream fat flake sits by the top of the left inferior pulmonary vein.
-- The right atrium is taller than in all ten CT hearts (above).
-- The arteries are two trees joined through the aorta, one per coronary opening, not one piece.
-- The interface was not touched in D2. The panel thumbnails were rendered again on 18 December 2026.
-- Not reviewed by an anatomy expert.
+- The right atrium is too tall (above).
+- The left pulmonary artery still sweeps in a long arch when seen from the front left.
+- The notches on the right auricle are faint, and its back edge shows as a line where it meets the atrium.
+- The colour edge where the right pulmonary veins meet the atrium is ragged. The left ones have a thin dark line there.
+- There is a small ledge inside the opening of the left inferior pulmonary vein.
+- The thinnest edges of the fat are slightly jagged up close. The fat has two small pits where the anterior cardiac veins dive into the right atrium.
+- The fat stops short at the bend of the coronary sinus, leaving a small bare patch at the back crux.
+- The fat between the great cardiac vein and the circumflex artery is lumpier than elsewhere.
+- Veins cross over arteries in several places.
+- The small cardiac vein runs so close to the middle cardiac vein at its end that the two look merged.
+- A ragged strip remains in the cleft between the two atria.
+- The seam between the pulmonary trunk and the right ventricle is slightly rough. Faint seams show along the aorta.
+- A long pocket remains in the left ventricular wall, seen in the four-chamber cut.
+- No anatomy expert has reviewed the model.
 
-## Rebuild
+## Every named structure and its mesh
+
+Read from the shipped file: 103 structures, 103 meshes, each mesh named by its structure's ID, none shared and none missing. **No structure is blocked from a clean highlight.** No highlight was built in D2. (The Explorer already makes a selected part glow, from earlier work.)
+
+| Structure | Stable ID | Own mesh | Triangles | What blocks a clean highlight |
+| --- | --- | --- | --- | --- |
+| Right atrium | `right-atrium` | yes | 80,765 | Nothing in the mesh. Its auricle is part of it and lights up with it. |
+| Left atrium | `left-atrium` | yes | 54,815 | Nothing in the mesh. Its auricle is part of it and lights up with it. |
+| Left ventricle (free wall) | `left-ventricle` | yes | 12,549 | Nothing. Meets its neighbours along one shared edge. |
+| Right ventricle (free wall) | `right-ventricle` | yes | 14,763 | Nothing. Meets its neighbours along one shared edge. |
+| Interventricular septum (muscular) | `interventricular-septum` | yes | 7,920 | Nothing. Meets its neighbours along one shared edge. |
+| Interatrial septum | `interatrial-septum` | yes | 14,648 | Nothing. Meets its neighbours along one shared edge. |
+| Ascending aorta | `ascending-aorta` | yes | 14,998 | Nothing. It runs 1.4 mm on under its neighbour, out of sight. |
+| Arch of aorta | `aortic-arch` | yes | 22,000 | Nothing. It runs 1.4 mm on under its neighbour, out of sight. |
+| Brachiocephalic trunk | `brachiocephalic-trunk` | yes | 6,000 | Nothing. It runs 1.4 mm on under its neighbour, out of sight. |
+| Left common carotid artery | `left-common-carotid-artery` | yes | 3,000 | Nothing. It runs 1.4 mm on under its neighbour, out of sight. |
+| Left subclavian artery | `left-subclavian-artery` | yes | 3,000 | Nothing. It runs 1.4 mm on under its neighbour, out of sight. |
+| Descending aorta (beginning) | `descending-aorta` | yes | 9,000 | Nothing. It runs 1.4 mm on under its neighbour, out of sight. |
+| Pulmonary trunk | `pulmonary-trunk` | yes | 14,000 | Nothing. It runs 1.4 mm on under its neighbour, out of sight. |
+| Right pulmonary artery | `right-pulmonary-artery` | yes | 13,000 | Nothing. It runs 1.4 mm on under its neighbour, out of sight. |
+| Left pulmonary artery | `left-pulmonary-artery` | yes | 13,000 | Nothing. It runs 1.4 mm on under its neighbour, out of sight. |
+| Superior vena cava | `superior-vena-cava` | yes | 7,000 | Nothing. It runs 1.4 mm on under its neighbour, out of sight. |
+| Inferior vena cava (thoracic end) | `inferior-vena-cava` | yes | 7,000 | Nothing. It runs 1.4 mm on under its neighbour, out of sight. |
+| Right superior pulmonary vein | `right-superior-pulmonary-vein` | yes | 7,000 | Nothing. Its edge against the atrium is uneven on the outside. |
+| Right inferior pulmonary vein | `right-inferior-pulmonary-vein` | yes | 7,000 | Nothing. Its edge against the atrium is uneven on the outside. |
+| Left superior pulmonary vein | `left-superior-pulmonary-vein` | yes | 7,000 | Nothing. Its edge against the atrium is uneven on the outside. |
+| Left inferior pulmonary vein | `left-inferior-pulmonary-vein` | yes | 7,000 | Nothing. Its edge against the atrium is uneven on the outside. |
+| Left main coronary artery | `left-main-coronary-artery` | yes | 2,200 | Nothing. Shares its cut edge with the vessel it joins. |
+| Left anterior descending artery | `left-anterior-descending-artery` | yes | 6,831 | Nothing. Shares its cut edge with the vessel it joins. |
+| Diagonal branches | `diagonal-branches` | yes | 9,771 | Nothing. Shares its cut edge with the vessel it joins. |
+| Right ventricular branches of the LAD | `lad-right-ventricular-branches` | yes | 3,180 | Nothing. Shares its cut edge with the vessel it joins. |
+| Left conus branch (from the LAD) | `lad-conus-branch` | yes | 2,153 | Nothing. Shares its cut edge with the vessel it joins. |
+| Septal perforators (from the LAD) | `septal-perforators` | yes | 3,757 | Nothing. Shares its cut edge with the vessel it joins. |
+| Circumflex artery | `circumflex-artery` | yes | 5,233 | Nothing. Shares its cut edge with the vessel it joins. |
+| Obtuse marginal branches (from the circumflex) | `obtuse-marginal-branches` | yes | 6,221 | Nothing. Shares its cut edge with the vessel it joins. |
+| Right coronary artery | `right-coronary-artery` | yes | 12,596 | Nothing. Shares its cut edge with the vessel it joins. |
+| Conus branch (from the RCA) | `right-conus-artery` | yes | 2,011 | Nothing. Shares its cut edge with the vessel it joins. |
+| Anterior right ventricular branches | `rca-anterior-ventricular-branches` | yes | 3,055 | Nothing. Shares its cut edge with the vessel it joins. |
+| Acute marginal (right marginal) artery | `acute-marginal-artery` | yes | 4,253 | Nothing. Shares its cut edge with the vessel it joins. |
+| Posterior descending artery | `posterior-descending-artery` | yes | 5,107 | Nothing. Shares its cut edge with the vessel it joins. |
+| Septal branches of the PDA | `pda-septal-branches` | yes | 1,657 | Nothing. Shares its cut edge with the vessel it joins. |
+| Posterolateral (posterior LV) branches of the RCA | `posterolateral-branches` | yes | 5,539 | Nothing. Shares its cut edge with the vessel it joins. |
+| Coronary sinus | `coronary-sinus` | yes | 8,692 | Nothing. Shares its cut edge with the vessel it joins. |
+| Great cardiac vein | `great-cardiac-vein` | yes | 5,028 | Nothing. Shares its cut edge with the vessel it joins. |
+| Anterior interventricular vein | `anterior-interventricular-vein` | yes | 10,238 | Nothing. Shares its cut edge with the vessel it joins. |
+| Left marginal vein | `left-marginal-vein` | yes | 3,797 | Nothing. Shares its cut edge with the vessel it joins. |
+| Posterior vein of the left ventricle | `posterior-vein-of-left-ventricle` | yes | 4,834 | Nothing. Shares its cut edge with the vessel it joins. |
+| Middle cardiac vein | `middle-cardiac-vein` | yes | 6,358 | Nothing. Shares its cut edge with the vessel it joins. |
+| Small cardiac vein | `small-cardiac-vein` | yes | 4,399 | Nothing. Shares its cut edge with the vessel it joins. |
+| Right marginal vein | `right-marginal-vein` | yes | 2,917 | Nothing. Shares its cut edge with the vessel it joins. |
+| Anterior cardiac veins | `anterior-cardiac-veins` | yes | 4,406 | Nothing. Shares its cut edge with the vessel it joins. |
+| Anterior papillary muscle (RV) | `rv-anterior-papillary-muscle` | yes | 882 | Nothing. Inside the heart, so only seen in Inside, Cut or Inspect. |
+| Posterior papillary muscle (RV) | `rv-posterior-papillary-muscle` | yes | 692 | Nothing. Inside the heart, so only seen in Inside, Cut or Inspect. |
+| Septal papillary muscle (RV) | `rv-septal-papillary-muscle` | yes | 844 | Nothing. Inside the heart, so only seen in Inside, Cut or Inspect. |
+| Posteromedial papillary muscle (LV) | `lv-papillary-muscle-a` | yes | 5,000 | Nothing. Inside the heart, so only seen in Inside, Cut or Inspect. |
+| Anterolateral papillary muscle (LV) | `lv-papillary-muscle-b` | yes | 780 | Nothing. Inside the heart, so only seen in Inside, Cut or Inspect. |
+| Tricuspid valve: anterior leaflet | `tricuspid-anterior-leaflet` | yes | 2,873 | Nothing. Inside the heart, so only seen in Inside, Cut or Inspect. |
+| Tricuspid valve: posterior leaflet | `tricuspid-posterior-leaflet` | yes | 1,946 | Nothing. Inside the heart, so only seen in Inside, Cut or Inspect. |
+| Tricuspid valve: septal leaflet | `tricuspid-septal-leaflet` | yes | 1,989 | Nothing. Inside the heart, so only seen in Inside, Cut or Inspect. |
+| Mitral valve: anterior leaflet | `mitral-anterior-leaflet` | yes | 2,476 | Nothing. Inside the heart, so only seen in Inside, Cut or Inspect. |
+| Mitral valve: posterior leaflet | `mitral-posterior-leaflet` | yes | 1,253 | Nothing. Inside the heart, so only seen in Inside, Cut or Inspect. |
+| Aortic valve: right coronary cusp | `aortic-cusp-a` | yes | 920 | Nothing. Inside the heart, so only seen in Inside, Cut or Inspect. |
+| Aortic valve: left coronary cusp | `aortic-cusp-b` | yes | 914 | Nothing. Inside the heart, so only seen in Inside, Cut or Inspect. |
+| Aortic valve: non-coronary cusp | `aortic-cusp-c` | yes | 316 | Nothing. Inside the heart, so only seen in Inside, Cut or Inspect. |
+| Pulmonary valve: right cusp | `pulmonary-cusp-a` | yes | 1,368 | Nothing. Inside the heart, so only seen in Inside, Cut or Inspect. |
+| Pulmonary valve: anterior cusp | `pulmonary-cusp-b` | yes | 1,272 | Nothing. Inside the heart, so only seen in Inside, Cut or Inspect. |
+| Pulmonary valve: left cusp | `pulmonary-cusp-c` | yes | 996 | Nothing. Inside the heart, so only seen in Inside, Cut or Inspect. |
+| Epicardial fat (coronary and interventricular grooves) | `epicardial-fat` | yes | 59,998 | Nothing in the mesh. Its thinnest edges are see-through in colour, so a highlight edge will look ragged there. |
+| Ligamentum arteriosum | `ligamentum-arteriosum` | yes | 1,500 | Nothing. Inside the heart, so only seen in Inside, Cut or Inspect. |
+| Sinoatrial nodal artery | `sinoatrial-nodal-artery` | yes | 1,416 | Nothing. Shares its cut edge with the vessel it joins. |
+| Atrioventricular nodal artery | `atrioventricular-nodal-artery` | yes | 1,010 | Nothing. Shares its cut edge with the vessel it joins. |
+| Oblique vein of the left atrium (vein of Marshall) | `oblique-vein-of-left-atrium` | yes | 1,331 | Nothing. Shares its cut edge with the vessel it joins. |
+| Crista terminalis | `crista-terminalis` | yes | 7,000 | Nothing. Inside the heart, so only seen in Inside, Cut or Inspect. |
+| Pectinate muscles (right atrium and appendage) | `ra-pectinate-muscles` | yes | 33,842 | Nothing. Inside the heart, so only seen in Inside, Cut or Inspect. |
+| Fossa ovalis (floor) | `fossa-ovalis` | yes | 1,696 | Nothing. Inside the heart, so only seen in Inside, Cut or Inspect. |
+| Limbus of the fossa ovalis | `limbus-fossae-ovalis` | yes | 2,184 | Nothing. Inside the heart, so only seen in Inside, Cut or Inspect. |
+| Eustachian valve (valve of the IVC) | `eustachian-valve` | yes | 4,000 | Nothing. Inside the heart, so only seen in Inside, Cut or Inspect. |
+| Thebesian valve (valve of the coronary sinus) | `thebesian-valve` | yes | 3,180 | Nothing. Inside the heart, so only seen in Inside, Cut or Inspect. |
+| Tendon of Todaro | `tendon-of-todaro` | yes | 3,000 | Nothing. Inside the heart, so only seen in Inside, Cut or Inspect. |
+| Intervenous tubercle | `intervenous-tubercle` | yes | 2,500 | Nothing. Inside the heart, so only seen in Inside, Cut or Inspect. |
+| Moderator band (septomarginal trabecula) | `moderator-band` | yes | 8,996 | Nothing. Inside the heart, so only seen in Inside, Cut or Inspect. |
+| Septal band (septomarginal trabecula, septal part) | `septal-band` | yes | 9,000 | Nothing. Inside the heart, so only seen in Inside, Cut or Inspect. |
+| Supraventricular crest | `supraventricular-crest` | yes | 6,000 | Nothing. Inside the heart, so only seen in Inside, Cut or Inspect. |
+| Trabeculae carneae (right ventricle, coarse) | `rv-trabeculae` | yes | 49,528 | Nothing. Inside the heart, so only seen in Inside, Cut or Inspect. |
+| Pectinate muscles (left atrial appendage) | `la-pectinate-muscles` | yes | 15,978 | Nothing. Inside the heart, so only seen in Inside, Cut or Inspect. |
+| Valve of the foramen ovale (septum primum, left atrial side) | `foramen-ovale-valve` | yes | 2,368 | Nothing. Inside the heart, so only seen in Inside, Cut or Inspect. |
+| Trabeculae carneae (left ventricle, fine) | `lv-trabeculae` | yes | 54,494 | Nothing. Inside the heart, so only seen in Inside, Cut or Inspect. |
+| Chordae tendineae of the mitral valve | `mitral-chordae-tendineae` | yes | 60,000 | Nothing. Inside the heart, so only seen in Inside, Cut or Inspect. |
+| Chordae tendineae of the tricuspid valve | `tricuspid-chordae-tendineae` | yes | 60,000 | Nothing. Inside the heart, so only seen in Inside, Cut or Inspect. |
+| Nodules of the aortic cusps | `aortic-nodules` | yes | 2,400 | Nothing. Inside the heart, so only seen in Inside, Cut or Inspect. |
+| Nodules of the pulmonary cusps | `pulmonary-nodules` | yes | 2,400 | Nothing. Inside the heart, so only seen in Inside, Cut or Inspect. |
+| Mitral annulus | `mitral-annulus` | yes | 4,000 | Nothing. Inside the heart, so only seen in Inside, Cut or Inspect. |
+| Tricuspid annulus | `tricuspid-annulus` | yes | 4,000 | Nothing. Inside the heart, so only seen in Inside, Cut or Inspect. |
+| Aortic annulus (crown-shaped cusp attachment) | `aortic-annulus` | yes | 9,000 | Nothing. Inside the heart, so only seen in Inside, Cut or Inspect. |
+| Pulmonary annulus (crown-shaped cusp attachment) | `pulmonary-annulus` | yes | 9,000 | Nothing. Inside the heart, so only seen in Inside, Cut or Inspect. |
+| Right fibrous trigone (central fibrous body) | `right-fibrous-trigone` | yes | 3,000 | Nothing. Inside the heart, so only seen in Inside, Cut or Inspect. |
+| Left fibrous trigone | `left-fibrous-trigone` | yes | 3,000 | Nothing. Inside the heart, so only seen in Inside, Cut or Inspect. |
+| Intervalvular fibrosa (aortic–mitral curtain) | `intervalvular-fibrosa` | yes | 4,000 | Nothing. Inside the heart, so only seen in Inside, Cut or Inspect. |
+| Conus tendon (tendon of the infundibulum) | `conus-tendon` | yes | 2,000 | Nothing. Inside the heart, so only seen in Inside, Cut or Inspect. |
+| Membranous interventricular septum | `membranous-septum` | yes | 3,000 | Nothing. Inside the heart, so only seen in Inside, Cut or Inspect. |
+| Sinoatrial node (schematic) | `sa-node` | yes | 2,500 | Nothing. Hidden until its layer is on; schematic. |
+| Internodal pathways (schematic) | `internodal-pathways` | yes | 8,000 | Nothing. Hidden until its layer is on; schematic. |
+| Atrioventricular node (schematic) | `av-node` | yes | 828 | Nothing. Hidden until its layer is on; schematic. |
+| Bundle of His (schematic) | `bundle-of-his` | yes | 2,000 | Nothing. Hidden until its layer is on; schematic. |
+| Left bundle branch (schematic) | `left-bundle-branch` | yes | 6,000 | Nothing. Hidden until its layer is on; schematic. |
+| Right bundle branch (schematic) | `right-bundle-branch` | yes | 4,000 | Nothing. Hidden until its layer is on; schematic. |
+| Purkinje fibres (schematic) | `purkinje-fibres` | yes | 15,000 | Nothing. Hidden until its layer is on; schematic. |
+| Fibrous pericardium (opened anteriorly) | `fibrous-pericardium` | yes | 17,658 | Nothing. Hidden until its layer is on. |
+| Serous pericardium, parietal layer (opened anteriorly) | `parietal-serous-pericardium` | yes | 17,206 | Nothing. Hidden until its layer is on. |
+
+## Going back
+
+- Each step is its own commit with its own matching model file. To return to the end of any step, check out that commit.
+- To undo only an early step, revert its code and rebuild, because every later model file was built on top of it.
+- Backup from before part 2: `refs/backup/pre-d2-part2-2026-12-20`. The work files are in `assets-source/work/pre-d2-part2-2026-12-20` (this laptop only, not in Git).
+
+To rebuild:
 
     EXTERIOR_PYTHON=<python with exterior/requirements.txt> blender -b --factory-startup --python tools/heart-anatomy-v3/blender/build_exterior.py
     bash tools/heart-anatomy-v3/rebuild.sh 06_exterior.blend
     blender -b assets-source/work/06_exterior.blend --factory-startup --python tools/heart-anatomy-v3/explorer/contacts.py
 
-`check.py` and `range.py` compare point dumps of the D1 and D2 blends. The small Blender script that writes those dumps was a scratch tool and is not in git.
+## Part 1, 17 December
 
-**To go back:** reset the branch to `backup/heart-anatomy-v3-pre-d2-2026-12-15` (D1). Copies of the D1 work files are in `assets-source/work/pre-d2-2026-12-15` (not in git).
+Commits `60ac5a8` to `25d2803`, on top of D1 (`2508966`). D1 to the end of part 1 went from 882,233 to 984,352 triangles and from 11.6 to 12.7 MB. The full part 1 report is this file at commit `0dfc8f5`; its pictures are in `screens/phase-d2`.
