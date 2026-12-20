@@ -28,6 +28,7 @@ import {
   type Box3,
   type BufferGeometry,
 } from "three";
+import { BEAT_GLSL, type BeatUniforms } from "./beat";
 import type { ShaderPatch, TissueLook } from "./tissue";
 
 export const STUDIO = {
@@ -203,7 +204,7 @@ export async function loadWallLayers(signal: AbortSignal): Promise<Data3DTexture
 }
 
 /** Cut tissue: fibre bundles and pale connective tissue in muscle, lobules in fat, slight unevenness elsewhere. */
-export function cutFacePatch(kind: CutKind, layers?: Data3DTexture): ShaderPatch {
+export function cutFacePatch(kind: CutKind, layers?: Data3DTexture, beat?: BeatUniforms): ShaderPatch {
   const body = {
     muscle: `
 	// Short bundles whose direction wanders, broad darker and paler areas, and a fine moist grain.
@@ -227,6 +228,7 @@ export function cutFacePatch(kind: CutKind, layers?: Data3DTexture): ShaderPatch
   }[kind];
   return (shader) => {
     shader.uniforms.studioNoise = { value: studioNoise() };
+    if (beat && layers) Object.assign(shader.uniforms, beat);
     if (layers) shader.uniforms.wallLayers = { value: layers };
     shader.vertexShader = shader.vertexShader
       .replace("#include <common>", "#include <common>\nvarying vec3 vCut;")
@@ -234,6 +236,12 @@ export function cutFacePatch(kind: CutKind, layers?: Data3DTexture): ShaderPatch
     shader.fragmentShader = shader.fragmentShader
       .replace("#include <common>", "#include <common>\nvarying vec3 vCut;\nuniform highp sampler3D studioNoise;\nuniform highp sampler3D wallLayers;")
       .replace("#include <color_fragment>", `#include <color_fragment>${body}`);
+    if (beat && layers) {
+      shader.fragmentShader = shader.fragmentShader
+        .replace("#include <common>", "#include <common>\n" + BEAT_GLSL)
+        .replace("vec2 lining =", "vec3 restCut = vCut - beatOffset(vCut - beatOffset(vCut)); vec2 lining =")
+        .replace("vec3(vCut.x, -vCut.z, vCut.y)", "vec3(restCut.x, -restCut.z, restCut.y)");
+    }
   };
 }
 

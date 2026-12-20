@@ -135,7 +135,7 @@ export default function CanonicalViewport({ selectedId, inspectedId, cut, layers
     const viewer = createHeartViewer(stage, {
       modelUrl: MODEL_URL,
       variant: "realism",
-      animated: false,
+      animated: true,
       stage: "light",
       frame: MANIFEST.frame,
       drawing: DRAWING,

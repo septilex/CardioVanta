@@ -19,6 +19,8 @@ import {
   Mesh,
   BackSide,
   MeshBasicMaterial,
+  MeshDepthMaterial,
+  RGBADepthPacking,
   MeshPhysicalMaterial,
   PCFShadowMap,
   PMREMGenerator,
@@ -157,9 +159,10 @@ const smoothstep = (x: number, from: number, to: number) => {
 };
 
 /** Writes only depth, for all but a share `gone` of the pixels (a fixed, evenly spread noise). */
-function fadeDepthMaterial(gone: { value: number }): MeshBasicMaterial {
+function fadeDepthMaterial(gone: { value: number }, beat?: BeatUniforms): MeshBasicMaterial {
   const material = new MeshBasicMaterial({ colorWrite: false, transparent: true, side: FrontSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
   material.onBeforeCompile = (shader) => {
+    if (beat) beatPatch(beat)(shader);
     shader.uniforms.fadeGone = gone;
     shader.fragmentShader = shader.fragmentShader
       .replace("#include <common>", "#include <common>\nuniform float fadeGone;")
@@ -283,6 +286,7 @@ export class HeartViewerEngine implements HeartViewer {
    * The realism heart's beat (realism/beat.ts): shared shader uniforms, play state and where in the cycle it is. The
    * heart rests (no deformation) while a section is shown, because the cut is drawn from the rest geometry.
    */
+  private beatDepth?: MeshDepthMaterial;
   private beat?: { uniforms: BeatUniforms; playing: boolean; speed: number; phase: number; shown: string | null };
   /** The realism heart's blood-flow particles (realism/flow.ts), and their routes until the model is built. */
   private flow?: FlowParticles;
@@ -624,7 +628,7 @@ export class HeartViewerEngine implements HeartViewer {
     if (change.playing !== undefined) beat.playing = change.playing;
     if (change.rest) {
       beat.playing = false;
-      beat.phase = 0;
+      beat.phase = this.studio ? .82 : 0;
     }
     if (change.phase !== undefined && Number.isFinite(change.phase)) {
       beat.playing = false;
@@ -704,6 +708,7 @@ export class HeartViewerEngine implements HeartViewer {
     for (const material of this.warmMaterials.splice(0)) material.dispose();
     this.cut?.dispose();
     this.wallLayers?.dispose();
+    this.beatDepth?.dispose();
     this.flow?.dispose();
     this.xrayDepthMaterial?.dispose();
     this.idTarget?.dispose();
@@ -832,6 +837,10 @@ export class HeartViewerEngine implements HeartViewer {
       }
     );
     this.anchor = new SelectionAnchor(this.finder);
+    this.listen(document, "visibilitychange", () => {
+      this.lastTime = 0;
+      if (!document.hidden) this.requestRender();
+    });
 
     this.listen(canvas, "wheel", (event) => event.preventDefault(), { passive: false });
     this.listenPicking(canvas);
@@ -862,7 +871,7 @@ export class HeartViewerEngine implements HeartViewer {
       if (!response.ok) throw new Error(`The model could not be downloaded (HTTP ${response.status}).`);
       // The realism heart's procedural detail maps load alongside the model (realism/tissue.ts).
       const textures = this.options.variant === "realism" ? loadTissueTextures() : null;
-      const flowRoutes = this.options.variant === "realism" && this.animated ? loadFlowRoutes(flowRoutesUrl(modelUrl)) : null;
+      const flowRoutes = this.options.variant === "realism" && this.animated && !this.studio ? loadFlowRoutes(flowRoutesUrl(modelUrl)) : null;
       const layers = this.studio ? loadWallLayers(this.abort.signal) : undefined;
       const buffer = await this.readWithProgress(response);
       // The realism heart is meshopt-compressed (tools/heart-realism/compress.mjs); the decoder ships with three.js.
@@ -937,11 +946,18 @@ export class HeartViewerEngine implements HeartViewer {
       if (realism) {
         this.beat ??= {
           uniforms: beatUniforms([...this.modelFrame.apexM], [...this.modelFrame.baseCentreM], [...this.modelFrame.baseCentreM]),
-          playing: this.animated && !this.reducedMotion,
+          playing: this.animated && !this.reducedMotion && !this.studio,
           speed: 1,
-          phase: 0,
+          phase: this.studio ? .82 : 0,
           shown: null,
         };
+        if (this.studio && this.animated && !this.beatDepth) {
+          this.beat.uniforms.beatStudio.value = 1;
+          const deform = beatPatch(this.beat.uniforms);
+          this.beatDepth = new MeshDepthMaterial({ depthPacking: RGBADepthPacking });
+          this.beatDepth.onBeforeCompile = (shader) => deform(shader);
+          this.beatDepth.customProgramCacheKey = () => "studio:beat-shadow";
+        }
         material = tissueMaterial(structure.tissue, [beatPatch(this.beat.uniforms)], this.tissueTextures, this.studio);
       } else {
         material = new MeshPhysicalMaterial({
@@ -960,6 +976,7 @@ export class HeartViewerEngine implements HeartViewer {
       for (const mesh of meshes as Mesh[]) {
         mesh.removeFromParent();
         mesh.material = material;
+        if (this.beatDepth) mesh.customDepthMaterial = this.beatDepth;
         mesh.castShadow = true;
         mesh.receiveShadow = true;
         mesh.userData.structureId = structure.id;
@@ -987,9 +1004,10 @@ export class HeartViewerEngine implements HeartViewer {
       // its own amount. Without them every wall shows at once from the first frame: a heart turned inside out.
       const fadeGone = this.studio ? { value: 0 } : undefined;
       if (fadeGone) {
-        const material = fadeDepthMaterial(fadeGone);
+        const material = fadeDepthMaterial(fadeGone, this.beat?.uniforms);
         xrayDepth = (group.children as Mesh[]).map((mesh) => {
           const depth = new Mesh(mesh.geometry, material);
+          depth.morphTargetInfluences = mesh.morphTargetInfluences;
           depth.name = `${mesh.name}:fade-depth`;
           depth.visible = false;
           depth.renderOrder = GHOST_RENDER_ORDER - 1;
@@ -1130,6 +1148,7 @@ export class HeartViewerEngine implements HeartViewer {
         detail: detail[name] ? { map: detail[name]!, tile: name === "fat" ? 0.016 : 0.009, strength: name === "fat" ? 0.28 : 0.1 } : undefined,
       })).filter((g) => g.meshes.length);
       this.cut = new SectionCut({
+        beat: this.studio ? this.beat?.uniforms : undefined,
         meshes: capGroups.flatMap((g) => g.meshes),
         materials: parts.map((p) => p.material),
         idMaterials: [...parts.flatMap((p) => (p.fadeGone ? [p.idMaterial, p.xrayDepth![0].material as Material] : [p.idMaterial])), ...(this.flow?.materials ?? [])],
@@ -1162,14 +1181,13 @@ export class HeartViewerEngine implements HeartViewer {
   }
 
   /**
-   * Advances the beat (realism heart only) and sets the shared deformation uniforms. While a section is shown the
-   * heart rests. True while it is beating (the frame loop keeps running).
+   * Advances the beat (realism heart only) and sets the shared deformation uniforms. Studio sections move on the same clock. True while it is beating (the frame loop keeps running).
    */
   private stepBeat(dt: number): boolean {
     const beat = this.beat;
     if (!beat || !this.animated) return false;
-    const sectioned = this.sectionTarget !== null || !!this.cut?.isActive;
-    const running = beat.playing && !sectioned;
+    const sectioned = !this.studio && (this.sectionTarget !== null || !!this.cut?.isActive);
+    const running = beat.playing && !sectioned && !document.hidden;
     if (running) {
       const step = (dt / 1000) * (BEAT.bpm / 60) * beat.speed;
       this.flow?.advance(beat.phase, step);
@@ -1178,10 +1196,11 @@ export class HeartViewerEngine implements HeartViewer {
     const now = cycle(beat.phase);
     beat.uniforms.beatVentricular.value = sectioned ? 0 : now.ventricular;
     beat.uniforms.beatAtrial.value = sectioned ? 0 : now.atrial;
+    beat.uniforms.beatPulse.value = now.sl * (1 - .45 * smoothstep(beat.phase, .16, .36));
     // The valves open and close on the same clock (closed while the heart rests for a section).
     for (const { mesh, opening } of this.valves) mesh.morphTargetInfluences![0] = sectioned ? 0 : now[opening];
-    const status = running ? "playing" : sectioned ? "rest-for-section" : beat.phase === 0 ? "rest" : "paused";
-    const shown = running ? now.phase : null;
+    const status = running ? "playing" : sectioned ? "rest-for-section" : beat.phase === (this.studio ? .82 : 0) ? "rest" : "paused";
+    const shown = running || (this.studio && status === "paused") ? now.phase : null;
     const key = `${status}:${shown}:${beat.speed}`;
     if (key !== beat.shown) {
       beat.shown = key;
@@ -1401,6 +1420,7 @@ export class HeartViewerEngine implements HeartViewer {
     const dt = frameMs ? Math.min(frameMs, 100) : 1000 / 60;
     this.lastTime = time;
     const resetting = this.stepCamera(time);
+    const beating = this.stepBeat(dt);
     const partsMoving = this.stepParts(dt);
     const camera = this.cameraRest!.step(dt, this.interacting, this.pixelsPerRadian());
     this.paceResolution(resetting || camera === "moving", frameMs);
@@ -1408,7 +1428,7 @@ export class HeartViewerEngine implements HeartViewer {
     this.perf?.end();
     const resizing = performance.now() < this.resizingUntil;
     this.container.dataset.camera = !resetting && !resizing && camera === "rest" ? "rest" : "moving";
-    if (resetting || partsMoving || resizing || camera === "moving") {
+    if (resetting || partsMoving || resizing || camera === "moving" || beating) {
       if (!this.viewMoving) {
         this.viewMoving = true;
         this.options.callbacks.onView?.(true);
@@ -1581,6 +1601,7 @@ export class HeartViewerEngine implements HeartViewer {
   private projectedBounds(group: Group) {
     const box = this.outlineBox.setFromObject(group);
     if (box.isEmpty()) return undefined;
+    if (this.beatDepth) box.expandByScalar(.014);
     const camera = this.camera;
     const corner = this.outlineCorner;
     let minX = Infinity;
@@ -1753,7 +1774,6 @@ export class HeartViewerEngine implements HeartViewer {
     }
     // Flow particles belong to the whole-heart view: an inspection (and its section) shows the structure alone.
     if (this.flow) this.flow.group.visible = !this.inspectedId && !this.cut?.isActive;
-    if (this.stepBeat(dt)) moving = true;
     return moving;
   }
 
@@ -1980,7 +2000,7 @@ export class HeartViewerEngine implements HeartViewer {
       // A static heart: while only the zoom or colours change, the shadow map of the last frame is still right.
       const key = this.shadowKey();
       this.renderer!.shadowMap.autoUpdate = false;
-      this.renderer!.shadowMap.needsUpdate = key !== this.shadowDrawn;
+      this.renderer!.shadowMap.needsUpdate = key !== this.shadowDrawn || !!this.beat?.playing;
       this.shadowDrawn = key;
     }
     this.renderer!.render(this.scene, this.camera);
@@ -1992,7 +2012,7 @@ export class HeartViewerEngine implements HeartViewer {
     const { x, y, z, w } = this.camera.quaternion;
     const { normal, constant } = this.cut?.plane ?? { normal: new Vector3(), constant: 0 };
     const casting = this.pickables.map((mesh) => (mesh.castShadow && mesh.visible && mesh.parent?.visible !== false ? 1 : 0)).join("");
-    return [x, y, z, w, normal.x, normal.y, normal.z, constant, casting].join();
+    return [this.beat?.phase, x, y, z, w, normal.x, normal.y, normal.z, constant, casting].join();
   }
 
   /** Flow particle sizes are in metres: pixels per metre at unit distance for the current drawing buffer. */
@@ -2116,8 +2136,16 @@ export class HeartViewerEngine implements HeartViewer {
 
   private pick(clientX: number, clientY: number) {
     if (!this.warmed) return;
-    const hit = this.hit(clientX, clientY);
-    const id = structureOf(hit);
+    // A deformed surface can be centimetres away from its rest-space ray tree.
+    // Read only the clicked pixel from the current pose, with identical depth and clipping.
+    const live = this.studio && this.beat && this.beat.phase !== .82;
+    const hit = live ? undefined : this.hit(clientX, clientY);
+    let id = structureOf(hit);
+    if (live) {
+      const rect = this.renderer!.domElement.getBoundingClientRect();
+      const x = Math.floor(clientX - rect.left), y = Math.floor(clientY - rect.top);
+      id = this.coverage({ left: x, top: y, right: x + 1, bottom: y + 1 }).ids[0] ?? null;
+    }
     this.container.dataset.hitMesh = hit ? hit.object.name : "";
     // While inspecting only the inspected structure can be hit; a click on empty space or on a ghost keeps the
     // inspection (leaving is always explicit: Escape, Back, or choosing another structure in the list).

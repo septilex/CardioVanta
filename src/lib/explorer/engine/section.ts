@@ -116,7 +116,10 @@ export function maskByCutFace(material: Material, on: boolean): void {
   material.stencilZPass = KeepStencilOp;
 }
 
+import { beatPatch, type BeatUniforms } from "./realism/beat";
+
 export interface SectionTargets {
+  beat?: BeatUniforms;
   /** The closed meshes counted for the cap (sharing their geometry with the stencil passes; nothing is copied). */
   meshes: Mesh[];
   /** Shaded materials and flat ID materials (label anchors, outline) that get the clipping plane. */
@@ -183,6 +186,13 @@ export class SectionCut {
       });
     this.countMaterials = [counter(BackSide, IncrementWrapStencilOp), counter(FrontSide, DecrementWrapStencilOp)];
     const several = !!targets.capGroups?.length;
+    if (targets.beat) {
+      const patch = beatPatch(targets.beat);
+      for (const material of this.countMaterials) {
+        material.onBeforeCompile = (shader) => patch(shader);
+        material.customProgramCacheKey = () => "section:beat";
+      }
+    }
     const groups: CapGroup[] = several
       ? targets.capGroups!
       : [{ name: "", meshes: targets.meshes, colour: targets.capColour ?? CUT_FACE_COLOUR, detail: targets.capDetail }];
@@ -190,6 +200,7 @@ export class SectionCut {
       for (const mesh of group.meshes) {
         for (const material of this.countMaterials) {
           const pass = new Mesh(mesh.geometry as BufferGeometry, material);
+          pass.morphTargetInfluences = mesh.morphTargetInfluences;
           pass.name = `${mesh.name}:section-count`;
           pass.renderOrder = SECTION_RENDER_ORDER.count + 2 * k;
           pass.matrixAutoUpdate = false;
@@ -237,7 +248,7 @@ export class SectionCut {
       } as const;
       const material = group.studio ? new MeshStandardMaterial({ ...settings, roughness: 0.58, metalness: 0 }) : new MeshLambertMaterial(settings);
       if (group.studio) {
-        const patch = cutFacePatch(group.studio, group.layers);
+        const patch = cutFacePatch(group.studio, group.layers, targets.beat);
         material.onBeforeCompile = (shader) => patch(shader);
         material.customProgramCacheKey = () => `cut:${group.studio}`;
       }
@@ -293,7 +304,7 @@ export class SectionCut {
     const half = box.getSize(this.half).multiplyScalar(0.5);
     const centre = box.getCenter(this.middle);
     if (mesh.parent) centre.add(mesh.parent.position); // a structure's group only ever translates
-    const reach = Math.abs(normal.x) * half.x + Math.abs(normal.y) * half.y + Math.abs(normal.z) * half.z;
+    const reach = (this.targets.beat ? .014 : 0) + Math.abs(normal.x) * half.x + Math.abs(normal.y) * half.y + Math.abs(normal.z) * half.z;
     const distance = this.plane.distanceToPoint(centre);
     return distance > reach ? 1 : distance < -reach ? -1 : 0;
   }
