@@ -73,8 +73,8 @@ const CLICK_SLOP_PX = 5;
 const SETTLE_MS = 280;
 /** Home framing: distance as a multiple of the one that just fits the heart's (loose) bounding sphere. */
 const HOME_FIT = 0.86;
-/** On the light page the labels stand beside the heart and the stage has no vignette, so the heart fills more of it. */
-const HOME_FIT_LIGHT = 0.74;
+/** On the light page: the whole heart stays clear of the bar above it and the message and buttons below it. */
+const HOME_FIT_LIGHT = 0.96;
 /** Margin around a cut's kept geometry when the camera frames it. */
 const CUT_FIT = 1.15;
 const KEY_ROTATE = Math.PI / 18;
