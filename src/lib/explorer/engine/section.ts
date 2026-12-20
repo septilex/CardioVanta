@@ -187,17 +187,22 @@ export class SectionCut {
         stencilZFail: op,
         stencilZPass: op,
       });
-    this.countMaterials = [counter(BackSide, IncrementWrapStencilOp), counter(FrontSide, DecrementWrapStencilOp)];
+    const counters = () => [counter(BackSide, IncrementWrapStencilOp), counter(FrontSide, DecrementWrapStencilOp)];
+    const exact = counters();
+    // Closed muscle pieces (the atria against the ventricles) are counted a hair larger, so where two of them only touch
+    // the cut face shows no row of pinholes. Pieces that share a border must keep it exactly.
+    const snug = targets.beat ? counters() : exact;
+    this.countMaterials = targets.beat ? [...exact, ...snug] : exact;
     const several = !!targets.capGroups?.length;
     if (targets.beat) {
       const patch = beatPatch(targets.beat);
       for (const material of this.countMaterials) {
+        const larger = snug.includes(material);
         material.onBeforeCompile = (shader) => {
           patch(shader);
-          // Counted a hair (0.18 mm) larger, so surfaces that only touch leave no row of pinholes in the cut face.
-          shader.vertexShader = shader.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n\ttransformed += normal * 0.00018;");
+          if (larger) shader.vertexShader = shader.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n\ttransformed += normal * 0.00018;");
         };
-        material.customProgramCacheKey = () => "section:beat";
+        material.customProgramCacheKey = () => (larger ? "section:beat:snug" : "section:beat");
       }
     }
     const groups: CapGroup[] = several
@@ -205,7 +210,8 @@ export class SectionCut {
       : [{ name: "", meshes: targets.meshes, colour: targets.capColour ?? CUT_FACE_COLOUR, detail: targets.capDetail }];
     groups.forEach((group, k) => {
       for (const mesh of group.meshes) {
-        for (const material of this.countMaterials) {
+        const closed = group.studio === "muscle" && !!targets.openPieces && !targets.openPieces.has(mesh.userData.structureId as string);
+        for (const material of closed ? snug : exact) {
           const pass = new Mesh(mesh.geometry as BufferGeometry, material);
           pass.morphTargetInfluences = mesh.morphTargetInfluences;
           pass.name = `${mesh.name}:section-count`;
