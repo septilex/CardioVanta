@@ -37,8 +37,10 @@ export const STUDIO = {
   exposure: 1.09,
   environmentIntensity: 0.61,
   key: { colour: 0xffefdf, intensity: 2.05 },
-  rim: { colour: 0xffc8b3, intensity: 2.35 },
-  fill: { sky: 0xfff3ea, ground: 0x8a5a50, intensity: 0.45 },
+  rim: { colour: 0xffd6ca, intensity: 1.9 },
+  fill: { sky: 0xfff1ec, ground: 0x8a5654, intensity: 0.8 },
+  /** The base layer's own reflection: broad and pale, so kept low; the wet film carries the highlights. */
+  specularIntensity: 0.16,
 } as const;
 
 interface StudioTissue {
@@ -52,16 +54,16 @@ interface StudioTissue {
   kind?: "muscle" | "fat";
 }
 
-const WALL: Partial<TissueLook> = { roughness: 0.51, clearcoat: 0.53, clearcoatRoughness: 0.26, sheen: 0, wrap: 0.3, scatter: [0.92, 0.5, 0.48] };
-const VESSEL: Partial<TissueLook> = { roughness: 0.46, clearcoat: 0.41, clearcoatRoughness: 0.26, sheen: 0, wrap: 0.3 };
-const LINING: Partial<TissueLook> = { roughness: 0.5, clearcoat: 0.42, clearcoatRoughness: 0.28, sheen: 0, wrap: 0.34, scatter: [0.92, 0.54, 0.52] };
+const WALL: Partial<TissueLook> = { roughness: 0.56, clearcoat: 0.62, clearcoatRoughness: 0.1, sheen: 0, wrap: 0.3, scatter: [0.92, 0.44, 0.44] };
+const VESSEL: Partial<TissueLook> = { roughness: 0.52, clearcoat: 0.5, clearcoatRoughness: 0.11, sheen: 0, wrap: 0.3 };
+const LINING: Partial<TissueLook> = { roughness: 0.56, clearcoat: 0.56, clearcoatRoughness: 0.11, sheen: 0, wrap: 0.34, scatter: [0.92, 0.46, 0.46] };
 
 export const STUDIO_TISSUES: Record<string, StudioTissue> = {
-  ventricle: { mean: [0.209, 0.04, 0.033], colour: "#78151c", mottle: 0.27, look: WALL, kind: "muscle" },
-  atrium: { mean: [0.201, 0.038, 0.035], colour: "#a03840", mottle: 0.23, look: WALL, kind: "muscle" },
-  papillary: { mean: [0.191, 0.028, 0.022], colour: "#7a2a24", mottle: 0.4, look: LINING },
-  endocardium: { mean: [0.254, 0.051, 0.04], colour: "#88372f", mottle: 0.4, look: LINING },
-  aorta: { mean: [0.473, 0.18, 0.137], colour: "#ac3933", mottle: 0.18, look: VESSEL },
+  ventricle: { mean: [0.209, 0.04, 0.033], colour: "#6c1119", mottle: 0.27, look: WALL, kind: "muscle" },
+  atrium: { mean: [0.201, 0.038, 0.035], colour: "#8a252e", mottle: 0.23, look: WALL, kind: "muscle" },
+  papillary: { mean: [0.191, 0.028, 0.022], colour: "#6c1c1d", mottle: 0.4, look: LINING },
+  endocardium: { mean: [0.254, 0.051, 0.04], colour: "#782425", mottle: 0.4, look: LINING },
+  aorta: { mean: [0.473, 0.18, 0.137], colour: "#a0302f", mottle: 0.18, look: VESSEL },
   pulmonaryArtery: { mean: [0.445, 0.233, 0.241], colour: "#784875", mottle: 0.18, look: VESSEL },
   vena: { mean: [0.092, 0.067, 0.14], colour: "#49366f", mottle: 0.12, look: VESSEL },
   pulmonaryVein: { mean: [0.216, 0.061, 0.082], colour: "#a33839", mottle: 0.18, look: VESSEL },
@@ -157,7 +159,7 @@ uniform vec3 studioMuscle;`
         `#include <clearcoat_normal_fragment_maps>
 	#ifdef USE_CLEARCOAT
 		// The moist film follows the tissue's relief, so highlights break up instead of reading as varnish.
-		vec3 film = (sFine.xyz - .5) * .078 + (sGrain.yzx - .5) * .095;
+		vec3 film = (texture( studioNoise, vStudio * vec3( 50., 24., 50. ) ).xyz - .5) * .2 + (sGrain.yzx - .5) * .17;
 		clearcoatNormal = normalize( mix( clearcoatNormal, normal, .82 ) + film );
 	#endif`
       )
@@ -165,8 +167,9 @@ uniform vec3 studioMuscle;`
         "#include <lights_physical_fragment>",
         `#include <lights_physical_fragment>
 	#ifdef USE_CLEARCOAT
-		if ( studioKind == 1.0 ) material.clearcoatRoughness = clamp( material.clearcoatRoughness + sWet * .29 + (sGrain.a - .5) * .16, .17, .49 );
-		material.clearcoat *= mix( studioKind == 1.0 ? 0.38 : 0.32, 1.22, smoothstep( 0.3, 0.7, sBroad.a * 0.45 + sGrain.a * 0.55 ) );
+		// The film beads and breaks over about a millimetre: sharp glints with dry tissue between them, never a pale patch.
+		material.clearcoatRoughness = clamp( material.clearcoatRoughness + sWet * .06, .07, .18 );
+		material.clearcoat *= mix( 0.1, 1.25, smoothstep( 0.4, 0.56, sFine.a * 0.34 + sGrain.a * 0.5 + sBroad.a * 0.16 ) );
 	#endif`
       )
       .replace(
@@ -245,17 +248,18 @@ export function cutFacePatch(kind: CutKind, layers?: Data3DTexture, beat?: BeatU
   };
 }
 
-/** Soft boxes around the heart in a warm, evenly lit room: broad highlights with soft edges. */
+/** Narrow light strips around the heart in a warm, evenly lit room: the wet film picks up thin glints, not pale patches. */
 export function studioEnvironment(): { scene: Scene; dispose(): void } {
   const scene = new Scene();
-  const room = new Mesh(new BoxGeometry(20, 20, 20), new MeshBasicMaterial({ color: new Color(0.42, 0.37, 0.34), side: BackSide }));
+  const room = new Mesh(new BoxGeometry(20, 20, 20), new MeshBasicMaterial({ color: new Color(0.5, 0.44, 0.42), side: BackSide }));
   scene.add(room);
   const panels: [number, number, number, number, number, [number, number, number]][] = [
     // x, y, z, width, height, light
-    [-7, 5, 6, 8, 4, [8, 7.3, 6.7]],
-    [8, 3, 2, 2, 8, [5.2, 5.5, 6.1]],
-    [0, 9.5, 0, 9, 9, [4.6, 4.3, 4.0]],
-    [3, 2, -9, 10, 5, [2.6, 2.2, 2.0]],
+    [-7, 5, 6, 5, 0.7, [26, 24, 22.5]],
+    [8, 3, 2, 0.6, 6, [17, 18, 19.5]],
+    [-2, 9.5, 2, 7, 0.7, [20, 19, 18]],
+    [3, 9.5, -2, 7, 0.7, [14, 13, 12.5]],
+    [3, 2, -9, 7, 0.8, [12, 10.5, 10]],
   ];
   const meshes: Mesh[] = [room];
   for (const [x, y, z, w, h, light] of panels) {

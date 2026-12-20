@@ -11,7 +11,7 @@
  */
 import { BackSide, Color, DoubleSide, MeshPhysicalMaterial, NoColorSpace, RepeatWrapping, ShaderChunk, TextureLoader, Vector4, type Texture } from "three";
 
-import { STUDIO_TISSUES, studioPatch } from "./studio";
+import { STUDIO, STUDIO_TISSUES, studioPatch } from "./studio";
 
 export interface TissueLook {
   roughness: number;
@@ -329,7 +329,7 @@ export function tissueMaterial(tissue: string | undefined, patches: ShaderPatch[
     sheenRoughness: look.sheenRoughness,
     sheenColor: new Color(look.sheenColour),
     // The base layer reflects little; the wet film (clearcoat) carries the highlights.
-    specularIntensity: 0.45,
+    specularIntensity: graded ? STUDIO.specularIntensity : 0.45,
     side: DoubleSide,
     shadowSide: BackSide,
   });
