@@ -45,16 +45,16 @@ import {
   PlaneGeometry,
   Quaternion,
   Vector3,
+	Vector4,
   ZeroStencilOp,
   type BufferGeometry,
-  type Data3DTexture,
   type Intersection,
   type Material,
   type Ray,
   MeshStandardMaterial,
   type Texture,
 } from "three";
-import { cutFacePatch, type CutKind } from "./realism/studio";
+import { cutFacePatch, type CutKind, type WallLayers } from "./realism/studio";
 
 /** The cut face's colour: a neutral warm stone, distinct from every structure colour and from the selection outline. */
 export const CUT_FACE_COLOUR = "#c8bdb2";
@@ -63,6 +63,38 @@ export const REALISM_CUT_FACE_COLOUR = "#7c3731";
 
 /** How far the studio cut face leads in depth (units of the depth buffer; about 1 mm at viewing distance). */
 const STUDIO_FACE_LEAD = 2000;
+
+/** WEBGL_clip_cull_distance: CLIP_DISTANCE0_WEBGL. */
+const CLIP_DISTANCE0 = 0x3000;
+
+/**
+ * Lets the GPU clip a surface's triangles at its material's plane, instead of discarding the pixels beyond it. Edge pixels
+ * of a discarded surface leave a stepped outline along the cut, and specks where a removed surface is seen edge on.
+ * Add the patch to the material and call clipExactly for its meshes.
+ */
+const allowClipDistance = (material: Material) => Object.assign(material, { extensions: { clipCullDistance: true } });
+
+/** See allowClipDistance; needs WEBGL_clip_cull_distance. */
+export function exactClipPatch(plane: { value: Vector4 }): ShaderPatch {
+	return (shader) => {
+		shader.uniforms.sectionPlane = plane;
+		shader.vertexShader = shader.vertexShader
+			.replace("#include <common>", "#include <common>\nuniform vec4 sectionPlane;")
+			.replace("#include <project_vertex>", "#include <project_vertex>\n\tgl_ClipDistance[ 0 ] = dot( sectionPlane, vec4( ( modelMatrix * vec4( transformed, 1.0 ) ).xyz, 1.0 ) );");
+		shader.fragmentShader = shader.fragmentShader.replace("#include <clipping_planes_fragment>", "");
+	};
+}
+
+export function clipExactly(mesh: Mesh, shaded: Material, value: Vector4): void {
+	allowClipDistance(shaded);
+	mesh.onBeforeRender = (renderer, _scene, _camera, _geometry, material) => {
+		const plane = material === shaded ? material.clippingPlanes?.[0] : undefined;
+		if (!plane || plane.constant === PARKED) return;
+		value.set(plane.normal.x, plane.normal.y, plane.normal.z, plane.constant);
+		renderer.getContext().enable(CLIP_DISTANCE0);
+	};
+	mesh.onAfterRender = (renderer) => renderer.getContext().disable(CLIP_DISTANCE0);
+}
 
 /** Plane constant that keeps everything (the plane sits far beyond the model). */
 const PARKED = 1e6;
@@ -82,7 +114,7 @@ export interface CapGroup {
   detail?: { map: Texture; tile: number; strength?: number };
   /** Studio look (realism/studio.ts): the cut tissue's own structure, shaded a little moist. */
   studio?: CutKind;
-  layers?: Data3DTexture;
+  layers?: WallLayers;
 }
 
 /** Time constant (ms) of the plane's movement; it settles in about four times this. */
@@ -120,6 +152,7 @@ export function maskByCutFace(material: Material, on: boolean): void {
 }
 
 import { beatPatch, type BeatUniforms } from "./realism/beat";
+import type { ShaderPatch } from "./realism/tissue";
 
 export interface SectionTargets {
   beat?: BeatUniforms;
@@ -128,6 +161,11 @@ export interface SectionTargets {
   /** Shaded materials and flat ID materials (label anchors, outline) that get the clipping plane. */
   materials: Material[];
   idMaterials: Material[];
+  /** Materials of vessels on the heart's surface: cut a little further back, so no stumps of them line the cut edge. */
+	recessedMaterials?: Material[];
+	recessedIdMaterials?: Material[];
+	/** The GPU clips triangles itself (WEBGL_clip_cull_distance): the count is then exact at every sample. */
+	exactClip?: boolean;
   /** The ID colour (linear RGB) the cut face uses in the ID render, so a label can point at the cut face. */
   idColour: Color;
   /** Centre and radius of what is cut (model space), used to size the cap so it always covers the cut. */
@@ -149,6 +187,10 @@ export interface SectionTargets {
 export class SectionCut {
   /** World-space clipping plane; the kept side is where distanceToPoint >= 0 (the apical part). */
   readonly plane = new Plane(new Vector3(1, 0, 0), PARKED);
+  /** The same plane moved back by the recess (recessedMaterials). */
+	readonly recessed = new Plane(new Vector3(1, 0, 0), PARKED);
+	private readonly exactPlane = { value: new Vector4(1, 0, 0, PARKED) };
+	private wipeMaterial?: MeshBasicMaterial;
   /** The stencil passes and the cap; kept apart from the structure groups so the ID and outline passes see neither. */
   readonly group = new Group();
   private readonly caps: { mesh: Mesh<PlaneGeometry, Material>; material: MeshLambertMaterial | MeshStandardMaterial }[] = [];
@@ -173,6 +215,12 @@ export class SectionCut {
       material.clipShadows = true;
     }
     for (const material of targets.idMaterials) material.clippingPlanes = planes;
+		for (const material of targets.recessedMaterials ?? []) {
+			material.clippingPlanes = [this.recessed];
+			material.clipShadows = true;
+		}
+		for (const material of targets.recessedIdMaterials ?? []) material.clippingPlanes = [this.recessed];
+		const exactClip = !!targets.beat && !!targets.exactClip;
 
     const counter = (side: typeof FrontSide | typeof BackSide, op: typeof IncrementWrapStencilOp | typeof DecrementWrapStencilOp) =>
       new MeshBasicMaterial({
@@ -180,7 +228,7 @@ export class SectionCut {
         colorWrite: false,
         depthWrite: false,
         depthTest: false,
-        clippingPlanes: planes,
+        clippingPlanes: exactClip ? null : planes,
         stencilWrite: true,
         stencilFunc: AlwaysStencilFunc,
         stencilFail: op,
@@ -201,8 +249,14 @@ export class SectionCut {
         material.onBeforeCompile = (shader) => {
           patch(shader);
           if (larger) shader.vertexShader = shader.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n\ttransformed += normal * 0.00018;");
+					if (exactClip) {
+						// Clipped per pixel, a surface ends at a different place for each of its faces, and the count leaves specks
+						// and a stepped outline. Clipped as triangles, every sample agrees.
+						exactClipPatch(this.exactPlane)(shader);
+					}
         };
-        material.customProgramCacheKey = () => (larger ? "section:beat:snug" : "section:beat");
+				if (exactClip) allowClipDistance(material);
+        material.customProgramCacheKey = () => `section:beat${larger ? ":snug" : ""}${exactClip ? ":exact" : ""}`;
       }
     }
     const groups: CapGroup[] = several
@@ -220,6 +274,10 @@ export class SectionCut {
           pass.matrix.copy(mesh.matrix);
           pass.frustumCulled = false;
           pass.raycast = () => {}; // never picked
+					if (exactClip) {
+						pass.onBeforeRender = (renderer) => renderer.getContext().enable(CLIP_DISTANCE0);
+						pass.onAfterRender = (renderer) => renderer.getContext().disable(CLIP_DISTANCE0);
+					}
           this.group.add(pass);
           this.passes.push({ pass, source: mesh, group: k });
         }
@@ -265,6 +323,20 @@ export class SectionCut {
         const patch = cutFacePatch(group.studio, group.layers, targets.beat);
         material.onBeforeCompile = (shader) => patch(shader);
         material.customProgramCacheKey = () => `cut:${group.studio}`;
+				if (group.studio === "fat" && group.layers) {
+					// The fat left out of the face keeps its count; clear it before the next group is counted.
+					this.wipeMaterial = new MeshBasicMaterial({
+						side: DoubleSide,
+						colorWrite: false,
+						depthWrite: false,
+						depthTest: false,
+						stencilWrite: true,
+						stencilFunc: AlwaysStencilFunc,
+						stencilFail: ZeroStencilOp,
+						stencilZFail: ZeroStencilOp,
+						stencilZPass: ZeroStencilOp,
+					});
+				}
       }
       if (group.detail) {
         const map = group.detail.map.clone();
@@ -281,6 +353,14 @@ export class SectionCut {
       cap.raycast = () => {}; // picking uses sectionHit() instead
       this.group.add(cap);
       this.caps.push({ mesh: cap, material });
+			if (this.wipeMaterial && group.studio === "fat") {
+				const wipe = new Mesh(geometry, this.wipeMaterial);
+				wipe.name = "lv-section:wipe";
+				wipe.renderOrder = cap.renderOrder + 0.5;
+				wipe.frustumCulled = false;
+				wipe.raycast = () => {};
+				cap.add(wipe); // shown, placed and hidden with its face
+			}
     });
   }
 
@@ -354,11 +434,14 @@ export class SectionCut {
     if (!normal || !point) {
       this.active = false;
       this.plane.set(new Vector3(1, 0, 0), PARKED);
+			this.recessed.copy(this.plane);
       this.group.visible = false;
       return;
     }
     this.active = true;
     this.plane.setFromNormalAndCoplanarPoint(normal, point);
+		this.recessed.copy(this.plane).constant -= this.recess;
+		this.exactPlane.value.set(this.plane.normal.x, this.plane.normal.y, this.plane.normal.z, this.plane.constant);
     this.group.visible = true;
     // The cap faces the removed side (toward a viewer looking at the cut), centred on the ventricle's projection.
     const centre = this.plane.projectPoint(this.targets.centre, new Vector3());
@@ -370,6 +453,14 @@ export class SectionCut {
     }
     this.syncVisibility();
   }
+
+  private recess = 0;
+	/** How far (m) behind the cut the surface vessels begin. */
+	setRecess(distance: number): void {
+		if (distance === this.recess) return;
+		this.recess = distance;
+		if (this.active) this.recessed.copy(this.plane).constant -= distance;
+	}
 
   /** Moves the stencil passes with the ventricle's group (it lifts a little while selected outside Inspect). */
   follow(groupPosition: Vector3): void {
@@ -383,7 +474,7 @@ export class SectionCut {
 
   /** The materials to compile ahead of the first section (they are never disposed until dispose()). */
   materials(): Material[] {
-    return [...this.countMaterials, ...this.caps.map((c) => c.material), this.capIdMaterial];
+    return [...this.countMaterials, ...this.caps.map((c) => c.material), this.capIdMaterial, ...(this.wipeMaterial ? [this.wipeMaterial] : [])];
   }
 
   dispose(): void {

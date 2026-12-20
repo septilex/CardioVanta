@@ -9,9 +9,9 @@
  * - occlusion applied to the reflected environment so grooves and cavities do not glow.
  * Ghosting (Inspect) and the see-through shell used while blood flow is shown are shader terms too (ghostPatch).
  */
-import { AddEquation, BackSide, Color, CustomBlending, DoubleSide, OneFactor, ZeroFactor, NormalBlending, MeshPhysicalMaterial, NoColorSpace, RepeatWrapping, ShaderChunk, TextureLoader, Vector4, type Data3DTexture, type Material, type Texture } from "three";
+import { AddEquation, BackSide, Color, CustomBlending, DoubleSide, OneFactor, ZeroFactor, NormalBlending, MeshPhysicalMaterial, NoColorSpace, RepeatWrapping, ShaderChunk, TextureLoader, Vector4, type Material, type Texture } from "three";
 
-import { STUDIO, STUDIO_TISSUES, studioPatch } from "./studio";
+import { STUDIO, STUDIO_TISSUES, studioPatch, type WallLayers } from "./studio";
 
 export interface TissueLook {
   roughness: number;
@@ -330,7 +330,7 @@ export function setTransparent(material: Material, transparent: boolean): void {
 }
 
 /** `studio`: the v3 heart's look on the light page (realism/studio.ts). */
-export function tissueMaterial(tissue: string | undefined, patches: ShaderPatch[] = [], textures: TissueTextures = {}, studio = false, layers?: Data3DTexture): MeshPhysicalMaterial {
+export function tissueMaterial(tissue: string | undefined, patches: ShaderPatch[] = [], textures: TissueTextures = {}, studio = false, layers?: WallLayers): MeshPhysicalMaterial {
   const graded = studio ? STUDIO_TISSUES[tissue ?? ""] : undefined;
   const look = { ...(TISSUE_LOOKS[tissue ?? ""] ?? MUSCLE), ...graded?.look };
   const detail = (graded && STUDIO_DETAIL[tissue ?? ""]) || DETAIL[tissue ?? ""];
@@ -365,6 +365,6 @@ export function tissueMaterial(tissue: string | undefined, patches: ShaderPatch[
     setTransparent(material, false);
   }
   // Materials with the same patches share compiled programs (the scatter terms differ per tissue look).
-  material.customProgramCacheKey = () => `tissue:${graded ? `studio:${layers && graded.kind === "muscle" ? "lined:" : ""}` : ""}${all.length}:${detailMap ? detail?.map : "plain"}:${tintMap ? "tint" : ""}:${look.wrap}:${look.scatter.join(",")}`;
+  material.customProgramCacheKey = () => `tissue:${graded ? `studio:${layers && graded.kind ? `${graded.kind}:` : ""}` : ""}${all.length}:${detailMap ? detail?.map : "plain"}:${tintMap ? "tint" : ""}:${look.wrap}:${look.scatter.join(",")}`;
   return material;
 }

@@ -24,6 +24,8 @@ import {
   MeshPhysicalMaterial,
   PCFShadowMap,
   PMREMGenerator,
+  type Intersection,
+  type Plane,
   PlaneGeometry,
   PerspectiveCamera,
   SRGBColorSpace,
@@ -32,6 +34,7 @@ import {
   Spherical,
   Vector2,
   Vector3,
+  Vector4,
   WebGLRenderTarget,
   WebGLRenderer,
   type Material,
@@ -61,18 +64,25 @@ import { LOOK, darkensInnerWalls, keyLightDirection, materialSettings } from "./
 import { SelectionOutline } from "./outline";
 import { perfOverlay, type PerfOverlay } from "./perfOverlay";
 import { growRayTrees } from "./rayTrees";
-import { REALISM_CUT_FACE_COLOUR, SectionCut, maskByCutFace, sectionHit, stepSectionPlane } from "./section";
+import { REALISM_CUT_FACE_COLOUR, SectionCut, clipExactly, exactClipPatch, maskByCutFace, sectionHit, stepSectionPlane } from "./section";
 import { sliceMesh } from "./slice";
 import { loadTissueTextures, setGhostStage, setTransparent, sheerTissue, tissueMaterial, type TissueOverlay, type TissueTextures } from "./realism/tissue";
 import { bindValves, loadValvePoses } from "./realism/valves";
 import { BEAT, beatPatch, beatUniforms, cycle, type BeatUniforms } from "./realism/beat";
 import { CUT_TISSUES, FOUR_CHAMBER } from "./realism/cuts";
-import { STUDIO, groundShadow, loadWallLayers, measureThickness, studioEnvironment, studioOpened } from "./realism/studio";
+import { STUDIO, groundShadow, loadWallLayers, measureThickness, studioEnvironment, studioFilm, studioOpened } from "./realism/studio";
 import { FlowParticles, flowRoutesUrl, loadFlowRoutes, type FlowGroup, type FlowJson } from "./realism/flow";
 import { SELECTION, dimmedLinear, outlineRadiusPx, outlineRect, outlineWidthPx } from "./selection";
 
 const FOV = 30;
 const CLICK_SLOP_PX = 5;
+/**
+ * How far (m) behind a cut the vessels on the heart's surface begin (light page only). The right atrium's plane runs
+ * close along the front of the right ventricle, which keeps its vessels.
+ */
+const VESSEL_RECESS_M = 0.014;
+const ROOM_RECESS_M: Partial<Record<CutPlane, number>> = { "inside-right-atrium": 0.002, "inside-left-atrium": 0.006 };
+const SEPTAL_VESSELS = new Set(["septal-perforators", "pda-septal-branches"]);
 const SETTLE_MS = 280;
 /** Home framing: distance as a multiple of the one that just fits the heart's (loose) bounding sphere. */
 const HOME_FIT = 0.86;
@@ -266,6 +276,8 @@ export class HeartViewerEngine implements HeartViewer {
   /** The left ventricle's cross-section (section.ts); created with the model when the ventricle is present. */
   private cut?: SectionCut;
   private wallLayers?: Awaited<ReturnType<typeof loadWallLayers>>;
+	/** 1 when a whole-heart section leaves the surface vessels out completely, 0 when they begin just behind the cut. */
+	private vesselsBack = 0;
   /** Requested section plane, in millimetres from the apex; null while no section is shown. */
   private sectionTarget: number | null = null;
   /** Where the plane is now (mm from the apex); sectionOffMm when it cuts nothing. */
@@ -874,7 +886,7 @@ export class HeartViewerEngine implements HeartViewer {
       {
         resolve: (hits, ray) =>
           sectionHit(
-            hits,
+            hits.filter((hit) => this.shownVessel(hit)),
             ray,
             this.cut?.isActive ? this.cut.plane : null,
             // the realism heart is cut whole
@@ -1001,6 +1013,7 @@ export class HeartViewerEngine implements HeartViewer {
       // Color components are linear-light, which is what dimmedLinear works in.
       const muted = new Color().setRGB(...dimmedLinear([base.r, base.g, base.b], this.options.stage === "light" ? SELECTION.dimLight : SELECTION.dim), LinearSRGBColorSpace);
       let material: MeshPhysicalMaterial;
+      let clip: { value: Vector4 } | undefined;
       if (realism) {
         this.beat ??= {
           uniforms: beatUniforms([...this.modelFrame.apexM], [...this.modelFrame.baseCentreM], [...this.modelFrame.baseCentreM]),
@@ -1017,7 +1030,8 @@ export class HeartViewerEngine implements HeartViewer {
           this.beatDepth.customProgramCacheKey = () => "studio:beat-shadow";
         }
         const sheer = this.studio ? sheerTissue(structure.id) : undefined;
-				material = tissueMaterial(sheer ?? structure.tissue, [beatPatch(this.beat.uniforms)], this.tissueTextures, this.studio, this.wallLayers);
+				clip = this.studio && this.renderer!.extensions.has("WEBGL_clip_cull_distance") ? { value: new Vector4() } : undefined;
+				material = tissueMaterial(sheer ?? structure.tissue, [beatPatch(this.beat.uniforms), ...(clip ? [exactClipPatch(clip)] : [])], this.tissueTextures, this.studio, this.wallLayers);
       } else {
         material = new MeshPhysicalMaterial({
           color: base.clone(),
@@ -1038,6 +1052,7 @@ export class HeartViewerEngine implements HeartViewer {
         if (this.beatDepth) mesh.customDepthMaterial = this.beatDepth;
         mesh.castShadow = true;
         mesh.receiveShadow = true;
+				if (clip) clipExactly(mesh, material, clip.value);
         mesh.userData.structureId = structure.id;
         mesh.geometry.computeBoundingBox();
         mesh.geometry.computeBoundingSphere();
@@ -1188,6 +1203,10 @@ export class HeartViewerEngine implements HeartViewer {
       // The whole realism heart is cut (section.ts): every structure is clipped, and each tissue's closed surfaces are
       // counted and capped in that tissue's colour (myocardium, fat, coronary arteries, cardiac veins, valves, chordae).
       const parts = [...this.parts.values()];
+			// On the light page the surface vessels are not capped: they begin a little behind the cut (SectionCut.recessed).
+			const set = new Set(parts.filter((p) => this.recedes(p)));
+			const flat = (list: Part[]) => list.flatMap((p) => (p.fadeGone ? [p.idMaterial, p.xrayDepth![0].material as Material] : [p.idMaterial]));
+			const kept = parts.filter((p) => !set.has(p));
       const sphere = new Box3().setFromObject(model).getBoundingSphere(new Sphere());
       const tissueOf = (p: Part) => {
         const { category, tissue } = p.structure;
@@ -1203,16 +1222,19 @@ export class HeartViewerEngine implements HeartViewer {
       const capGroups = CUT_TISSUES.map(({ name, colour }) => ({
         name,
         colour: name === "myocardium" ? (this.studio ? STUDIO.cutMuscle : REALISM_CUT_FACE_COLOUR) : ((this.studio && STUDIO.cutFaces[name]) || colour),
-        meshes: parts.filter((p) => tissueOf(p) === name).flatMap((p) => p.group.children as Mesh[]),
-        layers: name === "myocardium" ? this.wallLayers : undefined,
+        meshes: kept.filter((p) => tissueOf(p) === name).flatMap((p) => p.group.children as Mesh[]),
+        layers: name === "myocardium" || name === "fat" ? this.wallLayers : undefined,
         studio: this.studio ? (name === "myocardium" ? ("muscle" as const) : name === "fat" ? ("fat" as const) : ("plain" as const)) : undefined,
         detail: detail[name] ? { map: detail[name]!, tile: name === "fat" ? 0.016 : 0.009, strength: name === "fat" ? 0.28 : 0.1 } : undefined,
       })).filter((g) => g.meshes.length);
       this.cut = new SectionCut({
         beat: this.studio ? this.beat?.uniforms : undefined,
         meshes: capGroups.flatMap((g) => g.meshes),
-        materials: parts.map((p) => p.material),
-        idMaterials: [...parts.flatMap((p) => (p.fadeGone ? [p.idMaterial, p.xrayDepth![0].material as Material] : [p.idMaterial])), ...(this.flow?.materials ?? [])],
+        materials: kept.map((p) => p.material),
+        idMaterials: [...flat(kept), ...(this.flow?.materials ?? [])],
+				recessedMaterials: [...set].map((p) => p.material),
+				recessedIdMaterials: flat([...set]),
+				exactClip: this.renderer!.extensions.has("WEBGL_clip_cull_distance"),
         idColour: part.idMaterial.color,
         centre: sphere.center,
         radius: sphere.radius,
@@ -1235,6 +1257,23 @@ export class HeartViewerEngine implements HeartViewer {
     });
     this.scene.add(this.cut.group);
   }
+
+  /** False for a ray's hit on a stretch of vessel that the cut leaves out. */
+	private shownVessel(hit: Intersection): boolean {
+		if (!this.cut?.isActive) return true;
+		const part = this.parts.get(hit.object.userData.structureId as string);
+		return !part || !this.recedes(part) || (hit.object.visible && this.clipOf(part).distanceToPoint(hit.point) >= 0);
+	}
+
+	/** A vessel on the heart's surface that a studio cut leaves out near its edge. */
+	private recedes(part: Part): boolean {
+		return this.studio && (part.structure.category === "coronary-artery" || part.structure.category === "cardiac-vein");
+	}
+
+	/** Where a part is clipped: a selected vessel is shown right up to the cut. */
+	private clipOf(part: Part): Plane {
+		return this.recedes(part) && part.structure.id !== this.selectedId ? this.cut!.recessed : this.cut!.plane;
+	}
 
   /** Looking straight at the cut face: along the long axis from the base side, centred on the ventricle. */
   private sectionPose(part: Part): CameraPose {
@@ -1831,7 +1870,25 @@ export class HeartViewerEngine implements HeartViewer {
     if (this.studio) studioOpened.value = this.cut?.isActive ? (this.swing ? 1 : 1 - smoothstep(this.fourChamberNow, 10, 70)) : 0;
     // What a whole-heart cut has removed completely is not drawn at all (applyGhost shows every mesh again each frame).
     if (this.cut?.isActive && this.options.variant === "realism") {
-      for (const mesh of this.pickables) if (this.cut.sideOf(mesh) < 0) mesh.visible = false;
+      if (this.studio) {
+				// Looking into a room the vessels begin just behind the cut; a whole-heart section is drawn without them.
+				const back = this.cutPlane.startsWith("inside-") ? 0 : 1;
+				[this.vesselsBack, m0] = settle(this.vesselsBack, back, blend);
+				moving ||= m0;
+				const recess = ROOM_RECESS_M[this.cutPlane] ?? VESSEL_RECESS_M;
+				studioFilm.value = recess;
+				this.cut.setRecess(recess + 0.15 * this.vesselsBack ** 2 * studioOpened.value);
+				for (const part of this.parts.values()) {
+					if (!this.recedes(part)) continue;
+					const plane = this.clipOf(part);
+					// These run inside the septum; where they leave it they would cross the open cavity as loose sticks.
+					if (SEPTAL_VESSELS.has(part.structure.id) && part.structure.id !== this.selectedId) for (const mesh of part.group.children) mesh.visible = false;
+for (const material of [part.material, part.idMaterial, ...(part.xrayDepth?.length ? [part.xrayDepth[0].material as Material] : [])]) {
+						if (material.clippingPlanes?.[0] !== plane) material.clippingPlanes = [plane];
+					}
+				}
+			}
+			for (const mesh of this.pickables) if (this.cut.sideOf(mesh) < 0) mesh.visible = false;
     }
     // Seen whole from outside (no cut, nothing faded or switched off), the heart hides these completely.
     const whole = !this.cut?.isActive && !fading && !this.hiddenCategories.has("fat") && !this.hiddenCategories.has("coronary-artery");
@@ -1928,7 +1985,8 @@ export class HeartViewerEngine implements HeartViewer {
       const geometry = (part.group.children[0] as Mesh).geometry;
       const look = ghostLook(0.5, this.fadesAsShell(part));
       const material = part.material.clone();
-      // clone() leaves these two out, and without them the copy compiles a different program.
+      // clone() leaves these out, and without them the copy compiles a different program.
+			Object.assign(material, { extensions: (part.material as Material & { extensions?: object }).extensions });
       material.onBeforeCompile = part.material.onBeforeCompile;
       material.customProgramCacheKey = part.material.customProgramCacheKey;
       material.clippingPlanes = part.material.clippingPlanes;

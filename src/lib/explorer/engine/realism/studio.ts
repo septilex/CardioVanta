@@ -20,8 +20,9 @@ import {
   Mesh,
   MeshBasicMaterial,
   PlaneGeometry,
-  RepeatWrapping,
-  RGBAFormat,
+  RedFormat,
+	RepeatWrapping,
+	RGBAFormat,
   RGFormat,
   Scene,
   ShaderMaterial,
@@ -115,20 +116,28 @@ const linear = (hex: string): [number, number, number] => {
  */
 export const studioOpened = { value: 0 };
 
+/** How far (m) behind a cut the thin film of fat begins. */
+export const studioFilm = { value: 0.014 };
+
 /** How much of the cavity shadow a tissue takes: all of it for what lines a cavity, less for pale parts standing in it. */
 const CAVITY_SHARE: Record<string, number> = { endocardium: 1, papillary: 0.8, valve: 0.3, cusp: 0.3, leaflet: 0.4, chorda: 0.35, fibrous: 0.5 };
 
 /** Grades and varies one tissue (see the file comment). Applied after the tissue's own detail maps. */
-export function studioPatch(tissue: StudioTissue, layers?: Data3DTexture): ShaderPatch {
+export function studioPatch(tissue: StudioTissue, layers?: WallLayers): ShaderPatch {
   const name = Object.keys(STUDIO_TISSUES).find((key) => STUDIO_TISSUES[key] === tissue) ?? "";
   // The walls' own inner surface is told from the outer one by the distance map.
   const lined = tissue.kind === "muscle" && !!layers;
+	const film = tissue.kind === "fat" && !!layers;
   const target = linear(tissue.colour);
   return (shader) => {
     shader.uniforms.studioNoise = { value: studioNoise() };
     shader.uniforms.studioOpened = studioOpened;
     shader.uniforms.studioShare = { value: CAVITY_SHARE[name] ?? 0 };
-    if (lined) shader.uniforms.wallLayers = { value: layers };
+    if (lined) shader.uniforms.wallLayers = { value: layers!.walls };
+		if (film) {
+			shader.uniforms.fatDeposits = { value: layers!.fat };
+			shader.uniforms.studioFilm = studioFilm;
+		}
     shader.uniforms.studioGrade = { value: target.map((c, i) => c / tissue.mean[i]) };
     shader.uniforms.studioMottle = { value: tissue.mottle };
     shader.uniforms.studioKind = { value: tissue.kind === "fat" ? 2 : tissue.kind === "muscle" ? 1 : tissue === STUDIO_TISSUES.valve ? 3 : tissue === STUDIO_TISSUES.pulmonaryVein ? 4 : tissue === STUDIO_TISSUES.cusp ? 5 : tissue === STUDIO_TISSUES.leaflet ? 6 : 0 };
@@ -149,12 +158,21 @@ uniform float studioKind;
 uniform float studioOpened;
 uniform float studioShare;
 ${lined ? "uniform highp sampler3D wallLayers;" : ""}
+${film ? "uniform highp sampler3D fatDeposits;\nuniform float studioFilm;" : ""}
 uniform vec3 studioMuscle;`
       )
       .replace(
         "#include <roughnessmap_fragment>",
         `#include <roughnessmap_fragment>
-	// Broad patches (about 12 mm), tissue grain (about 3 mm) and fine grain (about 1 mm).
+${film ? `
+	#if NUM_CLIPPING_PLANES > 0
+		// Beside a cut only the solid deposits stay: the thin film of fat would show as loose yellow fragments along the edge.
+		if ( studioOpened > 0.0 ) {
+			float beside = clippingPlanes[ 0 ].w - dot( vClipPosition, clippingPlanes[ 0 ].xyz );
+			if ( texture( fatDeposits, vec3( vStudio.x, -vStudio.z, vStudio.y ) / .128 + .5 ).r < .5 - .5 * smoothstep( .55 * studioFilm, 1.15 * studioFilm, beside ) ) discard;
+		}
+	#endif` : ""}
+// Broad patches (about 12 mm), tissue grain (about 3 mm) and fine grain (about 1 mm).
 	vec4 sBroad = texture( studioNoise, vStudio * 4.0 );
 	vec4 sGrain = texture( studioNoise, vStudio * 17.0 + sBroad.xyz * 0.06 );
 	vec4 sFine = texture( studioNoise, vStudio * 61.0 );
@@ -241,25 +259,45 @@ uniform vec3 studioMuscle;`
 /** Cut-face kinds: what a tissue's section looks like. */
 export type CutKind = "muscle" | "fat" | "plain";
 
-/** Rest-space distance from the outer and the inner surface of the heart wall (1 = 4 mm), baked by exterior/layers.py. */
-export async function loadWallLayers(signal: AbortSignal): Promise<Data3DTexture | undefined> {
+/** Maps of the heart's rest space, baked by exterior/layers.py. */
+export interface WallLayers {
+	/** Distance from the outer (red) and the inner (green) surface of the heart wall; 1 = 4 mm. */
+	walls: Data3DTexture;
+	/** 1 in the solid deposits of epicardial fat, 0 in its thin film and crumbs. */
+	fat: Data3DTexture;
+	dispose(): void;
+}
+
+export async function loadWallLayers(signal: AbortSignal): Promise<WallLayers | undefined> {
   try {
     const res = await fetch("/models/explorer/heart-layers-v3.bin", { signal });
     if (!res.ok || !res.body) return;
     const bytes = await new Response(res.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
-    if (bytes.byteLength !== 128 ** 3 * 2 || signal.aborted) return;
-    const volume = new Data3DTexture(new Uint8Array(bytes), 128, 128, 128);
-    volume.format = RGFormat;
-    volume.magFilter = volume.minFilter = LinearFilter;
-    volume.needsUpdate = true;
-    return volume;
+    const split = 128 ** 3 * 2;
+		if (bytes.byteLength !== split + 64 ** 3 || signal.aborted) return;
+		const walls = new Data3DTexture(new Uint8Array(bytes, 0, split), 128, 128, 128);
+		walls.format = RGFormat;
+		const fat = new Data3DTexture(new Uint8Array(bytes, split), 64, 64, 64);
+		fat.format = RedFormat;
+		for (const map of [walls, fat]) {
+			map.magFilter = map.minFilter = LinearFilter;
+			map.needsUpdate = true;
+		}
+		return {
+			walls,
+			fat,
+			dispose() {
+				walls.dispose();
+				fat.dispose();
+			},
+		};
   } catch {
     return undefined; // Retain the base muscle material if the optional map cannot load.
   }
 }
 
 /** Cut tissue: fibre bundles and pale connective tissue in muscle, lobules in fat, slight unevenness elsewhere. */
-export function cutFacePatch(kind: CutKind, layers?: Data3DTexture, beat?: BeatUniforms): ShaderPatch {
+export function cutFacePatch(kind: CutKind, layers?: WallLayers, beat?: BeatUniforms): ShaderPatch {
   const body = {
     muscle: `
 	// Short bundles whose direction wanders, broad darker and paler areas, and a fine moist grain.
@@ -279,7 +317,11 @@ export function cutFacePatch(kind: CutKind, layers?: Data3DTexture, beat?: BeatU
 	diffuseColor.rgb = mix( diffuseColor.rgb, vec3(.4,.195,.08) * lit, (1. - smoothstep(.4,.85,mm.r)) * .85 );
 	diffuseColor.rgb = mix( diffuseColor.rgb, vec3(.42,.135,.105) * lit, (1. - smoothstep(.45,.9,mm.g)) * .85 );` : ""}`,
     fat: `
-	float lobes = texture( studioNoise, vCut * 13.0 ).r * 0.6 + texture( studioNoise, vCut * 38.0 ).g * 0.4;
+${layers ? `
+	// Only solid deposits are drawn as cut fat.
+	vec2 lining = texture( wallLayers, vec3(vCut.x, -vCut.z, vCut.y) / .128 + .5 ).rr;
+	if ( lining.r < .5 ) discard;` : ""}
+float lobes = texture( studioNoise, vCut * 13.0 ).r * 0.6 + texture( studioNoise, vCut * 38.0 ).g * 0.4;
 	diffuseColor.rgb *= mix( vec3( 0.74, 0.6, 0.5 ), vec3( 1.16, 1.18, 1.3 ), smoothstep( 0.3, 0.7, lobes ) );`,
     plain: `
 	diffuseColor.rgb *= 0.8 + 0.4 * texture( studioNoise, vCut * 30.0 ).r;`,
@@ -287,8 +329,8 @@ export function cutFacePatch(kind: CutKind, layers?: Data3DTexture, beat?: BeatU
   return (shader) => {
     shader.uniforms.studioNoise = { value: studioNoise() };
     if (beat && layers) Object.assign(shader.uniforms, beat);
-    if (layers) shader.uniforms.wallLayers = { value: layers };
-    shader.vertexShader = shader.vertexShader
+    if (layers) shader.uniforms.wallLayers = { value: kind === "fat" ? layers.fat : layers.walls };
+		shader.vertexShader = shader.vertexShader
       .replace("#include <common>", "#include <common>\nvarying vec3 vCut;")
       .replace("#include <begin_vertex>", "#include <begin_vertex>\n\tvCut = ( modelMatrix * vec4( position, 1.0 ) ).xyz;");
     shader.fragmentShader = shader.fragmentShader
