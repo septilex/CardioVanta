@@ -31,7 +31,7 @@ export const CUT_TISSUES = [
   { name: "myocardium", colour: "#7c3731" },
   { name: "fat", colour: "#d6b26c" },
   { name: "coronary-artery", colour: "#c98b84" },
-  { name: "cardiac-vein", colour: "#7a6a8e" },
+  { name: "cardiac-vein", colour: "#5c4d74" },
   { name: "valve", colour: "#dcc6b0" },
   { name: "chorda", colour: "#e6d9c8" },
   // anatomy v3 only (no v1/v2 structure has these tissues, so their groups stay empty there)
