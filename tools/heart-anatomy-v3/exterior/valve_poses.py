@@ -41,24 +41,30 @@ def close(name, parts):
             hub = centre + down*.28
             edges.append(hub + np.abs(2*t-1)*(corner-hub))
     # Preserve thickness across the paired membrane. The hinge row stays fixed.
+    targets = []
     for i,key in enumerate(keys):
         s = np.linspace(0,1,24)[:,None,None]
         target = top[i] + s*(edges[i]-top[i]) - np.sin(s*np.pi)*down*.16*np.sin(t*np.pi)
+        targets.append(target)
         motion[key] = np.tile((target-grids[i]).reshape(-1,3),(2,1))
 
     chord = name+'-chordae-tendineae'
-    fans = vertices(chord).reshape(len(parts),8,4,13,10,3)
-    delta = np.zeros_like(fans)
+    fans = vertices(chord).reshape(-1,13,10,3)
+    lines = fans.mean(2)
+    shift = np.zeros_like(lines)
     f = np.linspace(0,1,13)[:,None]
-    for i,edge in enumerate(edges):
-        for j in range(8):
-            slot = 5+j*10+int(2*np.sin(j*1.75+i))
-            lines = fans[i,j].mean(2)
-            foot = lines[0,0]
-            fork = foot + (.48+.07*np.sin(j*4+i))*(edge[slot]-foot)
-            for k,end in enumerate([fork,*edge[[slot-3,slot,slot+3]]]):
-                start = foot if k==0 else fork
-                delta[i,j,k] = (start+f*(end-start)-lines[k])[:,None]
+    # Each strand follows its parent or its papillary insertion at one end and its leaflet at the other, and draws
+    # nearly straight under tension.
+    for n,row in enumerate(source[chord+'|strands']):
+        i,parent,ring,across,slot = row[:5].astype(int)
+        start = lines[n,0] + (shift[parent,ring] if parent>=0 else 0)
+        if row[5]:
+            end = lines[n,0] + row[5]*(edges[i][slot]-lines[n,0])
+        else:
+            end = lines[n,-1] + (targets[i]-grids[i])[across,slot]
+        rest = lines[n,0] + f*(lines[n,-1]-lines[n,0])
+        shift[n] = start + f*(end-start) + .3*(lines[n]-rest) - lines[n]
+    delta = np.broadcast_to(shift[:,:,None],fans.shape)
     motion[chord] = delta.reshape(-1,3)
 
 

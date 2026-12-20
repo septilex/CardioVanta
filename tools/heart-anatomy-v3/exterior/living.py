@@ -115,7 +115,22 @@ def av(name, muscles):
         q = p[old.query(p)[0]<.85]
         tips.append(q)
     arcs = [-pi,0,pi] if mitral else np.deg2rad([-211,-36,69,149])
-    fans = []
+    # No two chords alike: spacing, forking, thickness and curve all vary (fixed seed, so the build repeats).
+    rng = np.random.default_rng(11 if mitral else 23)
+    fans,rows = [],[]
+    f = np.linspace(0,1,13)
+
+    def strand(a,b,r1,r2,bow,*row):
+        length = np.linalg.norm(b-a)
+        along = (b-a)/length
+        side = unit(np.cross(along,rng.normal(size=3)))
+        other = np.cross(along,side)
+        path = a+(b-a)*f[:,None]+length*(bow*np.sin(pi*f)[:,None]*side+.45*bow*rng.uniform(-1,1)*np.sin(2*pi*f)[:,None]*other)
+        radius = (r1+(r2-r1)*f)*(1+.08*np.sin(f*rng.uniform(5,10)+rng.uniform(0,6)))
+        fans.append(tube(path,radius,10))
+        rows.append(row)
+        return len(fans)-1,path
+
     for idx,k in enumerate(keys):
         t = np.linspace(arcs[idx],arcs[idx+1],81)
         u = np.linspace(0,1,81)
@@ -134,21 +149,36 @@ def av(name, muscles):
         replace(k,membrane(grid,.43-.25*s+.035*np.sin(4*pi*u)))
         # Each mitral head supplies both leaflets. The tricuspid heads straddle commissures.
         support = [(0,1),(1,0)] if mitral else [(1,0),(0,2),(2,1)]
-        for j in range(8):
-            q = tips[support[idx][j//4]]
-            slot = 5+j*10+int(2*np.sin(1.75*j+idx))
-            mid = edge[slot]
-            near = np.argsort(np.linalg.norm(q-mid,axis=1))
-            p = q[near[(j*3+idx)%min(len(near),12)]]
-            fork = p+(mid-p)*(.48+.07*np.sin(j*4+idx))
-            def strand(a,b,r1,r2):
-                f = np.linspace(0,1,13)
-                path = a+(b-a)*f[:,None]+(.42+.36*np.sin(j*1.6))*np.sin(pi*f[:,None])*axes[1]
-                fans.append(tube(path,r1+(r2-r1)*f,10))
-            strand(p-.24*unit(fork-p),fork+.09*unit(fork-p),.43+.06*np.sin(j*2),.27)
-            for offset in (-3,0,3):
-                end = grid[-1,slot+offset]
-                strand(fork,end,.225,.13)
+        count = ([7,8] if mitral else [8,5,7])[idx]
+        for u0 in (np.arange(count)+.5+rng.uniform(-.36,.36,count))/count:
+            slot = int(round(4+72*u0))
+            q = tips[support[idx][int(slot>=40)]]
+            near = np.argsort(np.linalg.norm(q-edge[slot],axis=1))
+            p = q[near[rng.integers(min(len(near),14))]]
+            size = rng.uniform(.8,1.3)
+            if rng.random()<.2:
+                # A lone fine chord, straight to the free edge.
+                end = grid[-1,slot]
+                strand(p-.24*unit(end-p),end,.27*size,.14,rng.uniform(.03,.06),idx,-1,0,23,slot,0)
+                continue
+            k = rng.uniform(.36,.7)
+            fork = p+(edge[slot]-p)*k
+            trunk,path = strand(p-.24*unit(fork-p),fork,.42*size,.28*size,rng.uniform(.035,.075),idx,-1,0,23,slot,k)
+            spread = np.sort(rng.choice([-7,-5,-4,-2,0,1,3,5,6],rng.choice([2,3,3,4]),replace=False))
+            for offset in spread:
+                col = int(np.clip(slot+offset,1,79))
+                n,twig = strand(path[-1],grid[-1,col],rng.uniform(.17,.25)*size,rng.uniform(.1,.15),rng.uniform(.03,.07),idx,trunk,12,23,col,0)
+                if rng.random()<.3:
+                    # Splits again near the leaflet.
+                    ring = rng.integers(5,9)
+                    col = int(np.clip(col+rng.choice([-2,2]),1,79))
+                    strand(twig[ring],grid[-1,col],.14*size,.09,.05,idx,n,ring,23,col,0)
+            if rng.random()<.35:
+                # A thicker strut chord to the underside of the leaflet, behind its edge.
+                ring,row = rng.integers(6,10),rng.integers(14,19)
+                strand(path[ring],grid[row,slot],.3*size,.2,.05,idx,trunk,ring,row,slot,0)
+    # Leaflet, parent strand and ring, leaflet row and column, fork fraction (0: ends on the leaflet). For valve_poses.py.
+    d[chord+'|strands'] = np.array(rows,float)
     replace(chord,tm.util.concatenate(fans))
 
 

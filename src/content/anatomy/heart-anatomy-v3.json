@@ -5,8 +5,8 @@
  "title": "Heart anatomy v3",
  "asset": {
   "url": "/models/explorer/heart-anatomy-v3.glb",
-  "sha256": "b99f36d341892da41b4f12aa29671a19f52012b50ed7288eff78937b080906a5",
-  "bytes": 11581636,
+  "sha256": "31a7697549875481dbf110cc8de18b40174db413a5dd91b2e50d2607e0e9a7f0",
+  "bytes": 11582424,
   "sourceOffsetM": [
    0,
    0,
@@ -3846,11 +3846,11 @@
    "source": "constructed",
    "liftMm": 0,
    "centroid": [
-    0.014043975621461868,
-    -0.014311001636087894,
-    -0.015219557099044323
+    0.013626651838421822,
+    -0.014139853417873383,
+    -0.015814362093806267
    ],
-   "radius": 0.021694361837237965,
+   "radius": 0.023651770201054332,
    "sourceLabels": [],
    "tissue": "chorda",
    "provenance": {
@@ -3879,11 +3879,11 @@
    "source": "constructed",
    "liftMm": 0,
    "centroid": [
-    -0.01676546037197113,
-    -0.01923285983502865,
-    0.010854189284145832
+    -0.018952751532197,
+    -0.01989833079278469,
+    0.010201630182564259
    ],
-   "radius": 0.029512496549015034,
+   "radius": 0.031244084543437415,
    "sourceLabels": [],
    "tissue": "chorda",
    "provenance": {

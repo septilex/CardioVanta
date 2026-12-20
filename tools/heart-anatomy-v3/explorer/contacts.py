@@ -25,27 +25,27 @@ for i in ids:
     T[i]=BVHTree.FromPolygons([tuple(mw@x.co) for x in o.data.vertices],[tuple(p.vertices) for p in o.data.polygons])
 TH=0.0005
 if os.path.basename(bpy.data.filepath) == "07_living.blend":
-    # living.py generates four tubes per fan, each consisting of 13 rings of
-    # ten vertices. Check the endpoints themselves, not just the nearest chord.
-    for valve, muscles, leaflets, support in [
+    # living.py generates tubes of 13 rings of ten vertices and records what each one joins.
+    # Check the endpoints themselves, not just the nearest chord.
+    living = np.load(os.path.join(ROOT,"assets-source/work/living.npz"))
+    for valve, muscles, leaflets in [
         ("mitral", ["lv-papillary-muscle-a", "lv-papillary-muscle-b"],
-         ["anterior", "posterior"], [(0, 1), (1, 0)]),
+         ["anterior", "posterior"]),
         ("tricuspid", [f"rv-{s}-papillary-muscle" for s in ["anterior", "posterior", "septal"]],
-         ["anterior", "septal", "posterior"], [(1, 0), (0, 2), (2, 1)]),
+         ["anterior", "septal", "posterior"]),
     ]:
-        fans = V[valve+"-chordae-tendineae"].reshape(len(leaflets), 8, 4, 13, 10, 3)
-        roots, tips = [], []
-        for idx, leaf in enumerate(leaflets):
-            for j, fan in enumerate(fans[idx]):
-                muscle = muscles[support[idx][j//4]]
-                root = Vector(fan[0,0].mean(0))
-                roots.append(T[muscle].find_nearest(root)[3] * 1000)
-                for branch in fan[1:]:
-                    tip = Vector(branch[-1].mean(0))
-                    tips.append(T[f"{valve}-{leaf}-leaflet"].find_nearest(tip)[3] * 1000)
-        print(valve, len(roots), "roots and", len(tips), "tips, maximum centre distances (mm)",
-              round(max(roots), 3), round(max(tips), 3))
-        assert max(roots) < .5 and max(tips) < .15
+        tubes = V[valve+"-chordae-tendineae"].reshape(-1, 13, 10, 3)
+        roots, edge, belly = [], [], []
+        for tube, (leaf, parent, _, row, _, fork) in zip(tubes, living[valve+"-chordae-tendineae|strands"]):
+            if parent < 0:
+                root = Vector(tube[0].mean(0))
+                roots.append(min(T[m].find_nearest(root)[3] for m in muscles) * 1000)
+            if not fork:
+                tip = Vector(tube[-1].mean(0))
+                (edge if row == 23 else belly).append(T[f"{valve}-{leaflets[int(leaf)]}-leaflet"].find_nearest(tip)[3] * 1000)
+        print(valve, len(roots), "roots,", len(edge), "edge and", len(belly), "belly tips, maximum centre distances (mm)",
+              round(max(roots), 3), round(max(edge), 3), round(max(belly, default=0), 3))
+        assert max(roots) < .5 and max(edge) < .15 and max(belly, default=0) < .35
 out={}
 for a in V:
     res=[]
