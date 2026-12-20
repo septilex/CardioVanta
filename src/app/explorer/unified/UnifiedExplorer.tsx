@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import localFont from "next/font/local";
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore } from "react";
 import { INITIAL_EXPLORER_STATE, explorerReducer } from "../../../lib/explorer/explorerState";
+import { assistant } from "../../../features/heart-assistant/bus";
 import type { AnchorState, ChamberId, CutPlane, HeartViewer, ViewerLayer } from "../../../lib/explorer/types";
 import { AnatomyBrowser } from "./AnatomyBrowser";
 import type { CanonicalViewportProps } from "./CanonicalViewport";
@@ -72,6 +73,7 @@ export function UnifiedExplorer() {
 
   const select = useCallback((id: string | null) => {
     dispatch({ type: "select", id });
+    assistant.emit({ type: "explorer-select", structureId: id });
     const s = id ? BY_ID.get(id) : undefined;
     if (s) setOpenSection(SECTION_OF_CATEGORY[s.category]);
     setAnnouncement(s ? `Selected: ${s.name}` : "Selection cleared");
