@@ -68,3 +68,20 @@ Checked on 20 December 2026. The [audit](../living-heart/AUDIT.md) uses these wo
 
 **OpenStax version check.** The live 2e pages now display CC BY-NC-SA 4.0. The older entries above record CC BY 4.0 for the material previously used. Preserve the original edition and its licence evidence when checking those excerpts before redistribution. This audit leaves the earlier entries and all panel text intact. Where reuse terms were unclear, the link records the factual source only.
 
+## Living heart · Stage 1
+
+The [BodyParts3D licence](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html) and [Rodero CT measurements](https://zenodo.org/records/4590294) above apply. BodyParts3D, © The Database Center for Life Science, CC BY 4.0, modified by CardioVanta. CT meshes remain outside the project. The references below informed the geometry. No article illustration, text, texture or third-party mesh was copied. Dimensions of constructed details are fits to the D2 model.
+
+| Reference | Licence or reuse status | Use |
+| --- | --- | --- |
+| [Mantini et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC10568352/) | Factual reference only | Hollow, triangular right appendage and irregular free edge |
+| [Pulmonary artery imaging](https://pmc.ncbi.nlm.nih.gov/articles/PMC3500786/) | Factual reference only | Shorter left arterial course and branching |
+| [Anatomy of the pericardial space](https://pmc.ncbi.nlm.nih.gov/articles/PMC8712969/) | Factual reference only | Fat distribution in the grooves and coronary bed |
+| [Coronary angiography consensus](https://pmc.ncbi.nlm.nih.gov/articles/PMC7105443/) | CC BY 4.0 | Diameter transitions at bifurcations |
+| [Coronary sinus anatomy](https://pmc.ncbi.nlm.nih.gov/articles/PMC13751204/) and [Visible Heart Lab](https://www.vhlab.umn.edu/atlas/coronary-system-tutorial/coronary-venous-anatomy.shtml) | Factual references only | Venous course, tributaries and terminal drainage |
+| [British Society of Echocardiography](https://pmc.ncbi.nlm.nih.gov/articles/PMC8495880/) | CC BY-NC-ND 4.0, factual reference only | Contributions of both papillary heads to both mitral leaflets |
+| [Tricuspid imaging](https://pmc.ncbi.nlm.nih.gov/articles/PMC8469874/) and [tricuspid anatomy](https://pmc.ncbi.nlm.nih.gov/articles/PMC8918740/) | First CC BY 4.0, second factual reference only | Nonplanar insertion, leaflet sectors, papillary support |
+| [Aortic root imaging](https://pmc.ncbi.nlm.nih.gov/articles/PMC4734055/) and [pulmonary valve imaging](https://pmc.ncbi.nlm.nih.gov/articles/PMC9605303/) | Factual references only | Crown, commissures, nodule positions and relatively thinner pulmonary cusps |
+| [LV papillary anatomy](https://pmc.ncbi.nlm.nih.gov/articles/PMC6702502/) and [RV anatomy](https://pmc.ncbi.nlm.nih.gov/articles/PMC1860731/) | Factual references only | Broad trabecular attachment and regional ventricular texture |
+| [OpenStax, chapter 19](https://openstax.org/books/anatomy-and-physiology/pages/19-chapter-review) | Factual reference only, see edition note above | Ordering of the three layers in section |
+

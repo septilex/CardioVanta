@@ -136,16 +136,18 @@ def av(name, muscles):
         support = [(0,1),(1,0)] if mitral else [(1,0),(0,2),(2,1)]
         for j in range(8):
             q = tips[support[idx][j//4]]
-            mid = edge[5+j*10]
-            p = q[np.argmin(np.linalg.norm(q-mid,axis=1))]
+            slot = 5+j*10+int(2*np.sin(1.75*j+idx))
+            mid = edge[slot]
+            near = np.argsort(np.linalg.norm(q-mid,axis=1))
+            p = q[near[(j*3+idx)%min(len(near),12)]]
             fork = p+(mid-p)*(.48+.07*np.sin(j*4+idx))
             def strand(a,b,r1,r2):
                 f = np.linspace(0,1,13)
-                path = a+(b-a)*f[:,None]+.38*np.sin(pi*f[:,None])*axes[1]
+                path = a+(b-a)*f[:,None]+(.42+.36*np.sin(j*1.6))*np.sin(pi*f[:,None])*axes[1]
                 fans.append(tube(path,r1+(r2-r1)*f,10))
-            strand(p-.18*unit(fork-p),fork+.09*unit(fork-p),.47,.29)
+            strand(p-.24*unit(fork-p),fork+.09*unit(fork-p),.43+.06*np.sin(j*2),.27)
             for offset in (-3,0,3):
-                end = grid[-1,5+j*10+offset]
+                end = grid[-1,slot+offset]
                 strand(fork,end,.225,.13)
     replace(chord,tm.util.concatenate(fans))
 
@@ -318,6 +320,7 @@ def atrium(n,budget):
     source = cKDTree(a.triangles_center).query(shell.triangles_center)[1]
     for flag in ('endocardial','septal'):
         d[n+'|'+flag] = d[n+'|'+flag][source]
+    tm.smoothing.filter_taubin(shell,lamb=.5,nu=.49,iterations=8)
     replace(n,shell)
 
 
@@ -378,4 +381,116 @@ for name in ('ra','rv','la','lv'):
     pool = mesh('cavity-'+name)
     assert pool.is_volume and pool.euler_number==2
     print('Closed source blood cast',name,round(pool.volume/1000,1),'ml')
+
+
+def coronaries():
+    import vessel_paths as VP
+    for specs in (VP.ARTERIES,VP.VEINS):
+        names = sorted({s[1] for s in specs})
+        tree = tm.util.concatenate([mesh(n) for n in names])
+        tree.merge_vertices()
+        p = tree.vertices.copy()
+        # Each branch inherits the same displacement as its neighbour at a fork.
+        norm = tree.vertex_normals.copy()
+        smooth = tm.smoothing.laplacian_calculation(tree,equal_weight=True)
+        centre = p.copy()
+        for _ in range(30):
+            centre = smooth @ centre
+        x,y,z = p.T
+        delta = p-centre
+        amp = (.085*np.sin(.24*x+.14*y-.1*z)+.055*np.cos(.23*y+.21*z))
+        p += amp[:,None]*delta
+        if specs is VP.VEINS:
+            bend = np.exp(-np.sum(((p-[-15,16,-26])/[9,11,9])**2,axis=1))
+            # Extend the flare from the ostium into the bend and ease its outer shoulder.
+            p += bend[:,None]*(.58*norm+[.45,.65,.9])
+            s = p.copy()
+            for _ in range(12):
+                s = smooth@s
+            p += (s-p)*bend[:,None]*.66
+        nearest = cKDTree(tree.vertices)
+        for n in names:
+            d[n+'|v'] = p[nearest.query(V(n))[1]]
+    # Local fat pads underneath the two entries and the crux. Preserve vein surfaces.
+    n = 'epicardial-fat'
+    g = F.Grid([-51.031,-63.019,-58.055],[58,52,43],.48)
+    fat = raster(g,mesh(n))
+    for a,b,r in [([-37,-34,-4],[-34,-36,-6],2.85),
+                  ([-32,-35,4],[-29,-37,6],2.75),
+                  ([-18,17,-24],[-12,24,-25],4.6)]:
+        lo,hi = np.minimum(a,b)-r-1,np.maximum(a,b)+r+1
+        box = tuple(slice(int((l-o)/g.h),int((h-o)/g.h)+1) for l,h,o in zip(lo,hi,g.lo))
+        q = np.stack(np.meshgrid(*[x[s] for x,s in zip(g.axes,box)],indexing='ij'),-1)
+        path = F.resample([a,b],.15)
+        fat[box] |= cKDTree(path).query(q)[0]<r
+    # Round the banks beneath crossings. Cap the lift so small vessels remain legible.
+    tree = cKDTree(np.vstack([V(n) for n in ['great-cardiac-vein','circumflex-artery','coronary-sinus',
+                                            'left-anterior-descending-artery','right-coronary-artery']]))
+    field = blur(fat,1.13)
+    # Smooth the filled banks into the old sheet before carving the lumens.
+    field = np.maximum(field,blur(fat,2.6)*1.12)
+    # Retain thin banks of the original sheet and keep the crossings exposed.
+    field += .135
+    for specs in (VP.ARTERIES,VP.VEINS):
+        tree_mesh = tm.util.concatenate([mesh(key) for key in sorted({s[1] for s in specs})])
+        vessel = raster(g,tree_mesh)
+        field -= .93*blur(vessel,.96)
+    mask = (field>.16)&(field<.95)
+    dist = tree.query(g.lo+np.argwhere(mask)*g.h)[0]
+    field[mask] += .055*np.exp(-(dist/2.1)**2)
+    out = contour(g,field,62000,False)
+    pieces = [m for m in out.split(only_watertight=False) if abs(m.volume)>8]
+    replace(n,tm.util.concatenate(pieces))
+
+
+coronaries()
+
+
+def great_tree(names):
+    # Remove the overlapping sleeves and internal ledges. Cut the continuous surface
+    # back into selectable patches with shared boundary coordinates and normals.
+    old = [mesh(n) for n in names]
+    union = tm.boolean.union(old,engine='manifold')
+    sizes = [len(m.faces) for m in old]
+    merged = max(union.split(only_watertight=False),key=lambda m:len(m.faces))
+    assert merged.is_volume
+    if len(merged.faces)>sum(sizes):
+        merged = merged.simplify_quadric_decimation(face_count=sum(sizes))
+    tm.smoothing.filter_taubin(merged,lamb=.47,nu=.49,iterations=8)
+    assert merged.is_volume
+    labels = np.repeat(np.arange(len(names)),sizes)
+    near = cKDTree(np.vstack([m.triangles_center for m in old]))
+    idx = near.query(merged.triangles_center)[1]
+    owner = labels[idx]
+    # Discard isolated triangles along a label boundary, never a piece of anatomy.
+    for _ in range(5):
+        a,b = merged.face_adjacency.T
+        counts = np.zeros((len(owner),len(names)),int)
+        np.add.at(counts,(a,owner[b]),1)
+        np.add.at(counts,(b,owner[a]),1)
+        owner = np.where(counts.max(1)>=2,counts.argmax(1),owner)
+    # Reassign label islands to the contiguous adjacent sleeve before Blender's
+    # loose-piece cleanup, which would otherwise remove triangles from the union.
+    adj = merged.face_adjacency
+    groups = tm.graph.connected_components(adj[owner[adj[:,0]]==owner[adj[:,1]]],nodes=np.arange(len(owner)))
+    for region in groups:
+        if len(region)<=100:
+            owner[region] = -1
+    while (owner<0).any():
+        targets = adj[(owner[adj[:,0]]<0) != (owner[adj[:,1]]<0)]
+        assert len(targets)
+        a,b = targets.T
+        keep = owner[a]<0
+        owner[np.where(keep,a,b)] = owner[np.where(keep,b,a)]
+    for i,n in enumerate(names):
+        used,inv = np.unique(merged.faces[owner==i],return_inverse=True)
+        d[n+'|v'] = merged.vertices[used]
+        d[n+'|f'] = inv.reshape(-1,3)
+        d[n+'|normal'] = merged.vertex_normals[used]
+        d[n+'|rebuild'] = True
+
+
+great_tree(['ascending-aorta','aortic-arch','descending-aorta','brachiocephalic-trunk',
+            'left-common-carotid-artery','left-subclavian-artery'])
+great_tree(['pulmonary-trunk','left-pulmonary-artery','right-pulmonary-artery'])
 np.savez(WORK/'living.npz',**d)

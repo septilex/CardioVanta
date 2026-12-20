@@ -42,4 +42,6 @@ else:
             m.vertices.foreach_set('co', v.astype(np.float32).ravel())
         o.matrix_world.identity()
         m.update()
+        if n+'|normal' in d:
+            m.normals_split_custom_set_from_vertices(d[n+'|normal'].tolist())
     save('07_living.blend')

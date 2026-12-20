@@ -259,6 +259,36 @@ for ob in keep:
         _bare.from_mesh(ob.data)
 BARE = BVHTree.FromBMesh(_bare)
 _bare.free()
+def soften_joins():
+    # Smooth shading across touching vessel segments without welding their selectable IDs.
+    from mathutils.kdtree import KDTree
+    for group in [
+        # Aorta and pulmonary tree already carry common normals from Stage 7.
+        ("left-atrium", "left-inferior-pulmonary-vein","left-superior-pulmonary-vein",
+         "right-inferior-pulmonary-vein","right-superior-pulmonary-vein"),
+    ]:
+        meshes = [bpy.data.objects[n].data for n in group]
+        points = [(m,v.co.copy(),v.normal.copy()) for m in meshes for v in m.vertices]
+        tree = KDTree(len(points))
+        for i,(_,co,_) in enumerate(points):
+            tree.insert(co,i)
+        tree.balance()
+        for m in meshes:
+            if m.name in ("left-atrium","right-ventricle"):
+                continue
+            normals = []
+            for v in m.vertices:
+                normal = v.normal.copy()
+                for _,j,dist in tree.find_range(v.co,.0022):
+                    other,_,direction = points[j]
+                    if other != m and direction.dot(v.normal)>.45:
+                        normal += direction * (.7 * (1 - dist/.0022))
+                normals.append(normal.normalized())
+            m.normals_split_custom_set_from_vertices(normals)
+
+
+if stage == "07_living.blend":
+    soften_joins()
 parts = {}
 for ob in keep:
     s = STRUCTURES[ob.name]
