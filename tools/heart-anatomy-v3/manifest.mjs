@@ -13,6 +13,7 @@ import { fileURLToPath } from "node:url";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, "../..");
 const [glbIn, partsIn] = process.argv.slice(2);
+const living = path.basename(glbIn) === "living.glb";
 const registry = JSON.parse(readFileSync(path.join(here, "registry.json"), "utf8"));
 const parts = JSON.parse(readFileSync(partsIn, "utf8"));
 const refs = existsSync(path.join(here, "references.json")) ? JSON.parse(readFileSync(path.join(here, "references.json"), "utf8")) : { sources: {}, descriptions: {} };
@@ -52,8 +53,9 @@ for (const [id, s] of Object.entries(registry.structures)) {
     continue;
   }
   const d = refs.descriptions[id];
-  const sourced = s.kind === "sourced";
-  if (p.name && sourced) {
+  const valve = living && /^(mitral|tricuspid|aortic|pulmonary)-(.*leaflet|annulus|cusp-.|nodules|chordae-tendineae)$/.test(id);
+  const sourced = s.kind === "sourced" && !valve;
+  if (p.name && s.kind === "sourced") {
     for (const fj of s.fjs)
       displayCorrections.push({
         structureId: id,
@@ -74,9 +76,16 @@ for (const [id, s] of Object.entries(registry.structures)) {
     liftMm: LIFT[s.category] ?? 0,
     centroid: p.centroid,
     radius: p.radius,
-    sourceLabels: sourced ? s.fjs.map((fj) => ({ mesh: fj, label: s.source_label, ontologyId: s.fma })) : [],
+    sourceLabels: s.kind === "sourced" ? s.fjs.map((fj) => ({ mesh: fj, label: s.source_label, ontologyId: s.fma })) : [],
     tissue: s.tissue,
-    provenance: sourced
+    provenance: valve
+      ? {
+          kind: "constructed",
+          basis: "Fitted to the previous model’s valve and papillary landmarks. The hinge, membrane, nodule and chord shapes are illustrative.",
+          references: [...(s.refs ?? []).map(ref), "https://pmc.ncbi.nlm.nih.gov/articles/PMC" +
+            ({ mitral: "8495880", tricuspid: "8469874", aortic: "4734055", pulmonary: "9605303" })[id.split("-")[0]] + "/"],
+        }
+      : sourced
       ? {
           kind: s.split ? "derived" : "sourced",
           basis: s.split

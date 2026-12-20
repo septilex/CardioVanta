@@ -417,7 +417,7 @@ def coronaries():
     fat = raster(g,mesh(n))
     for a,b,r in [([-37,-34,-4],[-34,-36,-6],2.85),
                   ([-32,-35,4],[-29,-37,6],2.75),
-                  ([-18,17,-24],[-12,24,-25],4.6)]:
+                  ([-20,12,-26],[-11,23,-29],4.6)]:
         lo,hi = np.minimum(a,b)-r-1,np.maximum(a,b)+r+1
         box = tuple(slice(int((l-o)/g.h),int((h-o)/g.h)+1) for l,h,o in zip(lo,hi,g.lo))
         q = np.stack(np.meshgrid(*[x[s] for x,s in zip(g.axes,box)],indexing='ij'),-1)
@@ -431,6 +431,11 @@ def coronaries():
     field = np.maximum(field,blur(fat,2.6)*1.12)
     # Retain thin banks of the original sheet and keep the crossings exposed.
     field += .135
+    # Keep the crux pad behind both atrial linings. Include a margin for the
+    # difference between the coarser donor casts and the detailed walls.
+    for side in ('ra','la'):
+        pool = raster(g,mesh('cavity-'+side))
+        field = np.minimum(field,1-blur(ndi.binary_dilation(pool,iterations=4),1.25))
     for specs in (VP.ARTERIES,VP.VEINS):
         tree_mesh = tm.util.concatenate([mesh(key) for key in sorted({s[1] for s in specs})])
         vessel = raster(g,tree_mesh)

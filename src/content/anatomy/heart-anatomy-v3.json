@@ -5,8 +5,8 @@
  "title": "Heart anatomy v3",
  "asset": {
   "url": "/models/explorer/heart-anatomy-v3.glb",
-  "sha256": "c9404af68971f66a65c41df57d4d9e3eac25e726e22eb1b4fb00d0765cff787e",
-  "bytes": 11605972,
+  "sha256": "b99f36d341892da41b4f12aa29671a19f52012b50ed7288eff78937b080906a5",
+  "bytes": 11581636,
   "sourceOffsetM": [
    0,
    0,
@@ -2677,7 +2677,7 @@
    "meshes": [
     "tricuspid-anterior-leaflet"
    ],
-   "source": "bodyparts3d",
+   "source": "constructed",
    "liftMm": 0,
    "centroid": [
     -0.031136803328990936,
@@ -2694,12 +2694,11 @@
    ],
    "tissue": "valve",
    "provenance": {
-    "kind": "derived",
-    "basis": "BodyParts3D v4.0 element file FJ2421 (FMA7238, “anterior leaflet of tricuspid valve”), less the flat chordal ribbons fused to it in the source, which are rebuilt as a separate structure (blender/build_interior.py); the openings they left are closed",
-    "sourceMeshes": [
-     "FJ2421"
-    ],
-    "references": []
+    "kind": "constructed",
+    "basis": "Fitted to the previous model’s valve and papillary landmarks. The hinge, membrane, nodule and chord shapes are illustrative.",
+    "references": [
+     "https://pmc.ncbi.nlm.nih.gov/articles/PMC8469874/"
+    ]
    },
    "colour": "#dcc2ad",
    "layer": 6,
@@ -2723,7 +2722,7 @@
    "meshes": [
     "tricuspid-posterior-leaflet"
    ],
-   "source": "bodyparts3d",
+   "source": "constructed",
    "liftMm": 0,
    "centroid": [
     -0.026246560737490654,
@@ -2740,12 +2739,11 @@
    ],
    "tissue": "valve",
    "provenance": {
-    "kind": "derived",
-    "basis": "BodyParts3D v4.0 element file FJ2433 (FMA7239, “posterior leaflet of tricuspid valve”), less the flat chordal ribbons fused to it in the source, which are rebuilt as a separate structure (blender/build_interior.py); the openings they left are closed",
-    "sourceMeshes": [
-     "FJ2433"
-    ],
-    "references": []
+    "kind": "constructed",
+    "basis": "Fitted to the previous model’s valve and papillary landmarks. The hinge, membrane, nodule and chord shapes are illustrative.",
+    "references": [
+     "https://pmc.ncbi.nlm.nih.gov/articles/PMC8469874/"
+    ]
    },
    "colour": "#dcc2ad",
    "layer": 6,
@@ -2769,7 +2767,7 @@
    "meshes": [
     "tricuspid-septal-leaflet"
    ],
-   "source": "bodyparts3d",
+   "source": "constructed",
    "liftMm": 0,
    "centroid": [
     -0.02185160294175148,
@@ -2786,12 +2784,11 @@
    ],
    "tissue": "valve",
    "provenance": {
-    "kind": "derived",
-    "basis": "BodyParts3D v4.0 element file FJ2436 (FMA7240, “septal leaflet of tricuspid valve”), less the flat chordal ribbons fused to it in the source, which are rebuilt as a separate structure (blender/build_interior.py); the openings they left are closed",
-    "sourceMeshes": [
-     "FJ2436"
-    ],
-    "references": []
+    "kind": "constructed",
+    "basis": "Fitted to the previous model’s valve and papillary landmarks. The hinge, membrane, nodule and chord shapes are illustrative.",
+    "references": [
+     "https://pmc.ncbi.nlm.nih.gov/articles/PMC8469874/"
+    ]
    },
    "colour": "#dcc2ad",
    "layer": 6,
@@ -2815,7 +2812,7 @@
    "meshes": [
     "mitral-anterior-leaflet"
    ],
-   "source": "bodyparts3d",
+   "source": "constructed",
    "liftMm": 0,
    "centroid": [
     0.003369593759998679,
@@ -2832,12 +2829,11 @@
    ],
    "tissue": "valve",
    "provenance": {
-    "kind": "derived",
-    "basis": "BodyParts3D v4.0 element file FJ2420 (FMA7242, “anterior leaflet of mitral valve”), less the flat chordal ribbons fused to it in the source, which are rebuilt as a separate structure (blender/build_interior.py); the openings they left are closed",
-    "sourceMeshes": [
-     "FJ2420"
-    ],
-    "references": []
+    "kind": "constructed",
+    "basis": "Fitted to the previous model’s valve and papillary landmarks. The hinge, membrane, nodule and chord shapes are illustrative.",
+    "references": [
+     "https://pmc.ncbi.nlm.nih.gov/articles/PMC8495880/"
+    ]
    },
    "colour": "#dcc2ad",
    "layer": 8,
@@ -2861,7 +2857,7 @@
    "meshes": [
     "mitral-posterior-leaflet"
    ],
-   "source": "bodyparts3d",
+   "source": "constructed",
    "liftMm": 0,
    "centroid": [
     0.009809245355427265,
@@ -2878,12 +2874,11 @@
    ],
    "tissue": "valve",
    "provenance": {
-    "kind": "derived",
-    "basis": "BodyParts3D v4.0 element file FJ2432 (FMA7243, “posterior leaflet of mitral valve”), less the flat chordal ribbons fused to it in the source, which are rebuilt as a separate structure (blender/build_interior.py); the openings they left are closed",
-    "sourceMeshes": [
-     "FJ2432"
-    ],
-    "references": []
+    "kind": "constructed",
+    "basis": "Fitted to the previous model’s valve and papillary landmarks. The hinge, membrane, nodule and chord shapes are illustrative.",
+    "references": [
+     "https://pmc.ncbi.nlm.nih.gov/articles/PMC8495880/"
+    ]
    },
    "colour": "#dcc2ad",
    "layer": 8,
@@ -2907,7 +2902,7 @@
    "meshes": [
     "aortic-cusp-a"
    ],
-   "source": "bodyparts3d",
+   "source": "constructed",
    "liftMm": 0,
    "centroid": [
     -0.004011902492493391,
@@ -2924,12 +2919,11 @@
    ],
    "tissue": "valve",
    "provenance": {
-    "kind": "sourced",
-    "basis": "BodyParts3D v4.0 element file FJ2435 (FMA7253, “anterior cusp of aortic valve”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
-    "sourceMeshes": [
-     "FJ2435"
-    ],
-    "references": []
+    "kind": "constructed",
+    "basis": "Fitted to the previous model’s valve and papillary landmarks. The hinge, membrane, nodule and chord shapes are illustrative.",
+    "references": [
+     "https://pmc.ncbi.nlm.nih.gov/articles/PMC4734055/"
+    ]
    },
    "colour": "#dcc2ad",
    "layer": 9,
@@ -2953,7 +2947,7 @@
    "meshes": [
     "aortic-cusp-b"
    ],
-   "source": "bodyparts3d",
+   "source": "constructed",
    "liftMm": 0,
    "centroid": [
     0.003480195300653577,
@@ -2970,12 +2964,11 @@
    ],
    "tissue": "valve",
    "provenance": {
-    "kind": "sourced",
-    "basis": "BodyParts3D v4.0 element file FJ2426 (FMA7254, “left posterior cusp of aortic valve”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
-    "sourceMeshes": [
-     "FJ2426"
-    ],
-    "references": []
+    "kind": "constructed",
+    "basis": "Fitted to the previous model’s valve and papillary landmarks. The hinge, membrane, nodule and chord shapes are illustrative.",
+    "references": [
+     "https://pmc.ncbi.nlm.nih.gov/articles/PMC4734055/"
+    ]
    },
    "colour": "#dcc2ad",
    "layer": 9,
@@ -2999,7 +2992,7 @@
    "meshes": [
     "aortic-cusp-c"
    ],
-   "source": "bodyparts3d",
+   "source": "constructed",
    "liftMm": 0,
    "centroid": [
     -0.007307475432753563,
@@ -3016,12 +3009,11 @@
    ],
    "tissue": "valve",
    "provenance": {
-    "kind": "sourced",
-    "basis": "BodyParts3D v4.0 element file FJ2431 (FMA7252, “right posterior cusp of aortic valve”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
-    "sourceMeshes": [
-     "FJ2431"
-    ],
-    "references": []
+    "kind": "constructed",
+    "basis": "Fitted to the previous model’s valve and papillary landmarks. The hinge, membrane, nodule and chord shapes are illustrative.",
+    "references": [
+     "https://pmc.ncbi.nlm.nih.gov/articles/PMC4734055/"
+    ]
    },
    "colour": "#dcc2ad",
    "layer": 9,
@@ -3045,7 +3037,7 @@
    "meshes": [
     "pulmonary-cusp-a"
    ],
-   "source": "bodyparts3d",
+   "source": "constructed",
    "liftMm": 0,
    "centroid": [
     -0.0023243227042257786,
@@ -3062,12 +3054,11 @@
    ],
    "tissue": "valve",
    "provenance": {
-    "kind": "sourced",
-    "basis": "BodyParts3D v4.0 element file FJ2434 (FMA7249, “right anterior cusp of pulmonary valve”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
-    "sourceMeshes": [
-     "FJ2434"
-    ],
-    "references": []
+    "kind": "constructed",
+    "basis": "Fitted to the previous model’s valve and papillary landmarks. The hinge, membrane, nodule and chord shapes are illustrative.",
+    "references": [
+     "https://pmc.ncbi.nlm.nih.gov/articles/PMC9605303/"
+    ]
    },
    "colour": "#dcc2ad",
    "layer": 9,
@@ -3091,7 +3082,7 @@
    "meshes": [
     "pulmonary-cusp-b"
    ],
-   "source": "bodyparts3d",
+   "source": "constructed",
    "liftMm": 0,
    "centroid": [
     0.010950281284749508,
@@ -3108,12 +3099,11 @@
    ],
    "tissue": "valve",
    "provenance": {
-    "kind": "sourced",
-    "basis": "BodyParts3D v4.0 element file FJ2417 (FMA7247, “left anterior cusp of pulmonary valve”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
-    "sourceMeshes": [
-     "FJ2417"
-    ],
-    "references": []
+    "kind": "constructed",
+    "basis": "Fitted to the previous model’s valve and papillary landmarks. The hinge, membrane, nodule and chord shapes are illustrative.",
+    "references": [
+     "https://pmc.ncbi.nlm.nih.gov/articles/PMC9605303/"
+    ]
    },
    "colour": "#dcc2ad",
    "layer": 9,
@@ -3137,7 +3127,7 @@
    "meshes": [
     "pulmonary-cusp-c"
    ],
-   "source": "bodyparts3d",
+   "source": "constructed",
    "liftMm": 0,
    "centroid": [
     0.008746924810111523,
@@ -3154,12 +3144,11 @@
    ],
    "tissue": "valve",
    "provenance": {
-    "kind": "sourced",
-    "basis": "BodyParts3D v4.0 element file FJ2427 (FMA7250, “posterior cusp of pulmonary valve”): cleaned (coincident vertices merged, detached fragments removed) and placed in the Explorer frame by one rigid transform",
-    "sourceMeshes": [
-     "FJ2427"
-    ],
-    "references": []
+    "kind": "constructed",
+    "basis": "Fitted to the previous model’s valve and papillary landmarks. The hinge, membrane, nodule and chord shapes are illustrative.",
+    "references": [
+     "https://pmc.ncbi.nlm.nih.gov/articles/PMC9605303/"
+    ]
    },
    "colour": "#dcc2ad",
    "layer": 9,
@@ -3186,11 +3175,11 @@
    "source": "constructed",
    "liftMm": 0,
    "centroid": [
-    0.004854774102568626,
-    -0.005913864355534315,
-    0.010444436222314835
+    0.004732074681669474,
+    -0.006186960730701685,
+    0.010317235253751278
    ],
-   "radius": 0.06655321955385009,
+   "radius": 0.06651960669437758,
    "sourceLabels": [],
    "tissue": "fat",
    "provenance": {
@@ -3866,10 +3855,11 @@
    "tissue": "chorda",
    "provenance": {
     "kind": "constructed",
-    "basis": "Blender: 39 tapered, branching strands (0.26 mm radius at the leaflet, up to 0.7 mm near the muscle) rebuilt along the centre lines of the flat chordal ribbons fused to the BodyParts3D leaflets; every strand enters a leaflet, and unmerged strands end inside a papillary muscle. Courses come from the source geometry; thickness and cross-section are constructed. Primary, secondary and tertiary chordae are not told apart.",
+    "basis": "Fitted to the previous model’s valve and papillary landmarks. The hinge, membrane, nodule and chord shapes are illustrative.",
     "references": [
      "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Mitral Valve — https://www.vhlab.umn.edu/atlas/left-ventricle/mitral-valve/index.shtml",
-     "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Papillary Muscles (left ventricle) — https://www.vhlab.umn.edu/atlas/left-ventricle/papillary-muscles/index.shtml"
+     "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Papillary Muscles (left ventricle) — https://www.vhlab.umn.edu/atlas/left-ventricle/papillary-muscles/index.shtml",
+     "https://pmc.ncbi.nlm.nih.gov/articles/PMC8495880/"
     ]
    },
    "colour": "#e4d6c4",
@@ -3898,10 +3888,11 @@
    "tissue": "chorda",
    "provenance": {
     "kind": "constructed",
-    "basis": "Blender: 57 tapered, branching strands (0.26 mm radius at the leaflet, up to 0.7 mm near the muscle) rebuilt along the centre lines of the flat chordal ribbons fused to the BodyParts3D leaflets; every strand enters a leaflet, and unmerged strands end inside a papillary muscle. Courses come from the source geometry; thickness and cross-section are constructed. Chordae rising directly from the septal wall are not modelled.",
+    "basis": "Fitted to the previous model’s valve and papillary landmarks. The hinge, membrane, nodule and chord shapes are illustrative.",
     "references": [
      "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Tricuspid Valve — https://www.vhlab.umn.edu/atlas/right-atrium/tricuspid-valve/index.shtml",
-     "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Papillary Muscles (right ventricle) — https://www.vhlab.umn.edu/atlas/right-ventricle/papillary-muscles/index.shtml"
+     "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Papillary Muscles (right ventricle) — https://www.vhlab.umn.edu/atlas/right-ventricle/papillary-muscles/index.shtml",
+     "https://pmc.ncbi.nlm.nih.gov/articles/PMC8469874/"
     ]
    },
    "colour": "#e4d6c4",
@@ -3930,8 +3921,10 @@
    "tissue": "valve",
    "provenance": {
     "kind": "constructed",
-    "basis": "Blender: 1.1 mm thickening at the middle of each sourced aortic cusp's free edge (the free-edge point nearest the valve axis)",
-    "references": []
+    "basis": "Fitted to the previous model’s valve and papillary landmarks. The hinge, membrane, nodule and chord shapes are illustrative.",
+    "references": [
+     "https://pmc.ncbi.nlm.nih.gov/articles/PMC4734055/"
+    ]
    },
    "colour": "#dcc2ad",
    "layer": 9,
@@ -3959,8 +3952,10 @@
    "tissue": "valve",
    "provenance": {
     "kind": "constructed",
-    "basis": "Blender: 1.1 mm thickening at the middle of each sourced pulmonary cusp's free edge",
-    "references": []
+    "basis": "Fitted to the previous model’s valve and papillary landmarks. The hinge, membrane, nodule and chord shapes are illustrative.",
+    "references": [
+     "https://pmc.ncbi.nlm.nih.gov/articles/PMC9605303/"
+    ]
    },
    "colour": "#dcc2ad",
    "layer": 9,
@@ -3988,9 +3983,10 @@
    "tissue": "fibrous",
    "provenance": {
     "kind": "constructed",
-    "basis": "Blender: fibrous ring (1.2 mm radius) through the outermost basal points of the sourced mitral leaflets",
+    "basis": "Fitted to the previous model’s valve and papillary landmarks. The hinge, membrane, nodule and chord shapes are illustrative.",
     "references": [
-     "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0) — https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
+     "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0) — https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy",
+     "https://pmc.ncbi.nlm.nih.gov/articles/PMC8495880/"
     ]
    },
    "colour": "#e6dccb",
@@ -4027,9 +4023,10 @@
    "tissue": "fibrous",
    "provenance": {
     "kind": "constructed",
-    "basis": "Blender: fibrous ring (1.1 mm radius) through the outermost basal points of the sourced tricuspid leaflets",
+    "basis": "Fitted to the previous model’s valve and papillary landmarks. The hinge, membrane, nodule and chord shapes are illustrative.",
     "references": [
-     "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0) — https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
+     "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0) — https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy",
+     "https://pmc.ncbi.nlm.nih.gov/articles/PMC8469874/"
     ]
    },
    "colour": "#e6dccb",
@@ -4066,9 +4063,10 @@
    "tissue": "fibrous",
    "provenance": {
     "kind": "constructed",
-    "basis": "Blender: one continuous crown-shaped fibrous line (0.75 mm radius) along the curved attachments of the three sourced cusps, rising to a commissure between neighbours. Commissures are placed midway between the corners of neighbouring cusps, which are 5–9 mm apart in the source.",
+    "basis": "Fitted to the previous model’s valve and papillary landmarks. The hinge, membrane, nodule and chord shapes are illustrative.",
     "references": [
-     "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0) — https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
+     "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0) — https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy",
+     "https://pmc.ncbi.nlm.nih.gov/articles/PMC4734055/"
     ]
    },
    "colour": "#e6dccb",
@@ -4105,9 +4103,10 @@
    "tissue": "fibrous",
    "provenance": {
     "kind": "constructed",
-    "basis": "Blender: one continuous crown-shaped fibrous line (0.75 mm radius) along the curved attachments of the three sourced cusps, rising to a commissure between neighbours. Commissures are placed midway between the corners of neighbouring cusps, which are 6–12 mm apart in the source.",
+    "basis": "Fitted to the previous model’s valve and papillary landmarks. The hinge, membrane, nodule and chord shapes are illustrative.",
     "references": [
-     "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0) — https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
+     "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0) — https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy",
+     "https://pmc.ncbi.nlm.nih.gov/articles/PMC9605303/"
     ]
    },
    "colour": "#e6dccb",

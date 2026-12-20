@@ -1,6 +1,6 @@
 {
  "method": "tools/heart-anatomy-v3/explorer/drawing.mjs",
- "model": "c9404af68971f66a65c41df57d4d9e3eac25e726e22eb1b4fb00d0765cff787e",
+ "model": "b99f36d341892da41b4f12aa29671a19f52012b50ed7288eff78937b080906a5",
  "openPieces": [
   "left-ventricle",
   "right-ventricle",
@@ -46,6 +46,7 @@
  ],
  "neverOutside": [
   "left-main-coronary-artery",
+  "septal-perforators",
   "rv-septal-papillary-muscle",
   "lv-papillary-muscle-a",
   "aortic-cusp-a",
