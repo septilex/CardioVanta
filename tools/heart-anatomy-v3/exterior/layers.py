@@ -30,8 +30,9 @@ for n in ['left-atrium','right-atrium','left-ventricle','right-ventricle','inter
             i = np.floor(x).astype(int)+idx
             alpha = np.prod(1-np.abs(i-x),axis=1)
             np.maximum.at(fields[...,channel],tuple(i.clip(0,127).T),alpha)
-fields = np.clip(gaussian_filter(fields,(.58,.58,.58,0))*2.15,0,1)
+# Wide enough to even out the scattered samples, so the bands have smooth edges.
+fields = np.clip(gaussian_filter(fields,(1.05,1.05,1.05,0))*3.1,0,1)
 raw = (fields.transpose(2,1,0,3)*255).round().astype('B').tobytes()
-target = root/'public/models/explorer/heart-layers-v1.bin'
+target = root/'public/models/explorer/heart-layers-v2.bin'
 target.write_bytes(gzip.compress(raw,compresslevel=6,mtime=0))
 print(target.stat().st_size,'bytes')

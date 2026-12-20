@@ -192,7 +192,7 @@ export type CutKind = "muscle" | "fat" | "plain";
 /** Rest-space coverage of the two heart wall linings, baked by exterior/layers.py. */
 export async function loadWallLayers(signal: AbortSignal): Promise<Data3DTexture | undefined> {
   try {
-    const res = await fetch("/models/explorer/heart-layers-v1.bin", { signal });
+    const res = await fetch("/models/explorer/heart-layers-v2.bin", { signal });
     if (!res.ok || !res.body) return;
     const bytes = await new Response(res.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
     if (bytes.byteLength !== 128 ** 3 * 2 || signal.aborted) return;
@@ -218,11 +218,13 @@ export function cutFacePatch(kind: CutKind, layers?: Data3DTexture, beat?: BeatU
 	float broad = texture( studioNoise, vCut * 4.5 ).b * 0.6 + texture( studioNoise, vCut * 12.0 ).a * 0.4;
 	float tone = bundles * 0.34 + grain * 0.22 + broad * 0.44;
 	diffuseColor.rgb *= mix( vec3( 0.62, 0.5, 0.52 ), vec3( 1.32, 1.4, 1.34 ), smoothstep( 0.3, 0.7, tone ) );
-	diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.42, 0.15, 0.11 ), smoothstep( 0.66, 0.8, bundles ) * 0.25 );
+	diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.42, 0.15, 0.11 ), smoothstep( 0.6, 0.86, bundles ) * 0.2 );
 	${layers ? `
 	vec2 lining = texture( wallLayers, vec3(vCut.x, -vCut.z, vCut.y) / .128 + .5 ).rg;
-	diffuseColor.rgb = mix( diffuseColor.rgb, vec3(.48,.205,.074), smoothstep(.32,.86,lining.r)*.72 );
-	diffuseColor.rgb = mix( diffuseColor.rgb, vec3(.55,.175,.125), smoothstep(.32,.86,lining.g)*.76 );` : ""}`,
+	// Plain bands: the muscle's bundles and flecks stop at their edge instead of showing through them.
+	float lit = 0.94 + 0.12 * broad;
+	diffuseColor.rgb = mix( diffuseColor.rgb, vec3(.36,.14,.062) * lit, smoothstep(.5,.92,lining.r)*.85 );
+	diffuseColor.rgb = mix( diffuseColor.rgb, vec3(.36,.085,.066) * lit, smoothstep(.5,.92,lining.g)*.85 );` : ""}`,
     fat: `
 	float lobes = texture( studioNoise, vCut * 13.0 ).r * 0.6 + texture( studioNoise, vCut * 38.0 ).g * 0.4;
 	diffuseColor.rgb *= mix( vec3( 0.74, 0.6, 0.5 ), vec3( 1.16, 1.18, 1.3 ), smoothstep( 0.3, 0.7, lobes ) );`,

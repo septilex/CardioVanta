@@ -1257,6 +1257,7 @@ export class HeartViewerEngine implements HeartViewer {
     beat.uniforms.beatVentricular.value = sectioned ? 0 : now.ventricular;
     beat.uniforms.beatAtrial.value = sectioned ? 0 : now.atrial;
     beat.uniforms.beatPulse.value = now.sl * (1 - .45 * smoothstep(beat.phase, .16, .36));
+    this.cut?.followBeat();
     // The valves open and close on the same clock (closed while the heart rests for a section).
     for (const { mesh, opening } of this.valves) {
       mesh.morphTargetInfluences![0] = sectioned ? 0 : this.studio && opening === "av" ? 1 - now.av : now[opening];

@@ -61,6 +61,9 @@ export const CUT_FACE_COLOUR = "#c8bdb2";
 /** The realism heart's cut face: cut myocardium, a little paler and flatter than the wet outer surface. */
 export const REALISM_CUT_FACE_COLOUR = "#7c3731";
 
+/** How far the studio cut face leads in depth (units of the depth buffer; about 1 mm at viewing distance). */
+const STUDIO_FACE_LEAD = 2000;
+
 /** Plane constant that keeps everything (the plane sits far beyond the model). */
 const PARKED = 1e6;
 
@@ -189,7 +192,11 @@ export class SectionCut {
     if (targets.beat) {
       const patch = beatPatch(targets.beat);
       for (const material of this.countMaterials) {
-        material.onBeforeCompile = (shader) => patch(shader);
+        material.onBeforeCompile = (shader) => {
+          patch(shader);
+          // Counted a hair (0.18 mm) larger, so surfaces that only touch leave no row of pinholes in the cut face.
+          shader.vertexShader = shader.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n\ttransformed += normal * 0.00018;");
+        };
         material.customProgramCacheKey = () => "section:beat";
       }
     }
@@ -241,9 +248,10 @@ export class SectionCut {
         color: group.colour,
         side: DoubleSide,
         // Wins exact depth ties with the wall where they meet, so the edge of the cut cannot flicker.
+        // The studio face also covers the edge pixels of surfaces that end on it, which left dotted lines.
         polygonOffset: true,
         polygonOffsetFactor: -1,
-        polygonOffsetUnits: -1,
+        polygonOffsetUnits: group.studio ? -STUDIO_FACE_LEAD : -1,
         ...capStencil,
       } as const;
       const material = group.studio ? new MeshStandardMaterial({ ...settings, roughness: 0.58, metalness: 0 }) : new MeshLambertMaterial(settings);
@@ -296,6 +304,19 @@ export class SectionCut {
     this.caps.forEach(({ mesh }, k) => (mesh.visible = drawn.has(k)));
   }
 
+  private get beating(): boolean {
+    const beat = this.targets.beat;
+    return !!beat && beat.beatVentricular.value + beat.beatAtrial.value + beat.beatPulse.value > 0;
+  }
+
+  private wasBeating = false;
+  /** Called every frame: which surfaces the plane can cross changes when the heart starts or stops moving. */
+  followBeat(): void {
+    if (this.beating === this.wasBeating) return;
+    this.wasBeating = this.beating;
+    this.syncVisibility();
+  }
+
   /** Where a mesh lies: 1 wholly on the kept side, -1 wholly on the removed side (nothing of it is drawn), 0 crossed. */
   sideOf(mesh: Mesh): -1 | 0 | 1 {
     const box = mesh.geometry.boundingBox;
@@ -304,7 +325,8 @@ export class SectionCut {
     const half = box.getSize(this.half).multiplyScalar(0.5);
     const centre = box.getCenter(this.middle);
     if (mesh.parent) centre.add(mesh.parent.position); // a structure's group only ever translates
-    const reach = (this.targets.beat ? .014 : 0) + Math.abs(normal.x) * half.x + Math.abs(normal.y) * half.y + Math.abs(normal.z) * half.z;
+    // At rest only what the plane really crosses is counted; a beating heart or a moving leaflet may reach a little further.
+    const reach = (this.beating || mesh.morphTargetInfluences?.length ? 0.014 : 0) + Math.abs(normal.x) * half.x + Math.abs(normal.y) * half.y + Math.abs(normal.z) * half.z;
     const distance = this.plane.distanceToPoint(centre);
     return distance > reach ? 1 : distance < -reach ? -1 : 0;
   }
