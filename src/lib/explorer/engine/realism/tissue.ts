@@ -290,9 +290,9 @@ function overlayPatch(overlay: TissueOverlay): ShaderPatch {
       .replace(
         "#include <opaque_fragment>",
         `if ( tissueGlow > 0.0 ) {
-		// Selected: warm light over the whole part, strongest along its edges, so it shows on red muscle and on veins.
+		// Selected: rosy light over the whole part, strongest along its edges, so it shows on red muscle and on veins.
 		float edge = pow( 1.0 - abs( dot( normalize( normal ), normalize( vViewPosition ) ) ), 2.0 );
-		outgoingLight += vec3( 1.0, 0.5, 0.18 ) * ( 0.045 + 0.32 * edge ) * tissueGlow;
+		outgoingLight += vec3( 1.0, 0.34, 0.27 ) * ( 0.045 + 0.2 * edge ) * tissueGlow;
 	}
 	if ( tissueGhost > 0.0 || tissueXray > 0.0 ) {
 		float facing = abs( dot( normalize( normal ), normalize( vViewPosition ) ) );

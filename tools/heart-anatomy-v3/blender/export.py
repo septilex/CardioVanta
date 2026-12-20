@@ -131,7 +131,7 @@ def chamber_openings():
     # chamber: (toward the viewer, how far beyond the blood space's centre the plane lies, in metres)
     views = {
         "right-atrium": ("cavity-ra", (-1.0, -0.35, 0.08), 0.004),  # the free wall: looks at the septum and the valve
-        "right-ventricle": ("cavity-rv", (-0.10, -1.0, 0.12), 0.0082),  # the anterior wall; clear of the aorta, also while it swells with each beat
+        "right-ventricle": ("cavity-rv", (-0.10, -1.0, 0.12), 0.0106),  # the anterior wall; clear of the aorta, also while it swells with each beat
         "left-atrium": ("cavity-la", (0.10, 1.0, 0.25), 0.004),  # the posterior wall between the pulmonary veins
         "left-ventricle": ("cavity-lv", (0.95, 0.15, 0.10), 0.003),  # the lateral wall: looks at the septum
     }
