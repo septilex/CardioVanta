@@ -129,7 +129,7 @@ def av(name, muscles):
         radius = (r1+(r2-r1)*f)*(1+.14*np.sin(f*rng.uniform(5,11)+rng.uniform(0,6)))
         if row[1]<0:
             # A trunk rises from the muscle on a broader foot.
-            radius = radius*(1+.7*np.exp(-f/.07))
+            radius = radius*(1+.5*np.exp(-f/.07))
         if row[-1]:
             # It widens a little where it divides.
             radius = radius*(1+.4*np.exp(-(1-f)/.07))
@@ -174,7 +174,7 @@ def av(name, muscles):
             q = tips[support[idx][int(slot>=40)]]
             near = np.argsort(np.linalg.norm(q-edge[slot],axis=1))
             p = q[near[rng.integers(min(len(near),14))]]
-            size = rng.uniform(.65,1.4)
+            size = rng.uniform(.6,1.4)
             if rng.random()<.16:
                 # A lone fine chord to the free edge.
                 end = grid[-1,slot]
@@ -183,14 +183,14 @@ def av(name, muscles):
             # One trunk, dividing close to the leaflet: some first into two limbs, each limb then into a fan of fine ends.
             k = rng.uniform(.5,.62) if rng.random()<.45 else rng.uniform(.66,.82)
             fork = p+(edge[slot]-p)*k
-            trunk,path = strand(p-.24*unit(fork-p),fork,.44*size,.27*size,rng.uniform(.05,.1),idx,-1,0,23,slot,k)
+            trunk,path = strand(p-.24*unit(fork-p),fork,.37*size,.23*size,rng.uniform(.05,.1),idx,-1,0,23,slot,k)
             limbs = [(trunk,path,slot,9)]
             if k<.64:
                 limbs = []
                 for side in (-1,1):
                     col = int(np.clip(slot+side*rng.integers(4,8),2,78))
                     part = rng.uniform(.42,.62)
-                    n,limb = strand(path[-1],path[-1]+(edge[col]-path[-1])*part,.25*size,.17*size,rng.uniform(.04,.09),idx,trunk,12,23,col,part)
+                    n,limb = strand(path[-1],path[-1]+(edge[col]-path[-1])*part,.22*size,.15*size,rng.uniform(.04,.09),idx,trunk,12,23,col,part)
                     limbs.append((n,limb,col,5))
             for parent,limb,at,reach in limbs:
                 ends = np.sort(rng.choice(np.arange(-reach,reach+1),rng.integers(3,6) if reach>5 else rng.integers(2,5),replace=False))

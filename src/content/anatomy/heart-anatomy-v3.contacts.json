@@ -1,5 +1,5 @@
 {
- "model": "d60300467b5663fbbae3907886a714dc0b670e9f45124413ac2e28002fb5a47a",
+ "model": "3658d6631324e69105f53660d3603e536c169f7f9678e29043d78b9e02934be7",
  "method": "Structures whose surfaces come within 0.5 mm of each other in 07_living.blend, with the number of vertices of the first structure that lie that close; at least 15. Measured geometry, not a textbook relation.",
  "thresholdMm": 0.5,
  "contacts": {
@@ -1835,11 +1835,11 @@
     "vertices": 30
    },
    {
-    "id": "tricuspid-chordae-tendineae",
-    "vertices": 30
+    "id": "moderator-band",
+    "vertices": 26
    },
    {
-    "id": "moderator-band",
+    "id": "tricuspid-chordae-tendineae",
     "vertices": 26
    }
   ],
@@ -1854,7 +1854,7 @@
    },
    {
     "id": "tricuspid-chordae-tendineae",
-    "vertices": 25
+    "vertices": 23
    },
    {
     "id": "interventricular-septum",
@@ -1880,7 +1880,7 @@
    },
    {
     "id": "tricuspid-chordae-tendineae",
-    "vertices": 20
+    "vertices": 18
    }
   ],
   "lv-papillary-muscle-a": [
@@ -1897,12 +1897,12 @@
     "vertices": 45
    },
    {
-    "id": "mitral-chordae-tendineae",
-    "vertices": 38
-   },
-   {
     "id": "left-bundle-branch",
     "vertices": 35
+   },
+   {
+    "id": "mitral-chordae-tendineae",
+    "vertices": 32
    },
    {
     "id": "left-ventricle",
@@ -1920,7 +1920,7 @@
    },
    {
     "id": "mitral-chordae-tendineae",
-    "vertices": 33
+    "vertices": 27
    },
    {
     "id": "left-bundle-branch",
@@ -1956,7 +1956,7 @@
   "tricuspid-posterior-leaflet": [
    {
     "id": "tricuspid-chordae-tendineae",
-    "vertices": 540
+    "vertices": 539
    },
    {
     "id": "tricuspid-annulus",
@@ -2948,7 +2948,7 @@
   "mitral-chordae-tendineae": [
    {
     "id": "mitral-anterior-leaflet",
-    "vertices": 1347
+    "vertices": 1355
    },
    {
     "id": "mitral-posterior-leaflet",
@@ -2956,11 +2956,11 @@
    },
    {
     "id": "lv-papillary-muscle-b",
-    "vertices": 62
+    "vertices": 69
    },
    {
     "id": "lv-papillary-muscle-a",
-    "vertices": 50
+    "vertices": 58
    }
   ],
   "tricuspid-chordae-tendineae": [
@@ -2978,15 +2978,15 @@
    },
    {
     "id": "rv-septal-papillary-muscle",
-    "vertices": 49
+    "vertices": 56
    },
    {
     "id": "rv-anterior-papillary-muscle",
-    "vertices": 41
+    "vertices": 49
    },
    {
     "id": "rv-posterior-papillary-muscle",
-    "vertices": 41
+    "vertices": 47
    }
   ],
   "aortic-nodules": [

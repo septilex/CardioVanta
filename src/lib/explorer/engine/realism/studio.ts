@@ -176,8 +176,9 @@ uniform vec3 studioMuscle;`
 			// Thicker than a cusp: cloudy bands with clearer tissue between them, denser where it is seen along itself.
 			float along = 1.0 - abs( dot( normalize( vViewPosition ), normalize( vNormal ) ) );
 			float cloud = smoothstep( .3, .7, sBroad.g * .45 + sGrain.g * .55 );
-			diffuseColor.rgb = mix( diffuseColor.rgb, vec3( .6, .24, .15 ), .07 + .2 * ( 1.0 - cloud ) + .16 * along * along );
-			diffuseColor.a *= clamp( .74 + .14 * cloud + .3 * along * along, 0.0, 1.0 );
+			diffuseColor.rgb = mix( diffuseColor.rgb, vec3( .6, .24, .15 ), .04 + .3 * ( 1.0 - cloud ) + .16 * along * along );
+			// One even share of the samples: steps between shares would show as hard-edged patches.
+			diffuseColor.a *= mix( .75, 1.0, smoothstep( .7, .95, along ) );
 		} else if ( studioKind == 2.0 ) {
 		// Fat: thin margins show the muscle through them.
 		float thick = smoothstep( 0.12, 0.95, vStudioNear + ( sGrain.g - 0.5 ) * 0.3 + ( sFine.g - 0.5 ) * 0.12 );
