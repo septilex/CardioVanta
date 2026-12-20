@@ -635,6 +635,7 @@ export class HeartViewerEngine implements HeartViewer {
       beat.playing = false;
       beat.phase = ((change.phase % 1) + 1) % 1;
     }
+    if (change.rest || change.phase !== undefined) this.flow?.pose(beat.phase);
     this.requestRender();
   }
 
@@ -850,7 +851,7 @@ export class HeartViewerEngine implements HeartViewer {
     this.listen(canvas, "dblclick", (event) => {
       const e = event as MouseEvent;
       if (!this.warmed || e.button !== 0) return;
-      const id = structureOf(this.hit(e.clientX, e.clientY));
+      const id = this.studio && this.beat?.phase !== .82 ? this.selectedId : structureOf(this.hit(e.clientX, e.clientY));
       if (id) this.options.callbacks.onInspect?.(id);
     });
     this.listen(canvas, "keydown", (event) => this.onKey(event as KeyboardEvent));

@@ -1,8 +1,9 @@
 "use client";
 
+import { Droplet, Pause, Play } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { createHeartViewer } from "../../../lib/explorer/engine/HeartViewerEngine";
-import type { AnchorState, CutPlane, HeartViewer, LabelAnchor, StructureLocation, ViewerLayer, ViewerState } from "../../../lib/explorer/types";
+import type { BeatState, AnchorState, CutPlane, HeartViewer, LabelAnchor, StructureLocation, ViewerLayer, ViewerState } from "../../../lib/explorer/types";
 import DRAWING from "../../../content/anatomy/heart-anatomy-v3.drawing.json";
 import { BY_ID, MANIFEST, STRUCTURES, shortName } from "./content";
 import { neighboursOf } from "./facts";
@@ -22,6 +23,40 @@ export interface CanonicalViewportProps {
   onVisibility?(id: string, state: AnchorState): void;
   /** Filled with the running viewer, so the tool buttons outside this component can turn, zoom and reset it. */
   controlsRef?: RefObject<HeartViewer | null>;
+}
+
+const PHASES = {
+  "atrial-systole": "Atria squeeze",
+  "isovolumic-contraction": "Ventricles tighten",
+  ejection: "Blood pumps out",
+  "isovolumic-relaxation": "Ventricles relax",
+  filling: "Ventricles fill",
+};
+
+function CycleBar({ viewer, beat }: { viewer: RefObject<HeartViewer | null>; beat: BeatState }) {
+  const [flow, setFlow] = useState(false);
+  const Icon = beat.playing ? Pause : Play;
+  return (
+    <div className="ux-cycle" role="group" aria-label="Cardiac cycle">
+      <button type="button" className="ux-play" title={beat.playing ? "Pause" : "Play"}
+        aria-label={beat.playing ? "Pause heartbeat" : "Play heartbeat"}
+        onClick={() => viewer.current?.setBeat?.({ playing: !beat.playing })}>
+        <Icon size={15} fill="currentColor" aria-hidden="true" />
+      </button>
+      <span className="ux-phase">{beat.phase ? PHASES[beat.phase] : "At rest"}</span>
+      <div className="ux-speeds" role="group" aria-label="Playback speed">
+        {[0.25, 0.5, 1].map(speed => (
+          <button type="button" key={speed} aria-pressed={beat.speed === speed}
+            onClick={() => viewer.current?.setBeat?.({ speed })}>{speed}×</button>
+        ))}
+      </div>
+      <button type="button" className="ux-flow" aria-label="Blood flow" title="Blood flow" aria-pressed={flow}
+        onClick={() => { viewer.current?.setFlow?.("chambers", !flow); setFlow(!flow); }}>
+        <Droplet size={15} fill={flow ? "currentColor" : "none"} aria-hidden="true" />
+        <span>Blood flow</span>
+      </button>
+    </div>
+  );
 }
 
 interface PlacedLabel {
@@ -86,6 +121,7 @@ export default function CanonicalViewport({ selectedId, inspectedId, cut, layers
   const hoverRef = useRef<HTMLSpanElement>(null);
   const [state, setState] = useState<ViewerState>("loading");
   const [progress, setProgress] = useState(0);
+  const [beat, setBeat] = useState<BeatState>({ playing: false, speed: 1, phase: null, status: "rest" });
   const [moving, setMoving] = useState(true);
   const [labels, setLabels] = useState<PlacedLabel[]>([]);
   const [attempt, setAttempt] = useState(0);
@@ -153,6 +189,7 @@ export default function CanonicalViewport({ selectedId, inspectedId, cut, layers
           latest.current.onSelect(id);
         },
         onAnchor: report,
+        onBeat: setBeat,
         onHover: placeHover,
         onInspect(id) {
           latest.current.onInspect(id);
@@ -239,6 +276,7 @@ export default function CanonicalViewport({ selectedId, inspectedId, cut, layers
         ))}
       <span ref={hoverRef} className="ux-tag ux-tag--hover" aria-hidden="true" hidden />
 
+      {state === "ready" && <CycleBar viewer={viewerRef} beat={beat} />}
       {state === "loading" && (
         <div className="ux-overlay" role="status">
           <p>Loading the heart{progress > 0 ? ` · ${Math.round(progress * 100)}%` : "…"}</p>

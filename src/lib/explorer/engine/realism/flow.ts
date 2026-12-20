@@ -191,7 +191,9 @@ void main() {
 	if ( r > 1.0 ) discard;
 	float along = vLength > 0.0 ? clamp( vLocal.x / vLength, 0.0, 1.0 ) : 1.0;
 	float alpha = ( 1.0 - smoothstep( 0.56, 1.0, r ) ) * mix( 0.48, 1.0, along ) * vFade;
-	vec3 colour = mix( vTint, vec3( 1.0 ), mix(.26,.62,step(vTint.b,vTint.r)) * along * ( 1.0 - r ) );
+	vec3 colour = mix( vTint, vec3( 1.0 ), .29 * along * ( 1.0 - r ) );
+	// A darker red perimeter keeps the bright head legible against a lit ventricular wall.
+	if (vTint.r > vTint.b) colour = mix(colour, vec3(.48,.002,.013), smoothstep(.44,.85,r));
 	gl_FragColor = vec4( colour, opacity * alpha );
 	#include <colorspace_fragment>
 }
@@ -272,7 +274,7 @@ export class FlowParticles {
     for (const layer of this.layers.values()) {
       layer.material.depthTest = inside;
       layer.material.uniforms.opacity.value = inside ? .98 : .145;
-      layer.material.uniforms.sizeM.value = inside ? .00124 : .0009;
+      layer.material.uniforms.sizeM.value = inside ? .00145 : .00094;
     }
   }
 
@@ -290,6 +292,9 @@ export class FlowParticles {
     const incoming = .74*ramp(.485,.706) + .26*ramp(.84,.968);
     const outgoing = ramp(.094,.326);
     const volume = 1.68 + incoming - outgoing;
+    const pulse = (t: number) => 4*t*(1-t);
+    const fillRate = pulse(ramp(.485,.706)) + pulse(ramp(.84,.968));
+    const ejectRate = pulse(outgoing);
     const { av, sl } = cycle(phase);
     for (let i = 0; i < route.length; i++) {
       const r = routes[route[i]];
@@ -303,7 +308,7 @@ export class FlowParticles {
       while (k < r.cum.length-2 && r.cum[k+1] < s) k++;
       while (k && r.cum[k] > s) k--;
       seg[i] = k;
-      const speed = (1-part)*av + part*sl;
+      const speed = (1-part)*fillRate + part*ejectRate;
       const trail = Math.max(0,s-.00024-.0031*speed);
       let j = k;
       while (j && r.cum[j] > trail) j--;
@@ -473,7 +478,7 @@ function makeLayer(group: FlowGroup, json: RouteJson[], beat: BeatUniforms): Lay
   let i = 0;
   counts.forEach((c, ri) => {
     const r = routes[ri];
-    if (studio) r.colour.set(json[ri].colour === "blue" ? "#766aff" : "#ff5037");
+    if (studio) r.colour.set(json[ri].colour === "blue" ? "#766aff" : "#ff271a");
     for (let n = 0; n < c; n++, i++) {
       route[i] = ri;
       s[i] = Math.random() * r.length;

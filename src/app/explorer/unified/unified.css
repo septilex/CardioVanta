@@ -499,6 +499,83 @@
   }
 }
 
+.ux-cycle {
+  position: absolute;
+  bottom: 76px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 5px;
+  width: max-content;
+  color: var(--ux-ink);
+  background: rgba(255, 253, 251, .97);
+  border: 1px solid var(--ux-line);
+  border-radius: 13px;
+  box-shadow: 0 3px 14px #5617270c;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.ux-stage-card:not([data-mode="outside"]) .ux-cycle {
+  bottom: 10px;
+}
+.ux-stage-card:has(.ux-notice) .ux-cycle {
+  bottom: 150px;
+}
+.ux-cycle button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  border: 0;
+  background: transparent;
+  border-radius: 8px;
+  padding: 0 9px;
+  height: 34px;
+  font-weight: 550;
+}
+.ux-cycle button:hover { background: var(--ux-tint-2); }
+.ux-cycle button.ux-play {
+  background: var(--ux-wine);
+  color: white;
+  width: 34px;
+  border-radius: 50%;
+}
+.ux-cycle .ux-play:hover { background: var(--cv-burgundy-strong); }
+.ux-phase {
+  padding-left: 4px;
+  width: 126px;
+  font-weight: 550;
+}
+.ux-speeds {
+  display: flex;
+  padding-inline: 6px;
+  border-inline: 1px solid var(--ux-line);
+  font-variant-numeric: tabular-nums;
+}
+.ux-cycle button[aria-pressed="true"] {
+  color: var(--ux-wine);
+  background: var(--ux-tint);
+}
+@container (max-width: 660px) {
+  .ux-cycle { bottom: 100px; left: calc(50% - 19px); gap: 3px; }
+  .ux-stage-card:not([data-mode="outside"]) .ux-cycle { bottom: 38px; }
+  .ux-cycle button { padding-inline: 6px; }
+  .ux-flow span { display: none; }
+  .ux-speeds { padding-inline: 3px; }
+}
+@container (max-width: 430px) {
+  .ux-cycle { font-size: 11px; }
+  .ux-phase { width: 100px; }
+  .ux-cycle button { padding-inline: 4px; }
+  .ux-cycle .ux-flow { width: 28px; }
+}
+@container (max-width: 355px) {
+  .ux-cycle { flex-wrap: wrap; width: 206px; justify-content: space-between; }
+  .ux-cycle .ux-phase { width: 100%; text-align: center; order: -1; }
+}
+
 .ux-overlay {
   position: absolute;
   inset: 0;
