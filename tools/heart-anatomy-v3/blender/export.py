@@ -322,7 +322,7 @@ def model_verts(name):
 
 
 def frame():
-    """LV long axis (apex -> mitral annulus centre) and the apical four-chamber plane, in the model frame."""
+    """LV long axis (apex -> mitral annulus centre) and the whole-heart cut planes, in the model frame."""
     lv = np.vstack([model_verts("left-ventricle"), model_verts("interventricular-septum")])
     mit = np.vstack([model_verts(k) for k in ("mitral-anterior-leaflet", "mitral-posterior-leaflet")])
     tri = np.vstack([model_verts(k) for k in ("tricuspid-anterior-leaflet", "tricuspid-posterior-leaflet", "tricuspid-septal-leaflet")])
@@ -337,10 +337,12 @@ def frame():
     mc, tc = annulus_centre(mit), annulus_centre(tri)
     u = (apex - mc) / np.linalg.norm(apex - mc)
     extent = float(((apex - lv) @ u).max() * 1000)
-    n = np.cross(mc - apex, tc - apex)
-    n /= np.linalg.norm(n)
-    if n[2] < 0:
-        n = -n  # toward the viewer's (anterior) side, which the cut removes
+    # Four-chamber: the plane through the LV apex and both inflow valves only grazes this model's atria. This one, 6 mm
+    # below the mean of the four cavity centres and tilted 10 degrees from it, opens all four near their widest (section
+    # areas, mm2: RA 1154, LA 1046, RV 2298, LV 2405). It was picked by scanning elevation, azimuth and depth.
+    elevation, azimuth = np.radians([64, 50])
+    n = np.array([np.sin(azimuth) * np.cos(elevation), np.sin(elevation), np.cos(azimuth) * np.cos(elevation)])
+    four_point = np.array([-.0056, -.00495, -.00083]) - .006 * n
     allv = np.vstack([model_verts(k) for k in ("left-ventricle", "right-ventricle", "right-atrium", "left-atrium")])
     target = (allv.min(0) + allv.max(0)) / 2
     log("frame: LV long axis", round(float(np.linalg.norm(apex - mc) * 1000), 1), "mm; extent", round(extent, 1), "mm")
@@ -364,7 +366,7 @@ def frame():
         "tricuspidCentreM": tc.tolist(),
         "extentMm": extent,
         "interior": INTERIOR,
-        "fourChamber": {"normal": n.tolist(), "pointM": apex.tolist(), "targetM": target.tolist(), "distanceM": 0.28, "offMm": 130},
+        "fourChamber": {"normal": n.tolist(), "pointM": four_point.tolist(), "targetM": target.tolist(), "distanceM": 0.28, "offMm": 130},
     }
 
 
