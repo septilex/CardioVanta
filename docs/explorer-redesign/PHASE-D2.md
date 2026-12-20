@@ -227,7 +227,7 @@ Read from the shipped file: 103 structures, 103 meshes, each mesh named by its s
 | Pulmonary valve: anterior cusp | `pulmonary-cusp-b` | yes | 1,272 | Nothing. Inside the heart, so only seen in Inside, Cut or Inspect. |
 | Pulmonary valve: left cusp | `pulmonary-cusp-c` | yes | 996 | Nothing. Inside the heart, so only seen in Inside, Cut or Inspect. |
 | Epicardial fat (coronary and interventricular grooves) | `epicardial-fat` | yes | 59,998 | Nothing in the mesh. Its thinnest edges are see-through in colour, so a highlight edge will look ragged there. |
-| Ligamentum arteriosum | `ligamentum-arteriosum` | yes | 1,500 | Nothing. Inside the heart, so only seen in Inside, Cut or Inspect. |
+| Ligamentum arteriosum | `ligamentum-arteriosum` | yes | 1,500 | Nothing. Small, and partly hidden between the aortic arch and the left pulmonary artery. |
 | Sinoatrial nodal artery | `sinoatrial-nodal-artery` | yes | 1,416 | Nothing. Shares its cut edge with the vessel it joins. |
 | Atrioventricular nodal artery | `atrioventricular-nodal-artery` | yes | 1,010 | Nothing. Shares its cut edge with the vessel it joins. |
 | Oblique vein of the left atrium (vein of Marshall) | `oblique-vein-of-left-atrium` | yes | 1,331 | Nothing. Shares its cut edge with the vessel it joins. |
