@@ -10,7 +10,7 @@ vessel casts of stage 1.
   1. proportions: one smooth deformation of space, the same for every structure, toward healthy hearts
      (ct/healthy-shape.json). Inside and outside move together, so nothing comes apart.
   2. great vessels: rebuilt as round walls along the middle line of the BodyParts3D casts, widened where they join the
-     heart, cut square and open at the far ends.
+     heart, open at the far ends with a clean oblique cut and a rounded lip.
   3. atria and ventricles: only the outer face moves; chamber linings keep the shape step 1 gave them. The auricles get
      lobes (constructed, not traced).
   4. whatever lies on the surface moves with it.
@@ -212,10 +212,18 @@ def along(path, p):
     return int(np.argmin(((path - np.asarray(p)) ** 2).sum(1)))
 
 
-def capped(path):
-    """Plane closing the far end of a vessel (positive beyond it)."""
-    t = unit(path[-1] - path[-5])
-    return lambda X: (X - path[-1]) @ t
+def capped(path, lean=(0, 0, 0), reach=None):
+    """Plane closing the far end of a vessel (positive beyond it). `lean` tips the cut that way, so it reads as a section;
+    with `reach` the plane only counts that near the end, so it spares the other branches of the same vessel."""
+    t = unit(unit(path[-1] - path[-5]) + np.array(lean, float))
+    if reach is None:
+        return lambda X: (X - path[-1]) @ t
+    return lambda X: np.where(((X - path[-1]) ** 2).sum(-1) < reach**2, (X - path[-1]) @ t, -99.0)
+
+
+def flared(n, radius, by=0.09, over=6):
+    """Radii of a vessel of n points whose last few millimetres widen a little."""
+    return np.broadcast_to(radius, n) * (1 + by * F.step(np.arange(n), n - 1 - over, n - 1))
 
 
 def line(name, a, b, ax):
@@ -225,13 +233,15 @@ def line(name, a, b, ax):
 
 
 def parts(G, outer, inner, t, named):
-    """named: part -> (joints, ends). Joints are shared with a neighbour, ends are cut square."""
+    """named: part -> (joints, ends). Joints are shared with a neighbour, ends are cut with a rounded lip."""
     X = G.nodes().reshape(-1, 3)
     grid = lambda c: c if isinstance(c, np.ndarray) else c(X).reshape(G.n)
     for n, (joints, ends) in named.items():
         g = np.maximum.reduce([grid(c) for c in joints])
         dip = 0.02 * np.clip(g, 0, None) + 0.35 * np.clip(g, 0, None) ** 2
-        d = np.maximum.reduce([outer + dip, -(inner + t) + dip, g - TUCK] + [grid(c) for c in ends])
+        d = np.maximum.reduce([outer + dip, -(inner + t) + dip, g - TUCK])
+        for c in ends:
+            d = F.smax(d, grid(c), 1.3)
         G.part = {**getattr(G, "part", {}), n: d}
         V[n], T[n] = surface(G, d)
         PARENT[n] = np.full(len(T[n]), -1)
@@ -252,14 +262,14 @@ def aorta():
     main = cut_at(main, lambda p: (p[:, 2] < 12) & (p[:, 1] > 30))
     s = np.arange(len(main)) / len(main)
     R = np.interp(s, [0, 0.2, 0.45, 0.62, 0.8, 1], [13.0, 13.0, 12.2, 11.0, 9.8, 9.3])
-    tube = G.tube(main, R)
+    tube = G.tube(main, flared(len(main), R, 0.06))
     w = F.step(X[..., 2], 22, 34)
     trunk = np.where(X[..., 1] > 22, tube, root * (1 - w) + tube * w)
     branch = {}
     for n, r, top in (("brachiocephalic-trunk", 6.4, 99), ("left-common-carotid-artery", 4.4, 98), ("left-subclavian-artery", 4.8, 98)):
         p = cut_at(line(n, "lo", "hi", 2), lambda p: p[:, 2] > top)
         k = np.arange(len(p))
-        branch[n] = (p, G.tube(p, r + 2.6 * np.exp(-np.clip(k - 7, 0, None) / 4.0)))
+        branch[n] = (p, G.tube(p, flared(len(p), r + 2.6 * np.exp(-np.clip(k - 7, 0, None) / 4.0))))
     d = trunk
     for _, b in branch.values():
         d = F.smin(d, b, 4.0)
@@ -273,11 +283,11 @@ def aorta():
     P = {
         "ascending-aorta": ([lambda Y: np.where(Y[:, 1] < 25, up(Y), 99)], [lambda Y: (Y - base) @ ax]),
         "aortic-arch": ([lambda Y: np.where(Y[:, 1] < 25, -up(Y), down(Y)), on_branch], []),
-        "descending-aorta": ([lambda Y: np.where(Y[:, 1] > 25, -down(Y), 99)], [capped(main)]),
+        "descending-aorta": ([lambda Y: np.where(Y[:, 1] > 25, -down(Y), 99)], [capped(main, (-0.1, 0.3, 0))]),
     }
     for n, (p, b) in branch.items():
         other = [c for m, (_, c) in branch.items() if m != n]
-        P[n] = ([-on_branch, b - np.minimum.reduce(other)], [capped(p)])
+        P[n] = ([-on_branch, b - np.minimum.reduce(other)], [capped(p, (0, -0.35, 0))])
     parts(G, d, d, 2.0, P)
     return G
 
@@ -295,12 +305,19 @@ def pulmonary():
     right = join(tr, ri[along(ri, (-9, 11, 51)) :])
     left, right = left[: along(left, (31, 51, 35)) + 1], right[: along(right, (-57, 28, 31)) + 1]
     right[:, 1] += 3.0 * F.step(-right[:, 0], 12, 34)  # clear of the superior vena cava in front of it
-    rl = np.interp(np.arange(len(left)), [0, 12, 30, 52, 68, 999], [14.4, 13.4, 12.4, 10.6, 9.4, 8.6])
-    rr = np.interp(np.arange(len(right)), [0, 12, 30, 52, 76, 999], [14.4, 13.4, 12.4, 10.4, 9.2, 8.6])
-    L, R = G.tube(left, rl), G.tube(right, rr)
+    # Width: 0.83 of the ascending aorta, as in healthy adults (0.87 in https://pmc.ncbi.nlm.nih.gov/articles/PMC4425684/).
+    # Each artery ends just past its first division, in the two branches for the upper and the lower lung (constructed).
+    left, right = left[: along(left, (17, 41, 48)) + 1], right[: along(right, (-47, 25, 36)) + 1]
+    low_l, up_l = join(left[-14:], [(23, 46, 42), (28, 51, 35)]), join(left[-14:-4], [(20, 42, 53), (27, 45, 59)])
+    low_r, up_r = join(right[-14:], [(-54, 28, 31), (-60, 32, 25)]), join(right[-14:-4], [(-51, 26, 43), (-58, 29, 49)])
+    rl = np.interp(np.arange(len(left)), [0, 12, 30, 52, 68, 999], [12.6, 11.4, 10.8, 9.4, 8.4, 7.8])
+    rr = np.interp(np.arange(len(right)), [0, 12, 30, 52, 76, 999], [12.6, 11.4, 10.8, 9.2, 8.2, 7.6])
+    twig = lambda p, r: G.tube(p, flared(len(p), np.interp(np.arange(len(p)), [0, 14, 22], [r + 1.0, r + 0.3, r])))
+    L = F.smin(G.tube(left, rl), F.smin(twig(low_l, 6.2), twig(up_l, 4.9), 2.0), 3.0)
+    R = F.smin(G.tube(right, rr), F.smin(twig(low_r, 6.2), twig(up_r, 4.9), 2.0), 3.0)
     root = root + 0.6 + 14 * F.step((X - valve) @ unit(tr[6] - valve), 8, 20)  # the cast only at the valve
     inner = F.smin(F.smin(L, R, 4.0), root, 2.0)
-    foot = G.tube(left[:22], np.interp(np.arange(22), [0, 10, 21], [17.0, 16.0, 11.5]))  # widens where it leaves the right ventricle
+    foot = G.tube(left[:22], np.interp(np.arange(22), [0, 10, 21], [16.0, 14.0, 9.5]))  # widens where it leaves the right ventricle
     d = F.smin(inner, foot, 4.0)
     G.outer = d
     base, ax = root_plane(("pulmonary-cusp-a", "pulmonary-cusp-b", "pulmonary-cusp-c"), "pulmonary-trunk")
@@ -310,8 +327,8 @@ def pulmonary():
     to_right = lambda Y: -5.0 - Y[:, 0]
     parts(G, d, inner, 1.5, {
         "pulmonary-trunk": ([fork], [lambda Y: (Y - base) @ ax]),
-        "left-pulmonary-artery": ([lambda Y: -fork(Y), to_right], [capped(left)]),
-        "right-pulmonary-artery": ([lambda Y: -fork(Y), lambda Y: -to_right(Y)], [capped(right)]),
+        "left-pulmonary-artery": ([lambda Y: -fork(Y), to_right], [capped(low_l, (0, 0.3, 0), 15), capped(up_l, (0, 0.2, 0), 13)]),
+        "right-pulmonary-artery": ([lambda Y: -fork(Y), lambda Y: -to_right(Y)], [capped(low_r, (0, 0.3, 0), 15), capped(up_r, (0, 0.2, 0), 13)]),
     })
     return G
 
@@ -324,6 +341,15 @@ if __name__ == "__main__":
         import surface_shape
 
         surface_shape.run(sys.modules[__name__])
+    # a chip of muscle 4.5 mm off the right ventricle that only the wider trunk used to touch
+    n = "right-ventricle"
+    one = np.unique(V[n].round(3), axis=0, return_inverse=True)[1].ravel()
+    lab = components(one.max() + 1, one[T[n]])[one][T[n][:, 0]]
+    main = lab == np.bincount(lab).argmax()
+    log(f"{n}: {int((~main).sum())} triangles of loose chips left out")
+    PARENT[n], T[n] = PARENT.get(n, np.arange(len(T[n])))[main], T[n][main]
+    used, inv = np.unique(T[n], return_inverse=True)
+    V[n], T[n] = V[n][used], inv.reshape(-1, 3)
     out = {}
     for n in V:
         if not n.startswith("cast:"):

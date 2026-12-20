@@ -99,6 +99,11 @@ def smin(a, b, k):
     return b * (1 - h) + a * h - k * h * (1 - h)
 
 
+def smax(a, b, k):
+    """Intersection of two fields with a rounded edge about k wide."""
+    return -smin(-a, -b, k)
+
+
 def step(x, a, b):
     t = np.clip((x - a) / (b - a), 0, 1)
     return t * t * (3 - 2 * t)

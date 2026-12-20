@@ -8,9 +8,9 @@ import field as F
 import small_parts
 
 VEINS = {  # radius at the free end, extra radius at the mouth, wall
-    "superior-vena-cava": (11.2, 1.4, 1.3), "inferior-vena-cava": (11.4, 1.6, 1.3),
-    "right-superior-pulmonary-vein": (5.8, 1.6, 1.0), "right-inferior-pulmonary-vein": (5.8, 1.6, 1.0),
-    "left-superior-pulmonary-vein": (6.0, 2.2, 1.0), "left-inferior-pulmonary-vein": (6.0, 2.2, 1.0),
+    "superior-vena-cava": (11.2, 1.4, 1.6), "inferior-vena-cava": (11.4, 1.6, 1.6),
+    "right-superior-pulmonary-vein": (5.8, 1.6, 1.4), "right-inferior-pulmonary-vein": (5.8, 1.6, 1.4),
+    "left-superior-pulmonary-vein": (6.0, 2.2, 1.4), "left-inferior-pulmonary-vein": (6.0, 2.2, 1.4),
 }
 INSIDE_ATRIA = ("crista-terminalis", "ra-pectinate-muscles", "la-pectinate-muscles", "sa-node", "internodal-pathways")
 
@@ -176,7 +176,7 @@ def run(M):
                 p = F.smooth(F.resample(p - sink[:, None] * M.unit_rows(G.gradient(G.blur(left, 3.0), p[:1])), 1.0), 4)
             out_at = int(np.argmax(G.at(left, p) > 1.0))
         k = np.arange(len(p)) - out_at
-        tube = G.tube(p, r + flare * np.exp(-np.clip(k, 0, None) / 4.5))
+        tube = G.tube(p, M.flared(len(p), r + flare * np.exp(-np.clip(k, 0, None) / 4.5), 0.07))
         total = F.smin(total, tube, 4.0 if "cava" in n else 3.0)
         part[n] = (p, tube, min(out_at + 2, len(p) - 3), t)
         log(f"vein {n}: leaves the atrium at {p[out_at].round(0).tolist()}, {len(p) - out_at} mm long")
@@ -278,6 +278,8 @@ def run(M):
         if "cava" in n:
             free = F.step(s, -1.0, 5.0)
             own = G.blur(F.smin(now, tube, 4.0) * (1 - free) + tube * free, 0.5)
+            flush = F.step(s, -2.0, 2.5)  # its foot starts level with the atrium, without a lip
+            own = own * flush + np.maximum(own, now) * (1 - flush)
         else:  # neighbouring pulmonary veins share one surface where they meet
             own = total
         local = np.where(np.linalg.norm(X - p[q], axis=-1) < 45, -99.0, 99.0)
@@ -300,7 +302,9 @@ def run(M):
         d = np.maximum(own + dip, -(own + t))
         if "cava" not in n:  # and its lining runs through the wall of the atrium to the chamber
             d = np.minimum(d, np.maximum.reduce([tube, -(tube + t), -0.2 - chamber, np.minimum(left, np.maximum(total, beside - 3.0)) + 0.6]))  # also where it skims the right atrium
-        d = np.maximum.reduce([d, rim, (X - p[-1]) @ M.unit(p[-1] - p[-5]), tube - 6, tube - rest - 0.4, local])
+        lean = (0, -0.3, 0) if "cava" in n else (0, 0.25, 0)  # the cut tips toward the side it is seen from
+        d = F.smax(d, M.capped(p, lean)(X), 1.1)
+        d = np.maximum.reduce([d, rim, tube - 6, tube - rest - 0.4, local])
         V[n], T[n] = M.surface(G, d)
         PARENT[n] = np.full(len(T[n]), -1)
         log(f"vessel {n}: {len(T[n])} triangles")
