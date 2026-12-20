@@ -32,8 +32,8 @@ import { BEAT_GLSL, type BeatUniforms } from "./beat";
 import type { ShaderPatch, TissueLook } from "./tissue";
 
 export const STUDIO = {
-  /** Freshly cut myocardium: darker and redder than the lit outer surface. */
-  cutMuscle: "#7d2a28",
+  /** Freshly cut myocardium: a deep, saturated red. */
+  cutMuscle: "#6a1215",
   exposure: 1.09,
   environmentIntensity: 0.61,
   key: { colour: 0xffefdf, intensity: 2.05 },
@@ -105,11 +105,26 @@ const linear = (hex: string): [number, number, number] => {
   return [c.r, c.g, c.b];
 };
 
+/**
+ * How far the heart is opened (0 whole, 1 cut), shared by every tissue. At 0 the terms that use it change nothing: the
+ * outside of the whole heart keeps its approved look.
+ */
+export const studioOpened = { value: 0 };
+
+/** How much of the cavity shadow a tissue takes: all of it for what lines a cavity, less for pale parts standing in it. */
+const CAVITY_SHARE: Record<string, number> = { endocardium: 1, papillary: 0.8, valve: 0.3, cusp: 0.3, chorda: 0.25, fibrous: 0.5 };
+
 /** Grades and varies one tissue (see the file comment). Applied after the tissue's own detail maps. */
-export function studioPatch(tissue: StudioTissue): ShaderPatch {
+export function studioPatch(tissue: StudioTissue, layers?: Data3DTexture): ShaderPatch {
+  const name = Object.keys(STUDIO_TISSUES).find((key) => STUDIO_TISSUES[key] === tissue) ?? "";
+  // The walls' own inner surface is told from the outer one by the distance map.
+  const lined = tissue.kind === "muscle" && !!layers;
   const target = linear(tissue.colour);
   return (shader) => {
     shader.uniforms.studioNoise = { value: studioNoise() };
+    shader.uniforms.studioOpened = studioOpened;
+    shader.uniforms.studioShare = { value: CAVITY_SHARE[name] ?? 0 };
+    if (lined) shader.uniforms.wallLayers = { value: layers };
     shader.uniforms.studioGrade = { value: target.map((c, i) => c / tissue.mean[i]) };
     shader.uniforms.studioMottle = { value: tissue.mottle };
     shader.uniforms.studioKind = { value: tissue.kind === "fat" ? 2 : tissue.kind === "muscle" ? 1 : tissue === STUDIO_TISSUES.valve ? 3 : tissue === STUDIO_TISSUES.pulmonaryVein ? 4 : tissue === STUDIO_TISSUES.cusp ? 5 : 0 };
@@ -127,6 +142,9 @@ uniform highp sampler3D studioNoise;
 uniform vec3 studioGrade;
 uniform float studioMottle;
 uniform float studioKind;
+uniform float studioOpened;
+uniform float studioShare;
+${lined ? "uniform highp sampler3D wallLayers;" : ""}
 uniform vec3 studioMuscle;`
       )
       .replace(
@@ -188,7 +206,23 @@ uniform vec3 studioMuscle;`
 	if (studioKind == 1.0 || studioKind == 2.0) {
 		float thin = studioKind == 2.0 ? 1.0 - vStudioNear : saturate(studioGrade.r - .32);
 		reflectedLight.indirectDiffuse += vec3(.145, .012, .003) * sEdge * (.45 + thin) * bakedAO;
-	}`
+		}
+		if ( studioOpened > 0.0 ) {
+			// An opened cavity lies in its own shade, deeper the further its lining is behind the cut.
+			float share = studioShare;
+			${lined ? "vec2 sWall = texture( wallLayers, vec3( vStudio.x, -vStudio.z, vStudio.y ) / .128 + .5 ).rg; share = smoothstep( -.04, .1, sWall.r - sWall.g );" : ""}
+			float behind = 0.0;
+			#if NUM_CLIPPING_PLANES > 0
+				behind = smoothstep( 0.0, 0.034, clippingPlanes[ 0 ].w - dot( vClipPosition, clippingPlanes[ 0 ].xyz ) );
+			#endif
+			float shade = 1.0 - studioOpened * share * ( .2 + .3 * behind );
+			reflectedLight.directDiffuse *= shade;
+			reflectedLight.indirectDiffuse *= shade;
+			#ifdef USE_CLEARCOAT
+				clearcoatSpecularDirect *= mix( 1.0, shade, .6 );
+				clearcoatSpecularIndirect *= shade;
+			#endif
+		}`
       );
   };
 }
@@ -196,10 +230,10 @@ uniform vec3 studioMuscle;`
 /** Cut-face kinds: what a tissue's section looks like. */
 export type CutKind = "muscle" | "fat" | "plain";
 
-/** Rest-space coverage of the two heart wall linings, baked by exterior/layers.py. */
+/** Rest-space distance from the outer and the inner surface of the heart wall (1 = 4 mm), baked by exterior/layers.py. */
 export async function loadWallLayers(signal: AbortSignal): Promise<Data3DTexture | undefined> {
   try {
-    const res = await fetch("/models/explorer/heart-layers-v2.bin", { signal });
+    const res = await fetch("/models/explorer/heart-layers-v3.bin", { signal });
     if (!res.ok || !res.body) return;
     const bytes = await new Response(res.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
     if (bytes.byteLength !== 128 ** 3 * 2 || signal.aborted) return;
@@ -224,14 +258,15 @@ export function cutFacePatch(kind: CutKind, layers?: Data3DTexture, beat?: BeatU
 	float grain = texture( studioNoise, vCut * 120.0 ).g;
 	float broad = texture( studioNoise, vCut * 4.5 ).b * 0.6 + texture( studioNoise, vCut * 12.0 ).a * 0.4;
 	float tone = bundles * 0.34 + grain * 0.22 + broad * 0.44;
-	diffuseColor.rgb *= mix( vec3( 0.62, 0.5, 0.52 ), vec3( 1.32, 1.4, 1.34 ), smoothstep( 0.3, 0.7, tone ) );
-	diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.42, 0.15, 0.11 ), smoothstep( 0.6, 0.86, bundles ) * 0.2 );
+	diffuseColor.rgb *= mix( vec3( 0.6, 0.5, 0.52 ), vec3( 1.3, 1.22, 1.2 ), smoothstep( 0.3, 0.7, tone ) );
+		diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.3, 0.06, 0.05 ), smoothstep( 0.6, 0.86, bundles ) * 0.22 );
 	${layers ? `
 	vec2 lining = texture( wallLayers, vec3(vCut.x, -vCut.z, vCut.y) / .128 + .5 ).rg;
 	// Plain bands: the muscle's bundles and flecks stop at their edge instead of showing through them.
 	float lit = 0.94 + 0.12 * broad;
-	diffuseColor.rgb = mix( diffuseColor.rgb, vec3(.36,.14,.062) * lit, smoothstep(.5,.92,lining.r)*.85 );
-	diffuseColor.rgb = mix( diffuseColor.rgb, vec3(.36,.085,.066) * lit, smoothstep(.5,.92,lining.g)*.85 );` : ""}`,
+	vec2 mm = lining * 4.0;
+	diffuseColor.rgb = mix( diffuseColor.rgb, vec3(.4,.195,.08) * lit, (1. - smoothstep(.4,.85,mm.r)) * .85 );
+	diffuseColor.rgb = mix( diffuseColor.rgb, vec3(.42,.135,.105) * lit, (1. - smoothstep(.45,.9,mm.g)) * .85 );` : ""}`,
     fat: `
 	float lobes = texture( studioNoise, vCut * 13.0 ).r * 0.6 + texture( studioNoise, vCut * 38.0 ).g * 0.4;
 	diffuseColor.rgb *= mix( vec3( 0.74, 0.6, 0.5 ), vec3( 1.16, 1.18, 1.3 ), smoothstep( 0.3, 0.7, lobes ) );`,

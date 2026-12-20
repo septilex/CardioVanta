@@ -67,7 +67,7 @@ import { loadTissueTextures, setGhostStage, setTransparent, SHEER_TISSUE, tissue
 import { bindValves, loadValvePoses } from "./realism/valves";
 import { BEAT, beatPatch, beatUniforms, cycle, type BeatUniforms } from "./realism/beat";
 import { CUT_TISSUES, FOUR_CHAMBER } from "./realism/cuts";
-import { STUDIO, groundShadow, loadWallLayers, measureThickness, studioEnvironment } from "./realism/studio";
+import { STUDIO, groundShadow, loadWallLayers, measureThickness, studioEnvironment, studioOpened } from "./realism/studio";
 import { FlowParticles, flowRoutesUrl, loadFlowRoutes, type FlowGroup, type FlowJson } from "./realism/flow";
 import { SELECTION, dimmedLinear, outlineRadiusPx, outlineRect, outlineWidthPx } from "./selection";
 
@@ -1017,7 +1017,7 @@ export class HeartViewerEngine implements HeartViewer {
           this.beatDepth.customProgramCacheKey = () => "studio:beat-shadow";
         }
         const cusp = this.studio && /^(aortic|pulmonary)-cusp-/.test(structure.id);
-        material = tissueMaterial(cusp ? SHEER_TISSUE : structure.tissue, [beatPatch(this.beat.uniforms)], this.tissueTextures, this.studio);
+        material = tissueMaterial(cusp ? SHEER_TISSUE : structure.tissue, [beatPatch(this.beat.uniforms)], this.tissueTextures, this.studio, this.wallLayers);
       } else {
         material = new MeshPhysicalMaterial({
           color: base.clone(),
@@ -1827,6 +1827,8 @@ export class HeartViewerEngine implements HeartViewer {
       this.container.dataset.ghosted = String(ghosted);
     }
     if (this.stepSection(dt)) moving = true;
+    // The cavities darken as the plane comes in, and stay dark while it swings from one cut to another.
+    if (this.studio) studioOpened.value = this.cut?.isActive ? (this.swing ? 1 : 1 - smoothstep(this.fourChamberNow, 10, 70)) : 0;
     // What a whole-heart cut has removed completely is not drawn at all (applyGhost shows every mesh again each frame).
     if (this.cut?.isActive && this.options.variant === "realism") {
       for (const mesh of this.pickables) if (this.cut.sideOf(mesh) < 0) mesh.visible = false;

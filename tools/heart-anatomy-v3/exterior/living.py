@@ -236,31 +236,7 @@ for valve in ('aortic','pulmonary'):
     arterial(valve)
 
 
-def raster(g, m, axis=2):
-    """Triangle crossings of parallel grid lines. Sum signed crossings for overlapping walls."""
-    order = np.roll(np.arange(3),2-axis)
-    shape = np.array(g.n)[order]
-    out = np.zeros(shape,np.int16)
-    for faces in np.array_split(m.faces,1+len(m.faces)//3000):
-        a,b,c = np.moveaxis(((m.vertices[faces]-g.lo)/g.h)[:,:,order],1,0)
-        lo = np.maximum(np.ceil(np.minimum(np.minimum(a,b),c)[:,:2]).astype(int),0)
-        hi = np.minimum(np.floor(np.maximum(np.maximum(a,b),c)[:,:2]).astype(int)+1,shape[:2])
-        size = np.maximum(0,hi-lo)
-        count = size.prod(1)
-        k = np.repeat(np.arange(len(a)),count)
-        off = np.arange(len(k))-(count.cumsum()-count)[k]
-        x,y = lo[k,0]+off//size[k,1],lo[k,1]+off%size[k,1]
-        u,w = b-a,c-a
-        dx,dy = x-a[k,0],y-a[k,1]
-        det = np.cross(u,w)[k,2]
-        with np.errstate(divide='ignore',invalid='ignore'):
-            r = (dx*w[k,1]-dy*w[k,0])/det
-            s = (dy*u[k,0]-dx*u[k,1])/det
-        ok = (r>=0)&(s>=0)&(r+s<=1)
-        j = k[ok]
-        z = np.ceil(a[j,2]+r[ok]*u[j,2]+s[ok]*w[j,2]).astype(int)
-        np.add.at(out,(x[ok],y[ok],z.clip(0,shape[2]-1)),-np.sign(det[ok]).astype(np.int16))
-    return (out.cumsum(2,dtype=np.int16)>0).transpose(np.argsort(order))
+raster = F.raster
 
 
 def contour(g,field,budget,largest=True):
