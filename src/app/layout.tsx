@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import "./globals.css";
 import { AmbientEffects } from "../components/motion/AmbientEffects";
 import { SmoothScroll } from "../components/motion/SmoothScroll";
+import { HeartAssistantLoader } from "../features/heart-assistant/HeartAssistantLoader";
 import { TransitionLoaderGate } from "../components/loader/TransitionLoaderGate";
 
 const displayFont = localFont({
@@ -54,6 +55,7 @@ export default function RootLayout({
         {TRANSITION_LOADER_ENABLED && <TransitionLoaderGate />}
         <AmbientEffects />
         <SmoothScroll />
+        <HeartAssistantLoader />
       </body>
     </html>
   );

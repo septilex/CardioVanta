@@ -1,0 +1,485 @@
+/* Heart Assistant: mascot, bubble, panel and the tab shown while it is hidden.
+   The shell's tokens are only loaded on pages that use the shell, so each one has its value here as a fallback. */
+.ha {
+  --ha-paper: var(--cv-paper, #fff);
+  --ha-ink: var(--cv-charcoal, #26232a);
+  --ha-ink-2: var(--cv-ink-2, #4a444e);
+  --ha-wine: var(--cv-burgundy, #852b43);
+  --ha-wine-strong: var(--cv-burgundy-strong, #6b2135);
+  --ha-tint: var(--cv-burgundy-tint, #f5eaed);
+  --ha-line: var(--cv-line, #e6e0dc);
+  --ha-size: 80px;
+  --ha-gap: 16px;
+
+  position: fixed;
+  /* Above page content and the header (20), below the menu's scrim (25) and the sidebar (50). */
+  z-index: 24;
+  right: calc(var(--ha-gap) + env(safe-area-inset-right));
+  bottom: calc(var(--ha-gap) + env(safe-area-inset-bottom));
+  color: var(--ha-ink);
+  font-family: var(--cv-font-body), system-ui, sans-serif;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  view-transition-name: heart-assistant;
+}
+.ha button,
+.ha a {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.ha :is(button, a):focus-visible {
+  outline: 3px solid var(--ha-wine);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px #fff;
+}
+.ha h2,
+.ha h3 {
+  max-width: none;
+  margin: 0;
+  color: var(--ha-ink);
+  letter-spacing: normal;
+  transform: none;
+}
+.ha p {
+  margin: 0;
+  color: inherit;
+}
+.ha-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ─── Mascot ─── */
+.ha-mascot {
+  position: relative;
+  display: block;
+  width: calc(var(--ha-size) * 0.944);
+  height: var(--ha-size);
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  background: none;
+  animation: ha-fade 0.3s ease-out both;
+  -webkit-tap-highlight-color: transparent;
+}
+/* A faint glow behind it, and a soft shadow on the ground: gradients, so nothing is blurred while it moves. */
+.ha-mascot::before,
+.ha-mascot::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+.ha-mascot::before {
+  inset: -14%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(214 72 100 / 30%), rgb(214 72 100 / 14%) 62%, transparent);
+  animation: ha-glow 4s ease-in-out infinite;
+}
+.ha-mascot::after {
+  inset: auto 12% -7%;
+  height: 14%;
+  background: radial-gradient(closest-side, rgb(38 20 26 / 38%), transparent);
+}
+.ha-figure {
+  position: relative;
+  z-index: 1;
+  display: block;
+  height: 100%;
+  transform-origin: 50% 100%;
+  animation: ha-breathe 4s ease-in-out infinite;
+}
+.ha-figure img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.18s ease-out;
+}
+.ha-mascot:hover img {
+  transform: translateY(-2px);
+}
+.ha-mascot picture {
+  display: block;
+  height: 100%;
+  transform-origin: 50% 100%;
+}
+.ha-mascot[data-mood="greeting"] picture {
+  animation: ha-wave 1.3s ease-in-out 0.15s;
+}
+.ha-mascot[data-mood="attentive"] picture {
+  animation: ha-hop 0.55s ease-out;
+}
+
+@keyframes ha-breathe {
+  50% { transform: scale(1.02); }
+}
+@keyframes ha-glow {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 0.9; }
+}
+@keyframes ha-wave {
+  20%, 60% { transform: rotate(-7deg); }
+  40%, 80% { transform: rotate(5deg); }
+}
+@keyframes ha-hop {
+  40% { transform: translateY(-9px); }
+  75% { transform: translateY(0); }
+  88% { transform: translateY(-2px); }
+}
+@keyframes ha-fade {
+  from { opacity: 0; }
+}
+@keyframes ha-rise {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+/* ─── Bubble ─── */
+.ha-bubble {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 12px);
+  width: max-content;
+  max-width: min(272px, calc(100vw - 2 * var(--ha-gap)));
+  padding: 14px 44px 14px 16px;
+  border: 1px solid var(--ha-line);
+  border-radius: 16px 16px 4px;
+  background: var(--ha-paper);
+  box-shadow: 0 1px 2px rgb(38 35 42 / 8%), 0 16px 32px -16px rgb(38 35 42 / 35%);
+  animation: ha-rise 0.28s ease-out both;
+}
+.ha-bubble-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.ha .ha-act,
+.ha .ha-later {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: var(--cv-radius-sm, 8px);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.ha .ha-act {
+  background: var(--ha-wine);
+  color: #fff;
+}
+.ha .ha-act:hover {
+  background: var(--ha-wine-strong);
+}
+.ha .ha-later {
+  border-color: var(--ha-line);
+  background: none;
+}
+.ha .ha-later:hover,
+.ha .ha-x:hover {
+  background: var(--ha-tint);
+}
+.ha-x {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  place-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+}
+
+/* ─── Panel ─── */
+.ha-panel {
+  position: fixed;
+  inset: auto calc(var(--ha-gap) + env(safe-area-inset-right)) calc(var(--ha-size) + 2 * var(--ha-gap)) auto;
+  width: 348px;
+  max-width: none;
+  max-height: calc(100dvh - var(--ha-size) - 3 * var(--ha-gap));
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--ha-line);
+  border-radius: 18px;
+  background: var(--ha-paper);
+  color: var(--ha-ink);
+  box-shadow: 0 2px 6px rgb(38 35 42 / 8%), 0 28px 56px -20px rgb(38 35 42 / 45%);
+  animation: ha-rise 0.28s ease-out both;
+}
+.ha-panel::backdrop {
+  background: transparent;
+}
+.ha-panel-body {
+  padding: 18px;
+}
+.ha-panel header {
+  margin-bottom: 16px;
+  padding-right: 36px;
+}
+.ha-panel h2 {
+  font-size: 1.3125rem;
+  line-height: 1.2;
+}
+.ha-panel header p {
+  margin-top: 4px;
+  color: var(--ha-ink-2);
+}
+.ha-panel .ha-x {
+  top: 10px;
+  right: 10px;
+  width: 40px;
+  height: 40px;
+}
+.ha-panel h3 {
+  margin-bottom: 8px;
+  color: var(--ha-ink-2);
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.ha-cards {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ha .ha-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--ha-line);
+  border-radius: var(--cv-radius, 12px);
+}
+.ha .ha-card:hover {
+  border-color: var(--ha-wine);
+  background: var(--ha-tint);
+}
+.ha-card svg {
+  flex: none;
+  color: var(--ha-wine);
+}
+.ha-card strong,
+.ha-card strong + span {
+  display: block;
+}
+.ha-card strong {
+  font-weight: 600;
+}
+.ha-card strong + span {
+  color: var(--ha-ink-2);
+  font-size: 0.8125rem;
+}
+.ha-settings {
+  margin: 14px 0 12px;
+  border-top: 1px solid var(--ha-line);
+  border-bottom: 1px solid var(--ha-line);
+}
+.ha-settings button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 0.875rem;
+  text-align: left;
+}
+.ha-switch {
+  flex: none;
+  width: 36px;
+  height: 20px;
+  padding: 2px;
+  border-radius: 999px;
+  background: #8a818c;
+  transition: background 0.18s ease-out;
+}
+.ha-switch::before {
+  content: "";
+  display: block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.18s ease-out;
+}
+[aria-checked="true"] > .ha-switch {
+  background: var(--ha-wine);
+}
+[aria-checked="true"] > .ha-switch::before {
+  transform: translateX(16px);
+}
+.ha .ha-note {
+  color: var(--ha-ink-2);
+  font-size: 0.8125rem;
+}
+
+/* ─── Hidden: a small heart at the edge of the screen ─── */
+.ha[data-mode="hidden"] {
+  right: 0;
+}
+.ha-tab {
+  position: relative;
+  display: grid;
+  place-content: center;
+  width: 28px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--ha-line);
+  border-right: 0;
+  border-radius: 10px 0 0 10px;
+  background: var(--ha-paper);
+  box-shadow: 0 2px 8px rgb(38 35 42 / 18%);
+  animation: ha-fade 0.3s ease-out both;
+}
+.ha .ha-tab {
+  color: var(--ha-wine);
+}
+.ha-tab:hover {
+  background: var(--ha-tint);
+}
+/* A larger area to press than the 28 px it shows. */
+.ha-tab::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 -16px;
+}
+
+/* ─── The Explorer: the free corner of the heart's own card, away from its camera buttons and information panel ─── */
+.ux-stage-card {
+  anchor-name: --ha-stage;
+}
+.ha[data-dock="explorer"] {
+  right: auto;
+  bottom: 84px;
+  left: calc(var(--cv-rail-w, 4.5rem) + 16px);
+}
+.ha[data-dock="explorer"][data-mode="hidden"] {
+  left: var(--cv-rail-w, 4.5rem);
+}
+@supports (left: anchor(--ha-stage left)) {
+  .ha[data-dock="explorer"] {
+    bottom: calc(anchor(--ha-stage bottom, 12px) + 56px);
+    left: calc(anchor(--ha-stage left, 0px) + 14px);
+  }
+  .ha[data-dock="explorer"][data-mode="hidden"] {
+    left: anchor(--ha-stage left, 0px);
+  }
+  .ha[data-dock="explorer"] .ha-panel {
+    left: calc(anchor(--ha-stage left, 0px) + 14px);
+  }
+}
+.ha[data-dock="explorer"] .ha-bubble {
+  right: auto;
+  left: 0;
+  border-radius: 16px 16px 16px 4px;
+}
+.ha[data-dock="explorer"] .ha-panel {
+  right: auto;
+  bottom: 24px;
+  max-height: calc(100dvh - 100px);
+}
+.ha[data-dock="explorer"] .ha-tab {
+  border: 1px solid var(--ha-line);
+  border-left: 0;
+  border-radius: 0 10px 10px 0;
+}
+.ha[data-dock="explorer"] .ha-tab::after {
+  inset: 0 -16px 0 0;
+}
+/* The structure list slides over this corner on narrower windows. */
+@media (max-width: 1099.98px) {
+  body:has(.ux-browser[data-open="true"]) .ha[data-dock="explorer"] {
+    visibility: hidden;
+  }
+}
+
+/* ─── Phones ─── */
+@media (max-width: 767.98px) {
+  .ha {
+    --ha-size: 64px;
+    --ha-gap: 12px;
+  }
+  .ha[data-dock="explorer"] {
+    bottom: calc(148px + 8px);
+    left: 10px;
+  }
+  .ha[data-dock="explorer"][data-mode="hidden"] {
+    left: 0;
+  }
+  /* The information sheet covers the heart while it is open. */
+  body:has(.ux-info[data-open="true"]) .ha[data-dock="explorer"] {
+    visibility: hidden;
+  }
+  .ha .ha-panel,
+  .ha[data-dock="explorer"] .ha-panel {
+    inset: auto 0 0;
+    width: 100%;
+    max-height: 85dvh;
+    border-width: 1px 0 0;
+    border-radius: 20px 20px 0 0;
+    animation-name: ha-sheet;
+  }
+  .ha-panel::backdrop {
+    background: rgb(42 28 30 / 36%);
+  }
+  .ha-panel-body {
+    padding-bottom: calc(18px + env(safe-area-inset-bottom));
+  }
+}
+@keyframes ha-sheet {
+  from { opacity: 0; transform: translateY(24px); }
+}
+
+/* Between pages it stays where it is, like the sidebar. */
+::view-transition-group(heart-assistant) {
+  animation: none;
+  z-index: 24;
+}
+::view-transition-old(heart-assistant) {
+  display: none;
+}
+::view-transition-new(heart-assistant) {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ha *,
+  .ha *::before {
+    transition: none !important;
+  }
+  .ha-mascot::before,
+  .ha-figure,
+  .ha-mascot[data-mood] picture {
+    animation: none;
+  }
+  .ha-mascot:hover img {
+    transform: none;
+  }
+  .ha-bubble,
+  .ha .ha-panel {
+    animation-name: ha-fade !important;
+  }
+}
+
+@media print {
+  .ha {
+    display: none !important;
+  }
+}
