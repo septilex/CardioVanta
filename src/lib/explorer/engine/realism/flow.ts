@@ -148,6 +148,7 @@ attribute float size;
 attribute float fade;
 uniform float pointScale;
 uniform float sizeM;
+uniform float tailWidth;
 uniform vec2 resolution;
 varying vec3 vTint;
 varying vec2 vLocal;
@@ -163,10 +164,10 @@ void main() {
 	vec2 d = sh - st;
 	float len = length( d );
 	vec2 dir = len > 1e-3 ? d / len : vec2( 1.0, 0.0 );
-	float width = max( 1.2, sizeM * size * pointScale / max( 1e-4, -mh.z ) );
+	float width = max( 1.3, sizeM * size * pointScale / max( 1e-4, -mh.z ) );
 	vec4 mvPosition = mix( mt, mh, corner.x );
 	vec4 clip = mix( ct, ch, corner.x );
-	vec2 offset = vec2( -dir.y, dir.x ) * corner.y * width * 0.5 + dir * ( corner.x * 2.0 - 1.0 ) * width * 0.5;
+	vec2 offset = vec2( -dir.y, dir.x ) * corner.y * width * 0.5 * mix( tailWidth, 1.0, corner.x ) + dir * ( corner.x * 2.0 - 1.0 ) * width * 0.5;
 	clip.xy += offset / ( resolution * 0.5 ) * clip.w;
 	gl_Position = clip;
 	vTint = tint;
@@ -180,6 +181,7 @@ void main() {
 const FRAGMENT = /* glsl */ `
 #include <clipping_planes_pars_fragment>
 uniform float opacity;
+uniform float tailWidth;
 varying vec3 vTint;
 varying vec2 vLocal;
 varying float vLength;
@@ -190,14 +192,64 @@ void main() {
 	float r = length( vec2( dx, vLocal.y ) ) * 2.0;
 	if ( r > 1.0 ) discard;
 	float along = vLength > 0.0 ? clamp( vLocal.x / vLength, 0.0, 1.0 ) : 1.0;
-	float alpha = ( 1.0 - smoothstep( 0.56, 1.0, r ) ) * mix( 0.48, 1.0, along ) * vFade;
-	vec3 colour = mix( vTint, vec3( 1.0 ), .29 * along * ( 1.0 - r ) );
-	// A darker red perimeter keeps the bright head legible against a lit ventricular wall.
-	if (vTint.r > vTint.b) colour = mix(colour, vec3(.48,.002,.013), smoothstep(.44,.85,r));
+	bool comet = tailWidth < 1.0;
+	float alpha = ( 1.0 - smoothstep( comet ? 0.3 : 0.56, 1.0, r ) ) * ( comet ? along * ( 2.0 - along ) : mix( 0.48, 1.0, along ) ) * vFade;
+	vec3 colour = mix( vTint, vec3( 1.0 ), ( comet ? 0.14 : 0.29 ) * along * ( 1.0 - r ) );
 	gl_FragColor = vec4( colour, opacity * alpha );
 	#include <colorspace_fragment>
 }
 `;
+
+/** The v3 heart's stream: how it is spaced, in beats of blood volume (one beat's worth is 1) and metres. */
+const STREAM = {
+  /** Parcels, on a wide screen and on a phone. */
+  count: 5200,
+  countSmall: 2600,
+  /** Beats of blood on the way through an atrium, left in a ventricle after it has emptied, and on the way out. */
+  atrium: 1.35,
+  residual: 1.13,
+  artery: 0.95,
+  /** How strongly parcels gather into one bolus per beat (0 to 1), and the part of the beat's inflow it centres on. */
+  bunch: 0.62,
+  bolus: 0.63,
+  /** Share of the lumen the stream fills. */
+  spread: 0.86,
+  /** A streak spans this much of a beat, within these lengths. */
+  trailBeats: 0.02,
+  minM: 0.0019,
+  maxM: 0.0085,
+} as const;
+
+interface StreamTime {
+  /** Beats of blood that have entered the ventricles so far, and what they hold now. */
+  filled: number;
+  volume: number;
+  sin: number;
+  cos: number;
+  turnSin: number;
+  turnCos: number;
+}
+
+/** The stream at `time` (beats). Repeats every four beats, like the eddies, so the loop has no seam. */
+function streamAt(time: number): StreamTime {
+  const beat = Math.floor(time);
+  const p = time - beat;
+  const ramp = (a: number, b: number) => {
+    const t = Math.max(0, Math.min(1, (p - a) / (b - a)));
+    return t * t * (3 - 2 * t);
+  };
+  const incoming = 0.74 * ramp(0.485, 0.706) + 0.26 * ramp(0.84, 0.968);
+  const outgoing = ramp(0.094, 0.326);
+  const around = time * Math.PI * 2;
+  return {
+    filled: beat + incoming,
+    volume: STREAM.residual + 1 + (incoming - outgoing),
+    sin: Math.sin(around / 2),
+    cos: Math.cos(around / 2),
+    turnSin: Math.sin(around / 4),
+    turnCos: Math.cos(around / 4),
+  };
+}
 
 interface Layer {
   routes: Route[];
@@ -207,6 +259,8 @@ interface Layer {
   seg: Uint32Array;
   ox: Float32Array;
   oy: Float32Array;
+  /** The parcel's place in the repeating stream (beats; v3 only). */
+  stream: Float32Array;
   geometry: InstancedBufferGeometry;
   head: InstancedBufferAttribute;
   tail: InstancedBufferAttribute;
@@ -273,51 +327,72 @@ export class FlowParticles {
     if (!this.studio) return;
     for (const layer of this.layers.values()) {
       layer.material.depthTest = inside;
-      layer.material.uniforms.opacity.value = inside ? .98 : .145;
-      layer.material.uniforms.sizeM.value = inside ? .00145 : .00094;
+      layer.material.uniforms.opacity.value = inside ? 0.8 : 0.11;
+      layer.material.uniforms.sizeM.value = inside ? 0.0005 : 0.00045;
     }
   }
 
-  /** Each seed is a parcel in a repeating stream. Two cumulative volume curves
-   * place it upstream, between valves, or downstream. Each curve is flat for
-   * the full time its valve is closed. No per-frame integration or pile-up. */
+  /**
+   * Each seed is a parcel in a repeating stream of four beats. Two cumulative volume curves place it upstream, between
+   * the valves or downstream; each is flat for the whole time its valve is closed, so nothing crosses a shut valve and
+   * nothing piles up. Parcels are bunched into one bolus per beat that passes each valve while it is widest open. With
+   * the valves shut only a slow eddy remains. A streak runs from where its parcel was a moment ago to where it is.
+   */
   pose(phase: number) {
     const layer = this.layers.get("chambers");
     if (!this.studio || !layer) return;
-    const { route, routes, ox, oy, seg, head, tail, fade } = layer;
-    const ramp = (a: number, b: number) => {
-      const t = Math.max(0, Math.min(1, (phase-a)/(b-a)));
-      return t*t*(3-2*t);
-    };
-    const incoming = .74*ramp(.485,.706) + .26*ramp(.84,.968);
-    const outgoing = ramp(.094,.326);
-    const volume = 1.68 + incoming - outgoing;
-    const pulse = (t: number) => 4*t*(1-t);
-    const fillRate = pulse(ramp(.485,.706)) + pulse(ramp(.84,.968));
-    const ejectRate = pulse(outgoing);
+    const { route, routes, ox, oy, stream, seg } = layer;
+    const head = layer.head.array as Float32Array;
+    const tail = layer.tail.array as Float32Array;
+    const fade = layer.fade.array as Float32Array;
+    const time = this.turns + phase;
+    const now = streamAt(time);
+    const then = streamAt(time - STREAM.trailBeats);
+    const moved = now.filled - then.filled;
     const { av, sl } = cycle(phase);
+    const at = (r: Route, u: number, t: StreamTime, i: number) => {
+      const eddy = t.sin * ox[i] + t.cos * oy[i];
+      if (u < 0) {
+        const part = Math.max(0, 1 + u / STREAM.atrium);
+        return r.avAt * Math.min(1, part + 0.09 * eddy * part * (1 - part));
+      }
+      if (u > t.volume) return Math.min(r.length, r.slAt + ((r.length - r.slAt) * (u - t.volume)) / STREAM.artery);
+      const part = u / t.volume;
+      return r.avAt + (r.slAt - r.avAt) * (part + 0.16 * eddy * part * (1 - part));
+    };
+    const put = (r: Route, k: number, s: number, t: StreamTime, i: number, out: Float32Array) => {
+      // Alternate parcels turn opposite ways, so the stream does not read as one rigid spinning rod.
+      const sin = i & 1 ? t.turnSin : -t.turnSin;
+      place(r, k, s, STREAM.spread * (ox[i] * t.turnCos - oy[i] * sin), STREAM.spread * (ox[i] * sin + oy[i] * t.turnCos), out, i);
+    };
     for (let i = 0; i < route.length; i++) {
       const r = routes[route[i]];
-      const u = ((i*.61803399 % 1)*4 + this.turns + incoming + 1.35) % 4 - 1.35;
-      const part = Math.min(1,Math.max(0,u/volume));
-      const distance = u < 0 ? r.avAt*(1+u/1.34)
-        : u > volume ? r.slAt+(r.length-r.slAt)*(u-volume)/.86
-        : r.avAt+(r.slAt-r.avAt)*part;
-      const s = Math.max(0,Math.min(r.length,distance));
+      const u = ((((stream[i] + now.filled + STREAM.atrium) % 4) + 4) % 4) - STREAM.atrium;
+      const s = at(r, u, now, i);
       let k = seg[i];
-      while (k < r.cum.length-2 && r.cum[k+1] < s) k++;
+      while (k < r.cum.length - 2 && r.cum[k + 1] < s) k++;
       while (k && r.cum[k] > s) k--;
       seg[i] = k;
-      const speed = (1-part)*fillRate + part*ejectRate;
-      const trail = Math.max(0,s-.00024-.0031*speed);
+      const trail = at(r, u - moved, then, i);
       let j = k;
       while (j && r.cum[j] > trail) j--;
-      place(r,k,s,ox[i]*.77,oy[i]*.77,head.array as Float32Array,i);
-      place(r,j,trail,ox[i]*.77,oy[i]*.77,tail.array as Float32Array,i);
-      const gate = Math.min(1,av+Math.abs(s-r.avAt)/.006,sl+Math.abs(s-r.slAt)/.005);
-      fade.setX(i,Math.min(1,s/.006,(r.length-s)/.006)*gate);
+      while (j < r.cum.length - 2 && r.cum[j + 1] < trail) j++;
+      put(r, k, s, now, i, head);
+      put(r, j, trail, then, i, tail);
+      // Always a streak, never a dot: a slow parcel keeps a short one along its way, and shows fainter.
+      const h = 3 * i;
+      const dx = head[h] - tail[h];
+      const dy = head[h + 1] - tail[h + 1];
+      const dz = head[h + 2] - tail[h + 2];
+      const length = Math.hypot(dx, dy, dz);
+      const scale = length > 1e-7 ? Math.min(STREAM.maxM, Math.max(STREAM.minM, length)) / length : 0;
+      tail[h] = head[h] - dx * scale;
+      tail[h + 1] = head[h + 1] - dy * scale;
+      tail[h + 2] = head[h + 2] - dz * scale;
+      const gate = Math.min(1, av + Math.abs(s - r.avAt) / 0.006, sl + Math.abs(s - r.slAt) / 0.005);
+      fade[i] = Math.max(0, Math.min(1, s / 0.008, (r.length - s) / 0.01)) * gate * (0.42 + 0.58 * Math.min(1, length / 0.004));
     }
-    head.needsUpdate = tail.needsUpdate = fade.needsUpdate = true;
+    layer.head.needsUpdate = layer.tail.needsUpdate = layer.fade.needsUpdate = true;
   }
 
   /** Moves the shown particles on by `dPhase` of a beat, at phase `phase`. */
@@ -461,7 +536,7 @@ function place(r: Route, k: number, s: number, ox: number, oy: number, out: Floa
 function makeLayer(group: FlowGroup, json: RouteJson[], beat: BeatUniforms): Layer {
   const routes = json.map(toRoute);
   const studio = beat.beatStudio.value > 0;
-  const total = studio ? (window.innerWidth < 600 ? 520 : 940) : FLOW.count[group];
+  const total = studio ? (window.innerWidth < 600 ? STREAM.countSmall : STREAM.count) : FLOW.count[group];
   // particles in proportion to each route's share of the flow times its length (chambers), or its weight (coronary,
   // where the weight already holds length and calibre)
   const share = json.map((j, i) => (group === "chambers" ? j.weight * routes[i].length : j.weight));
@@ -473,12 +548,16 @@ function makeLayer(group: FlowGroup, json: RouteJson[], beat: BeatUniforms): Lay
   const seg = new Uint32Array(count);
   const ox = new Float32Array(count);
   const oy = new Float32Array(count);
+  const stream = Float32Array.from({ length: count }, (_, n) => {
+    const x = ((n * 0.61803399) % 1) * 4;
+    return x - (STREAM.bunch / (2 * Math.PI)) * Math.sin(2 * Math.PI * (x - STREAM.bolus));
+  });
   const tints = new Float32Array(3 * count);
   const sizes = new Float32Array(count);
   let i = 0;
   counts.forEach((c, ri) => {
     const r = routes[ri];
-    if (studio) r.colour.set(json[ri].colour === "blue" ? "#766aff" : "#ff271a");
+    if (studio) r.colour.set(json[ri].colour === "blue" ? "#5a5fe0" : "#ff3527");
     for (let n = 0; n < c; n++, i++) {
       route[i] = ri;
       s[i] = Math.random() * r.length;
@@ -495,7 +574,7 @@ function makeLayer(group: FlowGroup, json: RouteJson[], beat: BeatUniforms): Lay
       tints[3 * i] = Math.min(1, r.colour.r * shade * (1 - lift) + lift);
       tints[3 * i + 1] = Math.min(1, r.colour.g * shade * (1 - lift) + lift);
       tints[3 * i + 2] = Math.min(1, r.colour.b * shade * (1 - lift) + lift);
-      sizes[i] = 0.75 + Math.random() * 0.5;
+      sizes[i] = studio ? 0.6 + Math.random() * 0.8 : 0.75 + Math.random() * 0.5;
     }
   });
   const geometry = new InstancedBufferGeometry();
@@ -518,6 +597,8 @@ function makeLayer(group: FlowGroup, json: RouteJson[], beat: BeatUniforms): Lay
       ...beat,
       pointScale: { value: 800 },
       sizeM: { value: FLOW.sizeM[group] },
+      // The v3 streaks taper to a point.
+      tailWidth: { value: studio ? 0.35 : 1 },
       resolution: { value: [1000, 1000] },
       opacity: { value: 0.95 },
     },
@@ -535,7 +616,7 @@ function makeLayer(group: FlowGroup, json: RouteJson[], beat: BeatUniforms): Lay
   mesh.name = `flow-${group}`;
   // Drawn before the see-through walls, which are blended over them (the streams read as inside the heart).
   mesh.renderOrder = -10;
-  return { routes, route, s, seg, ox, oy, geometry, head, tail, fade, mesh, material };
+  return { routes, route, s, seg, ox, oy, stream, geometry, head, tail, fade, mesh, material };
 }
 
 type V3 = [number, number, number];
