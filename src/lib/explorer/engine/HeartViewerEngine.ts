@@ -64,6 +64,7 @@ import { growRayTrees } from "./rayTrees";
 import { REALISM_CUT_FACE_COLOUR, SectionCut, maskByCutFace, sectionHit, stepSectionPlane } from "./section";
 import { sliceMesh } from "./slice";
 import { loadTissueTextures, setGhostStage, tissueMaterial, type TissueOverlay, type TissueTextures } from "./realism/tissue";
+import { bindValves, loadValvePoses } from "./realism/valves";
 import { BEAT, beatPatch, beatUniforms, cycle, type BeatUniforms } from "./realism/beat";
 import { CUT_TISSUES, FOUR_CHAMBER } from "./realism/cuts";
 import { STUDIO, groundShadow, loadWallLayers, measureThickness, studioEnvironment } from "./realism/studio";
@@ -872,6 +873,7 @@ export class HeartViewerEngine implements HeartViewer {
       // The realism heart's procedural detail maps load alongside the model (realism/tissue.ts).
       const textures = this.options.variant === "realism" ? loadTissueTextures() : null;
       const flowRoutes = this.options.variant === "realism" && this.animated && !this.studio ? loadFlowRoutes(flowRoutesUrl(modelUrl)) : null;
+      const valvePoses = this.studio && this.animated ? loadValvePoses(this.abort.signal) : undefined;
       const layers = this.studio ? loadWallLayers(this.abort.signal) : undefined;
       const buffer = await this.readWithProgress(response);
       // The realism heart is meshopt-compressed (tools/heart-realism/compress.mjs); the decoder ships with three.js.
@@ -880,6 +882,8 @@ export class HeartViewerEngine implements HeartViewer {
       if (flowRoutes) this.flowData = await flowRoutes;
       this.wallLayers = await layers;
       if (this.disposed) this.wallLayers?.dispose();
+      if (this.disposed) return;
+      if (valvePoses) bindValves(gltf.scene, await valvePoses);
       if (this.disposed) return;
       this.buildParts(gltf.scene);
       callbacks.onProgress(1);
@@ -982,7 +986,9 @@ export class HeartViewerEngine implements HeartViewer {
         mesh.userData.structureId = structure.id;
         mesh.geometry.computeBoundingBox();
         mesh.geometry.computeBoundingSphere();
-        const opening = VALVE_OPENING[structure.id];
+        const opening = this.studio
+          ? (/^(mitral|tricuspid)-/.test(structure.id) ? "av" : "sl")
+          : VALVE_OPENING[structure.id];
         if (opening && mesh.morphTargetInfluences?.length) this.valves.push({ mesh, opening });
         group.add(mesh);
         this.pickables.push(mesh);
@@ -1198,7 +1204,9 @@ export class HeartViewerEngine implements HeartViewer {
     beat.uniforms.beatAtrial.value = sectioned ? 0 : now.atrial;
     beat.uniforms.beatPulse.value = now.sl * (1 - .45 * smoothstep(beat.phase, .16, .36));
     // The valves open and close on the same clock (closed while the heart rests for a section).
-    for (const { mesh, opening } of this.valves) mesh.morphTargetInfluences![0] = sectioned ? 0 : now[opening];
+    for (const { mesh, opening } of this.valves) {
+      mesh.morphTargetInfluences![0] = sectioned ? 0 : this.studio && opening === "av" ? 1 - now.av : now[opening];
+    }
     const status = running ? "playing" : sectioned ? "rest-for-section" : beat.phase === (this.studio ? .82 : 0) ? "rest" : "paused";
     const shown = running || (this.studio && status === "paused") ? now.phase : null;
     const key = `${status}:${shown}:${beat.speed}`;
