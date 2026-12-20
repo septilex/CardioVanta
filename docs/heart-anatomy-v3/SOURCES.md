@@ -45,3 +45,26 @@ reference here. NCBI StatPearls pages could not be read (they returned a captcha
 |---|---|---|---|
 | Blender 5.2.5 LTS, Windows portable ZIP (sha256 matched the official `.sha256`) | GPL-3.0-or-later (the tool only; models made with it are not covered) | all modelling and the glTF export (meshopt compression) | `C:\Tools\Blender-5.2.5\blender.exe`, outside the repository; not in Git |
 
+## Living heart, Stage 0 review
+
+Checked on 20 December 2026. The [audit](../living-heart/AUDIT.md) uses these works for factual comparison and planning only. No new third-party geometry, images, quotations, measurements for animation or code were incorporated. The screenshots show CardioVanta’s own rendering of its adapted BodyParts3D model. The attribution at the top of this file applies.
+
+| Source | Licence or reuse status | What it supports |
+| --- | --- | --- |
+| [Rodero et al., CT heart cohort](https://zenodo.org/records/4590294) | CC BY 4.0 per the dataset entry above | D2 uses ten cases for normalized dimensions. No geometry imported. |
+| [EHRA and EACVI, atrial regionalization consensus](https://academic.oup.com/europace/article/27/7/euaf134/8218933) | CC BY per the institutional record | Triangular right appendage and broad atrial junction |
+| [Visible Heart Lab, right atrial appendage](https://www.vhlab.umn.edu/atlas/right-atrium/right-atrial-appendage/index.shtml) | No open licence stated | Appendage and pectinate anatomy |
+| [Visible Heart Lab, coronary venous anatomy](https://www.vhlab.umn.edu/atlas/coronary-system-tutorial/coronary-venous-anatomy.shtml) | No open licence stated | Sinus and venous drainage near the crux |
+| [Talman et al., epicardial adipose tissue](https://pmc.ncbi.nlm.nih.gov/articles/PMC4278038/) | No reuse rights assumed | Grooves and relationship to coronary arteries |
+| [Pulmonary arterial hypertension, MR and CT imaging review](https://pmc.ncbi.nlm.nih.gov/articles/PMC3500786/) | No reuse rights assumed | Side-specific course and lobar branching of pulmonary arteries |
+| [OpenStax, Anatomy and Physiology 2e §19.1](https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy) | CC BY-NC-SA 4.0 on current page | Wall layers, chamber ports, valves and supporting structures |
+| [Pathoanatomy of Mitral Regurgitation](https://pmc.ncbi.nlm.nih.gov/articles/PMC7461701/) | Publisher indicates Creative Commons, variant unverified | Each papillary group supports parts of both mitral leaflets |
+| [Schlossbauer et al., tricuspid valve imaging](https://doi.org/10.3390/jcdd8090107) | CC BY 4.0 | Leaflet insertion around the junction and limits of a solid ring representation |
+| [OpenStax, Anatomy and Physiology 2e §19.3](https://openstax.org/books/anatomy-and-physiology-2e/pages/19-3-cardiac-cycle) | CC BY-NC-SA 4.0 on current page | Chamber contraction order, filling and valve events |
+| [Loyola University Chicago, The Cardiac Exam, p. 5](https://www.lumen.luc.edu/lumen/meded/medicine/medclerk/2004_05/level1/cardiac_clinical/the%20cardiac%20exam%207-2021.pdf#page=5) | No reproduction licence assumed | Wiggers diagram, phase boundaries and rapid inflow followed by diastasis |
+| [Codreanu et al., ventricular motion by CMR](https://pmc.ncbi.nlm.nih.gov/articles/PMC2929230/) | CC BY 2.0 per original publication | LV longitudinal movement, twist and small net apex displacement |
+| [Left Ventricular Form and Function Revisited](https://pmc.ncbi.nlm.nih.gov/articles/PMC1951787/) | Author manuscript, no reuse rights assumed | Regional shortening, basal descent and untwisting |
+| [SCMR reporting guidelines](https://pmc.ncbi.nlm.nih.gov/articles/PMC9052489/) | No reuse rights assumed | Regional wall thickening and strain assessment |
+
+**OpenStax version check.** The live 2e pages now display CC BY-NC-SA 4.0. The older entries above record CC BY 4.0 for the material previously used. Preserve the original edition and its licence evidence when checking those excerpts before redistribution. This audit leaves the earlier entries and all panel text intact. Where reuse terms were unclear, the link records the factual source only.
+
