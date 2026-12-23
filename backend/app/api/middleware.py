@@ -11,12 +11,12 @@ class MonitoringMiddleware(BaseHTTPMiddleware):
         request_id = str(uuid.uuid4())
         request.state.request_id = request_id
         
-        start_time = time.time()
+        start_time = time.perf_counter()
         request.state.start_time = start_time
         
         try:
             response = await call_next(request)
-            process_time_ms = (time.time() - start_time) * 1000
+            process_time_ms = (time.perf_counter() - start_time) * 1000
             
             # Note: We don't log successful requests here because the endpoint 
             # will log the detailed domain-specific prediction event.
@@ -25,7 +25,7 @@ class MonitoringMiddleware(BaseHTTPMiddleware):
             return response
             
         except Exception as e:
-            process_time_ms = (time.time() - start_time) * 1000
+            process_time_ms = (time.perf_counter() - start_time) * 1000
             logger.error(f"Unhandled exception in middleware: {type(e).__name__}", extra={
                 "request_id": request_id,
                 "latency_ms": process_time_ms,

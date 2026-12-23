@@ -131,8 +131,8 @@ describe('selection outline size', () => {
     expect(SELECTION.outline.opacity).toBeLessThanOrEqual(1);
   });
 
-  it('is burgundy, about 2 px wide and smoothed on the light page, with only a slight tint', () => {
-    expect(SELECTION.lightColour).toEqual([122, 30, 46]);
+  it('is a pale warm line, about 2 px wide and smoothed on the light page, with only a slight tint', () => {
+    expect(SELECTION.lightColour).toEqual([255, 206, 164]);
     const width = SELECTION.outline.widthCssPx * SELECTION.lightWidth;
     expect(width).toBeCloseTo(2, 0);
     // The blurred mask tells distances apart only up to about 1.25 standard deviations; the line must end before that.
@@ -221,8 +221,9 @@ describe('dimmed colours of non-selected structures', () => {
 
 describe('outline wiring', () => {
   it('draws the outline right after the main render, every frame that renders', () => {
-    const frame = slice(engine, 'private renderFrame(', 'private aimKeyLight(');
-    expect(frame).toMatch(/this\.renderer!\.render\(this\.scene, this\.camera\);\s*this\.renderOutline\(\);/);
+    expect(slice(engine, 'private renderFrame(', 'locate(ids')).toContain('this.draw();');
+    const draw = slice(engine, 'private draw() {', '\n  }');
+    expect(draw).toMatch(/this\.renderer!\.render\(this\.scene, this\.camera\);\s*this\.renderOutline\(\);/);
   });
 
   it('outlines only the selected structure (or the one fading out), from its own ID material', () => {

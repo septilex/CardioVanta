@@ -6,7 +6,9 @@ with Authlib), and HTTPS servers run on 127.0.0.1 for the duration of the module
 from __future__ import annotations
 
 import datetime as dt
+import importlib.util
 import ipaddress
+import os
 import re
 import ssl
 import subprocess
@@ -190,6 +192,9 @@ THIS_FILE = Path(__file__).resolve()
 
 
 def test_no_tls_verification_bypass_in_tracked_files():
+    spec = importlib.util.spec_from_file_location("dq_policy", ROOT / "scripts/ci/data_quarantine.py")
+    quarantine = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(quarantine)
     tracked = subprocess.run(["git", "ls-files", "-z"], cwd=ROOT, capture_output=True, check=True).stdout.decode().split("\0")
     problems = []
     for rel in filter(None, tracked):
@@ -198,6 +203,8 @@ def test_no_tls_verification_bypass_in_tracked_files():
             continue
         if rel.startswith((".agents/", "node_modules/")) or not path.is_file():
             continue
+        if quarantine.read_denial(rel.lower() if os.name == "nt" else rel):
+            continue  # research data, never source code: CI does not check these files out, so never open them here either
         text = path.read_text(encoding="utf-8", errors="ignore")
         problems += [f"{rel}: {why}" for pattern, why in BYPASSES if re.search(pattern, text, re.IGNORECASE)]
     assert not problems, problems

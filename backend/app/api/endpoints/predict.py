@@ -101,8 +101,8 @@ def predict_endpoint(
         # Emit prediction telemetry
         try:
             import time
-            start_time = getattr(request.state, "start_time", time.time())
-            latency_ms = (time.time() - start_time) * 1000
+            start_time = getattr(request.state, "start_time", time.perf_counter())
+            latency_ms = (time.perf_counter() - start_time) * 1000
             
             # Operational telemetry only (CV-05): no probability, outcome, threshold status or health field
             # names, so a request ID can never be joined to a health result in the logs.

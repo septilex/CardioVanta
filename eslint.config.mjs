@@ -15,6 +15,8 @@ const eslintConfig = defineConfig([
     // Vendored agent-tooling scripts (third-party bundles), not CardioVanta application code.
     ".agents/**",
     "coverage/**",
+    // Python environments ship third-party JavaScript (matplotlib, scikit-learn).
+    ".venv*/**",
   ]),
   {
     // CommonJS scripts must load modules with require().
