@@ -1,0 +1,329 @@
+/* Case Studio: case and values | heart | results. Uses the Heart Explorer's tokens and controls (unified.css). */
+.cs {
+  grid-template-columns: 292px minmax(0, 1fr) 372px;
+}
+.cs-panel {
+  min-width: 0;
+  min-height: 0;
+  padding: 16px;
+  overflow-y: auto;
+  border: 1px solid var(--ux-line);
+  border-radius: 12px;
+  background: #fff;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ux-line) transparent;
+}
+.cs-results {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px 22px 104px; /* the assistant stands over the last 100 px */
+}
+.cs-results > * {
+  flex: none;
+}
+.cs-inputs h2:not(:first-child) {
+  margin: 18px 0 6px;
+}
+.cs-cases {
+  margin: 6px -8px 0;
+  padding: 0;
+  list-style: none;
+}
+.cs-cases button {
+  width: 100%;
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  text-align: left;
+}
+.cs-cases button:hover {
+  background: var(--ux-tint-2);
+}
+.cs-cases button[aria-current] {
+  background: var(--ux-tint);
+  color: var(--ux-wine);
+  font-weight: 600;
+}
+.cs-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 124px;
+  align-items: center;
+  gap: 0 10px;
+  min-height: 46px;
+}
+.cs-field label {
+  color: var(--ux-ink-2);
+  font-size: 0.8125rem;
+  line-height: 1.3;
+}
+.cs-field select,
+.cs-number {
+  width: 100%;
+  height: 38px;
+  border: 1px solid var(--ux-line);
+  border-radius: 8px;
+  background: #fff;
+}
+.cs-field select {
+  padding: 0 6px;
+  color: inherit;
+  font: inherit;
+  font-size: 0.8125rem;
+  text-overflow: ellipsis;
+}
+.cs-number {
+  display: flex;
+  align-items: center;
+}
+.cs-number:focus-within {
+  outline: 2px solid var(--ux-wine);
+  outline-offset: 2px;
+}
+.cs-number input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 4px 0 10px;
+  border: 0;
+  outline: 0 !important;
+  background: none;
+  font-variant-numeric: tabular-nums;
+  appearance: textfield;
+}
+.cs-number input::-webkit-inner-spin-button {
+  display: none;
+}
+.cs-number span {
+  padding-right: 8px;
+  color: var(--ux-ink-3);
+  font-size: 0.75rem;
+}
+.cs-field :is(select, input)[aria-invalid="true"],
+.cs-number:has([aria-invalid="true"]) {
+  border-color: #b3261e;
+}
+.cs .cs-error {
+  color: #a3201a;
+  font-size: 0.8125rem;
+}
+.cs-field .cs-error {
+  grid-column: 1 / -1;
+}
+
+.cs-kind,
+.cs-note {
+  color: var(--ux-ink-3);
+  font-size: 0.8125rem;
+}
+.cs-kind {
+  padding-top: 6px;
+}
+.cs-live {
+  display: grid;
+  gap: 10px;
+}
+.cs-live .ux-summary {
+  padding: 0;
+}
+.cs-estimates {
+  display: grid;
+  gap: 14px;
+}
+.cs-estimate {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+.cs-estimate strong {
+  font: 700 2.25rem/1 var(--ux-font-heading), serif;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.cs-estimate[data-stage="after"] strong {
+  color: var(--ux-wine);
+}
+.cs-estimate[data-stale="true"] {
+  opacity: 0.5;
+}
+.cs-bar {
+  grid-column: 1 / -1;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #f0e6e0;
+}
+.cs-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: #a58f88;
+  transition: width 0.5s var(--cv-ease-out);
+}
+.cs-estimate[data-stage="after"] .cs-bar i {
+  background: var(--ux-wine);
+}
+.cs-change {
+  font-weight: 600;
+}
+.cs .cs-run {
+  flex: none;
+  width: 100%;
+}
+.cs-run:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+.cs-why-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.cs-switch {
+  display: flex;
+  margin-right: -8px;
+}
+.cs-switch button {
+  min-height: 36px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: var(--ux-ink-3);
+  font-size: 0.8125rem;
+}
+.cs-switch button[aria-pressed="true"] {
+  color: var(--ux-wine);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 6px;
+  text-decoration-thickness: 2px;
+}
+.cs-reasons {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.cs-reasons li {
+  border-top: 1px solid var(--ux-line);
+}
+.cs-reasons button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: var(--ux-ink-3);
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  text-align: left;
+}
+.cs-reasons b {
+  display: block;
+  color: var(--ux-ink);
+  font-weight: 600;
+}
+.cs-reasons button:hover b,
+.cs-reasons button[aria-pressed="true"] b {
+  color: var(--ux-wine);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.cs-push {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+}
+.cs-push i {
+  height: 8px;
+  min-width: 2px;
+  border-radius: 2px;
+  background: #3f7391;
+}
+.cs-push[data-up="true"] i {
+  background: var(--ux-wine);
+}
+.cs-more {
+  min-height: 36px;
+  font-size: 0.8125rem;
+}
+.cs-about p + p {
+  margin-top: 8px;
+}
+
+.cs-caption {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  width: min(440px, calc(100% - 24px));
+  padding: 10px 16px;
+  border: 1px solid var(--ux-line);
+  border-radius: 10px;
+  background: #fff;
+  transform: translateX(-50%);
+}
+.cs-stage .ux-hint {
+  max-width: 240px;
+}
+
+@media (max-width: 1180px) {
+  .cs {
+    grid-template-columns: minmax(0, 1fr) 340px;
+    grid-template-rows: minmax(460px, calc(100dvh - 88px)) auto;
+    height: auto;
+  }
+  .cs-stage {
+    order: -2;
+  }
+  .cs-results {
+    order: -1;
+  }
+  .cs-inputs {
+    grid-column: 1 / -1;
+    padding-bottom: 104px;
+  }
+  .cs-field {
+    max-width: 560px;
+  }
+}
+@media (max-width: 800px) {
+  .cs {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 12px;
+    overflow: visible;
+  }
+  .cs-panel {
+    flex: none;
+    overflow: visible;
+  }
+  .cs-results {
+    padding: 18px 16px;
+  }
+  .cs-stage {
+    position: relative;
+    inset: auto;
+    flex: none;
+    height: 58dvh;
+    min-height: 400px;
+  }
+  .cs-stage .ux-hint {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs-bar i {
+    transition: none;
+  }
+}

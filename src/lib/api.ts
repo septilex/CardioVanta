@@ -45,13 +45,14 @@ export function warmUpPredictionService(): void {
   });
 }
 
-export async function predict(data: PredictRequest, signal?: AbortSignal): Promise<PredictResponse> {
+/** Sends one prediction request. Every failure becomes an ApiError with a plain, vetted message. */
+async function postPrediction(path: string, data: unknown, signal?: AbortSignal): Promise<{ body: unknown; response: Response }> {
   // Containment (Phase 10): never send a prediction request while predictions are unavailable.
   if (!PREDICTION_AVAILABILITY.enabled) {
     throw predictionError(makeError("unavailable", { message: PREDICTION_AVAILABILITY.notice, status: 503 }), UNAVAILABLE_CODE);
   }
 
-  const url = `${API_BASE_URL}/api/v1/predict`;
+  const url = `${API_BASE_URL}${path}`;
 
   let response: Response;
   try {
@@ -89,11 +90,36 @@ export async function predict(data: PredictRequest, signal?: AbortSignal): Promi
   } catch {
     throw predictionError(makeError("malformed", { status: response.status }));
   }
-  if (!isPredictResponse(parsed)) throw predictionError(makeError("malformed", { status: response.status }));
-  const result = parsed as PredictResponse;
+  return { body: parsed, response };
+}
+
+export async function predict(data: PredictRequest, signal?: AbortSignal): Promise<PredictResponse> {
+  const { body, response } = await postPrediction("/api/v1/predict", data, signal);
+  if (!isPredictResponse(body)) throw predictionError(makeError("malformed", { status: response.status }));
+  const result = body as PredictResponse;
   const token = response.headers.get("X-Explanation-Token");
   if (token) result.explanation_token = token;
   return result;
+}
+
+export interface BeforeScansResponse {
+  probability: number;
+  contributions: Record<string, number>;
+  outside_development_range: string[];
+  model: string;
+}
+
+/** The first estimate of a case, from the 9 everyday inputs only. */
+export async function predictBeforeScans(
+  data: Omit<PredictRequest, "chol" | "slope" | "ca" | "thal">,
+  signal?: AbortSignal,
+): Promise<BeforeScansResponse> {
+  const { body, response } = await postPrediction("/api/v1/predict/before-scans", data, signal);
+  const r = body as BeforeScansResponse | null;
+  if (!r || typeof r.probability !== "number" || !(r.probability >= 0 && r.probability <= 1) || !r.contributions) {
+    throw predictionError(makeError("malformed", { status: response.status }));
+  }
+  return r;
 }
 
 /* ─── Research evaluations (PostgreSQL, research metadata only) ─── */

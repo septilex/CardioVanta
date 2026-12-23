@@ -10,8 +10,10 @@ def policy():
     return json.loads(resources.files("cardiovanta_ml.contracts").joinpath("physical_input_policy.json").read_text(encoding="utf-8"))["continuous"]
 
 
-def validate(values):
+def validate(values, skip=()):
     for name, rule in policy().items():
+        if name in skip:  # an input this model does not take
+            continue
         value = values[name]
         if isinstance(value, bool) or not isinstance(value, (int, float)):
             raise ValueError(f"{name} must be a finite number")

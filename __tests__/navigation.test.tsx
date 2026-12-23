@@ -1,5 +1,5 @@
 /**
- * The sidebar shows the four main sections, and every entry links to a page that exists. The current section and page are marked, and the Research and About pages render.
+ * The sidebar shows the five main sections, and every entry links to a page that exists. The current section and page are marked, and the Research and About pages render.
  */
 import fs from 'fs';
 import path from 'path';
@@ -18,6 +18,7 @@ jest.mock('next/navigation', () => ({
 }));
 
 const SECTIONS = [
+  'Case Studio',
   'Cardiovascular Assessment',
   '3D Heart Explorer',
   'Heart Health Knowledge Centre',
@@ -32,7 +33,7 @@ describe('Sidebar navigation', () => {
     mockPath = '/';
   });
 
-  it('shows the four main sections in order, each as an expandable control', () => {
+  it('shows the main sections in order, each as an expandable control', () => {
     render(<AppSidebar />);
     const toggles = within(nav()).getAllByRole('button');
     expect(toggles.map((b) => b.querySelector('.cv-nav-label')?.textContent)).toEqual(SECTIONS);
@@ -74,6 +75,7 @@ describe('Sidebar navigation', () => {
     ['/research-studio', 'Research Studio', 'Research Overview'],
     ['/research', 'Research Studio', 'Research & Evidence'],
     ['/research/evaluations', 'Research Studio', 'Model Evaluations'],
+    ['/case', 'Case Studio', 'Teaching Cases'],
     ['/explorer', '3D Heart Explorer', 'Heart Explorer'],
     ['/knowledge', 'Heart Health Knowledge Centre', 'Topics and Inputs'],
     ['/knowledge/thallium-stress-test', 'Heart Health Knowledge Centre', 'Topics and Inputs'],

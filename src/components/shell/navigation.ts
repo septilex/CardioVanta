@@ -1,4 +1,4 @@
-import { BookHeart, FlaskConical, HeartPulse, Rotate3d, type LucideIcon } from "lucide-react";
+import { BookHeart, ClipboardPlus, FlaskConical, HeartPulse, Rotate3d, type LucideIcon } from "lucide-react";
 
 /** A sub-navigation entry. Only pages that exist are listed. */
 export interface NavLink {
@@ -18,6 +18,12 @@ export interface NavSection {
 }
 
 export const NAV_SECTIONS: NavSection[] = [
+  {
+    id: "case",
+    label: "Case Studio",
+    icon: ClipboardPlus,
+    items: [{ label: "Teaching Cases", href: "/case" }],
+  },
   {
     id: "assessment",
     label: "Cardiovascular Assessment",

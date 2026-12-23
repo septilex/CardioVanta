@@ -1,0 +1,97 @@
+{
+  "recipe": "phase 17 candidate B",
+  "restecg_corrected": {
+    "hungary": {
+      "n": 294,
+      "with_disease": 106,
+      "roc_auc": 0.8891,
+      "roc_auc_ci95": [
+        0.8457,
+        0.9279
+      ],
+      "accuracy_at_0_5": 0.8299,
+      "sensitivity_at_0_5": 0.7264,
+      "specificity_at_0_5": 0.8883,
+      "brier": 0.1231,
+      "mean_predicted": 0.3873,
+      "observed_rate": 0.3605
+    },
+    "long_beach": {
+      "n": 200,
+      "with_disease": 149,
+      "roc_auc": 0.7445,
+      "roc_auc_ci95": [
+        0.6654,
+        0.8216
+      ],
+      "accuracy_at_0_5": 0.685,
+      "sensitivity_at_0_5": 0.7181,
+      "specificity_at_0_5": 0.5882,
+      "brier": 0.1872,
+      "mean_predicted": 0.6239,
+      "observed_rate": 0.745
+    },
+    "cleveland": {
+      "n": 242,
+      "with_disease": 110,
+      "roc_auc": 0.8646,
+      "roc_auc_ci95": [
+        0.8189,
+        0.909
+      ],
+      "accuracy_at_0_5": 0.7603,
+      "sensitivity_at_0_5": 0.7545,
+      "specificity_at_0_5": 0.7652,
+      "brier": 0.1497,
+      "mean_predicted": 0.4934,
+      "observed_rate": 0.4545
+    }
+  },
+  "restecg_as_published": {
+    "hungary": {
+      "n": 294,
+      "with_disease": 106,
+      "roc_auc": 0.8896,
+      "roc_auc_ci95": [
+        0.8459,
+        0.9285
+      ],
+      "accuracy_at_0_5": 0.8265,
+      "sensitivity_at_0_5": 0.7547,
+      "specificity_at_0_5": 0.867,
+      "brier": 0.1255,
+      "mean_predicted": 0.4122,
+      "observed_rate": 0.3605
+    },
+    "long_beach": {
+      "n": 200,
+      "with_disease": 149,
+      "roc_auc": 0.7599,
+      "roc_auc_ci95": [
+        0.6785,
+        0.8356
+      ],
+      "accuracy_at_0_5": 0.71,
+      "sensitivity_at_0_5": 0.7114,
+      "specificity_at_0_5": 0.7059,
+      "brier": 0.1904,
+      "mean_predicted": 0.6009,
+      "observed_rate": 0.745
+    },
+    "cleveland": {
+      "n": 242,
+      "with_disease": 110,
+      "roc_auc": 0.8691,
+      "roc_auc_ci95": [
+        0.8236,
+        0.9123
+      ],
+      "accuracy_at_0_5": 0.7645,
+      "sensitivity_at_0_5": 0.7818,
+      "specificity_at_0_5": 0.75,
+      "brier": 0.1482,
+      "mean_predicted": 0.5002,
+      "observed_rate": 0.4545
+    }
+  }
+}

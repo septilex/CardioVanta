@@ -51,12 +51,14 @@ Repeated nested cross-validation on the 242 development patients ([report](repor
 | Brier score | 0.116 | lower is better |
 | Expected calibration error | 0.040 | lower is better |
 
-The 13-input model has **not** been tested on another hospital: `slope`, `ca` and `thal` are mostly missing there. A related model with 9 everyday inputs was ([report](reports/phase17_loco_metrics.md)):
+The 13-input model has **not** been tested on another hospital: `slope`, `ca` and `thal` are mostly missing there. The Case Studio's "before scans" model uses 9 everyday inputs, and was ([results](experiments/results/before_scans_loco.json)):
 
 | Hospital, never seen in training | Patients | ROC-AUC (95% interval) |
 |---|---:|---:|
-| Hungary | 294 | 0.890 (0.847–0.931) |
-| Long Beach VA | 200 | 0.760 (0.673–0.832) |
+| Hungary | 294 | 0.889 (0.846–0.928) |
+| Long Beach VA | 200 | 0.744 (0.665–0.822) |
+
+These replace the earlier figures (0.890 and 0.760) in the [Phase 17 report](reports/phase17_loco_metrics.md). That study mixed two numbering orders for the resting ECG. [The build script](scripts/research/build_before_scans_model.py) corrects it and changes nothing else.
 
 ### How an estimate is explained
 

@@ -99,7 +99,7 @@ function SidebarSection({
 }
 
 /**
- * The application sidebar: four sections, each expandable to its modules.
+ * The application sidebar: five sections, each expandable to its modules.
  * Wide screens with a mouse: a narrow icon rail that widens on hover (or keyboard focus), pushing the page content aside, or stays
  * expanded while pinned. Narrow or touch screens: a drawer opened from the header menu button.
  */

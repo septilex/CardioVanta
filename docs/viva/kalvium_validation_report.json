@@ -189,15 +189,15 @@
           "symbols": [
             {
               "symbol": "validation_exception_handler",
-              "line": 83
+              "line": 85
             },
             {
               "symbol": "http_exception_handler",
-              "line": 106
+              "line": 108
             },
             {
               "symbol": "predictions_unavailable_handler",
-              "line": 120
+              "line": 122
             }
           ]
         },
@@ -825,7 +825,7 @@
           "symbols": [
             {
               "symbol": "validation_exception_handler",
-              "line": 83
+              "line": 85
             }
           ]
         }
@@ -1644,11 +1644,11 @@
           "symbols": [
             {
               "symbol": "predict",
-              "line": 48
+              "line": 96
             },
             {
               "symbol": "fetchResearchEvaluations",
-              "line": 122
+              "line": 148
             },
             {
               "symbol": "ApiError",
@@ -1884,11 +1884,11 @@
           "symbols": [
             {
               "symbol": "predict",
-              "line": 48
+              "line": 96
             },
             {
               "symbol": "fetchResearchEvaluations",
-              "line": 122
+              "line": 148
             }
           ]
         },
@@ -1958,15 +1958,15 @@
           "symbols": [
             {
               "symbol": "validation_exception_handler",
-              "line": 83
+              "line": 85
             },
             {
               "symbol": "http_exception_handler",
-              "line": 106
+              "line": 108
             },
             {
               "symbol": "predictions_unavailable_handler",
-              "line": 120
+              "line": 122
             }
           ]
         },
@@ -2375,7 +2375,7 @@
           "tests": [
             {
               "name": "shows the section and page in the header and opens the drawer from the menu button",
-              "line": 89
+              "line": 91
             }
           ]
         },
@@ -2465,11 +2465,11 @@
           "symbols": [
             {
               "symbol": "app",
-              "line": 63
+              "line": 65
             },
             {
               "symbol": "health_check",
-              "line": 139
+              "line": 141
             }
           ]
         }

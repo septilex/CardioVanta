@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 import logging
 from backend.app.core.config import settings
 from cardiovanta_ml import InferenceEngine, load_model
+from cardiovanta_ml.inference.before_scans import load_before_scans
 from backend.app.api.endpoints import feedback, predict, research, ai_explanation
 from backend.app.api.endpoints import accounts, oauth
 from backend.app.api.endpoints import imports, realtime, payments, maintenance
@@ -35,6 +36,7 @@ async def lifespan(app: FastAPI):
             registry_root=settings.MODEL_REGISTRY_ROOT,
         )
         app.state.inference_engine = InferenceEngine(model_package)
+        app.state.before_scans_model = load_before_scans()
 
         logger.info(
             "Startup validation complete. CardioVanta Core Runtime ready.",

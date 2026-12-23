@@ -3,7 +3,8 @@ from typing import Optional
 import logging
 from backend.app.schemas.predict import (
     PredictRequest, PredictResponse, PredictionResult,
-    DevelopmentRangeWarning, ExplanationResult, MetadataResult
+    DevelopmentRangeWarning, ExplanationResult, MetadataResult,
+    BeforeScansRequest, BeforeScansResponse,
 )
 from backend.app.core.prediction_availability import require_predictions_available
 from backend.app.core.config import settings
@@ -151,3 +152,20 @@ def predict_endpoint(
         # Return 500 without leaking stack trace
         raise HTTPException(status_code=500, detail="Internal inference failure")
 
+
+
+# The first step of a case: 9 everyday inputs, before any scan. Values and results are never logged.
+@router.post(
+    "/predict/before-scans",
+    response_model=BeforeScansResponse,
+    dependencies=[Depends(require_predictions_available)],
+    responses={503: {"description": "Predictions are temporarily unavailable (configs/prediction_service.json)"}},
+)
+def predict_before_scans(request: Request, payload: BeforeScansRequest):
+    model = request.app.state.before_scans_model
+    try:
+        result = model.predict(payload.model_dump())
+    except Exception as e:
+        logger.error("Before-scans inference failed (%s)", type(e).__name__)
+        raise HTTPException(status_code=500, detail="Internal inference failure")
+    return BeforeScansResponse(**result, model=f"{model.metadata['model_id']}@{model.metadata['version']}")

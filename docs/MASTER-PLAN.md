@@ -1,6 +1,6 @@
 # CardioVanta: audit and master plan
 
-23 December 2026. This is a proposal. No application code has been changed.
+23 December 2026. Phases 0 and 1 are built on the laptop and not yet pushed.
 
 ## 1. The short version
 
@@ -26,7 +26,7 @@ the next day. The parts are good. What changes is how they are joined.
 |---|---|
 | CAD model | Runs live. ROC-AUC 0.911 in repeated cross-validation on 242 patients. On 61 held-back patients, checked once: 86.9% accuracy, ROC-AUC 0.905 |
 | Model research | 97 configurations compared, calibration fixed and confirmed, a reversed-label bug found and corrected |
-| Related 9-input model | Tested on hospitals it never trained on: ROC-AUC 0.89 (Hungary), 0.76 (Long Beach) |
+| Related 9-input model | Tested on hospitals it never trained on: ROC-AUC 0.89 (Hungary), 0.74 (Long Beach; first published as 0.76, before an ECG coding error was corrected) |
 | 3D heart | 103 named structures, including every main coronary artery and its branches, with cuts, blood flow and valve motion |
 | Assessment form and result page | Clear, honest and validated |
 | Knowledge Centre | 3 good topics with sources |

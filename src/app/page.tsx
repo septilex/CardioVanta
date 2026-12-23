@@ -297,8 +297,8 @@ export default function LandingPage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 1, ease }}
             >
-              <Link href="/assessment" transitionTypes={FORWARD} className="btn-primary">
-                HEART ANALYSIS &rarr;
+              <Link href="/case" transitionTypes={FORWARD} className="btn-primary">
+                OPEN A HEART CASE &rarr;
               </Link>
               <a href="#pipeline" className="btn-hero-sec">
                 HOW IT WORKS &rarr;

@@ -1,4 +1,4 @@
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, create_model, model_validator
 from typing import Literal, Optional, List
 
 from backend.app.schemas.generated_features import (
@@ -23,6 +23,32 @@ class PredictRequest(ClinicalFeaturesBase):
         from cardiovanta_ml.contracts.physical_input import validate
         validate(self.model_dump())
         return self
+
+BEFORE_SCANS_FEATURES = ("age", "sex", "cp", "trestbps", "fbs", "restecg", "thalach", "exang", "oldpeak")
+
+# The same field definitions and codes as the 13-input request, without chol, slope, ca and thal.
+_BeforeScansFields = create_model(
+    "_BeforeScansFields",
+    __config__=ConfigDict(extra="forbid"),
+    **{name: (ClinicalFeaturesBase.model_fields[name].annotation, ClinicalFeaturesBase.model_fields[name])
+       for name in BEFORE_SCANS_FEATURES},
+)
+
+
+class BeforeScansRequest(_BeforeScansFields):
+    @model_validator(mode="after")
+    def physical_inputs(self):
+        from cardiovanta_ml.contracts.physical_input import validate
+        validate(self.model_dump(), skip=("chol",))
+        return self
+
+
+class BeforeScansResponse(BaseModel):
+    probability: float = Field(description="Calibrated estimate that significant obstructive CAD is present, from 9 inputs.")
+    contributions: dict[str, float] = Field(description="Push of each input away from an average patient, in log-odds.")
+    outside_development_range: List[str]
+    model: str
+
 
 class PredictionResult(BaseModel):
     probability: float = Field(
