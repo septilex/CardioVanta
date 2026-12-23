@@ -1,9 +1,9 @@
-import { BookHeart, FlaskConical, Globe, HeartPulse, MessageSquareHeart, Rotate3d, type LucideIcon } from "lucide-react";
+import { BookHeart, FlaskConical, HeartPulse, Rotate3d, type LucideIcon } from "lucide-react";
 
-/** A sub-navigation entry. Entries without an href are planned modules and render as "Coming Soon". */
+/** A sub-navigation entry. Only pages that exist are listed. */
 export interface NavLink {
   label: string;
-  href?: string;
+  href: string;
   /** Routes below href that also belong to this entry. */
   nested?: boolean;
 }
@@ -39,8 +39,6 @@ export const NAV_SECTIONS: NavSection[] = [
     icon: BookHeart,
     items: [{ label: "Topics and Inputs", href: "/knowledge", nested: true }],
   },
-  { id: "assistant", label: "AI Heart Assistant", icon: MessageSquareHeart, items: [] },
-  { id: "global", label: "Global Cardiovascular Intelligence", icon: Globe, items: [] },
   {
     id: "research",
     label: "Research Studio",
@@ -48,23 +46,15 @@ export const NAV_SECTIONS: NavSection[] = [
     items: [
       { label: "Research Overview", href: "/research-studio" },
       { label: "Research & Evidence", href: "/research" },
-      { label: "Dataset Explorer" },
-      { label: "Model Laboratory" },
       { label: "Model Evaluations", href: "/research/evaluations", nested: true },
-      { label: "Research Projects" },
-      { label: "Literature Library" },
-      { label: "Publications" },
     ],
     alsoMatches: ["/research/", "/support"],
   },
 ];
 
-export const isAvailable = (section: NavSection) => section.items.some((item) => item.href);
-
 const normalise = (path: string) => path.replace(/\/+$/, "") || "/";
 
 function linkMatches(item: NavLink, path: string) {
-  if (!item.href) return false;
   return path === item.href || (item.nested === true && path.startsWith(`${item.href}/`));
 }
 

@@ -70,10 +70,6 @@
   border-color: var(--cv-taupe);
   box-shadow: var(--cv-shadow-md);
 }
-.rs-card--planned {
-  background: var(--cv-surface-2);
-  box-shadow: none;
-}
 .rs-card-title {
   display: flex;
   align-items: center;
@@ -88,9 +84,6 @@
   color: var(--cv-ink-2);
   font-size: 0.9rem;
   line-height: 1.55;
-}
-.rs-card--planned .rs-card-text {
-  color: var(--cv-ink-3);
 }
 .rs-card-cta {
   color: var(--cv-burgundy);

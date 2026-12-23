@@ -1,7 +1,8 @@
 /**
- * The sidebar shows the six main sections. Available modules link to real pages; planned ones are marked
- * "Coming Soon" and are not links. The current section and page are marked, and the Research and About pages render.
+ * The sidebar shows the four main sections, and every entry links to a page that exists. The current section and page are marked, and the Research and About pages render.
  */
+import fs from 'fs';
+import path from 'path';
 import React from 'react';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { AppShell, AppSidebar } from '../src/components/shell/AppNav';
@@ -20,8 +21,6 @@ const SECTIONS = [
   'Cardiovascular Assessment',
   '3D Heart Explorer',
   'Heart Health Knowledge Centre',
-  'AI Heart Assistant',
-  'Global Cardiovascular Intelligence',
   'Research Studio',
 ];
 
@@ -33,7 +32,7 @@ describe('Sidebar navigation', () => {
     mockPath = '/';
   });
 
-  it('shows the six main sections in order, each as an expandable control', () => {
+  it('shows the four main sections in order, each as an expandable control', () => {
     render(<AppSidebar />);
     const toggles = within(nav()).getAllByRole('button');
     expect(toggles.map((b) => b.querySelector('.cv-nav-label')?.textContent)).toEqual(SECTIONS);
@@ -53,7 +52,7 @@ describe('Sidebar navigation', () => {
     expect(panel).not.toBeVisible();
   });
 
-  it('links only the modules that exist; planned ones say Coming Soon', () => {
+  it('links only to pages that exist, with no unfinished entries', () => {
     render(<AppSidebar />);
     fireEvent.click(toggle('Research Studio'));
     const panel = document.getElementById('cv-nav-research')!;
@@ -62,25 +61,12 @@ describe('Sidebar navigation', () => {
       ['Research & Evidence', '/research'],
       ['Model Evaluations', '/research/evaluations'],
     ]);
-    for (const name of ['Dataset Explorer', 'Model Laboratory', 'Research Projects', 'Literature Library', 'Publications']) {
-      const item = within(panel).getByText(name);
-      expect(item.closest('a')).toBeNull();
-      expect(item).toHaveTextContent('Coming Soon');
+    for (const { href } of NAV_SECTIONS.flatMap((s) => s.items)) {
+      expect(fs.existsSync(path.join(__dirname, '../src/app', href, 'page.tsx'))).toBe(true);
     }
+    expect(NAV_SECTIONS.every((s) => s.items.length > 0)).toBe(true);
+    expect(nav()).not.toHaveTextContent(/soon/i);
   });
-
-  it.each(['AI Heart Assistant', 'Global Cardiovascular Intelligence'])(
-    'marks %s as coming soon without linking anywhere',
-    (name) => {
-      render(<AppSidebar />);
-      const button = toggle(name);
-      expect(button).toHaveTextContent('Soon');
-      fireEvent.click(button);
-      const panel = document.getElementById(button.getAttribute('aria-controls')!)!;
-      expect(panel).toHaveTextContent('Coming Soon');
-      expect(within(panel).queryAllByRole('link')).toHaveLength(0);
-    }
-  );
 
   it.each([
     ['/assessment', 'Cardiovascular Assessment', 'Assessment Studio'],
@@ -134,11 +120,11 @@ describe('Expandable sidebar', () => {
     expect(rail()).toHaveAttribute('data-expanded', 'false');
   });
 
-  it('shows a tooltip for a collapsed icon, naming unfinished sections as Coming Soon', () => {
+  it('shows a tooltip naming the section for a collapsed icon', () => {
     render(<AppSidebar />);
-    fireEvent.mouseEnter(toggle('AI Heart Assistant'));
-    expect(screen.getByText('AI Heart Assistant (Coming Soon)')).toHaveClass('cv-tip');
-    fireEvent.mouseLeave(toggle('AI Heart Assistant'));
+    fireEvent.mouseEnter(toggle('Research Studio'));
+    expect(document.querySelector('.cv-tip')).toHaveTextContent('Research Studio');
+    fireEvent.mouseLeave(toggle('Research Studio'));
     expect(document.querySelector('.cv-tip')).toBeNull();
   });
 
@@ -163,15 +149,13 @@ describe('Research Studio overview', () => {
     mockPath = '/research-studio';
   });
 
-  it('separates available modules from planned ones', () => {
+  it('lists the research pages and nothing unfinished', () => {
     render(<ResearchStudioPage />);
     expect(screen.getByRole('heading', { level: 1, name: 'Research Studio' })).toBeInTheDocument();
-    const available = screen.getByRole('heading', { level: 2, name: 'Available now' }).closest('section')!;
+    const available = screen.getByRole('heading', { level: 2, name: 'Research pages' }).closest('section')!;
     const main = within(available).getAllByRole('link').filter((l) => l.classList.contains('rs-card'));
     expect(main.map((l) => l.getAttribute('href'))).toEqual(['/research', '/research/evaluations']);
-    const planned = screen.getByRole('heading', { level: 2, name: 'Planned' }).closest('section')!;
-    expect(within(planned).queryAllByRole('link')).toHaveLength(0);
-    expect(within(planned).getAllByText('Coming Soon')).toHaveLength(5);
+    expect(screen.queryByText(/coming soon|planned/i)).toBeNull();
   });
 });
 

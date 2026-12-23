@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore, type FocusEvent, type KeyboardEvent, type ReactNode } from "react";
 import { ChevronDown, Menu, Pin, PinOff, X } from "lucide-react";
 import { NAV_BACK, NAV_LATERAL } from "../../lib/motion";
-import { NAV_SECTIONS, isAvailable, locate, type NavSection } from "./navigation";
+import { NAV_SECTIONS, locate, type NavSection } from "./navigation";
 import "../../app/app-shell.css";
 
 const ICON = { size: 18, strokeWidth: 1.75, "aria-hidden": true } as const;
@@ -61,7 +61,6 @@ function SidebarSection({
   onTip: (text?: string, anchor?: HTMLElement) => void;
 }) {
   const Icon = section.icon;
-  const available = isAvailable(section);
   const panelId = `cv-nav-${section.id}`;
   return (
     <li className={active ? "cv-nav-section is-active" : "cv-nav-section"}>
@@ -71,49 +70,36 @@ function SidebarSection({
         aria-expanded={open}
         aria-controls={panelId}
         onClick={onToggle}
-        onMouseEnter={(e) => onTip(available ? section.label : `${section.label} (Coming Soon)`, e.currentTarget)}
+        onMouseEnter={(e) => onTip(section.label, e.currentTarget)}
         onMouseLeave={() => onTip()}
       >
         <Icon {...ICON} className="cv-nav-icon" />
         <span className="cv-nav-text">
           <span className="cv-nav-label">{section.label}</span>
-          {!available && <span className="cv-nav-status">Coming Soon</span>}
         </span>
         <ChevronDown size={16} strokeWidth={1.75} aria-hidden="true" className="cv-nav-chevron" />
       </button>
       <ul id={panelId} className="cv-nav-sub" hidden={!open}>
-        {section.items.length === 0 && (
-          <li className="cv-nav-note">Coming Soon. This section is planned and not yet available.</li>
-        )}
-        {section.items.map((item) =>
-          item.href ? (
-            <li key={item.label}>
-              <Link
-                href={item.href}
-                transitionTypes={[NAV_LATERAL]}
-                className="cv-nav-link"
-                aria-current={item.href === activeHref ? "page" : undefined}
-                onClick={onNavigate}
-              >
-                {item.label}
-              </Link>
-            </li>
-          ) : (
-            <li key={item.label}>
-              <span className="cv-nav-link is-soon" aria-disabled="true">
-                {item.label}
-                <span className="cv-soon-tag">Coming Soon</span>
-              </span>
-            </li>
-          )
-        )}
+        {section.items.map((item) => (
+          <li key={item.label}>
+            <Link
+              href={item.href}
+              transitionTypes={[NAV_LATERAL]}
+              className="cv-nav-link"
+              aria-current={item.href === activeHref ? "page" : undefined}
+              onClick={onNavigate}
+            >
+              {item.label}
+            </Link>
+          </li>
+        ))}
       </ul>
     </li>
   );
 }
 
 /**
- * The application sidebar: six sections, each expandable to its modules.
+ * The application sidebar: four sections, each expandable to its modules.
  * Wide screens with a mouse: a narrow icon rail that widens on hover (or keyboard focus), pushing the page content aside, or stays
  * expanded while pinned. Narrow or touch screens: a drawer opened from the header menu button.
  */

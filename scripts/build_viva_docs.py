@@ -811,7 +811,7 @@ catalog_ref(
     "src/components/shell/AppNav.tsx (AppSidebar, AppShell) and src/components/shell/navigation.ts (NAV_SECTIONS, locate) across /, /assessment, /research, and /about.",
     [("src/components/shell/AppNav.tsx", ["AppSidebar", "AppShell"]),
      ("src/components/shell/navigation.ts", ["NAV_SECTIONS", "locate"])],
-    [("__tests__/navigation.test.tsx", ["links only the modules that exist; planned ones say Coming Soon", "shows the section and page in the header and opens the drawer from the menu button"])],
+    [("__tests__/navigation.test.tsx", ["links only to pages that exist, with no unfinished entries", "shows the section and page in the header and opens the drawer from the menu button"])],
     "None.",
 )
 catalog_ref(

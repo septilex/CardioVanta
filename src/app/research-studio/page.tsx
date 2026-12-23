@@ -6,13 +6,13 @@ import "./research-studio.css";
 
 export const metadata: Metadata = {
   title: "Research Studio | CardioVanta",
-  description: "The entry point to CardioVanta's research modules, showing which are available and which are planned.",
+  description: "The entry point to CardioVanta's research: how the model was built, how it was tested, and its limits.",
 };
 
 interface Module {
   label: string;
   summary: string;
-  href?: string;
+  href: string;
 }
 
 const MODULES: Module[] = [
@@ -26,16 +26,9 @@ const MODULES: Module[] = [
     href: "/research/evaluations",
     summary: "Every evaluation recorded in the research database, by model version and cohort.",
   },
-  { label: "Dataset Explorer", summary: "Browse the datasets behind the model." },
-  { label: "Model Laboratory", summary: "Work with model configurations and experiments." },
-  { label: "Research Projects", summary: "Organise research work into projects." },
-  { label: "Literature Library", summary: "A reference library of cardiovascular literature." },
-  { label: "Publications", summary: "Outputs from CardioVanta research." },
 ];
 
 export default function ResearchStudioPage() {
-  const available = MODULES.filter((m) => m.href);
-  const planned = MODULES.filter((m) => !m.href);
   return (
     <DocShell>
       <div className="rs-page">
@@ -43,40 +36,22 @@ export default function ResearchStudioPage() {
           <p className="rs-eyebrow">Research Studio</p>
           <h1>Research Studio</h1>
           <p>
-            One place for CardioVanta&apos;s research work. The modules below are either available now or planned;
-            planned modules are not yet built and show no data.
+            How the CAD model was built and tested, and every evaluation on record.
           </p>
         </header>
 
         <section aria-labelledby="rs-available">
-          <h2 id="rs-available" className="rs-heading">Available now</h2>
+          <h2 id="rs-available" className="rs-heading">Research pages</h2>
           <ul className="rs-grid">
-            {available.map((m) => (
+            {MODULES.map((m) => (
               <li key={m.label}>
-                <Link href={m.href!} transitionTypes={[NAV_LATERAL]} className="rs-card rs-card--link">
+                <Link href={m.href} transitionTypes={[NAV_LATERAL]} className="rs-card rs-card--link">
                   <span className="rs-card-title">{m.label}</span>
                   <span className="rs-card-text">{m.summary}</span>
                   <span className="rs-card-cta">
                     Open <span aria-hidden="true">→</span>
                   </span>
                 </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section aria-labelledby="rs-planned">
-          <h2 id="rs-planned" className="rs-heading">Planned</h2>
-          <ul className="rs-grid">
-            {planned.map((m) => (
-              <li key={m.label}>
-                <div className="rs-card rs-card--planned">
-                  <span className="rs-card-title">
-                    {m.label}
-                    <span className="cv-soon-tag">Coming Soon</span>
-                  </span>
-                  <span className="rs-card-text">{m.summary}</span>
-                </div>
               </li>
             ))}
           </ul>

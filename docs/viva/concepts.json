@@ -1317,7 +1317,7 @@
       {
         "path": "__tests__/navigation.test.tsx",
         "tests": [
-          "links only the modules that exist; planned ones say Coming Soon",
+          "links only to pages that exist, with no unfinished entries",
           "shows the section and page in the header and opens the drawer from the menu button"
         ]
       }

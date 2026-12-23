@@ -2360,11 +2360,11 @@
           "symbols": [
             {
               "symbol": "AppSidebar",
-              "line": 120
+              "line": 106
             },
             {
               "symbol": "AppShell",
-              "line": 253
+              "line": 240
             }
           ]
         }
@@ -2375,7 +2375,7 @@
           "tests": [
             {
               "name": "shows the section and page in the header and opens the drawer from the menu button",
-              "line": 101
+              "line": 89
             }
           ]
         },
