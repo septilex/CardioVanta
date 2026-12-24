@@ -1,0 +1,130 @@
+/* The assistant's ask box, inside its panel. Uses the panel's tokens (heart-assistant.css). */
+.hc {
+  margin-bottom: 16px;
+}
+.hc-log {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  max-height: min(46dvh, 380px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.hc-log:not(:empty) {
+  margin-bottom: 12px;
+}
+.hc-message[data-from="visitor"] {
+  justify-self: end;
+  max-width: 85%;
+  padding: 8px 12px;
+  border-radius: 14px 14px 4px;
+  background: var(--ha-tint);
+}
+.hc-message > * + * {
+  margin-top: 6px;
+}
+.hc-message[data-urgent="true"] {
+  padding: 12px 14px;
+  border: 1px solid #b3261e;
+  border-radius: 12px;
+  background: #fdf0ef;
+  font-weight: 600;
+}
+.ha .hc-sources,
+.ha .hc-busy {
+  color: var(--ha-ink-2);
+  font-size: 0.8125rem;
+}
+.hc-sources a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.ha .ha-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  color: var(--ha-wine);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.hc form {
+  display: flex;
+  gap: 8px;
+}
+.hc input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid #8a818c;
+  border-radius: var(--cv-radius-sm, 8px);
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-size: 1rem; /* smaller text makes iPhones zoom in */
+}
+.hc input::placeholder {
+  color: var(--ha-ink-2);
+  opacity: 1;
+  font-size: 0.875rem;
+}
+.hc input:focus-visible {
+  outline: 3px solid var(--ha-wine);
+  outline-offset: 1px;
+}
+.ha .hc form button {
+  display: grid;
+  flex: none;
+  place-content: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--cv-radius-sm, 8px);
+  background: var(--ha-wine);
+  color: #fff;
+}
+.ha .hc form button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.hc-ideas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ha .hc-ideas button {
+  min-height: 36px;
+  padding: 4px 12px;
+  border: 1px solid var(--ha-line);
+  border-radius: 18px;
+  background: none;
+  font-size: 0.8125rem;
+  text-align: left;
+}
+.ha .hc-ideas button:hover {
+  border-color: var(--ha-wine);
+  background: var(--ha-tint);
+}
+/* Once a conversation starts it takes the place of the suggestions, so there is one thing to scroll. */
+.ha-panel:has(.hc-message) :is(h3, .ha-cards) {
+  display: none;
+}
+@media (max-width: 767.98px) {
+  /* Short enough to leave the heart in view above it. */
+  .ha-panel:has(.hc-message) .ha-settings {
+    display: none;
+  }
+  .ha-panel:has(.hc-message)::backdrop {
+    background: transparent;
+  }
+  .hc-log {
+    max-height: 26dvh;
+  }
+  .cs-stage {
+    scroll-margin-top: 60px;
+  }
+}

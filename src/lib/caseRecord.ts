@@ -54,6 +54,9 @@ export interface CaseRecord {
   ecg: EcgReading | null;
   /** The flagged wall the heart is turned to. */
   wall: HeartWall | null;
+  /** A wall shown because someone asked where it is, not because the model flagged it. */
+  askedWall: HeartWall | null;
+  view: "cad" | "ecg";
   pending: Stage | null;
   error: string | null;
   fieldErrors: FieldErrors;
@@ -69,6 +72,8 @@ const fresh = (caseId: string): CaseRecord => ({
   selectedId: null,
   ecg: null,
   wall: null,
+  askedWall: null,
+  view: "cad",
   pending: null,
   error: null,
   fieldErrors: {},
@@ -93,7 +98,7 @@ export function subscribeCase(listener: () => void) {
 export function openCase(id: string) {
   request++;
   ecgRequest++;
-  update(fresh(id));
+  update({ ...fresh(id), view: record.view });
 }
 
 export function setCaseValue(id: FeatureId, value: number) {
@@ -103,7 +108,9 @@ export function setCaseValue(id: FeatureId, value: number) {
   update({ values: { ...record.values, [id]: value } as CaseValues, fieldErrors, pending: null, error: null });
 }
 
-export const selectPart = (selectedId: string | null) => update({ selectedId });
+export const selectPart = (selectedId: string | null) => update({ selectedId, askedWall: null });
+export const setView = (view: CaseRecord["view"]) => update({ view, selectedId: null, askedWall: null });
+export const askWall = (askedWall: HeartWall) => update({ askedWall, selectedId: null });
 
 /** Whether a result still describes the values shown now. */
 export const isCurrent = (stage: Stage, r: CaseRecord) => !!r[stage] && FIELDS_OF[stage].every((f) => r[stage]!.inputs[f] === r.values[f]);
@@ -164,13 +171,13 @@ export function flaggedWalls(r: CaseRecord): HeartWall[] {
   return (META.shown_on_heart as HeartWall[]).filter((w) => p[w] >= ECG_CUTOFFS[w]).sort((a, b) => p[b] - p[a]);
 }
 
-export const faceWall = (wall: HeartWall) => update({ wall, selectedId: null });
+export const faceWall = (wall: HeartWall) => update({ wall, askedWall: null, selectedId: null });
 
 /** Opens a sample ECG, refuses it if it cannot be read, and otherwise runs the model here in the browser. */
 export async function openEcg(sampleId: SampleId) {
   const mine = ++ecgRequest;
   const blank: EcgReading = { sampleId, pending: true, signal: null, probabilities: null, refused: null, error: null };
-  update({ ecg: blank, wall: null, selectedId: null });
+  update({ ecg: blank, wall: null, askedWall: null, selectedId: null, view: "ecg" });
   try {
     const res = await fetch(`/ecg/${sampleId}.bin`);
     if (!res.ok) throw new Error("The sample ECG could not be downloaded. Please try again.");

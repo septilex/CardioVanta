@@ -18,11 +18,13 @@ import {
   runStage,
   selectPart,
   setCaseValue,
+  setView,
   subscribeCase,
   type CaseRecord,
   type Stage,
   type StageResult,
 } from "../../lib/caseRecord";
+import { heartStage } from "../../lib/heartStage";
 import type { HeartViewer, ViewerLayer } from "../../lib/explorer/types";
 import { CATEGORICAL_LABELS, CATEGORICAL_OPTIONS, FEATURE_METADATA, type CategoricalFeatureId, type FeatureId } from "../../types/generated-features";
 import type { CanonicalViewportProps } from "../explorer/unified/CanonicalViewport";
@@ -252,11 +254,11 @@ export function CaseStudio({ auc, ecgTest }: { auc: { hungary: number; longBeach
   const viewer = useRef<HeartViewer | null>(null);
   const [focus, setFocus] = useState<FeatureId | null>(null);
   const [flight, setFlight] = useState<{ id: string | null; n: number } | null>(null);
-  const [view, setView] = useState<"cad" | "ecg">("cad");
-  const wall = view === "ecg" ? record.wall : null;
+  const { view, askedWall } = record;
+  const wall = askedWall ?? (view === "ecg" ? record.wall : null);
   // A new object turns the heart again, so it is rebuilt only when the reading, the wall or the view changes.
   const { ecg } = record;
-  const walls = useMemo(() => (wall ? { lit: flaggedWalls({ ...getCase(), ecg }), face: wall } : null), [ecg, wall]);
+  const walls = useMemo(() => (askedWall ? { lit: [askedWall], face: askedWall } : wall ? { lit: flaggedWalls({ ...getCase(), ecg }), face: wall } : null), [ecg, wall, askedWall]);
   const current = CASES.find((c) => c.id === record.caseId)!;
   const { selectedId } = record;
   const part = selectedId ? BY_ID.get(selectedId) : undefined;
@@ -266,6 +268,25 @@ export function CaseStudio({ auc, ecgTest }: { auc: { hungary: number; longBeach
   useEffect(warmUpPredictionService, []);
 
   const fly = (id: string | null) => setFlight((now) => ({ id, n: (now?.n ?? 0) + 1 }));
+  // The assistant works the heart through the same steps as the buttons here.
+  useEffect(() => {
+    heartStage.current = {
+      cases: true,
+      show(id) {
+        setFocus(null);
+        selectPart(id);
+        fly(id);
+      },
+      beat: (on) => viewer.current?.setBeat?.({ playing: on }),
+      flow: (on) => viewer.current?.setFlow?.("chambers", on),
+      reveal: () => {
+        if (window.matchMedia("(max-width: 767.98px)").matches) document.querySelector(".cs-stage")?.scrollIntoView({ block: "start" });
+      },
+    };
+    return () => {
+      heartStage.current = null;
+    };
+  }, []);
   const showPart = (id: FeatureId) => {
     setFocus(id);
     const target = PART_OF[id]?.id ?? null;
@@ -275,7 +296,6 @@ export function CaseStudio({ auc, ecgTest }: { auc: { hungary: number; longBeach
   const show = (next: "cad" | "ecg") => {
     setView(next);
     setFocus(null);
-    selectPart(null);
     if (next === "cad" && wall) fly(null);
   };
   const choose = (id: string) => {
@@ -338,7 +358,7 @@ export function CaseStudio({ auc, ecgTest }: { auc: { hungary: number; longBeach
         )}
         <div className="ux-bottom">
           <p className="ux-hint">
-            {part && !focus ? shortName(part) : wall ? "Blue shows the walls the model flagged. The edges are approximate." : view === "ecg" ? "A wall lights up when the model finds signs of a heart attack there." : "Select a reason to see where it is measured. This is anatomy, not where disease is."}
+            {part && !focus ? shortName(part) : askedWall ? "Blue shows the wall you asked for. The model did not choose it." : wall ? "Blue shows the walls the model flagged. The edges are approximate." : view === "ecg" ? "A wall lights up when the model finds signs of a heart attack there." : "Select a reason to see where it is measured. This is anatomy, not where disease is."}
           </p>
           <span />
           <div className="ux-zoom" role="group" aria-label="Camera">

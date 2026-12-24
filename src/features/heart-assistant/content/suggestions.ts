@@ -39,6 +39,8 @@ function candidates(visit: Visit): (Suggestion | undefined)[] {
     }
     case "explorer":
       return [KNOWLEDGE, ASSESSMENT, { title: firstTopic.title, text: "See what the heart's signals look like.", href: firstTopic.href }];
+    case "case":
+      return [RESULT, INPUTS, EXPLORER];
     default:
       return [ASSESSMENT, EXPLORER, KNOWLEDGE];
   }
@@ -57,6 +59,7 @@ const PLACE: Record<PageKind, string> = {
   "knowledge-hub": "You're in the Knowledge Centre",
   "knowledge-topic": "You're in the Knowledge Centre",
   explorer: "You're in the Heart Explorer",
+  case: "You're in Case Studio",
   other: "You're reading about CardioVanta",
 };
 

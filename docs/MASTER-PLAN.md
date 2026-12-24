@@ -1,6 +1,6 @@
 # CardioVanta: audit and master plan
 
-23 December 2026. Phases 0 to 3 are built on the laptop and not yet pushed.
+23 December 2026. Phases 0 to 4 are built on the laptop and not yet pushed. Phase 4 has layers 1 and 2; layer 3 changed on 24 December 2026 (see the assistant section).
 
 ## 1. The short version
 
@@ -113,10 +113,10 @@ labelled that way.
 |---|---|---|
 | 1. Actions | "Show the inferior wall", "start blood flow", "what if blood pressure were 120?" These run real functions | Free, always works |
 | 2. Cited answers | Finds the answer in your knowledge pages and model documents, and shows the source | Free, always works |
-| 3. Language model | Turns layers 1 and 2 into natural conversation | A free service |
+| 3. Our own library and model | A large, licensed heart library with search by meaning (RAG), then a small open model run on our own computer and trained to speak simple English | Free, no API key |
 
-Groq's free plan currently allows about 100 requests a day per model. That is enough for a demo, not for heavy public
-use, so layers 1 and 2 must work alone. The assistant never diagnoses and says "I don't have a source for that" when it
+No outside AI service is used. The small model cannot run on Vercel, so layers 1 and 2 must work alone.
+The assistant never diagnoses and says "I don't have a source for that" when it
 doesn't. We score it on a fixed list of questions and publish the score.
 
 ### Rules that keep it serious
@@ -163,7 +163,7 @@ flowchart TB
         CAD[CAD models - 9 and 13 inputs]
         AST[Assistant - actions, search, safety]
     end
-    LLM[Free language model - optional]
+    LLM[Our own small model - on our computer]
     DB[(PostgreSQL / MongoDB / Redis - optional)]
     UI <--> STORE
     STORE <--> HEART
@@ -190,13 +190,13 @@ Each phase ends with something you can show. We don't start the next one until t
 | **1** | **Case Studio.** Shared case record, 6 prepared cases, heart and CAD result on one screen, two-step CAD model | A case runs from start to result without leaving the screen |
 | **2** | **ECG model.** Train, test once on the official split, write the model card | The score is recorded, good or bad |
 | **3** | **ECG on the heart.** ECG viewer, wall regions on the left ventricle, highlight | Choosing a sample ECG lights the predicted wall |
-| **4** | **Assistant.** Actions, cited answers, then the free language model | It passes the fixed question list, and layers 1 and 2 work with the language model off |
+| **4** | **Assistant.** Actions, cited answers, then our own library (RAG) and trained character | It passes the fixed question list, and layers 1 and 2 work with the language model off |
 | **5** | **Finish.** Report, Evidence page, saved cases, offline demo, slides and viva answers | You can present it with the internet unplugged |
 
 **Go/no-go check in Phase 2:** the target is a ROC-AUC of at least 0.85 for each wall on the *validation* data. A wall
 that misses it is not shown on the heart.
 
-**If time runs short, cut in this order:** saved cases, extra Learn topics, the language model (layers 1 and 2 stay), the
+**If time runs short, cut in this order:** saved cases, extra Learn topics, the trained character (layers 1 and 2 stay), the
 lateral wall. **Never cut:** Phases 0 and 1, or the Evidence page.
 
 ## 7. What makes it a strong final year project
@@ -218,7 +218,7 @@ Infarct Localisation and an Interactive 3D Heart*
 | Whether your guide must approve a change of scope | Before Phase 1 |
 | A yes to each push, because it updates the live site | End of each phase |
 | A yes to download PTB-XL (1.7 GB from PhysioNet) | Phase 2 |
-| A free language-model account. You create it; the key goes in settings, never in chat | Phase 4 |
+| Approval of the library list and its download sizes | Phase 4, layer 3 |
 
 ## 9. What I could not check
 
@@ -232,6 +232,5 @@ Infarct Localisation and an Interactive 3D Heart*
 - Published PTB-XL benchmark: https://arxiv.org/pdf/2004.13701
 - Infarct location from PTB-XL, earlier work: https://pmc.ncbi.nlm.nih.gov/articles/PMC8273385
 - Similar projects that colour arteries: https://github.com/amantebriwal4321/cardiolens, https://github.com/NoahMenezes/VesselVision, https://github.com/victrvondoom/CARDIOTWIN
-- Groq free limits: https://console.groq.com/docs/rate-limits
 - In this repository: `reports/advanced_ml_performance_investigation.md`, `reports/h2_1_calibration_confirmation.md`,
   `reports/phase17_loco_metrics.md`, `reports/r7_unverified_feature_ablation.md`

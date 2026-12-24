@@ -228,6 +228,8 @@ export interface ViewerCallbacks {
   onSection?(shape: SectionShape | null): void;
   /** The realism heart's beat changed state or phase (phase is null unless it is beating). */
   onBeat?(beat: BeatState): void;
+  /** Blood flow in the chambers was switched on or off. */
+  onFlow?(on: boolean): void;
   /** The view started moving (true) or came to rest (false); labels placed with HeartViewer.locate wait for rest. */
   onView?(moving: boolean): void;
   /** The structure under a resting mouse pointer (null: none), with the pointer's position in the viewport. */

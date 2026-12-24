@@ -728,6 +728,7 @@ export class HeartViewerEngine implements HeartViewer {
   /** Shows or hides one group of the realism heart's flow particles. */
   setFlow(group: FlowGroup, on: boolean): void {
     this.flowShown[group] = on;
+    if (group === "chambers") this.options.callbacks.onFlow?.(on);
     this.applyFlow();
   }
 

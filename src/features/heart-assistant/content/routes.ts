@@ -4,7 +4,7 @@ import { hubCards } from "../../../content/knowledge/hub";
  * The only pages the assistant may send anyone to. `scripts/check-assistant-content.ts` checks each against the real
  * pages; a rule that needs a page missing from this list is never played (see `playable`).
  */
-export const ROUTES: readonly string[] = ["/assessment", "/explorer", "/knowledge", ...hubCards.map((card) => `/knowledge/${card.slug}`)];
+export const ROUTES: readonly string[] = ["/case", "/assessment", "/explorer", "/knowledge", ...hubCards.map((card) => `/knowledge/${card.slug}`)];
 
 export const READING_YOUR_RESULT = "/knowledge/reading-your-result";
 

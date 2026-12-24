@@ -36,8 +36,7 @@ const PHASES = {
   filling: "Ventricles fill",
 };
 
-function CycleBar({ viewer, beat }: { viewer: RefObject<HeartViewer | null>; beat: BeatState }) {
-  const [flow, setFlow] = useState(false);
+function CycleBar({ viewer, beat, flow }: { viewer: RefObject<HeartViewer | null>; beat: BeatState; flow: boolean }) {
   const Icon = beat.playing ? Pause : Play;
   return (
     <div className="ux-cycle" role="group" aria-label="Cardiac cycle">
@@ -54,7 +53,7 @@ function CycleBar({ viewer, beat }: { viewer: RefObject<HeartViewer | null>; bea
         ))}
       </div>
       <button type="button" className="ux-flow" aria-label="Blood flow" title="Blood flow" aria-pressed={flow}
-        onClick={() => { viewer.current?.setFlow?.("chambers", !flow); setFlow(!flow); }}>
+        onClick={() => viewer.current?.setFlow?.("chambers", !flow)}>
         <Droplet size={15} fill={flow ? "currentColor" : "none"} aria-hidden="true" />
         <span>Blood flow</span>
       </button>
@@ -125,6 +124,7 @@ export default function CanonicalViewport({ selectedId, inspectedId, cut, layers
   const [state, setState] = useState<ViewerState>("loading");
   const [progress, setProgress] = useState(0);
   const [beat, setBeat] = useState<BeatState>({ playing: false, speed: 1, phase: null, status: "rest" });
+  const [flow, setFlow] = useState(false);
   const [moving, setMoving] = useState(true);
   const [labels, setLabels] = useState<PlacedLabel[]>([]);
   const [attempt, setAttempt] = useState(0);
@@ -193,6 +193,7 @@ export default function CanonicalViewport({ selectedId, inspectedId, cut, layers
         },
         onAnchor: report,
         onBeat: setBeat,
+        onFlow: setFlow,
         onHover: placeHover,
         onInspect(id) {
           latest.current.onInspect(id);
@@ -283,7 +284,7 @@ export default function CanonicalViewport({ selectedId, inspectedId, cut, layers
         ))}
       <span ref={hoverRef} className="ux-tag ux-tag--hover" aria-hidden="true" hidden />
 
-      {state === "ready" && <CycleBar viewer={viewerRef} beat={beat} />}
+      {state === "ready" && <CycleBar viewer={viewerRef} beat={beat} flow={flow} />}
       {state === "loading" && (
         <div className="ux-overlay" role="status">
           <p>Loading the heart{progress > 0 ? ` · ${Math.round(progress * 100)}%` : "…"}</p>

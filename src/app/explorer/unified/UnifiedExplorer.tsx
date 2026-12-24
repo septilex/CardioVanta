@@ -6,6 +6,7 @@ import localFont from "next/font/local";
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore } from "react";
 import { INITIAL_EXPLORER_STATE, explorerReducer } from "../../../lib/explorer/explorerState";
 import { assistant } from "../../../features/heart-assistant/bus";
+import { heartStage } from "../../../lib/heartStage";
 import type { AnchorState, ChamberId, CutPlane, HeartViewer, ViewerLayer } from "../../../lib/explorer/types";
 import { AnatomyBrowser } from "./AnatomyBrowser";
 import type { CanonicalViewportProps } from "./CanonicalViewport";
@@ -149,6 +150,24 @@ export function UnifiedExplorer() {
     select("left-ventricle");
     open("inside-left-ventricle");
   };
+
+  // The assistant works the heart through the same steps as the links and buttons here.
+  useEffect(() => {
+    heartStage.current = {
+      cases: false,
+      show: (id) => (id ? goTo(id) : wholeHeart()),
+      beat: (on) => {
+        // An opened heart stands still, so close it first.
+        if (on && plane) open(null);
+        viewer.current?.setBeat?.({ playing: on });
+      },
+      flow: (on) => viewer.current?.setFlow?.("chambers", on),
+      reveal: () => {},
+    };
+    return () => {
+      heartStage.current = null;
+    };
+  });
 
   // Deep link: /explorer?s=<structure id> opens with that structure selected; the address follows the selection.
   const linked = useRef(false);

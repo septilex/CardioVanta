@@ -1,0 +1,1069 @@
+[
+ {
+  "id": "exercise-stress-test#summary",
+  "title": "The exercise stress test",
+  "text": "A test that records the heart’s electrical activity while you walk or pedal at a rising pace. Four of the Assessment’s 13 inputs come from it.",
+  "sources": [
+   {
+    "title": "Exercise stress test",
+    "url": "https://medlineplus.gov/ency/article/003878.htm"
+   },
+   {
+    "title": "Assessment field guide",
+    "url": "https://github.com/septilex/CardioVanta/blob/main/src/app/assessment/studio/fields.ts"
+   }
+  ],
+  "href": "/knowledge/exercise-stress-test"
+ },
+ {
+  "id": "exercise-stress-test#the-test",
+  "title": "What happens in the test",
+  "text": "Sticky patches on your chest connect to an ECG monitor, which follows the heart’s electrical activity. A cuff on your arm measures blood pressure. You walk on a treadmill or pedal a bike. About every 3 minutes it gets faster, steeper or harder. It ends when you reach a target heart rate. It ends sooner if you get chest pain or other symptoms, or if the ECG shows a problem.",
+  "also": "The exercise stress test",
+  "sources": [
+   {
+    "title": "Exercise stress test",
+    "url": "https://medlineplus.gov/ency/article/003878.htm"
+   },
+   {
+    "title": "Stress Tests",
+    "url": "https://medlineplus.gov/lab-tests/stress-tests/"
+   }
+  ],
+  "href": "/knowledge/exercise-stress-test#the-test"
+ },
+ {
+  "id": "exercise-stress-test#maximum-heart-rate",
+  "title": "Maximum heart rate",
+  "text": "The heart beats faster as exercise gets harder. This field records the highest rate reached during the test, in beats per minute. The expected maximum depends on age. Beta blockers, a type of heart medicine, can keep the rate lower during the test.",
+  "also": "The exercise stress test",
+  "sources": [
+   {
+    "title": "Exercise Stress Testing in Clinical Cardiology: A Practical Guide to Performance and Interpretation",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12942606/"
+   },
+   {
+    "title": "Assessment field guide",
+    "url": "https://github.com/septilex/CardioVanta/blob/main/src/app/assessment/studio/fields.ts"
+   }
+  ],
+  "href": "/knowledge/exercise-stress-test#maximum-heart-rate"
+ },
+ {
+  "id": "exercise-stress-test#exercise-induced-angina",
+  "title": "Exercise-induced angina",
+  "text": "Angina is chest pain or discomfort felt when part of the heart muscle doesn’t get enough oxygen-rich blood. It can feel like pressure, squeezing, tightness or burning. A hard-working heart needs more oxygen, and narrowed arteries may not deliver it. The field records Yes or No: did the exercise bring on this pain?",
+  "also": "The exercise stress test",
+  "sources": [
+   {
+    "title": "Angina (Chest Pain)",
+    "url": "https://www.nhlbi.nih.gov/health/angina"
+   },
+   {
+    "title": "Stable angina",
+    "url": "https://medlineplus.gov/ency/article/000198.htm"
+   },
+   {
+    "title": "Assessment field guide",
+    "url": "https://github.com/septilex/CardioVanta/blob/main/src/app/assessment/studio/fields.ts"
+   }
+  ],
+  "href": "/knowledge/exercise-stress-test#exercise-induced-angina"
+ },
+ {
+  "id": "exercise-stress-test#st-segment.1",
+  "title": "ST depression",
+  "text": "How far the ST segment drops below the baseline, in millimetres on the ECG grid. The field compares exercise with rest, and 0 means no drop.",
+  "also": "ST depression and slope",
+  "sources": [
+   {
+    "title": "Exercise Stress Testing in Clinical Cardiology: A Practical Guide to Performance and Interpretation",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12942606/"
+   },
+   {
+    "title": "Assessment field guide",
+    "url": "https://github.com/septilex/CardioVanta/blob/main/src/app/assessment/studio/fields.ts"
+   }
+  ],
+  "href": "/knowledge/exercise-stress-test#st-segment"
+ },
+ {
+  "id": "exercise-stress-test#st-segment.2",
+  "title": "ST slope",
+  "text": "The direction the segment takes at peak exercise: upsloping, flat or downsloping. Flat and downsloping drops are fairly specific signs of poor blood supply to the heart muscle.",
+  "also": "ST depression and slope",
+  "sources": [
+   {
+    "title": "Assessment field guide",
+    "url": "https://github.com/septilex/CardioVanta/blob/main/src/app/assessment/studio/fields.ts"
+   },
+   {
+    "title": "Application of exercise ECG stress test in the current high cost modern-era healthcare system",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5560878/"
+   }
+  ],
+  "href": "/knowledge/exercise-stress-test#st-segment"
+ },
+ {
+  "id": "exercise-stress-test#st-segment.3",
+  "title": "What it can’t settle",
+  "text": "The trace alone misses many cases. It can also give false alarms, for example in people taking digitalis, a heart medicine. Heart imaging is sometimes added to the test.",
+  "also": "ST depression and slope",
+  "sources": [
+   {
+    "title": "Application of exercise ECG stress test in the current high cost modern-era healthcare system",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5560878/"
+   },
+   {
+    "title": "Exercise Stress Testing in Clinical Cardiology: A Practical Guide to Performance and Interpretation",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12942606/"
+   },
+   {
+    "title": "Exercise stress test",
+    "url": "https://medlineplus.gov/ency/article/003878.htm"
+   }
+  ],
+  "href": "/knowledge/exercise-stress-test#st-segment"
+ },
+ {
+  "id": "exercise-stress-test#model",
+  "title": "A higher maximum heart rate lowers the estimate",
+  "text": "Exercise angina and a deeper ST depression push the estimate up. A flat slope also pushes it up, an upsloping one pushes it down, and a downsloping one barely moves it. Of the four, ST depression matters most to the model. It ranks fourth of all 13 inputs. This is what happens in this model, trained on 242 patients from one dataset. It is not proof of what causes heart disease.",
+  "also": "The exercise stress test model matters most important",
+  "sources": [
+   {
+    "title": "Model 1.1.1: weights and calibration",
+    "url": "https://github.com/septilex/CardioVanta/blob/main/artifacts/model-1.1.1/model.json"
+   },
+   {
+    "title": "Model 1.1.1: the average patient used for explanations",
+    "url": "https://github.com/septilex/CardioVanta/blob/main/artifacts/model-1.1.1/shap_background.json"
+   },
+   {
+    "title": "Model 1.1.1: training data, input importance and threshold policy",
+    "url": "https://github.com/septilex/CardioVanta/blob/main/artifacts/model-1.1.1/metadata.json"
+   },
+   {
+    "title": "How factor contributions are calculated",
+    "url": "https://github.com/septilex/CardioVanta/blob/main/cardiovanta_ml/inference/explain.py"
+   }
+  ],
+  "href": "/knowledge/exercise-stress-test"
+ },
+ {
+  "id": "thallium-stress-test#summary",
+  "title": "Thallium stress test",
+  "text": "A scan that shows how well blood reaches the heart muscle, both while the heart works hard and at rest. Comparing the two pictures helps show whether an area gets too little blood only under strain, or looks the same in both.",
+  "sources": [
+   {
+    "title": "Nuclear stress test",
+    "url": "https://medlineplus.gov/ency/article/007201.htm"
+   },
+   {
+    "title": "Myocardial perfusion scintigraphy: the evidence",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2562441/"
+   }
+  ],
+  "href": "/knowledge/thallium-stress-test"
+ },
+ {
+  "id": "thallium-stress-test#how-it-works",
+  "title": "How the scan works",
+  "text": "This is done by exercise on a treadmill or bike, or by a medicine with a similar effect. A small amount of a radioactive tracer, such as thallium, is injected. Muscle with good blood flow takes up more of it. Areas with poor blood flow take up less, and are drawn darker here. A special camera takes one set of pictures for stress and one for rest. What changes between the two is the result. Thallium is an older tracer. A 2025 European expert statement advises against using it routinely today. Newer tracers are read in the same way, by comparing stress and rest.",
+  "also": "Thallium stress test",
+  "sources": [
+   {
+    "title": "Nuclear stress test",
+    "url": "https://medlineplus.gov/ency/article/007201.htm"
+   },
+   {
+    "title": "Stress Tests",
+    "url": "https://medlineplus.gov/lab-tests/stress-tests/"
+   },
+   {
+    "title": "Radionuclide Imaging of Viable Myocardium: Is it Underutilized?",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3085107/"
+   },
+   {
+    "title": "Heart Tests",
+    "url": "https://www.nhlbi.nih.gov/health/heart-tests"
+   },
+   {
+    "title": "Patient centric performance and interpretation of SPECT and SPECT/CT myocardial perfusion imaging: a clinical consensus statement",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12096082/"
+   }
+  ],
+  "href": "/knowledge/thallium-stress-test#how-it-works"
+ },
+ {
+  "id": "thallium-stress-test#results.1",
+  "title": "Normal",
+  "text": "Even uptake in both pictures. Blood flow through the heart’s arteries is probably normal.",
+  "also": "The three results",
+  "sources": [
+   {
+    "title": "Nuclear stress test",
+    "url": "https://medlineplus.gov/ency/article/007201.htm"
+   },
+   {
+    "title": "Myocardial perfusion scintigraphy: the evidence",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2562441/"
+   }
+  ],
+  "href": "/knowledge/thallium-stress-test#results"
+ },
+ {
+  "id": "thallium-stress-test#results.2",
+  "title": "Reversible defect",
+  "text": "An area is dark under stress but fills in at rest. That area gets too little blood when the heart works hard, which usually points to a narrowed artery.",
+  "also": "The three results",
+  "sources": [
+   {
+    "title": "Myocardial perfusion scintigraphy: the evidence",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2562441/"
+   },
+   {
+    "title": "Patient centric performance and interpretation of SPECT and SPECT/CT myocardial perfusion imaging: a clinical consensus statement",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12096082/"
+   }
+  ],
+  "href": "/knowledge/thallium-stress-test#results"
+ },
+ {
+  "id": "thallium-stress-test#results.3",
+  "title": "Fixed defect",
+  "text": "An area is dark in both pictures. It often points to scarred muscle, for example after an earlier heart attack. It can also be a false shadow, for example where the diaphragm blocks part of the signal.",
+  "also": "The three results",
+  "sources": [
+   {
+    "title": "Myocardial perfusion scintigraphy: the evidence",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2562441/"
+   },
+   {
+    "title": "Patient centric performance and interpretation of SPECT and SPECT/CT myocardial perfusion imaging: a clinical consensus statement",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12096082/"
+   }
+  ],
+  "href": "/knowledge/thallium-stress-test#results"
+ },
+ {
+  "id": "thallium-stress-test#model",
+  "title": "The input the model relies on most",
+  "text": "Shuffling this input hurts the model’s ranking score more than shuffling any other. A reversible defect pushes the estimate up, a normal result pushes it down, and a fixed defect barely moves it. This is what happens in this model, trained on 242 patients from one dataset. It is not proof of what causes heart disease.",
+  "also": "Thallium stress test model matters most important",
+  "sources": [
+   {
+    "title": "Model 1.1.1: training data, input importance and threshold policy",
+    "url": "https://github.com/septilex/CardioVanta/blob/main/artifacts/model-1.1.1/metadata.json"
+   },
+   {
+    "title": "Model 1.1.1: weights and calibration",
+    "url": "https://github.com/septilex/CardioVanta/blob/main/artifacts/model-1.1.1/model.json"
+   },
+   {
+    "title": "Model 1.1.1: the average patient used for explanations",
+    "url": "https://github.com/septilex/CardioVanta/blob/main/artifacts/model-1.1.1/shap_background.json"
+   },
+   {
+    "title": "How factor contributions are calculated",
+    "url": "https://github.com/septilex/CardioVanta/blob/main/cardiovanta_ml/inference/explain.py"
+   }
+  ],
+  "href": "/knowledge/thallium-stress-test"
+ },
+ {
+  "id": "reading-your-result#summary",
+  "title": "Reading your result",
+  "text": "The Assessment ends with one percentage and the inputs that moved it. This page explains what both mean, and what they can’t tell you.",
+  "sources": [
+   {
+    "title": "Assessment result screen",
+    "url": "https://github.com/septilex/CardioVanta/blob/main/src/app/assessment/page.tsx"
+   }
+  ],
+  "href": "/knowledge/reading-your-result"
+ },
+ {
+  "id": "reading-your-result#the-percentage",
+  "title": "What the percentage means",
+  "text": "The result is labelled “Modelled probability of significant obstructive CAD”. CAD is coronary artery disease, a narrowing of the blood vessels that supply the heart. “Significant obstructive” has an exact meaning here: at least one major coronary artery is narrowed by more than 50%. In the data the model learned from, this was checked by coronary angiography, an X-ray test that uses dye to show blockages. The number is about whether that narrowing is present now. It doesn’t predict a future heart attack or other event.",
+  "also": "Reading your result",
+  "sources": [
+   {
+    "title": "Assessment result screen",
+    "url": "https://github.com/septilex/CardioVanta/blob/main/src/app/assessment/page.tsx"
+   },
+   {
+    "title": "Coronary heart disease",
+    "url": "https://medlineplus.gov/ency/article/007115.htm"
+   },
+   {
+    "title": "Clinical feature contract 2.1.0: the 13 inputs and the outcome",
+    "url": "https://github.com/septilex/CardioVanta/blob/main/cardiovanta_ml/contracts/feature_schema.v2.json"
+   },
+   {
+    "title": "Heart Tests",
+    "url": "https://www.nhlbi.nih.gov/health/heart-tests"
+   }
+  ],
+  "href": "/knowledge/reading-your-result#the-percentage"
+ },
+ {
+  "id": "reading-your-result#no-risk-label",
+  "title": "Why there is no low, medium or high",
+  "text": "A label like “high” needs a threshold, a cut-off where one label ends and the next begins. No clinically validated threshold exists for this model, so the Assessment shows only the percentage.",
+  "also": "Reading your result",
+  "sources": [
+   {
+    "title": "Model 1.1.1: training data, input importance and threshold policy",
+    "url": "https://github.com/septilex/CardioVanta/blob/main/artifacts/model-1.1.1/metadata.json"
+   },
+   {
+    "title": "Assessment result screen",
+    "url": "https://github.com/septilex/CardioVanta/blob/main/src/app/assessment/page.tsx"
+   }
+  ],
+  "href": "/knowledge/reading-your-result#no-risk-label"
+ },
+ {
+  "id": "reading-your-result#what-moved-it",
+  "title": "What “What moved this estimate” shows",
+  "text": "It lists the inputs that moved the model’s score most for one set of answers, compared with the average patient in its data. It shows how the calculation responded to those values. It is not a list of causes.",
+  "also": "Reading your result",
+  "sources": [
+   {
+    "title": "How factor contributions are calculated",
+    "url": "https://github.com/septilex/CardioVanta/blob/main/cardiovanta_ml/inference/explain.py"
+   },
+   {
+    "title": "Assessment result screen",
+    "url": "https://github.com/septilex/CardioVanta/blob/main/src/app/assessment/page.tsx"
+   }
+  ],
+  "href": "/knowledge/reading-your-result#what-moved-it"
+ },
+ {
+  "id": "reading-your-result#why-bars-dont-add-up",
+  "title": "Why the bars don’t add up to the percentage",
+  "text": "The model first adds everything into a raw score, on a scale called log-odds that has no top or bottom. The bars are pieces of that raw score. A last step, calibration, bends the score into a percentage between 0 and 100. Near the middle a small change in score moves the percentage a lot. Near 0 or 100 the same change hardly moves it.",
+  "also": "Reading your result",
+  "sources": [
+   {
+    "title": "How factor contributions are calculated",
+    "url": "https://github.com/septilex/CardioVanta/blob/main/cardiovanta_ml/inference/explain.py"
+   },
+   {
+    "title": "Model 1.1.1: weights and calibration",
+    "url": "https://github.com/septilex/CardioVanta/blob/main/artifacts/model-1.1.1/model.json"
+   }
+  ],
+  "href": "/knowledge/reading-your-result#why-bars-dont-add-up"
+ },
+ {
+  "id": "reading-your-result#limits.1",
+  "title": "It can",
+  "text": "Show how a research model responds to a set of measurements. Use it to start a conversation with a doctor, not as an answer.",
+  "also": "What it can and can’t tell you",
+  "sources": [
+   {
+    "title": "Assessment result screen",
+    "url": "https://github.com/septilex/CardioVanta/blob/main/src/app/assessment/page.tsx"
+   }
+  ],
+  "href": "/knowledge/reading-your-result#limits"
+ },
+ {
+  "id": "reading-your-result#limits.2",
+  "title": "It can’t",
+  "text": "Confirm or rule out heart disease on its own. It is not a diagnosis, and the model is not clinically validated.",
+  "also": "What it can and can’t tell you",
+  "sources": [
+   {
+    "title": "Assessment result screen",
+    "url": "https://github.com/septilex/CardioVanta/blob/main/src/app/assessment/page.tsx"
+   }
+  ],
+  "href": "/knowledge/reading-your-result#limits"
+ },
+ {
+  "id": "reading-your-result#limits.3",
+  "title": "Who it learned from",
+  "text": "242 patients from a 1980s study at one US hospital, all referred for coronary angiography. About 46 in 100 of them had the disease, far more than in the general population.",
+  "also": "What it can and can’t tell you",
+  "sources": [
+   {
+    "title": "Assessment result screen",
+    "url": "https://github.com/septilex/CardioVanta/blob/main/src/app/assessment/page.tsx"
+   },
+   {
+    "title": "Model 1.1.1: training data, input importance and threshold policy",
+    "url": "https://github.com/septilex/CardioVanta/blob/main/artifacts/model-1.1.1/metadata.json"
+   }
+  ],
+  "href": "/knowledge/reading-your-result#limits"
+ },
+ {
+  "id": "reading-your-result#limits.4",
+  "title": "If you feel unwell now",
+  "text": "For chest pain, breathlessness or fainting, call your local emergency number.",
+  "also": "What it can and can’t tell you",
+  "sources": [
+   {
+    "title": "Assessment result screen",
+    "url": "https://github.com/septilex/CardioVanta/blob/main/src/app/assessment/page.tsx"
+   },
+   {
+    "title": "Angina (Chest Pain)",
+    "url": "https://www.nhlbi.nih.gov/health/angina"
+   }
+  ],
+  "href": "/knowledge/reading-your-result#limits"
+ },
+ {
+  "id": "reading-your-result#model",
+  "title": "Tested only on its own data",
+  "text": "In repeated tests on those 242 patients, the model’s ranking score (ROC-AUC) was 0.91. On that scale 1 is perfect and 0.5 is chance. It has not been validated on patients from anywhere else. These figures describe this model, trained on 242 patients from one dataset. They are not proof that it works for other people.",
+  "also": "Reading your result model matters most important",
+  "sources": [
+   {
+    "title": "H2.1 calibration confirmation: model evaluation",
+    "url": "https://github.com/septilex/CardioVanta/blob/main/reports/h2_1_calibration_confirmation.md"
+   },
+   {
+    "title": "Assessment result screen",
+    "url": "https://github.com/septilex/CardioVanta/blob/main/src/app/assessment/page.tsx"
+   },
+   {
+    "title": "Model 1.1.1: training data, input importance and threshold policy",
+    "url": "https://github.com/septilex/CardioVanta/blob/main/artifacts/model-1.1.1/metadata.json"
+   }
+  ],
+  "href": "/knowledge/reading-your-result"
+ },
+ {
+  "id": "input:age",
+  "title": "Age",
+  "text": "Age in years when the measurements were taken. It comes from: patient record.",
+  "also": "input measurement value",
+  "sources": [
+   {
+    "title": "Assessment field guide",
+    "url": "https://github.com/septilex/CardioVanta/blob/main/src/app/assessment/studio/fields.ts"
+   }
+  ],
+  "href": "/knowledge#input-age"
+ },
+ {
+  "id": "input:sex",
+  "title": "Sex",
+  "text": "Sex as recorded at baseline. The training data records it as female or male. It comes from: patient record.",
+  "also": "input measurement value",
+  "sources": [
+   {
+    "title": "Assessment field guide",
+    "url": "https://github.com/septilex/CardioVanta/blob/main/src/app/assessment/studio/fields.ts"
+   }
+  ],
+  "href": "/knowledge#input-sex"
+ },
+ {
+  "id": "input:trestbps",
+  "title": "Resting blood pressure",
+  "text": "The upper (systolic) number of a blood pressure reading taken at rest, in mm Hg. It comes from: blood pressure cuff.",
+  "also": "input measurement value",
+  "sources": [
+   {
+    "title": "Assessment field guide",
+    "url": "https://github.com/septilex/CardioVanta/blob/main/src/app/assessment/studio/fields.ts"
+   }
+  ],
+  "href": "/knowledge#input-trestbps"
+ },
+ {
+  "id": "input:chol",
+  "title": "Serum cholesterol",
+  "text": "Total serum cholesterol in mg/dl. To convert from mmol/L, multiply by 38.67. It comes from: blood test.",
+  "also": "input measurement value",
+  "sources": [
+   {
+    "title": "Assessment field guide",
+    "url": "https://github.com/septilex/CardioVanta/blob/main/src/app/assessment/studio/fields.ts"
+   }
+  ],
+  "href": "/knowledge#input-chol"
+ },
+ {
+  "id": "input:fbs",
+  "title": "Fasting blood sugar",
+  "text": "Whether fasting blood glucose was above 120 mg/dl (about 6.7 mmol/L). It comes from: fasting blood test.",
+  "also": "input measurement value",
+  "sources": [
+   {
+    "title": "Assessment field guide",
+    "url": "https://github.com/septilex/CardioVanta/blob/main/src/app/assessment/studio/fields.ts"
+   }
+  ],
+  "href": "/knowledge#input-fbs"
+ },
+ {
+  "id": "input:restecg",
+  "title": "Resting ECG results",
+  "text": "The finding of a resting 12-lead electrocardiogram, as read by a clinician. It comes from: resting ecg.",
+  "also": "input measurement value",
+  "sources": [
+   {
+    "title": "Assessment field guide",
+    "url": "https://github.com/septilex/CardioVanta/blob/main/src/app/assessment/studio/fields.ts"
+   }
+  ],
+  "href": "/knowledge#input-restecg"
+ },
+ {
+  "id": "input:thalach",
+  "title": "Maximum heart rate",
+  "text": "The highest heart rate reached during the exercise test, in beats per minute. It comes from: exercise stress test.",
+  "also": "input measurement value",
+  "sources": [
+   {
+    "title": "Assessment field guide",
+    "url": "https://github.com/septilex/CardioVanta/blob/main/src/app/assessment/studio/fields.ts"
+   }
+  ],
+  "href": "/knowledge/exercise-stress-test#maximum-heart-rate"
+ },
+ {
+  "id": "input:exang",
+  "title": "Exercise-induced angina",
+  "text": "Whether chest pain (angina) was brought on during the exercise test. It comes from: exercise stress test.",
+  "also": "input measurement value",
+  "sources": [
+   {
+    "title": "Assessment field guide",
+    "url": "https://github.com/septilex/CardioVanta/blob/main/src/app/assessment/studio/fields.ts"
+   }
+  ],
+  "href": "/knowledge/exercise-stress-test#exercise-induced-angina"
+ },
+ {
+  "id": "input:oldpeak",
+  "title": "ST depression",
+  "text": "How far the ST segment fell during exercise compared with rest, in millimetres. 0 means no depression. It comes from: exercise ecg.",
+  "also": "input measurement value",
+  "sources": [
+   {
+    "title": "Assessment field guide",
+    "url": "https://github.com/septilex/CardioVanta/blob/main/src/app/assessment/studio/fields.ts"
+   }
+  ],
+  "href": "/knowledge/exercise-stress-test#st-segment"
+ },
+ {
+  "id": "input:slope",
+  "title": "ST slope",
+  "text": "The shape of the ST segment at peak exercise: upsloping, flat or downsloping. It comes from: exercise ecg.",
+  "also": "input measurement value",
+  "sources": [
+   {
+    "title": "Assessment field guide",
+    "url": "https://github.com/septilex/CardioVanta/blob/main/src/app/assessment/studio/fields.ts"
+   }
+  ],
+  "href": "/knowledge/exercise-stress-test#st-segment"
+ },
+ {
+  "id": "input:cp",
+  "title": "Chest pain type",
+  "text": "The type of chest pain reported, as classified by a clinician. Asymptomatic means no chest pain. It comes from: clinical history.",
+  "also": "input measurement value",
+  "sources": [
+   {
+    "title": "Assessment field guide",
+    "url": "https://github.com/septilex/CardioVanta/blob/main/src/app/assessment/studio/fields.ts"
+   }
+  ],
+  "href": "/knowledge#input-cp"
+ },
+ {
+  "id": "input:ca",
+  "title": "Number of major vessels",
+  "text": "How many of the major coronary vessels (0 to 3) were coloured by fluoroscopy. It comes from: coronary fluoroscopy.",
+  "also": "input measurement value",
+  "sources": [
+   {
+    "title": "Assessment field guide",
+    "url": "https://github.com/septilex/CardioVanta/blob/main/src/app/assessment/studio/fields.ts"
+   }
+  ],
+  "href": "/knowledge#input-ca"
+ },
+ {
+  "id": "input:thal",
+  "title": "Thallium stress test",
+  "text": "The result of a thallium myocardial perfusion scan: normal, a fixed defect or a reversible defect. It comes from: thallium perfusion scan.",
+  "also": "input measurement value",
+  "sources": [
+   {
+    "title": "Assessment field guide",
+    "url": "https://github.com/septilex/CardioVanta/blob/main/src/app/assessment/studio/fields.ts"
+   }
+  ],
+  "href": "/knowledge/thallium-stress-test"
+ },
+ {
+  "id": "part:left-ventricle",
+  "title": "Left ventricle",
+  "text": "Pumps oxygen-rich blood into the aorta and on to the whole body. Receives from: left atrium, through the mitral valve. Sends to: aorta, through the aortic valve. Wall: thick muscle. Supplied by: left coronary artery. The amount of muscle in a chamber’s wall reflects the force it has to produce. The left ventricle must create enough pressure to send blood around the whole body.",
+  "also": "blood goes comes function job",
+  "sources": [
+   {
+    "title": "NCI SEER Training: Structure of the Heart",
+    "url": "https://training.seer.cancer.gov/anatomy/cardiovascular/heart/structure.html"
+   },
+   {
+    "title": "NHLBI: How Blood Flows through the Heart",
+    "url": "https://www.nhlbi.nih.gov/health/heart/blood-flow"
+   }
+  ],
+  "href": "/explorer?s=left-ventricle"
+ },
+ {
+  "id": "part:right-ventricle",
+  "title": "Right ventricle",
+  "text": "Pumps oxygen-poor blood to the lungs, where it picks up oxygen. Receives from: right atrium, through the tricuspid valve. Sends to: pulmonary trunk, through the pulmonary valve. Wall: thinner than the left ventricle, which pumps to the whole body. Supplied by: right coronary artery. The heart works as two pumps side by side. Both ventricles contract together: the right one for the lungs, the left one for the body.",
+  "also": "blood goes comes function job",
+  "sources": [
+   {
+    "title": "NCI SEER Training: Structure of the Heart",
+    "url": "https://training.seer.cancer.gov/anatomy/cardiovascular/heart/structure.html"
+   },
+   {
+    "title": "NHLBI: How Blood Flows through the Heart",
+    "url": "https://www.nhlbi.nih.gov/health/heart/blood-flow"
+   },
+   {
+    "title": "OpenStax: Heart Anatomy",
+    "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
+   }
+  ],
+  "href": "/explorer?s=right-ventricle"
+ },
+ {
+  "id": "part:right-atrium",
+  "title": "Right atrium",
+  "text": "Collects oxygen-poor blood returning from the body and passes it to the right ventricle. Receives from: superior vena cava, inferior vena cava and coronary sinus. Sends to: right ventricle, through the tricuspid valve. Wall: thin. Supplied by: right coronary artery. Blood that has supplied the heart’s own muscle also returns here, mostly through the coronary sinus.",
+  "also": "blood goes comes function job",
+  "sources": [
+   {
+    "title": "NCI SEER Training: Structure of the Heart",
+    "url": "https://training.seer.cancer.gov/anatomy/cardiovascular/heart/structure.html"
+   },
+   {
+    "title": "NHLBI: How Blood Flows through the Heart",
+    "url": "https://www.nhlbi.nih.gov/health/heart/blood-flow"
+   }
+  ],
+  "href": "/explorer?s=right-atrium"
+ },
+ {
+  "id": "part:left-atrium",
+  "title": "Left atrium",
+  "text": "Collects oxygen-rich blood returning from the lungs and passes it to the left ventricle. Receives from: pulmonary veins. Sends to: left ventricle, through the mitral valve. Wall: thin. Supplied by: left coronary artery. Both atria contract at the same time, so the left and right sides of the heart fill their ventricles together.",
+  "also": "blood goes comes function job",
+  "sources": [
+   {
+    "title": "NCI SEER Training: Structure of the Heart",
+    "url": "https://training.seer.cancer.gov/anatomy/cardiovascular/heart/structure.html"
+   },
+   {
+    "title": "NHLBI: How Blood Flows through the Heart",
+    "url": "https://www.nhlbi.nih.gov/health/heart/blood-flow"
+   }
+  ],
+  "href": "/explorer?s=left-atrium"
+ },
+ {
+  "id": "part:ascending-aorta",
+  "title": "Ascending aorta",
+  "text": "The first part of the aorta, the large artery that takes oxygen-rich blood from the heart to the rest of the body. Receives from: left ventricle, through the aortic valve. Sends to: the body, and the right and left coronary arteries. The heart supplies itself first: the right and left coronary arteries are branches of the ascending aorta.",
+  "also": "aorta blood goes comes function job",
+  "sources": [
+   {
+    "title": "NCI SEER Training: Structure of the Heart",
+    "url": "https://training.seer.cancer.gov/anatomy/cardiovascular/heart/structure.html"
+   },
+   {
+    "title": "NHLBI: How Blood Flows through the Heart",
+    "url": "https://www.nhlbi.nih.gov/health/heart/blood-flow"
+   }
+  ],
+  "href": "/explorer?s=ascending-aorta"
+ },
+ {
+  "id": "part:pulmonary-trunk",
+  "title": "Pulmonary trunk",
+  "text": "The large artery that leaves the right ventricle and carries blood toward the lungs. Receives from: right ventricle, through the pulmonary valve. Sends to: lungs. An artery is named for carrying blood away from the heart, not for its oxygen: this route carries oxygen-poor blood.",
+  "also": "blood goes comes function job",
+  "sources": [
+   {
+    "title": "NCI SEER Training: Blood Vessels",
+    "url": "https://training.seer.cancer.gov/anatomy/cardiovascular/blood/classification.html"
+   },
+   {
+    "title": "NHLBI: How Blood Flows through the Heart",
+    "url": "https://www.nhlbi.nih.gov/health/heart/blood-flow"
+   }
+  ],
+  "href": "/explorer?s=pulmonary-trunk"
+ },
+ {
+  "id": "part:right-pulmonary-artery",
+  "title": "Right pulmonary artery",
+  "text": "The pulmonary artery to the right lung, part of the route that carries blood from the right ventricle to the lungs. Receives from: right ventricle, through the pulmonary valve. Sends to: lungs. An artery is named for carrying blood away from the heart, not for its oxygen: this route carries oxygen-poor blood.",
+  "also": "blood goes comes function job",
+  "sources": [
+   {
+    "title": "NCI SEER Training: Blood Vessels",
+    "url": "https://training.seer.cancer.gov/anatomy/cardiovascular/blood/classification.html"
+   },
+   {
+    "title": "NHLBI: How Blood Flows through the Heart",
+    "url": "https://www.nhlbi.nih.gov/health/heart/blood-flow"
+   }
+  ],
+  "href": "/explorer?s=right-pulmonary-artery"
+ },
+ {
+  "id": "part:left-pulmonary-artery",
+  "title": "Left pulmonary artery",
+  "text": "The pulmonary artery to the left lung, part of the route that carries blood from the right ventricle to the lungs. Receives from: right ventricle, through the pulmonary valve. Sends to: lungs. An artery is named for carrying blood away from the heart, not for its oxygen: this route carries oxygen-poor blood.",
+  "also": "blood goes comes function job",
+  "sources": [
+   {
+    "title": "NCI SEER Training: Blood Vessels",
+    "url": "https://training.seer.cancer.gov/anatomy/cardiovascular/blood/classification.html"
+   },
+   {
+    "title": "NHLBI: How Blood Flows through the Heart",
+    "url": "https://www.nhlbi.nih.gov/health/heart/blood-flow"
+   }
+  ],
+  "href": "/explorer?s=left-pulmonary-artery"
+ },
+ {
+  "id": "part:superior-vena-cava",
+  "title": "Superior vena cava",
+  "text": "One of the two large veins that return oxygen-poor blood from the body to the heart. Sends to: right atrium.",
+  "also": "blood goes comes function job",
+  "sources": [
+   {
+    "title": "NHLBI: How Blood Flows through the Heart",
+    "url": "https://www.nhlbi.nih.gov/health/heart/blood-flow"
+   }
+  ],
+  "href": "/explorer?s=superior-vena-cava"
+ },
+ {
+  "id": "part:inferior-vena-cava",
+  "title": "Inferior vena cava",
+  "text": "One of the two large veins that return oxygen-poor blood from the body to the heart. Sends to: right atrium.",
+  "also": "blood goes comes function job",
+  "sources": [
+   {
+    "title": "NHLBI: How Blood Flows through the Heart",
+    "url": "https://www.nhlbi.nih.gov/health/heart/blood-flow"
+   }
+  ],
+  "href": "/explorer?s=inferior-vena-cava"
+ },
+ {
+  "id": "part:coronary-sinus",
+  "title": "Coronary sinus",
+  "text": "The vein that most of the heart’s own veins drain into. Receives from: most of the cardiac veins. Sends to: right atrium.",
+  "also": "blood goes comes function job",
+  "sources": [
+   {
+    "title": "NCI SEER Training: Structure of the Heart",
+    "url": "https://training.seer.cancer.gov/anatomy/cardiovascular/heart/structure.html"
+   }
+  ],
+  "href": "/explorer?s=coronary-sinus"
+ },
+ {
+  "id": "part:left-main-coronary-artery",
+  "title": "Left main coronary artery",
+  "text": "The beginning of the left coronary artery, which supplies the left side of the heart. Receives from: ascending aorta. Sends to: anterior descending and circumflex arteries. Supplies: left atrium, left ventricle and the septum between the ventricles.",
+  "also": "blood goes comes function job",
+  "sources": [
+   {
+    "title": "NHLBI: How Blood Flows through the Heart",
+    "url": "https://www.nhlbi.nih.gov/health/heart/blood-flow"
+   },
+   {
+    "title": "NCI SEER Training: Structure of the Heart",
+    "url": "https://training.seer.cancer.gov/anatomy/cardiovascular/heart/structure.html"
+   }
+  ],
+  "href": "/explorer?s=left-main-coronary-artery"
+ },
+ {
+  "id": "part:left-anterior-descending-artery",
+  "title": "Left anterior descending artery",
+  "text": "A branch of the left coronary artery that supplies parts of both ventricles. Receives from: left coronary artery. Supplies: parts of the left and right ventricles.",
+  "also": "LAD blood goes comes function job",
+  "sources": [
+   {
+    "title": "NHLBI: How Blood Flows through the Heart",
+    "url": "https://www.nhlbi.nih.gov/health/heart/blood-flow"
+   }
+  ],
+  "href": "/explorer?s=left-anterior-descending-artery"
+ },
+ {
+  "id": "part:circumflex-artery",
+  "title": "Circumflex artery",
+  "text": "A branch of the left coronary artery that supplies part of the left ventricle. Receives from: left coronary artery. Supplies: part of the left ventricle.",
+  "also": "LCX blood goes comes function job",
+  "sources": [
+   {
+    "title": "NHLBI: How Blood Flows through the Heart",
+    "url": "https://www.nhlbi.nih.gov/health/heart/blood-flow"
+   }
+  ],
+  "href": "/explorer?s=circumflex-artery"
+ },
+ {
+  "id": "part:right-coronary-artery",
+  "title": "Right coronary artery",
+  "text": "One of the two coronary arteries that arise from the ascending aorta. Receives from: ascending aorta. Supplies: right atrium and parts of the right and left ventricles.",
+  "also": "RCA blood goes comes function job",
+  "sources": [
+   {
+    "title": "NHLBI: How Blood Flows through the Heart",
+    "url": "https://www.nhlbi.nih.gov/health/heart/blood-flow"
+   },
+   {
+    "title": "NCI SEER Training: Structure of the Heart",
+    "url": "https://training.seer.cancer.gov/anatomy/cardiovascular/heart/structure.html"
+   }
+  ],
+  "href": "/explorer?s=right-coronary-artery"
+ },
+ {
+  "id": "part:sa-node",
+  "title": "Sinoatrial node",
+  "text": "The natural pacemaker of the heart: it starts each heartbeat without needing a signal from the nerves. Its place in this model is schematic, positioned from published descriptions.",
+  "also": "sinoatrial node pacemaker rhythm heartbeat blood goes comes function job",
+  "sources": [
+   {
+    "title": "NCI SEER Training: Physiology of the Heart",
+    "url": "https://training.seer.cancer.gov/anatomy/cardiovascular/heart/physiology.html"
+   }
+  ],
+  "href": "/explorer?s=sa-node"
+ },
+ {
+  "id": "part:fibrous-pericardium",
+  "title": "Fibrous pericardium",
+  "text": "Part of the pericardium, the sac that surrounds the heart, holds it in place and protects it. A small amount of fluid between the layers of the sac reduces friction as the heart beats.",
+  "also": "blood goes comes function job",
+  "sources": [
+   {
+    "title": "NHLBI: What the Heart Looks Like",
+    "url": "https://www.nhlbi.nih.gov/health/heart/anatomy"
+   }
+  ],
+  "href": "/explorer?s=fibrous-pericardium"
+ },
+ {
+  "id": "part:mitral-anterior-leaflet",
+  "title": "Mitral valve",
+  "text": "One of the two flaps of the mitral (bicuspid) valve, which keeps blood moving one way, from the left atrium to the left ventricle. Lies between: left atrium and left ventricle. When the ventricles contract, the valves between the atria and ventricles close, so blood cannot flow back into the atria.",
+  "also": "blood goes comes function job",
+  "sources": [
+   {
+    "title": "NCI SEER Training: Structure of the Heart",
+    "url": "https://training.seer.cancer.gov/anatomy/cardiovascular/heart/structure.html"
+   },
+   {
+    "title": "NHLBI: How Blood Flows through the Heart",
+    "url": "https://www.nhlbi.nih.gov/health/heart/blood-flow"
+   }
+  ],
+  "href": "/explorer?s=mitral-anterior-leaflet"
+ },
+ {
+  "id": "part:tricuspid-anterior-leaflet",
+  "title": "Tricuspid valve",
+  "text": "One of the flaps of the tricuspid valve, which keeps blood moving one way, from the right atrium to the right ventricle. Lies between: right atrium and right ventricle. When the ventricles contract, the valves between the atria and ventricles close, so blood cannot flow back into the atria.",
+  "also": "blood goes comes function job",
+  "sources": [
+   {
+    "title": "NCI SEER Training: Structure of the Heart",
+    "url": "https://training.seer.cancer.gov/anatomy/cardiovascular/heart/structure.html"
+   },
+   {
+    "title": "NHLBI: How Blood Flows through the Heart",
+    "url": "https://www.nhlbi.nih.gov/health/heart/blood-flow"
+   }
+  ],
+  "href": "/explorer?s=tricuspid-anterior-leaflet"
+ },
+ {
+  "id": "part:aortic-cusp-left",
+  "title": "Aortic valve",
+  "text": "One of the cusps of the aortic valve, which lets blood leave the left ventricle and stops it returning. Lies between: left ventricle and aorta. When the ventricles relax, the valves at the roots of the great arteries close, so blood cannot flow back into the ventricles.",
+  "also": "blood goes comes function job",
+  "sources": [
+   {
+    "title": "NCI SEER Training: Structure of the Heart",
+    "url": "https://training.seer.cancer.gov/anatomy/cardiovascular/heart/structure.html"
+   },
+   {
+    "title": "NHLBI: How Blood Flows through the Heart",
+    "url": "https://www.nhlbi.nih.gov/health/heart/blood-flow"
+   }
+  ],
+  "href": "/explorer?s=aortic-cusp-left"
+ },
+ {
+  "id": "part:pulmonary-cusp-left",
+  "title": "Pulmonary valve",
+  "text": "One of the cusps of the pulmonary valve, which lets blood leave the right ventricle and stops it returning. Lies between: right ventricle and pulmonary trunk. When the ventricles relax, the valves at the roots of the great arteries close, so blood cannot flow back into the ventricles.",
+  "also": "blood goes comes function job",
+  "sources": [
+   {
+    "title": "NCI SEER Training: Structure of the Heart",
+    "url": "https://training.seer.cancer.gov/anatomy/cardiovascular/heart/structure.html"
+   },
+   {
+    "title": "NHLBI: How Blood Flows through the Heart",
+    "url": "https://www.nhlbi.nih.gov/health/heart/blood-flow"
+   }
+  ],
+  "href": "/explorer?s=pulmonary-cusp-left"
+ },
+ {
+  "id": "project:about",
+  "title": "What CardioVanta is",
+  "text": "CardioVanta is a study project. It estimates the chance of a narrowed coronary artery, reads sample ECGs for signs of a heart attack, and shows both beside a 3D heart. It is not a diagnosis and is not clinically validated.",
+  "also": "website app project purpose",
+  "sources": [
+   {
+    "title": "Master plan",
+    "url": "https://github.com/septilex/CardioVanta/blob/main/docs/MASTER-PLAN.md"
+   }
+  ],
+  "href": "/about"
+ },
+ {
+  "id": "project:two-steps",
+  "title": "Before scans and after scans",
+  "text": "There are two estimates. Before scans uses 9 everyday measurements. After scans uses all 13, including cholesterol, ST slope, the vessels seen on fluoroscopy and the thallium scan. They are two separate models, so part of the change comes from switching models, not only from the scans.",
+  "also": "difference between estimates 9 13 inputs measurements",
+  "sources": [
+   {
+    "title": "Master plan",
+    "url": "https://github.com/septilex/CardioVanta/blob/main/docs/MASTER-PLAN.md"
+   }
+  ],
+  "href": "/case"
+ },
+ {
+  "id": "project:cad-score",
+  "title": "How well the CAD models were tested",
+  "text": "The before-scans model was tested on two hospitals it had never seen. It scored 0.89 in Hungary and 0.74 in Long Beach (ROC-AUC: 1 is perfect, 0.5 is guessing). The after-scans model scored 0.91 in repeated checks on the same 242 patients it was built from, all from one hospital. It has not been tested on patients from anywhere else.",
+  "also": "accuracy accurate score performance validated validation tested other hospitals trust good",
+  "sources": [
+   {
+    "title": "Before-scans model: scores on other hospitals",
+    "url": "https://github.com/septilex/CardioVanta/blob/main/experiments/results/before_scans_loco.json"
+   },
+   {
+    "title": "H2.1 calibration confirmation: model evaluation",
+    "url": "https://github.com/septilex/CardioVanta/blob/main/reports/h2_1_calibration_confirmation.md"
+   }
+  ]
+ },
+ {
+  "id": "project:ecg-model",
+  "title": "What the ECG model does",
+  "text": "The ECG model reads a 10-second, 12-lead ECG and looks for signs of a heart attack in three walls of the left ventricle: inferior, front with septum, and lateral. It learned from PTB-XL, a public set of 21,799 ECGs. It runs in your browser. In Case Studio, a wall it flags lights up on the 3D heart.",
+  "also": "infarct infarction wall neural network deep learning trained dataset",
+  "sources": [
+   {
+    "title": "ECG model card",
+    "url": "https://github.com/septilex/CardioVanta/blob/main/public/models/ecg/1.0.0/MODEL_CARD.md"
+   }
+  ],
+  "href": "/case"
+ },
+ {
+  "id": "project:ecg-score",
+  "title": "How accurate the ECG model is",
+  "text": "On test ECGs from patients it had never seen, it scored 0.95 for the inferior wall, 0.97 for the front wall and septum, and 0.94 for the lateral wall (ROC-AUC: 1 is perfect, 0.5 is guessing). When it flags the lateral wall it is right only about 2 times in 10, because those heart attacks are rare in the data.",
+  "also": "accuracy score performance test results good right wrong false alarm",
+  "sources": [
+   {
+    "title": "ECG model card",
+    "url": "https://github.com/septilex/CardioVanta/blob/main/public/models/ecg/1.0.0/MODEL_CARD.md"
+   },
+   {
+    "title": "ECG model: the one-time test",
+    "url": "https://github.com/septilex/CardioVanta/blob/main/experiments/results/ecg_infarct_test.json"
+   }
+  ]
+ },
+ {
+  "id": "project:ecg-limits",
+  "title": "What the ECG model can't do",
+  "text": "It cannot tell a new heart attack from an old one. It does not cover the posterior wall. It learned from one German archive, so other hospitals are untested. It can miss a heart attack and it can raise a false alarm.",
+  "also": "limits limitations cannot weakness posterior miss recent",
+  "sources": [
+   {
+    "title": "ECG model card",
+    "url": "https://github.com/septilex/CardioVanta/blob/main/public/models/ecg/1.0.0/MODEL_CARD.md"
+   }
+  ]
+ },
+ {
+  "id": "project:cases",
+  "title": "The teaching cases",
+  "text": "The six teaching cases in Case Studio are invented. No case describes a real person. The sample ECGs are real recordings from the public PTB-XL set, and they belong to other people than the cases.",
+  "also": "patients real fake made up sample",
+  "sources": [
+   {
+    "title": "Teaching cases",
+    "url": "https://github.com/septilex/CardioVanta/blob/main/src/content/cases.ts"
+   },
+   {
+    "title": "ECG model card",
+    "url": "https://github.com/septilex/CardioVanta/blob/main/public/models/ecg/1.0.0/MODEL_CARD.md"
+   }
+  ],
+  "href": "/case"
+ },
+ {
+  "id": "project:privacy",
+  "title": "What happens to your data",
+  "text": "The measurements you enter are sent to the prediction service to calculate the estimate. They are not stored in any database. ECGs are read in your browser and are not uploaded.",
+  "also": "store save keep privacy private personal information upload server share",
+  "sources": [
+   {
+    "title": "Privacy and data retention",
+    "url": "https://github.com/septilex/CardioVanta/blob/main/docs/privacy.md"
+   }
+  ]
+ },
+ {
+  "id": "project:no-artery-colours",
+  "title": "Why the arteries are not coloured by risk",
+  "text": "We checked whether everyday measurements can tell which artery is narrowed. They barely can: the scores were 0.49 to 0.65, where 0.50 is guessing. Colouring arteries that way would look impressive and mean almost nothing, so the 3D heart doesn't do it.",
+  "also": "color colour blocked narrowed which artery show",
+  "sources": [
+   {
+    "title": "Master plan",
+    "url": "https://github.com/septilex/CardioVanta/blob/main/docs/MASTER-PLAN.md"
+   }
+  ]
+ }
+]

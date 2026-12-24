@@ -9,6 +9,7 @@ import { nextBubble } from "./engine/next";
 import type { Bubble as BubbleContent } from "./engine/state";
 import { dispatch, getSnapshot, useAssistant } from "./store";
 import { useAssistantContext } from "./useAssistantContext";
+import { Chat } from "../heart-chat/Chat";
 import "./heart-assistant.css";
 
 const BUBBLE_MS = 12_000;
@@ -145,6 +146,7 @@ function Panel({ onClosed }: { onClosed(): void }) {
             <X aria-hidden="true" size={18} />
           </button>
         </header>
+        <Chat onCase={visit.page === "case"} link={(href, label) => <Destination href={href} className="ha-source" onFollow={closePanel}>{label}</Destination>} />
         <h3>Suggested next steps</h3>
         <ul className="ha-cards">
           {suggestionsFor(visit).map((card) => (
@@ -168,7 +170,7 @@ function Panel({ onClosed }: { onClosed(): void }) {
             <span className="ha-switch" aria-hidden="true" />
           </button>
         </div>
-        <p className="ha-note">A study guide. It can&apos;t see your answers or your estimate. Not medical advice.</p>
+        <p className="ha-note">A study guide, not medical advice. It can&apos;t see your Assessment answers. In Case Studio it can read and change the open case.</p>
       </div>
     </dialog>
   );
@@ -197,7 +199,7 @@ export default function HeartAssistant() {
           <Heart aria-hidden="true" size={16} fill="currentColor" />
         </button>
       ) : (
-        <button ref={mascot} type="button" className="ha-mascot" data-mood={mood} aria-haspopup="dialog" aria-expanded={panelOpen} aria-label="Heart Assistant: open suggestions for this page" onClick={openPanel}>
+        <button ref={mascot} type="button" className="ha-mascot" data-mood={mood} aria-haspopup="dialog" aria-expanded={panelOpen} aria-label="Heart Assistant: ask a question or see suggestions" onClick={openPanel}>
           <span className="ha-figure">
             <picture>
               <source type="image/webp" srcSet="/heart-assistant/hero-160.webp 1x, /heart-assistant/hero-320.webp 2x" />

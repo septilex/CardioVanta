@@ -14,6 +14,7 @@ function pageKind(path: string): PageKind {
   if (path === "/") return "home";
   if (path === "/assessment") return document.getElementById("result-section") ? "results" : "assessment";
   if (path === "/explorer") return "explorer";
+  if (path === "/case") return "case";
   if (path === "/knowledge") return "knowledge-hub";
   return TOPIC.test(path) ? "knowledge-topic" : "other";
 }
