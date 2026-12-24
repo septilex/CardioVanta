@@ -60,6 +60,16 @@ The 13-input model has **not** been tested on another hospital: `slope`, `ca` an
 
 These replace the earlier figures (0.890 and 0.760) in the [Phase 17 report](reports/phase17_loco_metrics.md). That study mixed two numbering orders for the resting ECG. [The build script](scripts/research/build_before_scans_model.py) corrects it and changes nothing else.
 
+### ECG model
+
+A second model reads a 12-lead ECG for signs of a heart attack and says which wall. It was trained on [PTB-XL](https://physionet.org/content/ptb-xl/1.0.3/) and is not on a page yet. Official test fold, scored once ([model card](public/models/ecg/1.0.0/MODEL_CARD.md)):
+
+| Wall | ROC-AUC (95% interval) | How often a "yes" is right |
+|---|---:|---:|
+| Inferior | 0.949 (0.934–0.963) | 45% |
+| Front/septal | 0.974 (0.966–0.982) | 61% |
+| Lateral | 0.935 (0.912–0.956) | 21% |
+
 ### How an estimate is explained
 
 For each measurement the page shows how far it moved the logistic regression score from a fixed background of development patients. These contributions are on the log-odds scale and describe the uncalibrated model. They are not percentage points, and they are not causes. More in [docs/explainability.md](docs/explainability.md).

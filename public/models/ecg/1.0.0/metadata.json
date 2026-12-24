@@ -1,0 +1,51 @@
+{
+  "model_id": "cardiovanta-ecg-infarct",
+  "version": "1.0.0",
+  "outputs": [
+    "any",
+    "inferior",
+    "front_septal",
+    "lateral"
+  ],
+  "input": "12 leads x 1000 samples, 100 Hz, microvolts",
+  "leads": [
+    "I",
+    "II",
+    "III",
+    "aVR",
+    "aVL",
+    "aVF",
+    "V1",
+    "V2",
+    "V3",
+    "V4",
+    "V5",
+    "V6"
+  ],
+  "model_sha256": "f936ec024b9328e32a6d14ffe80147b7f8e84f9923d74301ae971d63fa4ebac5",
+  "parameters": 205476,
+  "chosen_run": "w16-s0",
+  "mean_wall_auc_by_width": {
+    "16": 0.9605,
+    "32": 0.9617,
+    "48": 0.9632
+  },
+  "validation_auc": {
+    "any": 0.9564,
+    "inferior": 0.9592,
+    "front_septal": 0.9701,
+    "lateral": 0.9531
+  },
+  "cutoffs": {
+    "any": 0.1723,
+    "inferior": 0.0297,
+    "front_septal": 0.089,
+    "lateral": 0.016
+  },
+  "shown_on_heart": [
+    "inferior",
+    "front_septal",
+    "lateral"
+  ],
+  "data": "PTB-XL 1.0.3, CC BY 4.0, folds 1-8 train, 9 validation, 10 test"
+}

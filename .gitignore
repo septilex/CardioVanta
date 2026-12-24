@@ -50,3 +50,6 @@ _uv/
 
 # Heart anatomy v3: downloaded third-party source models (licence ledger in docs/heart-anatomy-v3/SOURCES.md)
 assets-source/
+
+# PTB-XL ECG dataset (1.7 GB, PhysioNet). Downloaded locally, never committed.
+/data/ptbxl/

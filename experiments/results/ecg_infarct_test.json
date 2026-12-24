@@ -1,0 +1,78 @@
+{
+  "model": "cardiovanta-ecg-infarct@1.0.0",
+  "model_sha256": "f936ec024b9328e32a6d14ffe80147b7f8e84f9923d74301ae971d63fa4ebac5",
+  "fold": 10,
+  "ecgs": 2198,
+  "cutoffs": {
+    "any": 0.1723,
+    "inferior": 0.0297,
+    "front_septal": 0.089,
+    "lateral": 0.016
+  },
+  "results": {
+    "any": {
+      "present": 415,
+      "absent": 1648,
+      "uncertain_left_out": 135,
+      "roc_auc": 0.9478,
+      "roc_auc_ci95": [
+        0.9348,
+        0.9583
+      ],
+      "average_precision": 0.858,
+      "brier": 0.0682,
+      "sensitivity": 0.8313,
+      "specificity": 0.9163,
+      "precision": 0.7143,
+      "roc_auc_every_mention": 0.9198
+    },
+    "inferior": {
+      "present": 224,
+      "absent": 1871,
+      "uncertain_left_out": 103,
+      "roc_auc": 0.9487,
+      "roc_auc_ci95": [
+        0.9338,
+        0.9633
+      ],
+      "average_precision": 0.7894,
+      "brier": 0.0452,
+      "sensitivity": 0.8839,
+      "specificity": 0.8717,
+      "precision": 0.4521,
+      "roc_auc_every_mention": 0.9222
+    },
+    "front_septal": {
+      "present": 246,
+      "absent": 1892,
+      "uncertain_left_out": 60,
+      "roc_auc": 0.9744,
+      "roc_auc_ci95": [
+        0.9661,
+        0.9821
+      ],
+      "average_precision": 0.8645,
+      "brier": 0.037,
+      "sensitivity": 0.9024,
+      "specificity": 0.926,
+      "precision": 0.6133,
+      "roc_auc_every_mention": 0.9596
+    },
+    "lateral": {
+      "present": 89,
+      "absent": 2081,
+      "uncertain_left_out": 28,
+      "roc_auc": 0.9355,
+      "roc_auc_ci95": [
+        0.9118,
+        0.9555
+      ],
+      "average_precision": 0.5879,
+      "brier": 0.0256,
+      "sensitivity": 0.8539,
+      "specificity": 0.8635,
+      "precision": 0.2111,
+      "roc_auc_every_mention": 0.9073
+    }
+  }
+}

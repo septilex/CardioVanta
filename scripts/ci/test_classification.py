@@ -43,6 +43,7 @@ CLASSIFICATION: Dict[str, Dict[str, str]] = {
     "backend/tests/test_prediction_log_privacy.py": {"class": "ci_safe", "reason": "synthetic profiles; asserts prediction logs carry no results, health values or exception messages (CV-05)"},
     "backend/tests/test_feedback_abuse_retention.py": {"class": "ci_safe", "reason": "anonymous feedback limits, size caps and TTL retention with FakeRedis, an in-memory collection and a throwaway MongoDB (CV-06)"},
     "backend/tests/test_prediction_containment.py": {"class": "ci_safe", "reason": "synthetic profiles; prediction-availability switch (Phase 10 containment)"},
+    "backend/tests/test_ecg_model_package.py": {"class": "ci_safe", "reason": "ECG model hash, metadata and recorded scores; no ECG data"},
     "backend/tests/test_before_scans.py": {"class": "ci_safe", "reason": "synthetic profiles; 9-input model package and endpoint"},
     "backend/tests/test_portable_model.py": {"class": "ci_safe", "reason": "synthetic profiles; NumPy-only portable model parity and serving without scikit-learn"},
     "backend/tests/test_secrets_config.py": {"class": "ci_safe", "reason": "fake secret values only; environment-variable and secret-masking behaviour"},
