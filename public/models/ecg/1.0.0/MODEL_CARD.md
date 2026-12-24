@@ -30,10 +30,11 @@ scores are flattering. The last column counts them as present. The intervals res
 - Labels are readings of the ECG, not scans of the heart. The model learns what readers see, and can repeat their mistakes.
 - The labels include old infarcts and "subendocardial injury". The model cannot tell new from old.
 - The posterior wall is not covered: only 17 ECGs are labelled with it alone.
-- It always gives an answer. A flat line gets 63% for "any", so the page must refuse flat or missing leads first.
+- It always gives an answer. A flat line gets 63% for "any", so the page refuses flat or missing leads first
+  (`src/lib/ecg/quality.ts`). That check does not catch heavy noise or swapped electrodes.
 
 ## Data credit
 
 Wagner P, Strodthoff N, Bousseljot R, Samek W, Schaeffter T. PTB-XL, a large publicly available electrocardiography dataset
-(version 1.0.3). PhysioNet, 2022. https://doi.org/10.13026/kfzx-aw45. Licence: CC BY 4.0. The model is a derived work; the
-ECGs are not included here.
+(version 1.0.3). PhysioNet, 2022. https://doi.org/10.13026/kfzx-aw45. Licence: CC BY 4.0. The model is a derived work.
+The website includes six of the ECGs as samples (`public/ecg`), one of them also with lead V3 removed.

@@ -5,10 +5,12 @@ import dynamic from "next/dynamic";
 import localFont from "next/font/local";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { CASES, PART_OF } from "../../content/cases";
+import { WALL_INFO } from "../../content/ecg";
 import { warmUpPredictionService } from "../../lib/api";
 import {
   ADDED_FIELDS,
   BEFORE_FIELDS,
+  flaggedWalls,
   getCase,
   isCurrent,
   isEdited,
@@ -25,6 +27,7 @@ import type { HeartViewer, ViewerLayer } from "../../lib/explorer/types";
 import { CATEGORICAL_LABELS, CATEGORICAL_OPTIONS, FEATURE_METADATA, type CategoricalFeatureId, type FeatureId } from "../../types/generated-features";
 import type { CanonicalViewportProps } from "../explorer/unified/CanonicalViewport";
 import { BY_ID, LAYER_OF_CATEGORY, shortName } from "../explorer/unified/content";
+import { EcgPanel, EcgStrip, type EcgTest } from "./Ecg";
 
 const headingSerif = localFont({
   src: [{ path: "../../../public/fonts/SourceSerif4-Bold.woff2", weight: "700", style: "normal" }],
@@ -243,12 +246,17 @@ function Results({ record, auc, focus, onFocus }: { record: CaseRecord; auc: { h
   );
 }
 
-export function CaseStudio({ auc }: { auc: { hungary: number; longBeach: number } }) {
+export function CaseStudio({ auc, ecgTest }: { auc: { hungary: number; longBeach: number }; ecgTest: EcgTest }) {
   const record = useSyncExternalStore(subscribeCase, getCase, getCase);
   const reducedMotion = useSyncExternalStore(subscribeReduced, () => !!window.matchMedia?.(REDUCED).matches, () => false);
   const viewer = useRef<HeartViewer | null>(null);
   const [focus, setFocus] = useState<FeatureId | null>(null);
   const [flight, setFlight] = useState<{ id: string | null; n: number } | null>(null);
+  const [view, setView] = useState<"cad" | "ecg">("cad");
+  const wall = view === "ecg" ? record.wall : null;
+  // A new object turns the heart again, so it is rebuilt only when the reading, the wall or the view changes.
+  const { ecg } = record;
+  const walls = useMemo(() => (wall ? { lit: flaggedWalls({ ...getCase(), ecg }), face: wall } : null), [ecg, wall]);
   const current = CASES.find((c) => c.id === record.caseId)!;
   const { selectedId } = record;
   const part = selectedId ? BY_ID.get(selectedId) : undefined;
@@ -263,6 +271,12 @@ export function CaseStudio({ auc }: { auc: { hungary: number; longBeach: number 
     const target = PART_OF[id]?.id ?? null;
     selectPart(target);
     fly(target);
+  };
+  const show = (next: "cad" | "ecg") => {
+    setView(next);
+    setFocus(null);
+    selectPart(null);
+    if (next === "cad" && wall) fly(null);
   };
   const choose = (id: string) => {
     openCase(id);
@@ -295,6 +309,7 @@ export function CaseStudio({ auc }: { auc: { hungary: number; longBeach: number 
         ))}
       </section>
 
+      <div className="cs-middle">
       <section className="ux-stage-card ux-stage-wrap cs-stage" aria-label="3D heart" data-mode="outside">
         <Viewport
           selectedId={selectedId}
@@ -308,8 +323,14 @@ export function CaseStudio({ auc }: { auc: { hungary: number; longBeach: number 
           }}
           onInspect={() => {}}
           flight={flight}
+          walls={walls}
           controlsRef={viewer}
         />
+        {wall && !selectedId && (
+          <p className="cs-caption" role="status">
+            <b>{WALL_INFO[wall].name}.</b> {WALL_INFO[wall].where} <span>Usually fed by {WALL_INFO[wall].artery}; that is anatomy, not a finding.</span>
+          </p>
+        )}
         {focus && (
           <p className="cs-caption" role="status">
             <b>{NAME[focus]}.</b> {PART_OF[focus]?.text ?? "This describes the whole person, not one part of the heart."}
@@ -317,7 +338,7 @@ export function CaseStudio({ auc }: { auc: { hungary: number; longBeach: number 
         )}
         <div className="ux-bottom">
           <p className="ux-hint">
-            {part && !focus ? shortName(part) : "Select a reason to see where it is measured. This is anatomy, not where disease is."}
+            {part && !focus ? shortName(part) : wall ? "Blue shows the walls the model flagged. The edges are approximate." : view === "ecg" ? "A wall lights up when the model finds signs of a heart attack there." : "Select a reason to see where it is measured. This is anatomy, not where disease is."}
           </p>
           <span />
           <div className="ux-zoom" role="group" aria-label="Camera">
@@ -333,14 +354,30 @@ export function CaseStudio({ auc }: { auc: { hungary: number; longBeach: number 
           </div>
         </div>
       </section>
+      {view === "ecg" && <EcgStrip record={record} />}
+      </div>
 
       <section className="cs-panel cs-results" aria-label="Case results">
-        <div>
-          <h2 className="ux-title">{current.title}</h2>
-          <p className="ux-summary">{current.story}</p>
-          <p className="cs-kind">{isEdited(record) ? "Teaching case with values you changed" : "Teaching case with invented values, not a real patient"}</p>
+        <div className="cs-views" role="group" aria-label="Which model">
+          <button type="button" aria-pressed={view === "cad"} onClick={() => show("cad")}>
+            CAD estimate
+          </button>
+          <button type="button" aria-pressed={view === "ecg"} onClick={() => show("ecg")}>
+            ECG
+          </button>
         </div>
-        <Results key={record.caseId} record={record} auc={auc} focus={focus} onFocus={showPart} />
+        {view === "cad" ? (
+          <>
+            <div>
+              <h2 className="ux-title">{current.title}</h2>
+              <p className="ux-summary">{current.story}</p>
+              <p className="cs-kind">{isEdited(record) ? "Teaching case with values you changed" : "Teaching case with invented values, not a real patient"}</p>
+            </div>
+            <Results key={record.caseId} record={record} auc={auc} focus={focus} onFocus={showPart} />
+          </>
+        ) : (
+          <EcgPanel record={record} test={ecgTest} />
+        )}
       </section>
     </div>
   );

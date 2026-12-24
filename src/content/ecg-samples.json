@@ -1,0 +1,86 @@
+{
+  "normal": {
+    "record": 293,
+    "age": 59,
+    "sex": "male",
+    "statements": "{'NORM': 100.0, 'SR': 0.0}",
+    "reference": [
+      0.002561,
+      0.000658,
+      0.000984,
+      8.8e-05
+    ]
+  },
+  "inferior": {
+    "record": 627,
+    "age": 69,
+    "sex": "male",
+    "statements": "{'IMI': 100.0, 'NDT': 100.0, 'QWAVE': 0.0, 'SR': 0.0}",
+    "reference": [
+      0.999618,
+      0.998679,
+      0.022621,
+      0.001243
+    ]
+  },
+  "front": {
+    "record": 7976,
+    "age": 85,
+    "sex": "female",
+    "statements": "{'ASMI': 100.0, 'ABQRS': 0.0, 'SR': 0.0}",
+    "reference": [
+      0.990668,
+      0.017836,
+      0.986056,
+      0.004224
+    ]
+  },
+  "two-walls": {
+    "record": 12138,
+    "age": 61,
+    "sex": "male",
+    "statements": "{'ILMI': 100.0, 'IRBBB': 100.0, 'ISCLA': 100.0, 'PVC': 100.0, 'STACH': 0.0}",
+    "reference": [
+      0.999971,
+      0.999123,
+      0.03325,
+      0.983885
+    ]
+  },
+  "false-alarm": {
+    "record": 14901,
+    "age": 47,
+    "sex": "male",
+    "statements": "{'NORM': 100.0, 'SR': 0.0}",
+    "reference": [
+      0.184454,
+      0.214182,
+      0.002565,
+      0.001623
+    ]
+  },
+  "missed": {
+    "record": 7183,
+    "age": 54,
+    "sex": "female",
+    "statements": "{'IMI': 100.0, 'ABQRS': 0.0, 'SR': 0.0}",
+    "reference": [
+      0.008758,
+      0.008153,
+      0.000386,
+      0.000348
+    ]
+  },
+  "loose-lead": {
+    "record": 293,
+    "age": 59,
+    "sex": "male",
+    "statements": "{'NORM': 100.0, 'SR': 0.0}",
+    "reference": [
+      0.00064,
+      0.000172,
+      0.000202,
+      2.5e-05
+    ]
+  }
+}

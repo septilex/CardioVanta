@@ -1,6 +1,7 @@
 /** Shared types for the 3D Heart Explorer. The engine and the React layer only meet through these. */
 
 import type { SectionShape } from "./lvSection";
+import type { HeartWall } from "./lvWalls";
 
 export type { SectionShape };
 
@@ -307,6 +308,8 @@ export interface HeartViewer {
   locate?(ids: string[]): StructureLocation[];
   /** Turns the camera toward a structure and frames it in the whole heart (ignored in a cut or while inspecting). */
   focus?(id: string): void;
+  /** Anatomy v3: lights these walls of the left ventricle (none: []) and, when `face` is given, turns to that wall. */
+  setWalls?(lit: readonly HeartWall[], face?: HeartWall | null): void;
   /** Review tooling: puts the camera exactly at `positionM` looking at `targetM` (model metres). */
   setCamera?(targetM: [number, number, number], positionM: [number, number, number]): void;
   dispose(): void;

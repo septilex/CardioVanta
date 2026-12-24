@@ -4,6 +4,7 @@ import { Droplet, Pause, Play } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { createHeartViewer } from "../../../lib/explorer/engine/HeartViewerEngine";
 import type { BeatState, AnchorState, CutPlane, HeartViewer, LabelAnchor, StructureLocation, ViewerLayer, ViewerState } from "../../../lib/explorer/types";
+import type { HeartWall } from "../../../lib/explorer/lvWalls";
 import DRAWING from "../../../content/anatomy/heart-anatomy-v3.drawing.json";
 import { BY_ID, MANIFEST, STRUCTURES, shortName } from "./content";
 import { neighboursOf } from "./facts";
@@ -19,6 +20,8 @@ export interface CanonicalViewportProps {
   onState?(state: ViewerState): void;
   /** Move the camera to a structure, or (id null) back to the current view's standard position; a new `n` repeats it. */
   flight?: { id: string | null; n: number } | null;
+  /** Walls of the left ventricle to light, and the one to turn to; a new object repeats the turn. */
+  walls?: { lit: readonly HeartWall[]; face: HeartWall | null } | null;
   /** Whether the selected structure can be seen, reported once its anchor has settled with the view at rest. */
   onVisibility?(id: string, state: AnchorState): void;
   /** Filled with the running viewer, so the tool buttons outside this component can turn, zoom and reset it. */
@@ -115,7 +118,7 @@ function layout(found: StructureLocation[], selectedId: string, width: number, h
   return placed;
 }
 
-export default function CanonicalViewport({ selectedId, inspectedId, cut, layers, reducedMotion, onSelect, onInspect, onState, flight, onVisibility, controlsRef }: CanonicalViewportProps) {
+export default function CanonicalViewport({ selectedId, inspectedId, cut, layers, reducedMotion, onSelect, onInspect, onState, flight, walls, onVisibility, controlsRef }: CanonicalViewportProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<HeartViewer | null>(null);
   const hoverRef = useRef<HTMLSpanElement>(null);
@@ -237,6 +240,10 @@ export default function CanonicalViewport({ selectedId, inspectedId, cut, layers
     if (flight.id) viewerRef.current?.focus?.(flight.id);
     else viewerRef.current?.resetView();
   }, [flight]);
+
+  useEffect(() => {
+    if (state === "ready" && walls !== undefined) viewerRef.current?.setWalls?.(walls?.lit ?? [], walls?.face);
+  }, [walls, state]);
 
   // Labels are measured when the view comes to rest, and again when what is shown changes. Measuring reads pixels back,
   // so it waits a frame: most changes start a movement, which cancels it here and is measured once it is over.

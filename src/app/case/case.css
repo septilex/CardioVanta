@@ -261,11 +261,140 @@
   margin-top: 8px;
 }
 
+/* Two models, one at a time: they are never combined. */
+.cs-views {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--ux-tint);
+}
+.cs-views button {
+  min-height: 40px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ux-ink-2);
+}
+.cs-views button[aria-pressed="true"] {
+  background: #fff;
+  color: var(--ux-wine);
+  font-weight: 600;
+}
+.cs-walls {
+  --cs-wall: #23479b; /* the blue of a lit wall */
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cs-walls li {
+  border-top: 1px solid var(--ux-line);
+}
+.cs-walls li > * {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 5px 12px;
+  width: 100%;
+  padding: 10px 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+.cs-walls b,
+.cs-walls strong {
+  font-weight: 600;
+}
+.cs-walls strong {
+  font-variant-numeric: tabular-nums;
+}
+.cs-walls small {
+  grid-column: 1 / -1;
+  color: var(--ux-ink-3);
+  font-size: 0.8125rem;
+}
+.cs-walls [data-flagged="true"] strong,
+.cs-walls button:hover b,
+.cs-walls button[aria-pressed="true"] b {
+  color: var(--cs-wall);
+}
+.cs-walls button b {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.cs-walls [data-flagged="true"] .cs-bar i {
+  background: var(--cs-wall);
+}
+.cs-refused {
+  padding: 12px 14px;
+  border: 1px solid #d9a441;
+  border-radius: 10px;
+  background: #fdf6e7;
+}
+
+.cs-middle {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+}
+.cs-middle > .cs-stage {
+  flex: 1;
+}
+.cs-strip {
+  flex: none;
+  margin: 0;
+  padding: 10px 12px 8px;
+  border: 1px solid var(--ux-line);
+  border-radius: 12px;
+  background: #fff;
+}
+.cs-leads {
+  display: grid;
+  grid-template-rows: repeat(3, auto);
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+}
+.cs-leads svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.cs-grid {
+  fill: none;
+  stroke: #f3d9d6;
+  stroke-width: 0.25;
+}
+.cs-trace {
+  fill: none;
+  stroke: var(--ux-ink);
+  stroke-width: 0.45;
+  stroke-linejoin: round;
+}
+.cs-leads text {
+  fill: var(--ux-ink);
+  font-size: 4px;
+  font-weight: 600;
+}
+.cs-leads [data-looking="true"] .cs-trace {
+  stroke: #23479b;
+  stroke-width: 0.6;
+}
+.cs-leads [data-looking="true"] text {
+  fill: #23479b;
+}
+.cs-strip figcaption {
+  padding-top: 6px;
+  color: var(--ux-ink-3);
+  font-size: 0.75rem;
+}
+
 .cs-caption {
   position: absolute;
   top: 12px;
   left: 50%;
-  width: min(440px, calc(100% - 24px));
+  width: min(560px, calc(100% - 24px));
   padding: 10px 16px;
   border: 1px solid var(--ux-line);
   border-radius: 10px;
@@ -282,7 +411,7 @@
     grid-template-rows: minmax(460px, calc(100dvh - 88px)) auto;
     height: auto;
   }
-  .cs-stage {
+  .cs-middle {
     order: -2;
   }
   .cs-results {
@@ -311,7 +440,16 @@
   .cs-results {
     padding: 18px 16px;
   }
-  .cs-stage {
+  .cs-middle {
+    flex: none;
+  }
+  .cs-caption span {
+    display: none; /* the heart needs the room */
+  }
+  .cs-leads {
+    grid-template-rows: repeat(6, auto);
+  }
+  .cs-middle > .cs-stage {
     position: relative;
     inset: auto;
     flex: none;

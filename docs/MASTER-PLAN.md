@@ -1,6 +1,6 @@
 # CardioVanta: audit and master plan
 
-23 December 2026. Phases 0, 1 and 2 are built on the laptop and not yet pushed.
+23 December 2026. Phases 0 to 3 are built on the laptop and not yet pushed.
 
 ## 1. The short version
 

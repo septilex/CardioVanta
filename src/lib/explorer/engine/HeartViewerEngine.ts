@@ -69,6 +69,8 @@ import { sliceMesh } from "./slice";
 import { loadTissueTextures, setGhostStage, setTransparent, sheerTissue, tissueMaterial, type TissueOverlay, type TissueTextures } from "./realism/tissue";
 import { bindValves, loadValvePoses } from "./realism/valves";
 import { BEAT, beatPatch, beatUniforms, cycle, type BeatUniforms } from "./realism/beat";
+import { wallPatch } from "./realism/walls";
+import { WALL_ORDER, wallAxes, wallView, type HeartWall, type WallAxes } from "../lvWalls";
 import { CUT_TISSUES, FOUR_CHAMBER } from "./realism/cuts";
 import { STUDIO, groundShadow, loadWallLayers, measureThickness, studioEnvironment, studioFilm, studioOpened } from "./realism/studio";
 import { FlowParticles, flowRoutesUrl, loadFlowRoutes, type FlowGroup, type FlowJson } from "./realism/flow";
@@ -261,6 +263,9 @@ export class HeartViewerEngine implements HeartViewer {
   /** Every scripted camera move (Reset view, entering and leaving Inspect) goes through the director. */
   private readonly director = new CameraDirector();
   private selectedId: string | null = null;
+  /** The left ventricle's lit walls (anatomy v3 only): amounts read by the shader, and the axes they are measured from. */
+  private readonly wallsLit = { value: new Vector3() };
+  private wallAxes?: WallAxes;
   /** The structure being inspected in place (Inspect mode), or null. */
   private inspectedId: string | null = null;
   /** A selection requested before the model finished loading. */
@@ -370,6 +375,8 @@ export class HeartViewerEngine implements HeartViewer {
     this.options = options;
     this.modelFrame = options.frame ?? HRA_FRAME;
     this.animated = options.animated ?? true;
+    const septum = options.frame && options.structures.find((s) => s.id === "interventricular-septum");
+    if (options.frame && septum) this.wallAxes = wallAxes(options.frame.apexM, options.frame.baseCentreM, septum.centroid);
     this.skipOutside = new Set(options.drawing?.neverOutside);
     this.studio = options.variant === "realism" && options.stage === "light";
     this.sectionOffMm = this.modelFrame.extentMm + 2;
@@ -674,6 +681,21 @@ export class HeartViewerEngine implements HeartViewer {
     if (direction > 0) this.controls.dollyIn(ZOOM_STEP);
     else this.controls.dollyOut(ZOOM_STEP);
     this.controls.update();
+    this.requestRender();
+  }
+
+  setWalls(lit: readonly HeartWall[], face: HeartWall | null = null): void {
+    this.wallsLit.value.fromArray(WALL_ORDER.map((wall) => (lit.includes(wall) ? 1 : 0)));
+    this.container.dataset.walls = lit.join(" ") || "none";
+    if (face && this.bounds && this.wallAxes && this.controls && !this.inspectedId && !this.fourChamber) {
+      const direction = new Vector3(...wallView(face, this.wallAxes));
+      // Aimed below the middle, so the ventricles stand clear of the controls along the bottom.
+      const up = new Vector3(0, 1, 0).addScaledVector(direction, -direction.y).normalize();
+      const target = this.bounds.center.clone().addScaledVector(up, -0.25 * this.bounds.radius);
+      // Measured now: opening the ECG has just changed the viewport's size, and the camera hears of it a moment later.
+      const aspect = this.container.clientWidth / this.container.clientHeight || this.camera.aspect;
+      this.moveCamera(framePose(target, this.bounds.radius * HOME_FIT, direction, FOV, aspect, 1), DIRECTOR.inspectMs);
+    }
     this.requestRender();
   }
 
@@ -1030,8 +1052,9 @@ export class HeartViewerEngine implements HeartViewer {
           this.beatDepth.customProgramCacheKey = () => "studio:beat-shadow";
         }
         const sheer = this.studio ? sheerTissue(structure.id) : undefined;
+        const walled = this.studio && this.wallAxes && (structure.id === "left-ventricle" || structure.id === "interventricular-septum");
 				clip = this.studio && this.renderer!.extensions.has("WEBGL_clip_cull_distance") ? { value: new Vector4() } : undefined;
-				material = tissueMaterial(sheer ?? structure.tissue, [beatPatch(this.beat.uniforms), ...(clip ? [exactClipPatch(clip)] : [])], this.tissueTextures, this.studio, this.wallLayers);
+				material = tissueMaterial(sheer ?? structure.tissue, [beatPatch(this.beat.uniforms), ...(clip ? [exactClipPatch(clip)] : []), ...(walled ? [wallPatch(this.wallsLit, this.wallAxes!)] : [])], this.tissueTextures, this.studio, this.wallLayers);
       } else {
         material = new MeshPhysicalMaterial({
           color: base.clone(),

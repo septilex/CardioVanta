@@ -62,7 +62,7 @@ These replace the earlier figures (0.890 and 0.760) in the [Phase 17 report](rep
 
 ### ECG model
 
-A second model reads a 12-lead ECG for signs of a heart attack and says which wall. It was trained on [PTB-XL](https://physionet.org/content/ptb-xl/1.0.3/) and is not on a page yet. Official test fold, scored once ([model card](public/models/ecg/1.0.0/MODEL_CARD.md)):
+A second model reads a 12-lead ECG for signs of a heart attack and says which wall. It was trained on [PTB-XL](https://physionet.org/content/ptb-xl/1.0.3/) and runs in the browser in Case Studio, where a flagged wall lights up on the 3D heart. An ECG with a missing or dead lead is refused. Official test fold, scored once ([model card](public/models/ecg/1.0.0/MODEL_CARD.md)):
 
 | Wall | ROC-AUC (95% interval) | How often a "yes" is right |
 |---|---:|---:|

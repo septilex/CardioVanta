@@ -12,6 +12,7 @@ artifacts/model-1.1.1/*.csv text eol=lf
 artifacts/before-scans/**/*.json text eol=lf
 # ECG model: hashed in its metadata.json.
 public/models/ecg/**/*.onnx binary
+public/ecg/*.bin binary
 configs/artifact_hashes.json text eol=lf
 # R2 model registry: checksum manifests are hashed byte-for-byte, so line endings must never be converted.
 artifacts/models/**/checksums.sha256 text eol=lf

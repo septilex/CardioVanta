@@ -1,5 +1,5 @@
 /**
- * The shared case record: one case, its 13 values, both CAD results and the selected heart part.
+ * The shared case record: one case, its 13 values, both CAD results, the ECG on show and the selected heart part.
  *
  * It lives outside React so every panel reads the same record, and so it survives moving to another page and back.
  * Each result keeps the exact values it was calculated from; it is current only while those values are unchanged.
@@ -7,7 +7,12 @@
 import { predict, predictBeforeScans, ApiError } from "./api";
 import { validateFields, type FieldErrors } from "./assessmentValidation";
 import { CASES, type CaseValues } from "../content/cases";
+import type { SampleId } from "../content/ecg";
 import type { FeatureId } from "../types/generated-features";
+import META from "../../public/models/ecg/1.0.0/metadata.json";
+import { loadModel, runModel } from "./ecg/model";
+import { unreadable } from "./ecg/quality";
+import type { HeartWall } from "./explorer/lvWalls";
 
 export type Stage = "before" | "after";
 
@@ -26,12 +31,29 @@ export interface StageResult {
   inputs: CaseValues;
 }
 
+export type EcgOutput = "any" | HeartWall;
+export const ECG_CUTOFFS: Record<EcgOutput, number> = META.cutoffs;
+
+/** A sample ECG and the model's answer. It belongs to another person than the case, so it never changes the estimates. */
+export interface EcgReading {
+  sampleId: SampleId;
+  pending: boolean;
+  signal: Int16Array | null;
+  probabilities: Record<EcgOutput, number> | null;
+  /** Why the recording was not given to the model. */
+  refused: string | null;
+  error: string | null;
+}
+
 export interface CaseRecord {
   caseId: string;
   values: CaseValues;
   before: StageResult | null;
   after: StageResult | null;
   selectedId: string | null;
+  ecg: EcgReading | null;
+  /** The flagged wall the heart is turned to. */
+  wall: HeartWall | null;
   pending: Stage | null;
   error: string | null;
   fieldErrors: FieldErrors;
@@ -45,6 +67,8 @@ const fresh = (caseId: string): CaseRecord => ({
   before: null,
   after: null,
   selectedId: null,
+  ecg: null,
+  wall: null,
   pending: null,
   error: null,
   fieldErrors: {},
@@ -52,6 +76,7 @@ const fresh = (caseId: string): CaseRecord => ({
 
 let record = fresh(CASES[0].id);
 let request = 0; // answers to an older request, or to a case that was closed, are dropped
+let ecgRequest = 0;
 const listeners = new Set<() => void>();
 
 function update(next: Partial<CaseRecord>) {
@@ -67,6 +92,7 @@ export function subscribeCase(listener: () => void) {
 
 export function openCase(id: string) {
   request++;
+  ecgRequest++;
   update(fresh(id));
 }
 
@@ -128,5 +154,37 @@ export async function runStage(stage: Stage) {
     update({ pending: null, error, fieldErrors: (err instanceof ApiError && err.normalized?.fieldErrors) || {} });
   } finally {
     clearTimeout(timer);
+  }
+}
+
+/** The walls the model flagged, most certain first. */
+export function flaggedWalls(r: CaseRecord): HeartWall[] {
+  const p = r.ecg?.probabilities;
+  if (!p) return [];
+  return (META.shown_on_heart as HeartWall[]).filter((w) => p[w] >= ECG_CUTOFFS[w]).sort((a, b) => p[b] - p[a]);
+}
+
+export const faceWall = (wall: HeartWall) => update({ wall, selectedId: null });
+
+/** Opens a sample ECG, refuses it if it cannot be read, and otherwise runs the model here in the browser. */
+export async function openEcg(sampleId: SampleId) {
+  const mine = ++ecgRequest;
+  const blank: EcgReading = { sampleId, pending: true, signal: null, probabilities: null, refused: null, error: null };
+  update({ ecg: blank, wall: null, selectedId: null });
+  try {
+    const res = await fetch(`/ecg/${sampleId}.bin`);
+    if (!res.ok) throw new Error("The sample ECG could not be downloaded. Please try again.");
+    const signal = new Int16Array(await res.arrayBuffer());
+    const refused = unreadable(signal);
+    let probabilities: EcgReading["probabilities"] = null;
+    if (!refused) {
+      const answer = runModel(await loadModel(), signal);
+      probabilities = Object.fromEntries(META.outputs.map((o, i) => [o, answer[i]])) as Record<EcgOutput, number>;
+    }
+    if (mine !== ecgRequest) return;
+    const ecg: EcgReading = { ...blank, pending: false, signal, refused, probabilities };
+    update({ ecg, wall: flaggedWalls({ ...record, ecg })[0] ?? null });
+  } catch (err) {
+    if (mine === ecgRequest) update({ ecg: { ...blank, pending: false, error: err instanceof Error ? err.message : "The ECG could not be read." } });
   }
 }
