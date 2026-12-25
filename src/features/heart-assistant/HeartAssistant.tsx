@@ -18,6 +18,8 @@ const openPanel = () => dispatch({ type: "panel", open: true });
 const closePanel = () => dispatch({ type: "panel", open: false });
 /** Once a second: says the next best thing, if there is one. */
 function speak() {
+  // The full chat is the assistant itself, so the helper stays away there.
+  if (getSnapshot().visit.page === "chat") return;
   const next = nextBubble(getSnapshot(), Date.now());
   if (next) dispatch({ type: "bubble-show", ...next });
 }
@@ -138,7 +140,7 @@ function Panel({ onClosed }: { onClosed(): void }) {
       // The dialog has no padding of its own, so a press on the dialog itself is a press outside its content.
       onClick={(e) => e.target === e.currentTarget && closePanel()}
     >
-      <div className="ha-panel-body">
+      <div className="ha-panel-body hc-scope">
         <header>
           <h2 id={titleId}>Heart Assistant</h2>
           <p>{placeOf(visit)}</p>
@@ -147,6 +149,11 @@ function Panel({ onClosed }: { onClosed(): void }) {
           </button>
         </header>
         <Chat onCase={visit.page === "case"} link={(href, label) => <Destination href={href} className="ha-source" onFollow={closePanel}>{label}</Destination>} />
+        <p className="ha-full">
+          <Destination href="/chat" className="ha-source" onFollow={closePanel}>
+            Open the full chat
+          </Destination>
+        </p>
         <h3>Suggested next steps</h3>
         <ul className="ha-cards">
           {suggestionsFor(visit).map((card) => (
@@ -181,6 +188,7 @@ export default function HeartAssistant() {
   const panelOpen = useAssistant((s) => s.panelOpen);
   const bubble = useAssistant((s) => s.bubble);
   const onExplorer = useAssistant((s) => s.visit.page === "explorer");
+  const onChat = useAssistant((s) => s.visit.page === "chat");
   const mascot = useRef<HTMLButtonElement>(null);
 
   useAssistantContext(speak);
@@ -190,6 +198,7 @@ export default function HeartAssistant() {
     window.setTimeout(() => mascot.current?.focus({ preventScroll: true }), 0);
   }, []);
 
+  if (onChat) return null;
   const mood = bubble ? (bubble.rule === "greeting" ? "greeting" : "attentive") : "idle";
   return (
     <aside className="ha" data-dock={onExplorer ? "explorer" : "right"} data-mode={mode} aria-label="Heart Assistant">

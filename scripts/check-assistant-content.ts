@@ -53,7 +53,7 @@ function checkLink(where: string, href?: string) {
 }
 
 // Every situation the copy depends on: each page, input, topic and structure of the heart.
-const pages = ["home", "assessment", "results", "knowledge-hub", "knowledge-topic", "explorer", "case", "other"] as const;
+const pages = ["home", "assessment", "results", "knowledge-hub", "knowledge-topic", "explorer", "case", "chat", "other"] as const;
 const visit = (page: Visit["page"], more: Partial<Visit> = {}): Visit => ({ ...newVisit("", page, 0), ...more });
 const visits: Visit[] = [
   ...pages.map((page) => visit(page)),

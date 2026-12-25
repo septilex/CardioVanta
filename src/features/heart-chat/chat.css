@@ -1,4 +1,4 @@
-/* The assistant's ask box, inside its panel. Uses the panel's tokens (heart-assistant.css). */
+/* The assistant's ask box: in the helper's panel, and on the chat page (.hcp). Both set the --ha- tokens and .hc-scope. */
 .hc {
   margin-bottom: 16px;
 }
@@ -30,8 +30,8 @@
   background: #fdf0ef;
   font-weight: 600;
 }
-.ha .hc-sources,
-.ha .hc-busy {
+.hc-scope .hc-sources,
+.hc-scope .hc-busy {
   color: var(--ha-ink-2);
   font-size: 0.8125rem;
 }
@@ -39,7 +39,7 @@
   text-decoration: underline;
   text-underline-offset: 2px;
 }
-.ha .ha-source {
+.hc-scope .ha-source {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -73,7 +73,7 @@
   outline: 3px solid var(--ha-wine);
   outline-offset: 1px;
 }
-.ha .hc form button {
+.hc-scope .hc form button {
   display: grid;
   flex: none;
   place-content: center;
@@ -84,7 +84,7 @@
   background: var(--ha-wine);
   color: #fff;
 }
-.ha .hc form button:disabled {
+.hc-scope .hc form button:disabled {
   opacity: 0.45;
   cursor: default;
 }
@@ -96,7 +96,7 @@
   padding: 0;
   list-style: none;
 }
-.ha .hc-ideas button {
+.hc-scope .hc-ideas button {
   min-height: 36px;
   padding: 4px 12px;
   border: 1px solid var(--ha-line);
@@ -105,7 +105,7 @@
   font-size: 0.8125rem;
   text-align: left;
 }
-.ha .hc-ideas button:hover {
+.hc-scope .hc-ideas button:hover {
   border-color: var(--ha-wine);
   background: var(--ha-tint);
 }
@@ -127,4 +127,130 @@
   .cs-stage {
     scroll-margin-top: 60px;
   }
+}
+.hc-scope .hc-origin {
+  color: var(--ha-wine);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.hc-more summary {
+  min-height: 32px;
+  padding: 5px 0;
+  color: var(--ha-wine);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.hc-more summary:focus-visible {
+  outline: 3px solid var(--ha-wine);
+  outline-offset: 2px;
+}
+.hc-quote {
+  margin-top: 8px;
+  padding: 10px 0 2px 14px;
+  border-left: 2px solid var(--ha-line);
+}
+.hc-quote > * + * {
+  margin-top: 6px;
+}
+
+/* ─── The chat page ─── */
+.hcp {
+  --ha-ink-2: var(--cv-ink-2);
+  --ha-wine: var(--cv-burgundy);
+  --ha-tint: var(--cv-burgundy-tint);
+  --ha-line: var(--cv-line-strong);
+
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - 3.75rem);
+  min-height: 420px;
+  padding: 0 var(--cv-page-x);
+  line-height: 1.6;
+}
+.hcp button {
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.hcp .hc {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  max-width: 46rem;
+  min-height: 0;
+  margin: 0 auto;
+}
+.hcp .hc-log {
+  max-height: none;
+  align-content: start;
+  gap: 22px;
+}
+.hcp .hc-log:not(:empty) {
+  flex: 1;
+  margin: 0;
+  padding: 24px 4px;
+}
+.hcp .hc-message[data-from="visitor"] {
+  background: #fff;
+  border: 1px solid var(--ha-line);
+}
+.hcp .hc-intro {
+  margin: auto 0;
+  padding: 24px 0;
+  overflow-y: auto;
+  text-align: center;
+}
+.hcp .hc-intro img {
+  display: block;
+  width: 104px;
+  height: auto;
+  margin: 0 auto 14px;
+}
+.hcp .hc-intro h1 {
+  max-width: none;
+  margin: 0 0 8px;
+  font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.125rem);
+  transform: none;
+}
+.hcp .hc-intro p {
+  max-width: 34rem;
+  margin: 0 auto;
+  color: var(--ha-ink-2);
+}
+.hcp .hc-ideas {
+  justify-content: center;
+  gap: 8px;
+  margin-top: 22px;
+}
+.hcp .hc-ideas button {
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 22px;
+  background: #fff;
+  font-size: 0.875rem;
+}
+.hcp form {
+  padding: 10px 0 6px;
+}
+.hcp .hc input {
+  height: 52px;
+  padding: 0 18px;
+  border-radius: 14px;
+}
+.hcp .hc input::placeholder {
+  font-size: 1rem;
+}
+.hcp .hc form button {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+}
+.hcp-note {
+  margin: 0 auto;
+  padding: 0 0 12px;
+  color: var(--ha-ink-2);
+  font-size: 0.8125rem;
+  text-align: center;
 }

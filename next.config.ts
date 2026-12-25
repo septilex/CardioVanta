@@ -1,12 +1,18 @@
 import type { NextConfig } from "next";
 
+// The heart library (scripts/library/serve.py) runs on the developer's own computer. A build for the public site has no
+// address for it, so the chat there searches in the browser and sends no question anywhere.
+const library = process.env.LIBRARY_PROXY_TARGET ?? (process.env.NODE_ENV === "development" ? "http://127.0.0.1:8010" : "");
+
 const nextConfig: NextConfig = {
   output: "standalone",
+  env: { LIBRARY_ON: library ? "1" : "" },
   serverExternalPackages: ["@prisma/client", "prisma"],
   async rewrites() {
-    return process.env.API_PROXY_TARGET
-      ? [{ source: "/api/:path*", destination: `${process.env.API_PROXY_TARGET}/api/:path*` }]
-      : [];
+    return [
+      ...(process.env.API_PROXY_TARGET ? [{ source: "/api/:path*", destination: `${process.env.API_PROXY_TARGET}/api/:path*` }] : []),
+      ...(library ? [{ source: "/library-api/:path*", destination: `${library}/:path*` }] : []),
+    ];
   },
   poweredByHeader: false,
   async headers() {

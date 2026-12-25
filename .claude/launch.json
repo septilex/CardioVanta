@@ -9,6 +9,13 @@
       "url": "http://127.0.0.1:8000"
     },
     {
+      "name": "library",
+      "runtimeExecutable": ".venv-ecg/Scripts/python.exe",
+      "runtimeArgs": ["-I", "scripts/library/serve.py"],
+      "port": 8010,
+      "url": "http://127.0.0.1:8010"
+    },
+    {
       "name": "web",
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev"],

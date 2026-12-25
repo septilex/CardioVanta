@@ -2,16 +2,44 @@
 
 import { SendHorizontal } from "lucide-react";
 import { useEffect, useId, useRef, useSyncExternalStore, type ReactNode } from "react";
-import { LONGEST, ask, getChat, subscribeChat } from "./store";
+import { LONGEST, ask, getChat, subscribeChat, type Quote } from "./store";
 import "./chat.css";
 
 const IDEAS = {
   case: ["Show the inferior wall", "What if blood pressure were 120?", "How accurate is the ECG model?"],
   other: ["What does the left ventricle do?", "What is ST depression?", "What does the percentage mean?"],
+  page: ["How does blood flow through the heart?", "What is a heart attack?", "What does an ECG show?", "What is a normal heart rate?", "How accurate is the ECG model?", "Can this website replace a doctor?"],
 };
 
-/** Ask box and conversation. `link` draws a link the way the panel does (it opens a new tab where leaving would lose work). */
-export function Chat({ onCase, link }: { onCase: boolean; link(href: string, label: string): ReactNode }) {
+type DrawLink = (href: string, label: string) => ReactNode;
+
+/** One quoted passage: where it is from, its words, its sources. */
+function Passage({ origin, text, sources, href, link }: Partial<Quote> & { text: string; link: DrawLink }) {
+  return (
+    <>
+      {origin && <p className="hc-origin">{origin}</p>}
+      <p>{text}</p>
+      {/\b911\b/.test(text) && <p className="hc-sources">911 is the emergency number in the US. Elsewhere, call your local emergency number.</p>}
+      {!!sources?.length && (
+        <p className="hc-sources">
+          {sources.length > 1 ? "Sources: " : "Source: "}
+          {sources.map((s, n) => (
+            <span key={s.url}>
+              {n > 0 && ", "}
+              <a href={s.url} target="_blank" rel="noopener">
+                {s.title}
+              </a>
+            </span>
+          ))}
+        </p>
+      )}
+      {href && link(href.to, href.label)}
+    </>
+  );
+}
+
+/** Ask box and conversation, for the helper's panel and (with `intro`, shown until the first question) the chat page. `link` draws a link the way the panel does (it opens a new tab where leaving would lose work). */
+export function Chat({ onCase = false, intro, link }: { onCase?: boolean; intro?: ReactNode; link: DrawLink }) {
   const { messages, busy } = useSyncExternalStore(subscribeChat, getChat, getChat);
   const log = useRef<HTMLDivElement>(null);
   // Uncontrolled: the panel redraws while someone types, and a controlled box would then lose pasted text.
@@ -24,26 +52,39 @@ export function Chat({ onCase, link }: { onCase: boolean; link(href: string, lab
     if (log.current && last) log.current.scrollTop = last.offsetTop - log.current.offsetTop;
   }, [messages, busy]);
 
+  const ideas = !messages.length && (
+    <ul className="hc-ideas" aria-label="Examples">
+      {IDEAS[intro ? "page" : onCase ? "case" : "other"].map((idea) => (
+        <li key={idea}>
+          <button type="button" onClick={() => void ask(idea)}>
+            {idea}
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
   return (
     <section className="hc" aria-label="Ask the Heart Assistant">
+      {intro && !messages.length && (
+        <div className="hc-intro">
+          {intro}
+          {ideas}
+        </div>
+      )}
       <div className="hc-log" ref={log} role="log" aria-live="polite" tabIndex={messages.length ? 0 : undefined} aria-label="Conversation">
         {messages.map((m, i) => (
           <div key={i} className="hc-message" data-from={m.from} data-urgent={m.urgent}>
-            <p>{m.text}</p>
-            {!!m.sources?.length && (
-              <p className="hc-sources">
-                {m.sources.length > 1 ? "Sources: " : "Source: "}
-                {m.sources.map((s, n) => (
-                  <span key={s.url}>
-                    {n > 0 && ", "}
-                    <a href={s.url} target="_blank" rel="noopener">
-                      {s.title}
-                    </a>
-                  </span>
+            <Passage {...m} link={link} />
+            {!!m.more?.length && (
+              <details className="hc-more">
+                <summary>More from the library ({m.more.length})</summary>
+                {m.more.map((quote, n) => (
+                  <div key={n} className="hc-quote">
+                    <Passage {...quote} link={link} />
+                  </div>
                 ))}
-              </p>
+              </details>
             )}
-            {m.href && link(m.href.to, m.href.label)}
           </div>
         ))}
         {busy && <p className="hc-busy">Working on it…</p>}
@@ -64,17 +105,7 @@ export function Chat({ onCase, link }: { onCase: boolean; link(href: string, lab
           <SendHorizontal aria-hidden="true" size={18} />
         </button>
       </form>
-      {!messages.length && (
-        <ul className="hc-ideas" aria-label="Examples">
-          {IDEAS[onCase ? "case" : "other"].map((idea) => (
-            <li key={idea}>
-              <button type="button" onClick={() => void ask(idea)}>
-                {idea}
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
+      {!intro && ideas}
     </section>
   );
 }

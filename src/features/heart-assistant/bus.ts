@@ -1,6 +1,6 @@
 import type { hubInputs } from "../../content/knowledge/hub";
 
-export type PageKind = "home" | "assessment" | "results" | "knowledge-hub" | "knowledge-topic" | "explorer" | "case" | "other";
+export type PageKind = "home" | "assessment" | "results" | "knowledge-hub" | "knowledge-topic" | "explorer" | "case" | "chat" | "other";
 export type FieldId = keyof typeof hubInputs;
 
 /** Everything the assistant is ever told: where the visitor is and that something happened, never what was typed. */

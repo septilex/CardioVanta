@@ -60,6 +60,7 @@ const PLACE: Record<PageKind, string> = {
   "knowledge-topic": "You're in the Knowledge Centre",
   explorer: "You're in the Heart Explorer",
   case: "You're in Case Studio",
+  chat: "You're in the full chat",
   other: "You're reading about CardioVanta",
 };
 

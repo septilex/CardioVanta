@@ -164,4 +164,45 @@ const project: Passage[] = [
   },
 ];
 
-export const buildPassages = (): Passage[] => [...topics(), ...inputs(), ...parts(), ...project];
+const web = (title: string, url: string) => ({ title, url });
+const NHLBI_FLOW = web("How Blood Flows through the Heart (NHLBI)", "https://www.nhlbi.nih.gov/health/heart/blood-flow");
+const VENTRICLES = factsOf({ id: "right-ventricle" })!.sources.map(({ title, url }) => ({ title, url }));
+
+/** Common questions no simple page in the library answers. Wording approved by the project owner on 2026-12-25. */
+const basics: Passage[] = [
+  {
+    id: "basics:left-side",
+    title: "Why the left side of the heart is thicker",
+    text: "The left ventricle pumps blood to the whole body, so it needs high pressure. The right ventricle only pumps to the lungs, which are close by. Harder work needs a thicker muscle wall.",
+    also: "left side heart thicker than right wall muscle bigger stronger",
+    sources: [NHLBI_FLOW, ...VENTRICLES],
+    href: "/explorer?s=left-ventricle",
+  },
+  {
+    id: "basics:q-wave",
+    title: "What a Q wave is",
+    text: "A Q wave is a small dip at the start of the heart's main spike on an ECG. Small ones can be normal. Large ones can be a sign of scarring from an earlier heart attack.",
+    also: "Q waves ECG pathological",
+    sources: [web("Q Wave (LITFL ECG Library)", "https://litfl.com/q-wave-ecg-library/")],
+  },
+  {
+    id: "basics:st-elevation",
+    title: "What ST elevation means",
+    text: "Part of the ECG line sits higher than normal. It can be a sign of a heart attack happening now, which is an emergency. Other conditions can cause it too, so a doctor must check it.",
+    also: "ST elevation raised segment STEMI",
+    sources: [
+      web("Comprehensive review of ST-segment elevation myocardial infarction", "https://pmc.ncbi.nlm.nih.gov/articles/PMC10615529/"),
+      web("Myocardial Ischemic Syndromes, Heart Failure Syndromes, Electrocardiographic Abnormalities", "https://pmc.ncbi.nlm.nih.gov/articles/PMC7211159/"),
+    ],
+  },
+  {
+    id: "project:not-a-doctor",
+    title: "CardioVanta can't replace a doctor",
+    text: "No. CardioVanta is a study project. It cannot diagnose you, and it is not clinically validated. If you feel unwell, see a doctor. For chest pain, breathlessness or fainting, call your local emergency number.",
+    also: "can this website replace a doctor instead of diagnosis",
+    sources: [PLAN],
+    href: "/about",
+  },
+];
+
+export const buildPassages = (): Passage[] => [...topics(), ...inputs(), ...parts(), ...project, ...basics];

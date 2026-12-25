@@ -1,16 +1,28 @@
 /** The conversation. It lives in memory only: closing or reloading the page forgets it. */
 import PASSAGES from "../../content/assistant-passages.json";
 import { STRUCTURES } from "../../app/explorer/unified/content";
+import { askLibrary, type Found } from "../../lib/library";
 import type { Passage } from "./engine/passages";
 import { makeSearch } from "./engine/search";
 import { understand } from "./engine/understand";
 import { run } from "./run";
 
+/** A passage quoted from the library. */
+export interface Quote {
+  origin: string;
+  text: string;
+  sources: Passage["sources"];
+  href?: { to: string; label: string };
+}
 export interface Message {
   from: "visitor" | "assistant";
   text: string;
+  /** What the text is from, when it is quoted from the full library. */
+  origin?: string;
   sources?: Passage["sources"];
   href?: { to: string; label: string };
+  /** Other passages that match, best first. */
+  more?: Quote[];
   urgent?: boolean;
 }
 
@@ -32,11 +44,31 @@ const EMERGENCY = "If this is happening now, call your local emergency number st
 const PERSONAL = "I can't answer that about you. I'm a study guide, and I can't diagnose or advise on treatment. A doctor who knows you can. I can explain what a test or a measurement is.";
 const NOTHING = "I don't have a source for that, so I won't guess. I can explain the heart, the 13 measurements, the two estimates and the ECG model.";
 
+function quote(f: Found): Quote {
+  const ours = !/^https?:/.test(f.link);
+  const name = [f.title, f.heading].filter(Boolean).join(": ");
+  const origin = f.level === 2 ? `Research paper (${f.kind}), written for doctors` : ours && !name.includes("CardioVanta") ? `CardioVanta: ${name}` : name;
+  const about = [f.level === 2 && f.published.slice(0, 4), f.level === 2 && f.licence].filter(Boolean).join(", ");
+  const maker = f.link.startsWith("https://medlineplus.gov/") ? "MedlinePlus: " : "";
+  return {
+    origin,
+    text: f.text,
+    sources: ours ? f.cites : f.cites.length ? f.cites : [{ title: `${maker}${f.title}${about ? ` (${about})` : ""}`, url: f.link }],
+    href: ours && f.link ? { to: f.link, label: "Read more" } : undefined,
+  };
+}
+
 async function answer(question: string): Promise<Omit<Message, "from">> {
   const understood = understand(question, STRUCTURES);
   if (understood.kind === "emergency") return { text: EMERGENCY, urgent: true };
   if (understood.kind === "personal") return { text: PERSONAL };
   if (understood.kind === "action") return run(understood.command, STRUCTURES).then(({ text, href }) => ({ text, href }));
+  const found = await askLibrary(question);
+  if (found) {
+    if (!found.length) return { text: NOTHING };
+    const [first, ...more] = found.map(quote);
+    return { ...first, more };
+  }
   const best = search(question)[0]?.passage;
   if (!best) return { text: NOTHING };
   return { text: best.text, sources: best.sources, href: best.href ? { to: best.href, label: "Read more" } : undefined };

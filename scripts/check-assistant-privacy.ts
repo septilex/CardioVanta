@@ -3,20 +3,21 @@
  * node scripts/check-assistant-privacy.ts (Node 22.18+ runs it as is). Two features are checked. Each may import only
  * the modules listed for it (so no Assessment form state, results or prediction code). heart-assistant may read no
  * field and no page text. heart-chat may read its own question box and work the invented cases of Case Studio.
- * Neither may make a network request, so a question never leaves the browser.
+ * Neither may make a network request itself. heart-chat may ask src/lib/library.ts, whose one address must stay
+ * /library-api (the library on the same computer), and which must stay off unless next.config.ts was given that library.
  */
 import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const src = new URL("../src/", import.meta.url);
 
-const PACKAGES = new Set(["react", "next/link", "next/navigation", "next/dynamic", "lucide-react"]);
+const PACKAGES = new Set(["react", "next/image", "next/link", "next/navigation", "next/dynamic", "lucide-react"]);
 /** Outside the feature, from src/: written content and a constant, nothing that holds a visitor's data. */
 const MODULES = new Set(["content/knowledge/hub", "app/explorer/unified/facts", "lib/motion", "features/heart-chat/Chat"]);
 /** The question box: written content, code labels, and the invented cases. Still nothing from the Assessment's state. */
 const CHAT_MODULES = new Set([
   "app/explorer/unified/content", "app/explorer/unified/facts", "app/assessment/studio/fields", "content/assistant-passages.json", "content/cases", "content/ecg", "content/knowledge",
-  "content/knowledge/hub", "content/knowledge/sources", "content/knowledge/types", "lib/assessmentValidation", "lib/caseRecord", "lib/explorer/lvWalls", "lib/heartStage", "types/generated-features",
+  "content/knowledge/hub", "content/knowledge/sources", "content/knowledge/types", "lib/assessmentValidation", "lib/caseRecord", "lib/explorer/lvWalls", "lib/heartStage", "lib/library", "types/generated-features",
 ]);
 
 const IMPORT = /(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)(["'`])([^"'`\s]+)\1/g;
@@ -58,8 +59,14 @@ if (files.length === 0) problems.push(`no files found in ${fileURLToPath(feature
 count += files.length;
 }
 
+const library = readFileSync(new URL("lib/library.ts", src), "utf8");
+const requests = library.match(/\bfetch\([^,)]*/g) ?? [];
+if (requests.length !== 1 || !requests[0].startsWith("fetch(`/library-api/")) problems.push("lib/library.ts: may only call /library-api");
+if (!library.includes("if (!ON) return null;") || !library.includes('process.env.LIBRARY_ON === "1"')) problems.push("lib/library.ts: must stay off without the local library");
+if (!readFileSync(new URL("../next.config.ts", src), "utf8").includes('process.env.NODE_ENV === "development" ? "http://127.0.0.1:8010" : ""')) problems.push("next.config.ts: the library may only default to this computer, and only in development");
+
 if (problems.length) {
   console.error(problems.join("\n"));
   process.exit(1);
 }
-console.log(`${count} files checked: the assistant imports no Assessment answers or results, reads only its own question box, and sends no question anywhere.`);
+console.log(`${count} files checked: the assistant imports no Assessment answers or results, reads only its own question box, and sends a question to nothing but the library on the same computer (off on the public site).`);

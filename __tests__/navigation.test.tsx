@@ -19,6 +19,7 @@ jest.mock('next/navigation', () => ({
 
 const SECTIONS = [
   'Case Studio',
+  'Heart Assistant',
   'Cardiovascular Assessment',
   '3D Heart Explorer',
   'Heart Health Knowledge Centre',

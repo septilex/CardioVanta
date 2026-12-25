@@ -13,6 +13,9 @@ jest.mock('../src/lib/api', () => ({
   predict: (...a: unknown[]) => mockAfter(...a),
 }));
 
+const mockLibrary = jest.fn();
+jest.mock('../src/lib/library', () => ({ askLibrary: (q: string) => mockLibrary(q), libraryStatus: async () => null }));
+
 import PASSAGES from '../src/content/assistant-passages.json';
 import ECG_TEST from '../experiments/results/ecg_infarct_test.json';
 import LOCO from '../experiments/results/before_scans_loco.json';
@@ -38,6 +41,7 @@ const passage = (id: string) => PASSAGES.find((p) => p.id === id)!;
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockLibrary.mockResolvedValue(null); // no library on this computer, as on the public site
   mockBefore.mockImplementation(async (v: { trestbps: number }) => ({ probability: v.trestbps / 200, contributions: pushes(BEFORE_FIELDS), outside_development_range: [], model: 'm' }));
   mockAfter.mockResolvedValue({ prediction: { probability: 0.39 }, development_range_warning: { features: [] }, explanation: { contributions: pushes(FEATURE_ORDER) } });
   heartStage.current = stage;
@@ -132,6 +136,33 @@ describe('answers', () => {
     for (const wall of ['inferior', 'front_septal', 'lateral'] as const) expect(passage('project:ecg-score').text).toContain(r[wall].roc_auc.toFixed(2));
     expect(Math.round(r.lateral.precision * 10)).toBe(2);
     for (const place of ['hungary', 'long_beach'] as const) expect(passage('project:cad-score').text).toContain(LOCO.restecg_corrected[place].roc_auc.toFixed(2));
+  });
+});
+
+describe('with the full library on this computer', () => {
+  const page = { level: 1, kind: 'health page', title: 'Heart Attack', published: 'September 10, 2026', licence: 'US public domain', link: 'https://medlineplus.gov/heartattack.html', heading: 'What is a heart attack?', text: 'Blood flow is blocked.', cites: [] };
+  const paper = { ...page, level: 2, kind: 'review', title: 'A review', published: '2024-01-02', licence: 'CC BY', link: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC1/', heading: 'Results', text: 'Detail for doctors.' };
+  test('the best passage is quoted with its source, and papers are marked', async () => {
+    mockLibrary.mockResolvedValue([page, paper]);
+    const reply = await say('what is a heart attack');
+    expect([reply.text, reply.origin]).toEqual([page.text, 'Heart Attack: What is a heart attack?']);
+    expect(reply.sources).toEqual([{ title: 'MedlinePlus: Heart Attack', url: page.link }]);
+    expect(reply.more![0].origin).toBe('Research paper (review), written for doctors');
+    expect(reply.more![0].sources[0].title).toBe('A review (2024, CC BY)');
+  });
+  test('a US page that says 911 gets a note for everyone else', async () => {
+    mockLibrary.mockResolvedValue([{ ...page, text: 'Call 911.' }]);
+    render(<Chat link={(href, label) => <a href={href}>{label}</a>} />);
+    await say('what is a heart attack');
+    expect(screen.getByText(/call your local emergency number/)).toBeInTheDocument();
+  });
+  test('nothing found means no answer, and no second try with a weaker search', async () => {
+    mockLibrary.mockResolvedValue([]);
+    expect((await say('what is a reversible defect')).text).toMatch(/^I don't have a source for that/);
+  });
+  test('emergencies, personal questions and actions are never sent to it', async () => {
+    for (const q of ['I have chest pain right now', 'Do I have heart disease?', 'show the left ventricle']) await say(q);
+    expect(mockLibrary).not.toHaveBeenCalled();
   });
 });
 
