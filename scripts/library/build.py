@@ -8,6 +8,7 @@ because a number cut loose from its table can mislead.
 """
 import csv
 import html
+import json
 import re
 import sqlite3
 import sys
@@ -121,19 +122,21 @@ def page(source):
 
 
 def documents():
-    """(level, kind, title, topic, published, licence, link, parts); level 1 is plain English, 2 is written for doctors."""
+    """(level, kind, title, topic, published, licence, link, parts, cites); level 1 is plain English, 2 is written for doctors."""
     reference = rows("reference.csv")
     with zipfile.ZipFile(DATA / "medlineplus" / "topics.zip") as z:
         topics = {t.get("url"): t.findtext("full-summary") for t in ET.fromstring(z.read(next(n for n in z.namelist() if n.endswith(".xml")))).iter("health-topic")}
     for r in reference:
         if r["kind"] == "Health topic":
-            yield 1, "health page", r["title"], r["topic"], r["updated"], r["licence"], r["link"], page(topics[r["link"]])
+            yield 1, "health page", r["title"], r["topic"], r["updated"], r["licence"], r["link"], page(topics[r["link"]]), []
         elif r["kind"] == "Medical test":
             raw = (DATA / "medlineplus" / "tests" / (r["link"].rstrip("/").rsplit("/", 1)[1] + ".html")).read_text(encoding="utf-8")
             blocks = "".join(re.findall(r'(?s)<section>\s*<div class="mp-content">(.*?)</div>\s*</section>', raw))
-            yield 1, "health page", r["title"], r["topic"], r["updated"], r["licence"], r["link"], page(blocks)
+            yield 1, "health page", r["title"], r["topic"], r["updated"], r["licence"], r["link"], page(blocks), []
     for r in rows("papers.csv"):
-        yield 2, r["kind"], r["title"], r["topic"], r["published"], r["licence"], r["link"], paper(r)
+        yield 2, r["kind"], r["title"], r["topic"], r["published"], r["licence"], r["link"], paper(r), []
+    for p in json.loads((ROOT / "src" / "content" / "assistant-passages.json").read_text(encoding="utf-8")):
+        yield 1, "CardioVanta page", p["title"], "Our pages", "", "Our own writing", p.get("href", ""), [("", [p["text"]])], p["sources"]
 
 
 def terms():
@@ -153,16 +156,16 @@ def build():
     part.unlink(missing_ok=True)
     db = sqlite3.connect(part)
     db.executescript("""
-        create table source(id integer primary key, level int, kind text, title text, topic text, published text, licence text, link text);
+        create table source(id integer primary key, level int, kind text, title text, topic text, published text, licence text, link text, cites text);
         create table passage(id integer primary key, source int, heading text, text text, method int);
         create table term(name text, others text, meaning text);
         create virtual table words using fts5(title, heading, text, content='', tokenize='porter unicode61');""")
     n, seen = 0, set()
-    for level, kind, title, topic, published, licence, link, parts in documents():
-        sid = db.execute("insert into source(level,kind,title,topic,published,licence,link) values(?,?,?,?,?,?,?)", (level, kind, title, topic, published, licence, link)).lastrowid
+    for level, kind, title, topic, published, licence, link, parts, cites in documents():
+        sid = db.execute("insert into source(level,kind,title,topic,published,licence,link,cites) values(?,?,?,?,?,?,?,?)", (level, kind, title, topic, published, licence, link, json.dumps(cites))).lastrowid
         for heading, paragraphs in parts:
             for text in pack(paragraphs):
-                if len(text.split()) < (SHORT if level == 2 else 12) or text in seen:
+                if kind != "CardioVanta page" and (len(text.split()) < (SHORT if level == 2 else 12) or text in seen):
                     continue
                 seen.add(text)
                 n += 1

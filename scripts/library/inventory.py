@@ -156,6 +156,8 @@ TITLE = {
     "Rehabilitation, women and different groups": r"cardiac rehab|(women|sex|gender|female|disparit|ethnic|racial|inequal|socioeconomic).*(cardi|heart|coronar|vascul|myocard)|(cardi|heart|coronar|vascul|myocard).*(women|sex|gender|female|disparit|ethnic|racial|inequal|socioeconomic|rehab)",
 }
 # Not about people's hearts, or not finished work.
+# Taken out by hand after reading. PMC3923584: its author's own theory of the ECG, not the standard explanation.
+REMOVED = {"PMC3923584"}
 UNWANTED = re.compile(r"\b(mice|mouse|murine|rats?|zebrafish|porcine|bovine|canine|swine|pigs?|protocol|rationale and design|study design|corrigendum|erratum|retract\w*|covid\S*|microrna\w*|lncrna\w*)\b", re.I)
 KIND = {
     "review": ('review[pt] NOT (systematic review[pt] OR meta-analysis[pt])', 300),
@@ -217,7 +219,7 @@ def find():
 
 def ranked(row, info):
     fits = re.compile(TITLE[row["subject"]], re.I)
-    papers = [(i, p) for i, p in enumerate(row["pmids"]) if info.get(p, {}).get("pmcid") and fits.search(info[p]["title"]) and not UNWANTED.search(info[p]["title"])]
+    papers = [(i, p) for i, p in enumerate(row["pmids"]) if info.get(p, {}).get("pmcid") and info[p]["pmcid"] not in REMOVED and fits.search(info[p]["title"]) and not UNWANTED.search(info[p]["title"])]
     year = lambda p: int(info[p]["date"][:4])
     per_year = {p: info[p]["cited"] / max(1, THIS_YEAR + 1 - year(p)) for _, p in papers}
     order = {p: n / max(1, len(papers) - 1) for n, p in enumerate(sorted(per_year, key=per_year.get))}
