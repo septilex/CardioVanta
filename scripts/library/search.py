@@ -7,12 +7,14 @@
 Needs numpy, onnx, onnxruntime, torch and tokenizers==0.23.3, and the model BAAI/bge-small-en-v1.5
 (MIT; revision 5c38ec7c405ec4b44b94cc5a9bb96e735b38267a) as data/library/model/model.onnx and tokenizer.json.
 """
+import difflib
 import hashlib
 import json
 import re
 import sqlite3
 import sys
 import time
+from collections import Counter
 from pathlib import Path
 
 import numpy as np
@@ -24,6 +26,8 @@ MODEL_SHA = "828e1496d7fabb79cfa4dcd84fa38625c0d3d21da474a00f08db0f559940cf35"
 # 0.54 and 0.60. To be checked with the questions other people write.
 WEAKEST = {1: 0.60, 2: 0.65}
 WORDS = 0.3  # how much the exact-word list counts beside the meaning list
+OURS = {"cardiovanta", "website", "site", "app", "project", "assistant"}  # names for this project, not medical words
+RARE, SURE = 8, 0.75  # a word in fewer plain-English passages than RARE must be in the passage, unless the match is SURE
 PREFIX = "Represent this sentence for searching relevant passages: "  # the model expects this before a question
 STOP = set("a an and are as at be by can could did do does for from had has have how i if in into is it its me my of on or our should so tell than that the their them there these they this to was we were what when where which who why will with would you your about explain mean means happen happens get gets".split())
 
@@ -89,7 +93,7 @@ class GraphicsCard:
 
 
 def passages(db):
-    return db.execute("select p.id, s.title || '. ' || p.heading || '. ' || p.text from passage p join source s on s.id=p.source order by p.id").fetchall()
+    return db.execute("select p.id, s.title || '. ' || p.heading || '. ' || case p.also when '' then '' else p.also || '. ' end || p.text from passage p join source s on s.id=p.source order by p.id").fetchall()
 
 
 def stamp(rows):
@@ -136,6 +140,30 @@ class Library:
         facts = self.db.execute("select s.level, p.method from passage p join source s on s.id=p.source order by p.id").fetchall()
         self.level = np.array([0 if method else level for level, method in facts])
 
+        self.known, self.simple = Counter(), Counter()
+        for level, text in self.db.execute("select s.level, s.title||' '||p.heading||' '||p.also||' '||p.text from passage p join source s on s.id=p.source"):
+            words = set(re.findall(r"[a-z0-9]+", text.lower()))
+            self.known.update(words)
+            if level == 1:
+                self.simple.update(words)
+        self.spellings = [w for w in self.simple if len(w) > 2 and w.isalpha()]
+
+    def spelled(self, question):
+        """The question with words the library hardly knows changed to the nearest plain-English word."""
+        def fix(m):
+            w = m[0].lower()
+            if len(w) < 3 or w in self.simple or self.known[w] >= 20:
+                return m[0]
+            near = [n for n in difflib.get_close_matches(w, self.spellings, 5, 0.8) if n[0] == w[0]]
+            return max(near, key=lambda n: (round(difflib.SequenceMatcher(None, w, n).ratio(), 1), self.simple[n])) if near else m[0]
+        return re.sub(r"[A-Za-z]+", fix, question)
+
+    def rare(self, question):
+        """Words that say what the question is about and that few plain-English passages use."""
+        words = {w for w in re.findall(r"[a-z0-9]+", question.lower()) if w not in STOP | OURS}
+        stem = lambda w: re.sub(r"(ings?|ed|er|es|s|e)$", "", w) if len(w) > 4 else w
+        return {stem(w) for w in words if sum(n for k, n in self.simple.items() if stem(k) == stem(w)) < RARE}
+
     def by_words(self, question, level, n):
         wanted = [w for w in re.findall(r"[a-z0-9]+", question.lower()) if w not in STOP]
         if not wanted:
@@ -149,6 +177,8 @@ class Library:
 
     def find(self, question, k=3, way="both"):
         """k plain-English passages, then k from papers; at most two from one source."""
+        question = self.spelled(question)
+        rare = self.rare(question)
         scores = self.vectors @ self.model([PREFIX + question])[0]
         found = []
         for level in (1, 2):
@@ -161,7 +191,10 @@ class Library:
             for i in sorted(points, key=lambda i: -points[i]):
                 if scores[i - 1] < WEAKEST[level]:
                     continue
-                row = self.db.execute("select s.level,s.kind,s.title,s.published,s.licence,s.link,p.heading,p.text,s.cites from passage p join source s on s.id=p.source where p.id=?", (i,)).fetchone()
+                row = self.db.execute("select s.level,s.kind,s.title,s.published,s.licence,s.link,p.heading,p.text,s.cites,p.also from passage p join source s on s.id=p.source where p.id=?", (i,)).fetchone()
+                has = f"{row[2]} {row[6]} {row[7]} {row[9]}".lower()
+                if scores[i - 1] < SURE and not all(re.search(rf"\b{w}", has) for w in rare):
+                    continue
                 if used.get(row[5] or row[2], 0) < 2:
                     used[row[5] or row[2]] = used.get(row[5] or row[2], 0) + 1
                     found.append(dict(zip(("level", "kind", "title", "published", "licence", "link", "heading", "text", "cites"), (*row[:8], json.loads(row[8]))), match=round(float(scores[i - 1]), 3)))

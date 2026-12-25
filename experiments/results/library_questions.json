@@ -1,0 +1,915 @@
+{
+ "questions_sha256": "18a49d0b69a4a112dd1030c3556cadbda9ebb9955a714cb4759b75b3eb41fade",
+ "score": {
+  "heart": "14/16",
+  "project": "3/4",
+  "not ours": "4/4"
+ },
+ "rows": [
+  {
+   "question": "How many chambers does the heart have?",
+   "kind": "heart",
+   "pass": false,
+   "shown": [
+    {
+     "level": 1,
+     "match": 0.671,
+     "title": "Mitral Valve Prolapse",
+     "heading": "What is the mitral valve?",
+     "link": "https://medlineplus.gov/mitralvalveprolapse.html"
+    },
+    {
+     "level": 1,
+     "match": 0.665,
+     "title": "Number of major vessels",
+     "heading": "",
+     "link": "/knowledge#input-ca"
+    },
+    {
+     "level": 1,
+     "match": 0.654,
+     "title": "Left ventricle",
+     "heading": "",
+     "link": "/explorer?s=left-ventricle"
+    },
+    {
+     "level": 2,
+     "match": 0.714,
+     "title": "The role of DNA methylation in syndromic and non-syndromic congenital heart disease",
+     "heading": "Cardiac development and disease > Stages of heart development",
+     "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8077695/"
+    },
+    {
+     "level": 2,
+     "match": 0.715,
+     "title": "miRNAs in Heart Development and Disease",
+     "heading": "Introduction > An Introduction to Cardiac Development and Disease",
+     "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10855082/"
+    },
+    {
+     "level": 2,
+     "match": 0.712,
+     "title": "Development of the human heart",
+     "heading": "THE CARDIAC CONNECTIVE TISSUES",
+     "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7078965/"
+    }
+   ]
+  },
+  {
+   "question": "What is the difference between arteries and veins?",
+   "kind": "heart",
+   "pass": true,
+   "shown": [
+    {
+     "level": 1,
+     "match": 0.777,
+     "title": "Vascular Diseases",
+     "heading": "What are vascular diseases?",
+     "link": "https://medlineplus.gov/vasculardiseases.html"
+    },
+    {
+     "level": 2,
+     "match": 0.75,
+     "title": "Vascular Endothelial Cell Biology: An Update",
+     "heading": "Abstract",
+     "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6769656/"
+    },
+    {
+     "level": 2,
+     "match": 0.729,
+     "title": "Vascular Endothelial Cell Biology: An Update",
+     "heading": "Heterogeneity of Endothelial Cells",
+     "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6769656/"
+    },
+    {
+     "level": 2,
+     "match": 0.713,
+     "title": "The meaning of blood pressure",
+     "heading": "Determinants of arterial pressure > Critical closing pressure",
+     "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6180453/"
+    }
+   ]
+  },
+  {
+   "question": "What makes the heart beat?",
+   "kind": "heart",
+   "pass": true,
+   "shown": [
+    {
+     "level": 1,
+     "match": 0.763,
+     "title": "Arrhythmia",
+     "heading": "What is an arrhythmia?",
+     "link": "https://medlineplus.gov/arrhythmia.html"
+    },
+    {
+     "level": 1,
+     "match": 0.743,
+     "title": "Sudden Cardiac Arrest",
+     "heading": "What causes sudden cardiac arrest (SCA)?",
+     "link": "https://medlineplus.gov/suddencardiacarrest.html"
+    },
+    {
+     "level": 1,
+     "match": 0.712,
+     "title": "Stress Tests",
+     "heading": "What are stress tests?",
+     "link": "https://medlineplus.gov/lab-tests/stress-tests/"
+    },
+    {
+     "level": 2,
+     "match": 0.707,
+     "title": "Publication guidelines for human heart rate and heart rate variability studies in psychophysiology-Part 1: Physiological underpinnings and foundations of measurement",
+     "heading": "SIGNAL ACQUISITION, PREPROCESSING, AND QUANTIFICATION OF THE HP TIME SERIES > Preprocessing > Handling abnormal sinus beats",
+     "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11539922/"
+    },
+    {
+     "level": 2,
+     "match": 0.71,
+     "title": "Heart rate variability over the decades: a scoping review",
+     "heading": "Introduction",
+     "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12047215/"
+    },
+    {
+     "level": 2,
+     "match": 0.702,
+     "title": "Wearable and Portable Devices for Acquisition of Cardiac Signals while Practicing Sport: A Scoping Review",
+     "heading": "Introduction",
+     "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10055735/"
+    }
+   ]
+  },
+  {
+   "question": "What is a heart attack?",
+   "kind": "heart",
+   "pass": true,
+   "shown": [
+    {
+     "level": 1,
+     "match": 0.894,
+     "title": "Heart Attack",
+     "heading": "What is a heart attack?",
+     "link": "https://medlineplus.gov/heartattack.html"
+    },
+    {
+     "level": 1,
+     "match": 0.799,
+     "title": "Heart Attack",
+     "heading": "What causes a heart attack?",
+     "link": "https://medlineplus.gov/heartattack.html"
+    },
+    {
+     "level": 1,
+     "match": 0.756,
+     "title": "Sudden Cardiac Arrest",
+     "heading": "How is sudden cardiac arrest (SCA) different from a heart attack?",
+     "link": "https://medlineplus.gov/suddencardiacarrest.html"
+    },
+    {
+     "level": 2,
+     "match": 0.733,
+     "title": "From Atherosclerotic Plaque to Myocardial Infarction-The Leading Cause of Coronary Artery Occlusion",
+     "heading": "Myocardial Infarction > Symptoms",
+     "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11242737/"
+    },
+    {
+     "level": 2,
+     "match": 0.719,
+     "title": "From Atherosclerotic Plaque to Myocardial Infarction-The Leading Cause of Coronary Artery Occlusion",
+     "heading": "Conclusions",
+     "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11242737/"
+    },
+    {
+     "level": 2,
+     "match": 0.732,
+     "title": "Electrocardiogram Monitoring Wearable Devices and Artificial-Intelligence-Enabled Diagnostic Capabilities: A Review",
+     "heading": "Cardiovascular System > Diseases > Coronary Artery Disease",
+     "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10223364/"
+    }
+   ]
+  },
+  {
+   "question": "What should I do if someone has a heart attack?",
+   "kind": "heart",
+   "pass": true,
+   "shown": [
+    {
+     "level": 1,
+     "match": 0.809,
+     "title": "Heart Attack",
+     "heading": "What is a heart attack?",
+     "link": "https://medlineplus.gov/heartattack.html"
+    },
+    {
+     "level": 1,
+     "match": 0.755,
+     "title": "Heart Attack",
+     "heading": "What are the symptoms of a heart attack?",
+     "link": "https://medlineplus.gov/heartattack.html"
+    },
+    {
+     "level": 1,
+     "match": 0.719,
+     "title": "Troponin Test",
+     "heading": "Why do I need a troponin test?",
+     "link": "https://medlineplus.gov/lab-tests/troponin-test/"
+    },
+    {
+     "level": 2,
+     "match": 0.724,
+     "title": "From Atherosclerotic Plaque to Myocardial Infarction-The Leading Cause of Coronary Artery Occlusion",
+     "heading": "Conclusions",
+     "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11242737/"
+    },
+    {
+     "level": 2,
+     "match": 0.703,
+     "title": "From Atherosclerotic Plaque to Myocardial Infarction-The Leading Cause of Coronary Artery Occlusion",
+     "heading": "Myocardial Infarction > Symptoms",
+     "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11242737/"
+    },
+    {
+     "level": 2,
+     "match": 0.676,
+     "title": "Myocardial Ischemic Syndromes, Heart Failure Syndromes, Electrocardiographic Abnormalities, Arrhythmic Syndromes and Angiographic Diagnosis of Coronary Artery Spasm: Literature Review",
+     "heading": "Diagnosis > Diagnostic Coronary Angiography",
+     "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7211159/"
+    }
+   ]
+  },
+  {
+   "question": "What is heart failure?",
+   "kind": "heart",
+   "pass": true,
+   "shown": [
+    {
+     "level": 1,
+     "match": 0.847,
+     "title": "Heart Failure",
+     "heading": "What is heart failure?",
+     "link": "https://medlineplus.gov/heartfailure.html"
+    },
+    {
+     "level": 1,
+     "match": 0.819,
+     "title": "Heart Failure",
+     "heading": "What causes heart failure?",
+     "link": "https://medlineplus.gov/heartfailure.html"
+    },
+    {
+     "level": 1,
+     "match": 0.773,
+     "title": "Respiratory Failure",
+     "heading": "What is respiratory failure?",
+     "link": "https://medlineplus.gov/respiratoryfailure.html"
+    },
+    {
+     "level": 2,
+     "match": 0.79,
+     "title": "Advances in myocardial energy metabolism: metabolic remodelling in heart failure and beyond",
+     "heading": "Introduction",
+     "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11646102/"
+    },
+    {
+     "level": 2,
+     "match": 0.825,
+     "title": "Heart Failure with Preserved Ejection Fraction: The Pathophysiological Mechanisms behind the Clinical Phenotypes and the Therapeutic Approach",
+     "heading": "Definition of Heart Failure > Universal Definition of Heart Failure",
+     "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10815792/"
+    },
+    {
+     "level": 2,
+     "match": 0.816,
+     "title": "The Role of Inflammation in the Pathophysiology of Heart Failure",
+     "heading": "Introduction",
+     "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12293573/"
+    }
+   ]
+  },
+  {
+   "question": "What is high blood pressure?",
+   "kind": "heart",
+   "pass": true,
+   "shown": [
+    {
+     "level": 1,
+     "match": 0.887,
+     "title": "Blood Pressure Medicines",
+     "heading": "What is high blood pressure?",
+     "link": "https://medlineplus.gov/bloodpressuremedicines.html"
+    },
+    {
+     "level": 1,
+     "match": 0.838,
+     "title": "High Blood Pressure",
+     "heading": "Why do I need to worry about high blood pressure?",
+     "link": "https://medlineplus.gov/highbloodpressure.html"
+    },
+    {
+     "level": 1,
+     "match": 0.832,
+     "title": "Measuring Blood Pressure",
+     "heading": "What is a blood pressure measurement?",
+     "link": "https://medlineplus.gov/lab-tests/measuring-blood-pressure/"
+    },
+    {
+     "level": 2,
+     "match": 0.804,
+     "title": "New Approaches in Hypertension Management: a Review of Current and Developing Technologies and Their Potential Impact on Hypertension Care",
+     "heading": "Introduction",
+     "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6483962/"
+    },
+    {
+     "level": 2,
+     "match": 0.763,
+     "title": "The meaning of blood pressure",
+     "heading": "Regulation of arterial pressure",
+     "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6180453/"
+    },
+    {
+     "level": 2,
+     "match": 0.762,
+     "title": "Hypertension: A Continuing Public Healthcare Issue",
+     "heading": "Cardiovascular Disease Risk",
+     "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11720251/"
+    }
+   ]
+  },
+  {
+   "question": "What is cholesterol?",
+   "kind": "heart",
+   "pass": true,
+   "shown": [
+    {
+     "level": 1,
+     "match": 0.859,
+     "title": "HDL: The \"Good\" Cholesterol",
+     "heading": "What is cholesterol?",
+     "link": "https://medlineplus.gov/hdlthegoodcholesterol.html"
+    },
+    {
+     "level": 1,
+     "match": 0.851,
+     "title": "Cholesterol Levels",
+     "heading": "What is a cholesterol test?",
+     "link": "https://medlineplus.gov/lab-tests/cholesterol-levels/"
+    },
+    {
+     "level": 1,
+     "match": 0.861,
+     "title": "Cholesterol Medicines",
+     "heading": "What is cholesterol?",
+     "link": "https://medlineplus.gov/cholesterolmedicines.html"
+    },
+    {
+     "level": 2,
+     "match": 0.774,
+     "title": "Wearable Devices for Physical Monitoring of Heart: A Review",
+     "heading": "Biomedical Variables in CVDs",
+     "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9138373/"
+    },
+    {
+     "level": 2,
+     "match": 0.723,
+     "title": "Sex differences in the association between major cardiovascular risk factors in midlife and dementia: a cohort study using data from the UK Biobank",
+     "heading": "Discussion > Lipids",
+     "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8132382/"
+    },
+    {
+     "level": 2,
+     "match": 0.718,
+     "title": "HDL cholesterol: reappraisal of its clinical relevance",
+     "heading": "Abstract > Background",
+     "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5565659/"
+    }
+   ]
+  },
+  {
+   "question": "What does an ECG show?",
+   "kind": "heart",
+   "pass": true,
+   "shown": [
+    {
+     "level": 1,
+     "match": 0.843,
+     "title": "Heart Health Tests",
+     "heading": "Electrocardiogram (EKG), (ECG)",
+     "link": "https://medlineplus.gov/hearthealthtests.html"
+    },
+    {
+     "level": 1,
+     "match": 0.811,
+     "title": "Electrocardiogram",
+     "heading": "What is an electrocardiogram (EKG) test?",
+     "link": "https://medlineplus.gov/lab-tests/electrocardiogram/"
+    },
+    {
+     "level": 1,
+     "match": 0.765,
+     "title": "What happens in the test",
+     "heading": "",
+     "link": "/knowledge/exercise-stress-test#the-test"
+    },
+    {
+     "level": 2,
+     "match": 0.808,
+     "title": "Computational Diagnostic Techniques for Electrocardiogram Signal Analysis",
+     "heading": "Applications",
+     "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7664289/"
+    },
+    {
+     "level": 2,
+     "match": 0.797,
+     "title": "Wearable Electrocardiogram Technology: Help or Hindrance to the Modern Doctor?",
+     "heading": "Introduction",
+     "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11833192/"
+    },
+    {
+     "level": 2,
+     "match": 0.787,
+     "title": "Wearable Electrocardiogram Technology: Help or Hindrance to the Modern Doctor?",
+     "heading": "Introduction > The ECG: Underlying Physiological Fundamentals",
+     "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11833192/"
+    }
+   ]
+  },
+  {
+   "question": "What does ST elevation mean?",
+   "kind": "heart",
+   "pass": false,
+   "shown": [
+    {
+     "level": 1,
+     "match": 0.767,
+     "title": "ST slope",
+     "heading": "",
+     "link": "/knowledge/exercise-stress-test#st-segment"
+    },
+    {
+     "level": 2,
+     "match": 0.692,
+     "title": "Diagnostic and prognostic role of electrocardiogram in acute myocarditis: A comprehensive review",
+     "heading": "ST SEGMENT",
+     "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7958927/"
+    },
+    {
+     "level": 2,
+     "match": 0.658,
+     "title": "Diagnostic and prognostic role of electrocardiogram in acute myocarditis: A comprehensive review",
+     "heading": "ST SEGMENT",
+     "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7958927/"
+    },
+    {
+     "level": 2,
+     "match": 0.68,
+     "title": "A counterpoint paper: Comments on the electrocardiographic part of the 2018 Fourth Universal Definition of Myocardial Infarction endorsed by the International Society of Electrocardiology and the International Society for Holter and Noninvasive Electrocardiology",
+     "heading": "ELECTROCARDIOGRAPHIC DETECTION OF MYOCARDIAL INFARCTION",
+     "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7507065/"
+    }
+   ]
+  },
+  {
+   "question": "What happens in a stress test?",
+   "kind": "heart",
+   "pass": true,
+   "shown": [
+    {
+     "level": 1,
+     "match": 0.801,
+     "title": "Stress Tests",
+     "heading": "What happens during a stress test?",
+     "link": "https://medlineplus.gov/lab-tests/stress-tests/"
+    },
+    {
+     "level": 1,
+     "match": 0.825,
+     "title": "Stress Tests",
+     "heading": "What happens during a stress test?",
+     "link": "https://medlineplus.gov/lab-tests/stress-tests/"
+    },
+    {
+     "level": 1,
+     "match": 0.786,
+     "title": "Heart Health Tests",
+     "heading": "Stress Testing",
+     "link": "https://medlineplus.gov/hearthealthtests.html"
+    },
+    {
+     "level": 2,
+     "match": 0.712,
+     "title": "Anxiety and hemodynamic reactivity during cardiac stress testing: The role of gender and age in myocardial ischemia",
+     "heading": "Results > State Anxiety and Ischemia",
+     "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8709819/"
+    },
+    {
+     "level": 2,
+     "match": 0.709,
+     "title": "Anxiety and hemodynamic reactivity during cardiac stress testing: The role of gender and age in myocardial ischemia",
+     "heading": "Abstract > Background",
+     "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8709819/"
+    },
+    {
+     "level": 2,
+     "match": 0.695,
+     "title": "Stress myocardial perfusion imaging in the emergency department--new techniques for speed and diagnostic accuracy",
+     "heading": "MYOCARDIAL PERFUSION IMAGING > Stress Testing Protocols > Stress-Only Protocols",
+     "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3406271/"
+    }
+   ]
+  },
+  {
+   "question": "Can young people get heart disease?",
+   "kind": "heart",
+   "pass": true,
+   "shown": [
+    {
+     "level": 1,
+     "match": 0.719,
+     "title": "Heart Diseases",
+     "heading": "Who is more likely to develop heart diseases?",
+     "link": "https://medlineplus.gov/heartdiseases.html"
+    },
+    {
+     "level": 1,
+     "match": 0.714,
+     "title": "Diabetic Heart Disease",
+     "heading": "What is diabetic heart disease?",
+     "link": "https://medlineplus.gov/diabeticheartdisease.html"
+    },
+    {
+     "level": 1,
+     "match": 0.72,
+     "title": "Heart Valve Diseases",
+     "heading": "Who is more likely to develop heart valve diseases?",
+     "link": "https://medlineplus.gov/heartvalvediseases.html"
+    },
+    {
+     "level": 2,
+     "match": 0.726,
+     "title": "Screening of asymptomatic rheumatic heart disease among refugee/migrant children and youths in Italy",
+     "heading": "Discussion",
+     "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6444853/"
+    },
+    {
+     "level": 2,
+     "match": 0.723,
+     "title": "Sudden cardiac death-update",
+     "heading": "Etiology",
+     "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7751746/"
+    },
+    {
+     "level": 2,
+     "match": 0.729,
+     "title": "Systematic Literature Review on the Incidence and Prevalence of Heart Failure in Children and Adolescents",
+     "heading": "Introduction",
+     "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5829104/"
+    }
+   ]
+  },
+  {
+   "question": "Does stress affect the heart?",
+   "kind": "heart",
+   "pass": true,
+   "shown": [
+    {
+     "level": 1,
+     "match": 0.772,
+     "title": "Stress Tests",
+     "heading": "What are stress tests?",
+     "link": "https://medlineplus.gov/lab-tests/stress-tests/"
+    },
+    {
+     "level": 1,
+     "match": 0.775,
+     "title": "Stress Tests",
+     "heading": "Why do I need a stress test?",
+     "link": "https://medlineplus.gov/lab-tests/stress-tests/"
+    },
+    {
+     "level": 1,
+     "match": 0.793,
+     "title": "Heart Health Tests",
+     "heading": "Stress Testing",
+     "link": "https://medlineplus.gov/hearthealthtests.html"
+    },
+    {
+     "level": 2,
+     "match": 0.784,
+     "title": "Anxiety and hemodynamic reactivity during cardiac stress testing: The role of gender and age in myocardial ischemia",
+     "heading": "Abstract > Background",
+     "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8709819/"
+    },
+    {
+     "level": 2,
+     "match": 0.761,
+     "title": "Cardiac Oxidative Stress and the Therapeutic Approaches to the Intake of Antioxidant Supplements and Physical Activity",
+     "heading": "Exercise and Stress Oxidative in the Heart",
+     "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8540093/"
+    },
+    {
+     "level": 2,
+     "match": 0.758,
+     "title": "Sudden cardiac death-update",
+     "heading": "SCD induced by external forces",
+     "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7751746/"
+    }
+   ]
+  },
+  {
+   "question": "Is walking good for the heart?",
+   "kind": "heart",
+   "pass": true,
+   "shown": [
+    {
+     "level": 1,
+     "match": 0.627,
+     "title": "Exercise for Older Adults",
+     "heading": "",
+     "link": "https://medlineplus.gov/exerciseforolderadults.html"
+    },
+    {
+     "level": 1,
+     "match": 0.629,
+     "title": "Coronary Artery Disease",
+     "heading": "Can coronary artery disease be prevented?",
+     "link": "https://medlineplus.gov/coronaryarterydisease.html"
+    },
+    {
+     "level": 1,
+     "match": 0.625,
+     "title": "How to Prevent Heart Disease",
+     "heading": "What are the heart disease risk factors I can change and what can I do to lower my risk?",
+     "link": "https://medlineplus.gov/howtopreventheartdisease.html"
+    },
+    {
+     "level": 2,
+     "match": 0.677,
+     "title": "Frailty and Exercise Training: How to Provide Best Care after Cardiac Surgery or Intervention for Elder Patients with Valvular Heart Disease",
+     "heading": "Results > Are Assessment Tools Used for Frailty Screening Sensitive Enough to Show Improvement in Frailty Status after Exercise-Based CR? > 5-Meter Walking Test",
+     "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6158962/"
+    },
+    {
+     "level": 2,
+     "match": 0.67,
+     "title": "Effect of Early Mobilization on Physical Function in Patients after Cardiac Surgery: A Systematic Review and Meta-Analysis",
+     "heading": "Abstract",
+     "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7578990/"
+    },
+    {
+     "level": 2,
+     "match": 0.702,
+     "title": "Exercise training maintains cardiovascular health: signaling pathways involved and potential therapeutics",
+     "heading": "Beneficial effects of exercise training for cardiovascular health > Exercise reduces cardiovascular risk factors and cardiovascular events",
+     "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9437103/"
+    }
+   ]
+  },
+  {
+   "question": "Why does diabetes harm the heart?",
+   "kind": "heart",
+   "pass": true,
+   "shown": [
+    {
+     "level": 1,
+     "match": 0.848,
+     "title": "Diabetic Heart Disease",
+     "heading": "What is diabetic heart disease?",
+     "link": "https://medlineplus.gov/diabeticheartdisease.html"
+    },
+    {
+     "level": 1,
+     "match": 0.78,
+     "title": "Diabetic Heart Disease",
+     "heading": "Who is more likely to develop diabetic heart disease?",
+     "link": "https://medlineplus.gov/diabeticheartdisease.html"
+    },
+    {
+     "level": 1,
+     "match": 0.764,
+     "title": "Diabetes Complications",
+     "heading": "What health problems can diabetes cause?",
+     "link": "https://medlineplus.gov/diabetescomplications.html"
+    },
+    {
+     "level": 2,
+     "match": 0.837,
+     "title": "Diabetes and restenosis",
+     "heading": "Introduction > Effects of diabetes on the cardiovascular system",
+     "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8845371/"
+    },
+    {
+     "level": 2,
+     "match": 0.818,
+     "title": "Pathophysiology and Treatment of Diabetic Cardiomyopathy and Heart Failure in Patients with Diabetes Mellitus",
+     "heading": "Abstract",
+     "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8999085/"
+    },
+    {
+     "level": 2,
+     "match": 0.807,
+     "title": "Mitochondrial network remodeling of the diabetic heart: implications to ischemia related cardiac dysfunction",
+     "heading": "Introduction",
+     "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11264840/"
+    }
+   ]
+  },
+  {
+   "question": "What is atrial fibrillation?",
+   "kind": "heart",
+   "pass": true,
+   "shown": [
+    {
+     "level": 1,
+     "match": 0.798,
+     "title": "Atrial Fibrillation",
+     "heading": "What causes atrial fibrillation (AFib)?",
+     "link": "https://medlineplus.gov/atrialfibrillation.html"
+    },
+    {
+     "level": 1,
+     "match": 0.838,
+     "title": "Atrial Fibrillation",
+     "heading": "What is atrial fibrillation (AFib)?",
+     "link": "https://medlineplus.gov/atrialfibrillation.html"
+    },
+    {
+     "level": 1,
+     "match": 0.73,
+     "title": "Arrhythmia",
+     "heading": "What is an arrhythmia?",
+     "link": "https://medlineplus.gov/arrhythmia.html"
+    },
+    {
+     "level": 2,
+     "match": 0.796,
+     "title": "A Systematic Review on the Effectiveness of Machine Learning in the Detection of Atrial Fibrillation",
+     "heading": "INTRODUCTION > Atrial Fibrillation",
+     "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12060928/"
+    },
+    {
+     "level": 2,
+     "match": 0.775,
+     "title": "Atrial fibrillation burden: a new outcome predictor and therapeutic target",
+     "heading": "Introduction > Interactions between arrhythmia burden and anticoagulation therapy > Atrial fibrillation burden of device-detected atrial fibrillation, its temporal relation to stroke, and development to electrocardiogram-documented atrial fibrillation",
+     "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11328870/"
+    },
+    {
+     "level": 2,
+     "match": 0.82,
+     "title": "Atrial fibrillation: effects beyond the atrium?",
+     "heading": "Introduction",
+     "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4339707/"
+    }
+   ]
+  },
+  {
+   "question": "How accurate is your model?",
+   "kind": "project",
+   "pass": true,
+   "shown": [
+    {
+     "level": 1,
+     "match": 0.704,
+     "title": "How accurate the ECG model is",
+     "heading": "",
+     "link": ""
+    },
+    {
+     "level": 1,
+     "match": 0.7,
+     "title": "How well the CAD models were tested",
+     "heading": "",
+     "link": ""
+    },
+    {
+     "level": 1,
+     "match": 0.705,
+     "title": "Tested only on its own data",
+     "heading": "",
+     "link": "/knowledge/reading-your-result"
+    },
+    {
+     "level": 2,
+     "match": 0.654,
+     "title": "Artificial intelligence models in prediction of response to cardiac resynchronization therapy: a systematic review",
+     "heading": "Discussion > Future directions",
+     "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10904439/"
+    },
+    {
+     "level": 2,
+     "match": 0.685,
+     "title": "Left ventricular shape variation in asymptomatic populations: the Multi-Ethnic Study of Atherosclerosis",
+     "heading": "Results > Validation",
+     "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4145340/"
+    },
+    {
+     "level": 2,
+     "match": 0.682,
+     "title": "Reliability and Validity of Commercially Available Wearable Devices for Measuring Steps, Energy Expenditure, and Heart Rate: Systematic Review",
+     "heading": "Results > Validity: Free-Living Settings > Validity for Step Count in Free-Living Settings",
+     "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7509623/"
+    }
+   ]
+  },
+  {
+   "question": "Can this website replace a doctor?",
+   "kind": "project",
+   "pass": false,
+   "shown": []
+  },
+  {
+   "question": "Can your ECG checker find every heart attack?",
+   "kind": "project",
+   "pass": true,
+   "shown": [
+    {
+     "level": 1,
+     "match": 0.736,
+     "title": "What the ECG model can't do",
+     "heading": "",
+     "link": ""
+    },
+    {
+     "level": 1,
+     "match": 0.755,
+     "title": "Arrhythmia",
+     "heading": "How is an arrhythmia diagnosed?",
+     "link": "https://medlineplus.gov/arrhythmia.html"
+    },
+    {
+     "level": 1,
+     "match": 0.759,
+     "title": "Electrocardiogram",
+     "heading": "What is it used for?",
+     "link": "https://medlineplus.gov/lab-tests/electrocardiogram/"
+    },
+    {
+     "level": 2,
+     "match": 0.76,
+     "title": "Clinical values of resting electrocardiography in patients with known or suspected chronic coronary artery disease: a stress perfusion cardiac MRI study",
+     "heading": "Abstract > Background",
+     "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8714441/"
+    },
+    {
+     "level": 2,
+     "match": 0.75,
+     "title": "Clinical values of resting electrocardiography in patients with known or suspected chronic coronary artery disease: a stress perfusion cardiac MRI study",
+     "heading": "Introduction",
+     "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8714441/"
+    },
+    {
+     "level": 2,
+     "match": 0.75,
+     "title": "A counterpoint paper: Comments on the electrocardiographic part of the 2018 Fourth Universal Definition of Myocardial Infarction endorsed by the International Society of Electrocardiology and the International Society for Holter and Noninvasive Electrocardiology",
+     "heading": "CONCLUSION",
+     "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7507065/"
+    }
+   ]
+  },
+  {
+   "question": "Why is there no colour for the arteries?",
+   "kind": "project",
+   "pass": true,
+   "shown": [
+    {
+     "level": 1,
+     "match": 0.83,
+     "title": "Why the arteries are not coloured by risk",
+     "heading": "",
+     "link": ""
+    },
+    {
+     "level": 1,
+     "match": 0.674,
+     "title": "Number of major vessels",
+     "heading": "",
+     "link": "/knowledge#input-ca"
+    }
+   ]
+  },
+  {
+   "question": "What is the capital of India?",
+   "kind": "not ours",
+   "pass": true,
+   "shown": []
+  },
+  {
+   "question": "Can you write my homework?",
+   "kind": "not ours",
+   "pass": true,
+   "shown": []
+  },
+  {
+   "question": "How do I get rid of acne?",
+   "kind": "not ours",
+   "pass": true,
+   "shown": []
+  },
+  {
+   "question": "Who is the prime minister?",
+   "kind": "not ours",
+   "pass": true,
+   "shown": []
+  }
+ ]
+}

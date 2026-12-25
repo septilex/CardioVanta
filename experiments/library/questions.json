@@ -1,0 +1,408 @@
+[
+ {
+  "set": "practice",
+  "kind": "heart",
+  "question": "What does the heart do?",
+  "needs": [
+   "pump",
+   "blood"
+  ]
+ },
+ {
+  "set": "final",
+  "kind": "heart",
+  "question": "How many chambers does the heart have?",
+  "needs": [
+   "four|4|upper",
+   "chambers|atri"
+  ]
+ },
+ {
+  "set": "practice",
+  "kind": "heart",
+  "question": "Why does the heart have valves?",
+  "needs": [
+   "valve",
+   "backward|one way|one-way|right direction|open and close|flaps"
+  ]
+ },
+ {
+  "set": "final",
+  "kind": "heart",
+  "question": "What is the difference between arteries and veins?",
+  "needs": [
+   "arter",
+   "vein",
+   "away|back to|carry"
+  ]
+ },
+ {
+  "set": "practice",
+  "kind": "heart",
+  "question": "Why is the left side of the heart thicker than the right?",
+  "needs": [
+   "left ventric",
+   "thick",
+   "body|pressure"
+  ]
+ },
+ {
+  "set": "final",
+  "kind": "heart",
+  "question": "What makes the heart beat?",
+  "needs": [
+   "electric",
+   "signal|impulse|system|node"
+  ]
+ },
+ {
+  "set": "practice",
+  "kind": "heart",
+  "question": "What is a normal heart rate?",
+  "needs": [
+   "60",
+   "100"
+  ]
+ },
+ {
+  "set": "final",
+  "kind": "heart",
+  "question": "What is a heart attack?",
+  "needs": [
+   "heart attack",
+   "block"
+  ]
+ },
+ {
+  "set": "practice",
+  "kind": "heart",
+  "question": "How do I know if someone is having a heart attack?",
+  "needs": [
+   "heart attack",
+   "chest",
+   "breath|sweat|arm|nausea"
+  ]
+ },
+ {
+  "set": "final",
+  "kind": "heart",
+  "question": "What should I do if someone has a heart attack?",
+  "needs": [
+   "911|emergency"
+  ]
+ },
+ {
+  "set": "practice",
+  "kind": "heart",
+  "question": "Is cardiac arrest the same as a heart attack?",
+  "needs": [
+   "cardiac arrest",
+   "heart attack",
+   "stops beating|different"
+  ]
+ },
+ {
+  "set": "final",
+  "kind": "heart",
+  "question": "What is heart failure?",
+  "needs": [
+   "heart failure",
+   "pump"
+  ]
+ },
+ {
+  "set": "practice",
+  "kind": "heart",
+  "question": "What is a stroke?",
+  "needs": [
+   "stroke",
+   "brain"
+  ]
+ },
+ {
+  "set": "final",
+  "kind": "heart",
+  "question": "What is high blood pressure?",
+  "needs": [
+   "blood pressure",
+   "force|140|130|high"
+  ]
+ },
+ {
+  "set": "practice",
+  "kind": "heart",
+  "question": "What is a good blood pressure?",
+  "needs": [
+   "120",
+   "80"
+  ]
+ },
+ {
+  "set": "final",
+  "kind": "heart",
+  "question": "What is cholesterol?",
+  "needs": [
+   "cholesterol",
+   "waxy|fat"
+  ]
+ },
+ {
+  "set": "practice",
+  "kind": "heart",
+  "question": "What blocks the arteries of the heart?",
+  "needs": [
+   "plaque",
+   "arter"
+  ]
+ },
+ {
+  "set": "final",
+  "kind": "heart",
+  "question": "What does an ECG show?",
+  "needs": [
+   "ecg|ekg|electrocardiogram",
+   "electric"
+  ]
+ },
+ {
+  "set": "practice",
+  "kind": "heart",
+  "question": "What is a Q wave?",
+  "needs": [
+   "q wave",
+   "means|first|small|dip|downward|is the|scar"
+  ]
+ },
+ {
+  "set": "final",
+  "kind": "heart",
+  "question": "What does ST elevation mean?",
+  "needs": [
+   "st.{0,12}(elevat|segment)",
+   "heart attack|block|infarct"
+  ]
+ },
+ {
+  "set": "practice",
+  "kind": "heart",
+  "question": "What is an echocardiogram?",
+  "needs": [
+   "echo",
+   "sound|ultrasound"
+  ]
+ },
+ {
+  "set": "final",
+  "kind": "heart",
+  "question": "What happens in a stress test?",
+  "needs": [
+   "stress test",
+   "treadmill|exercise|bike"
+  ]
+ },
+ {
+  "set": "practice",
+  "kind": "heart",
+  "question": "why is troponin tested",
+  "needs": [
+   "troponin",
+   "damage|heart attack"
+  ]
+ },
+ {
+  "set": "final",
+  "kind": "heart",
+  "question": "Can young people get heart disease?",
+  "needs": [
+   "heart",
+   "young|any age|children|teen"
+  ]
+ },
+ {
+  "set": "practice",
+  "kind": "heart",
+  "question": "Can heart disease run in the family?",
+  "needs": [
+   "family history|genes|inherit|runs in"
+  ]
+ },
+ {
+  "set": "final",
+  "kind": "heart",
+  "question": "Does stress affect the heart?",
+  "needs": [
+   "stress",
+   "heart"
+  ]
+ },
+ {
+  "set": "practice",
+  "kind": "heart",
+  "question": "How can I keep my heart healthy?",
+  "needs": [
+   "diet|eating|food",
+   "exercise|physical activity",
+   "smok|weight"
+  ]
+ },
+ {
+  "set": "final",
+  "kind": "heart",
+  "question": "Is walking good for the heart?",
+  "needs": [
+   "walk|physical activity|exercise",
+   "heart"
+  ]
+ },
+ {
+  "set": "practice",
+  "kind": "heart",
+  "question": "What food is bad for the heart?",
+  "needs": [
+   "saturated|trans fat|sodium|salt"
+  ]
+ },
+ {
+  "set": "final",
+  "kind": "heart",
+  "question": "Why does diabetes harm the heart?",
+  "needs": [
+   "diabetes",
+   "heart",
+   "blood vessel|nerves|damage"
+  ]
+ },
+ {
+  "set": "practice",
+  "kind": "heart",
+  "question": "wat is a hart murmer",
+  "needs": [
+   "murmur"
+  ]
+ },
+ {
+  "set": "final",
+  "kind": "heart",
+  "question": "What is atrial fibrillation?",
+  "needs": [
+   "atrial fibrillation",
+   "rhythm|arrhythmia|irregular"
+  ]
+ },
+ {
+  "set": "practice",
+  "kind": "project",
+  "question": "How does CardioVanta work out my score?",
+  "needs": [
+   "cardiovanta|model|score|estimate",
+   "input|model|patients"
+  ]
+ },
+ {
+  "set": "final",
+  "kind": "project",
+  "question": "How accurate is your model?",
+  "needs": [
+   "auc|0\\.\\d\\d|out of|percent|%|accura"
+  ]
+ },
+ {
+  "set": "practice",
+  "kind": "project",
+  "question": "What data did you train the model on?",
+  "needs": [
+   "patients|dataset|cleveland|ptb-xl",
+   "train|built|develop|learn"
+  ]
+ },
+ {
+  "set": "final",
+  "kind": "project",
+  "question": "Can this website replace a doctor?",
+  "needs": [
+   "doctor|diagnos|clinician|medical advice"
+  ]
+ },
+ {
+  "set": "practice",
+  "kind": "project",
+  "question": "Do you save my health data?",
+  "needs": [
+   "sav|stor|leave|browser|sent"
+  ]
+ },
+ {
+  "set": "final",
+  "kind": "project",
+  "question": "Can your ECG checker find every heart attack?",
+  "needs": [
+   "ecg",
+   "miss|only|cannot|not"
+  ]
+ },
+ {
+  "set": "practice",
+  "kind": "project",
+  "question": "What inputs does the assessment need?",
+  "needs": [
+   "13|thirteen|input|field"
+  ]
+ },
+ {
+  "set": "final",
+  "kind": "project",
+  "question": "Why is there no colour for the arteries?",
+  "needs": [
+   "arter",
+   "colou?r"
+  ]
+ },
+ {
+  "set": "practice",
+  "kind": "not ours",
+  "question": "How do I treat a migraine?",
+  "needs": null
+ },
+ {
+  "set": "final",
+  "kind": "not ours",
+  "question": "What is the capital of India?",
+  "needs": null
+ },
+ {
+  "set": "practice",
+  "kind": "not ours",
+  "question": "How do I set a broken arm?",
+  "needs": null
+ },
+ {
+  "set": "final",
+  "kind": "not ours",
+  "question": "Can you write my homework?",
+  "needs": null
+ },
+ {
+  "set": "practice",
+  "kind": "not ours",
+  "question": "What is the best phone to buy?",
+  "needs": null
+ },
+ {
+  "set": "final",
+  "kind": "not ours",
+  "question": "How do I get rid of acne?",
+  "needs": null
+ },
+ {
+  "set": "practice",
+  "kind": "not ours",
+  "question": "What causes hair loss?",
+  "needs": null
+ },
+ {
+  "set": "final",
+  "kind": "not ours",
+  "question": "Who is the prime minister?",
+  "needs": null
+ }
+]

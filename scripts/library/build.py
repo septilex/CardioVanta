@@ -136,7 +136,7 @@ def documents():
     for r in rows("papers.csv"):
         yield 2, r["kind"], r["title"], r["topic"], r["published"], r["licence"], r["link"], paper(r), []
     for p in json.loads((ROOT / "src" / "content" / "assistant-passages.json").read_text(encoding="utf-8")):
-        yield 1, "CardioVanta page", p["title"], "Our pages", "", "Our own writing", p.get("href", ""), [("", [p["text"]])], p["sources"]
+        yield 1, "CardioVanta page", p["title"], "Our pages", "", "Our own writing", p.get("href", ""), [("", [p["text"]])], p["sources"], p.get("also", "")
 
 
 def terms():
@@ -157,11 +157,11 @@ def build():
     db = sqlite3.connect(part)
     db.executescript("""
         create table source(id integer primary key, level int, kind text, title text, topic text, published text, licence text, link text, cites text);
-        create table passage(id integer primary key, source int, heading text, text text, method int);
+        create table passage(id integer primary key, source int, heading text, text text, method int, also text);
         create table term(name text, others text, meaning text);
         create virtual table words using fts5(title, heading, text, content='', tokenize='porter unicode61');""")
     n, seen = 0, set()
-    for level, kind, title, topic, published, licence, link, parts, cites in documents():
+    for level, kind, title, topic, published, licence, link, parts, cites, *also in documents():
         sid = db.execute("insert into source(level,kind,title,topic,published,licence,link,cites) values(?,?,?,?,?,?,?,?)", (level, kind, title, topic, published, licence, link, json.dumps(cites))).lastrowid
         for heading, paragraphs in parts:
             for text in pack(paragraphs):
@@ -169,8 +169,8 @@ def build():
                     continue
                 seen.add(text)
                 n += 1
-                db.execute("insert into passage values(?,?,?,?,?)", (n, sid, heading, text, int(level == 2 and bool(METHOD.search(heading)))))
-                db.execute("insert into words(rowid,title,heading,text) values(?,?,?,?)", (n, title, heading, text))
+                db.execute("insert into passage values(?,?,?,?,?,?)", (n, sid, heading, text, int(level == 2 and bool(METHOD.search(heading))), "".join(also)))
+                db.execute("insert into words(rowid,title,heading,text) values(?,?,?,?)", (n, title, " ".join([heading, *also]), text))
     db.executemany("insert into term values(?,?,?)", terms())
     db.commit()
     one = lambda q: db.execute(q).fetchone()[0]
