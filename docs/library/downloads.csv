@@ -1,0 +1,1165 @@
+﻿kind,id,file,bytes,words,sha256,problem,source
+paper,PMC11123486,papers/PMC11123486.xml,213359,6259,dca752256357c593db3a2d408215a90ea0a250843425391a6b05041e53494e8e,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11123486/
+paper,PMC9411240,papers/PMC9411240.xml,63703,4643,5e181caea59d9b14ab61422b7e7f7fe6f591a7bc825e4912e1e7b5c4668e9eed,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9411240/
+paper,PMC13241207,papers/PMC13241207.xml,149191,7332,f23cff920fd1b972c353191f741b857ca2632912dd5dfcbd676681f0be5d8b88,,https://pmc.ncbi.nlm.nih.gov/articles/PMC13241207/
+paper,PMC8510935,papers/PMC8510935.xml,240274,11064,35e1cde626302e6564eec51eddacaf2ddbdb449d2b34c509bce9de423c7e41de,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8510935/
+paper,PMC4339707,papers/PMC4339707.xml,166688,6341,d4083bb442dd367dd73a79e51c7bf887e674acbaecb3a64db313dff5f0ae3791,,https://pmc.ncbi.nlm.nih.gov/articles/PMC4339707/
+paper,PMC8208746,papers/PMC8208746.xml,442343,7403,09f897d0310bb1f961a287620fa654d1dace55f1fbbcf1b30c741da34704292d,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8208746/
+paper,PMC8147783,papers/PMC8147783.xml,161889,4853,f9b42dd16b52667728b7c74fbd35f3b99d0b911e1d23096a76a6a04a15be7c50,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8147783/
+paper,PMC13788716,papers/PMC13788716.xml,283086,10369,1b202738d7f5ea6c14bbc22a0928de3bc7ecab60bda271b5306364378e6dc580,,https://pmc.ncbi.nlm.nih.gov/articles/PMC13788716/
+paper,PMC8629898,papers/PMC8629898.xml,337510,15910,87e83ad9e3d4c7343540e44143d0c6ea63698920c8d5937529822237d65fa1af,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8629898/
+paper,PMC4508372,papers/PMC4508372.xml,132089,4516,7d6bba5b3445b1eaaf68a2ed09ddbbbba0d1653a633e936bd4d11e0b7f8ccb40,,https://pmc.ncbi.nlm.nih.gov/articles/PMC4508372/
+paper,PMC4690664,papers/PMC4690664.xml,94632,4639,ae41ad5685c451453da3761f22fb0f092a07f195f1798a9b457a325bcb40e9f8,,https://pmc.ncbi.nlm.nih.gov/articles/PMC4690664/
+paper,PMC8562308,papers/PMC8562308.xml,123690,4243,53af83ef86001fc1bd5b3038606a75f062fd7ac1620d689f2c3d33a1f1f6c3c0,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8562308/
+paper,PMC12182818,papers/PMC12182818.xml,187238,7847,8997396e7a35865fb16251c44ebdf27a9838622043abd2231b383cd6f32717bf,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12182818/
+paper,PMC10894161,papers/PMC10894161.xml,138799,6631,4b8934f93566fa4eb5b4a736a74e6b535c7f0dc018575276f5dbad7b5bd1251b,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10894161/
+paper,PMC12880957,papers/PMC12880957.xml,108597,4988,8f97a4dc5d5f6f4dcdd4ea04ac2450dc12a64d7cbaa24b1ed857e1c0a18ae738,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12880957/
+paper,PMC11242437,papers/PMC11242437.xml,71771,2907,adb894207c04f62e9096e63a17d10c7ec1c223e46678f44667db64dadb9208ad,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11242437/
+paper,PMC6069846,papers/PMC6069846.xml,114229,4507,b6f1284380d3c7d28dec5a3c0cc6817bf226ae3caa6ddbeac42671c8bf3eddd4,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6069846/
+paper,PMC4145340,papers/PMC4145340.xml,126371,5574,bd0351e59e6d919b61eb5452064974fab44e307a5741d31c4cfa9d6f5d24db33,,https://pmc.ncbi.nlm.nih.gov/articles/PMC4145340/
+paper,PMC8677741,papers/PMC8677741.xml,79649,4290,e42948dc45782a2aa07fdae8cb0dd6d6e2cf9c53dae76e65257c63d869d3a643,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8677741/
+paper,PMC6598949,papers/PMC6598949.xml,91980,4587,b2b1b57d781cbacb27bf6441254c1ba5164715cad33736ad2e06c2b03f4f3a65,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6598949/
+paper,PMC5797565,papers/PMC5797565.xml,136730,6280,fa2d120b905f5469078bffb461f2f83ec967eaa2b2424739d054d5e74f39ddb2,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5797565/
+paper,PMC12408372,papers/PMC12408372.xml,180647,5604,b44386259101ab140f5bd2cb0a82567f1f2bb9b4301e0db7139db5f9869e1e26,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12408372/
+paper,PMC8383064,papers/PMC8383064.xml,96195,4385,a3d6ea95267c94a78af746b2854379aed0a05c0b75457d1e804eb6aa14a188b3,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8383064/
+paper,PMC9904443,papers/PMC9904443.xml,111308,3733,44defd206ef0961160db496a9cbdc25c5608fe1a7522f61c0fdd2372f5d4d9ec,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9904443/
+paper,PMC5719258,papers/PMC5719258.xml,245982,10586,fac0b6b137de051f899ba1e844e2d8e5ffbf861f7fafe98eff6b15a440e29c0e,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5719258/
+paper,PMC13020881,papers/PMC13020881.xml,135947,6519,e4779bf4cf38cce5b33036df9e45bcfe5f37dfa3b867b3d6dd83da082f92b4ad,,https://pmc.ncbi.nlm.nih.gov/articles/PMC13020881/
+paper,PMC13673629,papers/PMC13673629.xml,236472,11168,f0186d7e03ac2e9ec75e719406b7f269eac655bdef736179077cc00d8a3d4ed1,,https://pmc.ncbi.nlm.nih.gov/articles/PMC13673629/
+paper,PMC11495199,papers/PMC11495199.xml,522625,16081,057d36b58af2f97c373062f0c45cf4c907e885bebde8cd9a70e35f468bc177d8,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11495199/
+paper,PMC12652212,papers/PMC12652212.xml,623292,11745,5c99d4f97280aa724248bb3afb9d1d24df970646b9b03219cddb4429c4759dec,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12652212/
+paper,PMC12797066,papers/PMC12797066.xml,84706,3000,63712e41cbab63de23e4f786a40b35a7371ad9635c5c1fab3bea1f7a02be01ca,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12797066/
+paper,PMC6436507,papers/PMC6436507.xml,88809,3094,c2d62589af763918242087c449d730f1f199d211b527bae53b7ea1196526aa2d,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6436507/
+paper,PMC13070675,papers/PMC13070675.xml,117600,5330,cdf784fb4e231ef8de4c9a9a715c143720ebbfc19fa2be090e3bb620fe233977,,https://pmc.ncbi.nlm.nih.gov/articles/PMC13070675/
+paper,PMC5505951,papers/PMC5505951.xml,92121,3396,23403b01fc2e0df54d4858a8e7116cf1e9055d376ffa9fd200d1d89e909aa4a4,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5505951/
+paper,PMC7268397,papers/PMC7268397.xml,104876,3536,013c3f9eb6f25daed28accf1c0a5a04a14999fdb110aa949a0768270afd9bf65,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7268397/
+paper,PMC8277825,papers/PMC8277825.xml,95813,4728,2d3388921cd38b513fc16937938365d77cba45013088ec89dae18b797fea2783,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8277825/
+paper,PMC12202581,papers/PMC12202581.xml,183561,5338,79472da6dc7445153896a6e0896d996bd297550c12c17a7d2d3a2b6a5d4eea57,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12202581/
+paper,PMC11839846,papers/PMC11839846.xml,144175,4349,2849fca2e20ac26c2ed75a344b4886608d62a9eb75fd0d1e795286b17f99eda3,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11839846/
+paper,PMC7487999,papers/PMC7487999.xml,65357,3407,35c1f59a5e69a166b15137f3c2218b2ffe5ec899289d15ba8367eda25f6f70c7,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7487999/
+paper,PMC8523190,papers/PMC8523190.xml,106139,4999,0edfcb5125cd6c6cc98831e74fd9393a0068a51a147190e9f52a61d5762168fe,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8523190/
+paper,PMC12287826,papers/PMC12287826.xml,81334,2380,e5a39b6abc115803751ecf365caefd0900f3e076a475c68ed14834880449d752,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12287826/
+paper,PMC7829226,papers/PMC7829226.xml,147286,5206,e304147e3dd651676184fd245a6dec5ee091e0d7f284c9ea7b0b358d3d022c0a,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7829226/
+paper,PMC6733603,papers/PMC6733603.xml,266771,5023,79b7c16edd4861bd747f8d2a2904fe4763211c82d7c21aecb6a4aeb35b2c3cc8,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6733603/
+paper,PMC12060931,papers/PMC12060931.xml,179364,6000,9380bf4b23e2500c2c0827327447d5583c2d851f95da0dc8f5dfb6438ab790bd,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12060931/
+paper,PMC7762640,papers/PMC7762640.xml,105575,3880,f7fe04c8e4e45abf562ce4851945b2cb273b532ac665c980af6dbe10c263d843,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7762640/
+paper,PMC5804044,papers/PMC5804044.xml,152277,4123,f68e18d8201776ae341ac4b9cb51f9766545c270114c5987b06dd2c78c93affb,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5804044/
+paper,PMC9177481,papers/PMC9177481.xml,51840,3021,54051fe875929b1f76066cabc58fe23003e26df98002b08a7e623a84ed39e3b3,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9177481/
+paper,PMC3968589,papers/PMC3968589.xml,55652,2834,2c8c7af7985ca25f56b441dff188917387d0a67afbb2a99f969abc5e26ed8072,,https://pmc.ncbi.nlm.nih.gov/articles/PMC3968589/
+paper,PMC8252466,papers/PMC8252466.xml,110035,3839,8a00569fcb36d48a9337ee8df5ffdb7ca73a245c6ea962ac40afed93f8907b0f,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8252466/
+paper,PMC11909422,papers/PMC11909422.xml,254206,8570,f6ec76a185907e89faed83fc34095441ce22d0d4910616eb5e8918cc26418522,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11909422/
+paper,PMC7246492,papers/PMC7246492.xml,218992,7111,6c9e92941b0f3108d7a1ab9126513fa5113a44d717dabeb6080fed96e14d015a,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7246492/
+paper,PMC11380967,papers/PMC11380967.xml,150688,4129,cce61417a2c4396d07f2c9f2bd145d5aae59cad0fa9816596abc9e53c7719bd5,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11380967/
+paper,PMC3386894,papers/PMC3386894.xml,103531,4820,0dc0694e2ae576bdd9e0bc5db53b2128e6f76bba6af8a4045b2935a5dfe515de,,https://pmc.ncbi.nlm.nih.gov/articles/PMC3386894/
+paper,PMC5820580,papers/PMC5820580.xml,157127,4342,5602e87dc0ed7b5084f7b1fdb9c4aa2d16cd3c3abe9c06a587c16346b2677793,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5820580/
+paper,PMC13055732,papers/PMC13055732.xml,102559,3735,0223f104a74b9cf9ce876b4bb256191a934f2666702fe2b0b301aa38e0411e92,,https://pmc.ncbi.nlm.nih.gov/articles/PMC13055732/
+paper,PMC5757669,papers/PMC5757669.xml,136521,6706,5452d2909697c86f675c4824495b644e55a85fb65bc6688928815e1019c67654,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5757669/
+paper,PMC12423952,papers/PMC12423952.xml,66857,2479,4ee6934e26857025593a357e659e54ccc3ec9b35be51af17ed591862b10481a4,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12423952/
+paper,PMC8455645,papers/PMC8455645.xml,62424,3118,ef07c3d56e661f9f31bf55ff37a545ea4e2f46830904109b5b3b2839e28bf0cf,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8455645/
+paper,PMC3530483,papers/PMC3530483.xml,138312,5661,768bc909a944b908bb02d4e7799da61d598ab25695ea475702d26f0378d016d2,,https://pmc.ncbi.nlm.nih.gov/articles/PMC3530483/
+paper,PMC7724233,papers/PMC7724233.xml,92382,3683,6ad977f255cd8f909206095a3847c02b7a5047608e40943334cdae9dfdbdb5c0,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7724233/
+paper,PMC12827362,papers/PMC12827362.xml,68702,3042,74bea2955a6c6f8bc33d0bcdb3cb57f158c207d93d6bae45144ef4e4ec36c060,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12827362/
+paper,PMC4346881,papers/PMC4346881.xml,187341,8354,0a4a17b2f59344b5bd78df2b85c4a5423c2e4534aacdfbafe9fe301a82d0bf4c,,https://pmc.ncbi.nlm.nih.gov/articles/PMC4346881/
+paper,PMC6651382,papers/PMC6651382.xml,186451,5102,25c9ed2009546554a672c0b4c63c09566acdb447874805e6daec65ad58ccac96,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6651382/
+paper,PMC11719954,papers/PMC11719954.xml,165400,5452,a33e27a52cc3b931ff867c4dafaad0955f8012ade5c97d69d39e982c5b141237,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11719954/
+paper,PMC12904774,papers/PMC12904774.xml,102803,3283,8eae0286ee621ac93a43631159a1021e96d84abbb43019244b17ddfa0a4daa51,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12904774/
+paper,PMC5779063,papers/PMC5779063.xml,113219,4028,a87f90dfd2b44e6952ba88480e0813d8ae5f4c1cf3391e4a52d17a0a9d32e576,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5779063/
+paper,PMC11631063,papers/PMC11631063.xml,201835,6679,4892882301a3b472c1cd7dfc9cd5b2fa87f2720ddade34c86f4c66aeecc2b1db,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11631063/
+paper,PMC6207292,papers/PMC6207292.xml,134840,4093,3300fdf2a613ad22c74fe66ed8b0fcc9859ac16c41bf63dbbe54c8b6c14077a2,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6207292/
+paper,PMC10214849,papers/PMC10214849.xml,354580,8341,1d712fced509237c11bbb3f6a9c9140087a988ee720df595b530be899845a22f,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10214849/
+paper,PMC11394733,papers/PMC11394733.xml,240081,9222,ba57550d315c7c927cca9aa7beff9cc06a883a822e30c51c9b3a0436daba6bdb,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11394733/
+paper,PMC8395138,papers/PMC8395138.xml,278052,12988,cc2f48230adb35bcee59a7fe6143bc2ed99231685da90a84370523ee58b5541b,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8395138/
+paper,PMC12733090,papers/PMC12733090.xml,115474,3060,822e0f5a4967ce47894c8cdeb04018a0910fd9bccbb80e7262cbee088d66d651,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12733090/
+paper,PMC4743947,papers/PMC4743947.xml,213403,7213,950da9f5d4c8f32277be08196f2f3662a2329c033af14e7d05b0a60d87569343,,https://pmc.ncbi.nlm.nih.gov/articles/PMC4743947/
+paper,PMC12255165,papers/PMC12255165.xml,280635,11596,7fc0069f442b6cf77504a744a5f22c527718b8cd35a2bcc87cba71f89098e3a2,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12255165/
+paper,PMC6712334,papers/PMC6712334.xml,89109,3725,c7eac8bd810e8da9c173511e84e707fa8c6e7f7c891859817b644fabc6f0be80,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6712334/
+paper,PMC13593208,papers/PMC13593208.xml,109313,4076,4fd569268bfe057e532c55eb9aa9ce4f9c45dafc6a29958851b4fce82fe2566f,,https://pmc.ncbi.nlm.nih.gov/articles/PMC13593208/
+paper,PMC7010276,papers/PMC7010276.xml,86396,5040,3ae91073d36348417e2c38d571a5d491a813d009221deb5a45f25ee6cc36b67a,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7010276/
+paper,PMC13769754,papers/PMC13769754.xml,97883,4060,5b9e56bae2ddca9f6196abb05f4d4b5322b6c5f45982df5143d18a798a8a0672,,https://pmc.ncbi.nlm.nih.gov/articles/PMC13769754/
+paper,PMC12696382,papers/PMC12696382.xml,99788,5075,dff8854f8d86fc7b3794467071134b7b5ecb90c31d10b31b196962930289e5a7,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12696382/
+paper,PMC11871314,papers/PMC11871314.xml,129181,5717,d50d2cac372361157696d79b84b6b4a094e1528584375bfa5697598a49f8ba21,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11871314/
+paper,PMC6671775,papers/PMC6671775.xml,82072,3289,6889b98ee4a225eb1ff55b1cf4127c0d0c127973f8244fc43b0711fb4fcd618a,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6671775/
+paper,PMC11591820,papers/PMC11591820.xml,209673,5362,457807f02c2e5eda9047bb8528d59e3f6c88bb1220cd756f17a24ce584e35648,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11591820/
+paper,PMC11241401,papers/PMC11241401.xml,294567,10287,65589d654cbbd1dc4e2e974f715eda9467a721a02488884e0e4b9c656cb39981,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11241401/
+paper,PMC7078965,papers/PMC7078965.xml,238829,9011,503a1bf6c203348ad3af97f072e37c7d66b7391d479111411eb8b5acce223391,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7078965/
+paper,PMC6929015,papers/PMC6929015.xml,158353,3699,1830c75f71f4e300249b9a6256dd924c71355f076aef03d8d346204211706783,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6929015/
+paper,PMC5852170,papers/PMC5852170.xml,158273,4632,4c98d0f68cb131252051847ef538f74a50822b96fbe6b41c1fb10c8bf95bf55d,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5852170/
+paper,PMC8254703,papers/PMC8254703.xml,273157,7122,1a3ca7cba9c532a70ff2de511905ab14f1f41c629dd1cd606b453022933c2f30,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8254703/
+paper,PMC6973159,papers/PMC6973159.xml,153799,5015,1e9f38e63b8a211e32be86b79c280fa7c905daa6de51ae17d7dccb9dc504e1d9,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6973159/
+paper,PMC10855082,papers/PMC10855082.xml,327529,6865,b6f13de9bc9283a5eb6739ee2bb4cd1447a6ea0005b4029a0c23a0f84edcfca5,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10855082/
+paper,PMC11523889,papers/PMC11523889.xml,163572,5801,9236bf8d4a3a724030af1bc02eb14df0ee327d02c193ef5f6399fa6398df7dfe,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11523889/
+paper,PMC7473965,papers/PMC7473965.xml,107691,4746,dca08fa7b43d465f5953af65f720c110c464912b10aa736f2143289954826db2,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7473965/
+paper,PMC9305869,papers/PMC9305869.xml,249007,7706,14e6ad7a36f7dd1d95d2b0ab1da6c2c1a325170e5cfb22a856c4a403d3d0340a,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9305869/
+paper,PMC7700147,papers/PMC7700147.xml,153514,4602,b03c0d6cd86b86c3462db3587aeea88e22ee2bfd7a1cd1a55aa1f418af1f89f0,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7700147/
+paper,PMC6327515,papers/PMC6327515.xml,118102,3925,777d4ec7b9f54f37d0f6498a3f3bb3b6c4237a9db472a8fb452d3bc3b850f279,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6327515/
+paper,PMC6716926,papers/PMC6716926.xml,112285,4667,1b0a32d0a3e04c00f6172ddd2af662337d48095762a557e4e87069b967ef51d6,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6716926/
+paper,PMC9209673,papers/PMC9209673.xml,115011,4898,ce037d5dcda37a5d686612cb244e1fec997f499e9480d20c98c90e3449b22334,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9209673/
+paper,PMC5335851,papers/PMC5335851.xml,128050,4448,3c7adf99351b5c0cd4d9be26c866bf78d55c985fd42836d357a32cd3040a8a4d,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5335851/
+paper,PMC7188860,papers/PMC7188860.xml,70853,3697,0055d9f27c4ec73a755b612a2045276d40faa44760c1b773af48042079d596e8,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7188860/
+paper,PMC5918697,papers/PMC5918697.xml,122865,6117,da287801f514114a611ffdcd36381e71a8436baacb51035cbae5b1babe25d335,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5918697/
+paper,PMC8166684,papers/PMC8166684.xml,83191,5553,ea1b38236f68d65f344af0db2f2bb0f68da705f58db9a30189b4e1fd1bc793a4,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8166684/
+paper,PMC4009062,papers/PMC4009062.xml,125366,5299,f7ce58bbcae3fd69471fab8c4c56006eed3f0a3c6c70186fcaeabacae34b8004,,https://pmc.ncbi.nlm.nih.gov/articles/PMC4009062/
+paper,PMC11646221,papers/PMC11646221.xml,98332,2005,12120ae2097a9387a2466b62e849757d26ab71a67abab1e7ad3ab102ea4b7fae,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11646221/
+paper,PMC12166024,papers/PMC12166024.xml,236166,6730,ea3dd36c59dfab34c583586f4fcf64fce867a8f05868183e43f31327a81b3ec2,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12166024/
+paper,PMC5018186,papers/PMC5018186.xml,96289,7414,d6040bdba5d85cc371e47dbe832a1fc5afcffad66553e53e96d401155bd22a03,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5018186/
+paper,PMC7296715,papers/PMC7296715.xml,158553,10201,b81d276c3f808b9918b4752f73ccca03387efa1f5a8bc7c41f77628ddcb70d2e,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7296715/
+paper,PMC11164815,papers/PMC11164815.xml,221883,4362,e13ebddfa25d48ad3418bcf60949720a67fd23693866003663f01b8ed366063d,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11164815/
+paper,PMC11806779,papers/PMC11806779.xml,191779,5425,aabe9346f6f8f1b6fe8a5cde01f4922e2770c6e857416067777d10212e227e25,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11806779/
+paper,PMC7929859,papers/PMC7929859.xml,48152,1892,812c65fb0c620e05da4c6eb300187bf1dfadaf7d9f8e92e9869096b171ead3a2,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7929859/
+paper,PMC11911585,papers/PMC11911585.xml,241236,6869,ffb22b099868271f4e497b51e629d66debbe62dc7e978988ff138282c965257b,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11911585/
+paper,PMC11035416,papers/PMC11035416.xml,336796,14275,da46664a02b3f120ce14c20db14a18f526c9c75c450209e838e2a7e82b4ee7cf,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11035416/
+paper,PMC11380948,papers/PMC11380948.xml,258152,8813,5da33e0add335bbd59185fcd5bd6ee731d3038c16de4a3eaf3cd4edc485f325d,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11380948/
+paper,PMC11366151,papers/PMC11366151.xml,200092,4827,d008af3470f1ecf2cabf0aea378307c368b7cbcaa648d97482bd9927092db65b,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11366151/
+paper,PMC11217808,papers/PMC11217808.xml,123472,5190,c4086e5f8bb1e7e0e6fe4ce3bc83f0b0553e8fe6b4716110bae23fb2062bae23,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11217808/
+paper,PMC6776392,papers/PMC6776392.xml,202248,5621,8d431b1fc69c1dc767d7ff72c670e2be9acb83d0a6a1bf8fc7644639b4ae8d85,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6776392/
+paper,PMC12055351,papers/PMC12055351.xml,125158,3950,891af22a022f900ea08509510e4c51af46005bcdf2e380bf38695ff4ea7b786b,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12055351/
+paper,PMC12139127,papers/PMC12139127.xml,251916,7786,c805846613bd8af0e0c2b1aec4615d7dfc20f581461e83b8bd97b87f17e45a4a,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12139127/
+paper,PMC4553215,papers/PMC4553215.xml,108644,4402,7006f1887e706cc91f2991b5e0048706071f7012669d5c53e70f7c1ebe8d56a7,,https://pmc.ncbi.nlm.nih.gov/articles/PMC4553215/
+paper,PMC7709407,papers/PMC7709407.xml,103082,4618,8bf1fbcddd7ac04017e6d570dbc4739aa776960959e385410a32f52112462506,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7709407/
+paper,PMC12803596,papers/PMC12803596.xml,126965,3748,09f329664507353eab936352b9cdf5621934f2b655aee4b10f4ad9bf0eef1616,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12803596/
+paper,PMC12719853,papers/PMC12719853.xml,97139,3697,15c426b56570cded57f319fddcc12803377cd1401d858c86d679ec0469172e93,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12719853/
+paper,PMC7893869,papers/PMC7893869.xml,125542,5019,157eca85f1bcbb9d6cfffae6dce0db6d272cfcf105ebdd41acaebf636313cf40,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7893869/
+paper,PMC11539922,papers/PMC11539922.xml,697673,26242,67e39eade6fd242c02c46c05a963397668eae5e69902c8bfd29cb133e38d9d6c,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11539922/
+paper,PMC12047215,papers/PMC12047215.xml,160554,12307,88244aac703f24827168a4af0690a0f60c7d985d1d1a631738b8b0298f336b0b,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12047215/
+paper,PMC12787763,papers/PMC12787763.xml,247848,8072,7c26d567105c868104a54db69e1fb409b3f2eeb88eb111fced621ef9e6e6ccd5,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12787763/
+paper,PMC11607613,papers/PMC11607613.xml,89956,2115,564d91533e67d44294c1d7b5deed36a6e00abf2fd0fe947c015535b7ab5e24a6,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11607613/
+paper,PMC8072942,papers/PMC8072942.xml,143125,4021,c4c208f5ccecf3a4d2cfe1878cc074cb5eed6513e07a7acbbd2716f8d6c9417e,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8072942/
+paper,PMC6378407,papers/PMC6378407.xml,300151,13132,625aa51701ad2b96f1db57906c60829e7514cc19b5bd90dbfb17e7350ec5b57b,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6378407/
+paper,PMC6553352,papers/PMC6553352.xml,111974,5208,c543efe5f7b4137cf79b9c864586eb2408b701913f4c38c3ffa90e61d1cd5feb,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6553352/
+paper,PMC6396075,papers/PMC6396075.xml,215971,6890,2cb5ec87b92703f819897053d08815db885e440e6f1df6e0ec502b9b8918cb2b,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6396075/
+paper,PMC6529381,papers/PMC6529381.xml,227155,9259,07b2eff12f784db20aed34a7fa370cd73b672938d70e0136e51bc2fed155d70f,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6529381/
+paper,PMC8346173,papers/PMC8346173.xml,219470,7610,bf5c318cd3ec497072b4e4781024dc4c511654308f5b039a8c2e9098dd60aefe,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8346173/
+paper,PMC10997132,papers/PMC10997132.xml,144937,6455,b96d1b6848e95f73cc04aa3e469c1d64593ce113bd3ef3afd00cedfeab0c75e5,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10997132/
+paper,PMC8128270,papers/PMC8128270.xml,332576,8823,5d692d9979eb84f75f923047be4be4e210d610a6640c6a20e67282da4052748d,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8128270/
+paper,PMC6824690,papers/PMC6824690.xml,175944,8304,6513ef26b9aa0326adae360585b1d72726031e0d60e0d5f02b4542d49789f852,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6824690/
+paper,PMC5377246,papers/PMC5377246.xml,81604,4123,da5d630a19dffbe86a8f37a2fb9fb71cf0744d3aed16d1c7eb7518c452991879,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5377246/
+paper,PMC5710029,papers/PMC5710029.xml,119690,4562,abd682f646ef248ce78a771c0a386f6de96a22d768d37a27f70970ffb2f58eaa,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5710029/
+paper,PMC3648394,papers/PMC3648394.xml,109405,5278,7cda0e9a4ffb23ce4758b99e6de83e06070b0efd55714e7bee53e757dbe1c0fe,,https://pmc.ncbi.nlm.nih.gov/articles/PMC3648394/
+paper,PMC7746169,papers/PMC7746169.xml,175672,9344,4e0ea15b08ee2d08681eb9d74d918a024ce4a0193418057769caa70482a56f3e,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7746169/
+paper,PMC7878503,papers/PMC7878503.xml,104274,5249,97628666c509d4ff8ec8bef0e12d7178e742dcfa8d5fed4c7a14966c300a08d4,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7878503/
+paper,PMC5805718,papers/PMC5805718.xml,144204,7170,3f8eb268ccc536e1fb01659f322cae5da65aa73043ef1f5e772884be7f3488cc,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5805718/
+paper,PMC6806037,papers/PMC6806037.xml,120019,5988,c47ef7ae8574ba194f8fcf3aff011c653dc757693cefdac359a05079ab2eec6c,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6806037/
+paper,PMC11272215,papers/PMC11272215.xml,153523,7131,750fcd1ea5d63f8e1075d509ed0fc21329ae0a2947d6749ebc134f04d53b8732,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11272215/
+paper,PMC12053890,papers/PMC12053890.xml,145757,3615,431f1f8382c570fbf1d6fd9ce6da641dba71777a411158215c67ef026c504fbd,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12053890/
+paper,PMC7823705,papers/PMC7823705.xml,193255,4251,3d131c4c798a34cea88092765543b501ef5ed6ca97930cbd556e58674b0eda53,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7823705/
+paper,PMC8540093,papers/PMC8540093.xml,190650,7573,dd7f61a173f644e504885d7054c8fdc712468b42698539d42e3d0ac2591e1321,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8540093/
+paper,PMC11728036,papers/PMC11728036.xml,151845,6808,816cad7137579c0c415b0fb03ccd848c3d4a583b8cade3a76e5d8fb585cba74e,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11728036/
+paper,PMC12053882,papers/PMC12053882.xml,190331,7855,c152e7678fb87e061f76eb134a0c1e8c7740473f04ffaf73a711d5a5fc41021c,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12053882/
+paper,PMC12191077,papers/PMC12191077.xml,337043,8398,33431d8777f3b03eddc9f3a45a2dbede8da2999d1c288e1a33456334bb9d9aad,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12191077/
+paper,PMC13206928,papers/PMC13206928.xml,187244,6205,8b936f969f7469988a008effa09388f9086120fe231a90c44dac4d9b8a613c57,,https://pmc.ncbi.nlm.nih.gov/articles/PMC13206928/
+paper,PMC4628760,papers/PMC4628760.xml,166485,4812,6cb630fef259a6ff8b06effd13e904d5cdb5f606e1aa82555c06ab87a08ad0aa,,https://pmc.ncbi.nlm.nih.gov/articles/PMC4628760/
+paper,PMC7533760,papers/PMC7533760.xml,375972,8895,3067d62a0674a276a99cb527786907a25e56e85e5966f058be480aa45c29f39a,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7533760/
+paper,PMC11182026,papers/PMC11182026.xml,247846,7740,86e1c40b3a35da22f2bf193d2735e3520183e97e90331f9cef81e667ca1b199d,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11182026/
+paper,PMC4914008,papers/PMC4914008.xml,153399,4824,7502b27bed7130aac1f0a158fd5ef1a14ca67642a7ae493082ff368f3740b04f,,https://pmc.ncbi.nlm.nih.gov/articles/PMC4914008/
+paper,PMC7973566,papers/PMC7973566.xml,123131,7246,3cc40f0b8b2e7c2c5608971e3e16202d639a94c3154227ebde9e8e8b04d5eeb8,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7973566/
+paper,PMC6362599,papers/PMC6362599.xml,106698,5341,bfb7c4eb825bdcbae2ed6325a1d3b114f5f562653b77fc1ef221c99ce27ec778,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6362599/
+paper,PMC4930190,papers/PMC4930190.xml,144115,6360,0d8cddbcebe43aad911aa4e52fce3c6af0b70792c13c16aebec8cc598b3f0263,,https://pmc.ncbi.nlm.nih.gov/articles/PMC4930190/
+paper,PMC8792514,papers/PMC8792514.xml,101753,3700,19023b41227303277da784213caac7891aa056c3f240e86d19160ac84b7ce6e9,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8792514/
+paper,PMC10097495,papers/PMC10097495.xml,163045,9667,9fbf57d2b6652d11ceb162a44febb68c1e3f8f287a2df8d81c3adedff2250d9d,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10097495/
+paper,PMC7441702,papers/PMC7441702.xml,112508,4956,287529b0683d3350b9a86303d38b88199b6411b69af995551e75f0f5ba89fd12,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7441702/
+paper,PMC5813708,papers/PMC5813708.xml,80801,3447,deb2b4d8cadf20dd49cfb19f7b90c8c60d418b15a478bb1b0dc46b203eb981c1,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5813708/
+paper,PMC7186567,papers/PMC7186567.xml,105246,5076,e244bf827fba852cdd1e7c22eb2c6b436a720c16da06f4c42d12096135083385,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7186567/
+paper,PMC8301841,papers/PMC8301841.xml,256717,6659,6ea0bb8333d35fa2fa5a20224ea02a6035bd34c1d9de1eb93ccbec8a97ba3bf7,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8301841/
+paper,PMC6769656,papers/PMC6769656.xml,209249,7280,c5db2a65b0719dd61bd3050c7bec6d72610c3a2a6774a7aec04ad64aa0f17725,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6769656/
+paper,PMC6180453,papers/PMC6180453.xml,84103,6191,2429744e66fc37483cec5b95ad8a67c046fdcf425a7b8e8dd42970e454bd470f,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6180453/
+paper,PMC5852517,papers/PMC5852517.xml,185906,4851,7f867a452e5032eb2f466982deb342b45cf14b44823c2d248168b5fed7a01569,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5852517/
+paper,PMC8073123,papers/PMC8073123.xml,362002,15497,9ea6844563bdb2325488448d2469fe6ed04cad2e1bd768957433d71cd281394b,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8073123/
+paper,PMC5746547,papers/PMC5746547.xml,129045,5356,061aef3aade281b34d8d051a32cfc91f8e8ee548ec50ea4255b2c528aad7074f,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5746547/
+paper,PMC12237141,papers/PMC12237141.xml,343178,13258,97b994b5b54063ec9e618607f32d79e2b2690d7b04ad8caf274b30362b097e1f,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12237141/
+paper,PMC6119242,papers/PMC6119242.xml,232731,6711,959fd64996a845f3b51f8ba30b134d14e5dc91ebb16a2653239a5a2b4842334f,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6119242/
+paper,PMC7354502,papers/PMC7354502.xml,305665,7025,54263976333dfbfdb60bbeb790db1dedb190d9ac081cc973a854456b8bd517f7,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7354502/
+paper,PMC7155104,papers/PMC7155104.xml,188705,4634,7a5d5f721af9d5c1b60ee38a29e5d13b98dedecd90906f8c6091c6b0630dd196,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7155104/
+paper,PMC11325608,papers/PMC11325608.xml,145226,5084,691dbc9b719287ac9560e3af7575c520ed72568b6b6d9af0defd9fe0a47c1a4f,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11325608/
+paper,PMC11832366,papers/PMC11832366.xml,97586,4319,829238afec4c2926f42f9d2098a5de86225d6249dfae8cf67eecdb469a0ca127,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11832366/
+paper,PMC12963186,papers/PMC12963186.xml,130476,6127,5ae8399fad43ac9bb9533de4faaf72e6527d3663cb3e3ded3e9cc4f054cbd62f,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12963186/
+paper,PMC11327545,papers/PMC11327545.xml,104822,4420,48f5231a834387112dac5238d5dda06e18e3e871ea20434e9fee8f69f8fc601a,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11327545/
+paper,PMC4056562,papers/PMC4056562.xml,62928,3082,4f00a768e6a646b2b7b428984e44f4b68ad172cc0fa79dbea087f1d0f781d3f7,,https://pmc.ncbi.nlm.nih.gov/articles/PMC4056562/
+paper,PMC12807568,papers/PMC12807568.xml,144517,5579,cfbded98b266c9d18df7a68a4d68fab1354572a449c108a1e2afe8f620b02b9c,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12807568/
+paper,PMC3551777,papers/PMC3551777.xml,106055,4605,e77d55d23968261471d5bfb8c9098f6cd43f69ca17c0cf2e3af68d429885aa9f,,https://pmc.ncbi.nlm.nih.gov/articles/PMC3551777/
+paper,PMC5694915,papers/PMC5694915.xml,67162,4159,581a7eb365e4cb5a898de5bbe8caa599f915f1eb787be78d0687f868655e3b21,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5694915/
+paper,PMC7512042,papers/PMC7512042.xml,122245,3142,af7dd69177eda408607765f05a2a6295894c9f7813ee073b897e291dca6cfc65,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7512042/
+paper,PMC7711647,papers/PMC7711647.xml,80867,2574,8900f3cd7e9a7ff1e9b7063645574f4c0632cf1b421ebb748c4d29cbc0109852,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7711647/
+paper,PMC11646102,papers/PMC11646102.xml,589497,14985,68e25d43be8a7e692471da8baa957fc47fc704aed3a17b05738908dee812c628,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11646102/
+paper,PMC7847684,papers/PMC7847684.xml,100492,3175,6c002ac50131b968a14c5c8b7ef8708e82382c6c10e63c6dbd6061fb65f4357c,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7847684/
+paper,PMC10015017,papers/PMC10015017.xml,363337,11205,c9200312913eb24c06381e3f74362162dbe4959fa0db305a530f7e5274abe8aa,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10015017/
+paper,PMC7294140,papers/PMC7294140.xml,305428,8702,8716ae88b18b1c5490e15432e0ae61b3e5ec1ebf2919118e06f95cb4a8679cf4,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7294140/
+paper,PMC8559575,papers/PMC8559575.xml,297795,7806,5ec411ef21a53d3f064b9324745cf7cf4f40401b50a27aa25feb4bd37674555f,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8559575/
+paper,PMC5497788,papers/PMC5497788.xml,258846,9190,eece44ed8d05e49f1101bf4dc6e3743151c44788856963288cb2e03bb34be78c,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5497788/
+paper,PMC7495990,papers/PMC7495990.xml,216260,6737,fd233b7e9a0c7fb3c18c9b7984b10dfee43c0df366c91b705e339e4d892e48e0,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7495990/
+paper,PMC8779056,papers/PMC8779056.xml,227405,5621,5ca24b7e4852d8486bf710e1802fb9e449bb273d811145afc8caa9b0c7016c47,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8779056/
+paper,PMC8534456,papers/PMC8534456.xml,271643,11639,cf1af73415cac5379fd17dab5beb3ff714f34aef3ed45f0ac6580a7a8ea8dd55,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8534456/
+paper,PMC10816475,papers/PMC10816475.xml,180279,4416,590f10269d63f087ef41ab007c09861dbe92acbe4a27afced0463678b24454ff,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10816475/
+paper,PMC6915780,papers/PMC6915780.xml,133229,5157,2628a01fb9bb1f0e7994b1ff548c04dc2ce2c6cd5a4a262916857b222abc2dd7,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6915780/
+paper,PMC6831376,papers/PMC6831376.xml,41238,1337,f9183257ce2cd5e6dae0bc162da2327bf4f8784367b4bb6b64f02f5f0eb02577,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6831376/
+paper,PMC12692324,papers/PMC12692324.xml,142481,6013,7998b9a41e9623ca2cd83cabda08f64c69b118b5b70da54fabc616e812789c05,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12692324/
+paper,PMC5438489,papers/PMC5438489.xml,149276,5398,7cf0b301a9f2a567d31c434f0e774a5a17fc49ef59e2288967612e9d55a0f47b,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5438489/
+paper,PMC11417576,papers/PMC11417576.xml,40085,1874,7b6551d2d74b5f46a610a573eb7f0f9291258256bd13d11e253ade7b7710c159,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11417576/
+paper,PMC5622915,papers/PMC5622915.xml,84370,4334,0ba4a9e3468f9c23cb04b8bdb9b1ed34d316bee0a7c13988e28a0fd73b24713d,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5622915/
+paper,PMC6304764,papers/PMC6304764.xml,115579,4706,9b504562ce72949129bd37acad5daaedb29ca47944678120217e29ad705f041d,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6304764/
+paper,PMC11544312,papers/PMC11544312.xml,128541,5723,97b371be4a6c25901000de99756b4eab25d0ef2293efdbf7e6e697c374a4a28e,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11544312/
+paper,PMC8742012,papers/PMC8742012.xml,138086,7666,bc118e479c847f896e02d3e35f79b12f7799151d65ab778098b3d3fd391c403f,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8742012/
+paper,PMC12417179,papers/PMC12417179.xml,136316,5058,7144dd33225e20988f7778ceeaa26ffbde1d7c9be1880b5295dee01ab939405e,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12417179/
+paper,PMC10589261,papers/PMC10589261.xml,252038,6861,5aa243dba28b43ccb83db072601f5dcaa1be48a4fd767db2949a4d1119dafeb4,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10589261/
+paper,PMC8954705,papers/PMC8954705.xml,564326,11223,7e6fe53b98dc321a37551f6ebe2f90df431cd6c56511198db78fb107d860958e,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8954705/
+paper,PMC10189114,papers/PMC10189114.xml,145964,4025,3d1cfd63043972f98c42d91ca7c820dd1b28f83e6c88ac7c48ad11c42c53b21b,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10189114/
+paper,PMC11242737,papers/PMC11242737.xml,322102,8629,d93b31f84e9fb5211728a419849acbdc079ef5a07a7e5b10125885f0a325267b,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11242737/
+paper,PMC13047746,papers/PMC13047746.xml,265780,4813,514134ab699becb9837d2a5b136834f0ad73f8b3c945a2040f4f03ae6e9b258f,,https://pmc.ncbi.nlm.nih.gov/articles/PMC13047746/
+paper,PMC12403445,papers/PMC12403445.xml,513004,11569,48ca5f5bd35a4f301e18039e9587fc7c9ef498ea5032eda7ac3d2bd21e76770a,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12403445/
+paper,PMC9142092,papers/PMC9142092.xml,109905,2713,21615c3674a7ea403892873aca707557eb9ab71b2a9d7e606ae514450b71d8e5,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9142092/
+paper,PMC9409135,papers/PMC9409135.xml,182092,4218,55b4b1602c72a75cd936fc0f79bff6412db1a8fec0917157994e02792cc36044,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9409135/
+paper,PMC5852633,papers/PMC5852633.xml,202223,6008,89ab1bb713369777fb6da6890c1a2c917d5de1a03c461e685b26491adc9925ad,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5852633/
+paper,PMC7663258,papers/PMC7663258.xml,364450,10190,5ff7ca77c489a5c717521f29e4d21ca62e6d488086fcc70cb5d7967fbaca4c4a,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7663258/
+paper,PMC11612374,papers/PMC11612374.xml,120071,4514,898ea621819c0eac5c58d66acaf6d79111603ac9f58dca1e0b32f67bfe069e85,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11612374/
+paper,PMC11611808,papers/PMC11611808.xml,160571,7699,6bf4fbe3587568ef30455807eb5b9694c42e33ddc43b135b55ebcbd0f94b367a,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11611808/
+paper,PMC8019501,papers/PMC8019501.xml,87625,3568,51a962e545647bcd5405a521941c88c79ace719912f693e5fd81ba0d893741ec,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8019501/
+paper,PMC12682388,papers/PMC12682388.xml,89540,4069,a78ec2e0c8ed8e874802a4dc02b0f38543e57dce6e35d26761bbba581cf41255,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12682388/
+paper,PMC7463157,papers/PMC7463157.xml,82473,4117,97365a0e23aacdba367f5fdc73163779c6810151d1818fe3c4e4f9b29055c45d,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7463157/
+paper,PMC7668410,papers/PMC7668410.xml,94756,5181,a4ec6c0e609de3253b12fa95874b67a1c535fb2fb1074d0319d90142aee72798,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7668410/
+paper,PMC8542324,papers/PMC8542324.xml,139409,3913,a4d2f75c9772eda3620c8e11c6ae0762749dac2d2ecf2fc561b78e0b3a24c78b,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8542324/
+paper,PMC8442358,papers/PMC8442358.xml,158376,5489,6021e25a8d70284e292e179f723358cd49ce0c238fe478704fed77e0c0c815ca,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8442358/
+paper,PMC4733051,papers/PMC4733051.xml,80926,3163,97a92c80c70ac4b2d83f718e3802ac3047cb52a26ebe4293c0bfd38834642bd0,,https://pmc.ncbi.nlm.nih.gov/articles/PMC4733051/
+paper,PMC11781572,papers/PMC11781572.xml,74686,3492,4271e8007211e36d7936959b09a9cd0fdedf6b45211b8923849e5bcb647a44cd,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11781572/
+paper,PMC11857519,papers/PMC11857519.xml,253261,7178,0bc142b6c604b68ddf6d88c5e198113cb2c0d11c36f88a515c0f6e4e098ec010,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11857519/
+paper,PMC11129796,papers/PMC11129796.xml,272795,7381,46929105209b163af578eee6a4cc8b514543952a1bfcecaab7cc0b2854926054,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11129796/
+paper,PMC11887545,papers/PMC11887545.xml,188609,6872,7cbbbd0474303b316c739f976ffceb3084833ce8acc15e363e33ca081826109a,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11887545/
+paper,PMC12232911,papers/PMC12232911.xml,237105,9551,baf985298079ee2a0c79456a6992d63b81953a72a2b871d0b77240a638096389,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12232911/
+paper,PMC8068178,papers/PMC8068178.xml,374547,6850,89e2fd0e628e550062c050a03ba863c0b15e6a64267163f2f0b2dfd5ec805982,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8068178/
+paper,PMC10020262,papers/PMC10020262.xml,132784,4375,586ca84e21860553d9a03c144af1c77521b0b5ec87734a3075d0a34d538f3ec6,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10020262/
+paper,PMC8703507,papers/PMC8703507.xml,228406,4665,2e36fa1d7ae5ee454955a288598f97359eccdd44b44feadddea964744ad394a7,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8703507/
+paper,PMC7024142,papers/PMC7024142.xml,89190,3161,699ad1ebf70b4c603e9065b640fc5707bf8256ccfa6bc3a61c45e6863fb9ceb2,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7024142/
+paper,PMC7312288,papers/PMC7312288.xml,117314,4736,35e531b959716c1da10333801af700a525f46a612a360ad422260eea1339dfd2,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7312288/
+paper,PMC9553758,papers/PMC9553758.xml,132412,5358,61eb721dc7b167b80d84c1889f17a92d80d165b4102d5058eecc1845e215da6f,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9553758/
+paper,PMC10327356,papers/PMC10327356.xml,166972,6544,30250762a6d92afe8cf8f43b02390949b0a17d96c0a6da362c6b0b0a29937fa0,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10327356/
+paper,PMC10986012,papers/PMC10986012.xml,95611,3468,61ddda820da1b2822011494cf849265192803071cd77e03ad9eec4fdab63c162,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10986012/
+paper,PMC11756160,papers/PMC11756160.xml,232287,7639,5aec4f7f93768b938d138d2b60d90dc9375b9af95d61546da446bd76f8a5bb32,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11756160/
+paper,PMC7382001,papers/PMC7382001.xml,106847,4436,768fbcb0754b17f5dcde9c042245167205768447ffc81d4a1f0aee32c97dba42,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7382001/
+paper,PMC6342893,papers/PMC6342893.xml,93608,4640,6ac0860475674ebb880f2e49208f0c7e404fc858ec960703cda905bb75ad9829,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6342893/
+paper,PMC9648988,papers/PMC9648988.xml,81472,3205,739d59574065a6d9c398ad536a740e97acdca18fc82f1b272b112aea48b3c642,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9648988/
+paper,PMC11969286,papers/PMC11969286.xml,83387,3964,6da6c32f582b98adb0de126fa19725ddd61cbc8839e5fcaad88347d2f1348f6a,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11969286/
+paper,PMC7381481,papers/PMC7381481.xml,98243,4257,9be61cc19fb4a26dc7f590d57fe18b552cd4e585a641e26cb1e2256402f78127,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7381481/
+paper,PMC7541318,papers/PMC7541318.xml,150113,5269,47cb861a0c82b18148c5b3f8fc4f55a0dfa9daf3fe63e795ebec7972dd26a2b8,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7541318/
+paper,PMC8342102,papers/PMC8342102.xml,91200,2733,4a27c8c0f83fb876695f3b8aee5516f909429bb00c2ecbedd6c5c9e7a7d7b5c0,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8342102/
+paper,PMC8913803,papers/PMC8913803.xml,713691,22706,0d7a07d24027c389cef7bcac85df05d4ebc96634aef5a2f1fa133f9bacb428a0,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8913803/
+paper,PMC9556362,papers/PMC9556362.xml,141493,4012,4a155ed478f789cc20e6e306a4124abe60282aaeef7fec051f0f923ba1924764,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9556362/
+paper,PMC10615529,papers/PMC10615529.xml,75617,3925,3a5a1d03f5161cc86dcea5214922e682247976d9d0e177b45be5edf13374adfa,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10615529/
+paper,PMC10585879,papers/PMC10585879.xml,295604,10613,1c1c6b893018f035da53cd8b5e1d2184e5fc6dfe700e6fc10fb55a4c859e1f52,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10585879/
+paper,PMC10531986,papers/PMC10531986.xml,167702,6384,4aca4af075997b6b7bacf79d6228bf994da33ab30b599e0f61946d06675778a9,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10531986/
+paper,PMC8996539,papers/PMC8996539.xml,215028,10736,f2cfc6b62dd20cc3f8aa9f6c686da3c4d4f05bc9a58cb09036d656189e0496fb,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8996539/
+paper,PMC12652362,papers/PMC12652362.xml,383316,6610,1729d75dcecc0671fab1eb6882903ecf865d633618a8b2c5482c051b66892dc8,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12652362/
+paper,PMC9116459,papers/PMC9116459.xml,136135,6765,48bde39ffa3e03cc9a164c8d125ae1dfbbdc7ebb21733cbfcd9d000e4e9d3bfb,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9116459/
+paper,PMC8404461,papers/PMC8404461.xml,323218,5653,254a9f48046446dd92f1159272a1f180d1069bdba3eadfd8ce77cc639960aae8,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8404461/
+paper,PMC8171103,papers/PMC8171103.xml,278990,8444,e6582df91aa552a2c85dfcf6ede2690c31f8daf583b3adb6651e71a7c92fb07e,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8171103/
+paper,PMC10122825,papers/PMC10122825.xml,126161,3467,baa81aa4874a6a8b9aba8d32a5c2dbad03ee338d3c015d78dca684362fb438f6,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10122825/
+paper,PMC11451567,papers/PMC11451567.xml,128171,5252,cfc8f2adc149200211e72d837182ab5aaee9d005999c48f2a64815e781f2d665,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11451567/
+paper,PMC11560274,papers/PMC11560274.xml,135582,5486,f051b712912443d78f4e5a11a959005b00440482f35a28e4a3680544def0ae0f,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11560274/
+paper,PMC12184597,papers/PMC12184597.xml,130863,5489,9a7cf1c2c67b7df006d6b9c4bdffc0de31cd540453795fdf64a7afc674c308bb,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12184597/
+paper,PMC6891239,papers/PMC6891239.xml,204294,5403,2a7fb0fdd7ab902852521e56c4f0ae5387ea91bc77435c9f1dca74c7ea9bb0af,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6891239/
+paper,PMC7687685,papers/PMC7687685.xml,133865,6562,8cc8e9253cdec70ff8c1b5a097c7b8a1b698c11d9233bf9ae73c2bfc810def92,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7687685/
+paper,PMC12719805,papers/PMC12719805.xml,133940,6385,a0030bf864637916b6dffc14665911aa00f62f6d1292d7c092b0c05b67b745ca,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12719805/
+paper,PMC7998077,papers/PMC7998077.xml,84256,3626,5bc01679afaa5a516485782c71e602c154206ab5376b505e1ee232c9ad7057b0,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7998077/
+paper,PMC4591119,papers/PMC4591119.xml,127667,6734,c91549b661ed91b86576d9f125bc39595cc8f6b46278aea0eef40ba5d6a0b0c1,,https://pmc.ncbi.nlm.nih.gov/articles/PMC4591119/
+paper,PMC11638855,papers/PMC11638855.xml,110538,4390,805fe3608d372852d201e18c3c3a03c08017f379d3946e5b6a9e8fba92a408a7,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11638855/
+paper,PMC12314746,papers/PMC12314746.xml,394194,9492,2ccd0f746f1cb2a4dcecb92f9781c6aaa772896f3d65b6768a267e9def251eab,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12314746/
+paper,PMC7450309,papers/PMC7450309.xml,136954,5093,4c1cd91d142d571bb2fafe733d38ab7a9390530be0b759975f85c6f74b617e97,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7450309/
+paper,PMC7785350,papers/PMC7785350.xml,436933,13585,44f6cb8873f08d07be3a96fe5de5ab9b4698d69ac4d79a34fa353bca10720895,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7785350/
+paper,PMC11264840,papers/PMC11264840.xml,251558,5942,c7dfbd6b61a1e433c58f8105f2c2261d24d97ce747c7520e7e9930e0c3ef79b3,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11264840/
+paper,PMC8261909,papers/PMC8261909.xml,142530,4656,d2cb9e8fa2002c06d9657af7537b4caee52e236102c55373ca86e511b4b08cd0,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8261909/
+paper,PMC8534043,papers/PMC8534043.xml,372470,7703,1575f5c3f338e79e427cd15360430cf5d2c56d199c2b05b998cb5ace67068f54,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8534043/
+paper,PMC8916054,papers/PMC8916054.xml,261246,6076,8e641c183073c126168e5d49d448a7fe456a718f2428bd3049f5e21118fbf3b9,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8916054/
+paper,PMC7035719,papers/PMC7035719.xml,123535,7036,2b517592a7bb43cd011c49d1a194a8add6523a035755a499fa1047d3492da472,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7035719/
+paper,PMC10256635,papers/PMC10256635.xml,112439,5053,8e25708b981b20a79e809f16acca58388d975cb5044978fca9e05877ed209e2d,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10256635/
+paper,PMC6598280,papers/PMC6598280.xml,161486,6169,6c8a733447a57bf44a84bae704b5c80e83862e9280fd4dbc3d6d89d490c85f87,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6598280/
+paper,PMC8755671,papers/PMC8755671.xml,73653,3366,86ef78e5b895bd1e0b1e32ba2f7c8aa29df1d2cea5e869f7d1175d3469f2e0d8,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8755671/
+paper,PMC9899747,papers/PMC9899747.xml,205338,8958,216da37372c974f858962e61463d8f4493b94d83867ebe6c0c5c7d5b0de89c72,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9899747/
+paper,PMC8465564,papers/PMC8465564.xml,160477,5059,fb81c0636fefec11610379559c522c0c136ce9631cfc1ba9e24050395058b664,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8465564/
+paper,PMC5837555,papers/PMC5837555.xml,105085,4078,a4cc4d06f781ff5728056adefd5cf4a7fe6b01b85bc5377741ac9cd0ab764546,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5837555/
+paper,PMC11573082,papers/PMC11573082.xml,146433,5513,453b0f6580b58072804233004856659ff7fb019beb4886793ecfddce9aa550c4,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11573082/
+paper,PMC11086562,papers/PMC11086562.xml,108172,5041,7a4618a7afeacdb66e63b64e79a517ad2d63a832a38150b7e2d18a197353202f,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11086562/
+paper,PMC6924940,papers/PMC6924940.xml,101600,3738,8977e3f0f7fd8e8c3253207d6b3e45b02a8e5fa999d6e31d1a5965621b517ab2,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6924940/
+paper,PMC5590865,papers/PMC5590865.xml,80160,3461,79a6ab558c90aab00a814ad8cf67b73d428fc4aef598571814c061cbdab491ef,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5590865/
+paper,PMC8863282,papers/PMC8863282.xml,187618,5770,3ed547d801d50a147b0d9ce7fec9d1dc7f259ee1cc64e27092f1c1fbc0865c6a,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8863282/
+paper,PMC11742328,papers/PMC11742328.xml,69500,2966,35b2890fa681cf97b4b103b3de0253678fe588f809c2e8f8c6673ae3e58d11c8,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11742328/
+paper,PMC8845371,papers/PMC8845371.xml,336965,4552,ae3ed30f8ae8f619034a439e11a3c481bec2de01a5e8360b0a712075d9dba5f0,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8845371/
+paper,PMC5852618,papers/PMC5852618.xml,198211,7441,9918172d370413ef550005e515534231de51147ea617735d174e63389a06caf7,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5852618/
+paper,PMC10855438,papers/PMC10855438.xml,186006,4356,6fddee6f0598fed46c9d9d93bf291163d628b0eb79afc870d06f6006641b3856,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10855438/
+paper,PMC7403670,papers/PMC7403670.xml,143267,3985,034d79947b91618ddba24c351e92a0cf482d381b835887b96448c9d2e8629a7f,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7403670/
+paper,PMC7280346,papers/PMC7280346.xml,155247,5030,bb73254b66f3b1aa18b48ba389eb856bfb61550c0fd6fe05cb366740aca687e9,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7280346/
+paper,PMC11051745,papers/PMC11051745.xml,144825,4444,fca6444e72eeebd06ac553b68bc3a56792b59538f93fd4e876de20284d47796a,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11051745/
+paper,PMC8430961,papers/PMC8430961.xml,195354,5656,9012f22429718788ac45b125a2815e402a0e2433975b749dacd90daee5236108,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8430961/
+paper,PMC11814036,papers/PMC11814036.xml,276701,6690,c42dfaabd724082b9eba7e643fa336ff840295939bd771a87a818d5b0a216eb3,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11814036/
+paper,PMC8945897,papers/PMC8945897.xml,309186,9350,a51bc9ec3b667a7b5a54de3a8ea9f70f911631d334dc3e7b48d99d99f012816b,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8945897/
+paper,PMC12428436,papers/PMC12428436.xml,363227,14773,a112e77a4e5840dfab08bbce2e8d9271d45c20bb0ab74cb40c145dcf8a1eef6e,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12428436/
+paper,PMC5843751,papers/PMC5843751.xml,90712,2993,75bcecf8abb5fabdc57d74c7462fd35c3c16316480f6955cab16dcbc4bd4b237,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5843751/
+paper,PMC5527070,papers/PMC5527070.xml,119893,4874,822b065a0754475589931e5140ebee999d1657fa1e74a73b8198e996b1dcdeca,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5527070/
+paper,PMC4873245,papers/PMC4873245.xml,117459,6497,e3bbe15fee013a9db2a99766623a0eeba61031ff2901da53863fe5b164795691,,https://pmc.ncbi.nlm.nih.gov/articles/PMC4873245/
+paper,PMC11307197,papers/PMC11307197.xml,93846,4438,f8e21c2a739260a90571f889cdb282420e59fc03e2f369605f623877327092d4,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11307197/
+paper,PMC11330226,papers/PMC11330226.xml,75967,2989,779da6a7a757f7fa36fccc6121e82895ceb4335edda4254146e783dac9a6fe36,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11330226/
+paper,PMC4496940,papers/PMC4496940.xml,110797,4620,1cb194d85772ecbf97466405d6a4c4c2c6965f4367e15a811fa79931d7f1f203,,https://pmc.ncbi.nlm.nih.gov/articles/PMC4496940/
+paper,PMC6348605,papers/PMC6348605.xml,91494,3441,b2c679d935b647547c16f07cfd5e0eb0918bed9501500be23707a17d733f6f58,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6348605/
+paper,PMC6855795,papers/PMC6855795.xml,104101,4516,079f596e94c0bdd34c6e0efe8aa6d62603f3f4902a5eceb17a39e9847b936ac3,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6855795/
+paper,PMC5388994,papers/PMC5388994.xml,87497,3429,2e9b2faaceb922ce103a99e72ff2692bb74f9c2a852785fca1dca56131c75a1a,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5388994/
+paper,PMC5761719,papers/PMC5761719.xml,52991,2326,23f16885148edc24ed0a4da5277a9fd8f4f71117ce3d89cf2937e44d7542a6ac,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5761719/
+paper,PMC11058911,papers/PMC11058911.xml,167606,6159,6bea7fac55d083517162d542fdd56a218ccdca5f00f7c0916091712253958952,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11058911/
+paper,PMC11203528,papers/PMC11203528.xml,196151,5779,77f652c9c13408f7a703866c6c980ddc38081dfc4086994d60db4406dc72141a,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11203528/
+paper,PMC12765563,papers/PMC12765563.xml,288162,7240,d644f614b5c803d719548600f94ce25f41b9b44a26c07d75dc3f4b81cfd8a9dc,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12765563/
+paper,PMC8898236,papers/PMC8898236.xml,198648,9051,859076301cf28313a31422b68cb9766f6ab17d521803d2506365b93cb7d5d72e,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8898236/
+paper,PMC10607846,papers/PMC10607846.xml,320302,12296,8f29a42deb86efee79358bf60be9fbc22decd40b4647bf08d71d9aceefa78d9b,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10607846/
+paper,PMC13286651,papers/PMC13286651.xml,210128,5790,ec13eef1a4138bd6377408a9ef1b7455ecdfa6d84fa82c16e32b8ec0d51e68ec,,https://pmc.ncbi.nlm.nih.gov/articles/PMC13286651/
+paper,PMC5597697,papers/PMC5597697.xml,78827,4387,a196a238e7cb5c566e744cbb128b1112d2bea1936f7d4687e5af4b3e10da5a27,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5597697/
+paper,PMC9918100,papers/PMC9918100.xml,166533,4569,99f30ec7a0944dfcdc4ebfb20be4374fa5dd1d31f3713072830797cb3ac23f12,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9918100/
+paper,PMC8999085,papers/PMC8999085.xml,162072,4405,dbac98b5f70749b9b3ce2b8d875891122fbfda057b3ee03bdb6dafa331e42f76,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8999085/
+paper,PMC12293573,papers/PMC12293573.xml,154180,3463,356d1777b16b46040be6fa7fed90216711b82651a65edd1ca08a67eaec9350f3,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12293573/
+paper,PMC9380485,papers/PMC9380485.xml,104361,4432,cae54dd7911051aa139f44efac9beb21ee5d9e77c89bfbf16b7a37f6e404b1ee,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9380485/
+paper,PMC6919428,papers/PMC6919428.xml,277846,6447,27393342be75622dc7eda09f95a49b969616a5fb99945ec1a196cc067aaf9989,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6919428/
+paper,PMC5829104,papers/PMC5829104.xml,250039,8413,387076c90913efdd7a946839adc5953d23bc983df42fc5a0cda5ac80f616b770,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5829104/
+paper,PMC11066699,papers/PMC11066699.xml,86810,3017,73a1a65ef5ebb26bc59d48ac12d00f656e63f91d65a867cf70d61b2a8df74b2f,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11066699/
+paper,PMC9898820,papers/PMC9898820.xml,97535,3618,4eb3720c398d7aa0243da73ebb3c30f354431a7881cc404e9584bb09550fa141,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9898820/
+paper,PMC11662253,papers/PMC11662253.xml,124020,4315,3eb0ae6ede26656f833062741449569003fd64ab8cac149fc7eef0c2cb4bf85a,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11662253/
+paper,PMC12803686,papers/PMC12803686.xml,99034,4524,dcb54d991f9d5648d2712920c1511c00153aa19b31bcadb74494769f1866a6e8,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12803686/
+paper,PMC7137679,papers/PMC7137679.xml,80104,2832,8c8691c814de19ec1599389bae02f113a1459d65bdaa30dc15dea07a0cb03593,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7137679/
+paper,PMC12317353,papers/PMC12317353.xml,110527,3554,441afcb92b8b6dcca8dc64c886b31829c55b3fa568429f02849714cf4d2e290c,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12317353/
+paper,PMC12074748,papers/PMC12074748.xml,166013,4893,be0a338d7c043a7893f858c598dbabd2daa17f09376a79627c19a8b4dacd10b8,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12074748/
+paper,PMC13286652,papers/PMC13286652.xml,396983,13904,90b5ccc755fbbd3b9c2e425384f7c05b9753e33eb453ffb925fd52f1c045f862,,https://pmc.ncbi.nlm.nih.gov/articles/PMC13286652/
+paper,PMC7016826,papers/PMC7016826.xml,280958,4718,4a26650a1539613afb31fcd8154845f3e0081114230693b35e4bd49319d521a3,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7016826/
+paper,PMC9897694,papers/PMC9897694.xml,466951,7930,05e71f15cb7b7a06165c77942826d828e4b0c3a250596fa6130aefa511e588ca,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9897694/
+paper,PMC7021648,papers/PMC7021648.xml,139172,5813,ae44ec5b23def08a8195210d97b35183c457bb7b3a77eafc21c14b8ff50d83a4,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7021648/
+paper,PMC6540104,papers/PMC6540104.xml,346593,6526,8101930cde0394881fff7344489e2c8fb79fc11abfd7906e1d5f88c6205376c9,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6540104/
+paper,PMC10552827,papers/PMC10552827.xml,50514,2369,79560903b2c25cd99fae5987741be257ae12ee9f9da818092a9f4456a840f6ca,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10552827/
+paper,PMC12988776,papers/PMC12988776.xml,257834,10058,93522534a95043df49eede5f71766c90694bb2120f848606d0e251c24217cf71,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12988776/
+paper,PMC10815792,papers/PMC10815792.xml,426972,13629,71c9f9c04dc2a6331bb846471d0009cdc5fbe47563fff34f3cf8b13c471f9969,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10815792/
+paper,PMC10368509,papers/PMC10368509.xml,246127,7340,55f18d21444043dfbb07f6f0938fc39cd3893ed3d1203a7d305d4bda76b0af2d,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10368509/
+paper,PMC12296771,papers/PMC12296771.xml,277161,8520,d120a979b92d62909df8253ff94983e815ae28eae7e5dadef63e4a7523b68b44,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12296771/
+paper,PMC9490501,papers/PMC9490501.xml,65280,3796,22025eae81ef7f5f4987f4004d137b1b48a4fc672e6faf6c82b4f3bca770c4be,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9490501/
+paper,PMC9794138,papers/PMC9794138.xml,64713,3007,7e9aaab271ba0db6b4abc0e79cce2378fb0993a671bee660431e792e9bc3c71d,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9794138/
+paper,PMC7409497,papers/PMC7409497.xml,104094,3786,d5ad0f34ff4fb22b8dbfd1c0a13ee575f25a40512414a887fd5ea80cd802becb,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7409497/
+paper,PMC10811556,papers/PMC10811556.xml,109637,4042,d712ee6f54bfab732cba6f2556c4d05c1edd68ba64ab9baec85ff37de2b4aa4f,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10811556/
+paper,PMC11973566,papers/PMC11973566.xml,126036,5010,fca2b8510d1c6f331c3c616710ce0e147f133213223d5e6ee22c1f750b3eee59,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11973566/
+paper,PMC6900956,papers/PMC6900956.xml,104173,3487,323d82b429deea8b974c3fe910197ee08e5f2feb7b43e57fbaef0c6c7629b135,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6900956/
+paper,PMC8790875,papers/PMC8790875.xml,75115,3535,f43c65a1268d0cda4f62f64578ea0a944b7100fa8e992c48d7096ef6ab73d386,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8790875/
+paper,PMC12312529,papers/PMC12312529.xml,182560,6126,d6ca4d8e29915c3704a41e53e020156532299be96ff1d1810958eb8b5e88dd07,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12312529/
+paper,PMC12549995,papers/PMC12549995.xml,105027,5268,5a0f15600e85225fee369b3b0c5d1f72e17ee47a1fa7c0a8fa4e3ed27e568e48,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12549995/
+paper,PMC12395312,papers/PMC12395312.xml,48670,1776,0ee62c5ca7eff0a17e060b230adc4b849666a24094f62854a252300f7f066c4c,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12395312/
+paper,PMC10924023,papers/PMC10924023.xml,165825,5479,727adb00315b1af8da7bad8530ec4f251b5e017434acb41c938393394ab9da72,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10924023/
+paper,PMC10942934,papers/PMC10942934.xml,226739,6911,4cbbeb187e344f91795ead323a68828a5097a98a46a1d969f1ba7e0254bd1aad,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10942934/
+paper,PMC12719827,papers/PMC12719827.xml,330888,8386,e78f6a34e517f2177afe301ad10ee7110f1227280fd0452c87d0773acd7b097e,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12719827/
+paper,PMC12979370,papers/PMC12979370.xml,172193,4878,c988a89ec8e5f8d4a3b59523b3db5ffade06d7acdfa3d0860233f28070b60aa8,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12979370/
+paper,PMC5350035,papers/PMC5350035.xml,262788,6014,ec7c418320a01f03707da6b852f123cadcf89b4e79a4776c039f5b575ddaebdc,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5350035/
+paper,PMC9197867,papers/PMC9197867.xml,182558,10603,f341004fcaa55640a65ce0f6b7b53654339c74588402ddf72de517cc0917ccfb,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9197867/
+paper,PMC12765371,papers/PMC12765371.xml,214201,7043,59eaef98b94ffeb6c43da9222ee03165ad145b38a838fad386f7839bf3c0a2c2,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12765371/
+paper,PMC12765466,papers/PMC12765466.xml,229961,6401,6befc09bc44784f97e7c04fa5a536d8858e7641876223d85d2cd6617b36a887a,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12765466/
+paper,PMC12803569,papers/PMC12803569.xml,316301,9184,ba990fccd739395ab43c6ca2c73cac88ff1b79157b330c3538a4f5843d6aa402,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12803569/
+paper,PMC6660504,papers/PMC6660504.xml,109151,2534,ca3376776bfb9b9cb8208be343a3a219cf1aa7c1328ef12de1681495f6f7743b,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6660504/
+paper,PMC12353798,papers/PMC12353798.xml,108035,4379,835f2cc8805972867a82aa9b67dffbeff2ddb55c99714e39e930b365fc3eac32,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12353798/
+paper,PMC10333277,papers/PMC10333277.xml,185032,9538,0d217c2a14104e5bbcdcda8da841eda0f0bc1e1cec34966cc24702b5640aa34e,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10333277/
+paper,PMC9499855,papers/PMC9499855.xml,111101,5918,b78e58e19581507b58e108a41f6a31f6fd92dd18286dbaf43007a4aa742d3fbc,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9499855/
+paper,PMC10212585,papers/PMC10212585.xml,150573,6301,fc6b8c164ed06de8dfa37c0260fa38c359397d80fc0a14a1aa7d297dc04b1405,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10212585/
+paper,PMC11544311,papers/PMC11544311.xml,119075,4863,453c12a4afa79d54d82784b42b1ffd1fac1da6806c368f14702ca575c053ed29,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11544311/
+paper,PMC6551875,papers/PMC6551875.xml,99042,5714,e20d4c50ab66a33573a4ab40b6fcff82a08750ff3a644f0e5a8d6682c10ff74b,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6551875/
+paper,PMC5457288,papers/PMC5457288.xml,89236,4579,e4d52a8edcb82eb031c5bab8bff617ef9ebaa7bcc33961faee1d91747a19484c,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5457288/
+paper,PMC12679325,papers/PMC12679325.xml,118446,4204,08180c41205d7f4b850cf530a57b545ef150c0e0b1cc40ec32a4849105af1a77,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12679325/
+paper,PMC5058442,papers/PMC5058442.xml,90470,3728,72cbc4ea4545217c81e0ee7b04c8387117d2d4e6b71336b7aac834987c974652,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5058442/
+paper,PMC9095619,papers/PMC9095619.xml,98117,3889,d36694f6d3a66e9e693910ecd4f09d818778574621e801065934d7194b28b193,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9095619/
+paper,PMC12765559,papers/PMC12765559.xml,105780,4357,aa010bb2452e6612f762f530edb1d40773cd3ae68db6831ce70e54c54ec8e15b,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12765559/
+paper,PMC11231944,papers/PMC11231944.xml,179314,5433,075f640bbb0c69e04f58f1640e47e6e70ac96e6ce4515e2db3954e2409de7a73,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11231944/
+paper,PMC11083471,papers/PMC11083471.xml,203170,5151,305da4a97a5dc34a11890416f41dabbf0788f8417b10f2e63e62599e30559edf,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11083471/
+paper,PMC11026226,papers/PMC11026226.xml,152577,5655,a870508c9134e5fa65e8735a1fa5c1b631d2936d3c17fab258dbd2650bfb9302,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11026226/
+paper,PMC12765236,papers/PMC12765236.xml,407201,8204,5b22629b8dcbeb5eba6c7e9db91ebb933e9d58cb3486643c24bdf73672ec7f86,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12765236/
+paper,PMC11049701,papers/PMC11049701.xml,173313,7817,e66e790a7db1f164145b2f1f4a1f51c089cc5bb20beb99a6a155b2cb66bfa3a4,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11049701/
+paper,PMC11455798,papers/PMC11455798.xml,247042,7770,ca9c6f0d37912b54ce12464bf26dc4c6307cdb5a79edb7e4ab46fe0c2b17cb1b,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11455798/
+paper,PMC11313585,papers/PMC11313585.xml,137226,3753,01be423ec3a214374e6697c8731c3c19b0e5ed099d07636282049cc79e0743b8,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11313585/
+paper,PMC12650103,papers/PMC12650103.xml,214560,4600,04a37efe3f5d3834395655135a93ab6f701211f9f893744473eebc1e2ad8865c,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12650103/
+paper,PMC10996175,papers/PMC10996175.xml,300461,6358,0a26a13cbf350780ebc84f3fe78f058f87f9648553e4f30b53ce681329f1b406,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10996175/
+paper,PMC11879293,papers/PMC11879293.xml,144396,9126,e5697e7e4cc8620aca5fe55a9aab2579478c8f5df18d10ec740d81c29de6cb3b,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11879293/
+paper,PMC10218694,papers/PMC10218694.xml,1082494,17443,5ac21f02dbe29f39bb41fab97f3e86221090883efe999ec8bf1da7cf8e3bd634,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10218694/
+paper,PMC6278059,papers/PMC6278059.xml,176119,4732,48e192070a783fec9deace34741b91c5bc8bed58014061de3f794f78a43fdde2,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6278059/
+paper,PMC9492235,papers/PMC9492235.xml,88529,4307,f6dac641a7093727fd9bcaf60994be5fd2a36220df8df89dcc24e8e29284a5ee,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9492235/
+paper,PMC11571068,papers/PMC11571068.xml,104144,4781,e76edc01b6076683576991f5ff164f75936010af741540591364894b4fc9106d,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11571068/
+paper,PMC8671445,papers/PMC8671445.xml,101031,4812,c960b8667d76566be5b6d27a52630ae8a1144e7707334c013ce0a82f40dd2ec2,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8671445/
+paper,PMC11405426,papers/PMC11405426.xml,151446,4650,f48339b986e607ac5d8ed0d05d8cf30e13c092830260fe69c281018d8b209bfa,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11405426/
+paper,PMC6694533,papers/PMC6694533.xml,89163,4250,df157ed67029ba3db78ee5a77fb229b3b3269aaeebfc56bf7d3d2fdd9208331c,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6694533/
+paper,PMC12803551,papers/PMC12803551.xml,130408,5764,63a4ad597ee66ae47cb95aeeac191f30669cdcd8be653bbbd0cc524aafc042ea,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12803551/
+paper,PMC6474915,papers/PMC6474915.xml,142381,6046,d325a545d4e409b810904ee7279deedd33b4b9fb53177ab3b8df311d34e60b89,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6474915/
+paper,PMC11620879,papers/PMC11620879.xml,148277,5626,229fae566f221b5231b05c4182abd5ccc783baa415a334219d5c156ba5734619,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11620879/
+paper,PMC12091219,papers/PMC12091219.xml,112064,4696,a11cee4428f1885a7efceb1e9deff584f5569e7bbcc178f450c6eb0b87a7de99,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12091219/
+paper,PMC9024449,papers/PMC9024449.xml,136172,7011,eeb935b10fc3b9e3d052691b972a2ea9b18ddfdfed132743cbc6636554b6f99d,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9024449/
+paper,PMC11050041,papers/PMC11050041.xml,202184,6656,f184134a338e667682032dffd0d9ae3c39588abb701472fc26c3871295f81e5d,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11050041/
+paper,PMC12209706,papers/PMC12209706.xml,130959,5212,3fedfd577a878c22d351b6298830a3e1287275faef9531eb74c5b259329bb5a0,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12209706/
+paper,PMC10923997,papers/PMC10923997.xml,114679,3747,0b1c4b1c1ee1b50934c1ba0c1d098167e4bd0dc9b30b4c413a698c4cee01815a,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10923997/
+paper,PMC12382452,papers/PMC12382452.xml,160047,5652,4db623b068e53390da84cc4d69fa09847ba9bb47199f34a74192848b56477b07,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12382452/
+paper,PMC12052557,papers/PMC12052557.xml,135209,5050,489afe4885123fa6fb1667ac18d4f5e1bedbc41285d52eb2999d6f95a5c45ca7,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12052557/
+paper,PMC12791046,papers/PMC12791046.xml,156554,4637,74e133e2ab36ec5e1ae0532816b124e88719baafd9b5b415667ca6d6d11c94b6,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12791046/
+paper,PMC10898059,papers/PMC10898059.xml,38424,3437,c4b9f78d50082a67fa5c359a767b801bd6fcd5033b6080c08803948edfbdcff0,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10898059/
+paper,PMC7560014,papers/PMC7560014.xml,109284,3781,21cc391808c2f69247d34f1cd96e2cdd9ed377b83e0fb218c94bbfa1581c0fc2,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7560014/
+paper,PMC3465180,papers/PMC3465180.xml,86221,3644,0809d2e262a4a5f4855dba06395e43a9eca6eb02e93c84e2332ccfb97e30d2bc,,https://pmc.ncbi.nlm.nih.gov/articles/PMC3465180/
+paper,PMC5855913,papers/PMC5855913.xml,74546,2607,40c2fa0a78784333c9e0dd44ea66a7f9b54ecb54d24b536e4a3741bd274c7bc1,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5855913/
+paper,PMC9292387,papers/PMC9292387.xml,173257,5813,bfbb33bcbd25645f5d7b5c979f6e274699f6469c9dda242c59cbd186f36b8bf5,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9292387/
+paper,PMC12766554,papers/PMC12766554.xml,99363,4239,5494dce8a2bd2319be7565dc7cc669ac52d3ba69bc7cb817fbd028a28c8711bc,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12766554/
+paper,PMC5794362,papers/PMC5794362.xml,60236,2725,e41828a810ff4aa0c096f11041b5d6c205537bcf2f1ad1ec947fe3d4cf10ed25,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5794362/
+paper,PMC6627834,papers/PMC6627834.xml,91726,3706,f648f77b8ea4df60b69eaf29d677780b140c038f851c6b2ce0ca59343a1a3855,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6627834/
+paper,PMC10597783,papers/PMC10597783.xml,131924,5998,32b3c46b821dd8ae1cba2834d2bc0512e8524ff184a4682a322ba47d766fcef2,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10597783/
+paper,PMC8154812,papers/PMC8154812.xml,73280,3616,5eec3f5daf7372bd0ab8d46a8394c5ddd2f67ea22b8d3d2aec2867e6322506e0,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8154812/
+paper,PMC9026212,papers/PMC9026212.xml,64915,2871,daa875dce793139159c842fb0a0f8acf41f669befa6f386482bb3122be7967c5,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9026212/
+paper,PMC12777708,papers/PMC12777708.xml,369001,6696,52fecf12820066fefd386abb28055a3448187c109b0aca2edeacdc811a1a082a,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12777708/
+paper,PMC11328870,papers/PMC11328870.xml,245629,6144,d762455d3e3178fb9fe43cffaad2abe52126043779ad30814c3556ec23aaac6d,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11328870/
+paper,PMC10863823,papers/PMC10863823.xml,205426,6087,edfd7dcf76a3933bff535ef8e7dad97b530c2eccdc15494ded2de0e7817ef3f3,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10863823/
+paper,PMC11666470,papers/PMC11666470.xml,260397,4028,0fa151c8396d842b5147e7d5c8514108200863cb418190bed8b655d5af1417e9,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11666470/
+paper,PMC8744894,papers/PMC8744894.xml,195885,6044,2eb5deed6d7e25cbff401cb5f9ef7663785ab8da56059bed6c6d71b3e6a41f13,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8744894/
+paper,PMC11720255,papers/PMC11720255.xml,312254,6239,00d9b15f516f0a764513bf85f3e7a5b2199d341dc76ebca4901240f97fba7863,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11720255/
+paper,PMC11582326,papers/PMC11582326.xml,159238,5003,a058bdde3da5a138d361c15b31c103761faf45ffeb39487ea2c10113e04e3671,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11582326/
+paper,PMC13303300,papers/PMC13303300.xml,451461,16886,b4783fb1c9ee9f946a723ad718faf702b3a067f0587377b852c98a39c92d9cbe,,https://pmc.ncbi.nlm.nih.gov/articles/PMC13303300/
+paper,PMC12352572,papers/PMC12352572.xml,325548,9432,b400b1ba0fd6a761cecebfbe6fe0485f03f095aed752d6de947a196afb65e31b,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12352572/
+paper,PMC10629124,papers/PMC10629124.xml,246667,8516,f21bf152a6ee22b8e23c9f33c7cc87f96b388c13b6e2efd3328aa934ba94c941,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10629124/
+paper,PMC12254421,papers/PMC12254421.xml,201335,7849,a3a7bc2070032ce5c8c91fa0416f70f64d9a4f9224c02efd61e3562f3f9fdad8,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12254421/
+paper,PMC5704695,papers/PMC5704695.xml,169002,7696,9fb47850b9ea6ba279a3ddecc0138688eeeef38b2ca1605d767a981386935480,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5704695/
+paper,PMC7125433,papers/PMC7125433.xml,113902,5455,5f51149d548258cc112e36b93c57f139a9e24b35dde255b57ae4b8b368374cb8,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7125433/
+paper,PMC8427496,papers/PMC8427496.xml,120346,4387,8ec9a03623378e3a14dce20a4c4b7ae767793d2abdff1a6304d070c92f7ebbd4,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8427496/
+paper,PMC10103554,papers/PMC10103554.xml,88861,4702,ee7d4a92726e603cc4b09ba137af757e380de020ed8fdfdc9becd86b520e442b,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10103554/
+paper,PMC12036658,papers/PMC12036658.xml,108955,5619,bc440e3a17c06fa7c3bfe7a8bef12ace6b9dc119b05dd71d5d6dcfae8a76aec9,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12036658/
+paper,PMC11590403,papers/PMC11590403.xml,205592,7561,a3835a01b725867c0607b2dfd35af4d039ccc099ba4ad3d9cb7ba1226ce5259d,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11590403/
+paper,PMC12514827,papers/PMC12514827.xml,137131,4974,fdce9fed4d75be06ca415e86ab7fe32baa56057e2b6e196858a3188c7b26847c,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12514827/
+paper,PMC5849279,papers/PMC5849279.xml,117449,3953,7dd67832f8055e11af40ff9379b2e06c8cdde46c5683d6fafdee0b96749c26c6,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5849279/
+paper,PMC7758931,papers/PMC7758931.xml,130361,5264,2884dd1108464f46256cc5484de633de1bc9f75679a62910598b24371f46202f,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7758931/
+paper,PMC10999775,papers/PMC10999775.xml,617704,16927,51356a199720ff6d62207889abe1513c6d3c31ed12133e435ff4696ec40044fa,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10999775/
+paper,PMC12450523,papers/PMC12450523.xml,276029,6752,952b2e1237ae8bbe151dcb4e8e9ba4589cb3ad6ccfd1abc80c2f6a68eb959726,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12450523/
+paper,PMC7751746,papers/PMC7751746.xml,146809,6076,fd125e87c20788836186f37b98022c7431a37b121508c272e01bd0fca3aa457b,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7751746/
+paper,PMC5711979,papers/PMC5711979.xml,135024,6700,9c0b78a7ccf8553d8a1447bf91a5ecd54d71f6eb2bcc1ad3867639efdb66c8dc,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5711979/
+paper,PMC8453449,papers/PMC8453449.xml,2186086,72460,305762ea34bbe583c0d08353192233b84d838ae2958190f3ff3b674cc769fbb9,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8453449/
+paper,PMC10380666,papers/PMC10380666.xml,197799,4913,da009f51a99a1e0e10185974fcfee0cf99e790e33c6b11bdd27d81d7f56abc14,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10380666/
+paper,PMC8459311,papers/PMC8459311.xml,640793,6992,8f51c9a64668f45732fea09b522dfb1a9909337a9a60054b2d8722baf40dccff,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8459311/
+paper,PMC6530025,papers/PMC6530025.xml,160360,5112,0946acafb9a554e8095ef665d3ecda4324c5bcf8a793e0309a34b97dc130826d,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6530025/
+paper,PMC9733159,papers/PMC9733159.xml,48289,1242,fe18e905d2f35995bd6761a79a86222962f6410d22f990de7f4a8e9a40cace62,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9733159/
+paper,PMC8166676,papers/PMC8166676.xml,65377,2358,ac87d2a24a4d0d54c705ae3c0b0c8bd52bcd402adf1119d05aca245b566eb467,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8166676/
+paper,PMC11780863,papers/PMC11780863.xml,185960,7917,b274a6e34e8abb4adb2557bb56cc05fb96b6dc50a2bcf706416beb305dde8d87,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11780863/
+paper,PMC6788474,papers/PMC6788474.xml,99686,2972,19dd70db8592a409cd101afbf75e731bb9b0db8e8d22abf2ed687429a749bc8a,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6788474/
+paper,PMC5995997,papers/PMC5995997.xml,132761,4146,13b744cd457d3a95c74b4ddfb66e8b5aeb5b8b15029c9e28902825006a25080e,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5995997/
+paper,PMC12614993,papers/PMC12614993.xml,100439,4409,030f3de23e3b955fa94a5bae590d17f6b5888b252f6a5bee9b629bbdae93a94b,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12614993/
+paper,PMC11832632,papers/PMC11832632.xml,170819,6341,9e2c6ab51dbdcf7135e6ad5210cf456e5ceb93558e67ccac1438e2abfe6abfe0,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11832632/
+paper,PMC12418093,papers/PMC12418093.xml,134184,4920,4aa558e80f81cc7894b67e7f0a2e82b8e57c5fbbd8410f546a204fcaaa5e6d57,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12418093/
+paper,PMC5396069,papers/PMC5396069.xml,72844,2853,08c697439ad6d35bb2b5d1515125f6baa36d3dc5058eadcbf40d069c2b9e3961,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5396069/
+paper,PMC4995012,papers/PMC4995012.xml,109066,3936,f7c6957b12b216ea0cbe6209db2478318b9be0d191f1c3a874f377ff567fc4d0,,https://pmc.ncbi.nlm.nih.gov/articles/PMC4995012/
+paper,PMC6954377,papers/PMC6954377.xml,62728,2546,13fdc6889d97a956e91f6bc5f1effca4ce1110078cb572206c643c792a10aa71,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6954377/
+paper,PMC6235358,papers/PMC6235358.xml,97265,5165,aa91f933a066220bae76897a0aa111a5d008eace605235d955065fcb57e65162,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6235358/
+paper,PMC12127730,papers/PMC12127730.xml,175906,6220,c7cd8bdc1ac45c84f47beb5701709be250ed14fb3bae60691d865cf8394a2573,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12127730/
+paper,PMC10834167,papers/PMC10834167.xml,219955,6694,3536022262fa3a7298a071d63087cbc7184a7e4647ca09ac8fd90292a4d6af12,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10834167/
+paper,PMC11671946,papers/PMC11671946.xml,55530,3409,1d1071b6c178281c9b4baf781e29cff7b74270d07b661c66d4db88c3d0d4fcc2,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11671946/
+paper,PMC11958420,papers/PMC11958420.xml,113526,4120,13387f4fcde8bcfb327dbe85642f0b244d55f9df67a1873deb7dadb20582e28f,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11958420/
+paper,PMC10955036,papers/PMC10955036.xml,153950,6540,dd2045fed289e5302c8bca3b468759b420cee64e6b8b0b21f892b2297c784579,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10955036/
+paper,PMC12530354,papers/PMC12530354.xml,155848,7212,d392ed58ec2ec88d3592795ac089bdb058c496d5d0ba4b06f96c8798274d6413,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12530354/
+paper,PMC5908824,papers/PMC5908824.xml,215923,7644,db7fd29a857459a12dd340a051240ab479b00bee361946c64e4a5344dd592268,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5908824/
+paper,PMC7894178,papers/PMC7894178.xml,39701,2426,7bd020b7d93afed349fcb50f934df65ca2bfd6e424b9fe2264aa87fe9d7cf97b,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7894178/
+paper,PMC4990608,papers/PMC4990608.xml,104262,4237,8b746d1ca7005a3aff91639ed9371647cb4376695f5036a61bab11343718183b,,https://pmc.ncbi.nlm.nih.gov/articles/PMC4990608/
+paper,PMC10789820,papers/PMC10789820.xml,53872,2282,cab695b15c4c8e0d7adfd527e24ecafb4e479ab7dd80acf093c062c738650b41,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10789820/
+paper,PMC10904439,papers/PMC10904439.xml,132991,7772,cb0f140ddb1429201eda85459ad69b304082f28227bb0503bcd182276efacf91,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10904439/
+paper,PMC10520152,papers/PMC10520152.xml,93412,3444,718bef3f755ff0aedcf19fdd77952965dd9da24ab6839b60ae1e7e05ad0dff7d,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10520152/
+paper,PMC5756552,papers/PMC5756552.xml,125026,4148,8d12f7daa43cf1f8d0cc2566501d117d625a63eaf5cb95bfa336a5ceb4961a0c,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5756552/
+paper,PMC7038224,papers/PMC7038224.xml,89136,5547,804e8735a7755d0ad5d62472c65beced81c01a99f92c7c864c54d73b59a10f53,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7038224/
+paper,PMC11252089,papers/PMC11252089.xml,63849,2867,591cb15b0692960027e8fd32c367ff3810d7817e10bee5fa35e52fc4eebe07d7,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11252089/
+paper,PMC12684545,papers/PMC12684545.xml,106217,5285,cdbfca9d15c10caadd17e79e7cd21c07657aa2d701dfc8088837c0cd917e3521,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12684545/
+paper,PMC6753058,papers/PMC6753058.xml,115671,4908,aac7a709b0bc35c5022c882797facee0a0d230780414c95e8438f7b077c48d1a,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6753058/
+paper,PMC7724211,papers/PMC7724211.xml,92108,4343,c8a30d19a67acd35036f5ed8719bee4632b3b0f07a5a489c278e8674779ca474,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7724211/
+paper,PMC6182715,papers/PMC6182715.xml,66448,3503,d79ade99cb6b157484725f5b317a65a3cdf079267b2e1257775f50adf5211042,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6182715/
+paper,PMC11255746,papers/PMC11255746.xml,132645,4451,0334d50d143c36eec0159d7c45ec7e26e142caa7b4c06e0a605271c78eed86c1,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11255746/
+paper,PMC8862104,papers/PMC8862104.xml,83811,3294,523be2703f72745171a54b74ee124f6bba5009e2ce3ada70d5e61078a7487968,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8862104/
+paper,PMC12530674,papers/PMC12530674.xml,120158,5243,bed03791af427edded7ce43055742df7a8244c9d4c9cc1772e02d64a69d42e33,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12530674/
+paper,PMC8105216,papers/PMC8105216.xml,114670,5288,9224ea763dd56ec7d969b436c0646645c316373d52814fa0e754884af2f01471,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8105216/
+paper,PMC12594730,papers/PMC12594730.xml,171960,5604,7e4eca993337b438b725d281e8c56f68451e01c4a49e44181c1bbf32b791ea71,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12594730/
+paper,PMC10540004,papers/PMC10540004.xml,102119,3944,4a6c88027bb9bf930a928b039fce028a3ba7629db7d367337bf5af76e53ae610,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10540004/
+paper,PMC9946166,papers/PMC9946166.xml,157113,3584,18c08cbc57cf5b8d5d8ef666ff2058ed950cb7be53de3d6ca97fcd956a3bffc0,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9946166/
+paper,PMC6785594,papers/PMC6785594.xml,147514,4702,6bd6ff9063719511ce91f2e5a832ca1fa5fe379ab8a5bcf3210be91895d266ec,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6785594/
+paper,PMC8166670,papers/PMC8166670.xml,159772,9154,6518165512cb63c647a5c6053589e0d4251de931ef94917f8875034f61d0fb76,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8166670/
+paper,PMC7358850,papers/PMC7358850.xml,89156,3608,e812507c9f599a530ffa0e9fe55eb706a115926cb451211d5c7b7e86ef3a187b,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7358850/
+paper,PMC6471571,papers/PMC6471571.xml,234052,14699,c2d631cada5de64488e723c766de0fb2fdc9bd1085c57f4b3ea757f0ea1ac434,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6471571/
+paper,PMC5268056,papers/PMC5268056.xml,66069,2051,f7b76ca4f45bd5d3693f040714a749eab4b3265e3a97bd21b2d4d2fc0f88ec75,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5268056/
+paper,PMC10540007,papers/PMC10540007.xml,104828,4321,c1718eeef2e435f015c6e281fb7a17d07e4d996f5421cad53f3e20ac90815792,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10540007/
+paper,PMC11151715,papers/PMC11151715.xml,147849,4755,1e45fc0b81d898d0e13ebf7e59b3765befd3fbf618f826c4b1402cb42094594f,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11151715/
+paper,PMC6775112,papers/PMC6775112.xml,82965,4332,1ee0adc090e62ab70750bfb5f7ad8f5d96a421c254a13815b65f152301143d74,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6775112/
+paper,PMC11003155,papers/PMC11003155.xml,106841,3969,a6835dff1403d06551450b77ddba01a84fa1be5fd8da7bf0f823f80196ccd9f2,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11003155/
+paper,PMC12107617,papers/PMC12107617.xml,120641,4379,7657f443a88b87e8ba4a85cdbc237df546e5f3ce927696427060897b56d6567d,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12107617/
+paper,PMC6383250,papers/PMC6383250.xml,70377,2375,6d533cfec161e4108bf1ff881c143562a545d1f399ade278a1b24299d696d3e8,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6383250/
+paper,PMC13122290,papers/PMC13122290.xml,123149,6328,ccd650e263a52c5f53661b3fd84ffe625294f2d6c6b5da94559a56d6694e4f0c,,https://pmc.ncbi.nlm.nih.gov/articles/PMC13122290/
+paper,PMC9128275,papers/PMC9128275.xml,103999,4646,ff699b9a8ce9e29e9292cdf1a062d86d8a7b863c8d3facbec49037c63c5a2bff,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9128275/
+paper,PMC12532630,papers/PMC12532630.xml,142033,3592,72e25be93fd854111ff197d76f87000678d0fbc0523ad01ec4e9e5c0ab522431,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12532630/
+paper,PMC9724368,papers/PMC9724368.xml,91412,3702,ee8723ea1f8a1986c3abaed554ba4302cd4f1053c4ea913ca7500a45bb2d2009,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9724368/
+paper,PMC5989415,papers/PMC5989415.xml,133748,4712,8e83891f95e040e4c8d12d0141237d033e8e521f744b8964e51fdae88a7f0f06,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5989415/
+paper,PMC5390465,papers/PMC5390465.xml,122029,4732,bd9985b66d72f7364a3877c854fc0841b1f7601b44bec55690e0a720803238bd,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5390465/
+paper,PMC5975402,papers/PMC5975402.xml,132158,4752,bff7bc112638466b26fbd2e48031538408f8696d616caa44b03a201808cea286,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5975402/
+paper,PMC9979497,papers/PMC9979497.xml,87708,3607,1f3c588bf9660147b4f2d789502c0e634dd4b0ba44936b6471e23c77ee3bae0d,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9979497/
+paper,PMC11083685,papers/PMC11083685.xml,162027,3865,799de7eeacb4499d9a0653a98d98ef534e6e5725aca1a281e68a3ae6a7e024f1,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11083685/
+paper,PMC7569761,papers/PMC7569761.xml,144901,5208,484847ea224c573ee16b4ef765c76bcd261ac45f194a30d90b10aac6cc3005c2,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7569761/
+paper,PMC8268120,papers/PMC8268120.xml,360394,8914,5fb7c49ca013faa89d913c474eae674af5de9deaf6c49c3354546d5e3e98834f,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8268120/
+paper,PMC5870373,papers/PMC5870373.xml,83255,4178,84c190cc76e99d1c5fdf192b5ab6c42adf0a2eb112afcce2c52878cb10b6ddd9,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5870373/
+paper,PMC7045737,papers/PMC7045737.xml,158449,4996,1fff2bd917c5ab4ef94de96bfdbe3ef7548a64923bfdd56a1fc943ff65ac2425,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7045737/
+paper,PMC10241762,papers/PMC10241762.xml,301387,16617,dbee07cc12c7e92b5df43a6893ce42987d7ac734008a30a3f56cca19007a769d,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10241762/
+paper,PMC10882798,papers/PMC10882798.xml,96536,2254,53942110a973a02664a08c6bf3bda2729d39d8abcdee3d5165844e9ab4c0205a,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10882798/
+paper,PMC11290300,papers/PMC11290300.xml,202994,8134,352e68f6b13e2a2a382afdacbafae5977ddd82aaab0fa9dcf80f19e88126e1d6,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11290300/
+paper,PMC10318473,papers/PMC10318473.xml,126893,4138,4d3d50877af6a4d1fee717351f6de9b9cf70533f18951ca5f69b4c814f1b3c99,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10318473/
+paper,PMC9960417,papers/PMC9960417.xml,102320,4216,f582a8c2bcb3d4617ad5006684ee6a1eb81e37ff2b0b89f638e14375eb87b526,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9960417/
+paper,PMC10682403,papers/PMC10682403.xml,88145,3384,b116b260fe3990f2c6c57f2cd5fab812c76678eb6951b3776afb4a74c744f99b,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10682403/
+paper,PMC11254151,papers/PMC11254151.xml,149401,6437,a6e0688483927e4d9c44e7a4c914956b58ced9efc599565ff591f7df31a5474a,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11254151/
+paper,PMC8324920,papers/PMC8324920.xml,69701,4411,8186de347934c4ca237e7b5e58bec99f758c5e1a752e66467a36bbf36cfb5d45,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8324920/
+paper,PMC6267953,papers/PMC6267953.xml,107919,4498,85a26c52baa3e61ca78a5764603c61e7e4532b49327c65135560a56c82ee16ff,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6267953/
+paper,PMC10413805,papers/PMC10413805.xml,126746,4436,76ad64fc727576a1958bf19d46543c168cc74c0675df69c0a40c0bde2ffb420a,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10413805/
+paper,PMC10403405,papers/PMC10403405.xml,125725,4940,662955b93ae283ae8e6e9207cab21a2d6c26fc23f39f7accd29cf5b150b23354,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10403405/
+paper,PMC10332651,papers/PMC10332651.xml,95890,3659,144c027257c34ec7b5ace9a0a3cd0330a4ac7dd976c33d6bd33b353aa4998fc6,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10332651/
+paper,PMC6361867,papers/PMC6361867.xml,154350,6540,3fb44a8e681fd937dd89f7979c725801b659e80b9ba734480dceb8b3f7ec66f3,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6361867/
+paper,PMC8249252,papers/PMC8249252.xml,63454,2644,7b9284668e85d31f49019c7f5f3dba33b7749d7e06dddf74b96ad1fc69707ad8,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8249252/
+paper,PMC6848243,papers/PMC6848243.xml,52323,3175,3146a9c7443c88227c3620647d632d650548d2840954a9cef03c9a890e9a7927,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6848243/
+paper,PMC5627415,papers/PMC5627415.xml,374379,16231,9e0cb19a452d0d9e6d833d922e7fa7901fa8d3a83b07bed0cf32382ce147f12a,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5627415/
+paper,PMC12388332,papers/PMC12388332.xml,228949,7300,ea98e90365f85275e2c49d33faa35402a69e6e4c35a806373869e68bb98eeaef,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12388332/
+paper,PMC6995555,papers/PMC6995555.xml,119918,3277,084178a234fb718444a56995a2cff7efe122796698241158d50761ad18b5d77f,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6995555/
+paper,PMC9074995,papers/PMC9074995.xml,515780,8876,915e0d21d06e277e420026e25c3c3b0536b06ed10206218535794e78dae3d0b5,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9074995/
+paper,PMC8076133,papers/PMC8076133.xml,96933,3565,288173cb5cced1d36556b3813bbb8c597daf2b84b53ed8b9c009375e0cbc8c89,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8076133/
+paper,PMC12807872,papers/PMC12807872.xml,252062,10024,b6df843a644e0ce7341601dbb3dad54f840fffe0e23388ed0eddf0dfebffc09b,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12807872/
+paper,PMC8082278,papers/PMC8082278.xml,68407,2188,e8e422fc97750bc971cc358acff96d7f7efb828ac91b8f123cff1adbecc31851,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8082278/
+paper,PMC6269593,papers/PMC6269593.xml,86237,3021,73c429789df0b0e85f26e93db4a1f71d570d4fb6742bdb4223944cfa93703ec6,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6269593/
+paper,PMC6186276,papers/PMC6186276.xml,109338,3849,fd64b90a5a4877564fb57685142a43fb7d9892d52dfbe416a4da73cac99a6f07,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6186276/
+paper,PMC6900227,papers/PMC6900227.xml,128406,4396,744a7e3f975899f8aaf49cc67d392942502c2947f2477d0a6bd5f85e64f04762,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6900227/
+paper,PMC7261320,papers/PMC7261320.xml,85504,3179,4d80277ea066b3f73fb5dae7c8113b71dbfe1800b18f903c48acc17b2c917c9a,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7261320/
+paper,PMC4505792,papers/PMC4505792.xml,106189,4406,3b5340038fbc177ca01206586805f1001a187f547be74cbf7a27ad62f79b5d16,,https://pmc.ncbi.nlm.nih.gov/articles/PMC4505792/
+paper,PMC7418600,papers/PMC7418600.xml,88276,4361,939319486dead1126887c9b4ce84d9a06636c0513dd95d3daf887687b0c126d9,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7418600/
+paper,PMC11366676,papers/PMC11366676.xml,81169,3937,cb65ea55f617ca7213218570f247275a8d99e4fc4a6ab6600b03289bd8de48e0,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11366676/
+paper,PMC6797771,papers/PMC6797771.xml,56619,3017,1e100770b6d1edd672023df8bded6915ed682e9f619a75c6ddf15b177cb185f6,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6797771/
+paper,PMC6343082,papers/PMC6343082.xml,108806,4144,01e4cc2ddb3834cd4401f591b3444b7ec0b66276db74f4a6b9762d72cc6972a3,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6343082/
+paper,PMC9197800,papers/PMC9197800.xml,146741,6248,cb87234c2bfa1f87f15e53a59d444c442613fd24d6036978ea354809cdc05329,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9197800/
+paper,PMC8084671,papers/PMC8084671.xml,57410,2498,afa096f22d8523d43fabf974b7cf157a5de9c2f8003b79491ec558b673c2a421,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8084671/
+paper,PMC9367730,papers/PMC9367730.xml,149621,4419,5a1cfc98ca101bfc9bd29e869766c665f57b5d8e62c6900bda252942d196b1ad,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9367730/
+paper,PMC10280996,papers/PMC10280996.xml,138979,5608,1c30ac5634918baf24e85a43985df48c4a4257ba59438c1834c541e4eed31e24,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10280996/
+paper,PMC8376705,papers/PMC8376705.xml,56164,2567,47383a9fcd5f7b581373bc7c98e1ecee16b3845c66f23ca82a8bbf3654a532e8,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8376705/
+paper,PMC6002796,papers/PMC6002796.xml,241663,7205,52e60830be8c2849f5e362e67c8533110a8480d3a0d099115c4685313e374cd2,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6002796/
+paper,PMC11991953,papers/PMC11991953.xml,88187,3367,8d7f68c496d3e2ffc08c53ed4d1e0aa22e0c24fdb9173b2b94ae68c8d6527092,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11991953/
+paper,PMC10304487,papers/PMC10304487.xml,124467,4375,781cb66e596c51a5499f05d43840192a7a58175f129086e9a3afea5e18914b0c,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10304487/
+paper,PMC4219041,papers/PMC4219041.xml,57131,3162,d788b85347565c20ad041ad70534f9b8d0562f77fae207dad48ac80b6c020e7b,,https://pmc.ncbi.nlm.nih.gov/articles/PMC4219041/
+paper,PMC10382153,papers/PMC10382153.xml,265497,5808,d6b21d68aac259040bd325acefb8501297f7c5d186ea8c490162f198a867faae,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10382153/
+paper,PMC11259857,papers/PMC11259857.xml,257739,5081,4033357ebdc93a487d9c007bcdefba9b7a654c942eb518547d960f02d48036f6,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11259857/
+paper,PMC6755858,papers/PMC6755858.xml,160036,5283,779f12ee1926c5c87442438a59c435226bb9e7cc4eac43ef482533e500bbbd10,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6755858/
+paper,PMC11601883,papers/PMC11601883.xml,107704,3439,ef1a1288a8b5832f55a4ba56990d8218c9e705223633790690684699f78c25b5,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11601883/
+paper,PMC8453518,papers/PMC8453518.xml,119722,5267,f4784b0445012ca097424e9fbbe57f8fe9173a94e7753b8d84992bf1a3a5bfd1,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8453518/
+paper,PMC13751578,papers/PMC13751578.xml,133404,4576,a79b1a329653e743b36f7760a22a06babc513c76dc1e31f50baa71244eb4d881,,https://pmc.ncbi.nlm.nih.gov/articles/PMC13751578/
+paper,PMC12055437,papers/PMC12055437.xml,109603,5209,666341db2789c28f1a0765e1e3dc80512aff4a56d73f09deb66207d5ef4de32e,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12055437/
+paper,PMC5310868,papers/PMC5310868.xml,159672,4526,334075e4468b060789b197701b39c79ba6bfbb457908d4a7034ac5dfdffa5425,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5310868/
+paper,PMC10160207,papers/PMC10160207.xml,93887,4435,dff8bfe6d0ef80316119df5e297f2ca5fb3566f792f0aad94d1c10c844b01668,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10160207/
+paper,PMC10371954,papers/PMC10371954.xml,97823,4252,2bbfba8f83514fd2398e100fce0720c2d310188fc86a41f83f22dffd70eb48ac,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10371954/
+paper,PMC12018407,papers/PMC12018407.xml,141754,4025,5526101bb3540f55138324fe97136c5d65bb4a4bba2ce0ccb8f038dfa44c8573,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12018407/
+paper,PMC7757241,papers/PMC7757241.xml,115220,4118,0168538d65cbae05d0b28340c12899fbe72e1ae7affc23921fcf88bd28fac605,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7757241/
+paper,PMC5125265,papers/PMC5125265.xml,49732,2117,e628b5683a9a87746869c9ada14223c59b029acd0e86b24e9af54907f331a52a,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5125265/
+paper,PMC4569864,papers/PMC4569864.xml,75355,3165,e5df2363dea2901c98de644533e6cf8ca3e5969f6a527a7d4cb9d2b98b32b654,,https://pmc.ncbi.nlm.nih.gov/articles/PMC4569864/
+paper,PMC12026794,papers/PMC12026794.xml,146666,4142,36dd0666e6539b70a3a7ef7c77047cbadc4d9d737e6fc2fd8b9aaf3400980f35,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12026794/
+paper,PMC5708129,papers/PMC5708129.xml,181757,7493,038344d0b3bebc262cb92da9aa96ef3958d1b34c16bb757937c3d8d2dd3dd2de,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5708129/
+paper,PMC8603858,papers/PMC8603858.xml,51030,1589,701db33f2aef2c0e37b1bc2bc96be816caed7147867881852338143b673e8247,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8603858/
+paper,PMC11100538,papers/PMC11100538.xml,109161,4422,d32f7956500cf3a3deb445a0cab398737f8c21ab132950289add08f7e525e708,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11100538/
+paper,PMC5642026,papers/PMC5642026.xml,57227,3051,f835286064e45660b9fd22d0a1e91c4ff8bce4c931b77174a3b88226f868e7b6,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5642026/
+paper,PMC8679173,papers/PMC8679173.xml,67451,3513,0996a062e3ee1568f321a8699b3a31cdd132206025ec9b3609e3d1eb7e138ae8,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8679173/
+paper,PMC6863880,papers/PMC6863880.xml,163606,5777,cb93e130d7341d9dfaef03dbcee4409a037e141c4c5464a575e731ebc8a9e439,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6863880/
+paper,PMC8241043,papers/PMC8241043.xml,145402,5774,d9de1c35c20b7a26536db7ed1d8f4a25ab623fd2cd70fcd3c3c22b96f8a77d41,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8241043/
+paper,PMC7427678,papers/PMC7427678.xml,189557,4783,0c8d88b7e4a62afb9de4de21bbf51b87cd472d20d18b6ccd4c598907ff06c5a2,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7427678/
+paper,PMC5219796,papers/PMC5219796.xml,89165,4404,bca64f8f83f6ed86cadc0debcea96b907af020e4245eacd061b55a7b31c33886,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5219796/
+paper,PMC6172749,papers/PMC6172749.xml,81421,4609,a7229168b7e1fb4a0f0d4824367023ddcd84075d60a0f43c8c22efb8b0a28c51,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6172749/
+paper,PMC6305461,papers/PMC6305461.xml,116950,4288,cab66704fdd00828fe27746a34657796327d17dc34ce818c8bcef2aeb07bb9b5,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6305461/
+paper,PMC6444853,papers/PMC6444853.xml,81647,3781,5ef9faec8f26e7c8e69900875d4641550a94f40e03bfd3578a85abc15bab5d35,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6444853/
+paper,PMC10854449,papers/PMC10854449.xml,104661,4264,5bf8065fde4be8b743a50f50e585bc35006f7eefcaa50d3cf8634c5fba469118,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10854449/
+paper,PMC8525010,papers/PMC8525010.xml,135051,6186,6297bf1409b6b81dfa08584242a859bb6a7f88dcb05595f82705bfd9fec3491c,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8525010/
+paper,PMC7020859,papers/PMC7020859.xml,87818,4346,4cde6794861e5c35b0d889fd6fa125865600b0266f93a4aa301c42b0c99e86fc,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7020859/
+paper,PMC12193143,papers/PMC12193143.xml,229924,6644,9afeeb03e9dec84fc8bdeb71283c923372ff012689deeff6214d35136059dad0,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12193143/
+paper,PMC9389832,papers/PMC9389832.xml,109896,3235,bd989b7ac431eec08875c14d43461c058f2bb57a7c4d1c10c06f51a5d626da39,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9389832/
+paper,PMC10816594,papers/PMC10816594.xml,219084,8717,2d706a997154e133a0b7a39b94dee042073266399cbd88a990ca6f7f0def5444,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10816594/
+paper,PMC10225676,papers/PMC10225676.xml,254214,9528,67e268a7995488be4ec0494a9b12c688f4c815e6c40bc2dc35a94a4719ba6f9c,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10225676/
+paper,PMC7958927,papers/PMC7958927.xml,121633,4343,3a48b2902a40302f1f282872b941f06e01efc0fbd7156c7d52e7a8b6a4849d3d,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7958927/
+paper,PMC7538190,papers/PMC7538190.xml,79570,4291,242e6a8e7c4476c5ea6724d6ddadb35860a5c6e791bb6fbee5566fc3327b7b58,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7538190/
+paper,PMC8105238,papers/PMC8105238.xml,87431,2984,85a955e0c08693bc98bbe6344b904799b93bc5bc0683d927db62b07f3984224b,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8105238/
+paper,PMC5062704,papers/PMC5062704.xml,53193,1587,d1ff92f21927c84796e4e6b40647fa93a37d0585eade23f8d79a27e8f57ed8fa,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5062704/
+paper,PMC11758188,papers/PMC11758188.xml,59164,2672,fbbdde285359dded8c2814596efdf5e97f32befce3241046864e4fcb1347eb07,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11758188/
+paper,PMC8435889,papers/PMC8435889.xml,133488,4222,8e49280805afee9c597953d196308c9d6191ccc3b5cca0dacb4b9d3b2ea56320,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8435889/
+paper,PMC13051212,papers/PMC13051212.xml,128802,5390,15072f5c853cc340fddccbd842b421ac3e1f319df8064902924de7bd93266ea6,,https://pmc.ncbi.nlm.nih.gov/articles/PMC13051212/
+paper,PMC11825564,papers/PMC11825564.xml,106860,4481,5541bade8ba7d04e94934278f82b22ac7618e3026d92545fdcbcb99dc6d62b51,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11825564/
+paper,PMC13086878,papers/PMC13086878.xml,153184,4872,e33bd7565eb0e9879e969d9877f30892afa94eef63ebc6bae9a7387e22f0da83,,https://pmc.ncbi.nlm.nih.gov/articles/PMC13086878/
+paper,PMC8405813,papers/PMC8405813.xml,132427,5865,1e9e8e61324aa3fb07b2471bc933f5d9c12640f8d79af269c8ab786ed3578e5b,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8405813/
+paper,PMC7768931,papers/PMC7768931.xml,100308,4721,f481e4e6ec1d03e4f0af51707ea428063cb9e145522c61ab22997af08524d7fe,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7768931/
+paper,PMC9928813,papers/PMC9928813.xml,84873,4104,66d57fa0265d6f81c6b30e9d2eeef8ef54004308a72fbb913cc7f4cad7e22ca2,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9928813/
+paper,PMC6393997,papers/PMC6393997.xml,94917,4734,9447c36f98b29d7afa644d8e370b68af0b0f0e102c075e89abfdadf279a6501c,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6393997/
+paper,PMC7725077,papers/PMC7725077.xml,104971,4149,fe597d48a8257d02425752b17b0241ac874df0df7ff7c97d959050aab6d4ba9b,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7725077/
+paper,PMC13094356,papers/PMC13094356.xml,101275,3407,83eafa6454320b5d0243f93b789569111c878b8302a73b1019074f47a7f31108,,https://pmc.ncbi.nlm.nih.gov/articles/PMC13094356/
+paper,PMC11289619,papers/PMC11289619.xml,127157,5714,a916986441d3f7d7de312636e25ea2917c59988f4aaf0d83ec5183c629988773,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11289619/
+paper,PMC10091483,papers/PMC10091483.xml,624328,31913,6645bfc31d3f9f7631a651b1d45db889d0a4fa7f930e99549fa4d6dc6ef1c4dc,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10091483/
+paper,PMC9029500,papers/PMC9029500.xml,107343,4474,0c01935d5bbf99b0a7f88dde6ca1f7a5f2d50ace04f45b8f3dc3429ef6780d80,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9029500/
+paper,PMC9104302,papers/PMC9104302.xml,92443,4401,a2ed62b613506533249757fd42425ce25b4ce48de5397431a81cdf25968a3a1b,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9104302/
+paper,PMC9708403,papers/PMC9708403.xml,121608,4298,aab0095b4139f041ea90562c04d17eca24639661c22cf1daab0df01ffece2fe9,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9708403/
+paper,PMC6719677,papers/PMC6719677.xml,215773,5225,afc4bbbf42c68d0e80660191ddc1a7696afcdec4084cc2e3f75b1bdba6325d1c,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6719677/
+paper,PMC6995556,papers/PMC6995556.xml,304522,5837,45a3502194539f2d1698275df4d41fab225134ea9182a1968c952b1da3b718cf,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6995556/
+paper,PMC12504779,papers/PMC12504779.xml,83599,5119,cb5032a4081bd994605606b7e497266689c45b03fa092c5a54c5b50900be9fbe,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12504779/
+paper,PMC8077695,papers/PMC8077695.xml,271779,8740,b5b2d5bf84a896ccde03f9684edfd532d86d963abc810cc78f13c369ffa21142,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8077695/
+paper,PMC7864813,papers/PMC7864813.xml,293991,9301,94b5005929d12fdb4287bc4f203994243e0477bbf943caab72dfca626234bb61,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7864813/
+paper,PMC11107467,papers/PMC11107467.xml,173406,7458,5119de9c9a9c0430730140680b458dfa91a52867d4994ced8e4d9f2077fedd61,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11107467/
+paper,PMC12117495,papers/PMC12117495.xml,133635,4347,961e67f2933f305af9e76a487f4e88e553f653da2b14811c0a3a726667e07d78,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12117495/
+paper,PMC6469300,papers/PMC6469300.xml,60850,3350,07e290e01001547287933787f087200095144a7d51941e3b551a2423cbb38e68,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6469300/
+paper,PMC8466650,papers/PMC8466650.xml,180562,2619,c0bc207acd03d466bb5fd80a5b599f500e179d33485da872a2826e192af61162,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8466650/
+paper,PMC12602363,papers/PMC12602363.xml,74740,2984,b22bab4cee702560c2a0977a1971f7ef0eaabbad500772d3bbc8626c153e772b,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12602363/
+paper,PMC6704716,papers/PMC6704716.xml,89191,4100,0fee5676a79704c4405107094b42cc90c16eb49aa49e5f7133f6ec06e2390eb5,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6704716/
+paper,PMC8460644,papers/PMC8460644.xml,62173,2817,73ad0ba0201cbc2ea4991cef0399b5f6a030b4b47290029c462c462210b5d7b0,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8460644/
+paper,PMC7990815,papers/PMC7990815.xml,109515,4723,342ee837b133a56e22e64d3791c28eb3775816ae3b6b81dd4f3ac90ffc1395c5,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7990815/
+paper,PMC5029884,papers/PMC5029884.xml,103161,3881,04faca2496faac39d31b9f27665292c4ce08a2bd32f0473a6fc77cddbcfad379,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5029884/
+paper,PMC4504537,papers/PMC4504537.xml,44670,2266,04ff8559bc362b4297f6100b45d642efa535c9a0c66a5bf5783ec70fb06d9123,,https://pmc.ncbi.nlm.nih.gov/articles/PMC4504537/
+paper,PMC8379576,papers/PMC8379576.xml,63022,2804,1832253d46839cd16e05c62fbd8b15563913e05274d7e2f51e355f9b71ec70f4,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8379576/
+paper,PMC12489347,papers/PMC12489347.xml,102438,5449,32263b59284c72a56429bddfdd7df5f902e2af4eff2dce9d6b16a84746153fa8,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12489347/
+paper,PMC11435503,papers/PMC11435503.xml,96121,2175,5a9491d4606692dd8799968c36e7c49e6d39f61b5c198e5527d5c8620865ac71,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11435503/
+paper,PMC10412684,papers/PMC10412684.xml,157020,8102,232d948e74597972ccb255cff7fed33588f70ce52547eb2bad099d69a1c4a127,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10412684/
+paper,PMC11902708,papers/PMC11902708.xml,187108,6121,e6b0456b4287c55de5a6187a69f1a796fa70f3f9f9f38bb70f1607415ca6afa6,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11902708/
+paper,PMC11833192,papers/PMC11833192.xml,70974,3487,c22dee5a10ed1bb8cd74e22a7215962c9b921677d7e68104344ee83904d905e9,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11833192/
+paper,PMC13890575,papers/PMC13890575.xml,119464,4408,f576aadce8dac0c84f9f20911d55b727a053591f8a7e9f026a55c3c03a745ef4,,https://pmc.ncbi.nlm.nih.gov/articles/PMC13890575/
+paper,PMC3923584,papers/PMC3923584.xml,106398,9163,e238b6d8f631d6accd81bc05176decf11bafad27497e000fa417d6ae3cf6a183,,https://pmc.ncbi.nlm.nih.gov/articles/PMC3923584/
+paper,PMC7403675,papers/PMC7403675.xml,73737,3709,cdd015453f50bc3b3feec33f06ad1f5bbd6fec3369e6946e29c62422bb5b828b,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7403675/
+paper,PMC11942291,papers/PMC11942291.xml,115349,2481,152c2d32d17eb7f229601c98b626f51e9e808ae4314c8e0d77b6ed53f2c58b04,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11942291/
+paper,PMC10818505,papers/PMC10818505.xml,104131,4637,1cf989bcb19d774c13ed49c02a9bb73eda02aade5d20d3f311bb059f288e2fd2,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10818505/
+paper,PMC8411767,papers/PMC8411767.xml,128135,6989,217861fa74881edae64d28756dbbca1ba6de506ca4d43142ef249438d3f73c10,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8411767/
+paper,PMC11468838,papers/PMC11468838.xml,104860,4151,39be5b1749d88fe9cb22cc3332036a308eab28130778f0f0fafe87e6b7aac663,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11468838/
+paper,PMC11503732,papers/PMC11503732.xml,139359,6132,3bfedb117fd7ff2b16367a879bccf981c13efe1291ddd075cb028239e7444956,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11503732/
+paper,PMC11161846,papers/PMC11161846.xml,118178,5068,f7e78adf8d4d5be7b795fc3f2faf46fd902581df0ddd0c74bb5f388e06a158db,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11161846/
+paper,PMC5470250,papers/PMC5470250.xml,115030,7031,d3f146722f70e2d3cf866502131849dc0b1bec4a617fec02746b5f8f74975cdc,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5470250/
+paper,PMC7887245,papers/PMC7887245.xml,511669,14739,cc9a289e1f85dce58bd97f81b542684c7d79c5509181939d9ee727e65566cdf2,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7887245/
+paper,PMC6737266,papers/PMC6737266.xml,92069,4182,9da50c08a791e18d99bd3fa8a045e015c8b0070174fdcb29d863568e838a19fc,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6737266/
+paper,PMC7507358,papers/PMC7507358.xml,90093,3948,2915fc3d8f7511c3c7f3a3daaa02ae15e6cd0150bd2575d32b9b8f5ceea5e2f1,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7507358/
+paper,PMC5093933,papers/PMC5093933.xml,91950,4037,53a2b6d17bf5ed6ba5048b1d41c511c79438a8d30b947eba01503bc979f75121,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5093933/
+paper,PMC6814982,papers/PMC6814982.xml,73503,3545,f61b8da4dab6a677ecf046e82f89d095dfef015e6ab27642805e72a70d21c5ed,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6814982/
+paper,PMC11950105,papers/PMC11950105.xml,162707,5245,25151829ddcc5d258f9010c9e0b02c8821430e6446302d3ae22ba97d376077f5,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11950105/
+paper,PMC5468064,papers/PMC5468064.xml,57790,1688,fd880e8d4bf6b11c890b1e1d31ea0e6517b232ab74792022acf413ca56490a0e,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5468064/
+paper,PMC8427352,papers/PMC8427352.xml,85384,3200,96164829a8b5f60f4e150398e7e3b14ee26953c6b194f6247199e2a9363e7484,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8427352/
+paper,PMC6788484,papers/PMC6788484.xml,160707,7049,c176fb477e7bce51a1b0ca3f84d032777369623f274854ba7632f6171a56cb13,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6788484/
+paper,PMC7211159,papers/PMC7211159.xml,188233,5427,8ab9fa09523b88bace4c66c10dba1e6434ac347ae866916e70ebcc0195e4ebcf,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7211159/
+paper,PMC9733606,papers/PMC9733606.xml,198952,4725,f57d8ec04fbad181c03915b7bc52e041a4846cf78fafa7c01c4852bf5877fc64,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9733606/
+paper,PMC7528675,papers/PMC7528675.xml,115023,5197,fe4934397d1aff4f1cc42ecbc673da12a22b84cbf8b6b11f649e4dc78a1fa5ba,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7528675/
+paper,PMC7507065,papers/PMC7507065.xml,87214,3622,697cb08bba4f082edd33daef3ff84b4d916763a4b46fa69db7631060707d3208,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7507065/
+paper,PMC13707315,papers/PMC13707315.xml,110531,3476,23b1a3baa0d19847a12b033c59a4ac1fadd5e08da00098530e95b80ec4282353,,https://pmc.ncbi.nlm.nih.gov/articles/PMC13707315/
+paper,PMC5806289,papers/PMC5806289.xml,125079,5214,65407e1d235c15b4cf296de18196e8e1b50142e7ec472b6616e7b5a7baa41e4c,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5806289/
+paper,PMC6406531,papers/PMC6406531.xml,104262,3454,302412726129e197380833d2ebb13e74fdcdcdca14abf85905475d5e8eaf2788,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6406531/
+paper,PMC4669305,papers/PMC4669305.xml,129908,2463,d36270dca8d8afff766d577e7dad63594d3ebf4acb52b1f669ad9a8c78ab089f,,https://pmc.ncbi.nlm.nih.gov/articles/PMC4669305/
+paper,PMC10353937,papers/PMC10353937.xml,142818,7825,79a3f873c88e3c7869c0680fd9304e32c2dbdcdb61815abf26712b9c2047f91f,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10353937/
+paper,PMC7801935,papers/PMC7801935.xml,124931,5379,ded9eb2e28429dd07007a1c77804a12f400306cdaf4cc899accb36ca17489e29,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7801935/
+paper,PMC6484771,papers/PMC6484771.xml,269208,8446,7201e6d855848f78600a999d4380de23a3c545e4f212a41cb3256b2089901ac8,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6484771/
+paper,PMC9666471,papers/PMC9666471.xml,113356,6148,1ab27d8bf34658dd8ddf0c1359631b01a0b889f83b14e14328c7d18c5ca7720c,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9666471/
+paper,PMC10717899,papers/PMC10717899.xml,182818,7916,59c3c76dc5e024775bf5a537db99ceff97ef6c01ea08ccb4715408abcb05982a,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10717899/
+paper,PMC4307697,papers/PMC4307697.xml,41756,1673,d6b215ec86519b56d2942654866a4b2dbf3d0af7431633ab9a31dd1b54839bdf,,https://pmc.ncbi.nlm.nih.gov/articles/PMC4307697/
+paper,PMC6624280,papers/PMC6624280.xml,117903,5495,c917b004a9d64eb971dd4b6a4fcb9ffef5356dbe26bc03049cdba298eaf494fa,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6624280/
+paper,PMC3951883,papers/PMC3951883.xml,97689,4697,985cba2ce09bf683ef66740b6fa9cc6a12a59b838c4a8b05cffaf7b64958ed7d,,https://pmc.ncbi.nlm.nih.gov/articles/PMC3951883/
+paper,PMC8583162,papers/PMC8583162.xml,190706,5108,ba6f5d40ae3a658bd340410fce503ebb242469aff688fefc9b2bc4f9f78a378e,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8583162/
+paper,PMC8477792,papers/PMC8477792.xml,292045,8168,0adae359bbb75486a2d5f9278337e74315751bf2aba3eb075c54fe6cea968d93,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8477792/
+paper,PMC7664289,papers/PMC7664289.xml,299674,12847,e82d93d6de265f5f0ede9c1456f88b315858e6fdf117f4c4f389d3f28a591639,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7664289/
+paper,PMC9674781,papers/PMC9674781.xml,140280,6790,13643d3ddd186f03964feee7311401bb630c070d1410070a8bdf7b2255db38f9,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9674781/
+paper,PMC8853037,papers/PMC8853037.xml,111635,3942,afd114170bd47d581921333fd9464e081836cd200f1e194b23d3639ffdba8025,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8853037/
+paper,PMC10223364,papers/PMC10223364.xml,295554,8546,f91d3a751c41d2b381d8ce6a81cc203c44f7b7ccf525cfffa88334419af15d24,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10223364/
+paper,PMC11744514,papers/PMC11744514.xml,241881,6395,701db0d8614a8c5dfe53eaaee722f5b0a27ca5834f7fef8cf691ec98d6f6b59f,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11744514/
+paper,PMC11730231,papers/PMC11730231.xml,208456,9103,e4fdf6bbe64199740642a1a448bd9e92722c6b10c4c2cfa9128c5f53af4d51f6,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11730231/
+paper,PMC12808761,papers/PMC12808761.xml,333482,9657,70f3b4d6a438b41a91ccb77cb2d80f801e0c8382d3347d21bdfe8e9820c5b221,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12808761/
+paper,PMC8348698,papers/PMC8348698.xml,311268,12201,2aa1b86fd937d1dd0227b1dfc3556d6d0b1dae5cd33b13881ea00c3a2b9a0b14,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8348698/
+paper,PMC12060928,papers/PMC12060928.xml,138753,3956,9f755e1f0187f02ab6ea40191e1548a5720f5544405552756c7fd5c6d905a13c,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12060928/
+paper,PMC11237160,papers/PMC11237160.xml,70148,2662,fb19b54000ff88270d90e94dccc0a71cac3bd937ba562fd49f43b997300e80ab,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11237160/
+paper,PMC9945642,papers/PMC9945642.xml,168361,7115,28103b55e45a2def5319cd60ce9759650dabf744b8a397ccdd22e56abc630a25,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9945642/
+paper,PMC12634117,papers/PMC12634117.xml,139010,6576,30e975b9ff374aa5091e7af4dd3e6f1c20763cbf6f9b96c1fb2c2b178eaf86b8,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12634117/
+paper,PMC13323061,papers/PMC13323061.xml,161203,8744,5ec3090b08d1b07483991ea0aaa4e93ef33fb0459b2185eb7877b5cde10b6eba,,https://pmc.ncbi.nlm.nih.gov/articles/PMC13323061/
+paper,PMC10361500,papers/PMC10361500.xml,160586,5810,62267debb2d5675ceef9ff6e3a685702c66858ac336b61195677a8183022710c,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10361500/
+paper,PMC8154909,papers/PMC8154909.xml,99270,6351,e7b65cd13032a39c501fb613756226ecbd9ef1d02513a530cb6efece93cb2021,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8154909/
+paper,PMC12599996,papers/PMC12599996.xml,113368,5111,50a41b162643399f2a6a6ed3d190749b3d6c2476bbf000c44daded79479bc2c5,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12599996/
+paper,PMC8110414,papers/PMC8110414.xml,104402,5519,6ca119a8c807cf374c08c9e97922bfe263c3ee5629837fa02c590546dcb14cb8,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8110414/
+paper,PMC12604153,papers/PMC12604153.xml,146010,5851,40927ceaa33492020023e7a12892e976b4b13bfab9ac40314345d4ccab62b1da,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12604153/
+paper,PMC5137392,papers/PMC5137392.xml,170230,7925,e2add4eb9058b298a456f8cb62fcb425190e6ac9d88cd3ad2b7fe1c40efc979f,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5137392/
+paper,PMC11090960,papers/PMC11090960.xml,152910,6165,60a6b2ed984a2956f77654cdf0b6ff146c6dc4c43cadb14340e63e68f27c4140,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11090960/
+paper,PMC6892222,papers/PMC6892222.xml,109139,4159,e6a8b19fae46235224a1daabdb43fa67e8d4657378e1aa6495a17f467ff9d2fa,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6892222/
+paper,PMC11150037,papers/PMC11150037.xml,70414,5229,5be7a1d1efa16810ad787cf1e87993c9bf35f6ce7ac5c512638d19365ecdae6f,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11150037/
+paper,PMC12566257,papers/PMC12566257.xml,199047,6003,cbcf5e41840c8fa1ed70d233b2fb46d5de035fd1270daa58e8afb3aa9daa2ba4,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12566257/
+paper,PMC10386322,papers/PMC10386322.xml,132499,5568,b0286b107f1bf9b281216b385aade20e511df92fe46b5e43cf845608359e62f5,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10386322/
+paper,PMC7909175,papers/PMC7909175.xml,94928,3865,835da192f31abe07783e1166307c7a011e6ebd3039156363bef54c1d544af518,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7909175/
+paper,PMC6996804,papers/PMC6996804.xml,213412,9163,bb01a8be0e57c9e8099f26b51e42b7366007cf28ace5aac734ff7672871df2c3,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6996804/
+paper,PMC8425182,papers/PMC8425182.xml,161048,7424,c10f0ba2a62ff475b86849ee96294c178b1a0435719c6880bdcdbc1de2968152,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8425182/
+paper,PMC12371317,papers/PMC12371317.xml,113009,5026,e702e2dbbbe1459e2ea10f39c9f533c2040d4cbc475aa277032366f04793043d,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12371317/
+paper,PMC6324439,papers/PMC6324439.xml,103608,4030,e6d1b0db5e3af3413c4677e60266134ea4d9fd5b80b094e6d7502523c1f42c0f,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6324439/
+paper,PMC5735871,papers/PMC5735871.xml,149102,7424,0f22356a227f7a9a16b4fff9edd672bec9aa4a8c23c2cc2be6c7f6557a4c7d15,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5735871/
+paper,PMC8709819,papers/PMC8709819.xml,126518,5438,3a469dbe3eda6d8a744c8ec5e182d00129e281cee6f85cf22df73f707f3f7dac,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8709819/
+paper,PMC4660781,papers/PMC4660781.xml,82543,4295,94b0f589e6a068feb50d97886f9dd719f465c346f4454902888ca24bf63675ab,,https://pmc.ncbi.nlm.nih.gov/articles/PMC4660781/
+paper,PMC11478799,papers/PMC11478799.xml,134185,4681,4caa9c042f23507a3cb78d986a34a210262612e1f8b641b1ac34da03e3ec389f,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11478799/
+paper,PMC8521985,papers/PMC8521985.xml,107202,4842,be467e6cb3eac38574888c205127b96a849fe7cb16502b8067d851f6d8baa904,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8521985/
+paper,PMC9055752,papers/PMC9055752.xml,91419,4666,eb03d2484c2fd66c38ded343b80edd5ffc6e81c73d8aaf20797183aea98869ae,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9055752/
+paper,PMC11337671,papers/PMC11337671.xml,105097,4584,9923c6562638db07658120fd839a0616514fcd2ffdc3d409f95d7401c4c64ded,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11337671/
+paper,PMC3765669,papers/PMC3765669.xml,50439,2217,b44a27e0c742288fdda520cde3b2616ed066754e2a71d0ae3ec0d224bc2d2915,,https://pmc.ncbi.nlm.nih.gov/articles/PMC3765669/
+paper,PMC13178085,papers/PMC13178085.xml,66169,2353,79492317b5c38c89cf959033ba2ce5924ce8f1fb2dba2347d30875033c3cd082,,https://pmc.ncbi.nlm.nih.gov/articles/PMC13178085/
+paper,PMC12294109,papers/PMC12294109.xml,408572,15244,a6544f528c7bf666ac0389c797cd7857ca16d9d78db70afc67ea9db309464d98,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12294109/
+paper,PMC9138373,papers/PMC9138373.xml,250356,6628,a1e5a82594fb1aa6e59d9b119dfd005baf088791452c7afa4cf91943490d7a0b,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9138373/
+paper,PMC13178683,papers/PMC13178683.xml,212637,6708,cf2b0aca25e0300bcdfb690b0ccb0b0f82588d8a87ca268054d313ebc2dc8cfc,,https://pmc.ncbi.nlm.nih.gov/articles/PMC13178683/
+paper,PMC9775172,papers/PMC9775172.xml,244519,6679,770f7a75ccd2a8164d47c9da00cbdec99845c5fde77dc3e893b25d03ce51bae1,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9775172/
+paper,PMC9508665,papers/PMC9508665.xml,261992,8699,3090da56f1b1848bcd06925fecd8a353cabc9eb33665c957efb7d2201ac45611,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9508665/
+paper,PMC8038592,papers/PMC8038592.xml,269180,9467,e1da641b484853af44637ccaa004c8b3251b9aeb4dc2b67e370747c7761f9e90,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8038592/
+paper,PMC9030897,papers/PMC9030897.xml,80205,2899,5f78e0a482f3b8f680838a2afb04f8107af828e7ae22a47e510513f44e7c0768,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9030897/
+paper,PMC5856015,papers/PMC5856015.xml,346480,12771,836020b9c9cd95e1decd795aa6a6fc616a739d0d1db9e7fbfee22da59622aef2,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5856015/
+paper,PMC10055735,papers/PMC10055735.xml,206205,6834,0c0f287d49eebe1fbf6830d8ac1348ff7ce3382c879df25813b0999c8d6197b5,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10055735/
+paper,PMC10820534,papers/PMC10820534.xml,323450,13583,710197d9aca7fa031e51a62c4465bda999cff52923419611a338bf638fa981eb,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10820534/
+paper,PMC8817215,papers/PMC8817215.xml,186597,7768,70666bf5061b688f2c8eb9e3fe3a5fd70aee2f41aeee98bb3593c4febd50c0e2,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8817215/
+paper,PMC11560992,papers/PMC11560992.xml,206358,10090,11568687fafb5822d972e2ed0c0cbfc1c64d227f9dbf84527bb1ef52f079558e,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11560992/
+paper,PMC7509623,papers/PMC7509623.xml,299150,7194,58426dcd976e3ede6309b5df5873817832491a7f4aa598eaecce45a21bd0420a,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7509623/
+paper,PMC13342218,papers/PMC13342218.xml,102965,4851,166f9d5523d81e1a8b0ce15bebb0586fa5c658ba192a16dd68dab2cee7b612d3,,https://pmc.ncbi.nlm.nih.gov/articles/PMC13342218/
+paper,PMC6111985,papers/PMC6111985.xml,104583,4007,c87944a1d815c6912efe81a39c518b25b89a169111bc20f0d6ee7f1b9595af42,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6111985/
+paper,PMC6659210,papers/PMC6659210.xml,84813,4548,431f89067a879d7d64a3bd5ed01adf2b1bceb4fa63779e5c1488da445a986fe2,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6659210/
+paper,PMC6957166,papers/PMC6957166.xml,169204,9494,3da90a8238ea7d3c46b5f1d5097af1f329a00d6b5f1e037bcdd081368eff11f0,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6957166/
+paper,PMC11245656,papers/PMC11245656.xml,202976,5190,f182eeaa943711174c1abceeec70fbd25cf67504a76cd09267feabe7bd9bef16,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11245656/
+paper,PMC6374731,papers/PMC6374731.xml,113524,4716,214509675e6f522269c07fbc1a45c96a58dfb10fef769f1b8fb6604ac24a1429,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6374731/
+paper,PMC12693838,papers/PMC12693838.xml,190113,7257,b477f12f19bfb67facc4fad022c45be3e182a0fc5b314856fd3e0cb2505602c7,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12693838/
+paper,PMC6257222,papers/PMC6257222.xml,106858,7132,c7eb9527b9cd5506849e060ae88bd805efd0f1493debbeed3c1310305b576628,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6257222/
+paper,PMC5000424,papers/PMC5000424.xml,134303,7134,d97907f14a99598ae2ae0e9bb4137de03c7c7763a908f1c19bcd255520e66328,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5000424/
+paper,PMC11189326,papers/PMC11189326.xml,158412,4481,f19213c9300a360327edefd77b97593306a77184c8b1ba80b3452bc9f69a8bfd,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11189326/
+paper,PMC7875622,papers/PMC7875622.xml,146874,5370,aef5c446bb0ad7fd46044cd517cb3baaba540f706ad0a6bd6b2f4068769906ff,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7875622/
+paper,PMC6304576,papers/PMC6304576.xml,146684,4907,a4eb30ba82edca8b4e560a1beae37df4d71e9f7d4dcb3c13511a94a31c4b3df7,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6304576/
+paper,PMC4992302,papers/PMC4992302.xml,91973,4892,5126a21e79503a11b5edad2d8da1ac4cb9b2bb8af5760e5662f4342259542dc1,,https://pmc.ncbi.nlm.nih.gov/articles/PMC4992302/
+paper,PMC4070331,papers/PMC4070331.xml,165692,7734,ed9e0c5983de2ac7a606f2aa00c277b79fba07d97e439406df28513722125e45,,https://pmc.ncbi.nlm.nih.gov/articles/PMC4070331/
+paper,PMC6858720,papers/PMC6858720.xml,122894,4680,8845981be6c0b9f91548b2ee6cd55d0357e8709767fda83509e1b8f71ca9061f,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6858720/
+paper,PMC6257224,papers/PMC6257224.xml,141969,5509,35ad19e7889fb1815115bae4c1eed43bb1c302bf2f6e79337e1708076bf13142,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6257224/
+paper,PMC7320541,papers/PMC7320541.xml,219319,8558,67ae0266f26b42a1364d66bcd614e9477cf19f087b346e60fe0965c5b2a53992,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7320541/
+paper,PMC5834126,papers/PMC5834126.xml,137551,6140,0bba40a0433fefa2cb2b328641b74e14dce821da2748440ee49eb0254f32f6a1,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5834126/
+paper,PMC6091069,papers/PMC6091069.xml,162967,5542,5f94d455101772911b2a6c4c2c406fc12fa4e54c73bc65d80718c60632495fa6,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6091069/
+paper,PMC7293690,papers/PMC7293690.xml,106322,4674,8f347b030d6f3ccb26b0ffe8ac25db2d2953ce866a9d34a0086cd0fdf699c543,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7293690/
+paper,PMC6805824,papers/PMC6805824.xml,58701,3316,c86da6f3e80d8a6044ebc73c50f25455946761aa20d23e85602a78345c1ee515,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6805824/
+paper,PMC11473551,papers/PMC11473551.xml,82120,2874,ee216b624c749d5935726e6b6b03b8f261f28cb47f5b07cfe5b19ca2f6c6ebd6,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11473551/
+paper,PMC5353964,papers/PMC5353964.xml,65418,2729,d9f67cea3d42abc2886fc564f77392f26fddd2426dc929b1276677f5c74208b7,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5353964/
+paper,PMC4729418,papers/PMC4729418.xml,81233,3596,be7e6393f3f36697ec8fb6c479c4b4fd9c7d7ab23c0da34d717ba3413206dcb7,,https://pmc.ncbi.nlm.nih.gov/articles/PMC4729418/
+paper,PMC6849708,papers/PMC6849708.xml,91746,4516,b7ccaffa542c8664dabbc7c81fb870e2928a62799e58ffea1a54cba68eecff9f,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6849708/
+paper,PMC8070867,papers/PMC8070867.xml,88998,4175,4c7d9c66f56faf012491beabb214a011c339ebabd293ba895acf6c6ce50d92ca,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8070867/
+paper,PMC6829832,papers/PMC6829832.xml,100117,5164,609be8f29d5a31b2984c15cd8ae417c0e3ade47347bc5e55836abd590cccf402,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6829832/
+paper,PMC12159681,papers/PMC12159681.xml,1358975,53579,e47ac86236f536cd0bf9961141df8becd61fbecc3f50871ea60d65e3899e0c4c,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12159681/
+paper,PMC10357639,papers/PMC10357639.xml,296024,8232,71c3e8703df74de5dc7e1967618473eda508cb097ab259312b7c8be08962db65,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10357639/
+paper,PMC7038611,papers/PMC7038611.xml,101218,7954,07e4ef46384dfc6f4329b43b7f1131595d95e59cbf310ae24af7f07b877010c3,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7038611/
+paper,PMC7734766,papers/PMC7734766.xml,812982,32364,3be3a1c989e2183076d29557e1bfecae61bb6adc7aabc6e9b3150d48dcd69042,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7734766/
+paper,PMC7066763,papers/PMC7066763.xml,204113,10077,088a9e1802a0a854b84cbf8de699da5c1c4e8c496d9df642ddd5078b9e7a1dec,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7066763/
+paper,PMC11211236,papers/PMC11211236.xml,393016,16292,e1df736e19621b654a9c87118d54473021b9318c66ae01ee6ccc6100dc97c962,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11211236/
+paper,PMC12766621,papers/PMC12766621.xml,317041,12342,15381636fded2b3883538cb808a23eec0806442ca215e743ba5ef79ba407ace0,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12766621/
+paper,PMC5633041,papers/PMC5633041.xml,319637,11534,3c4ab5b7b497736bb9dc0cee65683e469044392cdfb1a365850b2dd750256be4,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5633041/
+paper,PMC5129251,papers/PMC5129251.xml,132177,5410,ecf43920c4b501bb240d1942c7727aeebd1d22cf1cbdb724e346557eeeffa60d,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5129251/
+paper,PMC5348096,papers/PMC5348096.xml,94118,4147,c3d56bad80f009bcb0cb3eaae69211a90bb5863a921777677e3b3df0b34f5e61,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5348096/
+paper,PMC8136126,papers/PMC8136126.xml,185729,8251,0d715acc2571c774ca80a43d0240873d5c321e56dcd011f6937499da2e173709,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8136126/
+paper,PMC10512640,papers/PMC10512640.xml,137994,5628,6153129937e033665e4b50517c11481ebf2873f095d4d1229c6aff1e8c2631ee,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10512640/
+paper,PMC4897958,papers/PMC4897958.xml,87439,3952,066a7f6840d563632dd03b622745287688e9396717c0de961565f72291ec21d7,,https://pmc.ncbi.nlm.nih.gov/articles/PMC4897958/
+paper,PMC11616042,papers/PMC11616042.xml,105757,4916,42bf83b79f1a0a8ef5c47e8c28ace95b9faf55709303519b082d98cb1f43d43a,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11616042/
+paper,PMC10949976,papers/PMC10949976.xml,112888,4808,d548e053371aeaa50a4370c1cfd6bdaebcc76a60c526d09d93162b53df95366f,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10949976/
+paper,PMC7316834,papers/PMC7316834.xml,85676,4364,ada8cecc054ec6e7872ee806e2f38f5cd32d54b8c543ec1497084c4f1c173900,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7316834/
+paper,PMC11542702,papers/PMC11542702.xml,106812,5492,890f01b5257f2996342395a161710efd1bb42ef1b6280d9f9aa08e6e45bdf0eb,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11542702/
+paper,PMC9124433,papers/PMC9124433.xml,80226,3765,b5ba72bf3006596e5db8693355bf7c07c075937fa8a3d538a09a5dbc019ff19e,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9124433/
+paper,PMC6375568,papers/PMC6375568.xml,98948,4457,26e18f9de0f273c5157feb75a84995adec5ea8de8b0ad504903171aa8efd8709,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6375568/
+paper,PMC5482488,papers/PMC5482488.xml,103409,4321,a7dd140e9263490a675aff0b6f4e61173783ccb326a90e5bd4caba67dc2a8d0e,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5482488/
+paper,PMC10646663,papers/PMC10646663.xml,155918,4624,8afbaa2c2937b81be80feb05aab1335ed83de22e56237d16ef7cdc3bd9033fad,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10646663/
+paper,PMC6151685,papers/PMC6151685.xml,86895,2695,2043351a48d19085a71d819a0a97bb0bd77401f50593408bd5ecd2a15a06366d,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6151685/
+paper,PMC9484394,papers/PMC9484394.xml,69305,3408,dbfb3af87a396e49c61a38e11b91efc41751ec503be09132fe626131a4214abf,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9484394/
+paper,PMC11139719,papers/PMC11139719.xml,221567,9486,0f037ab73154ef3c3132f0634205de6bf6174efc3d9717580c0a973415fe412a,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11139719/
+paper,PMC11147943,papers/PMC11147943.xml,179214,7434,c2202bea111679201344ebb25c4c84fe12da1b329a70febf8952a2962f4e8cde,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11147943/
+paper,PMC4508386,papers/PMC4508386.xml,146184,7093,ff2d9efd328564351ccc0bef8a0809d82fe91cfab11ec818cde576c2ba2d3dea,,https://pmc.ncbi.nlm.nih.gov/articles/PMC4508386/
+paper,PMC5181647,papers/PMC5181647.xml,156132,7121,eaec25be0d531776493377ced7bca9e93fc8521791b6a364bc4d87b55489fef8,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5181647/
+paper,PMC7465858,papers/PMC7465858.xml,100556,3271,983177e9216d715ac7bfc1e8b34f04c44dc64d1e6329a1c3d0943f2b3c7698c4,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7465858/
+paper,PMC13389075,papers/PMC13389075.xml,54791,2760,e5007720df2de21d645c469916bd1b27e4f74c4511dfde1344e6e875d321e4b6,,https://pmc.ncbi.nlm.nih.gov/articles/PMC13389075/
+paper,PMC12241250,papers/PMC12241250.xml,312313,6689,e087de356c0858a58d418085552404559464bcc872a3bc2fef5a93e947d1194e,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12241250/
+paper,PMC6561308,papers/PMC6561308.xml,198532,7842,213ff7328c28385ca01d483e560081bc9f1edfc52037d568902c36320ff30df3,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6561308/
+paper,PMC4932511,papers/PMC4932511.xml,103645,4163,e9486edd0cfab5c95552b9bbeaca5d606ecd70ea1401dbd6d06809d93889a3c5,,https://pmc.ncbi.nlm.nih.gov/articles/PMC4932511/
+paper,PMC6070545,papers/PMC6070545.xml,85016,3068,d531d02de8bdc886c78f5143ecaef5754f310ffce7414d2dec1533b47c4682e0,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6070545/
+paper,PMC6776230,papers/PMC6776230.xml,98167,3950,429187e15f09a5eb5d4bfec01a378609ef849764739c4ad731ea41d73284e531,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6776230/
+paper,PMC9789942,papers/PMC9789942.xml,83578,4423,09f04a1455dd91212c31bfa253a679598887c28c344f458f6846997e5c11203e,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9789942/
+paper,PMC6137540,papers/PMC6137540.xml,109515,5946,c9f1b121cce43d726d328d868f14ef717dfcb6814eac478736e10edb05091866,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6137540/
+paper,PMC6855141,papers/PMC6855141.xml,156637,6654,311839b381a973e41bb36209e151a16e8079667c4e6f2137ec12995e74d2de6c,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6855141/
+paper,PMC10811964,papers/PMC10811964.xml,87078,3824,41a7d8c9a71542103f65f9926e68c4cdb330e6785e9c0b46c17178c243bbf770,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10811964/
+paper,PMC7201621,papers/PMC7201621.xml,102041,2996,b135469a0050086f09869435be62b02d7289cb1be804aa519e03755ffa1caaaa,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7201621/
+paper,PMC7204036,papers/PMC7204036.xml,95575,3776,d064ecaaba640b041c92e60f15e8aeed244c22c77cae86eaedcdae3c3c28917f,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7204036/
+paper,PMC5489578,papers/PMC5489578.xml,163974,4323,d15b3b6fdc0386b94473d2f34cceb6b7eac46a93fd8f54d28da746ed60b1a8c8,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5489578/
+paper,PMC6908565,papers/PMC6908565.xml,95551,3287,c44f27bd451d908fd860e80f6f2305512021285552bb9dcaa408a0e15a4ae802,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6908565/
+paper,PMC6122121,papers/PMC6122121.xml,154453,3354,768c8385f34801a0fb3d3c13652f15832e65751c318880ee93230e1d58b3390b,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6122121/
+paper,PMC6454078,papers/PMC6454078.xml,119870,4214,d686917abeb55066c22a22f88ed57cabaffdb649e06b0e5d816b753a4150e1f6,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6454078/
+paper,PMC7020871,papers/PMC7020871.xml,118115,4290,aadaadec2d57f7500de49f5ffd1e63b9d9984af27b9634f86ae4364238f24f91,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7020871/
+paper,PMC6204157,papers/PMC6204157.xml,269217,7100,71649cb7cef47b47d96ac0974093da1677344ad160cb6073ff357a6fb61995c2,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6204157/
+paper,PMC10326111,papers/PMC10326111.xml,166345,6564,f9416e32cc9d6d79921137fde8c5df6732128589f903916e5fb556c4d1153b9b,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10326111/
+paper,PMC4806267,papers/PMC4806267.xml,130074,4767,32181277403a0d4af1894585dffbe7667881ae479107d3c238eda6d3e4cd4e37,,https://pmc.ncbi.nlm.nih.gov/articles/PMC4806267/
+paper,PMC3406271,papers/PMC3406271.xml,80788,3322,7521a006c1f3b2f6006dca1408e243aa39576fdf3714e745d16ed0d35267e29b,,https://pmc.ncbi.nlm.nih.gov/articles/PMC3406271/
+paper,PMC12169091,papers/PMC12169091.xml,187710,6082,76e5fcfd32a5359baf3bba7422e60a9ec413ae0281ab28508d82cb3bee1ec7c6,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12169091/
+paper,PMC5966496,papers/PMC5966496.xml,103432,4156,e3198b06cf646ab510c11f531ec62eff0b87f1162f41ee3636e675908bd59bda,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5966496/
+paper,PMC9345813,papers/PMC9345813.xml,83772,3573,549ef557c26ead64f197f82f8c3b7762a9cd6fe4b76f1b1a8c37839d122947b3,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9345813/
+paper,PMC3411304,papers/PMC3411304.xml,161362,6682,51a54885407fb8478aabc02ec67ceb2feb850322b387122a6868d7ca5bbd4441,,https://pmc.ncbi.nlm.nih.gov/articles/PMC3411304/
+paper,PMC5306314,papers/PMC5306314.xml,97377,4613,d02bcf917dcd7694034322a32dcbfeefb336270a09455e153a204713bc036629,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5306314/
+paper,PMC8948301,papers/PMC8948301.xml,106974,5127,537270315622e520fb5ad7030b3009fc42f5d959a3555c47e7752788f66f1c5e,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8948301/
+paper,PMC7282549,papers/PMC7282549.xml,84693,3750,2b8b37e530e24924b15b9b70a370e87292166a37ce47771dc4171c6107c56cc7,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7282549/
+paper,PMC7176346,papers/PMC7176346.xml,96872,4285,31e84443cdec5c62733fd39812a1faa5ad028a23dd55a27e6e7db12d868aa5ce,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7176346/
+paper,PMC7031191,papers/PMC7031191.xml,78567,4049,b24439d7329b73613779c388a84098145d24461fcd0a7fa772fb2138c8e9c75b,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7031191/
+paper,PMC8714441,papers/PMC8714441.xml,123335,5834,e16d1e3ed73049521fdb4cf7ec05f3585ae92a6adc074ec28ea83a369bcff785,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8714441/
+paper,PMC11346363,papers/PMC11346363.xml,109198,4385,9a5b6a68b50475fa80836055846c496270ec2676493cac1f78ebbd2acdbfe7f5,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11346363/
+paper,PMC12400483,papers/PMC12400483.xml,90983,3949,7ab084a93aa72450b5a012ce9a9591c2beae66126ee00a1460ab940d76364169,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12400483/
+paper,PMC11354905,papers/PMC11354905.xml,192715,5499,0f5ca162a64f5c3f355dd83fb3aad82d07a46a5cd4c8d5f16c92ce59aaa44f40,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11354905/
+paper,PMC6165606,papers/PMC6165606.xml,171560,5680,49259bcf02f603d0f2f588b7102b0fc7f57cb4b9d9089c061bbf6f09bc937985,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6165606/
+paper,PMC6515513,papers/PMC6515513.xml,187318,4654,712befce61ee87911e1309e368ab6e834c1170f463dc41bbbccedae43a0edddf,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6515513/
+paper,PMC6142320,papers/PMC6142320.xml,153937,7199,69b89f9af560605e5dc3e37c55c2b25f5edcebc5e3df83d562e9d835a7656b32,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6142320/
+paper,PMC9188492,papers/PMC9188492.xml,163066,4845,3465d1ddfc772c1648b8b9e691d3fa13cfb79586024523d0b4063279d04a50d9,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9188492/
+paper,PMC13582122,papers/PMC13582122.xml,146398,8930,5c1855f00e9df9f32d44605a50bdc2b64920748e1e5fcb9c6f81a62a8fec15c0,,https://pmc.ncbi.nlm.nih.gov/articles/PMC13582122/
+paper,PMC3804447,papers/PMC3804447.xml,116738,4513,2b83df2d94573780b37ea4805023f28b1cfedc46c9afbfb39db080991b3717a5,,https://pmc.ncbi.nlm.nih.gov/articles/PMC3804447/
+paper,PMC5357245,papers/PMC5357245.xml,123571,3933,a2aa2e1d36e6569921581fc22ebd781ea519465b09e596d2ba23c2704f4ce63b,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5357245/
+paper,PMC5494089,papers/PMC5494089.xml,108705,4771,85a6d9fbd4ddd317db5b00eefe05e0dd0830dba3bc866d662c640229d03d04bd,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5494089/
+paper,PMC10980178,papers/PMC10980178.xml,160731,7044,7d338fb2c4e8f01a2c40a7ecf7ee22f71a7ca8d679dd0e2a72dba5ebc968ac47,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10980178/
+paper,PMC9656299,papers/PMC9656299.xml,144932,4121,604dba6a0e58fe711e9805ba14573011b015d1bacb4e39f5c9983d6604bf2659,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9656299/
+paper,PMC5828145,papers/PMC5828145.xml,55698,2867,88467750064bfec52eb5912ca17192e6c89bf733ef641dbdc0897b821e3aa2f0,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5828145/
+paper,PMC9286336,papers/PMC9286336.xml,118195,4602,17d30332399bd3aa043d56a85f600187f6811abe88929dce78f1637d7ed7e04d,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9286336/
+paper,PMC11398679,papers/PMC11398679.xml,72399,2449,d3808225c7f80d7927d5b72bd7a1788f6d6e0d0a9460cefa40810d6ea0af8cfc,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11398679/
+paper,PMC12574882,papers/PMC12574882.xml,191374,6356,384606e1f2a2780439b29b93114bbd5f6329ded4bb7163e10e8abca5f391c5d3,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12574882/
+paper,PMC10294423,papers/PMC10294423.xml,131894,5525,6d1010b5b80d6907cf6158d86b56455495bba87b1dc5b4bcf395e17dc2b0ed1d,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10294423/
+paper,PMC6317625,papers/PMC6317625.xml,77510,3738,49818c3f351c6bea671edc6e27c947f55fa28d223b016b0a1c8c97cf61a74ecb,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6317625/
+paper,PMC11579167,papers/PMC11579167.xml,110773,4134,d466f525a6fad7cfd43f1311d559947cb36d6ffc709512a69e26c8e61e0990f8,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11579167/
+paper,PMC11817831,papers/PMC11817831.xml,195230,3281,635e6e0d12ae14e8e0c927fc924939101ab7f696d16f284072c7be9ee47757bc,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11817831/
+paper,PMC6671778,papers/PMC6671778.xml,104766,5666,4e79bec9c012cbbacc6fed74b6fb257851e8e51c8f61eebd8d6ad75567a81f86,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6671778/
+paper,PMC4850655,papers/PMC4850655.xml,144788,7143,9f1b7718aedd9603b5b71ee1d50024ca8eebd11c80ca983e4db135593bf4c6bb,,https://pmc.ncbi.nlm.nih.gov/articles/PMC4850655/
+paper,PMC11255623,papers/PMC11255623.xml,217394,8330,066c8e6bb368c22cd0611a5cd06b9505795846035cc3f6d57cd5a884449eb408,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11255623/
+paper,PMC8584295,papers/PMC8584295.xml,258583,5013,f1542b93716672a44df34516a3c06f511dae94a838d777bc86f2f77711f0d7d5,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8584295/
+paper,PMC4307693,papers/PMC4307693.xml,61895,2568,ce130201c8991c7712eeb383f93a36810aee494d424c8495af6b2f728efb4334,,https://pmc.ncbi.nlm.nih.gov/articles/PMC4307693/
+paper,PMC6555738,papers/PMC6555738.xml,110985,4994,8e27421006bece6a3fbb669cc297b26feb12596c41aa8afb31a091cd5071b619,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6555738/
+paper,PMC11100539,papers/PMC11100539.xml,76687,3506,74352c62cb1374a93fe5776972b512dd6e145a966ac5a44e441d52472f2530e8,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11100539/
+paper,PMC10229706,papers/PMC10229706.xml,95174,5020,07da7208f901a6641485e936f39eb2fb42d3bcb152fd32420320328d8c821b06,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10229706/
+paper,PMC6843417,papers/PMC6843417.xml,115430,3752,7f15c7ed292a25270ebe5721a55b6f62bebd84f2889a19ffd74f3da8ca375844,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6843417/
+paper,PMC4858545,papers/PMC4858545.xml,136685,7003,4649835f9b17ddfcd637b75b6b20c8728556ea6d7a3539979b45d57285f32ed1,,https://pmc.ncbi.nlm.nih.gov/articles/PMC4858545/
+paper,PMC6851029,papers/PMC6851029.xml,113953,3797,9e4b22c0694d4e5f379aa49cb9d97c05491cdc6df94ebca5ab759f757ed80e66,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6851029/
+paper,PMC8177531,papers/PMC8177531.xml,83222,2872,9c5a103a47cd0ed1db4f3d0ae6a69ceb7a601f66b3442aa963206b0d5ee9aef5,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8177531/
+paper,PMC4696796,papers/PMC4696796.xml,112217,4939,ed0da97b824286122a0d2654afc5485ff93adf651f3253a8fe2da7769a8f1e8c,,https://pmc.ncbi.nlm.nih.gov/articles/PMC4696796/
+paper,PMC7137686,papers/PMC7137686.xml,88313,3521,04833a292f16abd1e7ba29ce103979ad17130530a872bff05f3387b1c851fdae,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7137686/
+paper,PMC11136449,papers/PMC11136449.xml,90446,5261,81eadee564d79508eed4c88020df65d2f39646c62ec524226a6cb2d3805b0cd7,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11136449/
+paper,PMC6433218,papers/PMC6433218.xml,164168,5275,acb58bea110be98ae86070f5739e69458e2ddaea11da4dac20e35a6bc5b7dd95,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6433218/
+paper,PMC11458661,papers/PMC11458661.xml,151389,6127,6899ca0d67490089ecc87197f825265ffe213ee7055bc6853dc450e1cc1568dc,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11458661/
+paper,PMC6779249,papers/PMC6779249.xml,96859,4472,42766ef3893fe47a629287f99a273fe2cd9e034f9479be4c6c3a758d878f8c02,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6779249/
+paper,PMC8278261,papers/PMC8278261.xml,109743,3960,9744b6540db7367a9477152dc1d43a93e231192340f4b9bea49dd1e4cb76086a,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8278261/
+paper,PMC6408477,papers/PMC6408477.xml,84124,4269,4506d695c4dad4dad13d76b7be744b7a0e4acc58044ef16e592979aa32648957,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6408477/
+paper,PMC9562775,papers/PMC9562775.xml,214574,12755,e5ce98b689a258cc734532f95c8bb46188dd64fb8a61508504caac00f4eaf531,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9562775/
+paper,PMC6915405,papers/PMC6915405.xml,101979,5000,6c60c713dcc7fdb9972e5941d17039ac18d6ce261221b9eda5cb443b3be32e85,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6915405/
+paper,PMC9887852,papers/PMC9887852.xml,155764,6048,ae353ca404cc3389b127da40aba86062a679dacbb04dfabb210198525c3c5969,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9887852/
+paper,PMC9090378,papers/PMC9090378.xml,106681,4404,6c9f169d54782a30328120065230de42dee743b80fd07e93d2b247d7f5c8de80,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9090378/
+paper,PMC5360845,papers/PMC5360845.xml,131240,5696,ca6788b854b4190a176c8614439f1f04c73361ec9d37c11bc66e0d989129971d,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5360845/
+paper,PMC7586431,papers/PMC7586431.xml,98524,3061,793976dbb19328e24c95b0017c234f678915ceadd04bf8b5c39b4fd39664b63d,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7586431/
+paper,PMC10706238,papers/PMC10706238.xml,179521,3929,50acdc8f9c5e7a5800f4d1e8741c9bb5c1f8e1b69c0ad97e743482c9e0bc9a15,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10706238/
+paper,PMC6554877,papers/PMC6554877.xml,116413,3104,a4a7e93d53f2ef85e75cf7d99cdba73f4b3e09b9c82de8e9396bbfe003e0f386,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6554877/
+paper,PMC10546337,papers/PMC10546337.xml,142234,5703,c08d270f9b329e9fbb387f5b881f7c7b1bddb52f8d49637223d1f77e1b6c0a9d,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10546337/
+paper,PMC11711849,papers/PMC11711849.xml,109535,4590,455c5c63f83cc6e7a0e29326b41f1253c99a98360d79b72687602a098a91f178,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11711849/
+paper,PMC9757867,papers/PMC9757867.xml,291639,4087,c0d764cabdc64cab38431a2a29f8ae7326f1c9dd29db11a7e61ca19cd4c92c46,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9757867/
+paper,PMC7613583,papers/PMC7613583.xml,161982,7647,2bf5dbdf7262e35f84dea535cbd2b8e6d511936fba788dfe59ba37e1d5f5dfa0,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7613583/
+paper,PMC8279037,papers/PMC8279037.xml,233175,7378,5c0d585a52525aa991c82c4dc1d0067da3678f5bd68bf284c93bb75e8b61d4bf,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8279037/
+paper,PMC12441873,papers/PMC12441873.xml,93651,4210,ee58b10d889fc558112f36b9421117bd614560ca688e3affea9145b34a2c5026,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12441873/
+paper,PMC8188651,papers/PMC8188651.xml,68084,3691,90a338f70e2333cdde3866eb687cd940ed98681db281d5883d67930554db926c,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8188651/
+paper,PMC7368310,papers/PMC7368310.xml,148398,5173,f8fa453cb91b1e6aab5b726b153cd0a0ee9755b1f6a38d962ab17b38978eda68,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7368310/
+paper,PMC6403443,papers/PMC6403443.xml,72171,3968,5be2a7a6c31a7e7ed2934d71c94f15b6e71797570a8d3fc109b8f9fe70e1e12e,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6403443/
+paper,PMC10686962,papers/PMC10686962.xml,102297,4125,263bb7282d2a38b9755628b964b1f720188e004f796d7d6cb11a20465fc01bc0,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10686962/
+paper,PMC6405576,papers/PMC6405576.xml,98247,4351,2f940063fcd78f0f09f14fe152acc3a891da792ead1cd014bf3ea47827395088,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6405576/
+paper,PMC6013645,papers/PMC6013645.xml,83628,4808,eae038f4ff34b49aa954407612ed2c9d34d7cb8c8b70690293fc1d202be7b610,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6013645/
+paper,PMC12001887,papers/PMC12001887.xml,465455,9252,981229aa280f38f4ba9496042fe2b8af63241277a53bbdcea8257dbf3923ccb4,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12001887/
+paper,PMC9825256,papers/PMC9825256.xml,574490,7752,89e8325f36ab0760273cfa4993157736b32d7ad7239f081126c20aaa3164dc5b,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9825256/
+paper,PMC8199383,papers/PMC8199383.xml,284580,7330,6feceb0f225d079f9e6fede7c0f63bda44eace4a25cb40707b7d1c11628b7d05,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8199383/
+paper,PMC8659196,papers/PMC8659196.xml,195857,4678,588de5349093e57a85a06d79668cb3215950b7174486c130ad92eb5e4873f791,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8659196/
+paper,PMC7369859,papers/PMC7369859.xml,252741,7472,370cefe0c6b8d2fb7f6216f9814181ecd0784ac57d05a594c23824b0cf7183f9,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7369859/
+paper,PMC10403347,papers/PMC10403347.xml,99748,5160,352a951d97dfaea0871e3effd7bb2267423688e217a914d8f0964c6a23d88fc4,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10403347/
+paper,PMC11533979,papers/PMC11533979.xml,171371,7423,15aded0fad4362fa18c1aaf7802b4e8f4fd07454623914f85e4027f05ac06aab,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11533979/
+paper,PMC8942945,papers/PMC8942945.xml,81580,3105,d12d76cb735a86c52e438e8d177ed4c678e5287ac952adbb05f9fa5f31a87e1f,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8942945/
+paper,PMC6483962,papers/PMC6483962.xml,92439,3813,6ca4be354c75211ea6e772199178387f6172984cbd395ee4682aeeffba3557a1,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6483962/
+paper,PMC13687919,papers/PMC13687919.xml,194802,5619,9a7de2579a9d61492a17e9f759eefc725ebfd22d5753a0b02b0d5b31a39ed1bd,,https://pmc.ncbi.nlm.nih.gov/articles/PMC13687919/
+paper,PMC7613836,papers/PMC7613836.xml,142565,7418,fa51d45dec8a2fdaefd496ab26b7b7d3137b1e8fe0ec2c54f9d7c9b463c970d4,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7613836/
+paper,PMC8102467,papers/PMC8102467.xml,111364,5216,4b1a0c6f88ef190d5ecb76c6d98b596adf68578100fa804899f30e69146a68e0,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8102467/
+paper,PMC6476829,papers/PMC6476829.xml,91857,3870,177266ad5b8d26062af5ea86c5bc71c7a4be980c70f40fcf1eb8adabae375f8d,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6476829/
+paper,PMC12231126,papers/PMC12231126.xml,229471,4408,0a23e13873f7133b262066c5a56040fee42dd5448d8c2de855b263d465264efd,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12231126/
+paper,PMC7616743,papers/PMC7616743.xml,85987,2848,ae2da1f06acc6c513833fddc71851e7b9cda3b72cf57f37e168622bcea508862,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7616743/
+paper,PMC6915283,papers/PMC6915283.xml,134571,5872,a4e419ad801a44da938c98b79308ab4a2acf2b5d67f7175b54964fc4c3e00e6f,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6915283/
+paper,PMC6001476,papers/PMC6001476.xml,85135,3466,633fae6d14b0127495b9f5a6cb5370a628c2c5fc761bdc93d2f6fa0213dcfa3b,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6001476/
+paper,PMC6916605,papers/PMC6916605.xml,126793,4550,84ce6617728537505083707cbdeb92960699811e5b9e9da2acd8af7193b1c811,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6916605/
+paper,PMC8749480,papers/PMC8749480.xml,138275,5671,1e98f150608147f44950f89968dde882c481ad9bf521040a5d2bc58882cda1e0,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8749480/
+paper,PMC6234107,papers/PMC6234107.xml,92523,3906,ab5819b8cd093b0d575af551b27670a8c1f004c9cbab13a588b329e208aafaf5,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6234107/
+paper,PMC13634641,papers/PMC13634641.xml,208548,7986,dbfcdc55fa33be59032e79f7b6fb83304f7303a7178df27960bd5bc6ae0d0583,,https://pmc.ncbi.nlm.nih.gov/articles/PMC13634641/
+paper,PMC6307786,papers/PMC6307786.xml,128529,4329,d948f98b52fa5140ada03dc7edc5e95d639db6a8e2fb835094fad5d149656f57,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6307786/
+paper,PMC13002741,papers/PMC13002741.xml,506503,13040,4e73e406a76dc8cd1231913b2d45b2c4170d8b7731878785793873fa5bafe95b,,https://pmc.ncbi.nlm.nih.gov/articles/PMC13002741/
+paper,PMC11436458,papers/PMC11436458.xml,661131,19703,512845b889d672797f9c982e00af634381c791c3818235990a9ddae55759d2a9,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11436458/
+paper,PMC5908818,papers/PMC5908818.xml,150071,8191,f641abf555cd27a5b0e739b3e5a6e2210534b1d2654e9df5bd4b8c3cd1bd6de9,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5908818/
+paper,PMC10258379,papers/PMC10258379.xml,72768,3547,b0efedacb70b6c27441fcb78e8234bcb3b13d07232626702ee5ed67f220af4c4,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10258379/
+paper,PMC10472664,papers/PMC10472664.xml,134628,6003,4561b8d93077a3c2abfafc22ece7c2b6f22a98ef8588c4f0d12c4adba86b0689,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10472664/
+paper,PMC8230292,papers/PMC8230292.xml,344860,9257,fc551b5be2d0262d4e6644e7b41e93faca82501e32d9393b4957fc6160ddc9f8,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8230292/
+paper,PMC10618306,papers/PMC10618306.xml,110101,4222,e6c4f93346ed20d29d50f67ab373c142668e9f4801d0dc9fd6040cefcf2222e5,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10618306/
+paper,PMC5880864,papers/PMC5880864.xml,328489,11800,3e63a2e47cc0b8a09dfb70a46fffe9459f2ac1f29025c4b3d487936e2aae3ed1,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5880864/
+paper,PMC10727273,papers/PMC10727273.xml,133728,5378,46a40cda8945520b9d243b8b7824aa6fc52ae16b4005624db1d97ad214a8ce23,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10727273/
+paper,PMC6021082,papers/PMC6021082.xml,73308,2494,7c436f1c52d5f10b546f1e6ca9343f7f2d0b8dcf2a7b7c45b198121c150a241c,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6021082/
+paper,PMC6001000,papers/PMC6001000.xml,95264,3772,60f2cc82ac071b06c77ae598fa3efdc7ec39894d28ae064d339747a83d0fb3c3,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6001000/
+paper,PMC9663242,papers/PMC9663242.xml,67986,2598,62488e7fe5d5bf3edb26cf2c13c9aac67392d9c92cf2c47e9cfdfbbb1eb92790,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9663242/
+paper,PMC13249651,papers/PMC13249651.xml,111497,4693,01708c725b1dc63bf52459d1d0490d186ccd3ae48856b61ce7cf048edf8e8ed7,,https://pmc.ncbi.nlm.nih.gov/articles/PMC13249651/
+paper,PMC7709345,papers/PMC7709345.xml,156076,5633,325604d6bc97ee413a47530f4b31a0cbcdb80b5652f6837b0571e3d92da170a8,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7709345/
+paper,PMC8215732,papers/PMC8215732.xml,57267,4003,525114c5eed2548004a0067d9fb6923997b84a3b8f2f15e06ec9978c26f8cd20,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8215732/
+paper,PMC7027103,papers/PMC7027103.xml,104572,4561,f09757b041dd20cf273d44f454a45dd0ad7f6ff92e14c4beb8f7eedb32265fa2,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7027103/
+paper,PMC11211234,papers/PMC11211234.xml,111983,5335,9bccb7ab11ab67f2dd08be2354b84a44a8bab78d498045c5b8c99566ac7f93df,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11211234/
+paper,PMC8520623,papers/PMC8520623.xml,85964,3540,0a45c018ad4709cd4904ac56ecd17b8f2b64291986f6a38def7ad620a59218ce,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8520623/
+paper,PMC10943608,papers/PMC10943608.xml,185277,7000,ba02e4ba1fcc103f2507035a0c9c91acadf649cc3da81cb565e3008e5d89a271,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10943608/
+paper,PMC11415039,papers/PMC11415039.xml,103736,4481,7482aee36c1dadc89522b9f407a28ec11fe0016f9972bd2abe59418bd57e89db,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11415039/
+paper,PMC7547964,papers/PMC7547964.xml,119161,4327,897408cda54fc32e5a31303943075eb4ecfeb57d007c1323420a19a91e0d4c39,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7547964/
+paper,PMC7160220,papers/PMC7160220.xml,163430,10904,70b3f80ba211139009d3486a27d7ff8b7ca84753f22bc66314cd65d6ec196411,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7160220/
+paper,PMC11727898,papers/PMC11727898.xml,206319,4215,b660bee311bc6b1bc3629ad7a97a2576d917c1ca7254a4d60dedb6df2c915b65,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11727898/
+paper,PMC10808407,papers/PMC10808407.xml,88701,4858,d9eed8bd5f9d2a6253bf7655005c95c3119e132c6f484783b3234a44b13c3af4,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10808407/
+paper,PMC8669213,papers/PMC8669213.xml,147618,4728,c6689a3de72915b1af33eb05ff8ac915c2cb3890a6cc37baac66e23172c25e7e,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8669213/
+paper,PMC11508174,papers/PMC11508174.xml,281123,6762,5316e8d6106480f121d7b6da2522ef252071fbc229d3a4af529bca7aa136092e,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11508174/
+paper,PMC3867628,papers/PMC3867628.xml,225629,9795,65ad53ca775dc483b45d23a171c1f57bf44c16aaae2b011b90b69bff11dff796,,https://pmc.ncbi.nlm.nih.gov/articles/PMC3867628/
+paper,PMC6158962,papers/PMC6158962.xml,247884,6092,c6c9d31e15adcb0662223a74d73a5246c7ccaa2daeed3e3c68cd0968d6fa4a3b,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6158962/
+paper,PMC10498585,papers/PMC10498585.xml,139140,6048,c51bee76dad8ccb2b98e0c7a4e9040a61f80bcc712b2404d999c9aaf57d14a8a,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10498585/
+paper,PMC7578990,papers/PMC7578990.xml,91125,3392,981af9a6df57a6a278896f6d618ed4d16d3b018c46489308642604ad4d865fca,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7578990/
+paper,PMC12803695,papers/PMC12803695.xml,175100,4003,85992cf5bbdc221d81855b2ec16bf5a282bdd588ed94d29cd84669e726a17d4e,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12803695/
+paper,PMC9852117,papers/PMC9852117.xml,108800,5086,6cb57289b4d3a0ad75e356681023227b69a1781a4e153b844dfd0a116e6e6ee1,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9852117/
+paper,PMC4703906,papers/PMC4703906.xml,102061,4798,0d667e678b89749451415ff2a06b97eddce0bc8492f685ba96cd3cb2f6c5e71f,,https://pmc.ncbi.nlm.nih.gov/articles/PMC4703906/
+paper,PMC9746893,papers/PMC9746893.xml,89195,4101,f975103094371378af8b1f45c8370c4842e220021128a8415025773c3e8a0989,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9746893/
+paper,PMC11799019,papers/PMC11799019.xml,148154,7135,2c2f2e8f92c5445ef406011033c05f0c17d45a84be56e10dbc14f2281b2f309d,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11799019/
+paper,PMC11040409,papers/PMC11040409.xml,109427,3872,e2b87123f974d9893b9fe1c84369ba1f36ac52abfa52b5618ca2bdef82810723,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11040409/
+paper,PMC11223803,papers/PMC11223803.xml,97283,4667,5b0b87d486d708181922bcdde170699b859ad3f48b487206c47d6ec9cc97d3f5,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11223803/
+paper,PMC3669352,papers/PMC3669352.xml,110811,5610,997f3c53eb0733bde2eeb7c9fd32c7b865b527c4b3ae64a24693060031f8b1f1,,https://pmc.ncbi.nlm.nih.gov/articles/PMC3669352/
+paper,PMC10521578,papers/PMC10521578.xml,206242,6515,2be6fa2fc4cecf82065f2a80a4719c8f1f162da5ef1503d731624511166effa6,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10521578/
+paper,PMC8019326,papers/PMC8019326.xml,279506,3366,7f149869616e8c82db69cbc26fa513d5f24a9e6f6d38d845190e3f03b0733679,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8019326/
+paper,PMC8706326,papers/PMC8706326.xml,135769,4276,972f518ae7ad08ea37a423646d75bba00b035b4575e8c6b2607a25ebb93ae049,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8706326/
+paper,PMC10388117,papers/PMC10388117.xml,88477,2578,18407b3599a0e9cf315252840fb1a94771f02517eda94ec0ac5f2ace2f49d1a5,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10388117/
+paper,PMC9197897,papers/PMC9197897.xml,135834,5112,d3c6b443d052641cc1162e2e243546c0f41a03dcfeb727a7890e44a0c580a333,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9197897/
+paper,PMC8836170,papers/PMC8836170.xml,177133,3833,dacf69a13afc7ba3edbed7bb3bc50a2abec9c21efffaea181b981549bbf3ead3,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8836170/
+paper,PMC9038214,papers/PMC9038214.xml,127523,3962,8e42f826c582b35c19cdc1d9e3c04105d176403211eea88b5ca959577ab01d5f,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9038214/
+paper,PMC5986828,papers/PMC5986828.xml,72882,1922,51ca4e25f96f3973c98d80689171038712ec8f238849cad6a2eedf05d932b75a,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5986828/
+paper,PMC9471025,papers/PMC9471025.xml,108981,4941,fdccb4ef3dd2b3ba50eb752d536271ae55c8f13771a79a4fcd941936f3f64b98,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9471025/
+paper,PMC13413782,papers/PMC13413782.xml,380079,6873,be6824e4f545a8bc4adacd463d05f69cc79f29cb60cc7cb9e19d33bff6ee5452,,https://pmc.ncbi.nlm.nih.gov/articles/PMC13413782/
+paper,PMC12114259,papers/PMC12114259.xml,200263,6097,0e515f43b09de343f54fc53acbc9d78b257dbb5f12ebf82badf673c76f55ebba,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12114259/
+paper,PMC12746426,papers/PMC12746426.xml,102083,3582,0f148ea911987a1ae337b18d9653d95e1631e6063d90933c3f3fac9486228232,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12746426/
+paper,PMC11815431,papers/PMC11815431.xml,142667,4617,af05a58eaac6f08bff81f0107eb7eb2f8d8946363e330a33a219c47802486fec,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11815431/
+paper,PMC11238348,papers/PMC11238348.xml,272733,10914,dfd03e043b9d797b8fa8a08ed5484834f826a7ac2d9ba9f75160f58c80dd2b8d,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11238348/
+paper,PMC11108771,papers/PMC11108771.xml,109053,6310,38bf9c0ba8dd1ff1a3ba1cb8d9730739983841c58f65ecdc64f9cdf1e4408016,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11108771/
+paper,PMC11197443,papers/PMC11197443.xml,99155,4281,db2dfba68238a6d660602ec8541612c596a75867e13cf5550b4efc926e832d46,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11197443/
+paper,PMC11730797,papers/PMC11730797.xml,139589,5566,b8d996abf8bd7e3bf79dc1c1bec01404ae6d2e25205aac4cc85233fb3cb59bec,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11730797/
+paper,PMC11225337,papers/PMC11225337.xml,165969,7654,40f86b3b7b35f3e0902b7e159a5bd09315c972b7c9401a814aa5e69a4aa8b442,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11225337/
+paper,PMC12533741,papers/PMC12533741.xml,166457,7418,55b7340e419ed881ec356ac4a406ab3df828d3183e160b6c06835c2b80231761,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12533741/
+paper,PMC11138075,papers/PMC11138075.xml,102684,3514,35d2b4091f03e0d780111978b27b79332056ded65587f97d0b06515d6812d6e4,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11138075/
+paper,PMC11720251,papers/PMC11720251.xml,180445,6347,ff55654398ef64c95d0142f2912d790b070b61c1910a69bafd91b816501c972a,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11720251/
+paper,PMC11239608,papers/PMC11239608.xml,355127,18145,b110666819ddd42204a27d041ee1bb772d2e003106e9c67455462ee486cd3c5b,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11239608/
+paper,PMC12564390,papers/PMC12564390.xml,292946,12955,3d96e4afcd235c328f95d4860f7469a43d424185a9c15751d0c7891ebcf836ea,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12564390/
+paper,PMC12052075,papers/PMC12052075.xml,155199,5691,585f7c2cb22ad654f333069b4cb6605dd1c55f0017b67ee9189e643b05ecf893,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12052075/
+paper,PMC11677602,papers/PMC11677602.xml,176391,5547,a73037d47f5eb16f1f462b0daca25f900597a1ee7b597a94f86ae09b6ab5ae11,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11677602/
+paper,PMC12209467,papers/PMC12209467.xml,940118,27921,aaaa791bdad2c2542df83232e3eef4919b5be848819a2c02c4b53186e080e82f,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12209467/
+paper,PMC11397061,papers/PMC11397061.xml,144508,7152,671fe1d1fad8f4c5f731a0fb3575144c2181baddd64b015bf5295fecca32cdea,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11397061/
+paper,PMC12257296,papers/PMC12257296.xml,363072,9946,9279bb6d41addb8e18c180a536259c87f10fb04e4444f63558152fad406cde8b,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12257296/
+paper,PMC12995957,papers/PMC12995957.xml,158925,3718,d1d5ee58821850e4e31d426a0515755f7766ebb025e5b2ab4c79d8f76636fcd9,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12995957/
+paper,PMC13080269,papers/PMC13080269.xml,175923,6214,0a9ff8e8c5a354688e7758a1e1397307529ab1d18f2e45ce4b8bf8f17153d05c,,https://pmc.ncbi.nlm.nih.gov/articles/PMC13080269/
+paper,PMC10867699,papers/PMC10867699.xml,174268,6828,2f639a04f2dcec95fa54aecf54b9078881462b78ead7a542698ffd6a056c0c58,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10867699/
+paper,PMC10383418,papers/PMC10383418.xml,123065,2887,840fc56fbece7cda344cb6b9e46b258fdb248f1bc4b509d956a795cf242a4fee,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10383418/
+paper,PMC10014822,papers/PMC10014822.xml,105760,6294,bc23bf16ef8d6eb040246cdd9cd6c8563aa94167ad09963ecf06e8873f9b1e10,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10014822/
+paper,PMC7585682,papers/PMC7585682.xml,136400,5200,ff97dca01c13de37db3faea304ace04f9e6f376c5c748174289cca3f6bef2ada,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7585682/
+paper,PMC6324502,papers/PMC6324502.xml,111417,5492,b23c1b50d56fd3139acc710aac4adb9530a174e5e496e8cf54a2846aa251aacd,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6324502/
+paper,PMC4332896,papers/PMC4332896.xml,100317,5747,21f3e69637139b146885bf07427cb1fa05dac3c1f3feb683526e2031337982ad,,https://pmc.ncbi.nlm.nih.gov/articles/PMC4332896/
+paper,PMC7042845,papers/PMC7042845.xml,120311,4631,6ed610f21f748b6481eeb63a415c3c59cc572be867e24191a0312cb9eb0323f4,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7042845/
+paper,PMC5845626,papers/PMC5845626.xml,143357,5926,b5c4838d485f09d4bcdd8524959306c88c36dc1fc8556e70c4cee996e9f42b9d,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5845626/
+paper,PMC7752538,papers/PMC7752538.xml,156924,6157,b60a62bc06d5698ed3ce1e747d5aba14c6060d44d963713ddf590e5de059c629,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7752538/
+paper,PMC6315658,papers/PMC6315658.xml,122277,3855,d3247906e98b9f09e5ddbbd421d6caba6900e268642527050939db9a83add8e0,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6315658/
+paper,PMC11902110,papers/PMC11902110.xml,154814,3303,d7a3069fd929c18460e02d3b536506a15f9252945774467257418603ac21534f,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11902110/
+paper,PMC11264310,papers/PMC11264310.xml,159157,6500,bbbfde1bd94d93185fa539ff495d5cd59505705cb1f6cc6ee0b0db2a4b3a631a,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11264310/
+paper,PMC12823703,papers/PMC12823703.xml,206640,5636,f25be05bfc9d160e9586258e8351684ac2cf3a6b33de8e29ba11d27e43257fbe,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12823703/
+paper,PMC5719571,papers/PMC5719571.xml,153363,6177,e83ad9e2140b833ab0c23520e738ae39af548fd4511ce79668efd2816cf0b17b,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5719571/
+paper,PMC10823732,papers/PMC10823732.xml,143291,5313,4370d66806c99cf9a534f8226044d2f16952866ac7b34c121908ba7471e372dc,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10823732/
+paper,PMC8833906,papers/PMC8833906.xml,293320,4808,b008a247a1d64c98355e0f77d24046da352929d3399e62ef58e9867c8808cf94,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8833906/
+paper,PMC12634369,papers/PMC12634369.xml,123613,4896,02dd469d10345c825cfdb0fc7ff595500158d2b58389a314d8d18b0c5c915d2c,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12634369/
+paper,PMC5565659,papers/PMC5565659.xml,154751,5207,d963011befed429091586678fa5cb77f1f8fde7cad39f64f4de459ff294c41e8,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5565659/
+paper,PMC10343346,papers/PMC10343346.xml,175221,5551,2bacfd779f0d3055ab4c746a30df5c96df2d31c4b76afe9508dcab884fee2be6,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10343346/
+paper,PMC10970256,papers/PMC10970256.xml,134826,4596,d203a256cf54496f162753bfa0a6f0a24b5c14373c8e48ad58031baf92e22806,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10970256/
+paper,PMC11771346,papers/PMC11771346.xml,112478,5163,de67b4eb83c9f70fcac0d5908c99ada61a304ce9e8e7377521e36ffa9dd27324,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11771346/
+paper,PMC7801294,papers/PMC7801294.xml,118603,4806,058c515857eaaeecd2dc61bc859f65440862011de0f246c78f8fa371ad9d2a8f,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7801294/
+paper,PMC10548756,papers/PMC10548756.xml,147426,5234,de2235cd6955bfdb1340a3a60649cb206ed1e5f217a1bf3bd6adf4e2153b8fbe,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10548756/
+paper,PMC6582718,papers/PMC6582718.xml,87009,4188,029514e71098fcd5a29ac0e6e5a23053fd5d1efe44ad77fa3c051381bf66e909,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6582718/
+paper,PMC12517748,papers/PMC12517748.xml,84189,4138,74c14848e790ed1fbdb53b6fd05db3c08fc348ee8771e63770f553ddaaf46dd8,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12517748/
+paper,PMC12132757,papers/PMC12132757.xml,156214,5447,c433f4082a7674031dec195cddccc887a3f2824e9c103593792832538fed397e,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12132757/
+paper,PMC5426055,papers/PMC5426055.xml,140943,4594,2db0172b34a3c3706a29fb6b84af5980d8022c8c60ec1c1d9da9741e656ed8c4,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5426055/
+paper,PMC11278919,papers/PMC11278919.xml,129445,3780,e5f094714b77caafa4392afc62068d0bebf41ea5dae31371bf7717861e5b37a4,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11278919/
+paper,PMC6992159,papers/PMC6992159.xml,137663,4552,a4a64084a5e6faf9603956eaabd945f6c34e0f05e2b709e49058ebeb4fba5a04,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6992159/
+paper,PMC11905752,papers/PMC11905752.xml,253724,5361,937c44d4cede157fdca1543bbabd5b85c7136c42afa8018bf59c70a95e21bdb2,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11905752/
+paper,PMC10421332,papers/PMC10421332.xml,386026,12565,7353d5734c82191a2a6c791e810b0257bdb443920cbcfa4e214aedf23a9a9799,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10421332/
+paper,PMC8751147,papers/PMC8751147.xml,187195,5935,38dcb5603f742baf3109eeb98c8769865925965f1d6c6959ded549dcdb2993c6,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8751147/
+paper,PMC6481017,papers/PMC6481017.xml,167688,5371,9b04c77b7b528bcdb182cf5f1c08e72f3fa3423cdf9353e9f77d0b1f392ac45b,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6481017/
+paper,PMC9437103,papers/PMC9437103.xml,282670,11001,4da4999f600af35eff8aacae5e6d2e53876858d9a0aeb6ca9afd2c61f60d16fd,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9437103/
+paper,PMC6566984,papers/PMC6566984.xml,141505,3176,702e63ccfd6a441bd8f6dd2edef47b3fe373730bb1e64e1454ba3362b0e69a3e,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6566984/
+paper,PMC12713640,papers/PMC12713640.xml,232753,6392,9ef8c35894fa3db5e9689f051425be258cf0091654f77373ea2dac2090007571,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12713640/
+paper,PMC10940599,papers/PMC10940599.xml,219689,5452,1516a16c3c6c1166cea78bc698c534b66c061f16fa2ec6f42415aa6dd85565c2,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10940599/
+paper,PMC10721525,papers/PMC10721525.xml,183048,9432,c6c7960edb5cd0e01299e4a8610ee4c39c0e87b01b74c43f80cfd57b7f0a766c,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10721525/
+paper,PMC8043859,papers/PMC8043859.xml,189602,7002,ff3f61ec0d9a24d8a1fce8d8297cc5de60692fe927397b47506010f7e42b889c,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8043859/
+paper,PMC11133147,papers/PMC11133147.xml,203645,5295,f3b0b7c3c221c16fd95d76024a5412ef5f71294e0f4bad47c8e530fa66f10207,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11133147/
+paper,PMC10423495,papers/PMC10423495.xml,277726,6180,9cc96b6ab584867993ee22f9d4f9e4b488d12aa920670f8d9a10a6a7ffdf2be6,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10423495/
+paper,PMC6413235,papers/PMC6413235.xml,286569,6196,b0be9ae2695668bc55ca4dca8d35c7691da706167e210397547d7e26ed4ef856,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6413235/
+paper,PMC7231110,papers/PMC7231110.xml,143586,5979,4aaaa1cdbff47521664cd41281e057a1a6cbef8f06c24a0dca628811fba4e9c0,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7231110/
+paper,PMC10721609,papers/PMC10721609.xml,170333,8717,b94817c0ccd377b54af8aa5e44ff161ddbd718441082bd18414ae482419b8427,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10721609/
+paper,PMC10690456,papers/PMC10690456.xml,122292,4123,188cfafbe24d043e0a441c409cfa8a04d79fe9b306075edc32cf4270b62e35d1,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10690456/
+paper,PMC8772075,papers/PMC8772075.xml,144512,5332,3d222b1be570cd1c0d381a49610669e7c4245eabe5c79c3b4be69ac48fbdfbea,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8772075/
+paper,PMC11264843,papers/PMC11264843.xml,137845,5657,4c8af1052d7ded8309b439d807e261fce975263e0173194a961207c78440db0a,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11264843/
+paper,PMC11314620,papers/PMC11314620.xml,195347,7195,6a9c5b2f02b001af445cb915e7e519e6ac217b9e4ebbb1ee9b4fbba42399bb6d,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11314620/
+paper,PMC10835818,papers/PMC10835818.xml,179308,7360,b8b2f42901865e4fd35ebcc7179e30ba2fd09d114d281620ee7855e2a5cbe129,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10835818/
+paper,PMC9370510,papers/PMC9370510.xml,190193,4369,3ea9255a2a506bf1c2c4ac43e864c05f473cd4e11ddaf8912a3d9786e5403a1e,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9370510/
+paper,PMC7428614,papers/PMC7428614.xml,227754,8370,15c2dffa3d5f783051c8e087cfbc14fdff4f54c55ea8062fe279653d17b7dda9,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7428614/
+paper,PMC12314747,papers/PMC12314747.xml,308197,9674,c42d885e117e44548b82acc0f618221af7b7997142504e5c74db4e63bea8c0d6,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12314747/
+paper,PMC9647968,papers/PMC9647968.xml,248967,8588,0536a63f332b7f042de65128c109442f0163586a059c74618bb3c8f20d37f81e,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9647968/
+paper,PMC9399064,papers/PMC9399064.xml,107244,2958,af54d0462c8f9fa3fb016684e4f090d1bd0503fc2b9ad1c2256fc6af7cc36260,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9399064/
+paper,PMC7035223,papers/PMC7035223.xml,94490,2853,b67b6eaf9176ece49f2211cec35796fc3bd3fb0bf32d92d6e72c24c47976da18,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7035223/
+paper,PMC6806032,papers/PMC6806032.xml,235820,6136,f68b473cb46dd02954e2f39802a72a8f62cafb87f029efefca8df6a7da34833f,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6806032/
+paper,PMC12582654,papers/PMC12582654.xml,201675,11249,9d031147ad63eed301de20ae36e3f9d781969fdb2a17327436f04434d6c106d2,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12582654/
+paper,PMC6114275,papers/PMC6114275.xml,159980,5869,e5ea9977b9e58c6349ef77c2c0d99e4129c0dc2a2496e628f9b7f3e9ad8a7007,,https://pmc.ncbi.nlm.nih.gov/articles/PMC6114275/
+paper,PMC12748300,papers/PMC12748300.xml,212646,7171,b151245482b8a7b9896d28a4e136529141bf922d745217ec1ddc80008b9950c6,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12748300/
+paper,PMC12152731,papers/PMC12152731.xml,139738,8049,dac3b327308dae00800ca16a27e1e9b22384be057f09e3ec37e8b17a27f05910,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12152731/
+paper,PMC9902155,papers/PMC9902155.xml,186135,5158,063b8e5f6b0ebd5d605e3bbaf58a58a1f89e4938fa843c5911a4efe7d797d742,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9902155/
+paper,PMC7493711,papers/PMC7493711.xml,117702,5256,be38c74335a48937847ac208c93b46d26691a21bdfe6d62e306f6c90b655f37b,,https://pmc.ncbi.nlm.nih.gov/articles/PMC7493711/
+paper,PMC11157877,papers/PMC11157877.xml,186128,4655,98560e013f64faf22ca7dc90d9097993263f2d919a0321ebab4670123e9aeba9,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11157877/
+paper,PMC10857810,papers/PMC10857810.xml,95476,4949,d8db220ac542f64758c29ab2bb5e8cd8245fe89cbb9ac4e8399956f575c0e32d,,https://pmc.ncbi.nlm.nih.gov/articles/PMC10857810/
+paper,PMC8132382,papers/PMC8132382.xml,110155,5365,51f9a8836daa2b6ea26dfa3e4b1b8b8e39aa6554e21c5a2b9b795ec71a2e9ee9,,https://pmc.ncbi.nlm.nih.gov/articles/PMC8132382/
+paper,PMC11924711,papers/PMC11924711.xml,139988,3974,d394a25633b64b80756a790904163018e6a3ec4800bbc81997deda70c5e36410,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11924711/
+paper,PMC12802948,papers/PMC12802948.xml,98438,4028,657271e6e91b79d84416c3feca113c5e86053f2d38fbb95d694b830af53de788,,https://pmc.ncbi.nlm.nih.gov/articles/PMC12802948/
+paper,PMC11729504,papers/PMC11729504.xml,74888,2256,369eb09893c4e51530ad8d5a6cd9fc649d883a98b5da37533c60acc036ed3c30,,https://pmc.ncbi.nlm.nih.gov/articles/PMC11729504/
+paper,PMC5669201,papers/PMC5669201.xml,143598,4343,ad548c501ade53ab0e8036a30393d18b53b4a6125fe8cae1e3893de5c0ddb724,,https://pmc.ncbi.nlm.nih.gov/articles/PMC5669201/
+paper,PMC9736433,papers/PMC9736433.xml,181798,3036,9abb655aa901378101e9cef254f7c1bd3e136145ece6f8f6085159570cf25d7e,,https://pmc.ncbi.nlm.nih.gov/articles/PMC9736433/
+health topic,A1C,medlineplus/topics.zip,4821013,197,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/a1c.html
+health topic,Blood Glucose,medlineplus/topics.zip,4821013,799,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/bloodglucose.html
+health topic,Diabetes,medlineplus/topics.zip,4821013,978,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/diabetes.html
+health topic,Diabetes and Pregnancy,medlineplus/topics.zip,4821013,865,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/diabetesandpregnancy.html
+health topic,Diabetes Complications,medlineplus/topics.zip,4821013,423,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/diabetescomplications.html
+health topic,Diabetes in Children and Teens,medlineplus/topics.zip,4821013,236,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/diabetesinchildrenandteens.html
+health topic,Diabetes Medicines,medlineplus/topics.zip,4821013,701,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/diabetesmedicines.html
+health topic,Diabetes Type 1,medlineplus/topics.zip,4821013,467,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/diabetestype1.html
+health topic,Diabetes Type 2,medlineplus/topics.zip,4821013,755,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/diabetestype2.html
+health topic,Diabetic Diet,medlineplus/topics.zip,4821013,769,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/diabeticdiet.html
+health topic,How to Prevent Diabetes,medlineplus/topics.zip,4821013,726,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/howtopreventdiabetes.html
+health topic,Hyperglycemia,medlineplus/topics.zip,4821013,736,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/hyperglycemia.html
+health topic,Prediabetes,medlineplus/topics.zip,4821013,570,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/prediabetes.html
+health topic,Benefits of Exercise,medlineplus/topics.zip,4821013,961,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/benefitsofexercise.html
+health topic,Exercise and Physical Fitness,medlineplus/topics.zip,4821013,827,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/exerciseandphysicalfitness.html
+health topic,Exercise for Children,medlineplus/topics.zip,4821013,123,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/exerciseforchildren.html
+health topic,Exercise for Older Adults,medlineplus/topics.zip,4821013,129,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/exerciseforolderadults.html
+health topic,Health Risks of an Inactive Lifestyle,medlineplus/topics.zip,4821013,773,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/healthrisksofaninactivelifestyle.html
+health topic,How Much Exercise Do I Need?,medlineplus/topics.zip,4821013,677,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/howmuchexercisedoineed.html
+health topic,Anatomy,medlineplus/topics.zip,4821013,33,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/anatomy.html
+health topic,Anemia,medlineplus/topics.zip,4821013,189,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/anemia.html
+health topic,Aneurysms,medlineplus/topics.zip,4821013,153,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/aneurysms.html
+health topic,Angina,medlineplus/topics.zip,4821013,209,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/angina.html
+health topic,Angioplasty,medlineplus/topics.zip,4821013,537,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/angioplasty.html
+health topic,Aortic Aneurysm,medlineplus/topics.zip,4821013,745,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/aorticaneurysm.html
+health topic,Aplastic Anemia,medlineplus/topics.zip,4821013,351,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/aplasticanemia.html
+health topic,Arrhythmia,medlineplus/topics.zip,4821013,572,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/arrhythmia.html
+health topic,Arteriovenous Malformations,medlineplus/topics.zip,4821013,561,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/arteriovenousmalformations.html
+health topic,Atherosclerosis,medlineplus/topics.zip,4821013,999,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/atherosclerosis.html
+health topic,Atrial Fibrillation,medlineplus/topics.zip,4821013,933,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/atrialfibrillation.html
+health topic,Behcet's Syndrome,medlineplus/topics.zip,4821013,158,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/behcetssyndrome.html
+health topic,Bleeding,medlineplus/topics.zip,4821013,216,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/bleeding.html
+health topic,Bleeding Disorders,medlineplus/topics.zip,4821013,139,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/bleedingdisorders.html
+health topic,Blood,medlineplus/topics.zip,4821013,262,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/blood.html
+health topic,Blood Clots,medlineplus/topics.zip,4821013,706,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/bloodclots.html
+health topic,Blood Count Tests,medlineplus/topics.zip,4821013,174,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/bloodcounttests.html
+health topic,Blood Disorders,medlineplus/topics.zip,4821013,153,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/blooddisorders.html
+health topic,Blood Pressure Medicines,medlineplus/topics.zip,4821013,347,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/bloodpressuremedicines.html
+health topic,Blood Thinners,medlineplus/topics.zip,4821013,369,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/bloodthinners.html
+health topic,Blood Transfusion and Donation,medlineplus/topics.zip,4821013,211,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/bloodtransfusionanddonation.html
+health topic,Brain Aneurysm,medlineplus/topics.zip,4821013,159,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/brainaneurysm.html
+health topic,Cardiac Rehabilitation,medlineplus/topics.zip,4821013,125,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/cardiacrehabilitation.html
+health topic,Cardiomyopathy,medlineplus/topics.zip,4821013,132,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/cardiomyopathy.html
+health topic,Carotid Artery Disease,medlineplus/topics.zip,4821013,250,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/carotidarterydisease.html
+health topic,Chest Pain,medlineplus/topics.zip,4821013,115,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/chestpain.html
+health topic,Cholesterol,medlineplus/topics.zip,4821013,1065,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/cholesterol.html
+health topic,Cholesterol Levels: What You Need to Know,medlineplus/topics.zip,4821013,1225,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/cholesterollevelswhatyouneedtoknow.html
+health topic,Cholesterol Medicines,medlineplus/topics.zip,4821013,748,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/cholesterolmedicines.html
+health topic,Congenital Heart Defects,medlineplus/topics.zip,4821013,1039,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/congenitalheartdefects.html
+health topic,Coronary Artery Bypass Surgery,medlineplus/topics.zip,4821013,490,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/coronaryarterybypasssurgery.html
+health topic,Coronary Artery Disease,medlineplus/topics.zip,4821013,815,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/coronaryarterydisease.html
+health topic,CPR,medlineplus/topics.zip,4821013,529,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/cpr.html
+health topic,DASH Eating Plan,medlineplus/topics.zip,4821013,138,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/dasheatingplan.html
+health topic,Deep Vein Thrombosis,medlineplus/topics.zip,4821013,163,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/deepveinthrombosis.html
+health topic,Diabetic Heart Disease,medlineplus/topics.zip,4821013,669,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/diabeticheartdisease.html
+health topic,Edema,medlineplus/topics.zip,4821013,102,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/edema.html
+health topic,Endocarditis,medlineplus/topics.zip,4821013,920,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/endocarditis.html
+health topic,Giant Cell Arteritis,medlineplus/topics.zip,4821013,784,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/giantcellarteritis.html
+health topic,"HDL: The ""Good"" Cholesterol",medlineplus/topics.zip,4821013,779,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/hdlthegoodcholesterol.html
+health topic,Heart Attack,medlineplus/topics.zip,4821013,704,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/heartattack.html
+health topic,Heart Disease in Women,medlineplus/topics.zip,4821013,1035,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/heartdiseaseinwomen.html
+health topic,Heart Diseases,medlineplus/topics.zip,4821013,660,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/heartdiseases.html
+health topic,Heart Failure,medlineplus/topics.zip,4821013,1098,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/heartfailure.html
+health topic,Heart Health Tests,medlineplus/topics.zip,4821013,1071,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/hearthealthtests.html
+health topic,Heart Surgery,medlineplus/topics.zip,4821013,771,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/heartsurgery.html
+health topic,Heart Transplantation,medlineplus/topics.zip,4821013,129,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/hearttransplantation.html
+health topic,Heart Valve Diseases,medlineplus/topics.zip,4821013,989,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/heartvalvediseases.html
+health topic,Hemophilia,medlineplus/topics.zip,4821013,940,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/hemophilia.html
+health topic,Hemorrhagic Stroke,medlineplus/topics.zip,4821013,514,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/hemorrhagicstroke.html
+health topic,High Blood Pressure,medlineplus/topics.zip,4821013,513,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/highbloodpressure.html
+health topic,High Cholesterol in Children and Teens,medlineplus/topics.zip,4821013,667,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/highcholesterolinchildrenandteens.html
+health topic,How to Lower Cholesterol,medlineplus/topics.zip,4821013,753,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/howtolowercholesterol.html
+health topic,How to Lower Cholesterol with Diet,medlineplus/topics.zip,4821013,895,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/howtolowercholesterolwithdiet.html
+health topic,How to Prevent Heart Disease,medlineplus/topics.zip,4821013,1037,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/howtopreventheartdisease.html
+health topic,How to Prevent High Blood Pressure,medlineplus/topics.zip,4821013,930,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/howtopreventhighbloodpressure.html
+health topic,Ischemic Stroke,medlineplus/topics.zip,4821013,559,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/ischemicstroke.html
+health topic,Kawasaki Disease,medlineplus/topics.zip,4821013,570,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/kawasakidisease.html
+health topic,"LDL: The ""Bad"" Cholesterol",medlineplus/topics.zip,4821013,1014,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/ldlthebadcholesterol.html
+health topic,Low Blood Pressure,medlineplus/topics.zip,4821013,193,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/lowbloodpressure.html
+health topic,Lymphedema,medlineplus/topics.zip,4821013,101,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/lymphedema.html
+health topic,Metabolic Syndrome,medlineplus/topics.zip,4821013,652,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/metabolicsyndrome.html
+health topic,Mitral Valve Prolapse,medlineplus/topics.zip,4821013,798,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/mitralvalveprolapse.html
+health topic,Pacemakers and Implantable Defibrillators,medlineplus/topics.zip,4821013,228,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/pacemakersandimplantabledefibrillators.html
+health topic,Pericardial Disorders,medlineplus/topics.zip,4821013,135,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/pericardialdisorders.html
+health topic,Peripheral Arterial Disease,medlineplus/topics.zip,4821013,282,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/peripheralarterialdisease.html
+health topic,Platelet Disorders,medlineplus/topics.zip,4821013,271,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/plateletdisorders.html
+health topic,Pulmonary Hypertension,medlineplus/topics.zip,4821013,747,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/pulmonaryhypertension.html
+health topic,Raynaud Phenomenon,medlineplus/topics.zip,4821013,814,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/raynaudphenomenon.html
+health topic,Shock,medlineplus/topics.zip,4821013,180,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/shock.html
+health topic,Sickle Cell Disease,medlineplus/topics.zip,4821013,1065,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/sicklecelldisease.html
+health topic,Stroke,medlineplus/topics.zip,4821013,1032,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/stroke.html
+health topic,Sudden Cardiac Arrest,medlineplus/topics.zip,4821013,1225,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/suddencardiacarrest.html
+health topic,Thalassemia,medlineplus/topics.zip,4821013,159,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/thalassemia.html
+health topic,Transient Ischemic Attack,medlineplus/topics.zip,4821013,202,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/transientischemicattack.html
+health topic,Triglycerides,medlineplus/topics.zip,4821013,298,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/triglycerides.html
+health topic,Varicose Veins,medlineplus/topics.zip,4821013,191,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/varicoseveins.html
+health topic,Vascular Diseases,medlineplus/topics.zip,4821013,600,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/vasculardiseases.html
+health topic,Vasculitis,medlineplus/topics.zip,4821013,178,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/vasculitis.html
+health topic,VLDL Cholesterol,medlineplus/topics.zip,4821013,360,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/vldlcholesterol.html
+health topic,Chronic Kidney Disease,medlineplus/topics.zip,4821013,274,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/chronickidneydisease.html
+health topic,Diabetes and Kidney Disease,medlineplus/topics.zip,4821013,487,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/diabetesandkidneydisease.html
+health topic,Dialysis,medlineplus/topics.zip,4821013,125,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/dialysis.html
+health topic,Kidney Diseases,medlineplus/topics.zip,4821013,176,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/kidneydiseases.html
+health topic,Kidney Failure,medlineplus/topics.zip,4821013,151,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/kidneyfailure.html
+health topic,Kidney Tests,medlineplus/topics.zip,4821013,251,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/kidneytests.html
+health topic,Kidney Transplantation,medlineplus/topics.zip,4821013,149,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/kidneytransplantation.html
+health topic,Urinalysis,medlineplus/topics.zip,4821013,119,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/urinalysis.html
+health topic,Acute Bronchitis,medlineplus/topics.zip,4821013,209,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/acutebronchitis.html
+health topic,Asthma,medlineplus/topics.zip,4821013,853,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/asthma.html
+health topic,Breathing Problems,medlineplus/topics.zip,4821013,131,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/breathingproblems.html
+health topic,Bronchial Disorders,medlineplus/topics.zip,4821013,122,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/bronchialdisorders.html
+health topic,Chronic Bronchitis,medlineplus/topics.zip,4821013,870,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/chronicbronchitis.html
+health topic,COPD,medlineplus/topics.zip,4821013,1077,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/copd.html
+health topic,Cystic Fibrosis,medlineplus/topics.zip,4821013,184,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/cysticfibrosis.html
+health topic,E-Cigarettes,medlineplus/topics.zip,4821013,457,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/ecigarettes.html
+health topic,Emphysema,medlineplus/topics.zip,4821013,939,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/emphysema.html
+health topic,Interstitial Lung Diseases,medlineplus/topics.zip,4821013,141,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/interstitiallungdiseases.html
+health topic,Lung Diseases,medlineplus/topics.zip,4821013,125,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/lungdiseases.html
+health topic,Lung Transplantation,medlineplus/topics.zip,4821013,115,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/lungtransplantation.html
+health topic,Oxygen Therapy,medlineplus/topics.zip,4821013,508,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/oxygentherapy.html
+health topic,Pleural Disorders,medlineplus/topics.zip,4821013,190,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/pleuraldisorders.html
+health topic,Pneumonia,medlineplus/topics.zip,4821013,1034,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/pneumonia.html
+health topic,Pulmonary Embolism,medlineplus/topics.zip,4821013,753,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/pulmonaryembolism.html
+health topic,Pulmonary Fibrosis,medlineplus/topics.zip,4821013,181,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/pulmonaryfibrosis.html
+health topic,Pulmonary Rehabilitation,medlineplus/topics.zip,4821013,650,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/pulmonaryrehabilitation.html
+health topic,Respiratory Failure,medlineplus/topics.zip,4821013,892,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/respiratoryfailure.html
+health topic,Sarcoidosis,medlineplus/topics.zip,4821013,817,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/sarcoidosis.html
+health topic,Sleep Apnea,medlineplus/topics.zip,4821013,190,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/sleepapnea.html
+health topic,Smoking,medlineplus/topics.zip,4821013,622,7ac5798f77a69ad4703fa0a4e59bc02b0958e23421dadf263f01e903d452c715,,https://medlineplus.gov/smoking.html
+medical test,Arterial Blood Gas (ABG) Test,medlineplus/tests/arterial-blood-gas-abg-test.html,37951,1741,e66436b207482a74119a1b659b05326734945ae4e0ac9dd82325c2148427bbcc,,https://medlineplus.gov/lab-tests/arterial-blood-gas-abg-test/
+medical test,Basic Metabolic Panel (BMP),medlineplus/tests/basic-metabolic-panel-bmp.html,35532,1290,915d60e9306094127d408d074f5e8a567e58c74931a2bed02949eafb08ec800e,,https://medlineplus.gov/lab-tests/basic-metabolic-panel-bmp/
+medical test,Blood Glucose Test,medlineplus/tests/blood-glucose-test.html,53460,2943,975e1cfead2ab3d408a58621587815ed25de46e19c2e24d4cade2a257898824e,,https://medlineplus.gov/lab-tests/blood-glucose-test/
+medical test,C-Reactive Protein (CRP) Test,medlineplus/tests/c-reactive-protein-crp-test.html,36086,1416,9e164a622de53cb7e0873bb6b75d3a1b020d8d55ab7922e2923ba2aa8fcfd1c1,,https://medlineplus.gov/lab-tests/c-reactive-protein-crp-test/
+medical test,Calcium Blood Test,medlineplus/tests/calcium-blood-test.html,40443,1865,d8ef597d02dd03444fc764ede2cd077f7f2173ef67cb3ddd4d5e7aab731ddb5a,,https://medlineplus.gov/lab-tests/calcium-blood-test/
+medical test,Cholesterol Levels,medlineplus/tests/cholesterol-levels.html,47174,2393,5ce030521a5e0d0202858a687f54808a43c4f8bab7304b9445c109f541816975,,https://medlineplus.gov/lab-tests/cholesterol-levels/
+medical test,Complete Blood Count (CBC),medlineplus/tests/complete-blood-count-cbc.html,34892,1304,13c171395f23a206aab21dc7d3084d978a3ce3ceded0164259db91bb8b653449,,https://medlineplus.gov/lab-tests/complete-blood-count-cbc/
+medical test,Comprehensive Metabolic Panel (CMP),medlineplus/tests/comprehensive-metabolic-panel-cmp.html,39234,1512,d85b1ff11e9f4b83ac23030a3e026cc0b11752eb5206f568ef830c2a7ad2f318,,https://medlineplus.gov/lab-tests/comprehensive-metabolic-panel-cmp/
+medical test,Creatine Kinase Test,medlineplus/tests/creatine-kinase-test.html,38983,1847,d2dd1c2b8de6cd74096e89beb0ecb803b7e5abf1eba148bfdee727b281a3c1f0,,https://medlineplus.gov/lab-tests/creatine-kinase-test/
+medical test,Creatinine Test,medlineplus/tests/creatinine-test.html,43632,2351,ad4ac4e62ad71a8d4d647a438ebdcc428c4f4d69540b311302cef314bd3645ab,,https://medlineplus.gov/lab-tests/creatinine-test/
+medical test,D-Dimer Test,medlineplus/tests/d-dimer-test.html,37621,1703,c76770117381c8aaae12c162cd358ff7a55930e5c43dff40ffd9f1e94131d276,,https://medlineplus.gov/lab-tests/d-dimer-test/
+medical test,Echocardiography,medlineplus/tests/echocardiography.html,43579,2200,2b2336510849a8af412ae467a4742d81cf4b092d7500f5b4e4a266bed9176bac,,https://medlineplus.gov/lab-tests/echocardiography/
+medical test,Electrocardiogram,medlineplus/tests/electrocardiogram.html,41533,2125,6371c6dfc4ab6939b751ca957657b72a7ecf052db4a9b01cf233cb6da0038291,,https://medlineplus.gov/lab-tests/electrocardiogram/
+medical test,Electrolyte Panel,medlineplus/tests/electrolyte-panel.html,38816,1524,99329bfb56060043510ca8ae1ae42f2d5307590cad163ae4d57d141f7f27b7f0,,https://medlineplus.gov/lab-tests/electrolyte-panel/
+medical test,Heart Disease Risk Assessment,medlineplus/tests/heart-disease-risk-assessment.html,44635,2218,03b418f2b6f5784d093572112a9c228ea877a8668a089ce51e1df3e35200dfeb,,https://medlineplus.gov/lab-tests/heart-disease-risk-assessment/
+medical test,Hematocrit Test,medlineplus/tests/hematocrit-test.html,37772,1655,2e4e1baaf6409e274510bc47c1679acf255fd5e0b9eb282b0ece4b7c443b2c40,,https://medlineplus.gov/lab-tests/hematocrit-test/
+medical test,Hemoglobin A1C (HbA1c) Test,medlineplus/tests/hemoglobin-a1c-hba1c-test.html,40312,1843,a08bbec670da2dcbb6b04ce2fdb8da3015a7c912d14a9cfa45ed420079b6897c,,https://medlineplus.gov/lab-tests/hemoglobin-a1c-hba1c-test/
+medical test,Hemoglobin Electrophoresis,medlineplus/tests/hemoglobin-electrophoresis.html,40053,1906,05fb3e096fdb6f6b20518065682ce8a54b7d3d8cc8aeb9df4af23ad630dd75ed,,https://medlineplus.gov/lab-tests/hemoglobin-electrophoresis/
+medical test,Hemoglobin Test,medlineplus/tests/hemoglobin-test.html,36148,1469,4b2e0aa424c9320e509924ac3b2b35cd6a59df49c7a9b1dad637d1066341b4db,,https://medlineplus.gov/lab-tests/hemoglobin-test/
+medical test,Homocysteine Test,medlineplus/tests/homocysteine-test.html,38424,1726,56d438362ba8898f23475c0cd23182f72fd20bb7d8682176530844ae88301937,,https://medlineplus.gov/lab-tests/homocysteine-test/
+medical test,Lipoprotein (a) Blood Test,medlineplus/tests/lipoprotein-a-blood-test.html,40203,1843,d908fb82735f17570ea636674269b58eb8b7cbc6b3a831e04ac1b6494c7a0892,,https://medlineplus.gov/lab-tests/lipoprotein-a-blood-test/
+medical test,Magnesium Blood Test,medlineplus/tests/magnesium-blood-test.html,40470,1808,d2c8b67f393e29b204612fbcd0ac9858819eea95d2c4b2c5eee4234a74bad508,,https://medlineplus.gov/lab-tests/magnesium-blood-test/
+medical test,Measuring Blood Pressure,medlineplus/tests/measuring-blood-pressure.html,48393,2723,03415a72a701839b5c1737f502ac53563e1888ae3af4f8dfbdcf264dd6a9bc29,,https://medlineplus.gov/lab-tests/measuring-blood-pressure/
+medical test,Microalbumin Creatinine Ratio,medlineplus/tests/microalbumin-creatinine-ratio.html,41009,2164,d023daa22987f2cbbdb556f0857a4a03ff79f01458c8fc27e8544b80d85bd499,,https://medlineplus.gov/lab-tests/microalbumin-creatinine-ratio/
+medical test,"Natriuretic Peptide Tests (BNP, NT-proBNP)",medlineplus/tests/natriuretic-peptide-tests-bnp-nt-probnp.html,37512,1720,a00c71bd947f956df738f6ad0cf1d2d1c511a66cd80866752a5339badd15b358,,https://medlineplus.gov/lab-tests/natriuretic-peptide-tests-bnp-nt-probnp/
+medical test,Platelet Tests,medlineplus/tests/platelet-tests.html,46185,2215,e4240471115fe4040f16d16ca0d4b96426519554d218fb35be60a4c7a482b0ee,,https://medlineplus.gov/lab-tests/platelet-tests/
+medical test,Potassium Blood Test,medlineplus/tests/potassium-blood-test.html,40096,1711,590fbe8e23112ad9a5dfd1ab5b32b7bbc8486b84af077d012b7c009c32c61dbd,,https://medlineplus.gov/lab-tests/potassium-blood-test/
+medical test,Prothrombin Time Test and INR (PT/INR),medlineplus/tests/prothrombin-time-test-and-inr-ptinr.html,39019,1905,c5ff895d15c5f6d4d51b1b97532ede691101003aa13a589e8d3d436b45a3eb2b,,https://medlineplus.gov/lab-tests/prothrombin-time-test-and-inr-ptinr/
+medical test,Sodium Blood Test,medlineplus/tests/sodium-blood-test.html,38252,1596,c123198894f492def1a32a446c01b7fee513c843b76ec25e7162b5e8b408c6d0,,https://medlineplus.gov/lab-tests/sodium-blood-test/
+medical test,Stress Tests,medlineplus/tests/stress-tests.html,44199,2471,49160e84a199a1b062a5d37a43eaa4219e90e412753c00654bc44359f1b0fff7,,https://medlineplus.gov/lab-tests/stress-tests/
+medical test,Triglycerides Test,medlineplus/tests/triglycerides-test.html,41918,1896,13ce2d3290711252df2c880660ea5e0733c5f66e3fb1b311820483490598c388,,https://medlineplus.gov/lab-tests/triglycerides-test/
+medical test,Troponin Test,medlineplus/tests/troponin-test.html,38309,1958,f48f3e830bf348d5d96bedb27cf4a8b3fea5aee3c2144f0e9fede3a72f46c568,,https://medlineplus.gov/lab-tests/troponin-test/
+medical test,TSH (Thyroid-stimulating hormone) Test,medlineplus/tests/tsh-thyroid-stimulating-hormone-test.html,40523,1904,e49505787f5cb686a4ee1258c74706893c0d789f7c0087e847f3fefecc151f43,,https://medlineplus.gov/lab-tests/tsh-thyroid-stimulating-hormone-test/
+medical test,White Blood Count (WBC),medlineplus/tests/white-blood-count-wbc.html,41406,1905,0dd3a5ef2a1f0260d137cabf53b7bae3009efe688250985544aef6b54f209006,,https://medlineplus.gov/lab-tests/white-blood-count-wbc/
+medical terms,MeSH 2027,mesh/desc2027.xml,314070625,31218,00b79e2785b9f2ffb344cb7f6681e0ff5b9344c0858637d89b6b5687d4a79cbe,,https://nlmpubs.nlm.nih.gov/projects/mesh/MESH_FILES/xmlmesh/desc2027.xml
