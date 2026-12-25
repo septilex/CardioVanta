@@ -121,6 +121,24 @@ def page(source):
             yield words(heading), blocks
 
 
+def basics(raw):
+    """NHLBI page text without its pop-up word meanings, pictures and videos (some belong to other companies)."""
+    raw = re.sub(r"(?s)<(script|style|figure|nav|article(?=[^>]*type-callout)).*?</\1>", "", raw)
+    while (at := raw.find('<span class="usa-modal"')) >= 0:
+        depth, end = 0, at
+        for tag in re.finditer(r"<(/?)span\b[^>]*>", raw[at:]):
+            depth += -1 if tag[1] else 1
+            if depth == 0:
+                end = at + tag.end()
+                break
+        if end == at:
+            raise SystemExit("an NHLBI page changed its layout")
+        raw = raw[:at] + raw[end:]
+    begin = re.search(r"field-component-section-(desc|content)[^>]*>", raw).end()
+    end = raw.find("block-nhlbi-book-nav-block", begin)
+    return raw[begin:raw.rindex("<div", begin, end) if end > 0 else re.search(r"Last\s+updated\s+on", raw).start()]
+
+
 def documents():
     """(level, kind, title, topic, published, licence, link, parts, cites); level 1 is plain English, 2 is written for doctors."""
     reference = rows("reference.csv")
@@ -129,6 +147,9 @@ def documents():
     for r in reference:
         if r["kind"] == "Health topic":
             yield 1, "health page", r["title"], r["topic"], r["updated"], r["licence"], r["link"], page(topics[r["link"]]), []
+        elif r["kind"] == "Heart basics":
+            raw = (DATA / "nhlbi" / (r["link"].rsplit("/", 1)[1] + ".html")).read_text(encoding="utf-8")
+            yield 1, "health page", r["title"], r["topic"], r["updated"], r["licence"], r["link"], page(basics(raw)), [{"title": r["source"], "url": r["link"]}]
         elif r["kind"] == "Medical test":
             raw = (DATA / "medlineplus" / "tests" / (r["link"].rstrip("/").rsplit("/", 1)[1] + ".html")).read_text(encoding="utf-8")
             blocks = "".join(re.findall(r'(?s)<section>\s*<div class="mp-content">(.*?)</div>\s*</section>', raw))

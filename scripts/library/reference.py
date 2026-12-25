@@ -48,10 +48,17 @@ with ThreadPoolExecutor(6) as pool:
 rows = [{"kind": k, "topic": t, "title": p["title"], "updated": p["published"], "licence": "US public domain (text only, no pictures)", "size": "in one shared 4.7 MB file" if k == "Health topic" else f"{p['kb']} KB", "source": "MedlinePlus", "link": url} for (k, t, url), p in zip(found, looked) if p["title"] and not OTHER.search(p["title"])]
 unique = list({r["link"]: r for r in rows}.values())
 unique.append({"kind": "Medical terms", "topic": "All", "title": "Medical Subject Headings (MeSH) 2027 descriptors", "updated": "December 1, 2026", "licence": "Free to use; NLM must be credited", "size": "300 MB", "source": "US National Library of Medicine", "link": "https://nlmpubs.nlm.nih.gov/projects/mesh/MESH_FILES/xmlmesh/desc2027.xml"})
+# Reuse rule read on 2026-12-25: https://www.nhlbi.nih.gov/about/contact/trademark-branding-and-logo
+NHLBI = "https://www.nhlbi.nih.gov/health/heart"
+for path, title in {"": "The Heart", "/anatomy": "What the Heart Looks Like", "/blood-flow": "How Blood Flows through the Heart", "/heart-beats": "How the Heart Beats"}.items():
+    raw = client.get(NHLBI + path)
+    raw.raise_for_status()
+    date = re.search(r"Last updated on ([A-Z][a-z]+ \d{1,2}, \d{4})", re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", raw.text)))
+    unique.append({"kind": "Heart basics", "topic": "How the heart works", "title": title, "updated": date[1] if date else "", "licence": "US public domain (text only, no pictures or videos)", "size": f"{round(len(raw.content) / 1024)} KB", "source": "National Heart, Lung, and Blood Institute; National Institutes of Health; U.S. Department of Health and Human Services", "link": NHLBI + path})
 OUT.parent.mkdir(parents=True, exist_ok=True)
 with OUT.open("w", encoding="utf-8-sig", newline="") as f:
     w = csv.DictWriter(f, fieldnames=list(unique[0]))
     w.writeheader()
     w.writerows(unique)
-print(len(unique), "entries;", {k: sum(r["kind"] == k for r in unique) for k in ("Health topic", "Medical test", "Medical terms")}, "without a date:", sum(not r["updated"] for r in unique))
+print(len(unique), "entries;", {k: sum(r["kind"] == k for r in unique) for k in ("Health topic", "Medical test", "Medical terms", "Heart basics")}, "without a date:", sum(not r["updated"] for r in unique))
 print("; ".join(r["title"] for r in unique))

@@ -1162,3 +1162,7 @@ medical test,Troponin Test,medlineplus/tests/troponin-test.html,38309,1958,f48f3
 medical test,TSH (Thyroid-stimulating hormone) Test,medlineplus/tests/tsh-thyroid-stimulating-hormone-test.html,40523,1904,e49505787f5cb686a4ee1258c74706893c0d789f7c0087e847f3fefecc151f43,,https://medlineplus.gov/lab-tests/tsh-thyroid-stimulating-hormone-test/
 medical test,White Blood Count (WBC),medlineplus/tests/white-blood-count-wbc.html,41406,1905,0dd3a5ef2a1f0260d137cabf53b7bae3009efe688250985544aef6b54f209006,,https://medlineplus.gov/lab-tests/white-blood-count-wbc/
 medical terms,MeSH 2027,mesh/desc2027.xml,314070625,31218,00b79e2785b9f2ffb344cb7f6681e0ff5b9344c0858637d89b6b5687d4a79cbe,,https://nlmpubs.nlm.nih.gov/projects/mesh/MESH_FILES/xmlmesh/desc2027.xml
+heart basics,The Heart,nhlbi/heart.html,63454,650,364876f79fb9aab8d55fcc311ce0e37d4859c37f0664e4b9e85c6163ecde06bd,,https://www.nhlbi.nih.gov/health/heart
+heart basics,What the Heart Looks Like,nhlbi/anatomy.html,74011,1052,de8628fe7e1a2c74e2e6d01c82cdc07e5e2bb753ce8e1b966b7147aa2ea79232,,https://www.nhlbi.nih.gov/health/heart/anatomy
+heart basics,How Blood Flows through the Heart,nhlbi/blood-flow.html,70304,1118,02d343a03fd2247c4515d25d49621f37557c79dcc3b16b9c1abb41bd8e3e1c23,,https://www.nhlbi.nih.gov/health/heart/blood-flow
+heart basics,How the Heart Beats,nhlbi/heart-beats.html,71771,1174,e6563e456ac938123b2892e08e61abb0028be3f0ffbf1a6f8105f28197a6b05f,,https://www.nhlbi.nih.gov/health/heart/heart-beats

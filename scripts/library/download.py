@@ -74,6 +74,10 @@ def fetch_paper(client, row, version):
     return None
 
 
+def basics_file(row):
+    return DATA / "nhlbi" / (row["link"].rsplit("/", 1)[1] + ".html")
+
+
 def test_file(row):
     return PAGES / "tests" / (row["link"].rstrip("/").rsplit("/", 1)[1] + ".html")
 
@@ -96,6 +100,9 @@ def download():
     for row in rows("reference.csv"):
         if row["kind"] == "Medical test" and not test_file(row).exists():
             save(test_file(row), fetch(client, row["link"]).content)
+            time.sleep(0.5)
+        if row["kind"] == "Heart basics" and not basics_file(row).exists():
+            save(basics_file(row), fetch(client, row["link"]).content)
             time.sleep(0.5)
     print("MedlinePlus done", flush=True)
     if not MESH_FILE.exists():
@@ -157,11 +164,11 @@ def check():
         if row["kind"] == "Health topic":
             n = summaries.get(row["link"], 0)
             add("health topic", row["title"], TOPICS_ZIP, "" if n >= 20 else "no summary in the file", n, row["link"])
-        elif row["kind"] == "Medical test":
-            path = test_file(row)
+        elif row["kind"] in ("Medical test", "Heart basics"):
+            path = test_file(row) if row["kind"] == "Medical test" else basics_file(row)
             page = path.read_text(encoding="utf-8") if path.exists() else ""
             words = len(re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style).*?</\1>", " ", page)).split())
-            add("medical test", row["title"], path, "" if "<h1" in page and words > 300 else "page is not complete", words, row["link"])
+            add(row["kind"].lower(), row["title"], path, "" if "<h1" in page and words > 300 else "page is not complete", words, row["link"])
         else:
             n = sum(1 for _, e in ET.iterparse(MESH_FILE) if e.tag == "DescriptorRecord" and not e.clear()) if MESH_FILE.exists() else 0
             add("medical terms", "MeSH 2027", MESH_FILE, "" if n > 30000 else "incomplete", n, row["link"])
@@ -170,7 +177,7 @@ def check():
         w.writeheader()
         w.writerows(out)
     print("good:", dict(Counter(r["kind"] for r in out if not r["problem"])))
-    print("paper words:", sum(r["words"] for r in out if r["kind"] == "paper"), "| MeSH records:", out[-1]["words"])
+    print("paper words:", sum(r["words"] for r in out if r["kind"] == "paper"), "| MeSH records:", next(r["words"] for r in out if r["kind"] == "medical terms"))
     print("MB on disk:", {k: round(sum({r["file"]: r["bytes"] for r in out if r["kind"] == k}.values()) / 1e6, 1) for k in dict.fromkeys(r["kind"] for r in out)})
     print(len(bad), "problems", *bad, sep="\n  ")
 
