@@ -1,11 +1,14 @@
-/* Case Studio: case and values | heart | results. Uses the Heart Explorer's tokens and controls (unified.css). */
+/* Case Studio: one panel that shows one step at a time | heart. Uses the Heart Explorer's tokens and controls (unified.css). */
 .cs {
-  grid-template-columns: 292px minmax(0, 1fr) 372px;
+  grid-template-columns: 400px minmax(0, 1fr);
 }
 .cs-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
   min-width: 0;
   min-height: 0;
-  padding: 16px;
+  padding: 24px 26px;
   overflow-y: auto;
   border: 1px solid var(--ux-line);
   border-radius: 12px;
@@ -14,39 +17,83 @@
   scrollbar-width: thin;
   scrollbar-color: var(--ux-line) transparent;
 }
-.cs-results {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 20px 22px 104px; /* the assistant stands over the last 100 px */
-}
-.cs-results > * {
+.cs-panel > * {
   flex: none;
 }
-.cs-inputs h2:not(:first-child) {
-  margin: 18px 0 6px;
+.cs .ux-title:focus {
+  outline: none;
 }
-.cs-cases {
-  margin: 6px -8px 0;
+.cs .cs-back {
+  display: flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 4px;
+  min-height: 44px;
+  margin: -10px 0 -12px -6px;
+  padding: 0 10px 0 2px;
+  border: 0;
+  background: none;
+  color: var(--ux-ink-3);
+}
+.cs .cs-back:hover {
+  color: var(--ux-wine);
+}
+.cs-cards {
+  display: grid;
+  gap: 10px;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
-.cs-cases button {
+.cs-cards button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   width: 100%;
-  min-height: 40px;
-  padding: 6px 10px;
-  border: 0;
-  border-radius: 8px;
-  background: none;
+  min-height: 56px;
+  padding: 10px 14px 10px 16px;
+  border: 1px solid var(--ux-line);
+  border-radius: 12px;
+  background: #fff;
   text-align: left;
+  transition: background 0.15s, border-color 0.15s;
 }
-.cs-cases button:hover {
+.cs-cards b {
+  display: block;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.cs-cards small {
+  color: var(--ux-ink-3);
+  font-size: 0.8125rem;
+}
+.cs-cards svg {
+  flex: none;
+  color: var(--ux-wine);
+}
+.cs-cards button:hover,
+.cs-cards button[aria-current] {
+  border-color: var(--ux-wine);
   background: var(--ux-tint-2);
 }
-.cs-cases button[aria-current] {
-  background: var(--ux-tint);
-  color: var(--ux-wine);
-  font-weight: 600;
+.cs-cards + .cs-note,
+.ux-summary + .cs-cards {
+  margin-top: 14px;
+}
+.cs form h3 {
+  margin-bottom: 4px;
+}
+.cs form h3:not(:first-child) {
+  margin-top: 20px;
+}
+.cs-save {
+  position: sticky;
+  bottom: -24px;
+  margin: 16px -26px -24px;
+  padding: 12px 26px 20px;
+  border-top: 1px solid var(--ux-line);
+  background: #fff;
 }
 .cs-field {
   display: grid;
@@ -114,40 +161,38 @@
   grid-column: 1 / -1;
 }
 
-.cs-kind,
 .cs-note {
   color: var(--ux-ink-3);
   font-size: 0.8125rem;
-}
-.cs-kind {
-  padding-top: 6px;
 }
 .cs-live {
   display: grid;
   gap: 10px;
 }
-.cs-live .ux-summary {
-  padding: 0;
-}
-.cs-estimates {
+.cs-answer {
   display: grid;
-  gap: 14px;
+  gap: 6px;
+  transition: opacity 0.2s;
 }
-.cs-estimate {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: baseline;
-  gap: 4px 12px;
-}
-.cs-estimate strong {
-  font: 700 2.25rem/1 var(--ux-font-heading), serif;
+.cs-answer strong {
+  color: var(--ux-wine);
+  font: 700 4.5rem/1 var(--ux-font-heading), serif;
   font-variant-numeric: lining-nums tabular-nums;
 }
-.cs-estimate[data-stage="after"] strong {
-  color: var(--ux-wine);
+.cs-answer > span {
+  font-size: 1rem;
 }
-.cs-estimate[data-stale="true"] {
-  opacity: 0.5;
+.cs-answer .cs-bar {
+  margin-top: 6px;
+}
+.cs-answer[data-stale="true"] {
+  opacity: 0.45;
+}
+.cs-working {
+  min-height: 118px;
+  padding-top: 24px !important;
+  color: var(--ux-ink-3);
+  font-size: 1rem;
 }
 .cs-bar {
   grid-column: 1 / -1;
@@ -160,14 +205,27 @@
   display: block;
   height: 100%;
   border-radius: 4px;
-  background: #a58f88;
+  background: var(--ux-wine);
   transition: width 0.5s var(--cv-ease-out);
 }
-.cs-estimate[data-stage="after"] .cs-bar i {
-  background: var(--ux-wine);
-}
-.cs-change {
+.cs-change,
+.cs-finding {
   font-weight: 600;
+}
+.cs-finding {
+  font-size: 1.0625rem;
+  line-height: 1.4;
+}
+.cs-next {
+  display: grid;
+  gap: 10px;
+}
+.cs-next .ux-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
 }
 .cs .cs-run {
   flex: none;
@@ -178,32 +236,6 @@
   cursor: progress;
 }
 
-.cs-why-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-}
-.cs-switch {
-  display: flex;
-  margin-right: -8px;
-}
-.cs-switch button {
-  min-height: 36px;
-  padding: 0 8px;
-  border: 0;
-  background: none;
-  color: var(--ux-ink-3);
-  font-size: 0.8125rem;
-}
-.cs-switch button[aria-pressed="true"] {
-  color: var(--ux-wine);
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 6px;
-  text-decoration-thickness: 2px;
-}
 .cs-reasons {
   margin: 6px 0 0;
   padding: 0;
@@ -242,16 +274,14 @@
   display: flex;
   flex: none;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
+  font-weight: 600;
 }
-.cs-push i {
-  height: 8px;
-  min-width: 2px;
-  border-radius: 2px;
-  background: #3f7391;
+.cs-push[data-up="true"] {
+  color: var(--ux-wine);
 }
-.cs-push[data-up="true"] i {
-  background: var(--ux-wine);
+.cs-push[data-up="false"] {
+  color: #2f6381;
 }
 .cs-more {
   min-height: 36px;
@@ -262,6 +292,44 @@
 }
 
 /* Two models, one at a time: they are never combined. */
+.cs-chosen {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.cs-chosen button {
+  min-height: 44px;
+  border: 0;
+  background: none;
+}
+.cs-flags {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cs-flags button {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--ux-line);
+  border-radius: 10px;
+  background: #fff;
+  text-align: left;
+}
+.cs-flags button[aria-pressed="true"] {
+  border-color: #23479b;
+}
+.cs-flags b {
+  display: block;
+  color: #23479b; /* the blue of a lit wall */
+  font-weight: 600;
+}
+.cs-flags small {
+  color: var(--ux-ink-3);
+  font-size: 0.8125rem;
+}
 .cs-views {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -313,14 +381,8 @@
   color: var(--ux-ink-3);
   font-size: 0.8125rem;
 }
-.cs-walls [data-flagged="true"] strong,
-.cs-walls button:hover b,
-.cs-walls button[aria-pressed="true"] b {
+.cs-walls [data-flagged="true"] strong {
   color: var(--cs-wall);
-}
-.cs-walls button b {
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 .cs-walls [data-flagged="true"] .cs-bar i {
   background: var(--cs-wall);
@@ -401,28 +463,34 @@
   background: #fff;
   transform: translateX(-50%);
 }
-.cs-stage .ux-hint {
-  max-width: 240px;
+/* One heart, few controls: speeds and zoom buttons stay in the Heart Explorer. Scrolling and pinching still zoom. */
+.cs-stage .ux-bottom {
+  grid-template-columns: 44px minmax(0, 240px);
+  justify-content: start;
+}
+.cs-stage .ux-bottom > .ux-hint {
+  order: 0;
+  margin: 0 !important;
+  text-align: left;
+}
+.cs-stage .ux-cycle {
+  bottom: 14px;
+}
+.cs-stage .ux-speeds {
+  display: none;
 }
 
 @media (max-width: 1180px) {
   .cs {
-    grid-template-columns: minmax(0, 1fr) 340px;
-    grid-template-rows: minmax(460px, calc(100dvh - 88px)) auto;
-    height: auto;
+    grid-template-columns: 340px minmax(0, 1fr);
   }
-  .cs-middle {
-    order: -2;
+  .cs-panel {
+    padding: 20px;
   }
-  .cs-results {
-    order: -1;
-  }
-  .cs-inputs {
-    grid-column: 1 / -1;
-    padding-bottom: 104px;
-  }
-  .cs-field {
-    max-width: 560px;
+  .cs-save {
+    bottom: -20px;
+    margin: 16px -20px -20px;
+    padding: 12px 20px 16px;
   }
 }
 @media (max-width: 800px) {
@@ -430,18 +498,23 @@
     display: flex;
     flex-direction: column;
     gap: 12px;
+    height: auto;
     padding: 12px;
-    overflow: visible;
+  }
+  .cs-middle {
+    order: -1;
+    flex: none;
   }
   .cs-panel {
     flex: none;
+    padding: 20px 18px 104px; /* the assistant stands over the last 100 px */
     overflow: visible;
   }
-  .cs-results {
-    padding: 18px 16px;
-  }
-  .cs-middle {
-    flex: none;
+  .cs-save {
+    position: static;
+    margin: 16px 0 0;
+    padding: 0;
+    border: 0;
   }
   .cs-caption span {
     display: none; /* the heart needs the room */
@@ -453,8 +526,8 @@
     position: relative;
     inset: auto;
     flex: none;
-    height: 58dvh;
-    min-height: 400px;
+    height: 42dvh;
+    min-height: 320px;
   }
   .cs-stage .ux-hint {
     display: none;

@@ -1,6 +1,6 @@
 "use client";
 
-import { Minus, Plus, RotateCcw } from "lucide-react";
+import { Activity, ArrowDown, ArrowUp, ChevronLeft, ChevronRight, RotateCcw, ScanHeart, SlidersHorizontal } from "lucide-react";
 import dynamic from "next/dynamic";
 import localFont from "next/font/local";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -10,6 +10,7 @@ import { warmUpPredictionService } from "../../lib/api";
 import {
   ADDED_FIELDS,
   BEFORE_FIELDS,
+  closeCase,
   flaggedWalls,
   getCase,
   isCurrent,
@@ -71,7 +72,20 @@ const NAME: Record<FeatureId, string> = {
   ca: "Vessels on fluoroscopy",
   thal: "Thallium scan",
 };
-const STAGE_NAME: Record<Stage, string> = { before: "Before scans", after: "After scans" };
+/** The same measurements in everyday words, for the reasons. */
+const EVERYDAY: Partial<Record<FeatureId, string>> = {
+  cp: "Type of chest pain",
+  fbs: "High blood sugar",
+  restecg: "ECG at rest",
+  thalach: "Fastest heart rate",
+  exang: "Chest pain during exercise",
+  oldpeak: "ECG change during exercise",
+  slope: "ECG shape during exercise",
+  ca: "Main arteries seen on X-ray",
+  thal: "Blood-flow scan",
+};
+const everyday = (id: FeatureId) => EVERYDAY[id] ?? NAME[id];
+const STAGE_NAME: Record<Stage, string> = { before: "Before scans", after: "With scans" };
 const percent = (p: number) => `${Math.round(p * 100)}%`;
 
 /** The contract's label, except that its True / False reads as Yes / No here. */
@@ -124,127 +138,163 @@ function Field({ id, record }: { id: FeatureId; record: CaseRecord }) {
   );
 }
 
-function Estimate({ stage, result, current }: { stage: Stage; result: StageResult; current: boolean }) {
-  return (
-    <div className="cs-estimate" data-stage={stage} data-stale={!current}>
-      <span>{STAGE_NAME[stage]}</span>
-      <strong>{percent(result.probability)}</strong>
-      <span className="cs-bar" aria-hidden="true">
-        <i style={{ width: `${result.probability * 100}%` }} />
-      </span>
-    </div>
-  );
-}
-
 function Reasons({ result, focus, onFocus }: { result: StageResult; focus: FeatureId | null; onFocus(id: FeatureId): void }) {
   const [all, setAll] = useState(false);
-  const shown = all ? result.reasons : result.reasons.slice(0, 5);
-  const most = Math.max(...result.reasons.map((r) => Math.abs(r.push)), 0.01);
   return (
     <>
       <ul className="cs-reasons">
-        {shown.map(({ id, push }) => (
+        {(all ? result.reasons : result.reasons.slice(0, 3)).map(({ id, push }) => (
           <li key={id}>
             <button type="button" aria-pressed={focus === id} onClick={() => onFocus(id)}>
               <span>
-                <b>{NAME[id]}</b> {valueText(id, result.inputs[id])}
+                <b>{everyday(id)}</b> {valueText(id, result.inputs[id])}
               </span>
               <span className="cs-push" data-up={push > 0}>
-                <i style={{ width: `${(Math.abs(push) / most) * 44}px` }} aria-hidden="true" />
-                {push > 0 ? "raises" : "lowers"}
+                {push > 0 ? <ArrowUp aria-hidden="true" size={15} /> : <ArrowDown aria-hidden="true" size={15} />}
+                {push > 0 ? "raises it" : "lowers it"}
               </span>
             </button>
           </li>
         ))}
       </ul>
       <button type="button" className="ux-link cs-more" onClick={() => setAll(!all)}>
-        {all ? "Show the top five" : `Show all ${result.reasons.length}`}
+        {all ? "Show the top three" : `Show all ${result.reasons.length}`}
       </button>
     </>
   );
 }
 
-function Results({ record, auc, focus, onFocus }: { record: CaseRecord; auc: { hungary: number; longBeach: number }; focus: FeatureId | null; onFocus(id: FeatureId): void }) {
-  const beforeOk = isCurrent("before", record);
-  const afterOk = isCurrent("after", record);
-  const { before, after, pending } = record;
+/** Works out the case again: the scans need the step before them, so the two numbers can be compared. */
+async function recalculate(withScans: boolean) {
+  if (!isCurrent("before", getCase())) await runStage("before");
+  if (withScans && isCurrent("before", getCase()) && !isCurrent("after", getCase())) await runStage("after");
+}
+
+function Result({ record, auc, focus, onFocus, onNumbers, onEcg }: { record: CaseRecord; auc: { hungary: number; longBeach: number }; focus: FeatureId | null; onFocus(id: FeatureId): void; onNumbers(): void; onEcg(): void }) {
+  const { before, after, pending, error } = record;
   const [picked, setPicked] = useState<Stage | null>(null);
-  const shown: Stage | null = picked && record[picked] ? picked : after ? "after" : before ? "before" : null;
-  const result = shown ? record[shown] : null;
-  // The step just run is the one explained below; the switch can bring back the other.
-  const next: Stage | null = !beforeOk ? "before" : !afterOk ? "after" : null;
-  const label = next === "before" ? (before ? "Run again with these values" : "Estimate before scans") : after ? "Update with these values" : "Add the scan results";
+  const stage: Stage = picked && record[picked] ? picked : after ? "after" : "before";
+  const result = record[stage];
+  const current = isCurrent(stage, record);
+  const both = isCurrent("before", record) && isCurrent("after", record);
   const diff = before && after ? Math.round(after.probability * 100) - Math.round(before.probability * 100) : 0;
+  const invalid = Object.keys(record.fieldErrors).length > 0;
 
   return (
     <>
       <div aria-live="polite" className="cs-live">
-        {!before && !after && (
-          <p className="ux-summary">
-            Start with what is known before any scan. Then add the scans and see how much the estimate changes.
-          </p>
-        )}
-        {(before || after) && (
-          <div className="cs-estimates">
-            {before && <Estimate stage="before" result={before} current={beforeOk} />}
-            {after && <Estimate stage="after" result={after} current={afterOk} />}
+        {result ? (
+          <div className="cs-answer" data-stale={!current}>
+            <strong>{percent(result.probability)}</strong>
+            <span>chance of a narrowed heart artery</span>
+            <span className="cs-bar" aria-hidden="true">
+              <i style={{ width: `${result.probability * 100}%` }} />
+            </span>
           </div>
+        ) : (
+          pending && <p className="cs-working">Working out the result…</p>
         )}
-        {beforeOk && afterOk && (
-          <p className="cs-change">
-            {diff === 0 ? "Adding the scans left the estimate about the same." : `Adding the scans ${diff > 0 ? "raised" : "lowered"} the estimate by ${Math.abs(diff)} points.`}
-          </p>
-        )}
-        {((before && !beforeOk) || (after && !afterOk)) && <p className="cs-note">You changed the values. Faded results are from the earlier ones.</p>}
+        {both && <p className="cs-change">{diff === 0 ? "The scans left it about the same." : `The scans ${diff > 0 ? "raised" : "lowered"} it by ${Math.abs(diff)} points.`}</p>}
+        {result && !current && <p className="cs-note">You changed the numbers. This result is from the old ones.</p>}
       </div>
+      {before && after && (
+        <div className="cs-views" role="group" aria-label="Which result">
+          {(["before", "after"] as const).map((s) => (
+            <button key={s} type="button" aria-pressed={stage === s} onClick={() => setPicked(s)}>
+              {STAGE_NAME[s]} {percent(record[s]!.probability)}
+            </button>
+          ))}
+        </div>
+      )}
 
-      {record.error && (
+      {error && (
         <p className="cs-error" role="alert">
-          {record.error}
+          {error}
         </p>
       )}
-      {next && (
-        <button type="button" className="ux-btn ux-btn--primary cs-run" disabled={!!pending} onClick={() => { setPicked(next); void runStage(next); }}>
-          {pending ? "Calculating…" : label}
+      {!pending && (!result || !current) && (
+        <button type="button" className="ux-btn ux-btn--primary cs-run" onClick={invalid ? onNumbers : () => void recalculate(!!after)}>
+          {invalid ? "Fix the numbers" : result ? "Update the result" : error ? "Try again" : "Show the result"}
         </button>
       )}
 
-      {result && shown && (
+      {result && (
         <section aria-labelledby="cs-why">
-          <div className="cs-why-head">
-            <h3 id="cs-why">What moved the estimate</h3>
-            {before && after && (
-              <div className="cs-switch" role="group" aria-label="Which estimate">
-                {(["before", "after"] as const).map((s) => (
-                  <button key={s} type="button" aria-pressed={shown === s} onClick={() => setPicked(s)}>
-                    {STAGE_NAME[s]}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-          <Reasons key={shown} result={result} focus={focus} onFocus={onFocus} />
+          <h3 id="cs-why">Why?</h3>
+          <Reasons key={stage} result={result} focus={focus} onFocus={onFocus} />
           {result.outside.length > 0 && (
-            <p className="cs-note">
-              Outside the range the model was built on: {result.outside.map((id) => NAME[id].toLowerCase()).join(", ")}. Treat this estimate with extra care.
-            </p>
+            <p className="cs-note">Outside the range the model was built on: {result.outside.map((id) => everyday(id).toLowerCase()).join(", ")}. Treat this result with extra care.</p>
           )}
         </section>
       )}
 
+      <div className="cs-next">
+        {result && !after && (
+          <button type="button" className="ux-btn ux-btn--primary" disabled={!!pending} onClick={() => { setPicked(null); void recalculate(true); }}>
+            <ScanHeart aria-hidden="true" size={18} />
+            {pending ? "Adding the scans…" : "Add the scans"}
+          </button>
+        )}
+        <button type="button" className="ux-btn" onClick={onEcg}>
+          <Activity aria-hidden="true" size={18} />
+          See an ECG
+        </button>
+        <button type="button" className="ux-btn" onClick={onNumbers}>
+          <SlidersHorizontal aria-hidden="true" size={18} />
+          Change the numbers
+        </button>
+      </div>
+
       <details className="ux-about cs-about">
-        <summary>How far to trust this</summary>
-        <p>The estimate is the chance of a coronary artery narrowed by more than half. It is not a diagnosis.</p>
+        <summary>Can I trust this?</summary>
+        <p>It is not a diagnosis. The number is the model&rsquo;s chance that a coronary artery is narrowed by more than half.</p>
         <p>
           <b>Before scans</b> uses 9 inputs and 736 patients. Tested on hospitals it had not seen, it scored {auc.hungary.toFixed(2)} in Hungary and{" "}
           {auc.longBeach.toFixed(2)} in Long Beach (ROC-AUC: 1 is perfect, 0.5 is guessing).
         </p>
         <p>
-          <b>After scans</b> uses all 13 inputs and 242 patients from one hospital. It scored 0.91 in cross-validation there and has not been tested elsewhere.
+          <b>With scans</b> uses all 13 inputs and 242 patients from one hospital. It scored 0.91 in cross-validation there and has not been tested elsewhere.
         </p>
         <p>These are two separate models, so part of the change comes from switching models, not only from the scans.</p>
       </details>
     </>
+  );
+}
+
+function Numbers({ record, onDone }: { record: CaseRecord; onDone(): void }) {
+  const save = async () => {
+    // A changed scan value only counts in the model that reads the scans.
+    const scans = !!record.after || ADDED_FIELDS.some((f) => record.values[f] !== CASES.find((c) => c.id === record.caseId)!.values[f]);
+    await recalculate(scans);
+    if (!Object.keys(getCase().fieldErrors).length) onDone();
+  };
+  return (
+    <form
+      noValidate
+      onSubmit={(e) => {
+        e.preventDefault();
+        void save();
+      }}
+    >
+      <h3>Known before scans</h3>
+      {BEFORE_FIELDS.map((id) => (
+        <Field key={id} id={id} record={record} />
+      ))}
+      <h3>From the scans and blood test</h3>
+      {ADDED_FIELDS.map((id) => (
+        <Field key={id} id={id} record={record} />
+      ))}
+      <div className="cs-save">
+        {record.error && (
+          <p className="cs-error" role="alert">
+            {record.error}
+          </p>
+        )}
+        <button type="submit" className="ux-btn ux-btn--primary cs-run" disabled={!!record.pending}>
+          {record.pending ? "Working it out…" : "Show the result"}
+        </button>
+      </div>
+    </form>
   );
 }
 
@@ -265,7 +315,25 @@ export function CaseStudio({ auc, ecgTest }: { auc: { hungary: number; longBeach
   const ownLayer = part ? LAYER_OF_CATEGORY[part.category] : undefined;
   const layers = useMemo(() => (ownLayer ? { ...LAYERS, [ownLayer]: true } : LAYERS), [ownLayer]);
 
+  /** The visit whose numbers are being changed, so opening another case leaves the form. */
+  const [editing, setEditing] = useState(0);
+  const step = !record.visit ? "pick" : view === "ecg" ? "ecg" : editing === record.visit ? "numbers" : "result";
+  const heading = useRef<HTMLHeadingElement>(null);
+  const shownStep = useRef(step);
+
   useEffect(warmUpPredictionService, []);
+  // An opened case shows its first result by itself.
+  useEffect(() => {
+    const now = getCase();
+    if (step === "result" && !now.before && !now.after && !now.pending && !now.error) void runStage("before");
+  }, [step, record.visit]);
+  // The panel's content is replaced at each step, so keyboard and screen-reader users are taken to its heading.
+  useEffect(() => {
+    if (shownStep.current === step) return;
+    shownStep.current = step;
+    heading.current?.focus({ preventScroll: true });
+    heading.current?.closest(".cs-panel")?.scrollTo?.({ top: 0 });
+  }, [step]);
 
   const fly = (id: string | null) => setFlight((now) => ({ id, n: (now?.n ?? 0) + 1 }));
   // The assistant works the heart through the same steps as the buttons here.
@@ -293,13 +361,15 @@ export function CaseStudio({ auc, ecgTest }: { auc: { hungary: number; longBeach
     selectPart(target);
     fly(target);
   };
-  const show = (next: "cad" | "ecg") => {
-    setView(next);
+  const whole = () => {
     setFocus(null);
-    if (next === "cad" && wall) fly(null);
+    selectPart(null);
+    fly(null);
   };
-  const choose = (id: string) => {
-    openCase(id);
+  const back = () => {
+    if (step === "numbers") return setEditing(0);
+    if (step === "ecg") setView("cad");
+    else closeCase();
     setFocus(null);
     fly(null);
   };
@@ -308,97 +378,84 @@ export function CaseStudio({ auc, ecgTest }: { auc: { hungary: number; longBeach
     <div className={`ux cs ${headingSerif.variable}`}>
       <h1 className="sr-only">Case Studio</h1>
 
-      <section className="cs-panel cs-inputs" aria-label="Case and measurements">
-        <h2 id="cs-cases">Teaching cases</h2>
-        <ul className="cs-cases" aria-labelledby="cs-cases">
-          {CASES.map((c) => (
-            <li key={c.id}>
-              <button type="button" aria-current={c.id === record.caseId || undefined} onClick={() => choose(c.id)}>
-                {c.title}
-              </button>
-            </li>
-          ))}
-        </ul>
-        <h2>Known before scans</h2>
-        {BEFORE_FIELDS.map((id) => (
-          <Field key={id} id={id} record={record} />
-        ))}
-        <h2>Added with the scans</h2>
-        {ADDED_FIELDS.map((id) => (
-          <Field key={id} id={id} record={record} />
-        ))}
+      <section className="cs-panel" aria-label="Case" data-step={step}>
+        {step !== "pick" && (
+          <button type="button" className="cs-back" onClick={back}>
+            <ChevronLeft aria-hidden="true" size={18} />
+            {step === "result" ? "All patients" : "Back to the result"}
+          </button>
+        )}
+        <div>
+          <h2 className="ux-title" ref={heading} tabIndex={-1}>
+            {step === "pick" ? "Choose a patient" : step === "ecg" ? "Read an ECG" : step === "numbers" ? "Change the numbers" : current.title}
+          </h2>
+          {step === "pick" && <p className="ux-summary">See the chance that a heart artery is narrowed, and why.</p>}
+          {step === "result" && <p className="ux-summary">{current.story}</p>}
+          {step === "result" && isEdited(record) && <p className="cs-note">With numbers you changed.</p>}
+        </div>
+        {step === "pick" && (
+          <>
+            <ul className="cs-cards">
+              {CASES.map((c) => (
+                <li key={c.id}>
+                  <button type="button" onClick={() => { openCase(c.id); setFocus(null); fly(null); }}>
+                    <span>
+                      <b>{c.title}</b>
+                      <small>{c.story.split(/\.| with /)[0]}</small>
+                    </span>
+                    <ChevronRight aria-hidden="true" size={18} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <p className="cs-note">These patients are made up for teaching. They are not real people.</p>
+          </>
+        )}
+        {step === "result" && (
+          <Result key={record.visit} record={record} auc={auc} focus={focus} onFocus={showPart} onNumbers={() => { setEditing(record.visit); whole(); }} onEcg={() => { setView("ecg"); setFocus(null); fly(null); }} />
+        )}
+        {step === "numbers" && <Numbers record={record} onDone={() => setEditing(0)} />}
+        {step === "ecg" && <EcgPanel record={record} test={ecgTest} />}
       </section>
 
       <div className="cs-middle">
-      <section className="ux-stage-card ux-stage-wrap cs-stage" aria-label="3D heart" data-mode="outside">
-        <Viewport
-          selectedId={selectedId}
-          inspectedId={null}
-          cut={null}
-          layers={layers}
-          reducedMotion={reducedMotion}
-          onSelect={(id) => {
-            selectPart(id);
-            setFocus(null);
-          }}
-          onInspect={() => {}}
-          flight={flight}
-          walls={walls}
-          controlsRef={viewer}
-        />
-        {wall && !selectedId && (
-          <p className="cs-caption" role="status">
-            <b>{WALL_INFO[wall].name}.</b> {WALL_INFO[wall].where} <span>Usually fed by {WALL_INFO[wall].artery}; that is anatomy, not a finding.</span>
-          </p>
-        )}
-        {focus && (
-          <p className="cs-caption" role="status">
-            <b>{NAME[focus]}.</b> {PART_OF[focus]?.text ?? "This describes the whole person, not one part of the heart."}
-          </p>
-        )}
-        <div className="ux-bottom">
-          <p className="ux-hint">
-            {part && !focus ? shortName(part) : askedWall ? "Blue shows the wall you asked for. The model did not choose it." : wall ? "Blue shows the walls the model flagged. The edges are approximate." : view === "ecg" ? "A wall lights up when the model finds signs of a heart attack there." : "Select a reason to see where it is measured. This is anatomy, not where disease is."}
-          </p>
-          <span />
-          <div className="ux-zoom" role="group" aria-label="Camera">
-            <button type="button" className="ux-ctl" onClick={() => viewer.current?.zoom(1)} aria-label="Zoom in" title="Zoom in">
-              <Plus aria-hidden="true" size={18} />
-            </button>
-            <button type="button" className="ux-ctl" onClick={() => viewer.current?.zoom(-1)} aria-label="Zoom out" title="Zoom out">
-              <Minus aria-hidden="true" size={18} />
-            </button>
-            <button type="button" className="ux-ctl" aria-label="Whole heart" title="Whole heart" onClick={() => { setFocus(null); selectPart(null); fly(null); }}>
+        <section className="ux-stage-card ux-stage-wrap cs-stage" aria-label="3D heart" data-mode="outside">
+          <Viewport
+            selectedId={selectedId}
+            inspectedId={null}
+            cut={null}
+            layers={layers}
+            reducedMotion={reducedMotion}
+            onSelect={(id) => {
+              selectPart(id);
+              setFocus(null);
+            }}
+            onInspect={() => {}}
+            flight={flight}
+            walls={walls}
+            controlsRef={viewer}
+          />
+          {wall && !selectedId && (
+            <p className="cs-caption" role="status">
+              <b>{WALL_INFO[wall].name}.</b> {WALL_INFO[wall].where} <span>Usually fed by {WALL_INFO[wall].artery}; that is anatomy, not a finding.</span>
+            </p>
+          )}
+          {focus && (
+            <p className="cs-caption" role="status">
+              <b>{everyday(focus)}.</b> {PART_OF[focus]?.text ?? "This describes the whole person, not one part of the heart."} <span>This is where it is measured, not where disease is.</span>
+            </p>
+          )}
+          <div className="ux-bottom">
+            <button type="button" className="ux-ctl" aria-label="Whole heart" title="Whole heart" onClick={whole}>
               <RotateCcw aria-hidden="true" size={18} />
             </button>
+            <p className="ux-hint">
+              {part && !focus ? shortName(part) : askedWall ? "Blue shows the wall you asked for. The model did not choose it." : wall ? "Blue shows the walls the model flagged. The edges are approximate." : ""}
+            </p>
           </div>
-        </div>
-      </section>
-      {view === "ecg" && <EcgStrip record={record} />}
+        </section>
+        {view === "ecg" && <EcgStrip record={record} />}
       </div>
-
-      <section className="cs-panel cs-results" aria-label="Case results">
-        <div className="cs-views" role="group" aria-label="Which model">
-          <button type="button" aria-pressed={view === "cad"} onClick={() => show("cad")}>
-            CAD estimate
-          </button>
-          <button type="button" aria-pressed={view === "ecg"} onClick={() => show("ecg")}>
-            ECG
-          </button>
-        </div>
-        {view === "cad" ? (
-          <>
-            <div>
-              <h2 className="ux-title">{current.title}</h2>
-              <p className="ux-summary">{current.story}</p>
-              <p className="cs-kind">{isEdited(record) ? "Teaching case with values you changed" : "Teaching case with invented values, not a real patient"}</p>
-            </div>
-            <Results key={record.caseId} record={record} auc={auc} focus={focus} onFocus={showPart} />
-          </>
-        ) : (
-          <EcgPanel record={record} test={ecgTest} />
-        )}
-      </section>
     </div>
   );
 }

@@ -1,5 +1,5 @@
 /**
- * Case Studio: a case runs from start to both results on one screen, a result never passes for changed values,
+ * Case Studio: one step at a time, from choosing a patient to both results; a result never passes for changed values,
  * and choosing a reason points the heart at the part it relates to.
  */
 import { readFileSync } from 'fs';
@@ -38,7 +38,7 @@ jest.mock('next/dynamic', () => ({
 
 import ECG_TEST from '../experiments/results/ecg_infarct_test.json';
 import { ApiError } from '../src/lib/api';
-import { BEFORE_FIELDS, openCase } from '../src/lib/caseRecord';
+import { BEFORE_FIELDS, closeCase } from '../src/lib/caseRecord';
 import { CaseStudio } from '../src/app/case/CaseStudio';
 
 const pushes = (ids: readonly string[]) => Object.fromEntries(ids.map((id, i) => [id, i % 2 ? -0.1 * i : 0.1 * i]));
@@ -48,12 +48,13 @@ const afterAnswer = {
   development_range_warning: { features: ['age'] },
   explanation: { contributions: pushes(FEATURE_ORDER) },
 };
+const patient = (i: number) => fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${CASES[i].title}`) }));
 const click = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));
 
 beforeEach(() => {
   mockBefore.mockReset().mockResolvedValue(beforeAnswer);
   mockAfter.mockReset().mockResolvedValue(afterAnswer);
-  act(() => openCase(CASES[0].id));
+  act(() => closeCase());
   render(<CaseStudio auc={{ hungary: 0.889, longBeach: 0.744 }} ecgTest={ECG_TEST.results} />);
 });
 
@@ -68,52 +69,81 @@ describe('the prepared cases', () => {
 });
 
 describe('running a case', () => {
-  it('goes from start to both results without leaving the screen', async () => {
-    click('Estimate before scans');
-    expect(await screen.findByText('85%')).toBeInTheDocument();
-    expect(Object.keys(mockBefore.mock.calls[0][0])).toEqual([...BEFORE_FIELDS]);
-    click('Add the scan results');
-    expect(await screen.findByText('39%')).toBeInTheDocument();
-    expect(screen.getByText('Adding the scans lowered the estimate by 46 points.')).toBeInTheDocument();
-    expect(screen.getByText(/Outside the range the model was built on: age/)).toBeInTheDocument();
+  it('starts with six patients and nothing else to fill in', () => {
+    expect(screen.getByRole('heading', { name: 'Choose a patient' })).toBeInTheDocument();
+    expect(screen.queryByLabelText('Age')).not.toBeInTheDocument();
+    expect(mockBefore).not.toHaveBeenCalled();
   });
 
-  it('marks results as old when a value changes, and only those that used it', async () => {
-    click('Estimate before scans');
+  it('shows the first result by itself, then the scans when asked', async () => {
+    patient(0);
+    expect(await screen.findByText('85%')).toBeInTheDocument();
+    expect(mockBefore).toHaveBeenCalledTimes(1);
+    expect(Object.keys(mockBefore.mock.calls[0][0])).toEqual([...BEFORE_FIELDS]);
+    expect(screen.getAllByRole('button', { name: /(raises|lowers) it$/ })).toHaveLength(3);
+    click('Add the scans');
+    expect(await screen.findByText('The scans lowered it by 46 points.')).toBeInTheDocument();
+    expect(screen.getByText('39%')).toBeInTheDocument();
+    expect(screen.getByText(/Outside the range the model was built on: age/)).toBeInTheDocument();
+    click('Before scans 85%');
+    expect(screen.getByText('85%')).toBeInTheDocument();
+  });
+
+  it('keeps the numbers filled in, and marks a result as old until it is updated', async () => {
+    patient(0);
     await screen.findByText('85%');
-    fireEvent.change(screen.getByLabelText('Cholesterol'), { target: { value: '300' } });
-    expect(screen.queryByText(/You changed the values/)).not.toBeInTheDocument();
+    click('Change the numbers');
+    expect(screen.getByLabelText('Age')).toHaveValue(CASES[0].values.age);
     fireEvent.change(screen.getByLabelText('Age'), { target: { value: '70' } });
-    expect(screen.getByText(/You changed the values/)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Run again with these values' })).toBeInTheDocument();
+    click('Back to the result');
+    expect(screen.getByText(/You changed the numbers/)).toBeInTheDocument();
+    click('Update the result');
+    await waitFor(() => expect(screen.queryByText(/You changed the numbers/)).not.toBeInTheDocument());
+    expect(mockBefore.mock.calls[1][0].age).toBe(70);
+    expect(mockAfter).not.toHaveBeenCalled();
+  });
+
+  it('runs the scans too when a scan value was changed', async () => {
+    patient(0);
+    await screen.findByText('85%');
+    click('Change the numbers');
+    fireEvent.change(screen.getByLabelText('Cholesterol'), { target: { value: '300' } });
+    click('Show the result');
+    expect(await screen.findByText('39%')).toBeInTheDocument();
+    expect(mockAfter.mock.calls[0][0].chol).toBe(300);
   });
 
   it('does not send an empty value', async () => {
+    patient(0);
+    await screen.findByText('85%');
+    click('Change the numbers');
     fireEvent.change(screen.getByLabelText('Age'), { target: { value: '' } });
-    click('Estimate before scans');
+    click('Show the result');
     expect(await screen.findByText('Enter a value.')).toBeInTheDocument();
-    expect(mockBefore).not.toHaveBeenCalled();
+    expect(mockBefore).toHaveBeenCalledTimes(1);
   });
 
   it('drops an answer that arrives after another case was opened', async () => {
     let answer: (v: unknown) => void = () => {};
-    mockBefore.mockReturnValue(new Promise((r) => (answer = r)));
-    click('Estimate before scans');
-    click(CASES[1].title);
+    mockBefore.mockReturnValueOnce(new Promise((r) => (answer = r))).mockReturnValueOnce(new Promise(() => {}));
+    patient(0);
+    click('All patients');
+    patient(1);
     await act(async () => answer(beforeAnswer));
     expect(screen.queryByText('85%')).not.toBeInTheDocument();
   });
 
   it('shows a plain message when the service fails, and can be tried again', async () => {
     mockBefore.mockRejectedValueOnce(new ApiError('The prediction service could not be reached.'));
-    click('Estimate before scans');
+    patient(0);
     expect(await screen.findByRole('alert')).toHaveTextContent('could not be reached');
-    click('Estimate before scans');
+    expect(mockBefore).toHaveBeenCalledTimes(1);
+    click('Try again');
     expect(await screen.findByText('85%')).toBeInTheDocument();
   });
 
   it('turns the heart to the part a reason relates to', async () => {
-    click('Estimate before scans');
+    patient(0);
     await screen.findByText('85%');
     click(/^Show all/);
     click(/^Resting blood pressure/);
@@ -129,7 +159,8 @@ describe('the ECG', () => {
   beforeEach(() => {
     mockRun.mockReset().mockReturnValue([0.99, 0.97, 0.01, 0.4]);
     global.fetch = jest.fn(async (url: string) => ({ ok: true, arrayBuffer: async () => file(/ecg\/(.*)\.bin/.exec(url)![1]) })) as never;
-    click('ECG');
+    patient(0);
+    click('See an ECG');
   });
   afterEach(() => {
     global.fetch = real;
@@ -154,15 +185,18 @@ describe('the ECG', () => {
   it('leaves the CAD estimate alone, and is cleared with the case', async () => {
     click('Infarct, inferior wall');
     await waitFor(() => expect(heart()).toMatch(/^lit/));
-    click('CAD estimate');
+    click('Back to the result');
     expect(heart()).toBe('whole');
-    expect(mockBefore).not.toHaveBeenCalled();
-    click(CASES[1].title);
-    click('ECG');
+    expect(await screen.findByText('85%')).toBeInTheDocument();
+    expect(mockBefore).toHaveBeenCalledTimes(1);
+    click('All patients');
+    patient(1);
+    click('See an ECG');
     expect(screen.queryByLabelText('12-lead ECG')).toBeNull();
   });
   it('drops an answer that arrives after another ECG was opened', async () => {
     click('Infarct, inferior wall');
+    click('Pick another');
     click('A disconnected electrode');
     await waitFor(() => expect(screen.getByText(/Lead V3 has no signal/)).toBeTruthy());
     expect(heart()).toBe('whole');

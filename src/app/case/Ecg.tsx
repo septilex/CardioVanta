@@ -1,5 +1,7 @@
 "use client";
 
+import { ChevronRight } from "lucide-react";
+import { useState } from "react";
 import { RECORD_OF, SAMPLES, WALL_INFO } from "../../content/ecg";
 import { ECG_CUTOFFS, faceWall, flaggedWalls, openEcg, type CaseRecord } from "../../lib/caseRecord";
 import { HZ, LEADS, SAMPLES as LENGTH } from "../../lib/ecg/model";
@@ -19,23 +21,34 @@ export function EcgPanel({ record, test }: { record: CaseRecord; test: EcgTest }
   const flagged = flaggedWalls(record);
   const p = ecg?.probabilities;
   const person = ecg && RECORD_OF[ecg.sampleId];
+  // The list steps aside once an ECG is chosen.
+  const [choosing, setChoosing] = useState(false);
+  const listed = !ecg || choosing;
   return (
     <>
-      <div>
-        <h2 className="ux-title" id="cs-samples">
-          Sample ECGs
-        </h2>
-        <p className="cs-kind">Real ECGs from other people, not from this case. The model reads them in your browser.</p>
-        <ul className="cs-cases" aria-labelledby="cs-samples">
-          {SAMPLES.map((s) => (
-            <li key={s.id}>
-              <button type="button" aria-current={s.id === ecg?.sampleId || undefined} onClick={() => void openEcg(s.id)}>
-                {s.title}
-              </button>
-            </li>
-          ))}
-        </ul>
-      </div>
+      {listed ? (
+        <div>
+          <p className="ux-summary">Pick one and the model looks for signs of a heart attack.</p>
+          <ul className="cs-cards" aria-label="Sample ECGs">
+            {SAMPLES.map((s) => (
+              <li key={s.id}>
+                <button type="button" aria-current={s.id === ecg?.sampleId || undefined} onClick={() => { setChoosing(false); void openEcg(s.id); }}>
+                  <b>{s.title}</b>
+                  <ChevronRight aria-hidden="true" size={18} />
+                </button>
+              </li>
+            ))}
+          </ul>
+          <p className="cs-note">Real ECGs from other people, not from this patient.</p>
+        </div>
+      ) : (
+        <p className="cs-chosen">
+          <b>{sample?.title}</b>
+          <button type="button" className="ux-link" onClick={() => setChoosing(true)}>
+            Pick another
+          </button>
+        </p>
+      )}
       <div aria-live="polite" className="cs-live">
         {ecg?.pending && <p className="cs-note">Reading the ECG…</p>}
         {ecg?.error && <p className="cs-error">{ecg.error}</p>}
@@ -46,7 +59,7 @@ export function EcgPanel({ record, test }: { record: CaseRecord; test: EcgTest }
           </div>
         )}
         {p && (
-          <p className="cs-change">
+          <p className="cs-finding">
             {flagged.length
               ? `Signs of a heart attack: ${list(flagged.map((w) => WALL_INFO[w].name.toLowerCase()))}.`
               : p.any >= ECG_CUTOFFS.any
@@ -56,46 +69,49 @@ export function EcgPanel({ record, test }: { record: CaseRecord; test: EcgTest }
         )}
       </div>
 
-      {p && (
-        <ul className="cs-walls" aria-label="What the model found">
-          {(["any", ...WALL_IDS] as const).map((id) => {
-            const hit = p[id] >= ECG_CUTOFFS[id];
-            const body = (
-              <>
-                <b>{id === "any" ? "Anywhere" : WALL_INFO[id].name}</b>
-                <strong>{percent(p[id])}</strong>
-                <span className="cs-bar" aria-hidden="true">
-                  <i style={{ width: `${p[id] * 100}%` }} />
-                </span>
-                <small>
-                  {hit ? `Flagged. Right about ${Math.round(test[id].precision * 10)} times in 10.` : `Not flagged (its line is ${cutText(ECG_CUTOFFS[id])}).`}
-                </small>
-              </>
-            );
-            return (
-              <li key={id} data-flagged={hit}>
-                {hit && id !== "any" ? (
-                  <button type="button" aria-pressed={record.wall === id} onClick={() => faceWall(id)} aria-label={`Show the ${WALL_INFO[id].name.toLowerCase()}, ${percent(p[id])}, flagged`}>
-                    {body}
-                  </button>
-                ) : (
-                  <div>{body}</div>
-                )}
-              </li>
-            );
-          })}
+      {flagged.length > 0 && p && (
+        <ul className="cs-flags" aria-label="Walls the model flagged">
+          {flagged.map((id) => (
+            <li key={id}>
+              <button type="button" aria-pressed={record.wall === id} onClick={() => faceWall(id)}>
+                <b>Show the {WALL_INFO[id].name.toLowerCase()}</b>
+                <small>A flag here is right about {Math.round(test[id].precision * 10)} times in 10.</small>
+              </button>
+            </li>
+          ))}
         </ul>
       )}
-
       {sample && person && !ecg?.pending && (
         <p className="cs-note">
-          <b>The doctor&rsquo;s reading:</b> {sample.doctor} The patient was {person.sex}, aged {person.age}, and is not the person in the case.
+          <b>The doctor&rsquo;s reading:</b> {sample.doctor} The patient was {person.sex}, aged {person.age}, and is not the patient in this case.
         </p>
       )}
 
+      {p && (
+        <details className="ux-about cs-about">
+          <summary>Show the model&rsquo;s numbers</summary>
+          <ul className="cs-walls">
+            {(["any", ...WALL_IDS] as const).map((id) => {
+              const hit = p[id] >= ECG_CUTOFFS[id];
+              return (
+                <li key={id} data-flagged={hit}>
+                  <div>
+                    <b>{id === "any" ? "Anywhere" : WALL_INFO[id].name}</b>
+                    <strong>{percent(p[id])}</strong>
+                    <span className="cs-bar" aria-hidden="true">
+                      <i style={{ width: `${p[id] * 100}%` }} />
+                    </span>
+                    <small>{hit ? `Flagged. Right about ${Math.round(test[id].precision * 10)} times in 10.` : `Not flagged (its line is ${cutText(ECG_CUTOFFS[id])}).`}</small>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </details>
+      )}
       <details className="ux-about cs-about">
-        <summary>How far to trust this</summary>
-        <p>This is not a diagnosis. It looks for signs of a new or old heart attack, and it is separate from the CAD estimate: the two are never added together.</p>
+        <summary>Can I trust this?</summary>
+        <p>This is not a diagnosis. It looks for signs of a new or old heart attack, and it is separate from the artery result: the two are never added together.</p>
         <p>
           On 2,198 ECGs it had never seen, it scored {test.inferior.roc_auc.toFixed(2)} for the inferior wall, {test.front_septal.roc_auc.toFixed(2)} for the front wall and septum, and{" "}
           {test.lateral.roc_auc.toFixed(2)} for the lateral wall (ROC-AUC: 1 is perfect, 0.5 is guessing). All came from one German archive.

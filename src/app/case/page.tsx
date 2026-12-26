@@ -25,11 +25,10 @@ export default function CasePage() {
             <strong>CardioVanta</strong>
             <span aria-hidden="true">/</span>
             <strong>Case Studio</strong>
-            <small>Estimates, an ECG and one heart</small>
           </p>
         }
         actions={
-          <Link href="/explorer" className="cv-btn cv-btn--primary">
+          <Link href="/explorer" className="cv-btn cv-btn--secondary">
             Open Heart Explorer
           </Link>
         }

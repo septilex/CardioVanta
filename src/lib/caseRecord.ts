@@ -47,6 +47,8 @@ export interface EcgReading {
 
 export interface CaseRecord {
   caseId: string;
+  /** Counts each time a case is opened; 0 while the visitor is still choosing one. */
+  visit: number;
   values: CaseValues;
   before: StageResult | null;
   after: StageResult | null;
@@ -66,6 +68,7 @@ const REQUEST_TIMEOUT_MS = 75_000;
 
 const fresh = (caseId: string): CaseRecord => ({
   caseId,
+  visit: 0,
   values: { ...CASES.find((c) => c.id === caseId)!.values },
   before: null,
   after: null,
@@ -82,6 +85,7 @@ const fresh = (caseId: string): CaseRecord => ({
 let record = fresh(CASES[0].id);
 let request = 0; // answers to an older request, or to a case that was closed, are dropped
 let ecgRequest = 0;
+let visits = 0;
 const listeners = new Set<() => void>();
 
 function update(next: Partial<CaseRecord>) {
@@ -98,18 +102,26 @@ export function subscribeCase(listener: () => void) {
 export function openCase(id: string) {
   request++;
   ecgRequest++;
-  update({ ...fresh(id), view: record.view });
+  update({ ...fresh(id), visit: ++visits });
 }
+/** Back to the list of cases. */
+export function closeCase() {
+  request++;
+  ecgRequest++;
+  update(fresh(record.caseId));
+}
+/** Working on the case opens it: the assistant can do that before the visitor has chosen one. */
+const opened = () => ({ visit: record.visit || ++visits });
 
 export function setCaseValue(id: FeatureId, value: number) {
   request++;
   const fieldErrors = { ...record.fieldErrors };
   delete fieldErrors[id];
-  update({ values: { ...record.values, [id]: value } as CaseValues, fieldErrors, pending: null, error: null });
+  update({ ...opened(), values: { ...record.values, [id]: value } as CaseValues, fieldErrors, pending: null, error: null });
 }
 
 export const selectPart = (selectedId: string | null) => update({ selectedId, askedWall: null });
-export const setView = (view: CaseRecord["view"]) => update({ view, selectedId: null, askedWall: null });
+export const setView = (view: CaseRecord["view"]) => update({ ...opened(), view, selectedId: null, askedWall: null });
 export const askWall = (askedWall: HeartWall) => update({ askedWall, selectedId: null });
 
 /** Whether a result still describes the values shown now. */
@@ -131,7 +143,7 @@ export async function runStage(stage: Stage) {
   if (Object.keys(fieldErrors).length) return update({ fieldErrors, error: "Some values need correcting before this can run." });
 
   const mine = ++request;
-  update({ pending: stage, error: null, fieldErrors: {} });
+  update({ ...opened(), pending: stage, error: null, fieldErrors: {} });
   const abort = new AbortController();
   const timer = setTimeout(() => abort.abort(), REQUEST_TIMEOUT_MS);
   try {
@@ -177,7 +189,7 @@ export const faceWall = (wall: HeartWall) => update({ wall, askedWall: null, sel
 export async function openEcg(sampleId: SampleId) {
   const mine = ++ecgRequest;
   const blank: EcgReading = { sampleId, pending: true, signal: null, probabilities: null, refused: null, error: null };
-  update({ ecg: blank, wall: null, askedWall: null, selectedId: null, view: "ecg" });
+  update({ ...opened(), ecg: blank, wall: null, askedWall: null, selectedId: null, view: "ecg" });
   try {
     const res = await fetch(`/ecg/${sampleId}.bin`);
     if (!res.ok) throw new Error("The sample ECG could not be downloaded. Please try again.");
