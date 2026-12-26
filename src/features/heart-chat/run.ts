@@ -76,6 +76,7 @@ export async function run(command: Command, structures: readonly Named[]): Promi
       return { text: command.on ? "The heart is beating." : "The heartbeat is paused." };
     case "flow":
       stage.flow(command.on);
+      if (stage.opens) return { text: command.on ? "I opened the heart for you. Watch the blood move through its four chambers." : "I closed the heart again." };
       return { text: command.on ? "Blood flow is on." : "Blood flow is off." };
     case "reset":
       stage.show(null);

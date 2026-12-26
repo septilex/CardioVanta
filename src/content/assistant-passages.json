@@ -909,7 +909,7 @@
   "href": "/explorer?s=tricuspid-anterior-leaflet"
  },
  {
-  "id": "part:aortic-cusp-left",
+  "id": "part:aortic-cusp-a",
   "title": "Aortic valve",
   "text": "One of the cusps of the aortic valve, which lets blood leave the left ventricle and stops it returning. Lies between: left ventricle and aorta. When the ventricles relax, the valves at the roots of the great arteries close, so blood cannot flow back into the ventricles.",
   "also": "blood goes comes function job",
@@ -923,10 +923,10 @@
     "url": "https://www.nhlbi.nih.gov/health/heart/blood-flow"
    }
   ],
-  "href": "/explorer?s=aortic-cusp-left"
+  "href": "/explorer?s=aortic-cusp-a"
  },
  {
-  "id": "part:pulmonary-cusp-left",
+  "id": "part:pulmonary-cusp-a",
   "title": "Pulmonary valve",
   "text": "One of the cusps of the pulmonary valve, which lets blood leave the right ventricle and stops it returning. Lies between: right ventricle and pulmonary trunk. When the ventricles relax, the valves at the roots of the great arteries close, so blood cannot flow back into the ventricles.",
   "also": "blood goes comes function job",
@@ -940,7 +940,7 @@
     "url": "https://www.nhlbi.nih.gov/health/heart/blood-flow"
    }
   ],
-  "href": "/explorer?s=pulmonary-cusp-left"
+  "href": "/explorer?s=pulmonary-cusp-a"
  },
  {
   "id": "project:about",

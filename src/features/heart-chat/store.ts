@@ -2,6 +2,8 @@
 import PASSAGES from "../../content/assistant-passages.json";
 import { STRUCTURES } from "../../app/explorer/unified/content";
 import { askLibrary, type Found } from "../../lib/library";
+import { heartStage } from "../../lib/heartStage";
+import { lessonFor, lessonOf, partAsked, partExplained, seen, stepsOf, type Step } from "./engine/explain";
 import type { Passage } from "./engine/passages";
 import { makeSearch } from "./engine/search";
 import { personalFollowUp, understand } from "./engine/understand";
@@ -17,6 +19,12 @@ export interface Quote {
 export interface Message {
   from: "visitor" | "assistant";
   text: string;
+  /** The same text in steps, each with what the 3D heart shows meanwhile. */
+  steps?: Step[];
+  /** The lesson (content/lessons.json) it is. */
+  lesson?: string;
+  /** Said once beside the answer. */
+  note?: string;
   /** What the text is from, when it is quoted from the full library. */
   origin?: string;
   /** The small model on this computer wrote the text from the passages in `more`. */
@@ -28,6 +36,8 @@ export interface Message {
   /** Other passages that match, best first. */
   more?: Quote[];
   urgent?: boolean;
+  /** How the character says it, when it is not simply an answer. */
+  mood?: "hello" | "thanks" | "unsure" | "done";
 }
 
 export const LONGEST = 300;
@@ -48,6 +58,8 @@ const EMERGENCY = "If this is happening now, call your local emergency number st
 const PERSONAL = "I can't answer that about you. I'm a study guide, and I can't diagnose or advise on treatment. A doctor who knows you can. I can explain what a test or a measurement is.";
 const HELLO = "Hi! I'm CardioVanta's heart assistant. Ask me how the heart works, what a heart test shows, or how this website works. I can't diagnose you, but I can explain things simply.";
 const THANKS = "You're welcome! Ask me anything else about the heart.";
+const BACKDROP = "Those are red blood cells moving through a blood vessel. When I show you the heart, blue cells go in and red cells come out. It is only decoration, not a measurement.";
+const GENERAL = "This is general, for everyone. It is not advice about you: a doctor who knows you can give that.";
 const UNSURE = "I don't have a source that answers that, so I won't guess. The closest pages I found are below.";
 const NOTHING = "I don't have a source for that, so I won't guess. I can explain the heart, the 13 measurements, the two estimates and the ECG model.";
 
@@ -69,36 +81,68 @@ function quote(f: Found): Quote {
 function smallTalk(question: string): string | null {
   const q = question.toLowerCase().replace(/[^a-z ]/g, "").replace(/\s+/g, " ").trim();
   if (/^((hi|hello|hey|good (morning|afternoon|evening))( there)?)?\s?(who are you|what are you|what can you do|whats your name)?$/.test(q) && q) return HELLO;
+  // Only the chat page has that background, and "the background of heart disease" is a real question.
+  if (heartStage.current?.opens && /^(what|why|explain|tell|whats)\b/.test(q) && /(\b(that|this|the|your) (moving )?(background|backdrop)( for| here)?|\bin the background|\bbehind you)$/.test(q)) return BACKDROP;
   return /^(ok |okay |great |cool )?(thanks|thank you|thankyou|thx)( so much| a lot| very much)?$/.test(q) ? THANKS : null;
 }
+
+/** "How can I lower my cholesterol?" asks what is good for anyone. A question about a medicine, or about one's own illness, does not. */
+const HOW_TO = /^(please |can you |could you )*(tell me |explain (to me )?)?(how|what)\b.*\b(prevent|lower|reduce|keep|check|measure|quit|stop smoking|improve|protect|eat|exercise|works?)\b/;
+const OWN = /\b(dose|mg|take|taking|skip|my (heart attack|condition|disease|surgery|stent|pacemaker|pain|ecg|results?|medicines?|medication|tablets?|pills?|doctor))\b/;
+/** "Can I drink coffee?" asks what is safe for one person, which no page can know. */
+const MAY_I = /\b(can|may|should|could|must) i (still |safely |ever )?(drink|eat|have|take|smoke|exercise|run|swim|lift|drive|fly|travel|work|go|stop|start|skip|get)\b/;
+const general = (question: string) => {
+  const q = question.toLowerCase();
+  return HOW_TO.test(q) && !OWN.test(q) ? lessonFor(question) : null;
+};
 
 async function answer(question: string): Promise<Omit<Message, "from">> {
   const understood = understand(question, STRUCTURES);
   if (understood.kind === "emergency") return { text: EMERGENCY, urgent: true };
-  if (understood.kind === "personal") return { text: PERSONAL };
-  if (understood.kind === "action") return run(understood.command, STRUCTURES).then(({ text, href }) => ({ text, href }));
+  if (understood.kind === "personal" || (understood.kind === "question" && MAY_I.test(question.toLowerCase()) && !/^\W*how\b/i.test(question))) {
+    const lesson = general(question);
+    return lesson ? { ...lesson, asked: undefined, note: GENERAL } : { text: PERSONAL, mood: "unsure" };
+  }
+  if (understood.kind === "action") {
+    const { command } = understood;
+    const { text, href } = await run(command, STRUCTURES);
+    // On the chat page the heart is his to explain; beside another page's heart the panel only says what it did.
+    const told = !heartStage.current?.opens ? null : command.do === "part" ? partExplained(command.id) : command.do === "flow" && command.on ? lessonOf("blood-flow") : null;
+    return told ? { ...told, asked: undefined } : { text, href, mood: "done" };
+  }
   const chat = smallTalk(question);
-  if (chat) return { text: chat };
+  if (chat) return { text: chat, mood: chat === THANKS ? "thanks" : chat === HELLO ? "hello" : undefined };
+  const part = partAsked(question);
+  const known = part && partExplained(part);
+  if (known) return known;
   // Only the library's own answers are remembered: not an emergency, a personal question or an action.
   const last = state.messages.findLast((m) => m.asked);
-  if (last && personalFollowUp(question)) return { text: PERSONAL };
-  const library = await askLibrary(question, last && { question: last.asked!, answer: last.text.slice(0, 600) });
+  if (last && personalFollowUp(question)) return { text: PERSONAL, mood: "unsure" };
+  const library = await askLibrary(question, last && { question: last.asked!, answer: last.text.slice(0, 600), lesson: last.lesson });
   if (library) {
+    const lesson = library.lesson && lessonOf(library.lesson);
+    if (lesson) return { ...lesson, asked: library.asked };
     const quotes = library.found.map(quote);
-    if (!quotes.length) return { text: NOTHING };
+    if (!quotes.length) return { text: NOTHING, mood: "unsure" };
     const { written, asked } = library;
-    if (written && "unknown" in written) return { text: UNSURE, more: quotes };
+    const about = asked ?? question;
+    if (written && "unknown" in written) return { text: UNSURE, more: quotes, mood: "unsure" };
     const from = written?.from.map((i) => quotes[i]).filter(Boolean) ?? [];
     if (written && from.length) {
       const sources = [...new Map(from.flatMap((q) => q.sources).map((s) => [s.url, s])).values()];
-      return { text: written.text, asked, written: true, sources, href: from[0].href, more: quotes };
+      const steps = seen(written.steps ?? [], about);
+      // Too few steps passed the check: the source's own words follow.
+      if (steps.length && steps.length < 3) steps.push(...stepsOf(from[0].text, about).slice(0, 2).map((s, i) => ({ ...s, head: i ? "It goes on" : "In the source's words" })));
+      return { text: written.text, steps, asked, written: true, sources, href: from[0].href, more: quotes };
     }
     const [first, ...more] = quotes;
-    return { ...first, asked, more };
+    return { ...first, steps: stepsOf(first.text, about), asked, more };
   }
+  const lesson = lessonFor(question);
+  if (lesson) return { ...lesson, asked: undefined };
   const best = search(question)[0]?.passage;
-  if (!best) return { text: NOTHING };
-  return { text: best.text, sources: best.sources, href: best.href ? { to: best.href, label: "Read more" } : undefined };
+  if (!best) return { text: NOTHING, mood: "unsure" };
+  return { text: best.text, steps: stepsOf(best.text, question), sources: best.sources, href: best.href ? { to: best.href, label: "Read more" } : undefined };
 }
 
 export async function ask(text: string) {

@@ -16,9 +16,14 @@ const PACKAGES = new Set(["react", "next/image", "next/link", "next/navigation",
 const MODULES = new Set(["content/knowledge/hub", "app/explorer/unified/facts", "lib/motion", "features/heart-chat/Chat"]);
 /** The question box: written content, code labels, and the invented cases. Still nothing from the Assessment's state. */
 const CHAT_MODULES = new Set([
-  "app/explorer/unified/content", "app/explorer/unified/facts", "app/assessment/studio/fields", "content/assistant-passages.json", "content/cases", "content/ecg", "content/knowledge",
+  "app/explorer/unified/content", "app/explorer/unified/facts", "app/assessment/studio/fields", "content/assistant-passages.json", "content/cases", "content/ecg", "content/knowledge", "content/lessons.json",
+  // The 3D heart he shows: the viewer, and fixed facts about the model.
+  "app/explorer/unified/CanonicalViewport", "content/anatomy/heart-anatomy-v3.drawing.json", "content/anatomy/heart-anatomy-v3.turns.json", "lib/explorer/engine/HeartViewerEngine", "lib/explorer/engine/realism/beat", "lib/explorer/types",
   "content/knowledge/hub", "content/knowledge/sources", "content/knowledge/types", "lib/assessmentValidation", "lib/caseRecord", "lib/explorer/lvWalls", "lib/heartStage", "lib/library", "types/generated-features",
 ]);
+
+/** The chat's character is drawn with the 3D library. */
+const CHAT_PACKAGES = new Set(["three", "three/addons/environments/RoomEnvironment.js", "three/addons/geometries/RoundedBoxGeometry.js"]);
 
 const IMPORT = /(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)(["'`])([^"'`\s]+)\1/g;
 const FORBIDDEN: [RegExp, string][] = [
@@ -42,7 +47,7 @@ for (const name of files) {
   const text = readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, "");
   for (const [, , specifier] of text.matchAll(IMPORT)) {
     if (!specifier.startsWith(".")) {
-      if (!PACKAGES.has(specifier)) problems.push(`${name}: imports "${specifier}", which is not on the allowed list`);
+      if (!PACKAGES.has(specifier) && !(chat && CHAT_PACKAGES.has(specifier))) problems.push(`${name}: imports "${specifier}", which is not on the allowed list`);
       continue;
     }
     const target = new URL(specifier, file).href;

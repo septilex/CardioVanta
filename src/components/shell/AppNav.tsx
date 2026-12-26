@@ -107,9 +107,12 @@ export function AppSidebar({
   open = false,
   onClose = () => {},
   pinned = false,
+  drawer = false,
   onPinnedChange,
 }: {
   open?: boolean;
+  /** Always a drawer, at every width: full names, no icon rail. */
+  drawer?: boolean;
   onClose?: () => void;
   pinned?: boolean;
   onPinnedChange?: (pinned: boolean) => void;
@@ -122,7 +125,7 @@ export function AppSidebar({
   const [tip, setTip] = useState<Tip | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const expanded = pinned || hovered || focused;
+  const expanded = drawer || pinned || hovered || focused;
 
   useEffect(() => {
     if (open) closeRef.current?.focus();
@@ -236,8 +239,11 @@ export function AppSidebar({
 }
 
 /** Shared frame for every application page: sidebar, header with breadcrumb, and an actions slot. */
-/** `brand` replaces the section / page line in the header (the Heart Explorer names itself there, not on the page). */
-export function AppShell({ children, actions, brand }: { children: ReactNode; actions?: ReactNode; brand?: ReactNode }) {
+/**
+ * `brand` replaces the section / page line in the header (the Heart Explorer names itself there, not on the page).
+ * `drawer` keeps the navigation behind the menu button on wide screens too, for a page that fills the window.
+ */
+export function AppShell({ children, actions, brand, drawer = false }: { children: ReactNode; actions?: ReactNode; brand?: ReactNode; drawer?: boolean }) {
   const pathname = usePathname() ?? "";
   const { section, item } = locate(pathname);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -254,8 +260,8 @@ export function AppShell({ children, actions, brand }: { children: ReactNode; ac
   };
 
   return (
-    <div className="cv-app" data-pinned={pinned} onKeyDown={onKeyDown}>
-      <AppSidebar open={menuOpen} onClose={closeMenu} pinned={pinned} onPinnedChange={writePinned} />
+    <div className="cv-app" data-pinned={pinned && !drawer} data-nav={drawer ? "drawer" : undefined} onKeyDown={onKeyDown}>
+      <AppSidebar open={menuOpen} onClose={closeMenu} pinned={pinned && !drawer} drawer={drawer} onPinnedChange={drawer ? undefined : writePinned} />
       <div className={menuOpen ? "cv-scrim is-open" : "cv-scrim"} aria-hidden="true" onClick={closeMenu} />
       <div className="cv-app-main">
         <header className="cv-header">

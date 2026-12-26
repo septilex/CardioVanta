@@ -24,11 +24,20 @@ import { STRUCTURES } from '../src/app/explorer/unified/content';
 import { buildPassages } from '../src/features/heart-chat/engine/passages';
 import { makeSearch } from '../src/features/heart-chat/engine/search';
 import { commandText, understand } from '../src/features/heart-chat/engine/understand';
+import { boldWords } from '../src/features/heart-chat/engine/keywords';
+import LESSONS from '../src/content/lessons.json';
+import { GROUPS, sceneOf } from '../src/features/heart-chat/engine/scene';
+import { partAsked, partExplained, stepsOf } from '../src/features/heart-chat/engine/explain';
+import { factsOf } from '../src/app/explorer/unified/facts';
+import { placeOf } from '../src/features/heart-chat/engine/subject';
+import TURNS from '../src/content/anatomy/heart-anatomy-v3.turns.json';
+import { MANIFEST, isInner, viewOf } from '../src/app/explorer/unified/content';
 import { CASES } from '../src/content/cases';
 import { BEFORE_FIELDS, getCase, openCase, setView } from '../src/lib/caseRecord';
 import { heartStage } from '../src/lib/heartStage';
 import { FEATURE_ORDER } from '../src/types/generated-features';
 import { Chat } from '../src/features/heart-chat/Chat';
+import { Talk, opening } from '../src/features/heart-chat/Talk';
 import { ask, forget, getChat } from '../src/features/heart-chat/store';
 
 const pushes = (ids: readonly string[]) => Object.fromEntries(ids.map((id) => [id, 0.1]));
@@ -207,6 +216,146 @@ test('the published question score still describes this code', () => {
     expect([row.ask, kind, u.kind === 'action' ? commandText(u.command) : (hits[0]?.passage.id ?? '')]).toEqual([row.ask, row.gotKind, row.got]);
   }
   expect(SCORE.right).toBe(SCORE.rows.filter((r) => r.right).length);
+});
+
+describe('the chat page', () => {
+  const page = { level: 1, kind: 'health page', title: 'Heart Surgery', published: '2026', licence: 'US public domain', link: 'https://medlineplus.gov/heartsurgery.html', heading: '', text: 'Surgeons can reach the heart in several ways. '.repeat(12).trim(), cites: [] };
+  const talk = (spoken = true) => render(<Talk spoken={spoken} onSpoken={() => {}} link={(href, label) => <a href={href}>{label}</a>} />);
+  test('"open the heart" opens the 3D heart instead of finding a page on surgery', async () => {
+    heartStage.current = { ...stage, cases: false, opens: true };
+    for (const q of ['open the heart', 'Can you open up the heart?']) expect([q, (await say(q)).lesson]).toEqual([q, 'blood-flow']);
+    expect(stage.flow).toHaveBeenLastCalledWith(true);
+    expect(mockLibrary).not.toHaveBeenCalled();
+    await say('What is open heart surgery?');
+    expect(mockLibrary).toHaveBeenCalledTimes(1);
+  });
+  test('a long passage is cut to its first sentences, with all of it one press away', async () => {
+    mockLibrary.mockResolvedValue({ asked: 'q', found: [page], written: null });
+    talk();
+    await say('how do surgeons reach the heart');
+    const said = document.querySelector('.tk-text')!.textContent!.trim();
+    expect(said).toBe(opening(page.text));
+    expect(said.length).toBeLessThan(320);
+    expect(screen.getByText('Read all of it')).toBeInTheDocument();
+    expect(screen.getByText(page.text)).toBeInTheDocument();
+  });
+  test('only the latest answer is open, and it says that an AI wrote it', async () => {
+    mockLibrary.mockResolvedValue({ asked: 'What is angina?', found: [page], written: { text: 'Angina is chest pain.', from: [0] } });
+    talk();
+    await say('thank you');
+    await say('what is angina');
+    expect(screen.getByRole('log')).toHaveTextContent(/Angina is chest pain.*don't wait for me.*I wrote this with a small AI from MedlinePlus: Heart Surgery\. I can make mistakes/);
+    expect(screen.getByRole('log')).not.toHaveTextContent('welcome');
+    expect(screen.getByText('Earlier questions (1)')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Tell me more' }));
+    await waitFor(() => expect(mockLibrary).toHaveBeenLastCalledWith('Tell me more', { question: 'What is angina?', answer: 'Angina is chest pain.' }));
+  });
+  test('an emergency offers nothing but the advice to call for help', async () => {
+    talk();
+    await say('I have chest pain right now');
+    expect(screen.getByRole('log')).toHaveTextContent(/call your local emergency number straight away/);
+    expect(document.querySelector('.tk-actions')).toBeNull();
+  });
+});
+
+describe('what he points out', () => {
+  const bold = (text: string, q?: string) => { const on = boldWords(text, q); return text.split(' ').filter((_, i) => on[i]); };
+  test('the key words of an answer are bold, once each and never most of it', () => {
+    expect(bold('Blood from the right atrium goes to the lungs. The right atrium is thin.')).toEqual(['right', 'atrium', 'lungs.']);
+    expect(bold('A normal heart rate is 60 to 100 beats per minute.')).toEqual(['heart', 'rate', '60', 'to', '100', 'beats', 'per', 'minute.']);
+    expect(bold('Endocarditis is an infection.', 'what is endocarditis?')).toEqual(['Endocarditis']);
+    expect(bold('That is how it works.', 'how does this work')).toEqual([]);
+  });
+  test('a part is explained in steps from its own facts, and one without facts is not explained', () => {
+    for (const s of STRUCTURES) {
+      const facts = factsOf(s);
+      const told = partExplained(s.id);
+      expect([s.id, !!told]).toEqual([s.id, !!facts]);
+      if (facts) expect(told!.steps[0].text).toBe(facts.summary);
+    }
+    expect(partAsked('What does the left ventricle do?')).toBe('left-ventricle');
+    for (const q of ['What is a pacemaker?', 'What is a heart attack?', 'What is left ventricle failure?']) expect([q, partAsked(q)]).toEqual([q, null]);
+  });
+  test('the moving background is explained on the chat page only', async () => {
+    heartStage.current = { ...stage, opens: true };
+    expect((await say('what is that background?')).text).toMatch(/red blood cells.*only decoration/);
+    expect((await say('What is the background of heart disease?')).text).not.toMatch(/decoration/);
+    heartStage.current = stage;
+    expect((await say('what is that background?')).text).not.toMatch(/decoration/);
+  });
+});
+
+describe('lessons in steps', () => {
+  const ids = new Set(STRUCTURES.map((s) => s.id));
+  test('every lesson has at least four steps, and every step a view this heart can show', () => {
+    expect(LESSONS.lessons.length).toBeGreaterThan(50);
+    expect(LESSONS.lessons.flatMap((l) => l.ask).length).toBeGreaterThan(500);
+    for (const l of LESSONS.lessons) {
+      expect([l.id, l.steps.length >= 4, l.from.every((u) => u in LESSONS.sources)]).toEqual([l.id, true, true]);
+      for (const s of l.steps) {
+        const view = sceneOf(s.see);
+        if (!view) continue;
+        expect([l.id, s.see, !view.part || ids.has(view.part), !view.wall || ['inferior', 'front_septal', 'lateral'].includes(view.wall)]).toEqual([l.id, s.see, true, true]);
+        if (view.block) expect(view.note).toMatch(/example/i);
+      }
+    }
+    expect([GROUPS.arteries.length > 5, GROUPS.spark.length > 5]).toEqual([true, true]);
+  });
+  test('a question gets its lesson without the library too, one step open at a time', async () => {
+    const reply = await say('What is a heart attack?');
+    expect([reply.lesson, reply.steps!.length]).toEqual(['heart-attack', 5]);
+    const onStep = jest.fn();
+    render(<Talk spoken onSpoken={() => {}} link={() => null} teaching={{ at: 2, playing: true, rest: null, onSaid: () => {}, onStep, onPlay: () => {} }} />);
+    expect(document.querySelectorAll('.tk-steps li')).toHaveLength(5);
+    expect(document.querySelectorAll('.tk-steps .tk-text')).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: /Plaque builds up/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Next step' }));
+    expect(onStep.mock.calls).toEqual([[1], [3]]);
+    expect(screen.getByRole('log')).toHaveTextContent(/don't wait for me.*No doctor has checked it yet/);
+  });
+  test('the lesson the library names is used, and remembered for "tell me more"', async () => {
+    mockLibrary.mockResolvedValue({ asked: 'why do hearts skip', lesson: 'arrhythmia', found: [], written: null });
+    expect((await say('why do hearts skip')).lesson).toBe('arrhythmia');
+    await say('tell me more');
+    expect(mockLibrary).toHaveBeenLastCalledWith('tell me more', expect.objectContaining({ lesson: 'arrhythmia' }));
+  });
+  test('what is good for anyone is explained as general; a medicine or an own illness is not', async () => {
+    const reply = await say('How do I prevent a heart attack?');
+    expect([reply.lesson, reply.note]).toEqual(['prevention', expect.stringMatching(/not advice about you/)]);
+    for (const q of ['How do I treat my heart disease?', 'How much aspirin should I take to prevent a heart attack?', 'Do I have a blocked artery?', 'How can I lower my dose?', 'Can I drink coffee?', 'should i stop smoking weed before surgery']) expect([q, (await say(q)).text]).toEqual([q, expect.stringMatching(/can't answer that about you/)]);
+  });
+  test('a quoted page is told in at most four steps, in its own words', () => {
+    const text = 'One thing is here. Another thing is there. A third thing follows. A fourth thing ends it. A fifth is left over.';
+    const steps = stepsOf(text, 'what is a heart valve');
+    expect(steps.length).toBeLessThanOrEqual(4);
+    expect(steps.map((s) => s.text).join(' ')).toBe(text);
+    expect(steps[0].see).not.toBe('');
+  });
+});
+
+describe('the heart on the chat page', () => {
+  const about = (q: string) => placeOf(q, STRUCTURES);
+  test('turns to the part a sentence names, or the one its topic is about', () => {
+    expect(about('What does the left ventricle do?')).toBe('open:left-ventricle flow');
+    expect(about('What is a heart attack?')).toBe('p:left-anterior-descending-artery cor');
+    expect(about('What does an ECG show?')).toBe('spark:sa-node');
+    expect(about('How does blood flow through the heart?')).toBe('open flow');
+  });
+  test('stays away for the project and for a sentence about nothing in the heart', () => {
+    for (const q of ['How accurate is the ECG model?', 'Can this website replace a doctor?', 'tell me more']) expect([q, about(q)]).toEqual([q, null]);
+  });
+  test('every named valve is a part of this heart that a view can show', () => {
+    for (const valve of ['mitral', 'tricuspid', 'aortic', 'pulmonary']) {
+      const u = understand(`show the ${valve} valve`, STRUCTURES);
+      const id = u.kind === 'action' && u.command.do === 'part' ? u.command.id : '';
+      expect([valve, STRUCTURES.some((s) => s.id === id), !!viewOf(id)]).toEqual([valve, true, true]);
+    }
+  });
+  test('the turning angles were measured on this model, for every outer part', () => {
+    expect(TURNS.model).toBe(MANIFEST.asset.sha256);
+    const outer = STRUCTURES.filter((s) => !isInner(s) && !['pericardium', 'conduction'].includes(s.category)).map((s) => s.id);
+    expect(outer.filter((id) => !(id in TURNS.turns))).toEqual([]);
+  });
 });
 
 test('typing a question shows the answer and empties the box', async () => {

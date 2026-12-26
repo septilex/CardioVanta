@@ -1,0 +1,2371 @@
+{
+ "sources": {
+  "https://medlineplus.gov/heartattack.html": "MedlinePlus: Heart Attack",
+  "https://medlineplus.gov/coronaryarterydisease.html": "MedlinePlus: Coronary Artery Disease",
+  "https://www.nhlbi.nih.gov/health/heart/blood-flow": "NHLBI: How Blood Flows through the Heart",
+  "https://medlineplus.gov/heartdiseaseinwomen.html": "MedlinePlus: Heart Disease in Women",
+  "https://medlineplus.gov/angioplasty.html": "MedlinePlus: Angioplasty",
+  "https://medlineplus.gov/coronaryarterybypasssurgery.html": "MedlinePlus: Coronary Artery Bypass Surgery",
+  "https://medlineplus.gov/cardiacrehabilitation.html": "MedlinePlus: Cardiac Rehabilitation",
+  "https://medlineplus.gov/atherosclerosis.html": "MedlinePlus: Atherosclerosis",
+  "https://medlineplus.gov/cholesterol.html": "MedlinePlus: Cholesterol",
+  "https://medlineplus.gov/angina.html": "MedlinePlus: Angina",
+  "https://medlineplus.gov/chestpain.html": "MedlinePlus: Chest Pain",
+  "https://medlineplus.gov/heartfailure.html": "MedlinePlus: Heart Failure",
+  "https://medlineplus.gov/arrhythmia.html": "MedlinePlus: Arrhythmia",
+  "https://www.nhlbi.nih.gov/health/heart/heart-beats": "NHLBI: How the Heart Beats",
+  "https://medlineplus.gov/atrialfibrillation.html": "MedlinePlus: Atrial Fibrillation",
+  "https://medlineplus.gov/suddencardiacarrest.html": "MedlinePlus: Sudden Cardiac Arrest",
+  "https://medlineplus.gov/cpr.html": "MedlinePlus: CPR",
+  "https://medlineplus.gov/stroke.html": "MedlinePlus: Stroke",
+  "https://medlineplus.gov/heartvalvediseases.html": "MedlinePlus: Heart Valve Diseases",
+  "https://medlineplus.gov/mitralvalveprolapse.html": "MedlinePlus: Mitral Valve Prolapse",
+  "https://medlineplus.gov/cardiomyopathy.html": "MedlinePlus: Cardiomyopathy",
+  "https://medlineplus.gov/congenitalheartdefects.html": "MedlinePlus: Congenital Heart Defects",
+  "https://medlineplus.gov/endocarditis.html": "MedlinePlus: Endocarditis",
+  "https://medlineplus.gov/pericardialdisorders.html": "MedlinePlus: Pericardial Disorders",
+  "https://www.nhlbi.nih.gov/health/heart/anatomy": "NHLBI: What the Heart Looks Like",
+  "https://medlineplus.gov/aorticaneurysm.html": "MedlinePlus: Aortic Aneurysm",
+  "https://medlineplus.gov/bloodclots.html": "MedlinePlus: Blood Clots",
+  "https://medlineplus.gov/pulmonaryembolism.html": "MedlinePlus: Pulmonary Embolism",
+  "https://www.nhlbi.nih.gov/health/heart": "NHLBI: The Heart",
+  "https://medlineplus.gov/benefitsofexercise.html": "MedlinePlus: Benefits of Exercise",
+  "https://medlineplus.gov/howmuchexercisedoineed.html": "MedlinePlus: How Much Exercise Do I Need?",
+  "https://medlineplus.gov/lab-tests/measuring-blood-pressure/": "MedlinePlus: Measuring Blood Pressure",
+  "https://medlineplus.gov/highbloodpressure.html": "MedlinePlus: High Blood Pressure",
+  "https://medlineplus.gov/bloodpressuremedicines.html": "MedlinePlus: Blood Pressure Medicines",
+  "https://medlineplus.gov/lowbloodpressure.html": "MedlinePlus: Low Blood Pressure",
+  "https://medlineplus.gov/ldlthebadcholesterol.html": "MedlinePlus: LDL: The \"Bad\" Cholesterol",
+  "https://medlineplus.gov/hdlthegoodcholesterol.html": "MedlinePlus: HDL: The \"Good\" Cholesterol",
+  "https://medlineplus.gov/lab-tests/electrocardiogram/": "MedlinePlus: Electrocardiogram",
+  "https://medlineplus.gov/hearthealthtests.html": "MedlinePlus: Heart Health Tests",
+  "https://medlineplus.gov/lab-tests/echocardiography/": "MedlinePlus: Echocardiography",
+  "https://medlineplus.gov/lab-tests/stress-tests/": "MedlinePlus: Stress Tests",
+  "https://medlineplus.gov/lab-tests/troponin-test/": "MedlinePlus: Troponin Test",
+  "https://medlineplus.gov/lab-tests/natriuretic-peptide-tests-bnp-nt-probnp/": "MedlinePlus: Natriuretic Peptide Tests (BNP, NT-proBNP)",
+  "https://medlineplus.gov/heartsurgery.html": "MedlinePlus: Heart Surgery",
+  "https://medlineplus.gov/pacemakersandimplantabledefibrillators.html": "MedlinePlus: Pacemakers and Implantable Defibrillators",
+  "https://medlineplus.gov/bloodthinners.html": "MedlinePlus: Blood Thinners",
+  "https://medlineplus.gov/cholesterolmedicines.html": "MedlinePlus: Cholesterol Medicines",
+  "https://medlineplus.gov/hearttransplantation.html": "MedlinePlus: Heart Transplantation",
+  "https://medlineplus.gov/howtopreventheartdisease.html": "MedlinePlus: How to Prevent Heart Disease",
+  "https://medlineplus.gov/smoking.html": "MedlinePlus: Smoking",
+  "https://medlineplus.gov/ecigarettes.html": "MedlinePlus: E-Cigarettes",
+  "https://medlineplus.gov/dasheatingplan.html": "MedlinePlus: DASH Eating Plan",
+  "https://medlineplus.gov/diabeticheartdisease.html": "MedlinePlus: Diabetic Heart Disease",
+  "https://medlineplus.gov/sleepapnea.html": "MedlinePlus: Sleep Apnea"
+ },
+ "lessons": [
+  {
+   "id": "heart-attack",
+   "title": "What a heart attack is",
+   "from": [
+    "https://medlineplus.gov/heartattack.html",
+    "https://medlineplus.gov/coronaryarterydisease.html",
+    "https://www.nhlbi.nih.gov/health/heart/blood-flow"
+   ],
+   "ask": [
+    "what is a heart attack",
+    "how does a heart attack happen",
+    "what causes a heart attack",
+    "explain heart attack",
+    "what happens during a heart attack",
+    "why do people get heart attacks",
+    "what is a myocardial infarction",
+    "what happens inside the heart in a heart attack",
+    "where does a heart attack happen",
+    "show me a heart attack",
+    "what goes wrong in a heart attack"
+   ],
+   "steps": [
+    {
+     "head": "It starts in an artery",
+     "text": "The coronary arteries carry blood and oxygen to the heart muscle. This one, the left anterior descending artery, feeds parts of both ventricles.",
+     "see": "p:left-anterior-descending-artery cor"
+    },
+    {
+     "head": "Plaque builds up",
+     "text": "Cholesterol and other material, called plaque, can build up on the inner walls of the artery for years. This is called atherosclerosis.",
+     "see": "z:left-anterior-descending-artery"
+    },
+    {
+     "head": "The artery gets blocked",
+     "text": "An area of plaque can break open. A blood clot forms around it and blocks the artery, so blood suddenly stops getting through.",
+     "see": "b:left-anterior-descending-artery"
+    },
+    {
+     "head": "The muscle loses oxygen",
+     "text": "Without that blood, the heart muscle can't get oxygen. If it is not treated quickly, the muscle begins to die.",
+     "see": "w:front_septal"
+    },
+    {
+     "head": "Quick treatment saves muscle",
+     "text": "Call your local emergency number at once. Hospitals can give medicines that break up clots, or open the artery with a small balloon. Quick treatment can prevent or limit the damage.",
+     "see": "p:left-anterior-descending-artery cor"
+    }
+   ]
+  },
+  {
+   "id": "heart-attack-signs",
+   "title": "Signs of a heart attack",
+   "from": [
+    "https://medlineplus.gov/heartattack.html",
+    "https://medlineplus.gov/heartdiseaseinwomen.html"
+   ],
+   "ask": [
+    "what are the symptoms of a heart attack",
+    "what are the signs of a heart attack",
+    "how do you know if it is a heart attack",
+    "heart attack warning signs",
+    "what does a heart attack feel like",
+    "how to recognise a heart attack",
+    "heart attack symptoms in women",
+    "can a heart attack have no chest pain",
+    "where is the pain in a heart attack",
+    "is arm pain a sign of a heart attack",
+    "early signs of a heart attack"
+   ],
+   "steps": [
+    {
+     "head": "Discomfort in the chest",
+     "text": "It is often in the center or left side of the chest. It can feel like pressure, squeezing, fullness or pain, usually lasts more than a few minutes, and may go away and come back.",
+     "see": "b:left-anterior-descending-artery"
+    },
+    {
+     "head": "Short of breath",
+     "text": "Sometimes this is the only symptom. It can come before or during the chest discomfort, even while resting.",
+     "see": "w:front_septal"
+    },
+    {
+     "head": "Pain in other places",
+     "text": "Pain or discomfort can be in one or both arms, the back, shoulders, neck, jaw or the upper stomach. There may also be nausea, dizziness or a cold sweat.",
+     "see": "whole"
+    },
+    {
+     "head": "Not the same for everyone",
+     "text": "Symptoms can be mild or severe. Women are more likely to feel tired for no reason.",
+     "see": "whole"
+    },
+    {
+     "head": "What to do",
+     "text": "Don't wait to see if it passes. Call your local emergency number straight away, because quick treatment can limit the damage.",
+     "see": "whole"
+    }
+   ]
+  },
+  {
+   "id": "heart-attack-treatment",
+   "title": "How a heart attack is treated",
+   "from": [
+    "https://medlineplus.gov/heartattack.html",
+    "https://medlineplus.gov/angioplasty.html",
+    "https://medlineplus.gov/coronaryarterybypasssurgery.html",
+    "https://medlineplus.gov/cardiacrehabilitation.html"
+   ],
+   "ask": [
+    "how is a heart attack treated",
+    "what do doctors do for a heart attack",
+    "treatment for heart attack",
+    "how do hospitals treat a heart attack",
+    "can a heart attack be cured",
+    "what happens at the hospital after a heart attack",
+    "how do doctors open a blocked artery in a heart attack",
+    "recovery after a heart attack",
+    "what medicine is given for a heart attack",
+    "heart attack first treatment",
+    "life after a heart attack"
+   ],
+   "steps": [
+    {
+     "head": "Find the problem fast",
+     "text": "Doctors look at the symptoms, blood tests and heart tests to be sure it is a heart attack.",
+     "see": "b:left-anterior-descending-artery"
+    },
+    {
+     "head": "Break up the clot",
+     "text": "Medicines, including blood thinners, help break up and prevent clots. Oxygen may be given too.",
+     "see": "b:left-anterior-descending-artery"
+    },
+    {
+     "head": "Open the artery",
+     "text": "In angioplasty, a tiny balloon is guided to the blockage and inflated. It pushes the plaque flat against the artery wall. Some people need bypass surgery instead.",
+     "see": "z:left-anterior-descending-artery cor"
+    },
+    {
+     "head": "Recover and protect",
+     "text": "Cardiac rehabilitation and lifestyle changes help people recover. After one heart attack, the risk of another is higher.",
+     "see": "whole cor"
+    }
+   ]
+  },
+  {
+   "id": "cad",
+   "title": "Coronary artery disease",
+   "from": [
+    "https://medlineplus.gov/coronaryarterydisease.html",
+    "https://www.nhlbi.nih.gov/health/heart/blood-flow"
+   ],
+   "ask": [
+    "what is coronary artery disease",
+    "what is cad",
+    "what is coronary heart disease",
+    "what is heart disease",
+    "how does heart disease start",
+    "what causes coronary artery disease",
+    "symptoms of coronary artery disease",
+    "how is coronary artery disease treated",
+    "what happens when heart arteries get narrow",
+    "explain blocked arteries in the heart",
+    "what is ischemic heart disease"
+   ],
+   "steps": [
+    {
+     "head": "The arteries that feed the heart",
+     "text": "The coronary arteries branch off from the aorta. They bring oxygen-rich blood to the heart muscle itself.",
+     "see": "arteries cor"
+    },
+    {
+     "head": "Plaque narrows them",
+     "text": "Plaque is a waxy, sticky substance made of fat, cholesterol, calcium and other materials in the blood. It builds up slowly and narrows the artery.",
+     "see": "b:left-anterior-descending-artery"
+    },
+    {
+     "head": "The muscle gets less blood",
+     "text": "Less blood and oxygen reach the heart muscle. This can cause chest pain, shortness of breath or tiredness. Some people have no symptoms at all.",
+     "see": "w:front_septal"
+    },
+    {
+     "head": "What it can lead to",
+     "text": "Over time it can lead to angina, a heart attack, heart failure or an uneven heartbeat.",
+     "see": "w:front_septal"
+    },
+    {
+     "head": "What helps",
+     "text": "Heart-healthy habits, medicines, and procedures such as angioplasty or bypass surgery. The plan depends on which arteries are affected.",
+     "see": "arteries cor"
+    }
+   ]
+  },
+  {
+   "id": "plaque",
+   "title": "Plaque in the arteries",
+   "from": [
+    "https://medlineplus.gov/atherosclerosis.html",
+    "https://medlineplus.gov/cholesterol.html"
+   ],
+   "ask": [
+    "what is plaque",
+    "what is atherosclerosis",
+    "how do arteries get blocked",
+    "what clogs arteries",
+    "how does plaque build up",
+    "why do arteries get hard",
+    "what is hardening of the arteries",
+    "what is inside a blocked artery",
+    "how does cholesterol block arteries",
+    "can plaque build up in young people",
+    "where does plaque come from"
+   ],
+   "steps": [
+    {
+     "head": "What plaque is",
+     "text": "Plaque is a sticky substance made up of cholesterol, fat, blood cells, calcium and other things found in the blood.",
+     "see": "z:left-anterior-descending-artery"
+    },
+    {
+     "head": "It builds up for years",
+     "text": "It often starts during childhood and gets worse with age. Researchers believe it builds up where an artery is damaged.",
+     "see": "z:left-anterior-descending-artery"
+    },
+    {
+     "head": "The artery narrows",
+     "text": "Over time plaque hardens and the artery gets narrower. That limits the flow of oxygen-rich blood.",
+     "see": "b:left-anterior-descending-artery"
+    },
+    {
+     "head": "When it bursts",
+     "text": "If plaque bursts, a blood clot may form. The clot can block the artery and cause a heart attack or a stroke.",
+     "see": "w:front_septal"
+    },
+    {
+     "head": "Slowing it down",
+     "text": "Heart-healthy food, regular activity, a healthy weight and not smoking all help.",
+     "see": "arteries cor"
+    }
+   ]
+  },
+  {
+   "id": "angina",
+   "title": "Angina",
+   "from": [
+    "https://medlineplus.gov/angina.html",
+    "https://medlineplus.gov/coronaryarterydisease.html",
+    "https://medlineplus.gov/heartattack.html"
+   ],
+   "ask": [
+    "what is angina",
+    "why does the chest hurt during exercise",
+    "what does angina feel like",
+    "what causes angina",
+    "is angina a heart attack",
+    "difference between angina and heart attack",
+    "how is angina treated",
+    "why does angina go away with rest",
+    "what is stable angina",
+    "what is chest pain from the heart",
+    "what is variant angina"
+   ],
+   "steps": [
+    {
+     "head": "Not enough blood",
+     "text": "Angina is chest pain or discomfort you feel when there is not enough blood flow to the heart muscle.",
+     "see": "p:left-anterior-descending-artery cor"
+    },
+    {
+     "head": "A narrowed artery",
+     "text": "It is a symptom of coronary artery disease. Plaque builds up in the arteries and makes less room for blood.",
+     "see": "b:left-anterior-descending-artery"
+    },
+    {
+     "head": "What it feels like",
+     "text": "It may feel like pressure or squeezing in the chest, or like indigestion. It can also be in the shoulders, arms, neck, jaw or back.",
+     "see": "w:front_septal"
+    },
+    {
+     "head": "Angina or a heart attack?",
+     "text": "Angina means the muscle is short of blood. In a heart attack the blood flow is blocked, and without quick treatment the muscle begins to die. Both can feel like pressure in the chest, so chest pain that does not go away needs emergency help.",
+     "see": "w:front_septal"
+    }
+   ]
+  },
+  {
+   "id": "chest-pain",
+   "title": "Causes of chest pain",
+   "from": [
+    "https://medlineplus.gov/chestpain.html",
+    "https://medlineplus.gov/angina.html"
+   ],
+   "ask": [
+    "what causes chest pain",
+    "is chest pain always a heart attack",
+    "why do people get chest pain",
+    "other reasons for chest pain",
+    "can stress cause chest pain",
+    "can acidity cause chest pain",
+    "is all chest pain from the heart",
+    "chest pain causes other than heart",
+    "can muscles cause chest pain",
+    "when is chest pain serious"
+   ],
+   "steps": [
+    {
+     "head": "Not always a heart attack",
+     "text": "Chest pain can be scary, but it does not always mean a heart attack. There can be many other causes.",
+     "see": "whole"
+    },
+    {
+     "head": "Causes in the heart",
+     "text": "Angina is one. It is chest pain from too little blood flow to the heart muscle.",
+     "see": "b:left-anterior-descending-artery"
+    },
+    {
+     "head": "Causes outside the heart",
+     "text": "Panic attacks, heartburn, sore muscles, and lung problems such as pneumonia can all cause chest pain.",
+     "see": "whole"
+    },
+    {
+     "head": "Some are serious",
+     "text": "Get medical care right away for chest pain that does not go away, crushing pain, or pain with nausea, sweating, dizziness or shortness of breath.",
+     "see": "whole"
+    }
+   ]
+  },
+  {
+   "id": "heart-failure",
+   "title": "Heart failure",
+   "from": [
+    "https://medlineplus.gov/heartfailure.html"
+   ],
+   "ask": [
+    "what is heart failure",
+    "does heart failure mean the heart stops",
+    "what causes heart failure",
+    "symptoms of heart failure",
+    "why do legs swell in heart failure",
+    "how is heart failure treated",
+    "can heart failure be cured",
+    "what is a weak heart",
+    "what is congestive heart failure",
+    "left sided heart failure",
+    "what happens when the heart is weak"
+   ],
+   "steps": [
+    {
+     "head": "The pump gets weak",
+     "text": "The heart can't pump enough oxygen-rich blood for the body's needs. It does not mean the heart has stopped or is about to stop.",
+     "see": "in:left-ventricle slow"
+    },
+    {
+     "head": "Why it happens",
+     "text": "It usually develops slowly from other conditions, such as coronary artery disease, high blood pressure, a heart attack or valve disease.",
+     "see": "w:front_septal slow"
+    },
+    {
+     "head": "Blood backs up",
+     "text": "Blood moves through the heart too slowly, so it backs up in the vessels. Fluid leaks into the body and causes swelling and trouble breathing.",
+     "see": "open:right-atrium flow slow"
+    },
+    {
+     "head": "Left or right side",
+     "text": "A weak right side can't send enough blood to the lungs. A weak left side can't send enough blood to the body.",
+     "see": "open:left-ventricle flow slow"
+    },
+    {
+     "head": "Living with it",
+     "text": "There's no cure, but medicine, less salt and other changes can help people live longer with fewer symptoms.",
+     "see": "whole"
+    }
+   ]
+  },
+  {
+   "id": "arrhythmia",
+   "title": "Uneven heartbeats (arrhythmia)",
+   "from": [
+    "https://medlineplus.gov/arrhythmia.html",
+    "https://www.nhlbi.nih.gov/health/heart/heart-beats"
+   ],
+   "ask": [
+    "what is an arrhythmia",
+    "why does the heart skip a beat",
+    "what is an irregular heartbeat",
+    "what are palpitations",
+    "why does my heart flutter",
+    "what causes arrhythmia",
+    "is an irregular heartbeat dangerous",
+    "what is tachycardia",
+    "what is bradycardia",
+    "how are heart rhythm problems treated",
+    "why is the heartbeat uneven"
+   ],
+   "steps": [
+    {
+     "head": "The normal signal",
+     "text": "Each heartbeat starts with an electrical signal from the sinoatrial node, in the right atrium. It travels from the top of the heart to the bottom.",
+     "see": "spark:sa-node"
+    },
+    {
+     "head": "The signal goes wrong",
+     "text": "Changes in these signals cause an arrhythmia. The heart beats too fast, too slow, or with an uneven pattern.",
+     "see": "spark:av-node uneven"
+    },
+    {
+     "head": "Fast, slow or early",
+     "text": "Too fast is called tachycardia. Too slow is called bradycardia. A signal that comes too early can feel like the heart skipped a beat.",
+     "see": "spark:purkinje-fibres fast"
+    },
+    {
+     "head": "What people notice",
+     "text": "Some people notice nothing. Others feel fluttering or pounding, dizziness, shortness of breath or tiredness.",
+     "see": "whole uneven"
+    },
+    {
+     "head": "How it is found and treated",
+     "text": "An ECG records the heart's electrical activity. Treatment may be medicines, a pacemaker, a defibrillator or sometimes surgery.",
+     "see": "spark:sa-node"
+    }
+   ]
+  },
+  {
+   "id": "afib",
+   "title": "Atrial fibrillation",
+   "from": [
+    "https://medlineplus.gov/atrialfibrillation.html"
+   ],
+   "ask": [
+    "what is atrial fibrillation",
+    "what is afib",
+    "what happens in atrial fibrillation",
+    "why does afib cause stroke",
+    "how is afib treated",
+    "what causes afib",
+    "symptoms of afib",
+    "is atrial fibrillation serious",
+    "what is a fib in the heart",
+    "why do the upper chambers quiver"
+   ],
+   "steps": [
+    {
+     "head": "An uneven beat",
+     "text": "Atrial fibrillation, or AFib, is one of the most common arrhythmias. The heart beats irregularly, and sometimes much faster than normal.",
+     "see": "spark:sa-node uneven"
+    },
+    {
+     "head": "The chambers lose step",
+     "text": "The heart's upper and lower chambers do not work together as they should. The lower chambers may not fill completely.",
+     "see": "open:left-atrium flow uneven"
+    },
+    {
+     "head": "The danger is clots",
+     "text": "If AFib is not treated, it can lead to blood clots, a stroke or heart failure.",
+     "see": "open:left-atrium uneven"
+    },
+    {
+     "head": "What people feel",
+     "text": "Extreme tiredness is the most common symptom. Some people have no symptoms and don't know they have it.",
+     "see": "whole uneven"
+    },
+    {
+     "head": "What doctors do",
+     "text": "Blood thinners help prevent clots. Other medicines control the heart's rhythm and rate.",
+     "see": "spark:sa-node"
+    }
+   ]
+  },
+  {
+   "id": "cardiac-arrest",
+   "title": "Sudden cardiac arrest",
+   "from": [
+    "https://medlineplus.gov/suddencardiacarrest.html",
+    "https://medlineplus.gov/cpr.html"
+   ],
+   "ask": [
+    "what is cardiac arrest",
+    "difference between cardiac arrest and heart attack",
+    "is cardiac arrest the same as a heart attack",
+    "what happens when the heart stops",
+    "why does the heart suddenly stop",
+    "what is sudden cardiac death",
+    "what causes cardiac arrest",
+    "how to help someone in cardiac arrest",
+    "what is sca",
+    "can a person survive cardiac arrest"
+   ],
+   "steps": [
+    {
+     "head": "The heart stops beating",
+     "text": "In sudden cardiac arrest the heart suddenly stops beating. Blood stops flowing to the brain and other organs.",
+     "see": "whole still"
+    },
+    {
+     "head": "An electrical failure",
+     "text": "It can happen when the heart's electrical system is not working right. Some uneven rhythms make the heart stop pumping.",
+     "see": "spark:sa-node still"
+    },
+    {
+     "head": "Not the same as a heart attack",
+     "text": "In a heart attack, blood flow to the heart is blocked, but the heart usually keeps beating. In cardiac arrest, it stops.",
+     "see": "b:left-anterior-descending-artery"
+    },
+    {
+     "head": "Minutes matter",
+     "text": "Call your local emergency number, start CPR, and use a defibrillator as soon as one is there. The shock can bring back a normal rhythm.",
+     "see": "whole still"
+    }
+   ]
+  },
+  {
+   "id": "stroke",
+   "title": "Stroke and the heart",
+   "from": [
+    "https://medlineplus.gov/stroke.html",
+    "https://medlineplus.gov/atrialfibrillation.html"
+   ],
+   "ask": [
+    "what is a stroke",
+    "is a stroke a heart problem",
+    "difference between stroke and heart attack",
+    "what causes a stroke",
+    "signs of a stroke",
+    "how is the heart linked to stroke",
+    "what does fast mean in stroke",
+    "can a heart problem cause a stroke",
+    "what is a brain attack",
+    "what is a mini stroke"
+   ],
+   "steps": [
+    {
+     "head": "It happens in the brain",
+     "text": "A stroke is when part of the brain loses its blood flow. Brain cells start to die within a few minutes.",
+     "see": "p:aortic-arch"
+    },
+    {
+     "head": "Two kinds",
+     "text": "Most strokes are caused by a clot that blocks a blood vessel in the brain. Others happen when a blood vessel breaks and bleeds.",
+     "see": "p:left-common-carotid-artery"
+    },
+    {
+     "head": "The link with the heart",
+     "text": "Atrial fibrillation and other heart diseases can cause blood clots that lead to a stroke. High blood pressure is the main risk factor.",
+     "see": "open:left-atrium uneven"
+    },
+    {
+     "head": "Know the signs",
+     "text": "Sudden weakness or numbness of the face, arm or leg, trouble speaking or seeing, or a severe headache. Call your local emergency number right away.",
+     "see": "whole"
+    }
+   ]
+  },
+  {
+   "id": "valve-disease",
+   "title": "Heart valve problems",
+   "from": [
+    "https://medlineplus.gov/heartvalvediseases.html",
+    "https://medlineplus.gov/mitralvalveprolapse.html"
+   ],
+   "ask": [
+    "what is heart valve disease",
+    "what is a leaky valve",
+    "what is a heart murmur",
+    "what is valve stenosis",
+    "what is regurgitation",
+    "what happens when a heart valve is damaged",
+    "how are heart valves fixed",
+    "what is mitral valve prolapse",
+    "what is a narrow valve",
+    "symptoms of valve disease",
+    "why do heart valves fail"
+   ],
+   "steps": [
+    {
+     "head": "Four one-way doors",
+     "text": "The heart has four valves. Their flaps open to let blood through and close to stop it flowing backwards.",
+     "see": "valves:mitral-anterior-leaflet"
+    },
+    {
+     "head": "A leaky valve",
+     "text": "If the flaps don't close tightly, blood leaks backwards. Doctors call this regurgitation.",
+     "see": "valves:mitral-anterior-leaflet"
+    },
+    {
+     "head": "A stiff valve",
+     "text": "If the flaps get thick, stiff or stuck together, the valve can't open all the way. This is called stenosis, and not enough blood gets through.",
+     "see": "valves:aortic-cusp-a"
+    },
+    {
+     "head": "The heart works harder",
+     "text": "The heart has to pump harder to get enough blood out to the body. A doctor may hear an unusual sound called a heart murmur.",
+     "see": "open:left-ventricle flow"
+    },
+    {
+     "head": "Fixing it",
+     "text": "Medicines can control the symptoms. Surgery can repair or replace a valve.",
+     "see": "valves:aortic-cusp-a"
+    }
+   ]
+  },
+  {
+   "id": "cardiomyopathy",
+   "title": "Diseases of the heart muscle",
+   "from": [
+    "https://medlineplus.gov/cardiomyopathy.html"
+   ],
+   "ask": [
+    "what is cardiomyopathy",
+    "what is an enlarged heart",
+    "what is a thick heart muscle",
+    "what is heart muscle disease",
+    "what causes cardiomyopathy",
+    "is cardiomyopathy inherited",
+    "what happens if the heart muscle gets stiff",
+    "can cardiomyopathy be treated",
+    "what is a big heart",
+    "hypertrophic cardiomyopathy"
+   ],
+   "steps": [
+    {
+     "head": "The muscle changes",
+     "text": "Cardiomyopathy is the name for diseases of the heart muscle. The muscle gets bigger, or thicker and more rigid than normal.",
+     "see": "in:left-ventricle"
+    },
+    {
+     "head": "Pumping gets harder",
+     "text": "It can make the heart less able to pump blood through the body. Some people don't even know they have it.",
+     "see": "open:left-ventricle flow slow"
+    },
+    {
+     "head": "Why it happens",
+     "text": "Heart attacks, high blood pressure and infections can cause it. Some types run in families. Often the cause is unknown.",
+     "see": "whole"
+    },
+    {
+     "head": "What it can lead to",
+     "text": "It can lead to heart failure, abnormal heart rhythms or valve problems.",
+     "see": "whole uneven"
+    },
+    {
+     "head": "What helps",
+     "text": "Treatment might involve medicines, surgery, other procedures and lifestyle changes.",
+     "see": "whole"
+    }
+   ]
+  },
+  {
+   "id": "born-with",
+   "title": "Heart defects from birth",
+   "from": [
+    "https://medlineplus.gov/congenitalheartdefects.html"
+   ],
+   "ask": [
+    "what is a congenital heart defect",
+    "what is a hole in the heart",
+    "what heart problems are babies born with",
+    "why are babies born with heart defects",
+    "what is a blue baby",
+    "can a baby have heart disease",
+    "how are birth heart defects treated",
+    "what is congenital heart disease",
+    "can a hole in the heart close",
+    "heart defects at birth"
+   ],
+   "steps": [
+    {
+     "head": "Present at birth",
+     "text": "Congenital heart defects are problems with the structure of the heart that are there at birth. They are the most common type of birth defect.",
+     "see": "whole"
+    },
+    {
+     "head": "How it happens",
+     "text": "The baby's heart doesn't develop normally during pregnancy. Researchers often don't know why.",
+     "see": "whole"
+    },
+    {
+     "head": "One example: a hole",
+     "text": "Some babies have a small hole in the inside wall of the heart. This wall keeps the right and left sides apart.",
+     "see": "open:interventricular-septum"
+    },
+    {
+     "head": "Mild or serious",
+     "text": "Some never need treatment. Others are life-threatening and need surgery in the first year of life. A bluish color of the skin or lips can be a sign.",
+     "see": "open:interventricular-septum flow"
+    },
+    {
+     "head": "How doctors help",
+     "text": "Simple defects can sometimes be repaired with a thin tube guided through a vein into the heart. Others need surgery.",
+     "see": "whole"
+    }
+   ]
+  },
+  {
+   "id": "endocarditis",
+   "title": "Infection inside the heart",
+   "from": [
+    "https://medlineplus.gov/endocarditis.html"
+   ],
+   "ask": [
+    "what is endocarditis",
+    "can the heart get infected",
+    "what is a heart infection",
+    "how do germs get into the heart",
+    "can bad teeth affect the heart",
+    "what causes endocarditis",
+    "symptoms of endocarditis",
+    "is endocarditis serious",
+    "how is endocarditis treated",
+    "why do dentists ask about the heart"
+   ],
+   "steps": [
+    {
+     "head": "Where it is",
+     "text": "Endocarditis is an inflammation of the lining inside the heart's chambers and valves. It is rare, but it can threaten life.",
+     "see": "valves:mitral-anterior-leaflet"
+    },
+    {
+     "head": "How germs get in",
+     "text": "Bacteria that live in the mouth or on the skin can get into the bloodstream and travel to the heart.",
+     "see": "open:right-atrium flow"
+    },
+    {
+     "head": "What it can do",
+     "text": "The germs can clump together with blood cells. The clumps can break off and block blood flow or spread infection.",
+     "see": "open:left-ventricle flow"
+    },
+    {
+     "head": "Signs and treatment",
+     "text": "Signs can include fever, chills and a new heart murmur. Antibiotics treat bacterial infections, and quick treatment matters.",
+     "see": "valves:aortic-cusp-a"
+    },
+    {
+     "head": "Lowering the risk",
+     "text": "Taking good care of teeth and gums every day helps people who have a higher chance of getting it.",
+     "see": "whole"
+    }
+   ]
+  },
+  {
+   "id": "pericarditis",
+   "title": "Problems of the sac around the heart",
+   "from": [
+    "https://medlineplus.gov/pericardialdisorders.html",
+    "https://www.nhlbi.nih.gov/health/heart/anatomy"
+   ],
+   "ask": [
+    "what is pericarditis",
+    "what is the sac around the heart",
+    "what is fluid around the heart",
+    "what is pericardial effusion",
+    "what does the pericardium do",
+    "what is cardiac tamponade",
+    "why does the sac around the heart swell",
+    "symptoms of pericarditis",
+    "inflammation around the heart",
+    "what covers the heart"
+   ],
+   "steps": [
+    {
+     "head": "The sac",
+     "text": "The pericardium is a thin sac around the heart. It holds the heart in place and helps it work properly.",
+     "see": "p:fibrous-pericardium"
+    },
+    {
+     "head": "When it is inflamed",
+     "text": "Pericarditis is an inflammation of the sac. It can come from a virus, another infection, a heart attack or heart surgery.",
+     "see": "p:fibrous-pericardium"
+    },
+    {
+     "head": "When fluid builds up",
+     "text": "Fluid can collect in the sac. If there is too much, it stops the heart from working well. This is serious, and is called cardiac tamponade.",
+     "see": "p:fibrous-pericardium slow"
+    },
+    {
+     "head": "Signs and treatment",
+     "text": "Signs include chest pain, a rapid heartbeat, difficulty breathing and fever. Treatment depends on the cause.",
+     "see": "whole fast"
+    }
+   ]
+  },
+  {
+   "id": "aneurysm",
+   "title": "Aortic aneurysm",
+   "from": [
+    "https://medlineplus.gov/aorticaneurysm.html",
+    "https://www.nhlbi.nih.gov/health/heart/blood-flow"
+   ],
+   "ask": [
+    "what is an aortic aneurysm",
+    "what is an aneurysm",
+    "what is a bulge in the aorta",
+    "can the aorta burst",
+    "what causes an aneurysm",
+    "is an aneurysm dangerous",
+    "how is an aortic aneurysm treated",
+    "symptoms of an aortic aneurysm",
+    "what happens if the aorta tears",
+    "what is a balloon in the artery"
+   ],
+   "steps": [
+    {
+     "head": "The body's main artery",
+     "text": "The aorta carries oxygen-rich blood out of the heart to the rest of the body.",
+     "see": "p:ascending-aorta"
+    },
+    {
+     "head": "A bulge in the wall",
+     "text": "If the wall weakens over time, it can bulge out like a balloon. That bulge is an aneurysm.",
+     "see": "z:aortic-arch"
+    },
+    {
+     "head": "Often silent",
+     "text": "Most aortic aneurysms don't cause symptoms. They are often found during tests done for other health issues.",
+     "see": "p:descending-aorta"
+    },
+    {
+     "head": "The danger",
+     "text": "If it grows large, it can burst or tear the artery wall. This causes dangerous bleeding and is an emergency.",
+     "see": "z:aortic-arch"
+    },
+    {
+     "head": "What doctors do",
+     "text": "Small ones are watched with regular imaging tests and medicines. Others need surgery. Not smoking lowers the risk.",
+     "see": "whole"
+    }
+   ]
+  },
+  {
+   "id": "clots",
+   "title": "Blood clots",
+   "from": [
+    "https://medlineplus.gov/bloodclots.html",
+    "https://medlineplus.gov/pulmonaryembolism.html"
+   ],
+   "ask": [
+    "what is a blood clot",
+    "how do blood clots form",
+    "what is dvt",
+    "what is a pulmonary embolism",
+    "why are blood clots dangerous",
+    "can a clot travel to the lungs",
+    "how are blood clots treated",
+    "how to prevent blood clots",
+    "why do clots form in the legs",
+    "what happens when a clot reaches the lungs"
+   ],
+   "steps": [
+    {
+     "head": "Clots are normally helpful",
+     "text": "When you get hurt, platelets, proteins and cells in the blood stick together to stop the bleeding.",
+     "see": "whole"
+    },
+    {
+     "head": "When they cause trouble",
+     "text": "Sometimes a clot forms where it shouldn't, or the body doesn't break it down. A clot in a deep vein, often in the leg, is called DVT.",
+     "see": "p:inferior-vena-cava"
+    },
+    {
+     "head": "It can travel",
+     "text": "A clot can break off and go through the heart to the lungs. This is a pulmonary embolism, and it is serious.",
+     "see": "p:pulmonary-trunk"
+    },
+    {
+     "head": "Signs to know",
+     "text": "In a leg: pain, swelling, warmth. In the lungs: shortness of breath and pain with deep breathing. Sudden signs like these need emergency help.",
+     "see": "p:right-pulmonary-artery"
+    },
+    {
+     "head": "Treatment and prevention",
+     "text": "Blood thinners stop clots from getting bigger. Moving around every few hours when you sit for long periods helps prevent them.",
+     "see": "whole"
+    }
+   ]
+  },
+  {
+   "id": "what-heart-does",
+   "title": "What the heart does",
+   "from": [
+    "https://www.nhlbi.nih.gov/health/heart",
+    "https://www.nhlbi.nih.gov/health/heart/anatomy"
+   ],
+   "ask": [
+    "what does the heart do",
+    "what is the heart",
+    "how does the heart work",
+    "why do we need a heart",
+    "where is the heart in the body",
+    "how big is the heart",
+    "what is the job of the heart",
+    "tell me about the heart",
+    "what is the heart made of",
+    "why is the heart important",
+    "is the heart a muscle"
+   ],
+   "steps": [
+    {
+     "head": "A pump the size of your fist",
+     "text": "The heart is in the center of your chest, near your lungs. It is about the size of your fist, and it pumps blood through your body.",
+     "see": "whole"
+    },
+    {
+     "head": "Made of muscle",
+     "text": "Its walls have three layers. The thick middle layer is muscle, which contracts and relaxes to pump the blood.",
+     "see": "in:left-ventricle"
+    },
+    {
+     "head": "Four rooms",
+     "text": "It has four hollow chambers: two upper ones called atria, and two lower ones called ventricles. Valves keep the blood moving the right way.",
+     "see": "open flow"
+    },
+    {
+     "head": "Why it matters",
+     "text": "Blood carries the oxygen and nutrients your organs need to work. A weak heart can't give them enough.",
+     "see": "open:left-ventricle flow"
+    }
+   ]
+  },
+  {
+   "id": "blood-flow",
+   "title": "How blood flows through the heart",
+   "from": [
+    "https://www.nhlbi.nih.gov/health/heart/blood-flow"
+   ],
+   "ask": [
+    "how does blood flow through the heart",
+    "show me the blood flow",
+    "which way does the blood go in the heart",
+    "path of blood through the heart",
+    "what is the route of blood",
+    "how does blood get oxygen",
+    "where does blood go after the lungs",
+    "explain circulation in the heart",
+    "show me how blood moves in the heart",
+    "blood circulation steps",
+    "what is oxygen poor blood"
+   ],
+   "steps": [
+    {
+     "head": "Into the right side",
+     "text": "Oxygen-poor blood from the body comes in through two large veins and enters the right atrium.",
+     "see": "open:right-atrium flow"
+    },
+    {
+     "head": "Off to the lungs",
+     "text": "It moves into the right ventricle, which pumps it to the lungs. The lungs add oxygen to the blood.",
+     "see": "open:right-ventricle flow"
+    },
+    {
+     "head": "Back to the left side",
+     "text": "The oxygen-rich blood returns through the pulmonary veins and enters the left atrium.",
+     "see": "open:left-atrium flow"
+    },
+    {
+     "head": "Out to the whole body",
+     "text": "The left ventricle makes the high pressure needed to pump it out through the aorta to your whole body.",
+     "see": "open:left-ventricle flow"
+    },
+    {
+     "head": "Always one way",
+     "text": "The valves open and shut in time with the pumping, so the blood can't flow backward.",
+     "see": "open:mitral-anterior-leaflet flow"
+    }
+   ]
+  },
+  {
+   "id": "heartbeat",
+   "title": "What makes the heart beat",
+   "from": [
+    "https://www.nhlbi.nih.gov/health/heart/heart-beats"
+   ],
+   "ask": [
+    "what makes the heart beat",
+    "how does the heart beat",
+    "why does the heart beat",
+    "what is a heartbeat",
+    "what is the electrical system of the heart",
+    "how does the heart know when to beat",
+    "what is the natural pacemaker of the heart",
+    "what is the sa node",
+    "what is the av node",
+    "what controls the heartbeat",
+    "how does electricity move in the heart"
+   ],
+   "steps": [
+    {
+     "head": "The spark",
+     "text": "Each beat begins in a group of cells called the sinoatrial node, in the right atrium. They send out an electrical signal.",
+     "see": "spark:sa-node"
+    },
+    {
+     "head": "The upper chambers squeeze",
+     "text": "The signal travels through the atria, and they pump blood into the ventricles.",
+     "see": "open:right-atrium flow"
+    },
+    {
+     "head": "A short pause",
+     "text": "At the atrioventricular node the signal slows down slightly. This gives the ventricles time to finish filling.",
+     "see": "spark:av-node"
+    },
+    {
+     "head": "The lower chambers squeeze",
+     "text": "The signal travels along the walls of the ventricles. They contract and pump blood out of the heart.",
+     "see": "spark:purkinje-fibres"
+    },
+    {
+     "head": "And again",
+     "text": "The ventricles relax, and it all starts over in the sinoatrial node.",
+     "see": "whole"
+    }
+   ]
+  },
+  {
+   "id": "heart-sounds",
+   "title": "The sound of a heartbeat",
+   "from": [
+    "https://www.nhlbi.nih.gov/health/heart/heart-beats",
+    "https://medlineplus.gov/heartvalvediseases.html"
+   ],
+   "ask": [
+    "what makes the lub dub sound",
+    "why does the heart make a sound",
+    "what are heart sounds",
+    "what does a doctor hear with a stethoscope",
+    "what is lub dub",
+    "what causes the heartbeat sound",
+    "what is the first heart sound",
+    "why do doctors listen to the heart",
+    "what sound does the heart make",
+    "why does a heart beat twice"
+   ],
+   "steps": [
+    {
+     "head": "Two sounds in each beat",
+     "text": "A heartbeat makes a \"lub-DUB\" sound. You can hear it with a stethoscope or an ear on someone's chest.",
+     "see": "whole"
+    },
+    {
+     "head": "Lub",
+     "text": "After the atria pump blood into the ventricles, the valves between them close. That is the \"lub\".",
+     "see": "valves:mitral-anterior-leaflet"
+    },
+    {
+     "head": "Dub",
+     "text": "After the ventricles pump blood away from the heart, the aortic and pulmonary valves close. That is the \"dub\".",
+     "see": "valves:aortic-cusp-a"
+    },
+    {
+     "head": "An extra sound",
+     "text": "A click or a murmur is an abnormal sound. It may mean a valve isn't working normally, so doctors listen for it.",
+     "see": "valves:mitral-anterior-leaflet"
+    }
+   ]
+  },
+  {
+   "id": "chambers",
+   "title": "The four chambers",
+   "from": [
+    "https://www.nhlbi.nih.gov/health/heart/anatomy",
+    "https://www.nhlbi.nih.gov/health/heart/blood-flow"
+   ],
+   "ask": [
+    "what are the chambers of the heart",
+    "name the parts of the heart",
+    "what are the atria",
+    "what are the ventricles",
+    "what is an atrium",
+    "what is a ventricle",
+    "difference between atria and ventricles",
+    "what is the septum",
+    "what is inside the heart",
+    "show me inside the heart",
+    "upper and lower chambers of the heart"
+   ],
+   "steps": [
+    {
+     "head": "Two at the top",
+     "text": "The upper chambers are called atria. Blood from the body and the lungs arrives here first.",
+     "see": "open:right-atrium flow"
+    },
+    {
+     "head": "Two at the bottom",
+     "text": "The lower chambers are called ventricles. They pump the blood out of the heart.",
+     "see": "open:right-ventricle flow"
+    },
+    {
+     "head": "The strongest one",
+     "text": "The left ventricle makes the high pressure needed to send blood to the whole body.",
+     "see": "open:left-ventricle flow"
+    },
+    {
+     "head": "A wall in the middle",
+     "text": "An inside wall called the septum divides the right and left sides.",
+     "see": "open:interventricular-septum"
+    }
+   ]
+  },
+  {
+   "id": "valves",
+   "title": "The four heart valves",
+   "from": [
+    "https://www.nhlbi.nih.gov/health/heart/blood-flow",
+    "https://medlineplus.gov/heartvalvediseases.html"
+   ],
+   "ask": [
+    "what do heart valves do",
+    "how many valves does the heart have",
+    "name the heart valves",
+    "what is the mitral valve",
+    "what is the aortic valve",
+    "what is the tricuspid valve",
+    "what is the pulmonary valve",
+    "how do heart valves work",
+    "why does the heart need valves",
+    "where are the heart valves",
+    "show me the valves"
+   ],
+   "steps": [
+    {
+     "head": "Doors that open one way",
+     "text": "Valves have flaps that open to let blood out of a chamber, then close so it can't flow backward.",
+     "see": "valves"
+    },
+    {
+     "head": "Two inside the heart",
+     "text": "The tricuspid valve is between the right atrium and right ventricle. The mitral valve is between the left atrium and left ventricle.",
+     "see": "valves:tricuspid-anterior-leaflet"
+    },
+    {
+     "head": "Two at the way out",
+     "text": "The pulmonary valve leads to the pulmonary artery. The aortic valve leads to the aorta.",
+     "see": "valves:aortic-cusp-a"
+    },
+    {
+     "head": "When they don't work well",
+     "text": "A valve can leak or get stiff. Then the heart has to pump harder to get enough blood out to the body.",
+     "see": "valves:mitral-anterior-leaflet"
+    }
+   ]
+  },
+  {
+   "id": "coronary",
+   "title": "The heart's own arteries",
+   "from": [
+    "https://www.nhlbi.nih.gov/health/heart/blood-flow",
+    "https://medlineplus.gov/coronaryarterydisease.html"
+   ],
+   "ask": [
+    "what are coronary arteries",
+    "how does the heart get its own blood",
+    "which arteries feed the heart",
+    "what is the lad artery",
+    "what does the right coronary artery do",
+    "what is the left coronary artery",
+    "what is the circumflex artery",
+    "names of the heart arteries",
+    "where are the coronary arteries",
+    "does the heart need blood too",
+    "what is the widow maker artery"
+   ],
+   "steps": [
+    {
+     "head": "The heart needs blood too",
+     "text": "Like other muscles, the heart needs oxygen and nutrients. Its own arteries branch off from the aorta.",
+     "see": "arteries cor"
+    },
+    {
+     "head": "The left coronary artery",
+     "text": "It feeds the left side of the heart. It splits into the left anterior descending artery and the circumflex artery.",
+     "see": "p:left-anterior-descending-artery cor"
+    },
+    {
+     "head": "The right coronary artery",
+     "text": "It feeds the right atrium and parts of both ventricles.",
+     "see": "p:right-coronary-artery cor"
+    },
+    {
+     "head": "Why they matter so much",
+     "text": "If one is damaged or blocked, that part of the muscle does not get the blood it needs.",
+     "see": "b:left-anterior-descending-artery"
+    }
+   ]
+  },
+  {
+   "id": "pulse",
+   "title": "Pulse and heart rate",
+   "from": [
+    "https://www.nhlbi.nih.gov/health/heart/heart-beats"
+   ],
+   "ask": [
+    "what is a normal heart rate",
+    "what is a pulse",
+    "how to check your pulse",
+    "how many times does the heart beat per minute",
+    "what is resting heart rate",
+    "why does heart rate change",
+    "where can you feel your pulse",
+    "how to count heart beats",
+    "how do i check my pulse",
+    "normal pulse rate for adults",
+    "what is bpm"
+   ],
+   "steps": [
+    {
+     "head": "What a pulse is",
+     "text": "Your pulse is the rate your heart beats. It is also called your heart rate.",
+     "see": "whole"
+    },
+    {
+     "head": "What is normal",
+     "text": "At rest, 60 to 100 beats per minute is normal.",
+     "see": "whole"
+    },
+    {
+     "head": "How to count it",
+     "text": "Place two fingers on the inside of your wrist, below your thumb. Count the beats for 30 seconds, then double the number.",
+     "see": "whole"
+    },
+    {
+     "head": "Why it changes",
+     "text": "When you exercise, your heart speeds up to get more oxygen to your muscles. Signals from your nerves and hormones control how fast it beats.",
+     "see": "whole fast"
+    }
+   ]
+  },
+  {
+   "id": "exercise-heart",
+   "title": "Your heart during exercise",
+   "from": [
+    "https://www.nhlbi.nih.gov/health/heart/heart-beats",
+    "https://medlineplus.gov/benefitsofexercise.html",
+    "https://medlineplus.gov/howmuchexercisedoineed.html"
+   ],
+   "ask": [
+    "why does the heart beat faster when we exercise",
+    "what happens to the heart during exercise",
+    "how does exercise help the heart",
+    "is exercise good for the heart",
+    "how much exercise does the heart need",
+    "what exercise is best for the heart",
+    "why does my heart race when i run",
+    "benefits of exercise for the heart",
+    "does walking help the heart",
+    "how many minutes of exercise a week"
+   ],
+   "steps": [
+    {
+     "head": "It speeds up",
+     "text": "Your muscles need more oxygen when you exercise, so your heart beats faster to get it to them.",
+     "see": "whole fast"
+    },
+    {
+     "head": "More blood moves",
+     "text": "Signals from your nervous system and hormones tell the heart how fast and hard to beat.",
+     "see": "open:left-ventricle flow fast"
+    },
+    {
+     "head": "It gets better at it",
+     "text": "Regular exercise helps your heart and lungs work better, and lowers the risk of heart disease.",
+     "see": "whole"
+    },
+    {
+     "head": "How much",
+     "text": "Adults should get at least 150 minutes of moderate activity each week, spread over several days.",
+     "see": "whole"
+    },
+    {
+     "head": "Start slowly",
+     "text": "If you have been inactive, start slowly and add more gradually. Check with a doctor first if you have a health problem.",
+     "see": "whole"
+    }
+   ]
+  },
+  {
+   "id": "blood-pressure",
+   "title": "Blood pressure",
+   "from": [
+    "https://www.nhlbi.nih.gov/health/heart/heart-beats",
+    "https://medlineplus.gov/lab-tests/measuring-blood-pressure/"
+   ],
+   "ask": [
+    "what is blood pressure",
+    "what do the two blood pressure numbers mean",
+    "what is systolic and diastolic",
+    "what is normal blood pressure",
+    "how is blood pressure measured",
+    "what does 120 over 80 mean",
+    "why is blood pressure measured",
+    "what is the top number in blood pressure",
+    "what is the bottom number",
+    "how does a blood pressure cuff work"
+   ],
+   "steps": [
+    {
+     "head": "A push on the walls",
+     "text": "Blood pressure is the force of the blood pushing against the walls of your arteries as the heart pumps.",
+     "see": "p:ascending-aorta flow"
+    },
+    {
+     "head": "The top number",
+     "text": "Systolic pressure is when the ventricles pump blood out of the heart. The pressure is highest then.",
+     "see": "open:left-ventricle flow"
+    },
+    {
+     "head": "The bottom number",
+     "text": "Diastolic pressure is between beats, when the heart is filling with blood.",
+     "see": "open:left-atrium flow"
+    },
+    {
+     "head": "What is normal",
+     "text": "A normal reading is less than 120 for the top number and less than 80 for the bottom one.",
+     "see": "p:ascending-aorta"
+    },
+    {
+     "head": "How it is measured",
+     "text": "A cuff tightens around your arm and stops the blood flow for a short time. Then the air is let out slowly while the pressure is measured.",
+     "see": "whole"
+    }
+   ]
+  },
+  {
+   "id": "high-bp",
+   "title": "High blood pressure",
+   "from": [
+    "https://medlineplus.gov/highbloodpressure.html",
+    "https://medlineplus.gov/bloodpressuremedicines.html",
+    "https://medlineplus.gov/lab-tests/measuring-blood-pressure/"
+   ],
+   "ask": [
+    "what is high blood pressure",
+    "what is hypertension",
+    "why is high blood pressure bad",
+    "what causes high blood pressure",
+    "how to lower blood pressure",
+    "does high blood pressure have symptoms",
+    "how is hypertension treated",
+    "what does high blood pressure do to the heart",
+    "why is it called the silent killer",
+    "how can i lower my blood pressure",
+    "what reduces hypertension"
+   ],
+   "steps": [
+    {
+     "head": "Too much push",
+     "text": "High blood pressure is when blood puts too much pressure against the walls of your arteries. It is also called hypertension.",
+     "see": "p:ascending-aorta flow"
+    },
+    {
+     "head": "You usually can't feel it",
+     "text": "It usually has no symptoms. The only way to find out is to have your blood pressure checked.",
+     "see": "whole"
+    },
+    {
+     "head": "The heart works overtime",
+     "text": "When the pressure stays high, the heart has to pump harder. Over time this can lead to a heart attack, stroke or heart failure.",
+     "see": "open:left-ventricle flow"
+    },
+    {
+     "head": "What helps",
+     "text": "Being active, less salt, a healthy weight, managing stress and enough sleep. Avoid alcohol and tobacco.",
+     "see": "whole"
+    },
+    {
+     "head": "When that isn't enough",
+     "text": "A doctor may prescribe medicines. Some keep the blood vessels from narrowing, and some help the heart beat slower and with less force.",
+     "see": "p:ascending-aorta"
+    }
+   ]
+  },
+  {
+   "id": "low-bp",
+   "title": "Low blood pressure",
+   "from": [
+    "https://medlineplus.gov/lowbloodpressure.html",
+    "https://medlineplus.gov/lab-tests/measuring-blood-pressure/"
+   ],
+   "ask": [
+    "what is low blood pressure",
+    "what is hypotension",
+    "why do people feel dizzy when standing up",
+    "is low blood pressure dangerous",
+    "what causes low blood pressure",
+    "symptoms of low blood pressure",
+    "what happens if blood pressure drops",
+    "can blood pressure be too low",
+    "why does blood pressure fall",
+    "low bp reasons"
+   ],
+   "steps": [
+    {
+     "head": "Not enough push",
+     "text": "Blood pressure is the force of blood against the artery walls. Sometimes it is too low. This is called hypotension.",
+     "see": "p:ascending-aorta flow slow"
+    },
+    {
+     "head": "Normal for some people",
+     "text": "Some people have low blood pressure all the time. They have no symptoms, and it is normal for them.",
+     "see": "whole"
+    },
+    {
+     "head": "Why it can drop",
+     "text": "A medical condition or certain medicines can make it fall. Some people get symptoms when they stand up too quickly.",
+     "see": "whole"
+    },
+    {
+     "head": "When it is a problem",
+     "text": "It is a problem when it causes symptoms such as dizziness or fainting. Then a doctor should find out why.",
+     "see": "open:left-ventricle flow slow"
+    }
+   ]
+  },
+  {
+   "id": "cholesterol",
+   "title": "Cholesterol",
+   "from": [
+    "https://medlineplus.gov/cholesterol.html",
+    "https://medlineplus.gov/ldlthebadcholesterol.html",
+    "https://medlineplus.gov/hdlthegoodcholesterol.html"
+   ],
+   "ask": [
+    "what is cholesterol",
+    "what is ldl and hdl",
+    "what is good and bad cholesterol",
+    "why is high cholesterol bad",
+    "how does cholesterol affect the heart",
+    "how to lower cholesterol",
+    "what foods raise cholesterol",
+    "what causes high cholesterol",
+    "how can i lower my cholesterol",
+    "does cholesterol block arteries",
+    "does high cholesterol have symptoms"
+   ],
+   "steps": [
+    {
+     "head": "What it is",
+     "text": "Cholesterol is a waxy, fat-like substance found in all your cells. Your body needs some of it, and makes all that it needs.",
+     "see": "whole"
+    },
+    {
+     "head": "The \"bad\" kind",
+     "text": "A high LDL level leads to a buildup of plaque in your arteries.",
+     "see": "b:left-anterior-descending-artery"
+    },
+    {
+     "head": "The \"good\" kind",
+     "text": "HDL carries cholesterol back to your liver, and the liver removes it from your body.",
+     "see": "arteries cor"
+    },
+    {
+     "head": "What it can do",
+     "text": "Plaque can break open and a clot can form on it. If the clot is large enough, it blocks the blood flow.",
+     "see": "w:front_septal"
+    },
+    {
+     "head": "Lowering it",
+     "text": "Heart-healthy eating, regular activity and a healthy weight. Some people need medicines too. A blood test shows your level.",
+     "see": "whole"
+    }
+   ]
+  },
+  {
+   "id": "ecg",
+   "title": "What an ECG shows",
+   "from": [
+    "https://medlineplus.gov/lab-tests/electrocardiogram/",
+    "https://medlineplus.gov/hearthealthtests.html"
+   ],
+   "ask": [
+    "what is an ecg",
+    "what does an ecg show",
+    "how does an ecg work",
+    "what is an ekg",
+    "does an ecg hurt",
+    "why do doctors do an ecg",
+    "what happens during an ecg test",
+    "can an ecg detect a heart attack",
+    "what are the waves on an ecg",
+    "what is a holter monitor",
+    "is an ecg safe"
+   ],
+   "steps": [
+    {
+     "head": "The heart's electricity",
+     "text": "An ECG records the electrical signals the heart makes when it beats. These signals tell the four chambers to squeeze.",
+     "see": "spark:sa-node"
+    },
+    {
+     "head": "How it is done",
+     "text": "You lie still. Small sensors are stuck to your arms, legs and chest. It takes only a few minutes and is painless.",
+     "see": "whole"
+    },
+    {
+     "head": "Reading the lines",
+     "text": "The signals look like wavy lines with sharp spikes. They show how fast the heart beats and whether the rhythm is steady.",
+     "see": "spark:av-node"
+    },
+    {
+     "head": "What it can point to",
+     "text": "It may show signs of a heart attack, an arrhythmia or other heart problems. It can't diagnose a condition on its own.",
+     "see": "b:left-anterior-descending-artery"
+    },
+    {
+     "head": "If symptoms come and go",
+     "text": "A normal ECG is a snapshot. A small wearable monitor can record the heart for days or longer.",
+     "see": "whole"
+    }
+   ]
+  },
+  {
+   "id": "echo",
+   "title": "Echocardiogram",
+   "from": [
+    "https://medlineplus.gov/lab-tests/echocardiography/",
+    "https://medlineplus.gov/hearthealthtests.html"
+   ],
+   "ask": [
+    "what is an echocardiogram",
+    "what is an echo test",
+    "what does an echo show",
+    "how does a heart ultrasound work",
+    "is an echo painful",
+    "why do i need an echo",
+    "difference between ecg and echo",
+    "what is a tee test",
+    "what happens during an echocardiogram",
+    "can an echo show blocked arteries"
+   ],
+   "steps": [
+    {
+     "head": "Pictures from sound",
+     "text": "An echocardiogram uses sound waves to make moving pictures of the heart.",
+     "see": "whole"
+    },
+    {
+     "head": "How it is done",
+     "text": "You lie on a bed and gel is put on your chest. A small device is moved over it. The usual kind has no risks.",
+     "see": "whole"
+    },
+    {
+     "head": "What it shows",
+     "text": "It shows the size and shape of the heart, and how well its chambers and valves are working.",
+     "see": "open flow"
+    },
+    {
+     "head": "What doctors look for",
+     "text": "It can help find valve disease, heart failure and damage to the heart muscle.",
+     "see": "valves:mitral-anterior-leaflet"
+    }
+   ]
+  },
+  {
+   "id": "stress-test",
+   "title": "Stress test",
+   "from": [
+    "https://medlineplus.gov/lab-tests/stress-tests/",
+    "https://medlineplus.gov/hearthealthtests.html"
+   ],
+   "ask": [
+    "what is a stress test",
+    "what is a treadmill test",
+    "why do doctors make you walk on a treadmill",
+    "what happens in a stress test",
+    "is a stress test safe",
+    "what does a stress test show",
+    "what is a tmt test",
+    "what is a nuclear stress test",
+    "how long is a stress test",
+    "what does an abnormal stress test mean"
+   ],
+   "steps": [
+    {
+     "head": "Why make the heart work?",
+     "text": "Some heart problems are easier to find when the heart is working its hardest.",
+     "see": "whole fast"
+    },
+    {
+     "head": "How it is done",
+     "text": "You walk on a treadmill or pedal a bike while an ECG and your blood pressure are recorded. It gets harder slowly, for about 10 to 15 minutes.",
+     "see": "whole fast"
+    },
+    {
+     "head": "What doctors look for",
+     "text": "They check if enough blood reaches the heart muscle. It can help find coronary artery disease.",
+     "see": "b:left-anterior-descending-artery"
+    },
+    {
+     "head": "What the result means",
+     "text": "A normal result means no blood flow problems were found. If it is not normal, more tests may be needed.",
+     "see": "arteries cor"
+    },
+    {
+     "head": "Is it safe?",
+     "text": "It is usually safe, and you are closely watched. The test stops if you get chest pain or feel dizzy.",
+     "see": "whole"
+    }
+   ]
+  },
+  {
+   "id": "angiogram",
+   "title": "Angiogram and catheter",
+   "from": [
+    "https://medlineplus.gov/hearthealthtests.html",
+    "https://medlineplus.gov/angioplasty.html"
+   ],
+   "ask": [
+    "what is an angiogram",
+    "what is angiography",
+    "how do doctors see blocked arteries",
+    "what is cardiac catheterization",
+    "what is a cath lab",
+    "what is a catheter",
+    "is an angiogram painful",
+    "why is dye used in the heart",
+    "what does an angiogram show",
+    "difference between angiogram and angioplasty"
+   ],
+   "steps": [
+    {
+     "head": "Looking inside the arteries",
+     "text": "An angiogram uses dye and x-ray pictures to look at the insides of the arteries.",
+     "see": "arteries cor"
+    },
+    {
+     "head": "Getting there",
+     "text": "A long, thin, flexible tube called a catheter goes into a blood vessel in the arm, groin or neck, and is threaded to the heart.",
+     "see": "p:ascending-aorta"
+    },
+    {
+     "head": "The dye shows the way",
+     "text": "Dye goes through the tube into the blood. On the x-ray it shows where the blood flows.",
+     "see": "p:left-anterior-descending-artery cor"
+    },
+    {
+     "head": "Finding a blockage",
+     "text": "It can show whether plaque is blocking an artery and how severe the blockage is. Doctors can then plan how to treat it.",
+     "see": "b:left-anterior-descending-artery"
+    }
+   ]
+  },
+  {
+   "id": "blood-tests",
+   "title": "Blood tests for the heart",
+   "from": [
+    "https://medlineplus.gov/lab-tests/troponin-test/",
+    "https://medlineplus.gov/lab-tests/natriuretic-peptide-tests-bnp-nt-probnp/",
+    "https://medlineplus.gov/cholesterol.html"
+   ],
+   "ask": [
+    "what is troponin",
+    "what blood tests check the heart",
+    "what is a troponin test",
+    "can a blood test show a heart attack",
+    "what is bnp",
+    "what does high troponin mean",
+    "which blood test is for heart failure",
+    "how do doctors confirm a heart attack",
+    "what is a lipid test",
+    "what do heart blood tests show"
+   ],
+   "steps": [
+    {
+     "head": "Troponin: signs of damage",
+     "text": "Troponin is a protein found mostly in heart muscle cells. If the muscle is damaged, it leaks into the blood.",
+     "see": "w:front_septal"
+    },
+    {
+     "head": "Used for heart attacks",
+     "text": "Doctors use it with the symptoms and an ECG. It can take 2 to 3 hours to rise, so the test is often repeated.",
+     "see": "b:left-anterior-descending-artery"
+    },
+    {
+     "head": "BNP: a stretched heart",
+     "text": "The heart makes this protein when its walls stretch from extra pressure or fluid. It helps find heart failure.",
+     "see": "in:left-ventricle slow"
+    },
+    {
+     "head": "Cholesterol",
+     "text": "This blood test measures fats such as LDL and HDL. High cholesterol usually has no symptoms, so the test is how people find out.",
+     "see": "arteries cor"
+    }
+   ]
+  },
+  {
+   "id": "angioplasty",
+   "title": "Angioplasty and stents",
+   "from": [
+    "https://medlineplus.gov/angioplasty.html"
+   ],
+   "ask": [
+    "what is a stent",
+    "what is angioplasty",
+    "how does a stent work",
+    "how do doctors open a blocked artery",
+    "what is pci",
+    "how is a stent put in",
+    "is angioplasty safe",
+    "does a stent cure heart disease",
+    "what is balloon angioplasty",
+    "how long is recovery after a stent",
+    "why is a stent needed"
+   ],
+   "steps": [
+    {
+     "head": "The problem",
+     "text": "Plaque has narrowed or blocked a coronary artery, so the heart muscle gets too little blood.",
+     "see": "b:left-anterior-descending-artery"
+    },
+    {
+     "head": "The way in",
+     "text": "A thin tube goes in through the arm, wrist or groin. Doctors thread it to the heart using x-rays and dye.",
+     "see": "p:ascending-aorta"
+    },
+    {
+     "head": "The balloon",
+     "text": "A tiny balloon is guided inside the blockage and inflated. It pushes the plaque flat against the artery wall.",
+     "see": "z:left-anterior-descending-artery"
+    },
+    {
+     "head": "The stent",
+     "text": "Sometimes a small mesh tube called a stent is left in the artery to help keep it open.",
+     "see": "z:left-anterior-descending-artery cor"
+    },
+    {
+     "head": "Afterwards",
+     "text": "Most people can return to their usual activities after a week. It does not cure the disease, so healthy habits and medicines still matter.",
+     "see": "whole cor"
+    }
+   ]
+  },
+  {
+   "id": "bypass",
+   "title": "Bypass surgery",
+   "from": [
+    "https://medlineplus.gov/coronaryarterybypasssurgery.html",
+    "https://medlineplus.gov/heartsurgery.html"
+   ],
+   "ask": [
+    "what is bypass surgery",
+    "what is a heart bypass",
+    "what is cabg",
+    "how does bypass surgery work",
+    "why is bypass surgery done",
+    "what is a triple bypass",
+    "where do the bypass vessels come from",
+    "is bypass surgery risky",
+    "difference between bypass and stent",
+    "what is open heart surgery"
+   ],
+   "steps": [
+    {
+     "head": "The problem",
+     "text": "One or more coronary arteries are blocked or partly blocked, so the muscle needs another way to get blood.",
+     "see": "b:left-anterior-descending-artery"
+    },
+    {
+     "head": "A new road",
+     "text": "The surgeon takes a healthy blood vessel from another part of the body.",
+     "see": "arteries"
+    },
+    {
+     "head": "Around the blockage",
+     "text": "It is attached above and below the blocked part, so blood can go around it. Several blocked arteries may need more than one bypass.",
+     "see": "z:left-anterior-descending-artery cor"
+    },
+    {
+     "head": "During the operation",
+     "text": "In the traditional kind, the chest is opened and a machine keeps blood pumping through the body.",
+     "see": "whole still"
+    },
+    {
+     "head": "Afterwards",
+     "text": "Like all surgery it has risks, but many people have no symptoms for years. New blockages can still form, so healthy habits matter.",
+     "see": "whole cor"
+    }
+   ]
+  },
+  {
+   "id": "pacemaker",
+   "title": "Pacemakers and defibrillators",
+   "from": [
+    "https://medlineplus.gov/pacemakersandimplantabledefibrillators.html"
+   ],
+   "ask": [
+    "what is a pacemaker",
+    "how does a pacemaker work",
+    "what is an icd",
+    "what is a defibrillator",
+    "why do people need a pacemaker",
+    "difference between a pacemaker and an icd",
+    "where is a pacemaker placed",
+    "how is a pacemaker put in",
+    "what happens if the heart beats too slowly",
+    "does a pacemaker shock you"
+   ],
+   "steps": [
+    {
+     "head": "The problem",
+     "text": "In a serious arrhythmia, the heart beats too fast, too slow or unevenly. Most of these come from its electrical system.",
+     "see": "spark:sa-node uneven"
+    },
+    {
+     "head": "What a pacemaker does",
+     "text": "It is a small device placed in the chest or abdomen. It uses electrical pulses to prompt the heart to beat at a normal rate.",
+     "see": "spark:sa-node"
+    },
+    {
+     "head": "What an ICD does",
+     "text": "An ICD watches the rhythm. If it senses a dangerous one, it gives the heart a shock. Many new ICDs can do both jobs.",
+     "see": "spark:purkinje-fibres"
+    },
+    {
+     "head": "Getting one",
+     "text": "It needs minor surgery and usually a day or two in the hospital. Most people are back to normal activities within a few days.",
+     "see": "whole"
+    }
+   ]
+  },
+  {
+   "id": "medicines",
+   "title": "Heart medicines",
+   "from": [
+    "https://medlineplus.gov/bloodpressuremedicines.html",
+    "https://medlineplus.gov/bloodthinners.html",
+    "https://medlineplus.gov/cholesterolmedicines.html"
+   ],
+   "ask": [
+    "what do heart medicines do",
+    "what are blood thinners",
+    "what are statins",
+    "what are beta blockers",
+    "how do blood pressure medicines work",
+    "what is warfarin",
+    "what does aspirin do for the heart",
+    "what are ace inhibitors",
+    "types of heart medicines",
+    "side effects of blood thinners",
+    "how do statins work"
+   ],
+   "steps": [
+    {
+     "head": "Blood thinners",
+     "text": "They prevent clots from forming and stop clots from getting bigger. They do not break up clots you already have. Bleeding is the most common side effect.",
+     "see": "p:left-anterior-descending-artery cor"
+    },
+    {
+     "head": "Statins",
+     "text": "They reduce the cholesterol made in the liver, and help the liver remove LDL cholesterol from the blood.",
+     "see": "z:left-anterior-descending-artery cor"
+    },
+    {
+     "head": "Blood pressure medicines",
+     "text": "Some keep the blood vessels from narrowing. Beta blockers help the heart beat slower and with less force.",
+     "see": "open:left-ventricle flow slow"
+    },
+    {
+     "head": "Only with a doctor",
+     "text": "Which medicine and how much depends on the person. Nobody should start, stop or change one without asking their doctor.",
+     "see": "whole"
+    }
+   ]
+  },
+  {
+   "id": "cpr",
+   "title": "CPR and AEDs",
+   "from": [
+    "https://medlineplus.gov/cpr.html",
+    "https://medlineplus.gov/suddencardiacarrest.html"
+   ],
+   "ask": [
+    "what is cpr",
+    "how is cpr done",
+    "how do you do cpr",
+    "what is an aed",
+    "how fast should cpr be",
+    "how deep should you push in cpr",
+    "why does cpr work",
+    "what is hands only cpr",
+    "when should cpr be used",
+    "can anyone use an aed"
+   ],
+   "steps": [
+    {
+     "head": "Check and call",
+     "text": "Tap the person's shoulder and shout. If they don't respond and are not breathing normally, call your local emergency number.",
+     "see": "whole still"
+    },
+    {
+     "head": "Push hard and fast",
+     "text": "Put the heel of one hand on the center of the chest and the other hand on top. Push down about 2 inches, 100 to 120 times a minute.",
+     "see": "whole"
+    },
+    {
+     "head": "Why it works",
+     "text": "The pushes keep blood and oxygen moving to the brain and organs until help arrives.",
+     "see": "open:left-ventricle flow"
+    },
+    {
+     "head": "Use an AED",
+     "text": "As soon as one is there, turn it on and follow its voice. It only gives a shock if it finds a dangerous rhythm.",
+     "see": "spark:sa-node"
+    },
+    {
+     "head": "Learn it properly",
+     "text": "Reading this is not the same as training. Taking a course is the best way to be prepared.",
+     "see": "whole"
+    }
+   ]
+  },
+  {
+   "id": "transplant",
+   "title": "Heart transplant and surgery",
+   "from": [
+    "https://medlineplus.gov/hearttransplantation.html",
+    "https://medlineplus.gov/heartsurgery.html"
+   ],
+   "ask": [
+    "what is a heart transplant",
+    "how does a heart transplant work",
+    "who needs a heart transplant",
+    "where does a donor heart come from",
+    "can a heart be replaced",
+    "what types of heart surgery are there",
+    "what is heart surgery",
+    "risks of heart surgery",
+    "what is a heart lung machine",
+    "is a heart transplant a cure"
+   ],
+   "steps": [
+    {
+     "head": "When it is needed",
+     "text": "It is the last resort for people with heart failure, when all other treatments have failed.",
+     "see": "open:left-ventricle flow slow"
+    },
+    {
+     "head": "The donor heart",
+     "text": "The healthy heart comes from a donor who has died. It replaces the damaged one.",
+     "see": "whole"
+    },
+    {
+     "head": "During heart surgery",
+     "text": "Medicines can stop the heart while surgeons work. A heart-lung machine keeps oxygen-rich blood pumping through the body.",
+     "see": "whole still"
+    },
+    {
+     "head": "Other heart surgery",
+     "text": "Surgeons can also bypass a blocked artery, repair or replace a valve, or place a pacemaker.",
+     "see": "valves:aortic-cusp-a"
+    },
+    {
+     "head": "The risks",
+     "text": "Like all surgery it has risks, such as bleeding, infection and an uneven heartbeat.",
+     "see": "whole"
+    }
+   ]
+  },
+  {
+   "id": "rehab",
+   "title": "Recovering with cardiac rehab",
+   "from": [
+    "https://medlineplus.gov/cardiacrehabilitation.html",
+    "https://medlineplus.gov/heartattack.html"
+   ],
+   "ask": [
+    "what is cardiac rehabilitation",
+    "what is cardiac rehab",
+    "how do people recover after heart surgery",
+    "can you live normally after a heart attack",
+    "what happens in cardiac rehab",
+    "who needs cardiac rehab",
+    "exercise after a heart attack",
+    "how to recover from heart surgery",
+    "is rehab useful for heart patients",
+    "help after a heart attack"
+   ],
+   "steps": [
+    {
+     "head": "What it is",
+     "text": "Cardiac rehabilitation is a medically supervised program for people with heart problems.",
+     "see": "whole"
+    },
+    {
+     "head": "Who it helps",
+     "text": "People who have had a heart attack, angioplasty, bypass surgery, a valve repair or a transplant, or who have heart failure.",
+     "see": "p:left-anterior-descending-artery cor"
+    },
+    {
+     "head": "What happens",
+     "text": "A team of specialists makes a plan for each person. It can include exercise training, learning about heart health and support with stress.",
+     "see": "whole fast"
+    },
+    {
+     "head": "The goal",
+     "text": "To return to an active life, and to lower the risk of more heart problems.",
+     "see": "whole"
+    }
+   ]
+  },
+  {
+   "id": "prevention",
+   "title": "Keeping the heart healthy",
+   "from": [
+    "https://medlineplus.gov/howtopreventheartdisease.html",
+    "https://medlineplus.gov/heartattack.html",
+    "https://medlineplus.gov/coronaryarterydisease.html"
+   ],
+   "ask": [
+    "how to prevent heart disease",
+    "how to prevent a heart attack",
+    "how to keep the heart healthy",
+    "how can i keep my heart healthy",
+    "what can i do to prevent a heart attack",
+    "how do i prevent heart disease",
+    "ways to protect the heart",
+    "tips for a healthy heart",
+    "how to have a strong heart",
+    "what lowers the risk of heart disease",
+    "how to avoid heart problems"
+   ],
+   "steps": [
+    {
+     "head": "Protect the arteries",
+     "text": "Most heart attacks start with plaque in the coronary arteries. Healthy habits help keep that from building up.",
+     "see": "arteries cor"
+    },
+    {
+     "head": "Know the numbers",
+     "text": "High blood pressure, high cholesterol and diabetes raise the risk. Regular checks find them, and they can be managed.",
+     "see": "p:ascending-aorta"
+    },
+    {
+     "head": "Move and eat well",
+     "text": "Stay active, choose heart-healthy food and keep a healthy weight.",
+     "see": "whole fast"
+    },
+    {
+     "head": "Don't smoke, limit alcohol",
+     "text": "Smoking and too much alcohol can both raise your blood pressure.",
+     "see": "z:left-anterior-descending-artery"
+    },
+    {
+     "head": "Rest and stress",
+     "text": "Get enough good sleep and find healthy ways to manage stress.",
+     "see": "whole"
+    }
+   ]
+  },
+  {
+   "id": "risk-factors",
+   "title": "What raises the risk of heart disease",
+   "from": [
+    "https://medlineplus.gov/howtopreventheartdisease.html",
+    "https://medlineplus.gov/coronaryarterydisease.html",
+    "https://medlineplus.gov/heartattack.html"
+   ],
+   "ask": [
+    "what are the risk factors for heart disease",
+    "who is at risk of heart disease",
+    "who gets heart attacks",
+    "is heart disease genetic",
+    "does family history matter for heart disease",
+    "at what age does heart disease risk go up",
+    "can young people have heart attacks",
+    "are men more at risk of heart disease",
+    "what increases the risk of a heart attack",
+    "does being overweight affect the heart"
+   ],
+   "steps": [
+    {
+     "head": "Things you can't change",
+     "text": "Age, sex and family history. The risk is higher for men from age 45 and for women from age 55.",
+     "see": "whole"
+    },
+    {
+     "head": "Things in the blood",
+     "text": "High cholesterol, high blood pressure and diabetes help plaque build up in the arteries.",
+     "see": "b:left-anterior-descending-artery"
+    },
+    {
+     "head": "Things people do",
+     "text": "Smoking, not being active, being overweight and too much stress all raise the risk.",
+     "see": "whole fast"
+    },
+    {
+     "head": "Why it matters",
+     "text": "Many of these can be changed. Changing them gradually, one at a time, lowers the risk. A doctor can work out someone's own risk.",
+     "see": "arteries cor"
+    }
+   ]
+  },
+  {
+   "id": "smoking",
+   "title": "Smoking and the heart",
+   "from": [
+    "https://medlineplus.gov/smoking.html",
+    "https://medlineplus.gov/ecigarettes.html",
+    "https://medlineplus.gov/howtopreventheartdisease.html"
+   ],
+   "ask": [
+    "how does smoking affect the heart",
+    "why is smoking bad for the heart",
+    "does vaping harm the heart",
+    "what does nicotine do to the heart",
+    "does quitting smoking help the heart",
+    "is passive smoking bad for the heart",
+    "can smoking cause a heart attack",
+    "are e cigarettes safe for the heart",
+    "what happens when you stop smoking",
+    "how do cigarettes damage arteries"
+   ],
+   "steps": [
+    {
+     "head": "It harms the vessels",
+     "text": "Smoking can damage your blood vessels and make them thicker and narrower.",
+     "see": "b:left-anterior-descending-artery"
+    },
+    {
+     "head": "The heart works harder",
+     "text": "The heart beats faster and the blood pressure goes up.",
+     "see": "open:left-ventricle flow fast"
+    },
+    {
+     "head": "More clots",
+     "text": "Smoking also raises the risk of blood clots and stroke. Breathing in other people's smoke can cause heart disease too.",
+     "see": "b:left-anterior-descending-artery"
+    },
+    {
+     "head": "What about vaping?",
+     "text": "Most e-cigarettes contain nicotine, which is highly addictive. Researchers still have a lot to learn about their effects.",
+     "see": "whole fast"
+    },
+    {
+     "head": "Quitting helps",
+     "text": "Heart rate and blood pressure go down and circulation gets better. The earlier someone quits, the greater the benefit.",
+     "see": "whole cor"
+    }
+   ]
+  },
+  {
+   "id": "diet",
+   "title": "Food for a healthy heart",
+   "from": [
+    "https://medlineplus.gov/dasheatingplan.html",
+    "https://medlineplus.gov/howtopreventheartdisease.html",
+    "https://medlineplus.gov/cholesterol.html"
+   ],
+   "ask": [
+    "what foods are good for the heart",
+    "what is a heart healthy diet",
+    "what is the dash diet",
+    "what should heart patients eat",
+    "is salt bad for the heart",
+    "what foods are bad for the heart",
+    "does sugar harm the heart",
+    "what fats are bad for the heart",
+    "best diet for the heart",
+    "what should i eat for a healthy heart",
+    "are eggs bad for the heart"
+   ],
+   "steps": [
+    {
+     "head": "Why food matters",
+     "text": "Saturated fat can raise cholesterol, and too much salt can raise blood pressure. Both make heart disease more likely.",
+     "see": "b:left-anterior-descending-artery"
+    },
+    {
+     "head": "Eat more of these",
+     "text": "Vegetables, fruits and whole grains, with fish, beans, nuts and low-fat dairy.",
+     "see": "arteries cor"
+    },
+    {
+     "head": "Eat less of these",
+     "text": "Fatty meats, full-fat dairy, coconut and palm oils, sweets and sugary drinks.",
+     "see": "whole"
+    },
+    {
+     "head": "A plan that was tested",
+     "text": "The DASH eating plan lowers high blood pressure and improves cholesterol. Someone with a health condition should ask their doctor what suits them.",
+     "see": "p:ascending-aorta flow"
+    }
+   ]
+  },
+  {
+   "id": "diabetes",
+   "title": "Diabetes and the heart",
+   "from": [
+    "https://medlineplus.gov/diabeticheartdisease.html"
+   ],
+   "ask": [
+    "how does diabetes affect the heart",
+    "why does diabetes cause heart disease",
+    "is high blood sugar bad for the heart",
+    "link between diabetes and heart disease",
+    "what is diabetic heart disease",
+    "can diabetes cause a heart attack",
+    "how does sugar damage the heart",
+    "why are diabetics at risk of heart attacks",
+    "how do people with diabetes protect their heart",
+    "diabetes and heart failure"
+   ],
+   "steps": [
+    {
+     "head": "Too much sugar in the blood",
+     "text": "In diabetes, the blood glucose, or blood sugar, is too high.",
+     "see": "whole cor"
+    },
+    {
+     "head": "It damages the vessels",
+     "text": "Over time high blood sugar can damage the blood vessels and nerves in the heart.",
+     "see": "z:left-anterior-descending-artery"
+    },
+    {
+     "head": "What can follow",
+     "text": "This makes coronary artery disease, heart failure and heart muscle disease more likely, sometimes at a younger age.",
+     "see": "b:left-anterior-descending-artery"
+    },
+    {
+     "head": "Protecting the heart",
+     "text": "Control the blood sugar, manage blood pressure and cholesterol, take prescribed medicines and keep heart-healthy habits.",
+     "see": "arteries cor"
+    }
+   ]
+  },
+  {
+   "id": "stress-sleep",
+   "title": "Stress, sleep and the heart",
+   "from": [
+    "https://medlineplus.gov/howtopreventheartdisease.html",
+    "https://medlineplus.gov/sleepapnea.html"
+   ],
+   "ask": [
+    "how does stress affect the heart",
+    "can stress cause a heart attack",
+    "does lack of sleep affect the heart",
+    "how does sleep affect the heart",
+    "what is sleep apnea",
+    "is anxiety bad for the heart",
+    "can anger hurt the heart",
+    "why does the heart race when scared",
+    "how many hours of sleep for heart health",
+    "does stress raise blood pressure"
+   ],
+   "steps": [
+    {
+     "head": "Stress",
+     "text": "Stress can raise your blood pressure. Extreme stress can be a trigger for a heart attack.",
+     "see": "open:left-ventricle flow fast"
+    },
+    {
+     "head": "What people do when stressed",
+     "text": "Overeating, heavy drinking and smoking are common ways of coping, and they are bad for the heart.",
+     "see": "b:left-anterior-descending-artery"
+    },
+    {
+     "head": "Sleep",
+     "text": "Adults should try to get 7 to 9 hours a night. Too little sleep raises the risk of high blood pressure, obesity and diabetes.",
+     "see": "whole slow"
+    },
+    {
+     "head": "Sleep apnea",
+     "text": "Breathing stops for short times during sleep. It raises the risk of heart problems, and it can be treated.",
+     "see": "whole"
+    },
+    {
+     "head": "What helps",
+     "text": "Exercise, relaxing, a regular sleep schedule and talking to someone.",
+     "see": "whole"
+    }
+   ]
+  },
+  {
+   "id": "women",
+   "title": "Heart disease in women",
+   "from": [
+    "https://medlineplus.gov/heartdiseaseinwomen.html"
+   ],
+   "ask": [
+    "is heart disease different in women",
+    "heart disease in women",
+    "do women get heart attacks",
+    "why are women diagnosed later with heart disease",
+    "how does menopause affect the heart",
+    "what is silent heart disease",
+    "are heart attack signs different in women",
+    "why do women have different symptoms",
+    "what is microvascular disease",
+    "broken heart syndrome"
+   ],
+   "steps": [
+    {
+     "head": "Just as important",
+     "text": "In the United States, heart disease is the number one cause of death in women.",
+     "see": "whole"
+    },
+    {
+     "head": "Often missed",
+     "text": "Women are more likely than men to have \"silent\" heart disease, with no symptoms. It may be found later.",
+     "see": "b:left-anterior-descending-artery"
+    },
+    {
+     "head": "Small arteries too",
+     "text": "Women more often have disease in the heart's tiny arteries, not only the large ones.",
+     "see": "arteries cor"
+    },
+    {
+     "head": "After menopause",
+     "text": "The body makes less estrogen, which helps protect against heart disease. The risk goes up after a woman's periods stop.",
+     "see": "whole"
+    },
+    {
+     "head": "Signs can differ",
+     "text": "Pain in the neck, jaw, back or upper belly, nausea, or unusual tiredness. Sudden signs need emergency help.",
+     "see": "w:front_septal"
+    }
+   ]
+  }
+ ]
+}

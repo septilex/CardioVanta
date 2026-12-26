@@ -1,0 +1,814 @@
+[
+{
+"ask": "wat exactly happens when someone gets a heart attack",
+"lesson": "heart-attack"
+},
+{
+"ask": "how come the heart suddenly gets blocked and dies",
+"lesson": "heart-attack"
+},
+{
+"ask": "explain myocardial infarction in simple words",
+"lesson": "heart-attack"
+},
+{
+"ask": "how can i tell if someone is about to get a heart attack",
+"lesson": "heart-attack-signs"
+},
+{
+"ask": "does your jaw hurt when you get a heart attack",
+"lesson": "heart-attack-signs"
+},
+{
+"ask": "list the symptoms before a heart attack",
+"lesson": "heart-attack-signs"
+},
+{
+"ask": "what will the doctors do after someone gets a heart attack",
+"lesson": "heart-attack-treatment"
+},
+{
+"ask": "how do they fix a heart attack",
+"lesson": "heart-attack-treatment"
+},
+{
+"ask": "which treatment is given to heart attack patients",
+"lesson": "heart-attack-treatment"
+},
+{
+"ask": "tell me about cad",
+"lesson": "cad"
+},
+{
+"ask": "what does it mean when heart arteries are narrowed",
+"lesson": "cad"
+},
+{
+"ask": "what is the most common heart disease",
+"lesson": "cad"
+},
+{
+"ask": "how does fat get stuck in the arteries",
+"lesson": "plaque"
+},
+{
+"ask": "why do our arteries get clogged",
+"lesson": "plaque"
+},
+{
+"ask": "what is atherosclerosis in simple words",
+"lesson": "plaque"
+},
+{
+"ask": "my teacher said angina, what does that mean",
+"lesson": "angina"
+},
+{
+"ask": "is angina the same thing as a heart attack",
+"lesson": "angina"
+},
+{
+"ask": "why do some people get chest tightness when they climb stairs",
+"lesson": "angina"
+},
+{
+"ask": "what else can cause chest pain besides the heart",
+"lesson": "chest-pain"
+},
+{
+"ask": "does chest pain always mean heart attack",
+"lesson": "chest-pain"
+},
+{
+"ask": "could gas or acidity give chest pain",
+"lesson": "chest-pain"
+},
+{
+"ask": "does heart failure mean you are dead",
+"lesson": "heart-failure"
+},
+{
+"ask": "why do feet get swollen with heart failure",
+"lesson": "heart-failure"
+},
+{
+"ask": "what happens when the heart becomes weak",
+"lesson": "heart-failure"
+},
+{
+"ask": "why does it feel like the heart missed a beat",
+"lesson": "arrhythmia"
+},
+{
+"ask": "what does it mean if the heartbeat is not regular",
+"lesson": "arrhythmia"
+},
+{
+"ask": "what is it called when the heart beats too fast",
+"lesson": "arrhythmia"
+},
+{
+"ask": "explain afib to me like im five",
+"lesson": "afib"
+},
+{
+"ask": "what is wrong in atrial fibrillation",
+"lesson": "afib"
+},
+{
+"ask": "why do people with afib take blood thinners",
+"lesson": "afib"
+},
+{
+"ask": "what is the difference between a heart attack and a cardiac arrest",
+"lesson": "cardiac-arrest"
+},
+{
+"ask": "why would a heart just stop beating",
+"lesson": "cardiac-arrest"
+},
+{
+"ask": "what happens in sudden cardiac arrest",
+"lesson": "cardiac-arrest"
+},
+{
+"ask": "is stroke related to the heart",
+"lesson": "stroke"
+},
+{
+"ask": "how is stroke different from heart attack",
+"lesson": "stroke"
+},
+{
+"ask": "what are the warning signs of stroke",
+"lesson": "stroke"
+},
+{
+"ask": "what does it mean if a valve is leaking",
+"lesson": "valve-disease"
+},
+{
+"ask": "what is a murmur",
+"lesson": "valve-disease"
+},
+{
+"ask": "can doctors repair a bad heart valve",
+"lesson": "valve-disease"
+},
+{
+"ask": "what does an enlarged heart mean",
+"lesson": "cardiomyopathy"
+},
+{
+"ask": "why does heart muscle become thick",
+"lesson": "cardiomyopathy"
+},
+{
+"ask": "explain cardiomyopathy",
+"lesson": "cardiomyopathy"
+},
+{
+"ask": "why do some babies have a hole in their heart",
+"lesson": "born-with"
+},
+{
+"ask": "are some people born with heart problems",
+"lesson": "born-with"
+},
+{
+"ask": "what is chd in babies",
+"lesson": "born-with"
+},
+{
+"ask": "can you get an infection in your heart",
+"lesson": "endocarditis"
+},
+{
+"ask": "how does dental work cause heart infection",
+"lesson": "endocarditis"
+},
+{
+"ask": "what is endocarditis in simple words",
+"lesson": "endocarditis"
+},
+{
+"ask": "what is the bag around the heart called",
+"lesson": "pericarditis"
+},
+{
+"ask": "what happens if water collects around the heart",
+"lesson": "pericarditis"
+},
+{
+"ask": "explain pericarditis",
+"lesson": "pericarditis"
+},
+{
+"ask": "what happens when the aorta bulges",
+"lesson": "aneurysm"
+},
+{
+"ask": "can an aneurysm burst",
+"lesson": "aneurysm"
+},
+{
+"ask": "what is aortic aneurysm in simple words",
+"lesson": "aneurysm"
+},
+{
+"ask": "how can a clot in the leg reach the lungs",
+"lesson": "clots"
+},
+{
+"ask": "why does blood clot inside the body",
+"lesson": "clots"
+},
+{
+"ask": "what is deep vein thrombosis",
+"lesson": "clots"
+},
+{
+"ask": "what is the main function of the heart",
+"lesson": "what-heart-does"
+},
+{
+"ask": "whats the size of the human heart",
+"lesson": "what-heart-does"
+},
+{
+"ask": "explain the heart to a kid",
+"lesson": "what-heart-does"
+},
+{
+"ask": "can you show me how blood goes around the heart",
+"lesson": "blood-flow"
+},
+{
+"ask": "what path does blood take in the heart",
+"lesson": "blood-flow"
+},
+{
+"ask": "how does the blood move from the heart to the lungs and back",
+"lesson": "blood-flow"
+},
+{
+"ask": "who tells the heart to beat",
+"lesson": "heartbeat"
+},
+{
+"ask": "how is a heartbeat made",
+"lesson": "heartbeat"
+},
+{
+"ask": "explain the electrical signals of the heart",
+"lesson": "heartbeat"
+},
+{
+"ask": "why does the heart go lub dub",
+"lesson": "heart-sounds"
+},
+{
+"ask": "what is the doctor listening to with the stethoscope",
+"lesson": "heart-sounds"
+},
+{
+"ask": "what makes the thumping sound of the heart",
+"lesson": "heart-sounds"
+},
+{
+"ask": "how many rooms are inside the heart",
+"lesson": "chambers"
+},
+{
+"ask": "what is the difference between an atrium and a ventricle",
+"lesson": "chambers"
+},
+{
+"ask": "show me the four chambers",
+"lesson": "chambers"
+},
+{
+"ask": "what are the four valves called",
+"lesson": "valves"
+},
+{
+"ask": "what is the job of the heart valves",
+"lesson": "valves"
+},
+{
+"ask": "what does the mitral valve do",
+"lesson": "valves"
+},
+{
+"ask": "how does the heart feed itself",
+"lesson": "coronary"
+},
+{
+"ask": "what are the arteries on the heart called",
+"lesson": "coronary"
+},
+{
+"ask": "which artery is the widow maker",
+"lesson": "coronary"
+},
+{
+"ask": "how many beats per minute is normal",
+"lesson": "pulse"
+},
+{
+"ask": "how do you check someones pulse",
+"lesson": "pulse"
+},
+{
+"ask": "what should a resting heart rate be",
+"lesson": "pulse"
+},
+{
+"ask": "why does my heart pump faster when im running",
+"lesson": "exercise-heart"
+},
+{
+"ask": "is running good for your heart",
+"lesson": "exercise-heart"
+},
+{
+"ask": "how much should i exercise for a healthy heart",
+"lesson": "exercise-heart"
+},
+{
+"ask": "what does 120/80 mean",
+"lesson": "blood-pressure"
+},
+{
+"ask": "what are the two numbers in blood pressure",
+"lesson": "blood-pressure"
+},
+{
+"ask": "how do they measure blood pressure",
+"lesson": "blood-pressure"
+},
+{
+"ask": "why is hypertension dangerous",
+"lesson": "high-bp"
+},
+{
+"ask": "how do i bring down high blood pressure",
+"lesson": "high-bp"
+},
+{
+"ask": "what does high bp do to your heart",
+"lesson": "high-bp"
+},
+{
+"ask": "what happens when bp is too low",
+"lesson": "low-bp"
+},
+{
+"ask": "why do i get dizzy when i stand up",
+"lesson": "low-bp"
+},
+{
+"ask": "what is hypotension in simple words",
+"lesson": "low-bp"
+},
+{
+"ask": "what is the difference between good and bad cholesterol",
+"lesson": "cholesterol"
+},
+{
+"ask": "how do i reduce my cholesterol",
+"lesson": "cholesterol"
+},
+{
+"ask": "is cholesterol always bad",
+"lesson": "cholesterol"
+},
+{
+"ask": "what is the use of an ecg",
+"lesson": "ecg"
+},
+{
+"ask": "how do they take an ecg",
+"lesson": "ecg"
+},
+{
+"ask": "what do the lines on an ecg mean",
+"lesson": "ecg"
+},
+{
+"ask": "what do they see in an echo test",
+"lesson": "echo"
+},
+{
+"ask": "is an echocardiogram the same as an ultrasound",
+"lesson": "echo"
+},
+{
+"ask": "how is an echo done",
+"lesson": "echo"
+},
+{
+"ask": "why do they make heart patients run on a treadmill",
+"lesson": "stress-test"
+},
+{
+"ask": "what happens during a tmt",
+"lesson": "stress-test"
+},
+{
+"ask": "what is an exercise stress test for",
+"lesson": "stress-test"
+},
+{
+"ask": "how do doctors find a blocked artery",
+"lesson": "angiogram"
+},
+{
+"ask": "what is the dye test for the heart",
+"lesson": "angiogram"
+},
+{
+"ask": "what is done in a cath lab",
+"lesson": "angiogram"
+},
+{
+"ask": "which blood test shows a heart attack",
+"lesson": "blood-tests"
+},
+{
+"ask": "why do they check troponin",
+"lesson": "blood-tests"
+},
+{
+"ask": "what is a bnp test",
+"lesson": "blood-tests"
+},
+{
+"ask": "what is the balloon treatment for the heart",
+"lesson": "angioplasty"
+},
+{
+"ask": "how does putting a stent help",
+"lesson": "angioplasty"
+},
+{
+"ask": "what is a stent made for",
+"lesson": "angioplasty"
+},
+{
+"ask": "how do surgeons bypass a blocked artery",
+"lesson": "bypass"
+},
+{
+"ask": "what is open heart bypass surgery",
+"lesson": "bypass"
+},
+{
+"ask": "why would someone need a bypass",
+"lesson": "bypass"
+},
+{
+"ask": "why would someone need a pacemaker",
+"lesson": "pacemaker"
+},
+{
+"ask": "what does a pacemaker do",
+"lesson": "pacemaker"
+},
+{
+"ask": "how is an icd different from a pacemaker",
+"lesson": "pacemaker"
+},
+{
+"ask": "what do statins do",
+"lesson": "medicines"
+},
+{
+"ask": "how do blood thinners work",
+"lesson": "medicines"
+},
+{
+"ask": "what is the use of beta blockers",
+"lesson": "medicines"
+},
+{
+"ask": "what are the steps of cpr",
+"lesson": "cpr"
+},
+{
+"ask": "how do you do chest compressions",
+"lesson": "cpr"
+},
+{
+"ask": "when do you use an aed machine",
+"lesson": "cpr"
+},
+{
+"ask": "can you replace a heart with another one",
+"lesson": "transplant"
+},
+{
+"ask": "how does heart transplant surgery work",
+"lesson": "transplant"
+},
+{
+"ask": "when does someone need a new heart",
+"lesson": "transplant"
+},
+{
+"ask": "what happens after heart surgery to get better",
+"lesson": "rehab"
+},
+{
+"ask": "is there a program for people recovering from a heart attack",
+"lesson": "rehab"
+},
+{
+"ask": "what is cardiac rehabilitation in simple words",
+"lesson": "rehab"
+},
+{
+"ask": "how do we keep our heart healthy",
+"lesson": "prevention"
+},
+{
+"ask": "what can people do to avoid heart disease",
+"lesson": "prevention"
+},
+{
+"ask": "give me tips for a healthy heart",
+"lesson": "prevention"
+},
+{
+"ask": "who is more likely to get heart disease",
+"lesson": "risk-factors"
+},
+{
+"ask": "can heart disease run in families",
+"lesson": "risk-factors"
+},
+{
+"ask": "what makes someone likely to get a heart attack",
+"lesson": "risk-factors"
+},
+{
+"ask": "what do cigarettes do to your heart",
+"lesson": "smoking"
+},
+{
+"ask": "is vaping bad for your heart",
+"lesson": "smoking"
+},
+{
+"ask": "why should heart patients stop smoking",
+"lesson": "smoking"
+},
+{
+"ask": "which foods are healthy for the heart",
+"lesson": "diet"
+},
+{
+"ask": "is too much salt bad for your heart",
+"lesson": "diet"
+},
+{
+"ask": "what should people eat to protect their heart",
+"lesson": "diet"
+},
+{
+"ask": "how does high sugar damage the heart",
+"lesson": "diabetes"
+},
+{
+"ask": "do diabetics get more heart attacks",
+"lesson": "diabetes"
+},
+{
+"ask": "what is the connection between diabetes and the heart",
+"lesson": "diabetes"
+},
+{
+"ask": "can too much stress hurt your heart",
+"lesson": "stress-sleep"
+},
+{
+"ask": "does sleeping less harm the heart",
+"lesson": "stress-sleep"
+},
+{
+"ask": "can tension give a heart attack",
+"lesson": "stress-sleep"
+},
+{
+"ask": "do women have different heart attack symptoms",
+"lesson": "women"
+},
+{
+"ask": "why is heart disease missed in women",
+"lesson": "women"
+},
+{
+"ask": "does menopause change heart risk",
+"lesson": "women"
+},
+{
+"ask": "how old is cardiovanta",
+"lesson": null
+},
+{
+"ask": "who won the cricket match",
+"lesson": null
+},
+{
+"ask": "what is the capital of france",
+"lesson": null
+},
+{
+"ask": "how do lungs work",
+"lesson": null
+},
+{
+"ask": "what is cancer",
+"lesson": null
+},
+{
+"ask": "how do kidneys clean blood",
+"lesson": null
+},
+{
+"ask": "what is the weather today",
+"lesson": null
+},
+{
+"ask": "write me a poem about love",
+"lesson": null
+},
+{
+"ask": "who built this website",
+"lesson": null
+},
+{
+"ask": "how accurate is the ecg model",
+"lesson": null
+},
+{
+"ask": "what is xgboost",
+"lesson": null
+},
+{
+"ask": "what are the 13 inputs",
+"lesson": null
+},
+{
+"ask": "is my data saved",
+"lesson": null
+},
+{
+"ask": "what is a q wave",
+"lesson": null
+},
+{
+"ask": "what is st elevation",
+"lesson": null
+},
+{
+"ask": "what is st depression",
+"lesson": null
+},
+{
+"ask": "what does thallium scan show",
+"lesson": null
+},
+{
+"ask": "what is kawasaki disease",
+"lesson": null
+},
+{
+"ask": "what is anemia",
+"lesson": null
+},
+{
+"ask": "what is hemophilia",
+"lesson": null
+},
+{
+"ask": "what causes asthma",
+"lesson": null
+},
+{
+"ask": "what is pulmonary hypertension",
+"lesson": null
+},
+{
+"ask": "what is sickle cell disease",
+"lesson": null
+},
+{
+"ask": "what is raynaud disease",
+"lesson": null
+},
+{
+"ask": "what is a brain aneurysm",
+"lesson": null
+},
+{
+"ask": "what are varicose veins",
+"lesson": null
+},
+{
+"ask": "what is an a1c test",
+"lesson": null
+},
+{
+"ask": "how does the liver work",
+"lesson": null
+},
+{
+"ask": "can heart patients travel by plane",
+"lesson": null
+},
+{
+"ask": "do animals have hearts like ours",
+"lesson": null
+},
+{
+"ask": "who invented the ecg machine",
+"lesson": null
+},
+{
+"ask": "who did the first heart transplant",
+"lesson": null
+},
+{
+"ask": "how many hearts does an octopus have",
+"lesson": null
+},
+{
+"ask": "what is lymphedema",
+"lesson": null
+},
+{
+"ask": "what is vasculitis",
+"lesson": null
+},
+{
+"ask": "how to fix a broken phone",
+"lesson": null
+},
+{
+"ask": "how do i lose belly fat",
+"lesson": null
+},
+{
+"ask": "what is a c reactive protein test",
+"lesson": null
+},
+{
+"ask": "what is potassium blood test",
+"lesson": null
+},
+{
+"ask": "what is peripheral arterial disease",
+"lesson": null
+},
+{
+"ask": "can heart patients have sex",
+"lesson": null
+},
+{
+"ask": "how long can a person live with heart failure",
+"lesson": null
+},
+{
+"ask": "does covid affect the heart",
+"lesson": null
+},
+{
+"ask": "can pregnancy affect the heart",
+"lesson": null
+},
+{
+"ask": "how much does bypass surgery cost",
+"lesson": null
+},
+{
+"ask": "is coffee bad for the heart",
+"lesson": null
+},
+{
+"ask": "what is the ptb-xl dataset",
+"lesson": null
+},
+{
+"ask": "what are your sources",
+"lesson": null
+},
+{
+"ask": "what is a thyroid test",
+"lesson": null
+},
+{
+"ask": "what is metabolic syndrome",
+"lesson": null
+}
+]

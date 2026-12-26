@@ -57,8 +57,8 @@ const PARTS: [string, string][] = [
   ["mitral valve", "mitral-anterior-leaflet"],
   ["bicuspid valve", "mitral-anterior-leaflet"],
   ["tricuspid valve", "tricuspid-anterior-leaflet"],
-  ["aortic valve", "aortic-cusp-left"],
-  ["pulmonary valve", "pulmonary-cusp-left"],
+  ["aortic valve", "aortic-cusp-a"],
+  ["pulmonary valve", "pulmonary-cusp-a"],
   ["sinoatrial node", "sa-node"],
   ["sa node", "sa-node"],
   ["pacemaker", "sa-node"],
@@ -106,7 +106,8 @@ function valueOf(field: FeatureId, q: string): number | null {
   return number ? Number(number[0]) : null;
 }
 
-function partIn(q: string, structures: readonly Named[]): string | null {
+/** The structure a lower-case sentence names, longest name first. */
+export function partIn(q: string, structures: readonly Named[]): string | null {
   const names: [string, string][] = [...PARTS, ...structures.map((s): [string, string] => [s.name.toLowerCase().replace(/\s*\(.*\)$/, ""), s.id])];
   const found = names.filter(([name]) => new RegExp(`\\b${name.replace(/[^a-z0-9 -]/g, "")}\\b`).test(q)).sort((a, b) => b[0].length - a[0].length);
   return found[0]?.[1] ?? null;
@@ -118,6 +119,8 @@ function commandIn(q: string, structures: readonly Named[]): Command | null {
   const stop = /^(stop|pause|freeze|hide|halt|end|turn off|switch off)\b/.test(q) || /^(turn|switch)\b.*\boff\b/.test(q);
 
   if (/^(reset|zoom (back )?out|go back|back to)\b/.test(q) || (show && /\bwhole heart\b/.test(q))) return { do: "reset" };
+  // "Open the heart" means the 3D one: opened, with the blood moving through it.
+  if (/^(open|open up|cut open|look inside|go inside|show me inside)( up)?( the| this| your| a)?( 3d)? heart$/.test(q)) return { do: "flow", on: true };
   if (/\bblood ?flow\b|\bthe flow\b/.test(q) && (start || stop)) return { do: "flow", on: !stop };
   if (/\b(heart ?beat|beat|beating|heart)\b/.test(q) && stop) return { do: "beat", on: false };
   if (/\b(heart ?beat|beat|beating)\b/.test(q) && start) return { do: "beat", on: true };

@@ -1,4 +1,4 @@
-/* The assistant's ask box: in the helper's panel, and on the chat page (.hcp). Both set the --ha- tokens and .hc-scope. */
+/* The assistant's ask box: in the helper's panel, and on the chat page (chat-page.css). Both set the --ha- tokens and .hc-scope. */
 .hc {
   margin-bottom: 16px;
 }
@@ -133,6 +133,11 @@
   font-size: 0.8125rem;
   font-weight: 600;
 }
+.hc-steps {
+  display: grid;
+  gap: 8px;
+  padding-left: 20px;
+}
 .hc-more summary {
   min-height: 32px;
   padding: 5px 0;
@@ -152,105 +157,4 @@
 }
 .hc-quote > * + * {
   margin-top: 6px;
-}
-
-/* ─── The chat page ─── */
-.hcp {
-  --ha-ink-2: var(--cv-ink-2);
-  --ha-wine: var(--cv-burgundy);
-  --ha-tint: var(--cv-burgundy-tint);
-  --ha-line: var(--cv-line-strong);
-
-  display: flex;
-  flex-direction: column;
-  height: calc(100dvh - 3.75rem);
-  min-height: 420px;
-  padding: 0 var(--cv-page-x);
-  line-height: 1.6;
-}
-.hcp button {
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-.hcp .hc {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  width: 100%;
-  max-width: 46rem;
-  min-height: 0;
-  margin: 0 auto;
-}
-.hcp .hc-log {
-  max-height: none;
-  align-content: start;
-  gap: 22px;
-}
-.hcp .hc-log:not(:empty) {
-  flex: 1;
-  margin: 0;
-  padding: 24px 4px;
-}
-.hcp .hc-message[data-from="visitor"] {
-  background: #fff;
-  border: 1px solid var(--ha-line);
-}
-.hcp .hc-intro {
-  margin: auto 0;
-  padding: 24px 0;
-  overflow-y: auto;
-  text-align: center;
-}
-.hcp .hc-intro img {
-  display: block;
-  width: 104px;
-  height: auto;
-  margin: 0 auto 14px;
-}
-.hcp .hc-intro h1 {
-  max-width: none;
-  margin: 0 0 8px;
-  font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.125rem);
-  transform: none;
-}
-.hcp .hc-intro p {
-  max-width: 34rem;
-  margin: 0 auto;
-  color: var(--ha-ink-2);
-}
-.hcp .hc-ideas {
-  justify-content: center;
-  gap: 8px;
-  margin-top: 22px;
-}
-.hcp .hc-ideas button {
-  min-height: 44px;
-  padding: 8px 16px;
-  border-radius: 22px;
-  background: #fff;
-  font-size: 0.875rem;
-}
-.hcp form {
-  padding: 10px 0 6px;
-}
-.hcp .hc input {
-  height: 52px;
-  padding: 0 18px;
-  border-radius: 14px;
-}
-.hcp .hc input::placeholder {
-  font-size: 1rem;
-}
-.hcp .hc form button {
-  width: 52px;
-  height: 52px;
-  border-radius: 14px;
-}
-.hcp-note {
-  margin: 0 auto;
-  padding: 0 0 12px;
-  color: var(--ha-ink-2);
-  font-size: 0.8125rem;
-  text-align: center;
 }

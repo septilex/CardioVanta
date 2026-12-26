@@ -63,8 +63,8 @@ const inputs = (): Passage[] =>
 const VALVES: [id: string, title: string][] = [
   ["mitral-anterior-leaflet", "Mitral valve"],
   ["tricuspid-anterior-leaflet", "Tricuspid valve"],
-  ["aortic-cusp-left", "Aortic valve"],
-  ["pulmonary-cusp-left", "Pulmonary valve"],
+  ["aortic-cusp-a", "Aortic valve"],
+  ["pulmonary-cusp-a", "Pulmonary valve"],
 ];
 const OTHER_NAMES: Record<string, string> = {
   "sa-node": "sinoatrial node pacemaker rhythm heartbeat",

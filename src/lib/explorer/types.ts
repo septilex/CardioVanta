@@ -269,6 +269,8 @@ export interface ViewerOptions {
   /** The page behind the heart: "light" brightens the heart a little and dims unselected parts less. Default dark. */
   stage?: "dark" | "light";
   reducedMotion: boolean;
+  /** Most frames a second while nothing but the heartbeat moves. Default: every frame the screen can show. */
+  beatFps?: number;
   callbacks: ViewerCallbacks;
 }
 
@@ -308,8 +310,8 @@ export interface HeartViewer {
    * nearest the middle of its visible area), or nothing when no part of it is visible. One ID render; call at rest.
    */
   locate?(ids: string[]): StructureLocation[];
-  /** Turns the camera toward a structure and frames it in the whole heart (ignored in a cut or while inspecting). */
-  focus?(id: string): void;
+  /** Turns the camera toward a structure and frames it in the whole heart (ignored in a cut or while inspecting). `near` below 1 comes closer. */
+  focus?(id: string, near?: number): void;
   /** Anatomy v3: lights these walls of the left ventricle (none: []) and, when `face` is given, turns to that wall. */
   setWalls?(lit: readonly HeartWall[], face?: HeartWall | null): void;
   /** Review tooling: puts the camera exactly at `positionM` looking at `targetM` (model metres). */

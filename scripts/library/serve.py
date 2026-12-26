@@ -5,7 +5,8 @@
 GET /status: how much is searchable, and whether answers can be written. POST /ask {"question": "..."}: the passages
 found, with their sources, and a short answer written from them (write.py) when Ollama is running and the answer passes
 its check. A follow-up ("tell me more") also sends "before", the last question and answer, and is turned into a full
-question first, which comes back as "asked". Questions are neither saved nor printed, and go nowhere but to Ollama on this same computer.
+question first, which comes back as "asked". When one of the site's own lessons answers the question (teach.py), only
+its name comes back, as "lesson". Questions are neither saved nor printed, and go nowhere but to Ollama on this same computer.
 """
 import importlib.util
 import json
@@ -24,11 +25,11 @@ def neighbour(name):
     return module
 
 
-search, write = neighbour("search"), neighbour("write")
+search, write, teach = neighbour("search"), neighbour("write"), neighbour("teach")
 
 
 class Handler(BaseHTTPRequestHandler):
-    library, writer = None, None
+    library, writer, teacher = None, None, None
     turn = threading.Lock()  # one search at a time: they share a database and a model
 
     def reply(self, status, body):
@@ -61,10 +62,10 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(415, {"error": "send JSON"})
         try:
             size = int(self.headers.get("Content-Length", 0))
-            body = json.loads(self.rfile.read(size)) if 0 < size <= 8000 else {}
+            body = json.loads(self.rfile.read(size)) if 0 < size <= 9000 else {}
             question, before = body["question"].strip(), body.get("before")
             if before:
-                before = {"question": before["question"].strip()[:LONGEST], "answer": before["answer"].strip()[:600]}
+                before = {"question": before["question"].strip()[:LONGEST], "answer": before["answer"].strip()[:900], "lesson": before.get("lesson")}
         except (ValueError, KeyError, TypeError, AttributeError):
             question = ""
         if not 0 < len(question) <= LONGEST:
@@ -73,6 +74,10 @@ class Handler(BaseHTTPRequestHandler):
             question = self.writer.alone(question, before)
         else:
             before = None
+        with self.turn:
+            lesson = self.teacher.find(self.library.spelled(question))
+        if lesson and not (before and before["lesson"] == lesson):  # "tell me more" about a lesson goes on to the library
+            return self.reply(200, {"asked": question, "lesson": lesson, "found": [], "written": None})
         with self.turn:
             found = self.library.find(question)
             question = self.library.spelled(question)
@@ -85,6 +90,7 @@ class Handler(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     Handler.library = search.Library()
+    Handler.teacher = teach.ready(Handler.library.model, Handler.library.db)
     Handler.writer = write.Writer()
     Handler.writer.load()
     print(f"library ready on http://127.0.0.1:{PORT}", flush=True)

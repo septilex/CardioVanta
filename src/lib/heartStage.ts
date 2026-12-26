@@ -6,6 +6,8 @@ export interface HeartStage {
   show(id: string | null): void;
   beat(on: boolean): void;
   flow(on: boolean): void;
+  /** Blood flow is shown by opening the heart (the chat page). Elsewhere it is drawn on the heart as it stands. */
+  opens?: boolean;
   /** On a phone, scrolls the heart above the assistant's sheet. */
   reveal(): void;
 }

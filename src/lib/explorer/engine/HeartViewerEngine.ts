@@ -362,6 +362,8 @@ export class HeartViewerEngine implements HeartViewer {
   private ground?: ReturnType<typeof groundShadow>;
   private reducedMotion: boolean;
   private frame = 0;
+  /** The last frame moved only for the heartbeat (ViewerOptions.beatFps). */
+  private onlyBeating = false;
   private lastTime = 0;
   /** While the window or a panel is being resized (performance.now() time), the view counts as moving. */
   private resizingUntil = 0;
@@ -629,7 +631,7 @@ export class HeartViewerEngine implements HeartViewer {
    * structure's own side of the heart, keeping part of the current direction so the student keeps their bearings. A
    * cut keeps its own view and Inspect keeps its framing; the caller checks the result with the selection anchor.
    */
-  focus(id: string): void {
+  focus(id: string, near = 1): void {
     const part = this.parts.get(id);
     if (!part || !this.controls || !this.bounds || this.inspectedId) return;
     if (this.fourChamber) {
@@ -646,7 +648,7 @@ export class HeartViewerEngine implements HeartViewer {
     const direction = side.lengthSq() > 1e-10 ? side.normalize().multiplyScalar(0.7).add(current.multiplyScalar(0.3)) : current;
     // Enough of the heart around it to keep bearings, never further out than the whole-heart view.
     const radius = Math.min(Math.max(part.sphere.radius * 1.6, this.bounds.radius * 0.55), this.bounds.radius * HOME_FIT);
-    this.moveCamera(framePose(part.sphere.center, radius, direction, FOV, this.camera.aspect, 1), DIRECTOR.inspectMs);
+    this.moveCamera(framePose(part.sphere.center, radius * near, direction, FOV, this.camera.aspect, 1), DIRECTOR.inspectMs);
     this.requestRender();
   }
 
@@ -1533,7 +1535,13 @@ export class HeartViewerEngine implements HeartViewer {
 
   private requestRender() {
     if (this.disposed || !this.renderer || !this.warmed || this.frame) return;
-    this.frame = requestAnimationFrame((time) => this.renderFrame(time));
+    const step = (time: number) => {
+      const { beatFps } = this.options;
+      // A millisecond early is on time: screens tick at their own pace.
+      if (beatFps && this.onlyBeating && time - this.lastTime < 1000 / beatFps - 1) this.frame = requestAnimationFrame(step);
+      else this.renderFrame(time);
+    };
+    this.frame = requestAnimationFrame(step);
   }
 
   /**
@@ -1555,6 +1563,7 @@ export class HeartViewerEngine implements HeartViewer {
     this.perf?.end();
     const resizing = performance.now() < this.resizingUntil;
     this.container.dataset.camera = !resetting && !resizing && camera === "rest" ? "rest" : "moving";
+    this.onlyBeating = beating && !resetting && !partsMoving && !resizing && camera === "rest";
     if (resetting || partsMoving || resizing || camera === "moving" || beating) {
       if (!this.viewMoving) {
         this.viewMoving = true;

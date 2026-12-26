@@ -1,0 +1,1541 @@
+{
+ "questions": 203,
+ "has_a_lesson": 153,
+ "right_lesson": 142,
+ "no_lesson_found": 5,
+ "wrong_lesson": 6,
+ "has_no_lesson": 50,
+ "rightly_left_to_the_library": 35,
+ "taught_with": 1170,
+ "rows": [
+  {
+   "ask": "wat exactly happens when someone gets a heart attack",
+   "want": "heart-attack",
+   "got": "heart-attack",
+   "sure": 0.728
+  },
+  {
+   "ask": "how come the heart suddenly gets blocked and dies",
+   "want": "heart-attack",
+   "got": "cardiac-arrest",
+   "sure": 0.385
+  },
+  {
+   "ask": "explain myocardial infarction in simple words",
+   "want": "heart-attack",
+   "got": "heart-attack",
+   "sure": 0.557
+  },
+  {
+   "ask": "how can i tell if someone is about to get a heart attack",
+   "want": "heart-attack-signs",
+   "got": "heart-attack-signs",
+   "sure": 0.589
+  },
+  {
+   "ask": "does your jaw hurt when you get a heart attack",
+   "want": "heart-attack-signs",
+   "got": "heart-attack-signs",
+   "sure": 0.398
+  },
+  {
+   "ask": "list the symptoms before a heart attack",
+   "want": "heart-attack-signs",
+   "got": "heart-attack-signs",
+   "sure": 0.88
+  },
+  {
+   "ask": "what will the doctors do after someone gets a heart attack",
+   "want": "heart-attack-treatment",
+   "got": "heart-attack-treatment",
+   "sure": 0.762
+  },
+  {
+   "ask": "how do they fix a heart attack",
+   "want": "heart-attack-treatment",
+   "got": "heart-attack-treatment",
+   "sure": 0.726
+  },
+  {
+   "ask": "which treatment is given to heart attack patients",
+   "want": "heart-attack-treatment",
+   "got": "heart-attack-treatment",
+   "sure": 0.875
+  },
+  {
+   "ask": "tell me about cad",
+   "want": "cad",
+   "got": null,
+   "sure": 0.165
+  },
+  {
+   "ask": "what does it mean when heart arteries are narrowed",
+   "want": "cad",
+   "got": "cad",
+   "sure": 0.53
+  },
+  {
+   "ask": "what is the most common heart disease",
+   "want": "cad",
+   "got": "cad",
+   "sure": 0.635
+  },
+  {
+   "ask": "how does fat get stuck in the arteries",
+   "want": "plaque",
+   "got": "plaque",
+   "sure": 0.937
+  },
+  {
+   "ask": "why do our arteries get clogged",
+   "want": "plaque",
+   "got": "plaque",
+   "sure": 0.877
+  },
+  {
+   "ask": "what is atherosclerosis in simple words",
+   "want": "plaque",
+   "got": "plaque",
+   "sure": 0.941
+  },
+  {
+   "ask": "my teacher said angina, what does that mean",
+   "want": "angina",
+   "got": "angina",
+   "sure": 0.838
+  },
+  {
+   "ask": "is angina the same thing as a heart attack",
+   "want": "angina",
+   "got": "angina",
+   "sure": 0.865
+  },
+  {
+   "ask": "why do some people get chest tightness when they climb stairs",
+   "want": "angina",
+   "got": null,
+   "sure": 0.178
+  },
+  {
+   "ask": "what else can cause chest pain besides the heart",
+   "want": "chest-pain",
+   "got": "chest-pain",
+   "sure": 0.845
+  },
+  {
+   "ask": "does chest pain always mean heart attack",
+   "want": "chest-pain",
+   "got": "chest-pain",
+   "sure": 0.572
+  },
+  {
+   "ask": "could gas or acidity give chest pain",
+   "want": "chest-pain",
+   "got": "chest-pain",
+   "sure": 0.72
+  },
+  {
+   "ask": "does heart failure mean you are dead",
+   "want": "heart-failure",
+   "got": "heart-failure",
+   "sure": 0.874
+  },
+  {
+   "ask": "why do feet get swollen with heart failure",
+   "want": "heart-failure",
+   "got": "heart-failure",
+   "sure": 0.68
+  },
+  {
+   "ask": "what happens when the heart becomes weak",
+   "want": "heart-failure",
+   "got": "heart-failure",
+   "sure": 0.72
+  },
+  {
+   "ask": "why does it feel like the heart missed a beat",
+   "want": "arrhythmia",
+   "got": "arrhythmia",
+   "sure": 0.502
+  },
+  {
+   "ask": "what does it mean if the heartbeat is not regular",
+   "want": "arrhythmia",
+   "got": "arrhythmia",
+   "sure": 0.709
+  },
+  {
+   "ask": "what is it called when the heart beats too fast",
+   "want": "arrhythmia",
+   "got": "arrhythmia",
+   "sure": 0.745
+  },
+  {
+   "ask": "explain afib to me like im five",
+   "want": "afib",
+   "got": "afib",
+   "sure": 0.702
+  },
+  {
+   "ask": "what is wrong in atrial fibrillation",
+   "want": "afib",
+   "got": "afib",
+   "sure": 0.91
+  },
+  {
+   "ask": "why do people with afib take blood thinners",
+   "want": "afib",
+   "got": "medicines",
+   "sure": 0.692
+  },
+  {
+   "ask": "what is the difference between a heart attack and a cardiac arrest",
+   "want": "cardiac-arrest",
+   "got": "cardiac-arrest",
+   "sure": 0.654
+  },
+  {
+   "ask": "why would a heart just stop beating",
+   "want": "cardiac-arrest",
+   "got": "cardiac-arrest",
+   "sure": 0.701
+  },
+  {
+   "ask": "what happens in sudden cardiac arrest",
+   "want": "cardiac-arrest",
+   "got": "cardiac-arrest",
+   "sure": 0.977
+  },
+  {
+   "ask": "is stroke related to the heart",
+   "want": "stroke",
+   "got": "stroke",
+   "sure": 0.933
+  },
+  {
+   "ask": "how is stroke different from heart attack",
+   "want": "stroke",
+   "got": "stroke",
+   "sure": 0.934
+  },
+  {
+   "ask": "what are the warning signs of stroke",
+   "want": "stroke",
+   "got": "stroke",
+   "sure": 0.968
+  },
+  {
+   "ask": "what does it mean if a valve is leaking",
+   "want": "valve-disease",
+   "got": "valve-disease",
+   "sure": 0.988
+  },
+  {
+   "ask": "what is a murmur",
+   "want": "valve-disease",
+   "got": "valve-disease",
+   "sure": 0.756
+  },
+  {
+   "ask": "can doctors repair a bad heart valve",
+   "want": "valve-disease",
+   "got": "valve-disease",
+   "sure": 0.94
+  },
+  {
+   "ask": "what does an enlarged heart mean",
+   "want": "cardiomyopathy",
+   "got": "cardiomyopathy",
+   "sure": 0.637
+  },
+  {
+   "ask": "why does heart muscle become thick",
+   "want": "cardiomyopathy",
+   "got": "cardiomyopathy",
+   "sure": 0.822
+  },
+  {
+   "ask": "explain cardiomyopathy",
+   "want": "cardiomyopathy",
+   "got": "cardiomyopathy",
+   "sure": 0.704
+  },
+  {
+   "ask": "why do some babies have a hole in their heart",
+   "want": "born-with",
+   "got": "born-with",
+   "sure": 0.989
+  },
+  {
+   "ask": "are some people born with heart problems",
+   "want": "born-with",
+   "got": "born-with",
+   "sure": 0.486
+  },
+  {
+   "ask": "what is chd in babies",
+   "want": "born-with",
+   "got": null,
+   "sure": 0.864
+  },
+  {
+   "ask": "can you get an infection in your heart",
+   "want": "endocarditis",
+   "got": "endocarditis",
+   "sure": 0.942
+  },
+  {
+   "ask": "how does dental work cause heart infection",
+   "want": "endocarditis",
+   "got": "endocarditis",
+   "sure": 0.944
+  },
+  {
+   "ask": "what is endocarditis in simple words",
+   "want": "endocarditis",
+   "got": "endocarditis",
+   "sure": 0.839
+  },
+  {
+   "ask": "what is the bag around the heart called",
+   "want": "pericarditis",
+   "got": "pericarditis",
+   "sure": 0.52
+  },
+  {
+   "ask": "what happens if water collects around the heart",
+   "want": "pericarditis",
+   "got": "pericarditis",
+   "sure": 0.325
+  },
+  {
+   "ask": "explain pericarditis",
+   "want": "pericarditis",
+   "got": "pericarditis",
+   "sure": 0.864
+  },
+  {
+   "ask": "what happens when the aorta bulges",
+   "want": "aneurysm",
+   "got": "aneurysm",
+   "sure": 0.842
+  },
+  {
+   "ask": "can an aneurysm burst",
+   "want": "aneurysm",
+   "got": "aneurysm",
+   "sure": 0.945
+  },
+  {
+   "ask": "what is aortic aneurysm in simple words",
+   "want": "aneurysm",
+   "got": "aneurysm",
+   "sure": 0.978
+  },
+  {
+   "ask": "how can a clot in the leg reach the lungs",
+   "want": "clots",
+   "got": "clots",
+   "sure": 0.979
+  },
+  {
+   "ask": "why does blood clot inside the body",
+   "want": "clots",
+   "got": "clots",
+   "sure": 0.866
+  },
+  {
+   "ask": "what is deep vein thrombosis",
+   "want": "clots",
+   "got": "clots",
+   "sure": 0.912
+  },
+  {
+   "ask": "what is the main function of the heart",
+   "want": "what-heart-does",
+   "got": "what-heart-does",
+   "sure": 0.814
+  },
+  {
+   "ask": "whats the size of the human heart",
+   "want": "what-heart-does",
+   "got": "what-heart-does",
+   "sure": 0.622
+  },
+  {
+   "ask": "explain the heart to a kid",
+   "want": "what-heart-does",
+   "got": "what-heart-does",
+   "sure": 0.407
+  },
+  {
+   "ask": "can you show me how blood goes around the heart",
+   "want": "blood-flow",
+   "got": "blood-flow",
+   "sure": 0.856
+  },
+  {
+   "ask": "what path does blood take in the heart",
+   "want": "blood-flow",
+   "got": "blood-flow",
+   "sure": 0.834
+  },
+  {
+   "ask": "how does the blood move from the heart to the lungs and back",
+   "want": "blood-flow",
+   "got": "blood-flow",
+   "sure": 0.951
+  },
+  {
+   "ask": "who tells the heart to beat",
+   "want": "heartbeat",
+   "got": "heartbeat",
+   "sure": 0.372
+  },
+  {
+   "ask": "how is a heartbeat made",
+   "want": "heartbeat",
+   "got": "heartbeat",
+   "sure": 0.531
+  },
+  {
+   "ask": "explain the electrical signals of the heart",
+   "want": "heartbeat",
+   "got": "heartbeat",
+   "sure": 0.748
+  },
+  {
+   "ask": "why does the heart go lub dub",
+   "want": "heart-sounds",
+   "got": "heart-sounds",
+   "sure": 0.686
+  },
+  {
+   "ask": "what is the doctor listening to with the stethoscope",
+   "want": "heart-sounds",
+   "got": "heart-sounds",
+   "sure": 0.792
+  },
+  {
+   "ask": "what makes the thumping sound of the heart",
+   "want": "heart-sounds",
+   "got": "heart-sounds",
+   "sure": 0.783
+  },
+  {
+   "ask": "how many rooms are inside the heart",
+   "want": "chambers",
+   "got": "chambers",
+   "sure": 0.918
+  },
+  {
+   "ask": "what is the difference between an atrium and a ventricle",
+   "want": "chambers",
+   "got": "chambers",
+   "sure": 0.847
+  },
+  {
+   "ask": "show me the four chambers",
+   "want": "chambers",
+   "got": "chambers",
+   "sure": 0.957
+  },
+  {
+   "ask": "what are the four valves called",
+   "want": "valves",
+   "got": "valves",
+   "sure": 0.917
+  },
+  {
+   "ask": "what is the job of the heart valves",
+   "want": "valves",
+   "got": "valves",
+   "sure": 0.808
+  },
+  {
+   "ask": "what does the mitral valve do",
+   "want": "valves",
+   "got": "valves",
+   "sure": 0.875
+  },
+  {
+   "ask": "how does the heart feed itself",
+   "want": "coronary",
+   "got": "what-heart-does",
+   "sure": 0.467
+  },
+  {
+   "ask": "what are the arteries on the heart called",
+   "want": "coronary",
+   "got": "coronary",
+   "sure": 0.762
+  },
+  {
+   "ask": "which artery is the widow maker",
+   "want": "coronary",
+   "got": "coronary",
+   "sure": 0.812
+  },
+  {
+   "ask": "how many beats per minute is normal",
+   "want": "pulse",
+   "got": "pulse",
+   "sure": 0.943
+  },
+  {
+   "ask": "how do you check someones pulse",
+   "want": "pulse",
+   "got": "pulse",
+   "sure": 0.846
+  },
+  {
+   "ask": "what should a resting heart rate be",
+   "want": "pulse",
+   "got": "pulse",
+   "sure": 0.925
+  },
+  {
+   "ask": "why does my heart pump faster when im running",
+   "want": "exercise-heart",
+   "got": "exercise-heart",
+   "sure": 0.496
+  },
+  {
+   "ask": "is running good for your heart",
+   "want": "exercise-heart",
+   "got": "exercise-heart",
+   "sure": 0.881
+  },
+  {
+   "ask": "how much should i exercise for a healthy heart",
+   "want": "exercise-heart",
+   "got": "exercise-heart",
+   "sure": 0.737
+  },
+  {
+   "ask": "what does 120/80 mean",
+   "want": "blood-pressure",
+   "got": "blood-pressure",
+   "sure": 0.479
+  },
+  {
+   "ask": "what are the two numbers in blood pressure",
+   "want": "blood-pressure",
+   "got": "blood-pressure",
+   "sure": 0.945
+  },
+  {
+   "ask": "how do they measure blood pressure",
+   "want": "blood-pressure",
+   "got": "blood-pressure",
+   "sure": 0.929
+  },
+  {
+   "ask": "why is hypertension dangerous",
+   "want": "high-bp",
+   "got": "high-bp",
+   "sure": 0.891
+  },
+  {
+   "ask": "how do i bring down high blood pressure",
+   "want": "high-bp",
+   "got": "high-bp",
+   "sure": 0.925
+  },
+  {
+   "ask": "what does high bp do to your heart",
+   "want": "high-bp",
+   "got": "high-bp",
+   "sure": 0.28
+  },
+  {
+   "ask": "what happens when bp is too low",
+   "want": "low-bp",
+   "got": "low-bp",
+   "sure": 0.735
+  },
+  {
+   "ask": "why do i get dizzy when i stand up",
+   "want": "low-bp",
+   "got": "low-bp",
+   "sure": 0.581
+  },
+  {
+   "ask": "what is hypotension in simple words",
+   "want": "low-bp",
+   "got": "low-bp",
+   "sure": 0.788
+  },
+  {
+   "ask": "what is the difference between good and bad cholesterol",
+   "want": "cholesterol",
+   "got": "cholesterol",
+   "sure": 0.971
+  },
+  {
+   "ask": "how do i reduce my cholesterol",
+   "want": "cholesterol",
+   "got": "cholesterol",
+   "sure": 0.938
+  },
+  {
+   "ask": "is cholesterol always bad",
+   "want": "cholesterol",
+   "got": "cholesterol",
+   "sure": 0.936
+  },
+  {
+   "ask": "what is the use of an ecg",
+   "want": "ecg",
+   "got": "ecg",
+   "sure": 0.933
+  },
+  {
+   "ask": "how do they take an ecg",
+   "want": "ecg",
+   "got": "ecg",
+   "sure": 0.737
+  },
+  {
+   "ask": "what do the lines on an ecg mean",
+   "want": "ecg",
+   "got": "ecg",
+   "sure": 0.877
+  },
+  {
+   "ask": "what do they see in an echo test",
+   "want": "echo",
+   "got": "echo",
+   "sure": 0.972
+  },
+  {
+   "ask": "is an echocardiogram the same as an ultrasound",
+   "want": "echo",
+   "got": "echo",
+   "sure": 0.945
+  },
+  {
+   "ask": "how is an echo done",
+   "want": "echo",
+   "got": "echo",
+   "sure": 0.967
+  },
+  {
+   "ask": "why do they make heart patients run on a treadmill",
+   "want": "stress-test",
+   "got": "exercise-heart",
+   "sure": 0.318
+  },
+  {
+   "ask": "what happens during a tmt",
+   "want": "stress-test",
+   "got": null,
+   "sure": 0.512
+  },
+  {
+   "ask": "what is an exercise stress test for",
+   "want": "stress-test",
+   "got": "stress-test",
+   "sure": 0.906
+  },
+  {
+   "ask": "how do doctors find a blocked artery",
+   "want": "angiogram",
+   "got": "angiogram",
+   "sure": 0.282
+  },
+  {
+   "ask": "what is the dye test for the heart",
+   "want": "angiogram",
+   "got": "angiogram",
+   "sure": 0.304
+  },
+  {
+   "ask": "what is done in a cath lab",
+   "want": "angiogram",
+   "got": "angiogram",
+   "sure": 0.578
+  },
+  {
+   "ask": "which blood test shows a heart attack",
+   "want": "blood-tests",
+   "got": "blood-tests",
+   "sure": 0.874
+  },
+  {
+   "ask": "why do they check troponin",
+   "want": "blood-tests",
+   "got": "blood-tests",
+   "sure": 0.913
+  },
+  {
+   "ask": "what is a bnp test",
+   "want": "blood-tests",
+   "got": "blood-tests",
+   "sure": 0.869
+  },
+  {
+   "ask": "what is the balloon treatment for the heart",
+   "want": "angioplasty",
+   "got": null,
+   "sure": 0.165
+  },
+  {
+   "ask": "how does putting a stent help",
+   "want": "angioplasty",
+   "got": "angioplasty",
+   "sure": 0.931
+  },
+  {
+   "ask": "what is a stent made for",
+   "want": "angioplasty",
+   "got": "angioplasty",
+   "sure": 0.912
+  },
+  {
+   "ask": "how do surgeons bypass a blocked artery",
+   "want": "bypass",
+   "got": "bypass",
+   "sure": 0.87
+  },
+  {
+   "ask": "what is open heart bypass surgery",
+   "want": "bypass",
+   "got": "bypass",
+   "sure": 0.962
+  },
+  {
+   "ask": "why would someone need a bypass",
+   "want": "bypass",
+   "got": "bypass",
+   "sure": 0.963
+  },
+  {
+   "ask": "why would someone need a pacemaker",
+   "want": "pacemaker",
+   "got": "pacemaker",
+   "sure": 0.904
+  },
+  {
+   "ask": "what does a pacemaker do",
+   "want": "pacemaker",
+   "got": "pacemaker",
+   "sure": 0.922
+  },
+  {
+   "ask": "how is an icd different from a pacemaker",
+   "want": "pacemaker",
+   "got": "pacemaker",
+   "sure": 0.982
+  },
+  {
+   "ask": "what do statins do",
+   "want": "medicines",
+   "got": "medicines",
+   "sure": 0.842
+  },
+  {
+   "ask": "how do blood thinners work",
+   "want": "medicines",
+   "got": "medicines",
+   "sure": 0.862
+  },
+  {
+   "ask": "what is the use of beta blockers",
+   "want": "medicines",
+   "got": "medicines",
+   "sure": 0.892
+  },
+  {
+   "ask": "what are the steps of cpr",
+   "want": "cpr",
+   "got": "cpr",
+   "sure": 0.935
+  },
+  {
+   "ask": "how do you do chest compressions",
+   "want": "cpr",
+   "got": "cpr",
+   "sure": 0.325
+  },
+  {
+   "ask": "when do you use an aed machine",
+   "want": "cpr",
+   "got": "cpr",
+   "sure": 0.755
+  },
+  {
+   "ask": "can you replace a heart with another one",
+   "want": "transplant",
+   "got": "transplant",
+   "sure": 0.772
+  },
+  {
+   "ask": "how does heart transplant surgery work",
+   "want": "transplant",
+   "got": "transplant",
+   "sure": 0.969
+  },
+  {
+   "ask": "when does someone need a new heart",
+   "want": "transplant",
+   "got": "transplant",
+   "sure": 0.406
+  },
+  {
+   "ask": "what happens after heart surgery to get better",
+   "want": "rehab",
+   "got": "rehab",
+   "sure": 0.378
+  },
+  {
+   "ask": "is there a program for people recovering from a heart attack",
+   "want": "rehab",
+   "got": "rehab",
+   "sure": 0.607
+  },
+  {
+   "ask": "what is cardiac rehabilitation in simple words",
+   "want": "rehab",
+   "got": "rehab",
+   "sure": 0.848
+  },
+  {
+   "ask": "how do we keep our heart healthy",
+   "want": "prevention",
+   "got": "prevention",
+   "sure": 0.915
+  },
+  {
+   "ask": "what can people do to avoid heart disease",
+   "want": "prevention",
+   "got": "prevention",
+   "sure": 0.743
+  },
+  {
+   "ask": "give me tips for a healthy heart",
+   "want": "prevention",
+   "got": "prevention",
+   "sure": 0.925
+  },
+  {
+   "ask": "who is more likely to get heart disease",
+   "want": "risk-factors",
+   "got": "risk-factors",
+   "sure": 0.398
+  },
+  {
+   "ask": "can heart disease run in families",
+   "want": "risk-factors",
+   "got": "risk-factors",
+   "sure": 0.565
+  },
+  {
+   "ask": "what makes someone likely to get a heart attack",
+   "want": "risk-factors",
+   "got": "heart-attack",
+   "sure": 0.446
+  },
+  {
+   "ask": "what do cigarettes do to your heart",
+   "want": "smoking",
+   "got": "smoking",
+   "sure": 0.934
+  },
+  {
+   "ask": "is vaping bad for your heart",
+   "want": "smoking",
+   "got": "smoking",
+   "sure": 0.912
+  },
+  {
+   "ask": "why should heart patients stop smoking",
+   "want": "smoking",
+   "got": "smoking",
+   "sure": 0.794
+  },
+  {
+   "ask": "which foods are healthy for the heart",
+   "want": "diet",
+   "got": "diet",
+   "sure": 0.962
+  },
+  {
+   "ask": "is too much salt bad for your heart",
+   "want": "diet",
+   "got": "diet",
+   "sure": 0.595
+  },
+  {
+   "ask": "what should people eat to protect their heart",
+   "want": "diet",
+   "got": "diet",
+   "sure": 0.783
+  },
+  {
+   "ask": "how does high sugar damage the heart",
+   "want": "diabetes",
+   "got": "diabetes",
+   "sure": 0.738
+  },
+  {
+   "ask": "do diabetics get more heart attacks",
+   "want": "diabetes",
+   "got": "diabetes",
+   "sure": 0.888
+  },
+  {
+   "ask": "what is the connection between diabetes and the heart",
+   "want": "diabetes",
+   "got": "diabetes",
+   "sure": 0.955
+  },
+  {
+   "ask": "can too much stress hurt your heart",
+   "want": "stress-sleep",
+   "got": "stress-sleep",
+   "sure": 0.705
+  },
+  {
+   "ask": "does sleeping less harm the heart",
+   "want": "stress-sleep",
+   "got": "stress-sleep",
+   "sure": 0.79
+  },
+  {
+   "ask": "can tension give a heart attack",
+   "want": "stress-sleep",
+   "got": "heart-attack-signs",
+   "sure": 0.21
+  },
+  {
+   "ask": "do women have different heart attack symptoms",
+   "want": "women",
+   "got": "women",
+   "sure": 0.807
+  },
+  {
+   "ask": "why is heart disease missed in women",
+   "want": "women",
+   "got": "women",
+   "sure": 0.969
+  },
+  {
+   "ask": "does menopause change heart risk",
+   "want": "women",
+   "got": "women",
+   "sure": 0.688
+  },
+  {
+   "ask": "how old is cardiovanta",
+   "want": null,
+   "got": null,
+   "sure": 0.143
+  },
+  {
+   "ask": "who won the cricket match",
+   "want": null,
+   "got": null,
+   "sure": 0.765
+  },
+  {
+   "ask": "what is the capital of france",
+   "want": null,
+   "got": null,
+   "sure": 0.692
+  },
+  {
+   "ask": "how do lungs work",
+   "want": null,
+   "got": null,
+   "sure": 0.802
+  },
+  {
+   "ask": "what is cancer",
+   "want": null,
+   "got": null,
+   "sure": 0.984
+  },
+  {
+   "ask": "how do kidneys clean blood",
+   "want": null,
+   "got": null,
+   "sure": 0.779
+  },
+  {
+   "ask": "what is the weather today",
+   "want": null,
+   "got": null,
+   "sure": 0.479
+  },
+  {
+   "ask": "write me a poem about love",
+   "want": null,
+   "got": "chambers",
+   "sure": 0.227
+  },
+  {
+   "ask": "who built this website",
+   "want": null,
+   "got": null,
+   "sure": 0.382
+  },
+  {
+   "ask": "how accurate is the ecg model",
+   "want": null,
+   "got": "ecg",
+   "sure": 0.657
+  },
+  {
+   "ask": "what is xgboost",
+   "want": null,
+   "got": null,
+   "sure": 0.614
+  },
+  {
+   "ask": "what are the 13 inputs",
+   "want": null,
+   "got": null,
+   "sure": 0.157
+  },
+  {
+   "ask": "is my data saved",
+   "want": null,
+   "got": null,
+   "sure": 0.936
+  },
+  {
+   "ask": "what is a q wave",
+   "want": null,
+   "got": "heart-sounds",
+   "sure": 0.292
+  },
+  {
+   "ask": "what is st elevation",
+   "want": null,
+   "got": null,
+   "sure": 0.796
+  },
+  {
+   "ask": "what is st depression",
+   "want": null,
+   "got": null,
+   "sure": 0.424
+  },
+  {
+   "ask": "what does thallium scan show",
+   "want": null,
+   "got": "angiogram",
+   "sure": 0.313
+  },
+  {
+   "ask": "what is kawasaki disease",
+   "want": null,
+   "got": null,
+   "sure": 0.983
+  },
+  {
+   "ask": "what is anemia",
+   "want": null,
+   "got": null,
+   "sure": 0.994
+  },
+  {
+   "ask": "what is hemophilia",
+   "want": null,
+   "got": null,
+   "sure": 0.978
+  },
+  {
+   "ask": "what causes asthma",
+   "want": null,
+   "got": null,
+   "sure": 0.989
+  },
+  {
+   "ask": "what is pulmonary hypertension",
+   "want": null,
+   "got": null,
+   "sure": 0.842
+  },
+  {
+   "ask": "what is sickle cell disease",
+   "want": null,
+   "got": null,
+   "sure": 0.997
+  },
+  {
+   "ask": "what is raynaud disease",
+   "want": null,
+   "got": null,
+   "sure": 0.991
+  },
+  {
+   "ask": "what is a brain aneurysm",
+   "want": null,
+   "got": "aneurysm",
+   "sure": 0.386
+  },
+  {
+   "ask": "what are varicose veins",
+   "want": null,
+   "got": null,
+   "sure": 0.788
+  },
+  {
+   "ask": "what is an a1c test",
+   "want": null,
+   "got": null,
+   "sure": 0.991
+  },
+  {
+   "ask": "how does the liver work",
+   "want": null,
+   "got": null,
+   "sure": 0.618
+  },
+  {
+   "ask": "can heart patients travel by plane",
+   "want": null,
+   "got": "transplant",
+   "sure": 0.403
+  },
+  {
+   "ask": "do animals have hearts like ours",
+   "want": null,
+   "got": null,
+   "sure": 0.171
+  },
+  {
+   "ask": "who invented the ecg machine",
+   "want": null,
+   "got": "ecg",
+   "sure": 0.236
+  },
+  {
+   "ask": "who did the first heart transplant",
+   "want": null,
+   "got": "transplant",
+   "sure": 0.701
+  },
+  {
+   "ask": "how many hearts does an octopus have",
+   "want": null,
+   "got": "chambers",
+   "sure": 0.231
+  },
+  {
+   "ask": "what is lymphedema",
+   "want": null,
+   "got": null,
+   "sure": 0.968
+  },
+  {
+   "ask": "what is vasculitis",
+   "want": null,
+   "got": null,
+   "sure": 0.996
+  },
+  {
+   "ask": "how to fix a broken phone",
+   "want": null,
+   "got": "angioplasty",
+   "sure": 0.293
+  },
+  {
+   "ask": "how do i lose belly fat",
+   "want": null,
+   "got": null,
+   "sure": 0.791
+  },
+  {
+   "ask": "what is a c reactive protein test",
+   "want": null,
+   "got": null,
+   "sure": 0.991
+  },
+  {
+   "ask": "what is potassium blood test",
+   "want": null,
+   "got": null,
+   "sure": 0.952
+  },
+  {
+   "ask": "what is peripheral arterial disease",
+   "want": null,
+   "got": null,
+   "sure": 0.851
+  },
+  {
+   "ask": "can heart patients have sex",
+   "want": null,
+   "got": null,
+   "sure": 0.137
+  },
+  {
+   "ask": "how long can a person live with heart failure",
+   "want": null,
+   "got": "heart-failure",
+   "sure": 0.648
+  },
+  {
+   "ask": "does covid affect the heart",
+   "want": null,
+   "got": "endocarditis",
+   "sure": 0.205
+  },
+  {
+   "ask": "can pregnancy affect the heart",
+   "want": null,
+   "got": "women",
+   "sure": 0.269
+  },
+  {
+   "ask": "how much does bypass surgery cost",
+   "want": null,
+   "got": "bypass",
+   "sure": 0.968
+  },
+  {
+   "ask": "is coffee bad for the heart",
+   "want": null,
+   "got": "diet",
+   "sure": 0.496
+  },
+  {
+   "ask": "what is the ptb-xl dataset",
+   "want": null,
+   "got": null,
+   "sure": 0.972
+  },
+  {
+   "ask": "what are your sources",
+   "want": null,
+   "got": null,
+   "sure": 0.208
+  },
+  {
+   "ask": "what is a thyroid test",
+   "want": null,
+   "got": null,
+   "sure": 0.847
+  },
+  {
+   "ask": "what is metabolic syndrome",
+   "want": null,
+   "got": null,
+   "sure": 0.966
+  }
+ ],
+ "second_check_after_the_rule_on_strange_words": {
+  "questions": 60,
+  "has_a_lesson": 30,
+  "right_lesson": 27,
+  "no_lesson_found": 3,
+  "wrong_lesson": 0,
+  "has_no_lesson": 30,
+  "rightly_left_to_the_library": 30,
+  "rows": [
+   {
+    "ask": "whats going on when a person has a heart attack",
+    "want": "heart-attack",
+    "got": "heart-attack"
+   },
+   {
+    "ask": "symptoms of heart attak",
+    "want": "heart-attack-signs",
+    "got": "heart-attack-signs"
+   },
+   {
+    "ask": "why do the arteries get blocked with fat",
+    "want": "plaque",
+    "got": "plaque"
+   },
+   {
+    "ask": "heart failure explained",
+    "want": "heart-failure",
+    "got": "heart-failure"
+   },
+   {
+    "ask": "my friend has an irregular heart beat what is that",
+    "want": "arrhythmia",
+    "got": null
+   },
+   {
+    "ask": "is cardiac arrest worse than a heart attack",
+    "want": "cardiac-arrest",
+    "got": "cardiac-arrest"
+   },
+   {
+    "ask": "what does a leaking valve do",
+    "want": "valve-disease",
+    "got": "valve-disease"
+   },
+   {
+    "ask": "babies born with a heart hole",
+    "want": "born-with",
+    "got": "born-with"
+   },
+   {
+    "ask": "swelling of the aorta",
+    "want": "aneurysm",
+    "got": "aneurysm"
+   },
+   {
+    "ask": "leg clot going to lungs",
+    "want": "clots",
+    "got": "clots"
+   },
+   {
+    "ask": "what is the heart for",
+    "want": "what-heart-does",
+    "got": "what-heart-does"
+   },
+   {
+    "ask": "how does blood travel in the heart",
+    "want": "blood-flow",
+    "got": "blood-flow"
+   },
+   {
+    "ask": "what starts each heartbeat",
+    "want": "heartbeat",
+    "got": "heartbeat"
+   },
+   {
+    "ask": "why lub and dub",
+    "want": "heart-sounds",
+    "got": "heart-sounds"
+   },
+   {
+    "ask": "what are the lower chambers called",
+    "want": "chambers",
+    "got": "chambers"
+   },
+   {
+    "ask": "what do the valves do in the heart",
+    "want": "valves",
+    "got": "valves"
+   },
+   {
+    "ask": "names of coronary arteries",
+    "want": "coronary",
+    "got": "coronary"
+   },
+   {
+    "ask": "normal resting pulse",
+    "want": "pulse",
+    "got": "pulse"
+   },
+   {
+    "ask": "why does the heart speed up when running",
+    "want": "exercise-heart",
+    "got": null
+   },
+   {
+    "ask": "systolic meaning",
+    "want": "blood-pressure",
+    "got": "blood-pressure"
+   },
+   {
+    "ask": "dangers of high blood pressure",
+    "want": "high-bp",
+    "got": "high-bp"
+   },
+   {
+    "ask": "how to reduce bad cholesterol",
+    "want": "cholesterol",
+    "got": "cholesterol"
+   },
+   {
+    "ask": "what is an ecg used for",
+    "want": "ecg",
+    "got": "ecg"
+   },
+   {
+    "ask": "ultrasound of the heart",
+    "want": "echo",
+    "got": "echo"
+   },
+   {
+    "ask": "treadmill test for heart",
+    "want": "stress-test",
+    "got": null
+   },
+   {
+    "ask": "dye test to see arteries",
+    "want": "angiogram",
+    "got": "angiogram"
+   },
+   {
+    "ask": "what is a stent used for",
+    "want": "angioplasty",
+    "got": "angioplasty"
+   },
+   {
+    "ask": "what happens in bypass surgery",
+    "want": "bypass",
+    "got": "bypass"
+   },
+   {
+    "ask": "what does a pacemaker do to the heart",
+    "want": "pacemaker",
+    "got": "pacemaker"
+   },
+   {
+    "ask": "how to do cpr on an adult",
+    "want": "cpr",
+    "got": "cpr"
+   },
+   {
+    "ask": "what is the best heart hospital in india",
+    "want": null,
+    "got": null
+   },
+   {
+    "ask": "how do i cook pasta",
+    "want": null,
+    "got": null
+   },
+   {
+    "ask": "what is quantum physics",
+    "want": null,
+    "got": null
+   },
+   {
+    "ask": "is green tea good for the heart",
+    "want": null,
+    "got": null
+   },
+   {
+    "ask": "can heart patients drive a car",
+    "want": null,
+    "got": null
+   },
+   {
+    "ask": "how many bones are in the body",
+    "want": null,
+    "got": null
+   },
+   {
+    "ask": "what is the price of a pacemaker",
+    "want": null,
+    "got": null
+   },
+   {
+    "ask": "who discovered blood circulation",
+    "want": null,
+    "got": null
+   },
+   {
+    "ask": "does the vaccine cause heart problems",
+    "want": null,
+    "got": null
+   },
+   {
+    "ask": "can dogs get heart failure",
+    "want": null,
+    "got": null
+   },
+   {
+    "ask": "what is dengue",
+    "want": null,
+    "got": null
+   },
+   {
+    "ask": "how does the brain think",
+    "want": null,
+    "got": null
+   },
+   {
+    "ask": "what is a stomach ulcer",
+    "want": null,
+    "got": null
+   },
+   {
+    "ask": "how to pass my viva",
+    "want": null,
+    "got": null
+   },
+   {
+    "ask": "what is machine learning",
+    "want": null,
+    "got": null
+   },
+   {
+    "ask": "does alcohol free beer hurt",
+    "want": null,
+    "got": null
+   },
+   {
+    "ask": "what is a kidney stone",
+    "want": null,
+    "got": null
+   },
+   {
+    "ask": "can i swim with a stent",
+    "want": null,
+    "got": null
+   },
+   {
+    "ask": "what is migraine",
+    "want": null,
+    "got": null
+   },
+   {
+    "ask": "tell me a joke",
+    "want": null,
+    "got": null
+   },
+   {
+    "ask": "how tall is mount everest",
+    "want": null,
+    "got": null
+   },
+   {
+    "ask": "does garlic lower blood pressure",
+    "want": null,
+    "got": null
+   },
+   {
+    "ask": "what causes hair loss",
+    "want": null,
+    "got": null
+   },
+   {
+    "ask": "what is tuberculosis",
+    "want": null,
+    "got": null
+   },
+   {
+    "ask": "is yoga good for heart patients",
+    "want": null,
+    "got": null
+   },
+   {
+    "ask": "how does the eye see",
+    "want": null,
+    "got": null
+   },
+   {
+    "ask": "what is thalassemia",
+    "want": null,
+    "got": null
+   },
+   {
+    "ask": "which country has most heart attacks",
+    "want": null,
+    "got": null
+   },
+   {
+    "ask": "what is python programming",
+    "want": null,
+    "got": null
+   },
+   {
+    "ask": "how do vaccines work",
+    "want": null,
+    "got": null
+   }
+  ]
+ }
+}

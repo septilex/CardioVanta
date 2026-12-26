@@ -15,7 +15,7 @@ export interface Found {
   cites: { title: string; url: string }[];
 }
 /** A short answer written from the passages by the small model on the same computer, already checked against them. */
-export type Written = { text: string; from: number[] } | { unknown: true };
+export type Written = { text: string; steps?: { head: string; text: string }[]; from: number[] } | { unknown: true };
 export interface LibraryStatus {
   sources: number;
   passages: number;
@@ -43,7 +43,8 @@ export const libraryStatus = () => request<LibraryStatus>("status");
 export interface Before {
   question: string;
   answer: string;
+  lesson?: string;
 }
-/** The passages that match, best first, and an answer written from them if one passed its check; null when the library is not running here. */
+/** The name of the lesson that answers it (content/lessons.json), or else the passages that match, best first, and an answer written from them if one passed its check; null when the library is not running here. */
 export const askLibrary = (question: string, before?: Before) =>
-  request<{ asked: string; found: Found[]; written: Written | null }>("ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question, before }) });
+  request<{ asked: string; lesson?: string; found: Found[]; written: Written | null }>("ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question, before }) });

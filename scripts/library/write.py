@@ -17,22 +17,27 @@ OLLAMA = "http://127.0.0.1:11434/api/"
 UNKNOWN = "I don't have a source for that."
 RULES = f"""You are the CardioVanta heart assistant. You explain the heart to people who are not doctors.
 Use only the passages you are given. Do not add any fact, number or advice that is not in them.
-Answer in 1 to 3 short sentences of simple English. Do not mention the passages.
+Explain in 3 or 4 steps of simple English, from the direct answer to what it means. Do not mention the passages.
+Write each step on its own line: a title of 2 to 4 words, a colon, then 1 or 2 short sentences. Never repeat a step.
 CardioVanta is our website. Say "we" only for what the website does, never for what doctors or tests do.
 Sound warm and friendly, like a kind teacher. Short everyday words. No jokes about illness, danger or death.
 If the passages do not answer the question, reply with exactly: {UNKNOWN}
 
 These show the style only. Never take facts from them.
-Question: What does the aorta do? Answer: Think of it as the heart's main road out. The aorta is the large artery that takes oxygen-rich blood from the heart to the rest of the body.
-Question: Why does my heart beat faster when I exercise? Answer: Your muscles need more oxygen when you exercise. So your heart speeds up to get more of it to them. We hearts work hard too!"""
+Question: What does the aorta do? Answer:
+The main road out: The aorta is the large artery that leaves the heart.
+What it carries: It takes oxygen-rich blood from the left ventricle to the rest of the body.
+One way only: The aortic valve closes after each beat, so the blood can't flow back."""
+CLOSER = "Answer again in 3 or 4 steps, each on its own line with a title and a colon. Stay close to the passages' own words, and leave out anything they do not say."
+NO_SOURCE = re.compile(r"\b(don't|do not) have a source for that\b", re.I)
 REWRITE = """Rewrite the visitor's new question so it makes sense on its own.
 Replace words like "it", "that" or "more" with what they refer to in the earlier question and answer.
 Keep it one short question, under 12 words. Reply with the question only. Do not answer it."""
 FOLLOW_UP = re.compile(r"\b(it|its|that|this|they|them|their|those|these|one)\b|^(and|but|so|also|then|why|how|how so|how come|really|go on|more|else|what else|anything else|what about|how about|explain|tell me more|continue)\b", re.I)
-OPTIONS = {"temperature": 0, "seed": 1, "num_ctx": 4096, "num_predict": 200}
+OPTIONS = {"temperature": 0, "seed": 1, "num_ctx": 4096, "num_predict": 300}
 KEEP = "30m"
 MORE = re.compile(r"\b(more|go on|continue|anything else|what else)\b", re.I)
-WAIT, LOAD_WAIT = 20, 180
+WAIT, AGAIN_WAIT, LOAD_WAIT = 18, 8, 180
 NEW_WORDS = 0.25  # the largest share of an answer's words that may be missing from the passages and the question
 COMMON = set("a about after all also an and any are as at be because been being but by can could did do does each for from get gets had has have help helps how i if in into is it its just keep keeps like make makes may me means might more most mostly much need needs no not of often on one only or other our should so some such than that the their them then there these they this those to too up us use used usually very was we were what when where which while who why will with would you your yes".split())
 
@@ -50,7 +55,7 @@ def check(answer, question, passages):
     """Why the answer can't be shown, or None."""
     if not answer:
         return "empty"
-    if UNKNOWN in answer:
+    if NO_SOURCE.search(answer):
         return "answers and says it has no source"
     held = " ".join(passages)
     if numbers(answer) - numbers(held):
@@ -59,6 +64,52 @@ def check(answer, question, passages):
     if said and sum(w not in known for w in said) / len(said) > NEW_WORDS:
         return "too many words that are not in the passages"
     return None
+
+
+def steps(text):
+    """The lines of an answer as steps: {"head", "text"}. A line without a title gets none."""
+    out = []
+    for line in text.splitlines():
+        line = re.sub(r"^[\s*#>-]*(?:(?:step\s*)?\d+\s*[.):]\s*)?", "", line, flags=re.I).replace("**", "").strip()
+        if line.endswith("?"):  # the question again
+            continue
+        head, colon, rest = line.partition(":")
+        if colon and rest.strip() and len(head.split()) <= 7 and not re.search(r"[.!?]", head):
+            # The model sometimes copies a title from the example in RULES: then the step goes without one.
+            out.append({"head": "" if f"\n{head.strip()}:" in RULES else head.strip(), "text": rest.strip()})
+        elif line.endswith(":") or len(line.split()) < 3:
+            continue
+        elif out and len(out[-1]["text"].split()) + len(line.split()) <= 30:  # short lines without titles belong together
+            out[-1]["text"] = f"{out[-1]['text'].rstrip('.')}. {line}"
+        else:
+            out.append({"head": "", "text": line})
+    for step in out:
+        step["text"] += "" if step["text"][-1] in ".!?" else "."
+    return out
+
+
+def kept(told, question, passages):
+    """The steps that pass the check, each on its own, without one that says the same as an earlier one."""
+    out = []
+    for step in told[:5]:
+        said = set(words(step["text"]))
+        again = any(said and len(said & set(words(o["text"]))) / len(said) > 0.8 for o in out)
+        if said and not again and not check(f"{step['head']}. {step['text']}", question, passages):
+            out.append(step)
+    return out
+
+
+def spread(told):
+    """Fewer than three steps: the ones with several sentences are divided."""
+    told = [dict(step) for step in told]
+    while 0 < len(told) < 3:
+        parts = [re.split(r"(?<=[.!?])\s+(?=[A-Z])", step["text"]) for step in told]
+        n = max(range(len(told)), key=lambda i: len(parts[i]))
+        if len(parts[n]) < 2:
+            break
+        half = (len(parts[n]) + 1) // 2
+        told[n:n + 1] = [{"head": told[n]["head"], "text": " ".join(parts[n][:half])}, {"head": "", "text": " ".join(parts[n][half:])}]
+    return told
 
 
 def unsaid(passage, answer):
@@ -125,7 +176,7 @@ class Writer:
         return text if said and len(text) <= 200 and sum(w not in held for w in said) <= 1 else joined
 
     def write(self, question, found, before=None):
-        """{"text", "from"}, {"unknown": true} when the passages don't answer it, or None when they should be shown as they are."""
+        """{"text", "steps", "from"}, {"unknown": true} when the passages don't answer it, or None when they should be shown as they are."""
         if not self.ready:
             self.load()
             return None
@@ -136,20 +187,30 @@ class Writer:
         if not "".join(shown).strip():
             return None
         listed = "\n\n".join(f"Passage {i}. {p}" for i, p in enumerate(shown, 1))
-        try:
-            reply = call("chat", {
-                "model": MODEL, "stream": False, "think": False, "keep_alive": KEEP, "options": OPTIONS,
-                "messages": [{"role": "system", "content": RULES}, {"role": "user", "content": f"{listed}\n\nQuestion: {asked}"}],
-            }, WAIT)
-            text = re.sub(r"(?s)^.*?</think>", "", reply["message"]["content"]).strip().replace("\u2019", "'")
-        except (OSError, ValueError, KeyError):
-            self.ready = False
+        messages = [{"role": "system", "content": RULES}, {"role": "user", "content": f"{listed}\n\nQuestion: {asked}"}]
+        best = []
+        for wait in (WAIT, AGAIN_WAIT):  # an answer with too few steps that pass gets one more try, closer to the passages
+            try:
+                reply = call("chat", {"model": MODEL, "stream": False, "think": False, "keep_alive": KEEP, "options": OPTIONS, "messages": messages}, wait)
+                text = re.sub(r"(?s)^.*?</think>", "", reply["message"]["content"]).strip().replace("\u2019", "'")
+                if reply.get("done_reason") == "length":
+                    text = text.rpartition("\n")[0]  # the last line was cut off
+            except (OSError, ValueError, KeyError):
+                self.ready = wait == AGAIN_WAIT  # a slow second try does not mean the model is gone
+                break
+            if NO_SOURCE.search(text) and len(words(text)) <= 3:
+                return {"unknown": True}
+            told = steps(text)
+            good = spread(kept(told, question, passages))
+            if len(good) > len(best):
+                best = good
+            if len(best) >= 3 or (told and len(best) >= len(told) >= 2):
+                break
+            messages += [{"role": "assistant", "content": text}, {"role": "user", "content": CLOSER}]
+        if not best:
             return None
-        if text == UNKNOWN:
-            return {"unknown": True}
-        if reply.get("done_reason") == "length" or check(text, question, passages) or (before and text == before["answer"]):
-            return None
-        return {"text": text, "from": used(text, passages)}
+        text = " ".join(step["text"] for step in best)
+        return {"text": text, "steps": best, "from": used(text, passages)}
 
 
 if __name__ == "__main__":

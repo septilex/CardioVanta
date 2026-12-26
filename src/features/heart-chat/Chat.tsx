@@ -2,23 +2,32 @@
 
 import { SendHorizontal } from "lucide-react";
 import { useEffect, useId, useRef, useSyncExternalStore, type ReactNode } from "react";
-import { LONGEST, ask, getChat, subscribeChat, type Quote } from "./store";
+import { LONGEST, ask, getChat, subscribeChat, type Message, type Quote } from "./store";
 import "./chat.css";
 
 const IDEAS = {
   case: ["Show the inferior wall", "What if blood pressure were 120?", "How accurate is the ECG model?"],
   other: ["What does the left ventricle do?", "What is ST depression?", "What does the percentage mean?"],
-  page: ["How does blood flow through the heart?", "What is a heart attack?", "What does an ECG show?", "What is a normal heart rate?", "How accurate is the ECG model?", "Can this website replace a doctor?"],
 };
 
-type DrawLink = (href: string, label: string) => ReactNode;
+export type DrawLink = (href: string, label: string) => ReactNode;
 
 /** One quoted passage: where it is from, its words, its sources. */
-function Passage({ origin, text, written, sources, href, link }: Partial<Quote> & { text: string; written?: boolean; link: DrawLink }) {
+export function Passage({ origin, text, steps, written, sources, href, link }: Partial<Quote> & { text: string; steps?: Message["steps"]; written?: boolean; link: DrawLink }) {
   return (
     <>
       {origin && <p className="hc-origin">{origin}</p>}
-      <p>{text}</p>
+      {steps && steps.length > 1 ? (
+        <ol className="hc-steps">
+          {steps.map((s, i) => (
+            <li key={i}>
+              <strong>{s.head}.</strong> {s.text}
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <p>{text}</p>
+      )}
       {written && /\b(chest (pain|discomfort)|heart attack|cardiac arrest|stroke)\b/i.test(text) ? (
         <p className="hc-sources">If this is happening now, don&apos;t wait for me. Call your local emergency number (911 in the US).</p>
       ) : (
@@ -28,10 +37,11 @@ function Passage({ origin, text, written, sources, href, link }: Partial<Quote> 
         <p className="hc-sources">
           {sources.length > 1 ? "Sources: " : "Source: "}
           {sources.map((s, n) => (
-            <span key={s.url}>
+            <span key={n}>
               {n > 0 && ", "}
-              <a href={s.url} target="_blank" rel="noopener">
-                {s.title}
+              {/* A credit can list a whole chain of departments. The first is enough here; the passage keeps them all. */}
+              <a href={s.url} target="_blank" rel="noopener" title={s.title}>
+                {written ? s.title.split("; ")[0] : s.title}
               </a>
             </span>
           ))}
@@ -43,8 +53,8 @@ function Passage({ origin, text, written, sources, href, link }: Partial<Quote> 
   );
 }
 
-/** Ask box and conversation, for the helper's panel and (with `intro`, shown until the first question) the chat page. `link` draws a link the way the panel does (it opens a new tab where leaving would lose work). */
-export function Chat({ onCase = false, intro, link }: { onCase?: boolean; intro?: ReactNode; link: DrawLink }) {
+/** Ask box and conversation in the helper's panel. `link` draws a link the way the panel does (it opens a new tab where leaving would lose work). */
+export function Chat({ onCase = false, link }: { onCase?: boolean; link: DrawLink }) {
   const { messages, busy } = useSyncExternalStore(subscribeChat, getChat, getChat);
   const log = useRef<HTMLDivElement>(null);
   // Uncontrolled: the panel redraws while someone types, and a controlled box would then lose pasted text.
@@ -53,13 +63,13 @@ export function Chat({ onCase = false, intro, link }: { onCase?: boolean; intro?
 
   useEffect(() => {
     // The start of the newest answer, not its end: answers can be longer than the box.
-    const last = log.current?.lastElementChild as HTMLElement | null;
+    const last = log.current?.lastElementChild as HTMLElement | null | undefined;
     if (log.current && last) log.current.scrollTop = last.offsetTop - log.current.offsetTop;
   }, [messages, busy]);
 
   const ideas = !messages.length && (
     <ul className="hc-ideas" aria-label="Examples">
-      {IDEAS[intro ? "page" : onCase ? "case" : "other"].map((idea) => (
+      {IDEAS[onCase ? "case" : "other"].map((idea) => (
         <li key={idea}>
           <button type="button" onClick={() => void ask(idea)}>
             {idea}
@@ -70,15 +80,10 @@ export function Chat({ onCase = false, intro, link }: { onCase?: boolean; intro?
   );
   return (
     <section className="hc" aria-label="Ask the Heart Assistant">
-      {intro && !messages.length && (
-        <div className="hc-intro">
-          {intro}
-          {ideas}
-        </div>
-      )}
       <div className="hc-log" ref={log} role="log" aria-live="polite" tabIndex={messages.length ? 0 : undefined} aria-label="Conversation">
         {messages.map((m, i) => (
           <div key={i} className="hc-message" data-from={m.from} data-urgent={m.urgent}>
+            {m.note && <p className="hc-origin">{m.note}</p>}
             <Passage {...m} link={link} />
             {!!m.more?.length && (
               <details className="hc-more">
@@ -110,7 +115,7 @@ export function Chat({ onCase = false, intro, link }: { onCase?: boolean; intro?
           <SendHorizontal aria-hidden="true" size={18} />
         </button>
       </form>
-      {!intro && ideas}
+      {ideas}
     </section>
   );
 }

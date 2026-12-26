@@ -529,6 +529,42 @@ a.cv-nav-link:hover {
     pointer-events: auto;
   }
 }
+/* ─── AppShell drawer: the same drawer on a wide screen with a mouse ─── */
+@media (min-width: 64rem) and (hover: hover) {
+  .cv-app[data-nav="drawer"] .cv-rail {
+    display: contents;
+  }
+  .cv-app[data-nav="drawer"] .cv-sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: var(--cv-sidebar-w);
+    visibility: hidden;
+    transform: translateX(-100%);
+    transition: transform var(--cv-dur-base) var(--cv-ease-out), visibility 0s linear var(--cv-dur-base);
+  }
+  .cv-app[data-nav="drawer"] .cv-sidebar.is-open {
+    visibility: visible;
+    transform: none;
+    transition-delay: 0s;
+  }
+  .cv-app[data-nav="drawer"] :is(.cv-sidebar-close, .cv-menu-btn) {
+    display: inline-grid;
+  }
+  .cv-app[data-nav="drawer"] .cv-scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 25;
+    background: rgb(38 35 42 / 45%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--cv-dur-base) var(--cv-ease-out);
+  }
+  .cv-app[data-nav="drawer"] .cv-scrim.is-open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
 @media (max-width: 30rem) {
   .cv-crumbs:has(.cv-crumb-page) .cv-crumb-section,
   .cv-crumb-sep {
