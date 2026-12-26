@@ -115,7 +115,7 @@ labelled that way.
 | 2. Cited answers | Finds the answer in your knowledge pages and model documents, and shows the source | Free, always works |
 | 3. Our own library and model | A large, licensed heart library with search by meaning (RAG), then a small open model run on our own computer and trained to speak simple English | Free, no API key |
 
-No outside AI service is used. The small model cannot run on Vercel, so layers 1 and 2 must work alone.
+No outside AI service is used. The small model is Granite 4.2 3B (Apache 2.0), picked on 26 December 2026 from three ([all their answers](library/model-comparison.html)). Its answers are checked against the passages, and one that fails is replaced by the passage. It cannot run on Vercel, so layers 1 and 2 must work alone.
 The assistant never diagnoses and says "I don't have a source for that" when it
 doesn't. We score it on a fixed list of questions and publish the score.
 

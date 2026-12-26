@@ -14,7 +14,7 @@ const IDEAS = {
 type DrawLink = (href: string, label: string) => ReactNode;
 
 /** One quoted passage: where it is from, its words, its sources. */
-function Passage({ origin, text, sources, href, link }: Partial<Quote> & { text: string; link: DrawLink }) {
+function Passage({ origin, text, written, sources, href, link }: Partial<Quote> & { text: string; written?: boolean; link: DrawLink }) {
   return (
     <>
       {origin && <p className="hc-origin">{origin}</p>}
@@ -33,6 +33,7 @@ function Passage({ origin, text, sources, href, link }: Partial<Quote> & { text:
           ))}
         </p>
       )}
+      {written && <p className="hc-sources">Written by a small AI on this computer from these sources. It can make mistakes, so check them.</p>}
       {href && link(href.to, href.label)}
     </>
   );
@@ -77,7 +78,7 @@ export function Chat({ onCase = false, intro, link }: { onCase?: boolean; intro?
             <Passage {...m} link={link} />
             {!!m.more?.length && (
               <details className="hc-more">
-                <summary>More from the library ({m.more.length})</summary>
+                <summary>{m.written ? "Read what the sources say" : "More from the library"} ({m.more.length})</summary>
                 {m.more.map((quote, n) => (
                   <div key={n} className="hc-quote">
                     <Passage {...quote} link={link} />

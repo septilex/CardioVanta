@@ -143,7 +143,7 @@ describe('with the full library on this computer', () => {
   const page = { level: 1, kind: 'health page', title: 'Heart Attack', published: 'September 10, 2026', licence: 'US public domain', link: 'https://medlineplus.gov/heartattack.html', heading: 'What is a heart attack?', text: 'Blood flow is blocked.', cites: [] };
   const paper = { ...page, level: 2, kind: 'review', title: 'A review', published: '2024-01-02', licence: 'CC BY', link: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC1/', heading: 'Results', text: 'Detail for doctors.' };
   test('the best passage is quoted with its source, and papers are marked', async () => {
-    mockLibrary.mockResolvedValue([page, paper]);
+    mockLibrary.mockResolvedValue({ found: [page, paper], written: null });
     const reply = await say('what is a heart attack');
     expect([reply.text, reply.origin]).toEqual([page.text, 'Heart Attack: What is a heart attack?']);
     expect(reply.sources).toEqual([{ title: 'MedlinePlus: Heart Attack', url: page.link }]);
@@ -151,13 +151,25 @@ describe('with the full library on this computer', () => {
     expect(reply.more![0].sources[0].title).toBe('A review (2024, CC BY)');
   });
   test('a US page that says 911 gets a note for everyone else', async () => {
-    mockLibrary.mockResolvedValue([{ ...page, text: 'Call 911.' }]);
+    mockLibrary.mockResolvedValue({ found: [{ ...page, text: 'Call 911.' }], written: null });
     render(<Chat link={(href, label) => <a href={href}>{label}</a>} />);
     await say('what is a heart attack');
     expect(screen.getByText(/call your local emergency number/)).toBeInTheDocument();
   });
+  test('a written answer says so, names the sources it came from and keeps the passages to read', async () => {
+    mockLibrary.mockResolvedValue({ found: [page, paper], written: { text: 'The blood flow is blocked.', from: [0] } });
+    render(<Chat link={(href, label) => <a href={href}>{label}</a>} />);
+    const reply = await say('what is a heart attack');
+    expect([reply.text, reply.sources, reply.more!.length]).toEqual(['The blood flow is blocked.', [{ title: 'MedlinePlus: Heart Attack', url: page.link }], 2]);
+    expect(screen.getByText(/Written by a small AI on this computer/)).toBeInTheDocument();
+  });
+  test('when the passages do not answer it, it says so and offers the closest pages', async () => {
+    mockLibrary.mockResolvedValue({ found: [page], written: { unknown: true } });
+    const reply = await say('what does a heart attack cost');
+    expect([reply.text, reply.written, reply.more!.length]).toEqual([expect.stringMatching(/^I don't have a source that answers that/), undefined, 1]);
+  });
   test('nothing found means no answer, and no second try with a weaker search', async () => {
-    mockLibrary.mockResolvedValue([]);
+    mockLibrary.mockResolvedValue({ found: [], written: null });
     expect((await say('what is a reversible defect')).text).toMatch(/^I don't have a source for that/);
   });
   test('emergencies, personal questions and actions are never sent to it', async () => {

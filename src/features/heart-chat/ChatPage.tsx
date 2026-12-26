@@ -30,7 +30,7 @@ export function ChatPage() {
             <h1>Ask about the heart</h1>
             <p>
               {library
-                ? `I search ${count(library.sources)} sources on this computer, including ${count(library.papers)} research papers, and show you what they say.`
+                ? `I search ${count(library.sources)} sources on this computer, including ${count(library.papers)} research papers, and ${library.writes ? "answer in simple words" : "show you what they say"}.`
                 : "I search CardioVanta's own pages and show you what they say, with the sources."}
             </p>
           </>
@@ -42,7 +42,7 @@ export function ChatPage() {
           </Link>
         )}
       />
-      <p className="hcp-note">Answers are quoted from their sources, not written by an AI. This is a study guide, not medical advice.</p>
+      <p className="hcp-note">{library ? "Answers come from the sources shown. An answer written by AI says so." : "Answers are quoted from their sources, not written by an AI."} This is a study guide, not medical advice.</p>
     </main>
   );
 }

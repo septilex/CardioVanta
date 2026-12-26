@@ -132,7 +132,7 @@ def build():
 
 class Library:
     def __init__(self):
-        self.db = sqlite3.connect(f"file:{DB.as_posix()}?mode=ro", uri=True)
+        self.db = sqlite3.connect(f"file:{DB.as_posix()}?mode=ro", uri=True, check_same_thread=False)  # serve.py takes turns with a lock
         saved = np.load(VECTORS)
         if str(saved["stamp"]) != stamp(passages(self.db)):
             raise SystemExit("the passages changed; run --build again")

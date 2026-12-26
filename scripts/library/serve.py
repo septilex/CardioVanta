@@ -1,24 +1,34 @@
-"""Answers the chat page's searches from the library on this computer. No other computer can reach it.
+"""Answers the chat page's questions from the library on this computer. No other computer can reach it.
 
     .venv-ecg/Scripts/python -I scripts/library/serve.py      # http://127.0.0.1:8010
 
-GET /status: how much is searchable. POST /ask {"question": "..."}: the passages found, with their sources.
-Questions are neither saved nor printed. Nothing is written by a model: every passage is quoted from its source.
+GET /status: how much is searchable, and whether answers can be written. POST /ask {"question": "..."}: the passages
+found, with their sources, and a short answer written from them (write.py) when Ollama is running and the answer passes
+its check. Questions are neither saved nor printed, and go nowhere but to Ollama on this same computer.
 """
 import importlib.util
 import json
 import sys
-from http.server import BaseHTTPRequestHandler, HTTPServer
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 PORT, LONGEST = 8010, 300
-spec = importlib.util.spec_from_file_location("library_search", Path(__file__).with_name("search.py"))
-search = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(search)
+
+
+def neighbour(name):
+    spec = importlib.util.spec_from_file_location(f"library_{name}", Path(__file__).with_name(f"{name}.py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+search, write = neighbour("search"), neighbour("write")
 
 
 class Handler(BaseHTTPRequestHandler):
-    library = None
+    library, writer = None, None
+    turn = threading.Lock()  # one search at a time: they share a database and a model
 
     def reply(self, status, body):
         data = json.dumps(body, ensure_ascii=False).encode()
@@ -37,7 +47,11 @@ class Handler(BaseHTTPRequestHandler):
         if not self.local() or self.path != "/status":
             return self.reply(404, {"error": "not found"})
         one = lambda q: self.library.db.execute(q).fetchone()[0]
-        self.reply(200, {"sources": one("select count(*) from source"), "passages": one("select count(*) from passage"), "papers": one("select count(*) from source where level = 2")})
+        with self.turn:
+            size = {"sources": one("select count(*) from source"), "passages": one("select count(*) from passage"), "papers": one("select count(*) from source where level = 2")}
+        if not self.writer.ready:
+            self.writer.load()  # opening the chat page wakes the model
+        self.reply(200, {**size, "writes": self.writer.ready})
 
     def do_POST(self):
         if not self.local() or self.path != "/ask":
@@ -51,7 +65,10 @@ class Handler(BaseHTTPRequestHandler):
             question = ""
         if not 0 < len(question) <= LONGEST:
             return self.reply(400, {"error": "a question of 1 to 300 characters is needed"})
-        self.reply(200, {"found": self.library.find(question)})
+        with self.turn:
+            found = self.library.find(question)
+            question = self.library.spelled(question)
+        self.reply(200, {"found": found, "written": self.writer.write(question, found) if found else None})
 
     def log_message(self, *args):
         pass
@@ -60,5 +77,7 @@ class Handler(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     Handler.library = search.Library()
+    Handler.writer = write.Writer()
+    Handler.writer.load()
     print(f"library ready on http://127.0.0.1:{PORT}", flush=True)
-    HTTPServer(("127.0.0.1", PORT), Handler).serve_forever()
+    ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()

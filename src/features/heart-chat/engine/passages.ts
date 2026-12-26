@@ -112,6 +112,22 @@ const project: Passage[] = [
     href: "/case",
   },
   {
+    id: "project:how-score",
+    title: "How the score is worked out",
+    text: "The Assessment takes 13 inputs. The model gives each one a weight, which it learned from 242 patients, and adds them up into one raw score. A last step, calibration, turns that score into a percentage. It is the model's estimate of the chance that a major heart artery is narrowed by more than 50%.",
+    also: "CardioVanta work out calculate calculated result percentage estimate method",
+    sources: (["cv-model-weights", "cv-contract"] as const).map((id) => ({ title: SOURCES[id].title, url: SOURCES[id].url })),
+    href: "/knowledge/reading-your-result",
+  },
+  {
+    id: "project:inputs",
+    title: "The 13 inputs the Assessment needs",
+    text: `The Assessment needs 13 inputs: ${Object.values(hubInputs).map((i) => i.label.replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase())).join(", ")}.`,
+    also: "enter fill in form measurements values fields",
+    sources: [{ title: SOURCES["cv-contract"].title, url: SOURCES["cv-contract"].url }],
+    href: "/assessment",
+  },
+  {
     id: "project:cad-score",
     title: "How well the CAD models were tested",
     text: "The before-scans model was tested on two hospitals it had never seen. It scored 0.89 in Hungary and 0.74 in Long Beach (ROC-AUC: 1 is perfect, 0.5 is guessing). The after-scans model scored 0.91 in repeated checks on the same 242 patients it was built from, all from one hospital. It has not been tested on patients from anywhere else.",

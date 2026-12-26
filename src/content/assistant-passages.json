@@ -969,6 +969,36 @@
   "href": "/case"
  },
  {
+  "id": "project:how-score",
+  "title": "How the score is worked out",
+  "text": "The Assessment takes 13 inputs. The model gives each one a weight, which it learned from 242 patients, and adds them up into one raw score. A last step, calibration, turns that score into a percentage. It is the model's estimate of the chance that a major heart artery is narrowed by more than 50%.",
+  "also": "CardioVanta work out calculate calculated result percentage estimate method",
+  "sources": [
+   {
+    "title": "Model 1.1.1: weights and calibration",
+    "url": "https://github.com/septilex/CardioVanta/blob/main/artifacts/model-1.1.1/model.json"
+   },
+   {
+    "title": "Clinical feature contract 2.1.0: the 13 inputs and the outcome",
+    "url": "https://github.com/septilex/CardioVanta/blob/main/cardiovanta_ml/contracts/feature_schema.v2.json"
+   }
+  ],
+  "href": "/knowledge/reading-your-result"
+ },
+ {
+  "id": "project:inputs",
+  "title": "The 13 inputs the Assessment needs",
+  "text": "The Assessment needs 13 inputs: age, sex, resting blood pressure, serum cholesterol, fasting blood sugar, resting ECG results, maximum heart rate, exercise-induced angina, ST depression, ST slope, chest pain type, number of major vessels, thallium stress test.",
+  "also": "enter fill in form measurements values fields",
+  "sources": [
+   {
+    "title": "Clinical feature contract 2.1.0: the 13 inputs and the outcome",
+    "url": "https://github.com/septilex/CardioVanta/blob/main/cardiovanta_ml/contracts/feature_schema.v2.json"
+   }
+  ],
+  "href": "/assessment"
+ },
+ {
   "id": "project:cad-score",
   "title": "How well the CAD models were tested",
   "text": "The before-scans model was tested on two hospitals it had never seen. It scored 0.89 in Hungary and 0.74 in Long Beach (ROC-AUC: 1 is perfect, 0.5 is guessing). The after-scans model scored 0.91 in repeated checks on the same 242 patients it was built from, all from one hospital. It has not been tested on patients from anywhere else.",

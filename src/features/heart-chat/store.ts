@@ -19,6 +19,8 @@ export interface Message {
   text: string;
   /** What the text is from, when it is quoted from the full library. */
   origin?: string;
+  /** The small model on this computer wrote the text from the passages in `more`. */
+  written?: boolean;
   sources?: Passage["sources"];
   href?: { to: string; label: string };
   /** Other passages that match, best first. */
@@ -42,6 +44,7 @@ export function subscribeChat(listener: () => void) {
 
 const EMERGENCY = "If this is happening now, call your local emergency number straight away. Chest pain, trouble breathing or collapse can be an emergency. I can't help with one, so please don't wait for an answer here.";
 const PERSONAL = "I can't answer that about you. I'm a study guide, and I can't diagnose or advise on treatment. A doctor who knows you can. I can explain what a test or a measurement is.";
+const UNSURE = "I don't have a source that answers that, so I won't guess. The closest pages I found are below.";
 const NOTHING = "I don't have a source for that, so I won't guess. I can explain the heart, the 13 measurements, the two estimates and the ECG model.";
 
 function quote(f: Found): Quote {
@@ -63,10 +66,18 @@ async function answer(question: string): Promise<Omit<Message, "from">> {
   if (understood.kind === "emergency") return { text: EMERGENCY, urgent: true };
   if (understood.kind === "personal") return { text: PERSONAL };
   if (understood.kind === "action") return run(understood.command, STRUCTURES).then(({ text, href }) => ({ text, href }));
-  const found = await askLibrary(question);
-  if (found) {
-    if (!found.length) return { text: NOTHING };
-    const [first, ...more] = found.map(quote);
+  const library = await askLibrary(question);
+  if (library) {
+    const quotes = library.found.map(quote);
+    if (!quotes.length) return { text: NOTHING };
+    const { written } = library;
+    if (written && "unknown" in written) return { text: UNSURE, more: quotes };
+    const from = written?.from.map((i) => quotes[i]).filter(Boolean) ?? [];
+    if (written && from.length) {
+      const sources = [...new Map(from.flatMap((q) => q.sources).map((s) => [s.url, s])).values()];
+      return { text: written.text, written: true, sources, href: from[0].href, more: quotes };
+    }
+    const [first, ...more] = quotes;
     return { ...first, more };
   }
   const best = search(question)[0]?.passage;

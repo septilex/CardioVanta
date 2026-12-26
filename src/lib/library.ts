@@ -14,14 +14,18 @@ export interface Found {
   text: string;
   cites: { title: string; url: string }[];
 }
+/** A short answer written from the passages by the small model on the same computer, already checked against them. */
+export type Written = { text: string; from: number[] } | { unknown: true };
 export interface LibraryStatus {
   sources: number;
   passages: number;
   papers: number;
+  /** The small model is loaded, so answers are written and not only quoted. */
+  writes: boolean;
 }
 
 const ON = process.env.LIBRARY_ON === "1";
-const WAIT_MS = 8000;
+const WAIT_MS = 30_000; // the library gives up on the model after 20 seconds and sends the passages alone
 
 async function request<T>(path: string, init?: RequestInit): Promise<T | null> {
   if (!ON) return null;
@@ -35,6 +39,6 @@ async function request<T>(path: string, init?: RequestInit): Promise<T | null> {
 
 /** Null when the library is not running here. */
 export const libraryStatus = () => request<LibraryStatus>("status");
-/** The passages that match, best first; empty when nothing matches; null when the library is not running here. */
-export const askLibrary = async (question: string) =>
-  (await request<{ found: Found[] }>("ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question }) }))?.found ?? null;
+/** The passages that match, best first, and an answer written from them if one passed its check; null when the library is not running here. */
+export const askLibrary = (question: string) =>
+  request<{ found: Found[]; written: Written | null }>("ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question }) });
