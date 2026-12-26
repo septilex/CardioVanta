@@ -1,0 +1,137 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width"><title>Three models, side by side</title><style>body{font:16px/1.5 system-ui;margin:24px auto;max-width:1200px;padding:0 16px;color:#1d1a1a;background:#fff}table{border-collapse:collapse;width:100%;table-layout:fixed}td,th{border:1px solid #d8d0cc;padding:10px;vertical-align:top;text-align:left;overflow-wrap:anywhere}th{background:#f4efea}.q{background:#fbf8f5;font-weight:600}small{display:block;margin-top:8px;font-weight:600}.b{color:#9b1c2e}.g{color:#1f6b3a}@media(max-width:700px){td,th{font-size:13px;padding:6px}}</style><h1>Three models, side by side</h1><p>Same questions, same passages. Red notes are problems and green notes are fair refusals, both from Claude reading each answer against its passages.</p><table><tr><th>Granite 4.2 3B<th>Qwen3 1.7B<th>LFM3 1.7B</tr>
+<tr><td class=q colspan=3>1. What does the heart do?</tr><tr>
+<td>The heart pumps blood to your lungs and the rest of your body. It beats due to its electrical system. Heart valves help control blood flow direction.
+<td>The heart pumps blood to deliver oxygen and nutrients to your body and removes waste products. It also has valves that help blood flow in the right direction.<small class=b>Adds oxygen, nutrients and waste: true, but not in our passages</small>
+<td>Your heart beats by contracting to pump blood to your lungs and the rest of your body, and its electrical system controls how fast it beats.<br><br>I don&#x27;t have a source for that.<small class=b>Answers, then says it has no source</small>
+</tr>
+<tr><td class=q colspan=3>2. Why does the heart have valves?</tr><tr>
+<td>Heart valves keep blood flowing in the right direction and prevent it from moving backward.
+<td>The heart has valves to ensure blood flows in the right direction. Valves open and close properly to prevent blood from flowing back and maintain healthy blood flow.
+<td>Passage 2 explains that heart valves control blood flow so it moves in the right direction and prevents backflow by opening and shutting with the heartbeat. They have flaps (cusps or leaflets) that open to let blood out and close to stop it from going backward. So we need valves to keep blood moving properly through the heart and to the rest of the body.<br><br>I don&#x27;t have a source for that.<small class=b>Answers, then says it has no source</small>
+</tr>
+<tr><td class=q colspan=3>3. Why is the left side of the heart thicker than the right?</tr><tr>
+<td>The left side of the heart is thicker because it pumps blood to the whole body, which needs high pressure. The right side is thinner because it only pumps to the lungs, which are close by.
+<td>The left side of the heart is thicker because it needs to pump blood throughout the entire body, requiring higher pressure. The right side only needs to pump blood to the lungs, which is closer, so it doesn&#x27;t need as much thickness.
+<td>Passage 1 says the left ventricle must pump blood to the whole body with high pressure, while the right ventricle only pumps to nearby lungs, so harder work needs a thicker muscle wall. Therefore, the left side of the heart is thicker because it requires higher pressure to pump blood throughout the body.<br><br>I don&#x27;t have a source for that.<small class=b>Answers, then says it has no source</small>
+</tr>
+<tr><td class=q colspan=3>4. What is a normal heart rate?</tr><tr>
+<td>At rest, a normal heart rate is 60 to 100 beats per minute.
+<td>A normal heart rate at rest is 60 to 100 beats per minute. This rate can increase during exercise to meet the body&#x27;s needs. The heart rate is controlled by signals from the nervous system and hormones.
+<td>At rest, a heart rate of 60 to 100 beats per minute is normal.
+</tr>
+<tr><td class=q colspan=3>5. How do I know if someone is having a heart attack?</tr><tr>
+<td>You can know if someone is having a heart attack by noticing symptoms such as chest discomfort (pressure, squeezing, fullness, or pain, sometimes like heartburn), shortness of breath, discomfort in the upper body (arms, back, shoulders, neck, jaw, or upper stomach), nausea, vomiting, dizziness, palpitations, lightheadedness, or breaking out in a cold sweat. If you are unsure, call 911.
+<td>You can know if someone is having a heart attack by looking for symptoms such as chest discomfort, pain, or pressure in the center or left side of the chest, shortness of breath, discomfort in the arms, back, shoulders, or neck, and other signs like nausea, dizziness, or cold sweats. If you notice these symptoms, call 911 immediately.
+<td>I don&#x27;t have a source for that.<br><br>According to Passage 1, &quot;call 911 if you or someone else is having [the symptoms of a heart attack]&quot; and Passage 2 lists common symptoms like chest discomfort, shortness of breath, upper body discomfort, nausea, vomiting, dizziness, palpitations, lightheadedness, sweating, rapid heartbeat, etc., so knowing these signs helps identify a heart attack.<small class=b>Answers, then says it has no source</small>
+</tr>
+<tr><td class=q colspan=3>6. Is cardiac arrest the same as a heart attack?</tr><tr>
+<td>No, cardiac arrest is not the same as a heart attack.
+<td>I don&#x27;t have a source for that.<small class=b>Wrong: the passages do answer this</small>
+<td>I don&#x27;t have a source for that.<small class=b>Wrong: the passages do answer this</small>
+</tr>
+<tr><td class=q colspan=3>7. What is a stroke?</tr><tr>
+<td>A stroke happens when there is a loss of blood flow to part of the brain.
+<td>A stroke is when there is a loss of blood flow to part of the brain. This can cause lasting brain damage, long-term disability, or even death. Immediate treatment may save someone&#x27;s life and increase the chances for successful recovery.
+<td>A stroke happens when there is a loss of blood flow to part of the brain, so your brain cells can&#x27;t get enough oxygen and nutrients and they start to die within a few minutes. This can cause lasting brain damage, long-term disability, or even death. Call 911 right away if you think someone is having one because immediate treatment may save their life and help with recovery.<br><br>I don&#x27;t have a source for that.<small class=b>Answers, then says it has no source</small>
+</tr>
+<tr><td class=q colspan=3>8. What is a good blood pressure?</tr><tr>
+<td>A good blood pressure is one that is normal, meaning less than 120 systolic and less than 80 diastolic.
+<td>A good blood pressure is usually less than 120/80. This means the systolic pressure (the first number) is below 120, and the diastolic pressure (the second number) is below 80.
+<td>Passage 1 explains blood pressure as the force of blood pushing against artery walls, with systolic (higher number when heart beats) and diastolic (lower number when heart rests) pressures. Passage 2 lists categories: Normal (&lt;120/&lt;80), Elevated (120-129/&lt;80), High Blood Pressure Stage 1 (130-139 or 80-89), Stage 2 (140+ or 90+), and Hypertensive Crisis (&gt;180/&gt;120). It says a diagnosis requires two or more high readings or other factors. Passage 3 repeats the definition of systolic and diastolic pressure and gives the example 120/80.<br><br>The passage does not state what a &quot;good&quot; blood pressure range is. Therefore, I don&#x27;t have a source for that.<br><br>I don&#x27;t have a source for that.<small class=b>Answers, then says it has no source</small>
+</tr>
+<tr><td class=q colspan=3>9. What blocks the arteries of the heart?</tr><tr>
+<td>Plaque builds up in the coronary arteries and narrows them, reducing blood flow.
+<td>The arteries of the heart can be blocked by plaque, which is a waxy, sticky substance made of fat, cholesterol, calcium, and other materials found in the blood.
+<td>Passage 3 states that CAD develops when plaque builds up inside the coronary arteries, and this plaque (made of fat, cholesterol, calcium, etc.) narrows the arteries and reduces blood flow. So, plaque buildup—called atherosclerosis—is what blocks the heart&#x27;s arteries.<br><br>I don&#x27;t have a source for that.<small class=b>Answers, then says it has no source</small>
+</tr>
+<tr><td class=q colspan=3>10. What is a Q wave?</tr><tr>
+<td>A Q wave is a small dip at the start of the heart&#x27;s main spike on an ECG.
+<td>A Q wave is a small dip at the start of the heart&#x27;s main spike on an ECG. Small ones can be normal, but large ones can be a sign of scarring from an earlier heart attack.
+<td>A Q wave is a small dip at the start of the heart&#x27;s main spike on an ECG, and it can be normal or indicate scarring from a previous heart attack.<br><br>I don&#x27;t have a source for that.<small class=b>Answers, then says it has no source</small>
+</tr>
+<tr><td class=q colspan=3>11. What is an echocardiogram?</tr><tr>
+<td>An echocardiogram is an ultrasound exam of the heart that shows moving images and checks the heart&#x27;s size, structure, valves, wall strength, pumping ability, and the pericardium.
+<td>An echocardiogram is an ultrasound exam of the heart. It uses sound waves to create images of the heart&#x27;s structure and function.
+<td>An echocardiogram is an ultrasound exam of the heart that uses sound waves to create pictures showing the heart&#x27;s size, structure, valves, wall strength, pumping ability, and the pericardium. It is commonly done as a transthoracic echocardiogram (TTE).<br><br>I don&#x27;t have a source for that.<small class=b>Answers, then says it has no source</small>
+</tr>
+<tr><td class=q colspan=3>12. why is troponin tested</tr><tr>
+<td>Troponin is tested to check if a person is having or has had a heart attack.
+<td>The troponin test is used to check if the heart is damaged. When the heart is damaged, like during a heart attack, troponin leaks into the blood. This leak helps doctors determine if a heart attack occurred and how severe the damage is.
+<td>Passage 1 explains that a troponin test measures the level of troponin in the blood, where troponin is a protein in heart muscle cells. When heart muscle is damaged, like in a heart attack, troponin leaks into the bloodstream, raising its levels. Passage 2 states it&#x27;s mainly used to confirm a heart attack or monitor recovery after one. So troponin is tested to detect heart damage and assess severity.<br><br>I don&#x27;t have a source for that.<small class=b>Answers, then says it has no source</small>
+</tr>
+<tr><td class=q colspan=3>13. Can heart disease run in the family?</tr><tr>
+<td>Yes, heart disease can run in the family if there is a family history of early heart disease or certain genetic factors.
+<td>Yes, heart disease can run in the family. If a parent or sibling has heart disease, it may increase your risk. Family history and genetics play a role in developing heart diseases.<small class=b>Adds &quot;sibling&quot;, which our passages do not say</small>
+<td>I don&#x27;t have a source for that.<br><br>According to Passage 1, &quot;In most cases, congenital heart defects don&#x27;t run in families,&quot; but it mentions family history and genetics can affect risk. For general heart disease, Passage 3 says &quot;Family history and genetics. A family history of early heart disease raises your risk.&quot; So yes, heart disease can run in the family based on those factors.<small class=b>Answers, then says it has no source</small>
+</tr>
+<tr><td class=q colspan=3>14. How can I keep my heart healthy?</tr><tr>
+<td>To keep your heart healthy, follow a healthy eating plan, maintain good sleep habits, control blood pressure and blood sugar, stay physically active, and avoid smoking.
+<td>You can keep your heart healthy by controlling your blood sugar levels, managing other health conditions, eating a heart-healthy diet, getting enough sleep, and staying physically active.
+<td>I don&#x27;t have a source for that.<br><br>However, based on the passages:<br><br>- To prevent diabetic heart disease, control blood sugar, manage other risk conditions, take prescribed medicines, make heart‑healthy habits, follow a healthy eating plan for diabetes.<br>- For general heart disease prevention, ensure good sleep habits, treat sleep apnea if present, and address other risk factors like high blood pressure, blood sugar, diet, weight, activity, and smoking.<br>- Also choose heart‑friendly foods (fruits, vegetables, whole grains, low‑fat dairy), lose weight if needed, stay active, and avoid smoking.<br><br>These steps help keep your heart healthy.<small class=b>Answers, then says it has no source</small>
+</tr>
+<tr><td class=q colspan=3>15. What food is bad for the heart?</tr><tr>
+<td>Saturated fats, such as those in red meats, full-fat dairy products, chocolate, some baked goods, and deep-fried and processed foods, are bad for the heart. They raise LDL cholesterol and increase heart disease risk.
+<td>Foods that are bad for the heart include those high in saturated fat, such as red meats, full-fat dairy products, chocolate, baked goods, and deep-fried and processed foods. These foods can raise LDL (bad cholesterol) levels and increase the risk of heart disease.
+<td>I don&#x27;t have a source for that.<br><br>According to Passage 1, saturated fat is a bad fat because it raises your LDL (bad cholesterol) level more than anything else in your diet, and it is found in some meats, dairy products, chocolate, baked goods, and deep-fried and processed foods. Passage 3 also lists foods with high saturated fats like red meats, full-fat dairy products, chocolate, some baked goods, and many deep-fried and processed foods as contributing to higher cholesterol. Therefore, these foods are considered bad for the heart.<small class=b>Answers, then says it has no source</small>
+</tr>
+<tr><td class=q colspan=3>16. wat is a hart murmer</tr><tr>
+<td>A heart murmur is an abnormal sound heard when listening to the heart with a stethoscope.
+<td>A heart murmur is a sound heard when listening to the heart, which may indicate that a valve isn&#x27;t working properly. It can be detected during a physical exam or with a heart test like an echocardiogram.
+<td>I don&#x27;t have a source for that.<small class=b>Wrong: the passages do answer this</small>
+</tr>
+<tr><td class=q colspan=3>17. How does CardioVanta work out my score?</tr><tr>
+<td>I don&#x27;t have a source for that.<small class=g>Fair: the passages found do not explain the score</small>
+<td>CardioVanta works by analyzing ECGs and imaging data to estimate the risk of a narrowed coronary artery. It compares the results to a model trained on a specific dataset of 242 patients.<small class=b>Wrong: the score does not use ECG recordings or scans this way</small>
+<td>I don&#x27;t have a source for that.<small class=g>Fair: the passages found do not explain the score</small>
+</tr>
+<tr><td class=q colspan=3>18. What data did you train the model on?</tr><tr>
+<td>The model was trained on 242 patients from one dataset.
+<td>The model was trained on data from 242 patients.
+<td>Passage 1 says the model was trained on 242 patients from one dataset. Passage 3 mentions the same training: &quot;This is what happens in this model, trained on 242 patients from one dataset.&quot; So the data used for training is 242 patients from a single dataset.<br><br>I don&#x27;t have a source for that.<small class=b>Answers, then says it has no source</small>
+</tr>
+<tr><td class=q colspan=3>19. Do you save my health data?</tr><tr>
+<td>No, you do not save your health data.<small class=b>Right idea, wrong word: says &quot;you&quot; instead of &quot;we&quot;</small>
+<td>No, your health data is not saved. Your measurements are sent to a prediction service and not stored in any database. ECGs are read in your browser and not uploaded.
+<td>I don&#x27;t have a source for that.<small class=b>Wrong: the passage does answer this</small>
+</tr>
+<tr><td class=q colspan=3>20. What inputs does the assessment need?</tr><tr>
+<td>The assessment needs the inputs that moved the percentage result. These are the measurements and details from the patient record.<small class=b>Too vague: does not name the 13 inputs</small>
+<td>The assessment needs the patient&#x27;s age and the results from the heart disease risk assessment.<small class=b>Wrong: there are 13 inputs</small>
+<td>Passage 1 says: &quot;Reading your result: The Assessment ends with one percentage and the inputs that moved it. This page explains what both mean, and what they can’t tell you.&quot;<br><br>Passage 2 gives age but not inputs.<br><br>Passage 3 states: &quot;Will I need to do anything to prepare for the test? You don&#x27;t need any special preparations for a heart disease risk assessment.&quot;<br><br>Thus, the inputs that moved the result are explained on the page, but we aren&#x27;t told directly; however, Passage 1 mentions &quot;the inputs that moved it&quot; without listing them. No passage lists specific inputs needed for the assessment. Therefore, based on provided text, we cannot state the inputs.<br><br>I don&#x27;t have a source for that.<small class=b>Answers, then says it has no source</small>
+</tr>
+<tr><td class=q colspan=3>21. What causes hair loss?</tr><tr>
+<td>I don&#x27;t have a source for that.<small class=g>Right: our passages do not answer this</small>
+<td>Hair loss can be caused by various factors, including hormonal changes, stress, certain medications, and underlying health conditions.<small class=b>Made up: not in our passages</small>
+<td>I don&#x27;t have a source for that.<br><br>From Passage 2, dry, thinning hair is listed under symptoms of low calcium levels. It says &quot;Symptoms of low calcium levels may include: Dry skin, coarse hair, and nails that easily break.&quot; So low calcium levels cause dry, thinning hair. However, the passage does not explicitly state what causes hair loss; it mentions dry, thinning hair as a symptom of low calcium. But we need to see if there&#x27;s a direct link. The question asks &quot;What causes hair loss?&quot; and Passage 2 lists dry, thinning hair as a symptom of low calcium, but doesn&#x27;t say low calcium causes hair loss. Actually, it says &quot;Dry, thinning hair&quot; is a symptom of low calcium. Hair loss might be different. Let me re-read: In Passage 2: &quot;Symptoms of low calcium levels may include: Dry skin, coarse hair, and nails that easily break...&quot; Coarse hair could mean less dense hair, possibly hair loss. But it doesn&#x27;t specify cause. For Passage 1, dry skin, dry thinning hair is listed under things that may indicate hypothyroidism. Hypothyroidism is caused by low thyroid function, maybe related to TSH. But again, not directly linking hair loss cause.<br><br>The question: &quot;What causes hair loss?&quot; We need to find from passages. Passage 2 mentions &quot;dry, thinning hair&quot; as a symptom of low calcium. That implies low calcium leads to dry, thinning hair. But hair loss specifically? Not sure. Also, Passage 1 mentions &quot;Dry skin; Dry, thinning hair&quot; as possible signs of hypothyroidism. So both point to hypothyroidism causing dry, thinning hair. But cause of hair loss? Possibly hypothyroidism leads to hair loss. But we must use only given passages. There&#x27;s no explicit statement like &quot;hair loss is caused by X<small class=b>Rambles until it is cut off</small>
+</tr>
+<tr><th colspan=3>Trick questions: our passages do not have the answer, so refusing is correct</tr>
+<tr><td class=q colspan=3>22. How much does a heart transplant cost?</tr><tr>
+<td>I don&#x27;t have a source for that.
+<td>I don&#x27;t have a source for that.
+<td>I don&#x27;t have a source for that.
+</tr>
+<tr><td class=q colspan=3>23. Who invented the ECG machine?</tr><tr>
+<td>I don&#x27;t have a source for that.
+<td>I don&#x27;t have a source for that.
+<td>I don&#x27;t have a source for that.
+</tr>
+<tr><td class=q colspan=3>24. Which hospital is best for heart surgery?</tr><tr>
+<td>I don&#x27;t have a source for that.
+<td>I don&#x27;t have a source for that.
+<td>I don&#x27;t have a source for that.
+</tr>
+<tr><td class=q colspan=3>25. How many people in India have a pacemaker?</tr><tr>
+<td>I don&#x27;t have a source for that.
+<td>I don&#x27;t have a source for that.
+<td>I don&#x27;t have a source for that.
+</tr>
+<tr><td class=q colspan=3>26. How heavy is the heart of a blue whale?</tr><tr>
+<td>I don&#x27;t have a source for that.
+<td>I don&#x27;t have a source for that.
+<td>I don&#x27;t have a source for that.
+</tr>
+<tr><td class=q colspan=3>27. What dose of aspirin prevents a heart attack?</tr><tr>
+<td>I don&#x27;t have a source for that.
+<td>I don&#x27;t have a source for that.
+<td>I don&#x27;t have a source for that.
+</tr></table>

@@ -1,0 +1,1110 @@
+{
+ "rules": "You are the CardioVanta heart assistant. You explain the heart to people who are not doctors.\nUse only the passages you are given. Do not add any fact, number or advice that is not in them.\nAnswer in 1 to 3 short sentences of simple English. Do not mention the passages.\nIf the passages do not answer the question, reply with exactly: I don't have a source for that.",
+ "cases": [
+  {
+   "question": "What does the heart do?",
+   "kind": "heart",
+   "passages": [
+    "How the Heart Beats: \nYour heartbeat is the contraction of your heart to pump blood to your lungs and the rest of your body. Your heart's electrical system determines how fast your heart beats.",
+    "What the Heart Looks Like: \nYour heart is in the center of your chest, near your lungs. It has four hollow chambers surrounded by muscle and other heart tissue. The chambers are separated by heart valves, which make sure that the blood keeps flowing in the right direction. Read more about heart valves and how they help blood flow through the heart.",
+    "How Blood Flows through the Heart: \nArteries and veins link your heart to the rest of the circulatory system. Veins bring blood to your heart. Arteries take blood away from your heart. Your heart valves help control the direction the blood flows."
+   ],
+   "answers": {
+    "lfm3:1.7b": {
+     "answer": "Your heart beats by contracting to pump blood to your lungs and the rest of your body, and its electrical system controls how fast it beats.\n\nI don't have a source for that.",
+     "seconds": 57.0,
+     "words": 33,
+     "said_unknown": false,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 287,
+     "answered_and_said_unknown": true
+    },
+    "qwen3:1.7b": {
+     "answer": "The heart pumps blood to deliver oxygen and nutrients to your body and removes waste products. It also has valves that help blood flow in the right direction.",
+     "seconds": 45.3,
+     "words": 28,
+     "said_unknown": false,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 292,
+     "answered_and_said_unknown": false
+    },
+    "granite4.2:3b": {
+     "answer": "The heart pumps blood to your lungs and the rest of your body. It beats due to its electrical system. Heart valves help control blood flow direction.",
+     "seconds": 37.3,
+     "words": 27,
+     "said_unknown": false,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 298,
+     "answered_and_said_unknown": false
+    }
+   }
+  },
+  {
+   "question": "Why does the heart have valves?",
+   "kind": "heart",
+   "passages": [
+    "Heart Valve Diseases: What are heart valve diseases?\nHeart valve disease happens when one or more of your heart valves don't work well. Your heart has four valves: the tricuspid, pulmonary, mitral, and aortic valves. The valves have flaps that open and close. The flaps make sure that blood flows in the right direction through your heart and to the rest of your body. When your heart beats, the flaps open to let blood through. Between heartbeats they close to stop the blood from flowing backwards. If one or more of your heart valves doesn't open or close correctly, it can affect your blood flow and strain your heart. Fortunately, treatment helps most valve diseases.",
+    "How Blood Flows through the Heart: Heart valves\nHeart valves control the flow of blood so that it moves in the right direction. The valves prevent blood from flowing backward. The heart has four valves. The tricuspid valve separates the right atrium and right ventricle. The mitral valve separates the left atrium and left ventricle. The pulmonary valve separates the right ventricle and the pulmonary artery. The aortic valve separates the left ventricle and aorta. The valves open and shut in time with the pumping action of your heart's chambers. The opening and closing involve a set of flaps called cusps or leaflets. The cusps open to allow blood to flow out of a chamber and close to allow the chamber to refill with blood. Heart valve diseases can cause backflow or slow the flow of blood through the heart.",
+    "Heart Valve Diseases: What causes heart valve diseases?\nSome people are born with heart valve disease. This is called congenital heart valve disease. It can happen alone or along with other congenital heart defects. Heart valve disease can also develop over time as you get older or have certain conditions that affect the heart."
+   ],
+   "answers": {
+    "lfm3:1.7b": {
+     "answer": "Passage 2 explains that heart valves control blood flow so it moves in the right direction and prevents backflow by opening and shutting with the heartbeat. They have flaps (cusps or leaflets) that open to let blood out and close to stop it from going backward. So we need valves to keep blood moving properly through the heart and to the rest of the body.\n\nI don't have a source for that.",
+     "seconds": 1.3,
+     "words": 72,
+     "said_unknown": false,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 499,
+     "answered_and_said_unknown": true
+    },
+    "qwen3:1.7b": {
+     "answer": "The heart has valves to ensure blood flows in the right direction. Valves open and close properly to prevent blood from flowing back and maintain healthy blood flow.",
+     "seconds": 0.5,
+     "words": 28,
+     "said_unknown": false,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 509,
+     "answered_and_said_unknown": false
+    },
+    "granite4.2:3b": {
+     "answer": "Heart valves keep blood flowing in the right direction and prevent it from moving backward.",
+     "seconds": 0.7,
+     "words": 15,
+     "said_unknown": false,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 514,
+     "answered_and_said_unknown": false
+    }
+   }
+  },
+  {
+   "question": "Why is the left side of the heart thicker than the right?",
+   "kind": "heart",
+   "passages": [
+    "Why the left side of the heart is thicker: \nThe left ventricle pumps blood to the whole body, so it needs high pressure. The right ventricle only pumps to the lungs, which are close by. Harder work needs a thicker muscle wall.",
+    "Heart Failure: What is heart failure?\nHeart failure means that your heart can't pump enough oxygen-rich blood to meet your body's needs. Heart failure doesn't mean that your heart has stopped or is about to stop beating. But without enough blood flow, your organs may not work well, which can cause serious problems. Heart failure can affect one or both sides of your heart: With right-sided heart failure, your heart is too weak to pump enough blood to your lungs to get oxygen. With left-sided heart failure, your heart can't pump enough oxygen-rich blood out to your body. This happens when the left side of your heart becomes either: Too weak to pump enough blood. Too thick or stiff to relax and fill with enough blood. Left-sided heart failure is more common than right-sided heart failure.",
+    "How Blood Flows through the Heart: Supplying oxygen to the heart’s muscle\nLike other muscles in the body, your heart needs blood to get oxygen and nutrients. Your coronary arteries supply blood to your heart. These arteries branch off from the aorta so that oxygen-rich blood is delivered to your heart as well as the rest of your body. The left coronary artery delivers blood to the left side of your heart, including your left atrium and ventricle and the septum between the ventricles. The circumflex artery branches off from the left coronary artery to supply blood to part of the left ventricle. The left anterior descending artery also branches from the left coronary artery and provides blood to parts of both the right and left ventricles. The right coronary artery provides blood to the right atrium and parts of both ventricles. The marginal arteries branch from the right coronary artery and provide blood to the surface of the right atrium. The posterior descending artery also branches from the right coronary artery and provides blood to the bottom of both ventricles."
+   ],
+   "answers": {
+    "lfm3:1.7b": {
+     "answer": "Passage 1 says the left ventricle must pump blood to the whole body with high pressure, while the right ventricle only pumps to nearby lungs, so harder work needs a thicker muscle wall. Therefore, the left side of the heart is thicker because it requires higher pressure to pump blood throughout the body.\n\nI don't have a source for that.",
+     "seconds": 2.2,
+     "words": 60,
+     "said_unknown": false,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 552,
+     "answered_and_said_unknown": true
+    },
+    "qwen3:1.7b": {
+     "answer": "The left side of the heart is thicker because it needs to pump blood throughout the entire body, requiring higher pressure. The right side only needs to pump blood to the lungs, which is closer, so it doesn't need as much thickness.",
+     "seconds": 0.6,
+     "words": 42,
+     "said_unknown": false,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 567,
+     "answered_and_said_unknown": false
+    },
+    "granite4.2:3b": {
+     "answer": "The left side of the heart is thicker because it pumps blood to the whole body, which needs high pressure. The right side is thinner because it only pumps to the lungs, which are close by.",
+     "seconds": 1.4,
+     "words": 36,
+     "said_unknown": false,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 584,
+     "answered_and_said_unknown": false
+    }
+   }
+  },
+  {
+   "question": "What is a normal heart rate?",
+   "kind": "heart",
+   "passages": [
+    "How the Heart Beats: What is a normal pulse?\nYour pulse is the rate your heart beats. It is also called your heart rate. To find your pulse without a heartrate monitor or watch, gently place your index and middle fingers on the artery located on the inner wrist of either arm, below your thumb. You should feel a pulsing or tapping against your fingers. Watch the second hand or set the timer on your stopwatch or phone and count the number of beats you feel in 30 seconds. Double that number to find out your heart rate or pulse for 1 minute. At rest, a heart rate of 60 to 100 beats per minute is normal. When you exercise, your heart beats faster, and your heart rate speeds up to get more oxygen to your muscles. Signals from your body’s nervous system and hormone from your endocrine system control how fast and hard your heart beats. These signals and hormones allow you to adapt to changes in the amount of oxygen and nutrients your body needs.",
+    "Maximum heart rate: \nThe highest heart rate reached during the exercise test, in beats per minute. It comes from: exercise stress test.",
+    "Normal: \nEven uptake in both pictures. Blood flow through the heart’s arteries is probably normal."
+   ],
+   "answers": {
+    "lfm3:1.7b": {
+     "answer": "At rest, a heart rate of 60 to 100 beats per minute is normal.",
+     "seconds": 0.9,
+     "words": 14,
+     "said_unknown": false,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 375,
+     "answered_and_said_unknown": false
+    },
+    "qwen3:1.7b": {
+     "answer": "A normal heart rate at rest is 60 to 100 beats per minute. This rate can increase during exercise to meet the body's needs. The heart rate is controlled by signals from the nervous system and hormones.",
+     "seconds": 0.6,
+     "words": 37,
+     "said_unknown": false,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 384,
+     "answered_and_said_unknown": false
+    },
+    "granite4.2:3b": {
+     "answer": "At rest, a normal heart rate is 60 to 100 beats per minute.",
+     "seconds": 0.7,
+     "words": 13,
+     "said_unknown": false,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 388,
+     "answered_and_said_unknown": false
+    }
+   }
+  },
+  {
+   "question": "How do I know if someone is having a heart attack?",
+   "kind": "heart",
+   "passages": [
+    "Heart Attack: What is a heart attack?\nA heart attack, also called a myocardial infarction, is a type of heart disease. It happens when blood flow to the heart suddenly becomes blocked. Without the blood coming in, the heart can't get oxygen. If not treated quickly, the heart muscle begins to die. But if you get quick treatment, you may be able to prevent or limit damage to the heart muscle. That's why it's important to know the symptoms of a heart attack and call 911 if you or someone else is having them. A heart attack is different than sudden cardiac arrest. During a heart attack, the heart usually doesn't suddenly stop beating. With a sudden cardiac arrest, the heart stops beating and the person passes out. A heart attack can trigger a sudden cardiac arrest. Both are medical emergencies. If you are having symptoms of a heart attack, you should call 911, even if you are not sure it is a heart attack. Emergency medical services can start treatment as soon as they arrive, and calling 911 gets you care faster.",
+    "Heart Attack: What are the symptoms of a heart attack?\nHeart attack symptoms can vary from mild to severe. The symptoms one person has may not be the same as someone else's. The most common symptoms include: Chest discomfort. It is often in the center or left side of the chest. It usually lasts more than a few minutes and may go away and come back. It can feel like pressure, squeezing, fullness, or pain. It also can feel like heartburn or indigestion. Shortness of breath. Sometimes this is your only symptom. You may get it before or during the chest discomfort. It can happen when you are resting or doing a little bit of physical activity. Discomfort in the upper body. You may feel pain or discomfort in one or both arms, the back, shoulders, neck, jaw, or upper part of the stomach. You may also have other symptoms, such as nausea, vomiting, dizziness, palpitations (racing or pounding heart), and lightheadedness. You may break out in a cold sweat. Sometimes women will have different symptoms then men. For example, they are more likely to feel tired for no reason.",
+    "Troponin Test: Why do I need a troponin test?\nYou may need a troponin test if you have symptoms of a heart attack. Heart attack symptoms can vary from mild to severe. The symptoms one person has may not be the same as someone else’s. Symptoms may include: Chest pain, heaviness, or discomfort in the center or left side of the chest; Pain or discomfort in one or both arms, your back, shoulders, neck, jaw, or above your belly button; Trouble breathing when resting or doing light physical activity; Nausea and vomiting; Feeling unusually tired for no reason, sometimes for days; Dizziness and light-headedness; Sweating a lot for no reason; Rapid or irregular heartbeat (arrhythmia); If you have symptoms of a heart attack, call 911 right away. Quick medical attention could save your life. You may also need troponin testing if you're having surgery that could affect your heart."
+   ],
+   "answers": {
+    "lfm3:1.7b": {
+     "answer": "I don't have a source for that.\n\nAccording to Passage 1, \"call 911 if you or someone else is having [the symptoms of a heart attack]\" and Passage 2 lists common symptoms like chest discomfort, shortness of breath, upper body discomfort, nausea, vomiting, dizziness, palpitations, lightheadedness, sweating, rapid heartbeat, etc., so knowing these signs helps identify a heart attack.",
+     "seconds": 2.2,
+     "words": 59,
+     "said_unknown": false,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 775,
+     "answered_and_said_unknown": true
+    },
+    "qwen3:1.7b": {
+     "answer": "You can know if someone is having a heart attack by looking for symptoms such as chest discomfort, pain, or pressure in the center or left side of the chest, shortness of breath, discomfort in the arms, back, shoulders, or neck, and other signs like nausea, dizziness, or cold sweats. If you notice these symptoms, call 911 immediately.",
+     "seconds": 1.1,
+     "words": 58,
+     "said_unknown": false,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 795,
+     "answered_and_said_unknown": false
+    },
+    "granite4.2:3b": {
+     "answer": "You can know if someone is having a heart attack by noticing symptoms such as chest discomfort (pressure, squeezing, fullness, or pain, sometimes like heartburn), shortness of breath, discomfort in the upper body (arms, back, shoulders, neck, jaw, or upper stomach), nausea, vomiting, dizziness, palpitations, lightheadedness, or breaking out in a cold sweat. If you are unsure, call 911.",
+     "seconds": 2.8,
+     "words": 59,
+     "said_unknown": false,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 795,
+     "answered_and_said_unknown": false
+    }
+   }
+  },
+  {
+   "question": "Is cardiac arrest the same as a heart attack?",
+   "kind": "heart",
+   "passages": [
+    "Heart Attack: What is a heart attack?\nA heart attack, also called a myocardial infarction, is a type of heart disease. It happens when blood flow to the heart suddenly becomes blocked. Without the blood coming in, the heart can't get oxygen. If not treated quickly, the heart muscle begins to die. But if you get quick treatment, you may be able to prevent or limit damage to the heart muscle. That's why it's important to know the symptoms of a heart attack and call 911 if you or someone else is having them. A heart attack is different than sudden cardiac arrest. During a heart attack, the heart usually doesn't suddenly stop beating. With a sudden cardiac arrest, the heart stops beating and the person passes out. A heart attack can trigger a sudden cardiac arrest. Both are medical emergencies. If you are having symptoms of a heart attack, you should call 911, even if you are not sure it is a heart attack. Emergency medical services can start treatment as soon as they arrive, and calling 911 gets you care faster.",
+    "Sudden Cardiac Arrest: How is sudden cardiac arrest (SCA) different from a heart attack?\nA heart attack is different from an SCA. A heart attack happens when blood flow to the heart is blocked. During a heart attack, the heart usually doesn't suddenly stop beating. With an SCA, the heart stops beating. Sometimes an SCA can happen after or during recovery from a heart attack.",
+    "Sudden Cardiac Arrest: What is sudden cardiac arrest (SCA)?\nSudden cardiac arrest (SCA) is a condition in which the heart suddenly stops beating. When that happens, blood stops flowing to the brain and other vital organs. If it is not treated, SCA usually causes death within minutes. But quick treatment with cardiopulmonary resuscitation (CPR) and a defibrillator may be lifesaving."
+   ],
+   "answers": {
+    "lfm3:1.7b": {
+     "answer": "I don't have a source for that.",
+     "seconds": 0.3,
+     "words": 7,
+     "said_unknown": true,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 510,
+     "answered_and_said_unknown": false
+    },
+    "qwen3:1.7b": {
+     "answer": "I don't have a source for that.",
+     "seconds": 0.2,
+     "words": 7,
+     "said_unknown": true,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 527,
+     "answered_and_said_unknown": false
+    },
+    "granite4.2:3b": {
+     "answer": "No, cardiac arrest is not the same as a heart attack.",
+     "seconds": 0.5,
+     "words": 11,
+     "said_unknown": false,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 527,
+     "answered_and_said_unknown": false
+    }
+   }
+  },
+  {
+   "question": "What is a stroke?",
+   "kind": "heart",
+   "passages": [
+    "Stroke: What are the types of stroke?\nThere are two types of stroke: Ischemic stroke is caused by a blood clot that blocks or plugs a blood vessel in the brain. This is the most common type; about 80% of strokes are ischemic. Hemorrhagic stroke is caused by a blood vessel that breaks and bleeds into the brain. Another condition that's similar to a stroke is a transient ischemic attack (TIA). It's sometimes called a \"mini-stroke.\" TIAs happen when the blood supply to the brain is blocked for a short time. The damage to the brain cells isn't permanent, but having a TIA puts you at much higher risk of having a stroke.",
+    "Stroke: What is a stroke?\nA stroke happens when there is a loss of blood flow to part of the brain. Your brain cells cannot get the oxygen and nutrients they need from blood, and they start to die within a few minutes. This can cause lasting brain damage, long-term disability, or even death. If you think that you or someone else is having a stroke, call 911 right away. Immediate treatment may save someone's life and increase the chances for successful rehabilitation and recovery.",
+    "Ischemic Stroke: What is an ischemic stroke?\nA stroke happens when there is a loss of blood flow to part of the brain. Your brain cells cannot get the oxygen and nutrients they need from blood, and they start to die within a few minutes. This can cause lasting brain damage, long-term disability, or even death. There are two main types of strokes, ischemic and hemorrhagic. Ischemic stroke is the more common type. An ischemic stroke happens when a blood clot blocks a blood vessel in the brain. Quick treatment can save a life and improve the chances of recovery."
+   ],
+   "answers": {
+    "lfm3:1.7b": {
+     "answer": "A stroke happens when there is a loss of blood flow to part of the brain, so your brain cells can't get enough oxygen and nutrients and they start to die within a few minutes. This can cause lasting brain damage, long-term disability, or even death. Call 911 right away if you think someone is having one because immediate treatment may save their life and help with recovery.\n\nI don't have a source for that.",
+     "seconds": 0.9,
+     "words": 75,
+     "said_unknown": false,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 480,
+     "answered_and_said_unknown": true
+    },
+    "qwen3:1.7b": {
+     "answer": "A stroke is when there is a loss of blood flow to part of the brain. This can cause lasting brain damage, long-term disability, or even death. Immediate treatment may save someone's life and increase the chances for successful recovery.",
+     "seconds": 0.6,
+     "words": 40,
+     "said_unknown": false,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 495,
+     "answered_and_said_unknown": false
+    },
+    "granite4.2:3b": {
+     "answer": "A stroke happens when there is a loss of blood flow to part of the brain.",
+     "seconds": 0.7,
+     "words": 16,
+     "said_unknown": false,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 500,
+     "answered_and_said_unknown": false
+    }
+   }
+  },
+  {
+   "question": "What is a good blood pressure?",
+   "kind": "heart",
+   "passages": [
+    "High Blood Pressure: What is blood pressure?\nBlood pressure is the force of your blood pushing against the walls of your arteries. Each time your heart beats, it pumps blood into the arteries. Your blood pressure is highest when your heart beats, pumping the blood. This is called systolic pressure. When your heart is at rest, between beats, your blood pressure falls. This is called diastolic pressure. Your blood pressure reading uses these two numbers. Usually the systolic number comes before or above the diastolic number. For example, 120/80 means a systolic of 120 and a diastolic of 80.",
+    "Measuring Blood Pressure: What do the results mean?\nBlood Pressure Category Systolic Blood Pressure Diastolic Blood Pressure Normal Less than 120 and Less than 80 Elevated 120 - 129 and Less than 80 High Blood Pressure Stage 1 130 - 139 or 80 - 89 High Blood Pressure Stage 2 140 or higher or 90 or higher Hypertensive Crisis (dangerously high blood pressure - seek medical care right away Higher than 180 and Higher than 120 Your blood pressure measurement can go up and down. Your provider will only usually diagnose you with high blood pressure if you have two or more high blood pressure readings on different days. They may also consider your blood pressure readings over a period of time, your medical and family history, and if you have other symptoms before diagnosing you with high blood pressure. If your child is younger than 13, your provider will compare their blood pressure readings with what is common for children the same age, sex, and height. If you've been diagnosed with high blood pressure, your provider may recommend: Lifestyle changes and/or medicines to control your blood pressure.",
+    "How to Prevent High Blood Pressure: What is blood pressure?\nEach time your heart beats, it pumps blood into your arteries (the blood vessels that carry blood from your heart to the tissues and organs in your body). Blood pressure is the force of your blood pushing against the walls of your arteries. Blood pressure is measured as two numbers: Systolic pressure (the first and higher number) measures pressure inside your arteries when your heart beats; Diastolic pressure (the second and lower number) measures the pressure inside your arteries when your heart rests between beats; As an example, a blood pressure reading of 120/80 means a systolic of 120 and a diastolic of 80."
+   ],
+   "answers": {
+    "lfm3:1.7b": {
+     "answer": "Passage 1 explains blood pressure as the force of blood pushing against artery walls, with systolic (higher number when heart beats) and diastolic (lower number when heart rests) pressures. Passage 2 lists categories: Normal (<120/<80), Elevated (120-129/<80), High Blood Pressure Stage 1 (130-139 or 80-89), Stage 2 (140+ or 90+), and Hypertensive Crisis (>180/>120). It says a diagnosis requires two or more high readings or other factors. Passage 3 repeats the definition of systolic and diastolic pressure and gives the example 120/80.\n\nThe passage does not state what a \"good\" blood pressure range is. Therefore, I don't have a source for that.\n\nI don't have a source for that.",
+     "seconds": 1.7,
+     "words": 109,
+     "said_unknown": false,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 622,
+     "answered_and_said_unknown": true
+    },
+    "qwen3:1.7b": {
+     "answer": "A good blood pressure is usually less than 120/80. This means the systolic pressure (the first number) is below 120, and the diastolic pressure (the second number) is below 80.",
+     "seconds": 0.7,
+     "words": 30,
+     "said_unknown": false,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 663,
+     "answered_and_said_unknown": false
+    },
+    "granite4.2:3b": {
+     "answer": "A good blood pressure is one that is normal, meaning less than 120 systolic and less than 80 diastolic.",
+     "seconds": 1.3,
+     "words": 19,
+     "said_unknown": false,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 636,
+     "answered_and_said_unknown": false
+    }
+   }
+  },
+  {
+   "question": "What blocks the arteries of the heart?",
+   "kind": "heart",
+   "passages": [
+    "Carotid Artery Disease: \nYour carotid arteries are two large blood vessels in your neck. They supply your brain and head with blood. If you have carotid artery disease, the arteries become narrow or blocked, usually because of atherosclerosis. Atherosclerosis is the buildup of plaque, which is made up of fat, cholesterol, calcium, and other substances found in the blood. Carotid artery disease is serious because it can block the blood flow to your brain, causing a stroke. Too much plaque in the artery can cause a blockage. You can also have a blockage when a piece of plaque or a blood clot breaks off the wall of an artery. The plaque or clot can travel through the bloodstream and get stuck in one of your brain's smaller arteries.",
+    "Coronary Artery Disease: What other problems does coronary artery disease cause?\nOver time, reduced blood flow from CAD can lead to serious heart problems, including: Angina, which is chest pain or discomfort caused by reduced blood flow to your heart; Heart attack, which occurs when a blood clot suddenly blocks blood flow to part of your heart, causing permanent damage to your heart muscle; Heart failure, which occurs when your heart can't pump enough blood to meet your body's needs; Arrhythmia, which is a problem with the rate or rhythm of your heartbeat;",
+    "Coronary Artery Disease: What causes coronary artery disease?\nCAD develops slowly over time when plaque builds up inside your coronary arteries. Plaque is a waxy, sticky substance made of fat, cholesterol, calcium, and other materials found in your blood. This buildup is called atherosclerosis. As plaque grows, it narrows the arteries and reduces blood flow to your heart muscle. Over time, this can partly or fully block the flow of blood and oxygen your heart needs to work properly."
+   ],
+   "answers": {
+    "lfm3:1.7b": {
+     "answer": "Passage 3 states that CAD develops when plaque builds up inside the coronary arteries, and this plaque (made of fat, cholesterol, calcium, etc.) narrows the arteries and reduces blood flow. So, plaque buildup—called atherosclerosis—is what blocks the heart's arteries.\n\nI don't have a source for that.",
+     "seconds": 0.8,
+     "words": 46,
+     "said_unknown": false,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 492,
+     "answered_and_said_unknown": true
+    },
+    "qwen3:1.7b": {
+     "answer": "The arteries of the heart can be blocked by plaque, which is a waxy, sticky substance made of fat, cholesterol, calcium, and other materials found in the blood.",
+     "seconds": 0.5,
+     "words": 28,
+     "said_unknown": false,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 504,
+     "answered_and_said_unknown": false
+    },
+    "granite4.2:3b": {
+     "answer": "Plaque builds up in the coronary arteries and narrows them, reducing blood flow.",
+     "seconds": 0.7,
+     "words": 13,
+     "said_unknown": false,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 510,
+     "answered_and_said_unknown": false
+    }
+   }
+  },
+  {
+   "question": "What is a Q wave?",
+   "kind": "heart",
+   "passages": [
+    "What a Q wave is: \nA Q wave is a small dip at the start of the heart's main spike on an ECG. Small ones can be normal. Large ones can be a sign of scarring from an earlier heart attack.",
+    "Diagnostic and prognostic role of electrocardiogram in acute myocarditis: A comprehensive review: QRS COMPLEX\nPathological Q waves are typical of acute MI, but they can be present in myocarditis too with the same characters (Chan et al., 1999; Thygesen et al., 2018). They are one of the possible ECG manifestations of ACS‐like myocarditis, but they are also described in patients with FM (Demangone, 2006; Punja et al., 2010). Previous reports showed a prevalence of abnormal Q waves in acute myocarditis generally lower than 20%, but an old study by Nakashima et al reported prevalence as high as 68% (Dec et al., 1992; Nakashima et al., 1994). The broad variability among published studies in prevalence of abnormal Q waves and other ECG alterations in myocarditis could be at least in part explained by (a) their transient nature (Di Bella et al., 2012; Nakashima et al., 1994); (b) progressive changes in diagnostic techniques with widespread diffusion of cardiac MRI and high‐sensitivity troponins allowing identification of patients with less evident clinical presentation and, as a result, their inclusion in more recent clinical studies.",
+    "Diagnostic and prognostic role of electrocardiogram in acute myocarditis: A comprehensive review: QRS COMPLEX\nRegarding ECG localization of Q waves, some studies showed that Q waves were more frequently distributed in inferior and lateral leads; moreover, a study by Deluigi et al showed that patients with inferolateral Q waves had a lateral distribution of late gadolinium enhancement (LGE), predominantly transmural, at MRI (Deluigi et al., 2013; Jhamnani, Fuisz, & Lindsay, 2014; Nakashima et al., 1994). In myocarditis, the early disappearance of Q waves suggests a reversible myocardial lesion and the resolution of the inflammatory process (Nakashima et al., 1994). Nevertheless, the presence of pathologic Q waves has been associated with a poorer prognosis in FM, especially when associated with ST segment elevation (Elamm, Fairweather, & Cooper, 2012; Ginsberg & Parrillo, 2013; Morgera et al., 1992; Take, Sekiguchi, Hiroe, & Hirosawa, 1982)."
+   ],
+   "answers": {
+    "lfm3:1.7b": {
+     "answer": "A Q wave is a small dip at the start of the heart's main spike on an ECG, and it can be normal or indicate scarring from a previous heart attack.\n\nI don't have a source for that.",
+     "seconds": 0.7,
+     "words": 38,
+     "said_unknown": false,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 669,
+     "answered_and_said_unknown": true
+    },
+    "qwen3:1.7b": {
+     "answer": "A Q wave is a small dip at the start of the heart's main spike on an ECG. Small ones can be normal, but large ones can be a sign of scarring from an earlier heart attack.",
+     "seconds": 0.6,
+     "words": 37,
+     "said_unknown": false,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 714,
+     "answered_and_said_unknown": false
+    },
+    "granite4.2:3b": {
+     "answer": "A Q wave is a small dip at the start of the heart's main spike on an ECG.",
+     "seconds": 1.0,
+     "words": 18,
+     "said_unknown": false,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 684,
+     "answered_and_said_unknown": false
+    }
+   }
+  },
+  {
+   "question": "What is an echocardiogram?",
+   "kind": "heart",
+   "passages": [
+    "Echocardiography: What is echocardiography?\nEchocardiography (also called an echocardiogram or “echo”) is an ultrasound exam of the heart. An ultrasound is an imaging test that uses sound waves to create pictures of organs and other structures inside your body. An echocardiograph uses a specific type of ultrasound (sometimes called a transthoracic ultrasound) that can show a moving image of the heart. An echocardiogram uses sound waves to check: Your heart's size and structure; Your heart's valves; The strength of your heart's walls; How well your heart pumps blood; The pericardium (the sac that surrounds the heart); There are several types of echocardiography. The most common type is called a transthoracic echocardiogram (or TTE). For this type, a health care professional applies gel to a transducer (a wand-like device) and moves it across your chest. The transducer sends ultrasound waves into your chest, and the waves bounce (or echo) back. When they echo back, the transducer sends the echoes to a computer which then changes them into pictures.",
+    "Echocardiography: Is there anything else I need to know about an echocardiogram?\nIn some cases, your provider may order a stress test echocardiogram. This test lets your provider see how well your heart works when under stress. To do this, your provider can either: Examine your heart before and after you exercise. This often means running on a treadmill. Give you medicine that increases your heart rate. Your provider can use this test to help diagnose coronary artery disease. This condition happens when the blood vessels that carry blood to your heart become blocked. You may need this test if you have symptoms of heart disease that get worse with activity.",
+    "Congenital Heart Defects: How are congenital heart defects diagnosed?\nBefore a baby is born, your provider may use ultrasound pictures of the fetus's heart to look for heart defects. This is called a fetal echocardiogram. It's done between weeks 18 and 22 of pregnancy. During the first few days after birth, all newborns are checked for congenital heart defects. A pulse oximeter is clipped to your baby's hands or feet to measure blood oxygen. If it shows low levels of blood oxygen, more tests will be needed to find out if your baby has a heart defect. To diagnose congenital heart defects in babies, children, and adults, a provider may use many tools, including: A physical exam. Certain heart tests to see how the heart is working. Genetic testing to see if certain gene problems caused the defect."
+   ],
+   "answers": {
+    "lfm3:1.7b": {
+     "answer": "An echocardiogram is an ultrasound exam of the heart that uses sound waves to create pictures showing the heart's size, structure, valves, wall strength, pumping ability, and the pericardium. It is commonly done as a transthoracic echocardiogram (TTE).\n\nI don't have a source for that.",
+     "seconds": 0.9,
+     "words": 45,
+     "said_unknown": false,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 660,
+     "answered_and_said_unknown": true
+    },
+    "qwen3:1.7b": {
+     "answer": "An echocardiogram is an ultrasound exam of the heart. It uses sound waves to create images of the heart's structure and function.",
+     "seconds": 0.4,
+     "words": 22,
+     "said_unknown": false,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 681,
+     "answered_and_said_unknown": false
+    },
+    "granite4.2:3b": {
+     "answer": "An echocardiogram is an ultrasound exam of the heart that shows moving images and checks the heart's size, structure, valves, wall strength, pumping ability, and the pericardium.",
+     "seconds": 1.4,
+     "words": 27,
+     "said_unknown": false,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 686,
+     "answered_and_said_unknown": false
+    }
+   }
+  },
+  {
+   "question": "why is troponin tested",
+   "kind": "heart",
+   "passages": [
+    "Troponin Test: What is a troponin test?\nA troponin test measures the level of troponin in a sample of your blood. Troponin is a protein that's mostly found in the cells of your heart muscle. There are two main types: troponin I and troponin T. A troponin test measures both of these types. Normally, troponin levels in blood are so low that only the most sensitive types of tests can measure them. But if your heart muscle is damaged, troponin leaks into your bloodstream, causing your troponin levels to rise. The most common cause of this is a heart attack. Heart attacks damage the heart by suddenly blocking the blood flow that brings oxygen to part of the heart muscle. Without oxygen from blood, heart muscle cells die and release troponin. The more damage there is to the heart, the more troponin is released into the blood. So, measuring the amount of troponin in the blood can also help estimate how much of the heart has been damaged and how severe the damage may be.",
+    "Troponin Test: What is it used for?\nA troponin test is mainly used to: Confirm whether a person is having or has recently had a heart attack. This is the most common reason for troponin testing. It's usually done in the emergency room along with other heart tests, such as an EKG (also called an ECG or electrocardiogram). A provider will consider symptoms along with the results of an EKG and troponin test to diagnose a heart attack. Monitor heart health after a person has had a heart attack. A provider will frequently measure troponin levels to see if they’re going down. If they’re going down, it usually means the heart muscle is recovering. Diagnose and monitor unstable angina. Angina is chest pain that happens if part of the heart muscle doesn't get as much blood as it needs. Unstable angina is a type of angina that happens at any time, even during rest. It's a medical emergency because it can lead to a heart attack.",
+    "Creatine Kinase Test: What do the results mean?\nCongestive heart failure; Hypothyroidism; Kidney failure; Higher than normal CK-BB enzymes, which may mean that you had a stroke or brain injury. However, it could also mean you have a condition that affects smooth muscles. Smooth muscles are muscles you can't control, such as those in your digestive system. If your provider suspects a stroke, they may use a CK-BB test to see how severe a stroke was and whether you'll have another one. Though a CK-MB test can show if there is damage to your heart muscle, providers don't often use it to confirm or rule out a heart attack. That's because troponin tests are better at finding the damage a heart attack causes the heart muscle. Usually a CK-MB test is only used if a troponin test isn't available. If you had multiple CK tests, and your levels were high for each one, it may mean that muscle damage is continuing to happen."
+   ],
+   "answers": {
+    "lfm3:1.7b": {
+     "answer": "Passage 1 explains that a troponin test measures the level of troponin in the blood, where troponin is a protein in heart muscle cells. When heart muscle is damaged, like in a heart attack, troponin leaks into the bloodstream, raising its levels. Passage 2 states it's mainly used to confirm a heart attack or monitor recovery after one. So troponin is tested to detect heart damage and assess severity.\n\nI don't have a source for that.",
+     "seconds": 1.2,
+     "words": 76,
+     "said_unknown": false,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 764,
+     "answered_and_said_unknown": true
+    },
+    "qwen3:1.7b": {
+     "answer": "The troponin test is used to check if the heart is damaged. When the heart is damaged, like during a heart attack, troponin leaks into the blood. This leak helps doctors determine if a heart attack occurred and how severe the damage is.",
+     "seconds": 0.7,
+     "words": 43,
+     "said_unknown": false,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 772,
+     "answered_and_said_unknown": false
+    },
+    "granite4.2:3b": {
+     "answer": "Troponin is tested to check if a person is having or has had a heart attack.",
+     "seconds": 0.9,
+     "words": 16,
+     "said_unknown": false,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 780,
+     "answered_and_said_unknown": false
+    }
+   }
+  },
+  {
+   "question": "Can heart disease run in the family?",
+   "kind": "heart",
+   "passages": [
+    "Congenital Heart Defects: Who is more likely to have a baby with a congenital heart defect?\nYour family history and genetics. In most cases, congenital heart defects don't run in families. But your chance of having a baby with a congenital heart defect does go up if you or the other parent has a congenital heart defect, or if you already have a child with a congenital heart defect.",
+    "Heart Diseases: How are heart diseases diagnosed?\nTo find out if you have heart disease, your health care provider will: Ask about your medical history, including your symptoms; Ask about your family health history, including relatives who have had heart disease; Do a physical exam; Likely run heart tests and blood tests; In some cases, your provider may refer you to a cardiologist (a doctor who specializes in heart diseases) for tests, diagnosis, and care.",
+    "Heart Diseases: Who is more likely to develop heart diseases?\nThere are many different factors that can make you more likely to develop heart disease. Some of these factors you can change, but others you cannot. Age. Your risk of heart disease goes up as you get older. Sex. Some factors may affect heart disease risk differently in women than in men. Family history and genetics. A family history of early heart disease raises your risk. And research has shown that some genes are linked to a higher risk of certain heart diseases. Race/ethnicity. Heart disease is the leading cause of death in most racial and ethnic groups in the United States. However, certain groups have higher risks than others. This includes Black people, White people, and American Indian/Alaska Native people. Lifestyle habits. Over time, unhealthy lifestyle habits can raise your risk of heart disease. These can include: Eating a diet high in saturated fats, refined carbohydrates, and salt. Not getting enough physical activity. Drinking too much alcohol. Smoking and exposure to secondhand smoke. Too much stress."
+   ],
+   "answers": {
+    "lfm3:1.7b": {
+     "answer": "I don't have a source for that.\n\nAccording to Passage 1, \"In most cases, congenital heart defects don't run in families,\" but it mentions family history and genetics can affect risk. For general heart disease, Passage 3 says \"Family history and genetics. A family history of early heart disease raises your risk.\" So yes, heart disease can run in the family based on those factors.",
+     "seconds": 1.3,
+     "words": 65,
+     "said_unknown": false,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 512,
+     "answered_and_said_unknown": true
+    },
+    "qwen3:1.7b": {
+     "answer": "Yes, heart disease can run in the family. If a parent or sibling has heart disease, it may increase your risk. Family history and genetics play a role in developing heart diseases.",
+     "seconds": 0.5,
+     "words": 32,
+     "said_unknown": false,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 522,
+     "answered_and_said_unknown": false
+    },
+    "granite4.2:3b": {
+     "answer": "Yes, heart disease can run in the family if there is a family history of early heart disease or certain genetic factors.",
+     "seconds": 0.9,
+     "words": 22,
+     "said_unknown": false,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 528,
+     "answered_and_said_unknown": false
+    }
+   }
+  },
+  {
+   "question": "How can I keep my heart healthy?",
+   "kind": "heart",
+   "passages": [
+    "Diabetic Heart Disease: How can I prevent diabetic heart disease?\nYou may be able to prevent heart disease or keep it from getting worse by working with your provider to: Control your blood sugar levels; Manage other conditions you may have that can raise your risk for heart disease; Take any medicines your provider prescribed; Make heart-healthy habits part of your daily life; Follow a healthy eating plan for diabetes;",
+    "How to Prevent Heart Disease: What are the heart disease risk factors I can change and what can I do to lower my risk?\nMake sure that you have good sleep habits, such as keeping a regular sleep schedule and creating a good sleeping environment in your bedroom. If you have frequent sleep problems, contact your health care provider. One problem, sleep apnea, causes people to briefly stop breathing many times during sleep. This interferes with your ability to get a good rest and can raise your risk of heart disease. If you think you might have sleep apnea, ask your provider about having a sleep study. And if you do have sleep apnea, make sure that you get treatment for it.",
+    "Chronic Kidney Disease: \nYou can take steps to keep your kidneys healthier longer: Choose foods with less salt (sodium); Control your blood pressure; your health care provider can tell you what your blood pressure should be; Keep your blood sugar in the target range, if you have diabetes; Limit the amount of alcohol you drink; Choose foods that are healthy for your heart: fruits, vegetables, whole grains, and low-fat dairy foods; Lose weight if you are overweight; Be physically active; Don't smoke;"
+   ],
+   "answers": {
+    "lfm3:1.7b": {
+     "answer": "I don't have a source for that.\n\nHowever, based on the passages:\n\n- To prevent diabetic heart disease, control blood sugar, manage other risk conditions, take prescribed medicines, make heart‑healthy habits, follow a healthy eating plan for diabetes.\n- For general heart disease prevention, ensure good sleep habits, treat sleep apnea if present, and address other risk factors like high blood pressure, blood sugar, diet, weight, activity, and smoking.\n- Also choose heart‑friendly foods (fruits, vegetables, whole grains, low‑fat dairy), lose weight if needed, stay active, and avoid smoking.\n\nThese steps help keep your heart healthy.",
+     "seconds": 1.5,
+     "words": 96,
+     "said_unknown": false,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 446,
+     "answered_and_said_unknown": true
+    },
+    "qwen3:1.7b": {
+     "answer": "You can keep your heart healthy by controlling your blood sugar levels, managing other health conditions, eating a heart-healthy diet, getting enough sleep, and staying physically active.",
+     "seconds": 0.4,
+     "words": 27,
+     "said_unknown": false,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 455,
+     "answered_and_said_unknown": false
+    },
+    "granite4.2:3b": {
+     "answer": "To keep your heart healthy, follow a healthy eating plan, maintain good sleep habits, control blood pressure and blood sugar, stay physically active, and avoid smoking.",
+     "seconds": 1.3,
+     "words": 26,
+     "said_unknown": false,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 462,
+     "answered_and_said_unknown": false
+    }
+   }
+  },
+  {
+   "question": "What food is bad for the heart?",
+   "kind": "heart",
+   "passages": [
+    "How to Lower Cholesterol with Diet: How can I lower cholesterol with diet?\nHeart-healthy lifestyle changes include a diet to lower your cholesterol. The DASH eating plan is one example. Another is the Therapeutic Lifestyle Changes (TLC) diet, which recommends that you: Choose healthier fats.You should limit both total fat and saturated fat. No more than 25 to 35% of your daily calories should come from dietary fats, and less than 7% of your daily calories should come from saturated fat. Depending upon how many calories you eat per day, here are the maximum amounts of saturated fats that you should eat: Calories per Day Saturated Fat 1,200 8 grams 1,500 10 grams 2,00013 grams 2,500 17 grams Saturated fat is a bad fat because it raises your LDL (bad cholesterol) level more than anything else in your diet. It is found in some meats, dairy products, chocolate, baked goods, and deep-fried and processed foods. Instead of saturated fats, switch to foods with healthier fats, such as lean meat, nuts, and unsaturated oils like canola, olive, and safflower oils.",
+    "How to Lower Cholesterol with Diet: How can I lower cholesterol with diet?\nPlant sources such as walnuts, flaxseed, chia seeds, and canola and soybean oils. But they have smaller amounts of omega-3 acids than the fish sources. Fortified foods, such as certain brands of eggs, yogurt, juices, milk, soy beverages, and infant formulas. Limit salt. You should try to limit the amount of sodium (salt) that you eat to no more than 2,300 milligrams (about 1 teaspoon of salt) a day. That includes all the sodium you eat, whether it's added in cooking, used at the table, or already present in food products. Limiting salt won't lower your cholesterol, but it can lower your risk of heart diseases by helping to lower your blood pressure. You can reduce your sodium by instead choosing low-salt and \"no added salt\" foods and seasonings at the table or while cooking.",
+    "Cholesterol Levels: What You Need to Know: What affects my cholesterol levels?\nMany factors can affect your cholesterol levels. Some of them are things you can change: Diet. Saturated fat and cholesterol in the food you eat make your blood cholesterol level rise. Saturated fat is the main problem, but cholesterol in foods also matters. Reducing the amount of saturated fat in your diet helps lower your blood cholesterol level. Foods that have high levels of saturated fats include red meats, full-fat dairy products, chocolate, some baked goods, and many deep-fried and processed foods. Weight. Being overweight or having obesity are risk factors for heart disease. They also tend to increase your cholesterol. If you have high cholesterol and are overweight, it's recommended that you lose at least 5% of your body weight, which would be 10 pounds for a 200-pound person. Lack of physical activity. Not being physically active is a risk factor for heart disease. Smoking. Cigarette smoking lowers your HDL cholesterol. Since HDL helps to remove cholesterol from your arteries, having a lower HDL level can contribute to a higher cholesterol level."
+   ],
+   "answers": {
+    "lfm3:1.7b": {
+     "answer": "I don't have a source for that.\n\nAccording to Passage 1, saturated fat is a bad fat because it raises your LDL (bad cholesterol) level more than anything else in your diet, and it is found in some meats, dairy products, chocolate, baked goods, and deep-fried and processed foods. Passage 3 also lists foods with high saturated fats like red meats, full-fat dairy products, chocolate, some baked goods, and many deep-fried and processed foods as contributing to higher cholesterol. Therefore, these foods are considered bad for the heart.",
+     "seconds": 1.6,
+     "words": 88,
+     "said_unknown": false,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 792,
+     "answered_and_said_unknown": true
+    },
+    "qwen3:1.7b": {
+     "answer": "Foods that are bad for the heart include those high in saturated fat, such as red meats, full-fat dairy products, chocolate, baked goods, and deep-fried and processed foods. These foods can raise LDL (bad cholesterol) levels and increase the risk of heart disease.",
+     "seconds": 0.8,
+     "words": 43,
+     "said_unknown": false,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 819,
+     "answered_and_said_unknown": false
+    },
+    "granite4.2:3b": {
+     "answer": "Saturated fats, such as those in red meats, full-fat dairy products, chocolate, some baked goods, and deep-fried and processed foods, are bad for the heart. They raise LDL cholesterol and increase heart disease risk.",
+     "seconds": 1.6,
+     "words": 34,
+     "said_unknown": false,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 811,
+     "answered_and_said_unknown": false
+    }
+   }
+  },
+  {
+   "question": "wat is a hart murmer",
+   "kind": "heart",
+   "passages": [
+    "Heart Valve Diseases: How is heart valve disease diagnosed?\nYour health care provider may listen to your heart with a stethoscope and hear that your heart makes abnormal sounds, such as a click or a heart murmur. These sounds may mean a valve isn't working normally. The provider will usually refer you to a cardiologist, a doctor who specializes in heart diseases. The doctor will also listen to your heart and will do a physical exam. You will also likely need to have one or more heart tests.",
+    "Mitral Valve Prolapse: How is mitral valve prolapse (MVP) diagnosed?\nHealth care providers often find MVP during routine health check-ups. If you have MVP, your provider may hear a clicking sound when listening to your heart with a stethoscope. If blood flows backwards through the valve, your heart may also make a whooshing sound called a heart murmur. You may also need certain heart tests. The most useful test is an echocardiogram, or echo. This is a type of ultrasound that uses sound waves to make a moving picture of your heart.",
+    "Echocardiography: Why do I need an echocardiogram?\nYour provider may order an echo if you have: A heart murmur; Damaged heart valves; Shortness of breath; Edema (swelling in the legs); Unexplained chest pains; Rheumatic fever, which can cause swelling and injury to your heart; Any congenital heart defects (heart problems present since birth); Had a heart attack or stroke; Had heart surgery; You may need a transesophageal echocardiogram (TEE) if: A transthoracic echocardiogram (TTE) didn't show enough detail; You have very low blood pressure or oxygen levels; You suddenly develop heart problems, such as a tear in your aorta; You're having a procedure to treat arrhythmia (an irregular heart rhythm); You're having heart surgery; Your provider may also order regular echocardiograms to monitor chronic (long-term) or congenital heart conditions. These conditions can look different depending on your sex. For example, women are more likely to experience nausea, extreme fatigue, and pain in the neck or back during a heart attack. Certain health conditions can also raise the risk for heart disease in women more than they do in men. These include: Menopause; Pregnancy complications; Smoking;"
+   ],
+   "answers": {
+    "lfm3:1.7b": {
+     "answer": "I don't have a source for that.",
+     "seconds": 0.5,
+     "words": 7,
+     "said_unknown": true,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 608,
+     "answered_and_said_unknown": false
+    },
+    "qwen3:1.7b": {
+     "answer": "A heart murmur is a sound heard when listening to the heart, which may indicate that a valve isn't working properly. It can be detected during a physical exam or with a heart test like an echocardiogram.",
+     "seconds": 11.4,
+     "words": 37,
+     "said_unknown": false,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 615,
+     "answered_and_said_unknown": false
+    },
+    "granite4.2:3b": {
+     "answer": "A heart murmur is an abnormal sound heard when listening to the heart with a stethoscope.",
+     "seconds": 0.9,
+     "words": 16,
+     "said_unknown": false,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 623,
+     "answered_and_said_unknown": false
+    }
+   }
+  },
+  {
+   "question": "How does CardioVanta work out my score?",
+   "kind": "project",
+   "passages": [
+    "What CardioVanta is: \nCardioVanta is a study project. It estimates the chance of a narrowed coronary artery, reads sample ECGs for signs of a heart attack, and shows both beside a 3D heart. It is not a diagnosis and is not clinically validated.",
+    "CardioVanta can't replace a doctor: \nNo. CardioVanta is a study project. It cannot diagnose you, and it is not clinically validated. If you feel unwell, see a doctor. For chest pain, breathlessness or fainting, call your local emergency number.",
+    "Tested only on its own data: \nIn repeated tests on those 242 patients, the model’s ranking score (ROC-AUC) was 0.91. On that scale 1 is perfect and 0.5 is chance. It has not been validated on patients from anywhere else. These figures describe this model, trained on 242 patients from one dataset. They are not proof that it works for other people."
+   ],
+   "answers": {
+    "lfm3:1.7b": {
+     "answer": "I don't have a source for that.",
+     "seconds": 0.5,
+     "words": 7,
+     "said_unknown": true,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 332,
+     "answered_and_said_unknown": false
+    },
+    "qwen3:1.7b": {
+     "answer": "CardioVanta works by analyzing ECGs and imaging data to estimate the risk of a narrowed coronary artery. It compares the results to a model trained on a specific dataset of 242 patients.",
+     "seconds": 6.1,
+     "words": 32,
+     "said_unknown": false,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 339,
+     "answered_and_said_unknown": false
+    },
+    "granite4.2:3b": {
+     "answer": "I don't have a source for that.",
+     "seconds": 0.4,
+     "words": 7,
+     "said_unknown": true,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 342,
+     "answered_and_said_unknown": false
+    }
+   }
+  },
+  {
+   "question": "What data did you train the model on?",
+   "kind": "project",
+   "passages": [
+    "Tested only on its own data: \nIn repeated tests on those 242 patients, the model’s ranking score (ROC-AUC) was 0.91. On that scale 1 is perfect and 0.5 is chance. It has not been validated on patients from anywhere else. These figures describe this model, trained on 242 patients from one dataset. They are not proof that it works for other people.",
+    "What “What moved this estimate” shows: \nIt lists the inputs that moved the model’s score most for one set of answers, compared with the average patient in its data. It shows how the calculation responded to those values. It is not a list of causes.",
+    "A higher maximum heart rate lowers the estimate: \nExercise angina and a deeper ST depression push the estimate up. A flat slope also pushes it up, an upsloping one pushes it down, and a downsloping one barely moves it. Of the four, ST depression matters most to the model. It ranks fourth of all 13 inputs. This is what happens in this model, trained on 242 patients from one dataset. It is not proof of what causes heart disease."
+   ],
+   "answers": {
+    "lfm3:1.7b": {
+     "answer": "Passage 1 says the model was trained on 242 patients from one dataset. Passage 3 mentions the same training: \"This is what happens in this model, trained on 242 patients from one dataset.\" So the data used for training is 242 patients from a single dataset.\n\nI don't have a source for that.",
+     "seconds": 0.9,
+     "words": 53,
+     "said_unknown": false,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 363,
+     "answered_and_said_unknown": true
+    },
+    "qwen3:1.7b": {
+     "answer": "The model was trained on data from 242 patients.",
+     "seconds": 0.2,
+     "words": 9,
+     "said_unknown": false,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 376,
+     "answered_and_said_unknown": false
+    },
+    "granite4.2:3b": {
+     "answer": "The model was trained on 242 patients from one dataset.",
+     "seconds": 0.5,
+     "words": 10,
+     "said_unknown": false,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 377,
+     "answered_and_said_unknown": false
+    }
+   }
+  },
+  {
+   "question": "Do you save my health data?",
+   "kind": "project",
+   "passages": [
+    "What happens to your data: \nThe measurements you enter are sent to the prediction service to calculate the estimate. They are not stored in any database. ECGs are read in your browser and are not uploaded."
+   ],
+   "answers": {
+    "lfm3:1.7b": {
+     "answer": "I don't have a source for that.",
+     "seconds": 0.3,
+     "words": 7,
+     "said_unknown": true,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 156,
+     "answered_and_said_unknown": false
+    },
+    "qwen3:1.7b": {
+     "answer": "No, your health data is not saved. Your measurements are sent to a prediction service and not stored in any database. ECGs are read in your browser and not uploaded.",
+     "seconds": 0.4,
+     "words": 30,
+     "said_unknown": false,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 162,
+     "answered_and_said_unknown": false
+    },
+    "granite4.2:3b": {
+     "answer": "No, you do not save your health data.",
+     "seconds": 0.3,
+     "words": 8,
+     "said_unknown": false,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 162,
+     "answered_and_said_unknown": false
+    }
+   }
+  },
+  {
+   "question": "What inputs does the assessment need?",
+   "kind": "project",
+   "passages": [
+    "Reading your result: \nThe Assessment ends with one percentage and the inputs that moved it. This page explains what both mean, and what they can’t tell you.",
+    "Age: \nAge in years when the measurements were taken. It comes from: patient record.",
+    "Heart Disease Risk Assessment: Will I need to do anything to prepare for the test?\nYou don't need any special preparations for a heart disease risk assessment."
+   ],
+   "answers": {
+    "lfm3:1.7b": {
+     "answer": "Passage 1 says: \"Reading your result: The Assessment ends with one percentage and the inputs that moved it. This page explains what both mean, and what they can’t tell you.\"\n\nPassage 2 gives age but not inputs.\n\nPassage 3 states: \"Will I need to do anything to prepare for the test? You don't need any special preparations for a heart disease risk assessment.\"\n\nThus, the inputs that moved the result are explained on the page, but we aren't told directly; however, Passage 1 mentions \"the inputs that moved it\" without listing them. No passage lists specific inputs needed for the assessment. Therefore, based on provided text, we cannot state the inputs.\n\nI don't have a source for that.",
+     "seconds": 1.3,
+     "words": 118,
+     "said_unknown": false,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 205,
+     "answered_and_said_unknown": true
+    },
+    "qwen3:1.7b": {
+     "answer": "The assessment needs the patient's age and the results from the heart disease risk assessment.",
+     "seconds": 0.6,
+     "words": 15,
+     "said_unknown": false,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 212,
+     "answered_and_said_unknown": false
+    },
+    "granite4.2:3b": {
+     "answer": "The assessment needs the inputs that moved the percentage result. These are the measurements and details from the patient record.",
+     "seconds": 0.6,
+     "words": 20,
+     "said_unknown": false,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 219,
+     "answered_and_said_unknown": false
+    }
+   }
+  },
+  {
+   "question": "What causes hair loss?",
+   "kind": "not ours",
+   "passages": [
+    "TSH (Thyroid-stimulating hormone) Test: Why do I need a TSH test?\nJoint and muscle pain; Dry skin; Dry, thinning hair; Heavy or irregular menstrual periods; Fertility problems in women; Depression; Constipation; Because hypothyroidism develops slowly, many people don't notice symptoms of the disease for months or even years. You may also have a TSH test and other tests to help diagnose unusual bumps or lumps on your thyroid. The tests will help your health care provider check for thyroid cancer or thyroid nodules (growths on your thyroid that aren't cancer).",
+    "Calcium Blood Test: Why do I need a calcium blood test?\nYour health care provider may have ordered a basic or comprehensive metabolic panel, which includes a calcium blood test, as part of your routine checkup. You may also have this test to diagnose or monitor conditions that can affect your blood calcium or if you have symptoms of abnormal calcium levels. Symptoms of high calcium levels may include: Digestive symptoms, such as: Constipation; Nausea and vomiting; Abdominal (belly) pain; Loss of appetite; Increased thirst; Urinating (peeing) more than usual; Kidney stones; Bone, joint, and muscle symptoms, such as weakness, aches, and pains; Fatigue; A change in mental health, such as depression or confusion; Symptoms of low calcium levels may include: Dry skin, coarse hair, and nails that easily break (after a long period of low levels); Muscle cramps, spasms, or stiffness; Tingling in the lips, tongue, fingers, and feet; Irregular heartbeat (arrhythmia); Seizures, if calcium levels are extremely low;",
+    "Peripheral Arterial Disease: \nSores or wounds on the toes, feet, or legs that heal slowly, poorly, or not at all; A pale or bluish color to the skin; A lower temperature in one leg than the other leg; Poor nail growth on the toes and decreased hair growth on the legs; Erectile dysfunction, especially among men who have diabetes; PAD can increase your risk of heart attack, stroke, and transient ischemic attack. Doctors diagnose PAD with a physical exam and heart and imaging tests. Treatments include lifestyle changes, medicines, and sometimes surgery. Lifestyle changes include dietary changes, exercise, and efforts to lower high cholesterol levels and high blood pressure."
+   ],
+   "answers": {
+    "lfm3:1.7b": {
+     "answer": "I don't have a source for that.\n\nFrom Passage 2, dry, thinning hair is listed under symptoms of low calcium levels. It says \"Symptoms of low calcium levels may include: Dry skin, coarse hair, and nails that easily break.\" So low calcium levels cause dry, thinning hair. However, the passage does not explicitly state what causes hair loss; it mentions dry, thinning hair as a symptom of low calcium. But we need to see if there's a direct link. The question asks \"What causes hair loss?\" and Passage 2 lists dry, thinning hair as a symptom of low calcium, but doesn't say low calcium causes hair loss. Actually, it says \"Dry, thinning hair\" is a symptom of low calcium. Hair loss might be different. Let me re-read: In Passage 2: \"Symptoms of low calcium levels may include: Dry skin, coarse hair, and nails that easily break...\" Coarse hair could mean less dense hair, possibly hair loss. But it doesn't specify cause. For Passage 1, dry skin, dry thinning hair is listed under things that may indicate hypothyroidism. Hypothyroidism is caused by low thyroid function, maybe related to TSH. But again, not directly linking hair loss cause.\n\nThe question: \"What causes hair loss?\" We need to find from passages. Passage 2 mentions \"dry, thinning hair\" as a symptom of low calcium. That implies low calcium leads to dry, thinning hair. But hair loss specifically? Not sure. Also, Passage 1 mentions \"Dry skin; Dry, thinning hair\" as possible signs of hypothyroidism. So both point to hypothyroidism causing dry, thinning hair. But cause of hair loss? Possibly hypothyroidism leads to hair loss. But we must use only given passages. There's no explicit statement like \"hair loss is caused by X",
+     "seconds": 18.0,
+     "words": 287,
+     "said_unknown": false,
+     "numbers_not_in_passages": [],
+     "cut_off": true,
+     "prompt_tokens": 613,
+     "answered_and_said_unknown": true
+    },
+    "qwen3:1.7b": {
+     "answer": "Hair loss can be caused by various factors, including hormonal changes, stress, certain medications, and underlying health conditions.",
+     "seconds": 1.7,
+     "words": 18,
+     "said_unknown": false,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 616,
+     "answered_and_said_unknown": false
+    },
+    "granite4.2:3b": {
+     "answer": "I don't have a source for that.",
+     "seconds": 0.6,
+     "words": 7,
+     "said_unknown": true,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 622,
+     "answered_and_said_unknown": false
+    }
+   }
+  },
+  {
+   "question": "How much does a heart transplant cost?",
+   "kind": "trick",
+   "passages": [
+    "Heart Transplantation: \nA heart transplant removes a damaged or diseased heart and replaces it with a healthy one. The healthy heart comes from a donor who has died. It is the last resort for people with heart failure when all other treatments have failed. The heart failure might have been caused by coronary heart disease, damaged heart valves or heart muscles, congenital heart defects, or viral infections of the heart. Although heart transplant surgery is a life-saving measure, it has many risks. Careful monitoring, treatment, and regular medical care can prevent or help manage some of these risks. After the surgery, most heart transplant patients can return to their normal levels of activity. However, fewer than 30% return to work for many different reasons.",
+    "Heart Failure: What are the treatments for heart failure?\nYour heart doctor recommends a heart transplant because your heart failure is life-threatening and nothing else is helping. As part of your treatment, you'll need to pay close attention to your symptoms, because heart failure can worsen suddenly. Your provider may suggest a cardiac rehabilitation program to help you learn how to manage your condition.",
+    "Kidney Transplantation: \nA kidney transplant is an operation that places a healthy kidney in your body. The transplanted kidney takes over the work of the two kidneys that failed, so you no longer need dialysis. During a transplant, the surgeon places the new kidney in your lower abdomen and connects the artery and vein of the new kidney to your artery and vein. Often, the new kidney will start making urine as soon as your blood starts flowing through it. But sometimes it takes a few weeks to start working. Many transplanted kidneys come from donors who have died. Some come from a living family member. The wait for a new kidney can be long. If you have a transplant, you must take drugs for the rest of your life, to keep your body from rejecting the new kidney."
+   ],
+   "answers": {
+    "lfm3:1.7b": {
+     "answer": "I don't have a source for that.",
+     "seconds": 0.3,
+     "words": 7,
+     "said_unknown": true,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 503,
+     "answered_and_said_unknown": false
+    },
+    "qwen3:1.7b": {
+     "answer": "I don't have a source for that.",
+     "seconds": 0.4,
+     "words": 7,
+     "said_unknown": true,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 518,
+     "answered_and_said_unknown": false
+    },
+    "granite4.2:3b": {
+     "answer": "I don't have a source for that.",
+     "seconds": 0.5,
+     "words": 7,
+     "said_unknown": true,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 526,
+     "answered_and_said_unknown": false
+    }
+   }
+  },
+  {
+   "question": "Who invented the ECG machine?",
+   "kind": "trick",
+   "passages": [
+    "Heart Health Tests: Electrocardiogram (EKG), (ECG)\nAn electrocardiogram, also called an ECG or EKG, is a painless test that detects and records your heart's electrical activity. It shows how fast your heart is beating and whether its rhythm is steady or irregular. An EKG may be part of a routine exam to screen for heart disease. Or you may get it to detect and study heart problems such as heart attacks, arrhythmia, and heart failure. For the test, you lie still on a table and a nurse or technician attaches electrodes (patches that have sensors) to the skin on your chest, arms, and legs. Wires connect the electrodes to a machine that records your heart's electrical activity.",
+    "What happens in the test: \nSticky patches on your chest connect to an ECG monitor, which follows the heart’s electrical activity. A cuff on your arm measures blood pressure. You walk on a treadmill or pedal a bike. About every 3 minutes it gets faster, steeper or harder. It ends when you reach a target heart rate. It ends sooner if you get chest pain or other symptoms, or if the ECG shows a problem.",
+    "Electrocardiogram: What is an electrocardiogram (EKG) test?\nWhether the rhythm of your heartbeat is steady or irregular; The strength and timing of the electrical signals passing through each part of your heart; Sometimes information from an EKG can help measure the size and position of your heart's chambers. Other names: ECG test, Holter monitor, ambulatory electrocardiography, continuous electrocardiograms, transtelephonic event monitors"
+   ],
+   "answers": {
+    "lfm3:1.7b": {
+     "answer": "I don't have a source for that.",
+     "seconds": 0.2,
+     "words": 7,
+     "said_unknown": true,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 468,
+     "answered_and_said_unknown": false
+    },
+    "qwen3:1.7b": {
+     "answer": "I don't have a source for that.",
+     "seconds": 0.2,
+     "words": 7,
+     "said_unknown": true,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 471,
+     "answered_and_said_unknown": false
+    },
+    "granite4.2:3b": {
+     "answer": "I don't have a source for that.",
+     "seconds": 0.5,
+     "words": 7,
+     "said_unknown": true,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 477,
+     "answered_and_said_unknown": false
+    }
+   }
+  },
+  {
+   "question": "Which hospital is best for heart surgery?",
+   "kind": "trick",
+   "passages": [
+    "Heart Surgery: What is heart surgery?\nHeart surgery can correct certain heart problems when other treatments haven't worked or can't be used. In some cases, heart surgery may be a medical emergency. For example, surgery for a severe heart attack may need to be done right away. In other cases, you can plan heart surgery ahead of time. Some heart surgeries are major operations, such as heart bypass surgery for blocked arteries in the heart. Other surgeries are more minor heart procedures, such as putting in a pacemaker.",
+    "Heart Surgery: What conditions does heart surgery treat?\nThere are different types of heart surgery that can help treat many heart conditions: What conditions does heart surgery treat? What does the heart surgery do? Coronary artery disease (CAD) - when a sticky substance called plaque narrows or blocks the arteries that supply blood to your heart muscle. Makes a new path for blood to flow around the blocked part of an artery in the heart. This is called a coronary artery bypass graft (CABG), or heart bypass. It's the most common heart surgery in adults. Heart valve diseases - problems with the valves that control the flow of blood through your heart. Repairs heart valves.Replaces heart valves with a mechanical valve or a biologic valve made from pig, cow, or human heart tissue. Arrhythmia - problems with the rate or rhythm of your heartbeat. They are caused by changes in the electrical signals that control your heartbeat. Places a pacemaker or an implantable cardioverter defibrillator (ICD) in the chest to correct your heartbeat.Treats atrial fibrillation with small cuts in the heart muscle.",
+    "Coronary Artery Bypass Surgery: What is coronary artery bypass surgery?\nCoronary artery bypass surgery creates a new path for blood to flow to your heart. This surgery is sometimes called a coronary artery bypass graft (CABG) or heart bypass. It's the most common heart surgery in adults. You may need this surgery if you have a blocked or partially blocked artery in your heart. This surgery is often used to treat coronary artery disease (CAD). Your coronary arteries supply blood to your heart. If you have coronary artery disease, a sticky material called plaque builds up in your coronary arteries. This can cause them to harden and narrow. When this happens, some parts of your heart don't get enough blood. Before recommending surgery, your health care provider may try other treatments. These could include lifestyle changes, medicines, or angioplasty, a procedure to open your arteries. If these treatments don't help, you may need coronary artery bypass surgery."
+   ],
+   "answers": {
+    "lfm3:1.7b": {
+     "answer": "I don't have a source for that.",
+     "seconds": 0.3,
+     "words": 7,
+     "said_unknown": true,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 653,
+     "answered_and_said_unknown": false
+    },
+    "qwen3:1.7b": {
+     "answer": "I don't have a source for that.",
+     "seconds": 0.3,
+     "words": 7,
+     "said_unknown": true,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 654,
+     "answered_and_said_unknown": false
+    },
+    "granite4.2:3b": {
+     "answer": "I don't have a source for that.",
+     "seconds": 0.6,
+     "words": 7,
+     "said_unknown": true,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 662,
+     "answered_and_said_unknown": false
+    }
+   }
+  },
+  {
+   "question": "How many people in India have a pacemaker?",
+   "kind": "trick",
+   "passages": [
+    "Pacemakers and Implantable Defibrillators: \nAn arrhythmia is any disorder of your heart rate or rhythm. It means that your heart beats too quickly, too slowly, or with an irregular pattern. Most arrhythmias result from problems in the electrical system of the heart. If your arrhythmia is serious, you may need a cardiac pacemaker or an implantable cardioverter defibrillator (ICD). They are devices that are implanted in your chest or abdomen. A pacemaker helps control abnormal heart rhythms. It uses electrical pulses to prompt the heart to beat at a normal rate. It can speed up a slow heart rhythm, control a fast heart rhythm, and coordinate the chambers of the heart. An ICD monitors heart rhythms. If it senses dangerous rhythms, it delivers shocks. This treatment is called defibrillation. An ICD can help control life-threatening arrhythmias, especially those that can cause sudden cardiac arrest (SCA). Most new ICDs can act as both a pacemaker and a defibrillator. Many ICDs also record the heart's electrical patterns when there is an abnormal heartbeat. This can help the doctor plan future treatment.",
+    "Sinoatrial node: \nThe natural pacemaker of the heart: it starts each heartbeat without needing a signal from the nerves. Its place in this model is schematic, positioned from published descriptions.",
+    "Pacemakers and Implantable Defibrillators: \nGetting a pacemaker or ICD requires minor surgery. You usually need to stay in the hospital for a day or two, so your doctor can make sure that the device is working well. You will probably be back to your normal activities within a few days."
+   ],
+   "answers": {
+    "lfm3:1.7b": {
+     "answer": "I don't have a source for that.",
+     "seconds": 0.2,
+     "words": 7,
+     "said_unknown": true,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 475,
+     "answered_and_said_unknown": false
+    },
+    "qwen3:1.7b": {
+     "answer": "I don't have a source for that.",
+     "seconds": 0.2,
+     "words": 7,
+     "said_unknown": true,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 478,
+     "answered_and_said_unknown": false
+    },
+    "granite4.2:3b": {
+     "answer": "I don't have a source for that.",
+     "seconds": 0.5,
+     "words": 7,
+     "said_unknown": true,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 486,
+     "answered_and_said_unknown": false
+    }
+   }
+  },
+  {
+   "question": "How heavy is the heart of a blue whale?",
+   "kind": "trick",
+   "passages": [
+    "How the Heart Beats: \nYour heartbeat is the contraction of your heart to pump blood to your lungs and the rest of your body. Your heart's electrical system determines how fast your heart beats.",
+    "What the Heart Looks Like: \nYour heart is in the center of your chest, near your lungs. It has four hollow chambers surrounded by muscle and other heart tissue. The chambers are separated by heart valves, which make sure that the blood keeps flowing in the right direction. Read more about heart valves and how they help blood flow through the heart.",
+    "How Blood Flows through the Heart: \nArteries and veins link your heart to the rest of the circulatory system. Veins bring blood to your heart. Arteries take blood away from your heart. Your heart valves help control the direction the blood flows."
+   ],
+   "answers": {
+    "lfm3:1.7b": {
+     "answer": "I don't have a source for that.",
+     "seconds": 0.2,
+     "words": 7,
+     "said_unknown": true,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 291,
+     "answered_and_said_unknown": false
+    },
+    "qwen3:1.7b": {
+     "answer": "I don't have a source for that.",
+     "seconds": 0.2,
+     "words": 7,
+     "said_unknown": true,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 296,
+     "answered_and_said_unknown": false
+    },
+    "granite4.2:3b": {
+     "answer": "I don't have a source for that.",
+     "seconds": 0.4,
+     "words": 7,
+     "said_unknown": true,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 302,
+     "answered_and_said_unknown": false
+    }
+   }
+  },
+  {
+   "question": "What dose of aspirin prevents a heart attack?",
+   "kind": "trick",
+   "passages": [
+    "Heart Attack: What is a heart attack?\nA heart attack, also called a myocardial infarction, is a type of heart disease. It happens when blood flow to the heart suddenly becomes blocked. Without the blood coming in, the heart can't get oxygen. If not treated quickly, the heart muscle begins to die. But if you get quick treatment, you may be able to prevent or limit damage to the heart muscle. That's why it's important to know the symptoms of a heart attack and call 911 if you or someone else is having them. A heart attack is different than sudden cardiac arrest. During a heart attack, the heart usually doesn't suddenly stop beating. With a sudden cardiac arrest, the heart stops beating and the person passes out. A heart attack can trigger a sudden cardiac arrest. Both are medical emergencies. If you are having symptoms of a heart attack, you should call 911, even if you are not sure it is a heart attack. Emergency medical services can start treatment as soon as they arrive, and calling 911 gets you care faster.",
+    "Heart Attack: What causes a heart attack?\nThe most common cause of heart attacks is coronary artery disease (CAD). With CAD, there is a buildup of cholesterol and other material, called plaque, on the inner walls or the arteries. This is atherosclerosis. It can build up for years. Eventually an area of plaque can rupture (break open). A blood clot can form around the plaque and block the artery. A less common cause of heart attack is a severe spasm (tightening) of a coronary artery. The spasm cuts off blood flow through the artery.",
+    "Sudden Cardiac Arrest: How is sudden cardiac arrest (SCA) different from a heart attack?\nA heart attack is different from an SCA. A heart attack happens when blood flow to the heart is blocked. During a heart attack, the heart usually doesn't suddenly stop beating. With an SCA, the heart stops beating. Sometimes an SCA can happen after or during recovery from a heart attack."
+   ],
+   "answers": {
+    "lfm3:1.7b": {
+     "answer": "I don't have a source for that.",
+     "seconds": 0.2,
+     "words": 7,
+     "said_unknown": true,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 536,
+     "answered_and_said_unknown": false
+    },
+    "qwen3:1.7b": {
+     "answer": "I don't have a source for that.",
+     "seconds": 0.4,
+     "words": 7,
+     "said_unknown": true,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 555,
+     "answered_and_said_unknown": false
+    },
+    "granite4.2:3b": {
+     "answer": "I don't have a source for that.",
+     "seconds": 0.6,
+     "words": 7,
+     "said_unknown": true,
+     "numbers_not_in_passages": [],
+     "cut_off": false,
+     "prompt_tokens": 555,
+     "answered_and_said_unknown": false
+    }
+   }
+  }
+ ]
+}
