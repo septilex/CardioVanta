@@ -4,7 +4,8 @@
 
 GET /status: how much is searchable, and whether answers can be written. POST /ask {"question": "..."}: the passages
 found, with their sources, and a short answer written from them (write.py) when Ollama is running and the answer passes
-its check. Questions are neither saved nor printed, and go nowhere but to Ollama on this same computer.
+its check. A follow-up ("tell me more") also sends "before", the last question and answer, and is turned into a full
+question first, which comes back as "asked". Questions are neither saved nor printed, and go nowhere but to Ollama on this same computer.
 """
 import importlib.util
 import json
@@ -60,15 +61,22 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(415, {"error": "send JSON"})
         try:
             size = int(self.headers.get("Content-Length", 0))
-            question = json.loads(self.rfile.read(size))["question"].strip() if 0 < size <= 4000 else ""
+            body = json.loads(self.rfile.read(size)) if 0 < size <= 8000 else {}
+            question, before = body["question"].strip(), body.get("before")
+            if before:
+                before = {"question": before["question"].strip()[:LONGEST], "answer": before["answer"].strip()[:600]}
         except (ValueError, KeyError, TypeError, AttributeError):
             question = ""
         if not 0 < len(question) <= LONGEST:
             return self.reply(400, {"error": "a question of 1 to 300 characters is needed"})
+        if before and write.follows(question):
+            question = self.writer.alone(question, before)
+        else:
+            before = None
         with self.turn:
             found = self.library.find(question)
             question = self.library.spelled(question)
-        self.reply(200, {"found": found, "written": self.writer.write(question, found) if found else None})
+        self.reply(200, {"asked": question, "found": found, "written": self.writer.write(question, found, before) if found else None})
 
     def log_message(self, *args):
         pass

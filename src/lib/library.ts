@@ -39,6 +39,11 @@ async function request<T>(path: string, init?: RequestInit): Promise<T | null> {
 
 /** Null when the library is not running here. */
 export const libraryStatus = () => request<LibraryStatus>("status");
+/** The last question the library answered, and its answer: what "tell me more" refers to. */
+export interface Before {
+  question: string;
+  answer: string;
+}
 /** The passages that match, best first, and an answer written from them if one passed its check; null when the library is not running here. */
-export const askLibrary = (question: string) =>
-  request<{ found: Found[]; written: Written | null }>("ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question }) });
+export const askLibrary = (question: string, before?: Before) =>
+  request<{ asked: string; found: Found[]; written: Written | null }>("ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question, before }) });

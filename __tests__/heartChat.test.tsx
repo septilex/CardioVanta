@@ -14,7 +14,7 @@ jest.mock('../src/lib/api', () => ({
 }));
 
 const mockLibrary = jest.fn();
-jest.mock('../src/lib/library', () => ({ askLibrary: (q: string) => mockLibrary(q), libraryStatus: async () => null }));
+jest.mock('../src/lib/library', () => ({ askLibrary: (...a: unknown[]) => mockLibrary(...a), libraryStatus: async () => null }));
 
 import PASSAGES from '../src/content/assistant-passages.json';
 import ECG_TEST from '../experiments/results/ecg_infarct_test.json';
@@ -163,6 +163,18 @@ describe('with the full library on this computer', () => {
     expect([reply.text, reply.sources, reply.more!.length]).toEqual(['The blood flow is blocked.', [{ title: 'MedlinePlus: Heart Attack', url: page.link }], 2]);
     expect(screen.getByText(/Written by a small AI on this computer/)).toBeInTheDocument();
   });
+  test('it remembers its last library answer, and nothing from an emergency or a personal question', async () => {
+    mockLibrary.mockResolvedValue({ asked: 'What is angina?', found: [page], written: { text: 'Angina is chest pain.', from: [0] } });
+    render(<Chat link={(href, label) => <a href={href}>{label}</a>} />);
+    await say('what is angina');
+    expect(mockLibrary).toHaveBeenLastCalledWith('what is angina', undefined);
+    expect(screen.getByText(/don't wait for me/)).toBeInTheDocument();
+    for (const q of ['Do I have it?', 'should I take something for that?', 'I have chest pain right now']) await say(q);
+    expect(getChat().messages.filter((m) => m.from === 'assistant' && /can't answer that about you/.test(m.text))).toHaveLength(2);
+    expect(mockLibrary).toHaveBeenCalledTimes(1);
+    await say('tell me more');
+    expect(mockLibrary).toHaveBeenLastCalledWith('tell me more', { question: 'What is angina?', answer: 'Angina is chest pain.' });
+  });
   test('when the passages do not answer it, it says so and offers the closest pages', async () => {
     mockLibrary.mockResolvedValue({ found: [page], written: { unknown: true } });
     const reply = await say('what does a heart attack cost');
@@ -176,6 +188,11 @@ describe('with the full library on this computer', () => {
     for (const q of ['I have chest pain right now', 'Do I have heart disease?', 'show the left ventricle']) await say(q);
     expect(mockLibrary).not.toHaveBeenCalled();
   });
+});
+
+test.each([['Hi, who are you?', /heart assistant/], ['hello', /heart assistant/], ['thank you!', /welcome/]])('small talk: %s', async (q, reply) => {
+  expect((await say(q)).text).toMatch(reply);
+  expect(mockLibrary).not.toHaveBeenCalled();
 });
 
 test('the passages file is up to date with the site content', () => {

@@ -1075,7 +1075,7 @@
  {
   "id": "project:privacy",
   "title": "What happens to your data",
-  "text": "The measurements you enter are sent to the prediction service to calculate the estimate. They are not stored in any database. ECGs are read in your browser and are not uploaded.",
+  "text": "We do not save your health data. The measurements you enter are sent to the prediction service to calculate the estimate. They are not stored in any database. ECGs are read in your browser and are not uploaded.",
   "also": "store save keep privacy private personal information upload server share",
   "sources": [
    {

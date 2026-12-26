@@ -143,6 +143,12 @@ function commandIn(q: string, structures: readonly Named[]): Command | null {
   return null;
 }
 
+/** "Do I have it?", "should I take that?": about the person's own health once "it" is known. */
+export const personalFollowUp = (sentence: string) => {
+  const q = sentence.toLowerCase().replace(/[’‘]/g, "'");
+  return ME.test(q) && /\b(have|has|got|get|need|treat|stop|take|cure|avoid|survive)\b.*\b(it|that|this|them|one|those|these)\b/.test(q) && !/\b(tell|explain|show|help)\b/.test(q);
+};
+
 export function understand(sentence: string, structures: readonly Named[]): Understood {
   const q = sentence
     .toLowerCase()

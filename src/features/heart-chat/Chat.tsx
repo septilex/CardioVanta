@@ -19,7 +19,11 @@ function Passage({ origin, text, written, sources, href, link }: Partial<Quote> 
     <>
       {origin && <p className="hc-origin">{origin}</p>}
       <p>{text}</p>
-      {/\b911\b/.test(text) && <p className="hc-sources">911 is the emergency number in the US. Elsewhere, call your local emergency number.</p>}
+      {written && /\b(chest (pain|discomfort)|heart attack|cardiac arrest|stroke)\b/i.test(text) ? (
+        <p className="hc-sources">If this is happening now, don&apos;t wait for me. Call your local emergency number (911 in the US).</p>
+      ) : (
+        /\b911\b/.test(text) && <p className="hc-sources">911 is the emergency number in the US. Elsewhere, call your local emergency number.</p>
+      )}
       {!!sources?.length && (
         <p className="hc-sources">
           {sources.length > 1 ? "Sources: " : "Source: "}
