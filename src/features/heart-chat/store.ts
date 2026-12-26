@@ -1,4 +1,5 @@
 /** The conversation. It lives in memory only: closing or reloading the page forgets it. */
+import LINES from "../../content/assistant-lines.json";
 import PASSAGES from "../../content/assistant-passages.json";
 import { STRUCTURES } from "../../app/explorer/unified/content";
 import { askLibrary, type Found } from "../../lib/library";
@@ -54,14 +55,6 @@ export function subscribeChat(listener: () => void) {
   return () => void listeners.delete(listener);
 }
 
-const EMERGENCY = "If this is happening now, call your local emergency number straight away. Chest pain, trouble breathing or collapse can be an emergency. I can't help with one, so please don't wait for an answer here.";
-const PERSONAL = "I can't answer that about you. I'm a study guide, and I can't diagnose or advise on treatment. A doctor who knows you can. I can explain what a test or a measurement is.";
-const HELLO = "Hi! I'm CardioVanta's heart assistant. Ask me how the heart works, what a heart test shows, or how this website works. I can't diagnose you, but I can explain things simply.";
-const THANKS = "You're welcome! Ask me anything else about the heart.";
-const BACKDROP = "Those are red blood cells moving through a blood vessel. When I show you the heart, blue cells go in and red cells come out. It is only decoration, not a measurement.";
-const GENERAL = "This is general, for everyone. It is not advice about you: a doctor who knows you can give that.";
-const UNSURE = "I don't have a source that answers that, so I won't guess. The closest pages I found are below.";
-const NOTHING = "I don't have a source for that, so I won't guess. I can explain the heart, the 13 measurements, the two estimates and the ECG model.";
 
 function quote(f: Found): Quote {
   const ours = !/^https?:/.test(f.link);
@@ -85,6 +78,12 @@ function smallTalk(question: string): string | null {
   if (heartStage.current?.opens && /^(what|why|explain|tell|whats)\b/.test(q) && /(\b(that|this|the|your) (moving )?(background|backdrop)( for| here)?|\bin the background|\bbehind you)$/.test(q)) return BACKDROP;
   return /^(ok |okay |great |cool )?(thanks|thank you|thankyou|thx)( so much| a lot| very much)?$/.test(q) ? THANKS : null;
 }
+
+/** What he always says in the same words. Recorded with the lessons (scripts/library/speak.py). */
+const { emergency: EMERGENCY, personal: PERSONAL, hello: HELLO, thanks: THANKS, backdrop: BACKDROP, general: GENERAL, unsure: UNSURE, nothing: NOTHING } = LINES;
+const FIXED = new Set(Object.values(LINES));
+/** There is a recording of him saying it. */
+export const isRecorded = (m: Pick<Message, "text" | "lesson">) => !!m.lesson || FIXED.has(m.text);
 
 /** "How can I lower my cholesterol?" asks what is good for anyone. A question about a medicine, or about one's own illness, does not. */
 const HOW_TO = /^(please |can you |could you )*(tell me |explain (to me )?)?(how|what)\b.*\b(prevent|lower|reduce|keep|check|measure|quit|stop smoking|improve|protect|eat|exercise|works?)\b/;

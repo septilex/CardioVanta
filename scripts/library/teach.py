@@ -8,6 +8,7 @@ Pages on other subjects teach it when no lesson fits, so the library is searched
 word that nothing it was taught uses. Each question is turned into
 numbers by the library's own meaning model (search.py); a small classifier trained here in seconds does the rest.
 """
+import hashlib
 import importlib.util
 import json
 import re
@@ -20,6 +21,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 LESSONS, ASIDE, RESULT = ROOT / "src/content/lessons.json", ROOT / "experiments/lesson_questions.json", ROOT / "experiments/results/lesson_questions.json"
+SAVED = ROOT / "data/library/teacher.npz"
 SURE = 0.2  # below this the library answers instead
 STRENGTH = 10
 # Library pages whose headings ask what a lesson answers. Pages a lesson is written from count when their subject is only its own.
@@ -69,16 +71,21 @@ def stem(word):
 
 
 class Teacher:
-    def __init__(self, model, lessons, pairs):
-        from sklearn.linear_model import LogisticRegression
+    def __init__(self, model, lessons, pairs, saved=None):
         self.model, self.lessons = model, lessons
         self.asked = {plain(a): x["id"] for x in lessons for a in x["ask"]}
         texts = [q for q, _ in pairs] + [f"{s['head']} {s['text']}" for x in lessons for s in x["steps"]]
         self.taught = {stem(w) for t in texts for w in plain(t).split()} | {stem(w) for w in EVERYDAY}
+        if saved is not None:
+            self.about, self.classes, self.weights, self.start = (saved[k] for k in ("about", "classes", "weights", "start"))
+            return
+        from sklearn.linear_model import LogisticRegression
         self.about = self.numbers([f"{x['title']}. " + " ".join(f"{s['head']}. {s['text']}" for s in x["steps"]) for x in lessons])
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
-            self.fitted = LogisticRegression(C=STRENGTH, max_iter=3000).fit(self.seen(self.numbers([q for q, _ in pairs])), [n for _, n in pairs])
+            fitted = LogisticRegression(C=STRENGTH, max_iter=3000).fit(self.seen(self.numbers([q for q, _ in pairs])), [n for _, n in pairs])
+
+        self.classes, self.weights, self.start = fitted.classes_, fitted.coef_, fitted.intercept_
 
     def numbers(self, texts):
         return np.concatenate([self.model(texts[i:i + 32]) for i in range(0, len(texts), 32)])
@@ -92,9 +99,11 @@ class Teacher:
 
     def choose(self, vectors):
         """For each question the lesson's number, or None, and how sure it is."""
-        share = self.fitted.predict_proba(self.seen(vectors))
+        share = self.seen(vectors) @ self.weights.T + self.start
+        share = np.exp(share - share.max(1, keepdims=True))
+        share /= share.sum(1, keepdims=True)
         best = share.argmax(1)
-        return [(int(self.fitted.classes_[b]) if self.fitted.classes_[b] < len(self.lessons) and p[b] >= SURE else None, float(p[b])) for b, p in zip(best, share)]
+        return [(int(self.classes[b]) if self.classes[b] < len(self.lessons) and p[b] >= SURE else None, float(p[b])) for b, p in zip(best, share)]
 
     def find(self, question):
         """The lesson's id, or None."""
@@ -107,10 +116,17 @@ class Teacher:
 
 
 def ready(model, db):
-    """The trained teacher, taught afresh from the lessons as they are now."""
+    """The trained teacher: the saved one, or taught afresh when the lessons or the questions changed."""
     lessons = json.loads(LESSONS.read_text(encoding="utf-8"))["lessons"]
     pairs = examples(lessons, db, {plain(r["ask"]) for r in json.loads(ASIDE.read_text(encoding="utf-8"))})
-    return Teacher(model, lessons, pairs)
+    stamp = hashlib.sha256(json.dumps([lessons, pairs, STRENGTH]).encode()).hexdigest()
+    if SAVED.exists():
+        with np.load(SAVED) as saved:
+            if str(saved["stamp"]) == stamp:
+                return Teacher(model, lessons, pairs, dict(saved))
+    teacher = Teacher(model, lessons, pairs)
+    np.savez(SAVED, stamp=stamp, about=teacher.about, classes=teacher.classes, weights=teacher.weights, start=teacher.start)
+    return teacher
 
 
 def score(rows):

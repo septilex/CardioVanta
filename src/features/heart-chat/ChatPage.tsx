@@ -1,17 +1,18 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Volume2, VolumeX } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { heartStage } from "../../lib/heartStage";
 import { libraryStatus } from "../../lib/library";
+import { getServerVoice, getVoice, goOn, hold, hush, say, setLoud, subscribeVoice } from "../../lib/voice";
 import { Bloodstream } from "./Bloodstream";
 import type { Act, Buddy } from "./character/buddy";
 import type { Step } from "./engine/explain";
 import { sceneOf, type View } from "./engine/scene";
-import { getChat, subscribeChat, type Message } from "./store";
-import { Talk } from "./Talk";
+import { getChat, isRecorded, subscribeChat, type Message } from "./store";
+import { Talk, opening } from "./Talk";
 import "./chat.css";
 import "./chat-page.css";
 
@@ -24,6 +25,8 @@ const TICKLED = ["Hey, that tickles!", "Boop! Ask me something.", "Careful, I'm 
 /** Time to read a step, for each of its words. */
 const READ_MS = 210;
 const LEAST_REST_MS = 2500;
+/** A breath between two steps when he is heard: they were listened to, not read. */
+const BREATH_MS = 900;
 const isReduced = () => !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 /** What the heart shows at a step. A step that is not about a place keeps the view before it. */
@@ -59,10 +62,35 @@ export function ChatPage() {
   const [playing, setPlaying] = useState(true);
   const steps = !busy && last?.steps && last.steps.length > 1 ? last.steps : null;
   const words = steps?.[at]?.text.split(" ").length ?? 0;
-  const rest = Math.max(LEAST_REST_MS, words * READ_MS);
-  const spoken = steps ? said : spokenOnce;
+  // He says the step he is on, or a short answer whole. An answer from before this visit to the page stays silent.
+  const voice = useSyncExternalStore(subscribeVoice, getVoice, getServerVoice);
+  const [before] = useState(() => getChat().messages.length);
+  const reply = !busy && last?.from === "assistant" && messages.length > before ? last : null;
+  const line = !reply ? "" : steps ? (steps[at]?.text ?? "") : reply.origin && !reply.written ? opening(reply.text) : reply.text;
+  const after = steps?.[at + 1]?.text;
+  const recorded = !!reply && isRecorded(reply);
+  const { loud, ear } = voice;
+  useEffect(() => {
+    if (line) void say(line, recorded, after);
+    return hush;
+  }, [line, after, recorded, loud, messages.length]);
+  const heard = !!line && voice.text === line ? voice.phase : "off";
+  const sounding = heard === "loading" || heard === "playing" || heard === "paused";
+  const rest = heard === "done" ? BREATH_MS : Math.max(LEAST_REST_MS, words * READ_MS);
+  const spoken = (steps ? said : spokenOnce) && !sounding;
 
-  useEffect(() => void libraryStatus(), []); // wakes the model that writes the answers
+  const [hears, setHears] = useState(false);
+  useEffect(() => {
+    // Wakes the model that writes the answers. His voice and ears wake a moment later than the library.
+    let timer = 0;
+    const look = (tries: number) =>
+      void libraryStatus().then((s) => {
+        setHears(!!s?.hears);
+        if (s && !s.hears && tries) timer = window.setTimeout(() => look(tries - 1), 4000);
+      });
+    look(5);
+    return () => window.clearTimeout(timer);
+  }, []);
   useEffect(() => {
     let gone = false;
     const reduced = isReduced();
@@ -123,7 +151,7 @@ export function ChatPage() {
       } else if (newest.mood !== "done") setHeart(null);
     });
   }, [showStep]);
-  const resting = !!steps && said && (!heart || ready);
+  const resting = !!steps && said && !sounding && ear === "idle" && (!heart || ready);
   const next = resting && playing && at < steps.length - 1 ? at + 1 : 0;
   useEffect(() => {
     if (!next || !steps) return;
@@ -136,12 +164,12 @@ export function ChatPage() {
   useEffect(() => {
     const him = buddy.current;
     if (!him) return;
-    const talking = !!last && last.from === "assistant" && !spoken;
+    const talking = !!last && last.from === "assistant" && !spoken && heard !== "paused";
     const act = busy ? "think" : last && (talking || last.urgent) ? actOf(last) : "idle";
     him.talk(talking);
     him.act(showing && (act === "explain" || act === "idle") ? "point" : ["shrug", "greet", "approve"].includes(act) ? "idle" : act);
     if (["shrug", "greet", "approve"].includes(act)) him.act(act);
-  }, [busy, last, spoken, showing, here, at]);
+  }, [busy, last, spoken, showing, here, at, heard]);
 
   useEffect(() => {
     if (!tickle?.text) return;
@@ -160,10 +188,16 @@ export function ChatPage() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {here === "flat" && <img src="/heart-assistant/hero-320.webp" alt="" width={302} height={320} />}
         </div>
+        <button type="button" className="hcp-loud" onClick={() => setLoud(!loud)}>
+          {loud ? <Volume2 aria-hidden="true" size={18} /> : <VolumeX aria-hidden="true" size={18} />}
+          {loud ? "Voice on" : "Voice off"}
+        </button>
         {tickle?.text && !last?.urgent && <p className="hcp-tickle">{tickle.text}</p>}
       </div>
       <Talk
         spoken={spoken}
+        hears={hears}
+        seconds={heard === "playing" || heard === "paused" || heard === "done" ? voice.seconds : 0}
         teaching={
           steps && {
             at,
@@ -178,7 +212,11 @@ export function ChatPage() {
               setPlaying(to === at + 1 && playing); // looking back stops him from walking on
               showStep(steps, to);
             },
-            onPlay: setPlaying,
+            onPlay: (on) => {
+              setPlaying(on);
+              if (on) goOn();
+              else hold();
+            },
           }
         }
         onSpoken={onSpoken}

@@ -6,15 +6,18 @@ GET /status: how much is searchable, and whether answers can be written. POST /a
 found, with their sources, and a short answer written from them (write.py) when Ollama is running and the answer passes
 its check. A follow-up ("tell me more") also sends "before", the last question and answer, and is turned into a full
 question first, which comes back as "asked". When one of the site's own lessons answers the question (teach.py), only
-its name comes back, as "lesson". Questions are neither saved nor printed, and go nowhere but to Ollama on this same computer.
+its name comes back, as "lesson". POST /say {"text": "..."}: him saying it, as an MP3. POST /hear, a recording: its
+words (speak.py). Questions and recordings are neither saved nor printed, and go nowhere but to Ollama on this same computer.
 """
 import importlib.util
 import json
+import os
 import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "2")  # each of its threads holds memory of its own
 PORT, LONGEST = 8010, 300
 
 
@@ -25,11 +28,14 @@ def neighbour(name):
     return module
 
 
-search, write, teach = neighbour("search"), neighbour("write"), neighbour("teach")
+search, write, teach, speak = neighbour("search"), neighbour("write"), neighbour("teach"), neighbour("speak")
+LONGEST_SAID, LARGEST_HEARD = 700, 2_000_000
 
 
 class Handler(BaseHTTPRequestHandler):
     library, writer, teacher = None, None, None
+    voice, ears = None, None
+    talking, hearing = threading.Lock(), threading.Lock()
     turn = threading.Lock()  # one search at a time: they share a database and a model
 
     def reply(self, status, body):
@@ -53,13 +59,48 @@ class Handler(BaseHTTPRequestHandler):
             size = {"sources": one("select count(*) from source"), "passages": one("select count(*) from passage"), "papers": one("select count(*) from source where level = 2")}
         if not self.writer.ready:
             self.writer.load()  # opening the chat page wakes the model
-        self.reply(200, {**size, "writes": self.writer.ready})
+        self.reply(200, {**size, "writes": self.writer.ready, "speaks": self.voice is not None, "hears": self.ears is not None})
+
+    def say(self):
+        """A short text as a sound he says."""
+        try:
+            text = json.loads(self.rfile.read(min(int(self.headers.get("Content-Length", 0)), 9000)))["text"].strip()
+        except (ValueError, KeyError, TypeError, AttributeError):
+            text = ""
+        if not 0 < len(text) <= LONGEST_SAID or self.voice is None:
+            return self.reply(400 if self.voice else 503, {"error": "a text of 1 to 700 characters is needed" if self.voice else "no voice here"})
+        with self.talking:
+            sound = speak.mp3(self.voice.say(text))
+        self.send_response(200)
+        self.send_header("Content-Type", "audio/mpeg")
+        self.send_header("Content-Length", str(len(sound)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(sound)
+
+    def hear(self):
+        """The words of a spoken question. The recording is kept in memory only, until its words are found."""
+        size = int(self.headers.get("Content-Length", 0) or 0)
+        if not self.headers.get("Content-Type", "").startswith("audio/") or not 0 < size <= LARGEST_HEARD:
+            return self.reply(415, {"error": "send a short recording"})
+        if self.ears is None:
+            return self.reply(503, {"error": "no ears here"})
+        try:
+            with self.hearing:
+                text = self.ears.hear(self.rfile.read(size))
+        except Exception:  # not a sound file
+            return self.reply(400, {"error": "that recording can't be read"})
+        self.reply(200, {"text": text[:LONGEST]})
 
     def do_POST(self):
-        if not self.local() or self.path != "/ask":
+        if self.local() and self.path == "/hear":
+            return self.hear()
+        if not self.local() or self.path not in ("/ask", "/say"):
             return self.reply(404, {"error": "not found"})
         if not self.headers.get("Content-Type", "").startswith("application/json"):
             return self.reply(415, {"error": "send JSON"})
+        if self.path == "/say":
+            return self.say()
         try:
             size = int(self.headers.get("Content-Length", 0))
             body = json.loads(self.rfile.read(size)) if 0 < size <= 9000 else {}
@@ -93,5 +134,13 @@ if __name__ == "__main__":
     Handler.teacher = teach.ready(Handler.library.model, Handler.library.db)
     Handler.writer = write.Writer()
     Handler.writer.load()
+
+    def wake():  # after the library, so it answers at once; without the models the chat is read, not heard
+        try:
+            Handler.voice, Handler.ears = speak.Voice(threads=6), speak.Ears()
+            print("voice ready", flush=True)
+        except Exception as problem:
+            print("no voice:", problem, flush=True)
+    threading.Thread(target=wake, daemon=True).start()
     print(f"library ready on http://127.0.0.1:{PORT}", flush=True)
     ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()

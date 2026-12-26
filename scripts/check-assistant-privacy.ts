@@ -16,10 +16,10 @@ const PACKAGES = new Set(["react", "next/image", "next/link", "next/navigation",
 const MODULES = new Set(["content/knowledge/hub", "app/explorer/unified/facts", "lib/motion", "features/heart-chat/Chat"]);
 /** The question box: written content, code labels, and the invented cases. Still nothing from the Assessment's state. */
 const CHAT_MODULES = new Set([
-  "app/explorer/unified/content", "app/explorer/unified/facts", "app/assessment/studio/fields", "content/assistant-passages.json", "content/cases", "content/ecg", "content/knowledge", "content/lessons.json",
+  "app/explorer/unified/content", "app/explorer/unified/facts", "app/assessment/studio/fields", "content/assistant-passages.json", "content/cases", "content/ecg", "content/knowledge", "content/lessons.json", "content/assistant-lines.json",
   // The 3D heart he shows: the viewer, and fixed facts about the model.
   "app/explorer/unified/CanonicalViewport", "content/anatomy/heart-anatomy-v3.drawing.json", "content/anatomy/heart-anatomy-v3.turns.json", "lib/explorer/engine/HeartViewerEngine", "lib/explorer/engine/realism/beat", "lib/explorer/types",
-  "content/knowledge/hub", "content/knowledge/sources", "content/knowledge/types", "lib/assessmentValidation", "lib/caseRecord", "lib/explorer/lvWalls", "lib/heartStage", "lib/library", "types/generated-features",
+  "content/knowledge/hub", "content/knowledge/sources", "content/knowledge/types", "lib/assessmentValidation", "lib/caseRecord", "lib/explorer/lvWalls", "lib/heartStage", "lib/library", "lib/voice", "types/generated-features",
 ]);
 
 /** The chat's character is drawn with the 3D library. */
@@ -68,6 +68,10 @@ const library = readFileSync(new URL("lib/library.ts", src), "utf8");
 const requests = library.match(/\bfetch\([^,)]*/g) ?? [];
 if (requests.length !== 1 || !requests[0].startsWith("fetch(`/library-api/")) problems.push("lib/library.ts: may only call /library-api");
 if (!library.includes("if (!ON) return null;") || !library.includes('process.env.LIBRARY_ON === "1"')) problems.push("lib/library.ts: must stay off without the local library");
+const voice = readFileSync(new URL("lib/voice.ts", src), "utf8");
+const said = [...voice.matchAll(/\bfetch\([^,)]*/g)].map((m) => m[0]);
+if (said.join() !== "fetch(`/library-api/say`,fetch(`/library-api/hear`" || /XMLHttpRequest|sendBeacon|WebSocket|EventSource|SpeechRecognition|https?:/.test(voice)) problems.push("lib/voice.ts: may only call /library-api/say and /library-api/hear");
+if ((voice.match(/if \(!ON/g) ?? []).length !== 2 || !voice.includes('process.env.LIBRARY_ON === "1"')) problems.push("lib/voice.ts: must neither speak live nor listen without the local library");
 if (!readFileSync(new URL("../next.config.ts", src), "utf8").includes('process.env.NODE_ENV === "development" ? "http://127.0.0.1:8010" : ""')) problems.push("next.config.ts: the library may only default to this computer, and only in development");
 
 if (problems.length) {

@@ -1,0 +1,10 @@
+{
+  "emergency": "If this is happening now, call your local emergency number straight away. Chest pain, trouble breathing or collapse can be an emergency. I can't help with one, so please don't wait for an answer here.",
+  "personal": "I can't answer that about you. I'm a study guide, and I can't diagnose or advise on treatment. A doctor who knows you can. I can explain what a test or a measurement is.",
+  "hello": "Hi! I'm CardioVanta's heart assistant. Ask me how the heart works, what a heart test shows, or how this website works. I can't diagnose you, but I can explain things simply.",
+  "thanks": "You're welcome! Ask me anything else about the heart.",
+  "backdrop": "Those are red blood cells moving through a blood vessel. When I show you the heart, blue cells go in and red cells come out. It is only decoration, not a measurement.",
+  "general": "This is general, for everyone. It is not advice about you: a doctor who knows you can give that.",
+  "unsure": "I don't have a source that answers that, so I won't guess. The closest pages I found are below.",
+  "nothing": "I don't have a source for that, so I won't guess. I can explain the heart, the 13 measurements, the two estimates and the ECG model."
+}

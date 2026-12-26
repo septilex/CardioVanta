@@ -22,6 +22,9 @@ export interface LibraryStatus {
   papers: number;
   /** The small model is loaded, so answers are written and not only quoted. */
   writes: boolean;
+  /** The character can be heard, and can hear a spoken question. */
+  speaks: boolean;
+  hears: boolean;
 }
 
 const ON = process.env.LIBRARY_ON === "1";

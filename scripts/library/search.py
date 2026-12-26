@@ -50,7 +50,9 @@ class Processor:
 
     def __init__(self):
         import onnxruntime
-        self.t, self.s = splitter(), onnxruntime.InferenceSession(str(MODEL / "model.onnx"), providers=["CPUExecutionProvider"])
+        options = onnxruntime.SessionOptions()
+        options.enable_cpu_mem_arena = False  # gives memory back after a long text, instead of keeping the most it ever used
+        self.t, self.s = splitter(), onnxruntime.InferenceSession(str(MODEL / "model.onnx"), options, providers=["CPUExecutionProvider"])
 
     def __call__(self, texts):
         a, m = ids(self.t, texts)

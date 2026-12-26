@@ -1,7 +1,8 @@
 "use client";
 
-import { SendHorizontal } from "lucide-react";
-import { useEffect, useId, useRef, useSyncExternalStore, type ReactNode } from "react";
+import { Mic, SendHorizontal, Square } from "lucide-react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { getServerVoice, getVoice, listen, stopListening, subscribeVoice } from "../../lib/voice";
 import { Passage, type DrawLink } from "./Chat";
 import { boldWords } from "./engine/keywords";
 import type { Step } from "./engine/explain";
@@ -9,6 +10,7 @@ import { LONGEST, ask, getChat, subscribeChat, type Message } from "./store";
 
 const IDEAS = ["How does blood flow through the heart?", "What is a heart attack?", "What does an ECG show?", "Can this website replace a doctor?"];
 const WORD_MS = 55;
+const SEEN_MS = 700;
 export const STEP_WORD_MS = 90;
 const URGENT = /\b(chest (pain|discomfort)|heart attack|cardiac arrest|stroke)\b/i;
 
@@ -24,8 +26,10 @@ export function opening(text: string) {
 }
 
 /** His words appear one after the other while he speaks. They are all in the page from the start, so nothing jumps and a screen reader gets the whole answer. */
-function Spoken({ text, about = "", pace = WORD_MS, onDone }: { text: string; about?: string; pace?: number; onDone(): void }) {
+function Spoken({ text, about = "", pace: usual = WORD_MS, seconds = 0, onDone }: { text: string; about?: string; pace?: number; seconds?: number; onDone(): void }) {
   const words = text.split(" ");
+  // Heard, the words appear as he says them.
+  const pace = seconds ? Math.round((seconds * 950) / words.length) : usual;
   const bold = boldWords(text, about);
   const count = words.length;
   const done = useRef(onDone);
@@ -50,7 +54,7 @@ function Spoken({ text, about = "", pace = WORD_MS, onDone }: { text: string; ab
   );
 }
 
-function Answer({ message: m, about, link, children, teaching, spoken, onSpoken }: { message: Message; about: string; link: DrawLink; children?: ReactNode; teaching?: Teaching | null; spoken: boolean; onSpoken(): void }) {
+function Answer({ message: m, about, link, children, teaching, seconds, spoken, onSpoken }: { seconds: number; message: Message; about: string; link: DrawLink; children?: ReactNode; teaching?: Teaching | null; spoken: boolean; onSpoken(): void }) {
   const steps = teaching && m.steps && m.steps.length > 1 ? m.steps : null;
   const short = m.origin && !m.written ? (steps ? steps.map((s) => s.text).join(" ") : opening(m.text)) : m.text;
   const cut = short !== m.text;
@@ -59,12 +63,12 @@ function Answer({ message: m, about, link, children, teaching, spoken, onSpoken 
   return (
     <>
       {steps ? (
-        <Steps key={m.text} steps={steps} about={about} {...teaching!}>
+        <Steps key={m.text} steps={steps} about={about} seconds={seconds} {...teaching!}>
           {children}
         </Steps>
       ) : (
         <>
-          <Spoken text={short} about={about} onDone={onSpoken} />
+          <Spoken text={short} about={about} seconds={seconds} onDone={onSpoken} />
           {children && (
             <div className="tk-actions" inert={!spoken}>
               {children}
@@ -112,13 +116,15 @@ export interface Teaching {
   playing: boolean;
   /** How long this step stays after he has said it, so it can be read. Null while he is still speaking. */
   rest: number | null;
+  /** How long his voice takes to say this step; 0 when he is not heard. */
+  seconds?: number;
   onSaid(): void;
   onStep(at: number): void;
   onPlay(on: boolean): void;
 }
 
 /** The answer in steps: every title can be seen, and the step he is on is open. */
-function Steps({ steps, about, at, playing, rest, onSaid, onStep, onPlay, children }: Teaching & { steps: readonly Step[]; about: string; children?: ReactNode }) {
+function Steps({ steps, about, at, playing, rest, seconds, onSaid, onStep, onPlay, children }: Teaching & { steps: readonly Step[]; about: string; children?: ReactNode }) {
   const open = useRef<HTMLLIElement>(null);
   useEffect(() => {
     open.current?.scrollIntoView?.({ block: "nearest" });
@@ -133,7 +139,7 @@ function Steps({ steps, about, at, playing, rest, onSaid, onStep, onPlay, childr
               <span aria-hidden="true">{i + 1}</span>
               <b>{s.head}</b>
             </button>
-            {i === at && <Spoken text={s.text} about={about} pace={STEP_WORD_MS} onDone={onSaid} />}
+            {i === at && <Spoken text={s.text} about={about} pace={STEP_WORD_MS} seconds={seconds} onDone={onSaid} />}
           </li>
         ))}
       </ol>
@@ -154,7 +160,22 @@ function Steps({ steps, about, at, playing, rest, onSaid, onStep, onPlay, childr
 }
 
 /** The conversation beside the character: his latest answer in his speech bubble, earlier ones folded away. */
-export function Talk({ link, spoken, onSpoken, teaching }: { link: DrawLink; spoken: boolean; onSpoken(): void; teaching?: Teaching | null }) {
+export function Talk({ link, spoken, onSpoken, teaching, hears = false, seconds = 0 }: { link: DrawLink; spoken: boolean; onSpoken(): void; teaching?: Teaching | null; /** A spoken question can be understood here. */ hears?: boolean; seconds?: number }) {
+  const { ear } = useSyncExternalStore(subscribeVoice, getVoice, getServerVoice);
+  const [trouble, setTrouble] = useState("");
+  const hear = async () => {
+    setTrouble("");
+    try {
+      const text = await listen();
+      if (!text) return setTrouble("I didn't hear a question. Press the microphone and try again.");
+      if (box.current) box.current.value = text;
+      await new Promise((r) => window.setTimeout(r, SEEN_MS)); // what he heard can be read before it is sent
+      if (box.current) box.current.value = "";
+      await ask(text);
+    } catch {
+      setTrouble("I can't hear you. Allow the microphone for this page, or type your question.");
+    }
+  };
   const { messages, busy } = useSyncExternalStore(subscribeChat, getChat, getChat);
   const box = useRef<HTMLInputElement>(null);
   const scroll = useRef<HTMLDivElement>(null);
@@ -184,7 +205,7 @@ export function Talk({ link, spoken, onSpoken, teaching }: { link: DrawLink; spo
               <p className="tk-text">What would you like to know about the heart?</p>
             </>
           ) : reply ? (
-            <Answer key={at} message={reply} about={reply.asked ?? question.text} link={link} teaching={teaching} spoken={spoken} onSpoken={onSpoken}>
+            <Answer key={at} message={reply} about={reply.asked ?? question.text} link={link} teaching={teaching} seconds={seconds} spoken={spoken} onSpoken={onSpoken}>
               {reply.urgent ? null : reply.asked ? (
                 <button type="button" data-main onClick={() => void ask("Tell me more")}>
                   Tell me more
@@ -231,12 +252,19 @@ export function Talk({ link, spoken, onSpoken, teaching }: { link: DrawLink; spo
         <label htmlFor={id} className="ha-sr">
           Your question
         </label>
-        <input ref={box} id={id} maxLength={LONGEST} autoComplete="off" placeholder="Ask me about the heart" />
+        <input ref={box} id={id} maxLength={LONGEST} autoComplete="off" placeholder={ear === "opening" ? "One moment…" : ear === "listening" ? "I'm listening…" : ear === "understanding" ? "Let me think what you said…" : "Ask me about the heart"} />
+        {hears && (
+          <button type="button" className="tk-mic" data-ear={ear} disabled={busy || ear === "understanding" || ear === "opening"} aria-label={ear === "listening" ? "Stop listening" : "Ask with your voice"} title="Your voice stays on this computer and is not saved" onClick={() => (ear === "listening" ? stopListening() : void hear())}>
+            {ear === "listening" ? <Square aria-hidden="true" size={16} fill="currentColor" /> : <Mic aria-hidden="true" size={20} />}
+          </button>
+        )}
         <button type="submit" disabled={busy} aria-label="Send">
           <SendHorizontal aria-hidden="true" size={20} />
         </button>
       </form>
-      <p className="tk-note">A study guide, not medical advice.</p>
+      <p className="tk-note" role="status">
+        {trouble || "A study guide, not medical advice."}
+      </p>
     </section>
   );
 }
