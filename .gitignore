@@ -56,3 +56,7 @@ assets-source/
 
 # Assistant library: working files and downloaded texts. The list itself is in docs/library/.
 /data/library/
+
+# Heartbeat test sets (PhysioNet, ODC-BY). Downloaded locally, never committed.
+/data/mitdb/
+/data/ludb/

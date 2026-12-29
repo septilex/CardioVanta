@@ -433,6 +433,7 @@ export function CaseStudio({ auc, ecgTest }: { auc: { hungary: number; longBeach
             onInspect={() => {}}
             flight={flight}
             walls={walls}
+            bpm={view === "ecg" ? (ecg?.beats?.rate ?? null) : null}
             controlsRef={viewer}
           />
           {wall && !selectedId && (

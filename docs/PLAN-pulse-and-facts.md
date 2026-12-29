@@ -110,6 +110,27 @@ one. Fold 10 of PTB-XL stays untouched.
 
 The other two groups have no pass mark. We publish their results, with how many were refused, as they are.
 
+**Built and tested on 29 December 2026:** the beat finder, the line under the ECG, the marks and the
+heart's speed. On practice ECGs (PTB-XL folds 1 to 8, all 12 leads) it stayed silent on 0.5% of a random 800 and on 9.5% of
+400 with atrial fibrillation. That says how often it answers, not how often it is right. The
+[test rules](../scripts/research/ecg/BEATS-PROTOCOL.md) were written before any test data was downloaded.
+
+**The test, scored once: passed** ([all numbers](../experiments/results/heartbeat_test.json)).
+
+| Group | Pieces | Refused | Within 5 beats a minute, of those accepted |
+|---|---|---|---|
+| **MIT-BIH, clean (the pass mark: at most 10%, at least 95%)** | 4,182 | **4.1%** | **100%** |
+| MIT-BIH, uneven | 2,977 | 25.9% | 98.9% |
+| MIT-BIH, noisy | 743 | 55.0% | 98.8% |
+| MIT-BIH, pacemaker | 720 | 65.6% | 100% |
+| LUDB, clean (12 leads, like ours) | 166 | 0% | 100% |
+| LUDB, uneven (12 leads, like ours) | 34 | 14.7% | 96.6% (28 of 29) |
+
+The weak side is silence, not wrong numbers: with 2 leads it refuses a quarter of the uneven pieces and more than half of
+the noisy ones. When it was wrong it mostly counted too few beats, by up to 33 a minute. The MIT-BIH pieces come from only
+48 recordings, so the clean group's refusals could be anywhere from 0.8% to 10.5% with other people. 18 pieces with
+ventricular flutter were left out.
+
 ### Phase D: "Your Pulse" page, an experiment (from webcam-pulse-detector)
 
 1. New page `/pulse` with one job and one main button: **Start camera**.

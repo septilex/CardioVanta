@@ -217,6 +217,9 @@
   font-size: 1.0625rem;
   line-height: 1.4;
 }
+.cs-rate b {
+  font-weight: 600;
+}
 .cs-next {
   display: grid;
   gap: 10px;
@@ -437,6 +440,11 @@
   stroke-width: 0.45;
   stroke-linejoin: round;
 }
+.cs-beats {
+  fill: none;
+  stroke: var(--ux-wine);
+  stroke-width: 0.9;
+}
 .cs-leads text {
   fill: var(--ux-ink);
   font-size: 4px;
@@ -468,7 +476,7 @@
 }
 /* One heart, few controls: speeds and zoom buttons stay in the Heart Explorer. Scrolling and pinching still zoom. */
 .cs-stage .ux-bottom {
-  grid-template-columns: 44px minmax(0, 240px);
+  grid-template-columns: 44px minmax(0, 200px);
   justify-content: start;
 }
 .cs-stage .ux-bottom > .ux-hint {

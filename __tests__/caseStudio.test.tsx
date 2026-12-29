@@ -29,8 +29,8 @@ jest.mock('next/font/local', () => ({ __esModule: true, default: () => ({ variab
 jest.mock('next/dynamic', () => ({
   __esModule: true,
   default: () => {
-    const Heart = ({ selectedId, walls }: { selectedId: string | null; walls: { lit: string[]; face: string } | null }) => (
-      <div data-testid="heart">{walls ? `lit ${walls.lit.join(' ')}, facing ${walls.face}` : (selectedId ?? 'whole')}</div>
+    const Heart = ({ selectedId, walls, bpm }: { selectedId: string | null; bpm?: number | null; walls: { lit: string[]; face: string } | null }) => (
+      <div data-testid="heart" data-bpm={bpm ? Math.round(bpm) : undefined}>{walls ? `lit ${walls.lit.join(' ')}, facing ${walls.face}` : (selectedId ?? 'whole')}</div>
     );
     return Heart;
   },
@@ -181,6 +181,24 @@ describe('the ECG', () => {
     await waitFor(() => expect(screen.getByText(/Lead V3 has no signal/)).toBeTruthy());
     expect(mockRun).not.toHaveBeenCalled();
     expect(heart()).toBe('whole');
+  });
+  it('shows the heart rate, marks the beats and gives the heart that speed, only while the ECG is open', async () => {
+    const bpm = () => screen.getByTestId('heart').getAttribute('data-bpm');
+    click('Normal ECG');
+    expect((await screen.findByText('73 beats a minute')).parentElement!.textContent).toBe('Heart rate: 73 beats a minute, evenly spaced');
+    expect(bpm()).toBe('73');
+    const marks = [...document.querySelectorAll('.cs-beats')].map((p) => p.getAttribute('d')!.split('M').length - 1);
+    expect(marks.reduce((a, b) => a + b)).toBe(12);
+    click('Pick another');
+    click('A disconnected electrode');
+    await waitFor(() => expect(screen.getByText(/Lead V3 has no signal/)).toBeTruthy());
+    expect(screen.queryByText(/^\d+ beats a minute$/)).toBeNull();
+    expect(bpm()).toBeNull();
+    click('Pick another');
+    click('Infarct, inferior wall');
+    await waitFor(() => expect(bpm()).toBe('70'));
+    click('Back to the result');
+    expect(bpm()).toBeNull();
   });
   it('leaves the CAD estimate alone, and is cleared with the case', async () => {
     click('Infarct, inferior wall');

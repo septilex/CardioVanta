@@ -5,7 +5,8 @@ code. This file is updated when a phase is built.
 
 - Built on 29 December 2026: Maya's fact map (`src/content/facts.json`, `src/features/heart-chat/engine/facts.ts`). It follows
   the design of QASystemOnMedicalKG. The facts come from MedlinePlus pages. No code or data was copied.
-- Not built yet: the ideas from HeartPy and webcam-pulse-detector.
+- Built and tested: the beat finder, `src/lib/ecg/beats.ts` (idea from HeartPy, our own code).
+- Not built yet: the idea from webcam-pulse-detector.
 
 | Project | Owner on GitHub | Licence | What we use |
 |---|---|---|---|

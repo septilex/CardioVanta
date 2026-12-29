@@ -10,7 +10,8 @@ import { CASES, type CaseValues } from "../content/cases";
 import type { SampleId } from "../content/ecg";
 import type { FeatureId } from "../types/generated-features";
 import META from "../../public/models/ecg/1.0.0/metadata.json";
-import { loadModel, runModel } from "./ecg/model";
+import { findBeats, type Beats } from "./ecg/beats";
+import { HZ, LEADS, loadModel, runModel, SAMPLES } from "./ecg/model";
 import { unreadable } from "./ecg/quality";
 import type { HeartWall } from "./explorer/lvWalls";
 
@@ -40,6 +41,8 @@ export interface EcgReading {
   pending: boolean;
   signal: Int16Array | null;
   probabilities: Record<EcgOutput, number> | null;
+  /** The heartbeats; null when they could not be counted, or the recording was refused. */
+  beats: Beats | null;
   /** Why the recording was not given to the model. */
   refused: string | null;
   error: string | null;
@@ -188,7 +191,7 @@ export const faceWall = (wall: HeartWall) => update({ wall, askedWall: null, sel
 /** Opens a sample ECG, refuses it if it cannot be read, and otherwise runs the model here in the browser. */
 export async function openEcg(sampleId: SampleId) {
   const mine = ++ecgRequest;
-  const blank: EcgReading = { sampleId, pending: true, signal: null, probabilities: null, refused: null, error: null };
+  const blank: EcgReading = { sampleId, pending: true, signal: null, probabilities: null, beats: null, refused: null, error: null };
   update({ ...opened(), ecg: blank, wall: null, askedWall: null, selectedId: null, view: "ecg" });
   try {
     const res = await fetch(`/ecg/${sampleId}.bin`);
@@ -201,7 +204,8 @@ export async function openEcg(sampleId: SampleId) {
       probabilities = Object.fromEntries(META.outputs.map((o, i) => [o, answer[i]])) as Record<EcgOutput, number>;
     }
     if (mine !== ecgRequest) return;
-    const ecg: EcgReading = { ...blank, pending: false, signal, refused, probabilities };
+    const beats = refused ? null : findBeats(LEADS.map((_, i) => signal.subarray(i * SAMPLES, (i + 1) * SAMPLES)), HZ);
+    const ecg: EcgReading = { ...blank, pending: false, signal, refused, probabilities, beats };
     update({ ecg, wall: flaggedWalls({ ...record, ecg })[0] ?? null });
   } catch (err) {
     if (mine === ecgRequest) update({ ecg: { ...blank, pending: false, error: err instanceof Error ? err.message : "The ECG could not be read." } });

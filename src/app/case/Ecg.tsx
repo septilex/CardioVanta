@@ -4,6 +4,7 @@ import { ChevronRight } from "lucide-react";
 import { useState } from "react";
 import { RECORD_OF, SAMPLES, WALL_INFO } from "../../content/ecg";
 import { ECG_CUTOFFS, faceWall, flaggedWalls, openEcg, type CaseRecord } from "../../lib/caseRecord";
+import { uneven } from "../../lib/ecg/beats";
 import { HZ, LEADS, SAMPLES as LENGTH } from "../../lib/ecg/model";
 import type { HeartWall } from "../../lib/explorer/lvWalls";
 
@@ -67,6 +68,17 @@ export function EcgPanel({ record, test }: { record: CaseRecord; test: EcgTest }
                 : "No signs of a heart attack found. The model can miss one."}
           </p>
         )}
+        {p && (
+          <p className="cs-rate">
+            {ecg.beats ? (
+              <>
+                Heart rate: <b>{Math.round(ecg.beats.rate)} beats a minute</b>, {uneven(ecg.beats.at) ? "unevenly spaced" : "evenly spaced"}
+              </>
+            ) : (
+              "Could not count the beats."
+            )}
+          </p>
+        )}
       </div>
 
       {flagged.length > 0 && p && (
@@ -117,6 +129,11 @@ export function EcgPanel({ record, test }: { record: CaseRecord; test: EcgTest }
           {test.lateral.roc_auc.toFixed(2)} for the lateral wall (ROC-AUC: 1 is perfect, 0.5 is guessing). All came from one German archive.
         </p>
         <p>The lines for flagging a wall are set low so that fewer heart attacks are missed. The price is more false alarms.</p>
+        <p>
+          The heart rate is counted by a separate, simple program. On 200 ECGs where doctors had marked every beat, it gave a number for 195, and 194 of those were within 5 beats a minute. It
+          stays silent more often when the beats are uneven, the recording is noisy or there is a pacemaker. The 3D heart is an animation at that speed: it does not show how this
+          person&rsquo;s heart moves.
+        </p>
         <p>These samples were picked to show right and wrong answers. They do not show how often the model is right.</p>
         <p>
           ECGs: <a href="https://physionet.org/content/ptb-xl/1.0.3/">PTB-XL 1.0.3</a> (Wagner and others, PhysioNet),{" "}
@@ -142,9 +159,15 @@ function trace(signal: Int16Array, lead: number, gain: number): string {
   return d;
 }
 
+/** A small mark below each beat in this lead's quarter of the recording. */
+const beatMarks = (at: readonly number[], lead: number) => {
+  const from = Math.floor(lead / 3) * COLUMN;
+  return at.filter((t) => t >= from && t < from + COLUMN).map((t) => `M${((t - from) * MM_PER_SAMPLE).toFixed(2)} 9.6V7.4`).join("");
+};
+
 /** The 12 leads in the usual layout. The leads that look at the wall on show are drawn in its colour. */
 export function EcgStrip({ record }: { record: CaseRecord }) {
-  const signal = record.ecg?.signal;
+  const { signal, beats } = record.ecg ?? {};
   if (!signal) return null;
   const wall = record.wall;
   // Tall beats are drawn at half height, as on paper, so they stay inside the strip.
@@ -157,6 +180,7 @@ export function EcgStrip({ record }: { record: CaseRecord }) {
           <svg key={name} viewBox={`0 -10 ${WIDTH} 20`} role="img" aria-label={`Lead ${name}`} data-looking={looking.includes(name)}>
             <path className="cs-grid" d={gridLines} />
             <path className="cs-trace" d={trace(signal, i, gain)} />
+            {i % 3 === 2 && beats && <path className="cs-beats" d={beatMarks(beats.at, i)} />}
             <text x="1.5" y="-6">
               {name}
             </text>
@@ -164,7 +188,7 @@ export function EcgStrip({ record }: { record: CaseRecord }) {
         ))}
       </div>
       <figcaption>
-        One box is 0.2 seconds across and {5 / gain} mV high.{wall ? ` The blue leads look at the ${WALL_INFO[wall].name.toLowerCase()}.` : ""}
+        One box is 0.2 seconds across and {5 / gain} mV high.{beats ? " Each red mark is a heartbeat." : ""}{wall ? ` The blue leads look at the ${WALL_INFO[wall].name.toLowerCase()}.` : ""}
       </figcaption>
     </figure>
   );
