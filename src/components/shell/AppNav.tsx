@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore, type FocusEvent, type KeyboardEvent, type ReactNode } from "react";
-import { BookOpen, ChevronDown, ClipboardList, FlaskConical, HeartPulse, Menu, MessageCircleHeart, Pin, PinOff, Rotate3d, X, type LucideIcon } from "lucide-react";
+import { BookOpen, ChevronDown, ClipboardList, FlaskConical, HeartPulse, Menu, MessageCircleHeart, Pin, PinOff, Rotate3d, ScanFace, X, type LucideIcon } from "lucide-react";
 import { NAV_BACK, NAV_LATERAL } from "../../lib/motion";
 import { NAV_SECTIONS, locate, type NavSection } from "./navigation";
 import "../../app/app-shell.css";
@@ -14,6 +14,7 @@ const ICONS: Record<NavSection["id"], LucideIcon> = {
   chat: MessageCircleHeart,
   assessment: HeartPulse,
   explorer: Rotate3d,
+  pulse: ScanFace,
   knowledge: BookOpen,
   research: FlaskConical,
 };
@@ -117,7 +118,7 @@ function SidebarSection({
 }
 
 /**
- * The application sidebar: six sections that open with one press. Those with more than one page also list their pages.
+ * The application sidebar: seven sections that open with one press. Those with more than one page also list their pages.
  * Wide screens with a mouse: a narrow icon rail that widens on hover (or keyboard focus), pushing the page content aside, or stays
  * expanded while pinned. Narrow or touch screens: a drawer opened from the header menu button.
  */

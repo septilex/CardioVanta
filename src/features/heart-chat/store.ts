@@ -2,9 +2,10 @@
 import LINES from "../../content/assistant-lines.json";
 import PASSAGES from "../../content/assistant-passages.json";
 import { STRUCTURES } from "../../app/explorer/unified/content";
+import { askFacts } from "../../lib/heartFacts";
 import { askLibrary, type Found } from "../../lib/library";
 import { heartStage } from "../../lib/heartStage";
-import { factsFor, lessonFor, lessonOf, partAsked, partExplained, seen, stepsOf, type Step } from "./engine/explain";
+import { lessonFor, lessonOf, partAsked, partExplained, seen, stepsOf, taught, type Step } from "./engine/explain";
 import type { Passage } from "./engine/passages";
 import { makeSearch } from "./engine/search";
 import { personalFollowUp, understand } from "./engine/understand";
@@ -95,9 +96,14 @@ const HOW_TO = /^(please |can you |could you )*(tell me |explain (to me )?)?(how
 const OWN = /\b(dose|mg|take|taking|skip|my (heart attack|condition|disease|surgery|stent|pacemaker|pain|ecg|results?|medicines?|medication|tablets?|pills?|doctor))\b/;
 /** "Can I drink coffee?" asks what is safe for one person, which no page can know. */
 const MAY_I = /\b(can|may|should|could|must) i (still |safely |ever )?(drink|eat|have|take|smoke|exercise|run|swim|lift|drive|fly|travel|work|go|stop|start|skip|get)\b/;
-const general = (question: string) => {
+/** From the fact map (content/facts.json), which our server reads. Safety replies and taught questions never get this far. */
+async function factsFor(question: string) {
+  const found = taught(question) ? null : await askFacts(question);
+  return found && { ...found, text: found.steps.map((s) => s.text).join(" "), facts: true as const };
+}
+const general = async (question: string) => {
   const q = question.toLowerCase();
-  return HOW_TO.test(q) && !OWN.test(q) ? (lessonFor(question) ?? factsFor(question)) : null;
+  return HOW_TO.test(q) && !OWN.test(q) ? (lessonFor(question) ?? (await factsFor(question))) : null;
 };
 
 async function answer(asIs: string): Promise<Omit<Message, "from">> {
@@ -105,7 +111,7 @@ async function answer(asIs: string): Promise<Omit<Message, "from">> {
   const understood = understand(question, STRUCTURES);
   if (understood.kind === "emergency") return { text: EMERGENCY, urgent: true };
   if (understood.kind === "personal" || (understood.kind === "question" && MAY_I.test(question.toLowerCase()) && !/^\W*how\b/i.test(question))) {
-    const lesson = general(question);
+    const lesson = await general(question);
     return lesson ? { ...lesson, asked: undefined, note: GENERAL } : { text: PERSONAL, mood: "unsure" };
   }
   if (understood.kind === "action") {
@@ -123,7 +129,7 @@ async function answer(asIs: string): Promise<Omit<Message, "from">> {
   // Only the library's own answers are remembered: not an emergency, a personal question or an action.
   const last = state.messages.findLast((m) => m.asked);
   if (last && personalFollowUp(question)) return { text: PERSONAL, mood: "unsure" };
-  const facts = factsFor(question);
+  const facts = await factsFor(question);
   if (facts) return facts;
   const library = await askLibrary(question, last && { question: last.asked!, answer: last.text.slice(0, 600), lesson: last.lesson });
   if (library) {

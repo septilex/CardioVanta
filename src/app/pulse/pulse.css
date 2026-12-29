@@ -1,0 +1,59 @@
+/* Your Pulse: the camera and one button | heart. Built on Case Studio's panel and stage (case.css). */
+.pl-camera {
+  position: relative;
+  width: min(100%, 320px);
+  aspect-ratio: 1;
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #2a1c1e;
+}
+.pl-camera[hidden] {
+  display: none;
+}
+.pl-camera video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1); /* as in a mirror */
+}
+.pl-camera svg {
+  position: absolute;
+  inset: 0;
+}
+.pl-camera svg * {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 0.7;
+}
+.pl-camera ellipse {
+  stroke-dasharray: 3 2;
+}
+.pl-left {
+  position: absolute;
+  right: 10px;
+  bottom: 8px;
+  min-width: 48px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: rgb(42 28 30 / 0.75);
+  color: #fff;
+  font: 700 1.75rem/1.1 var(--ux-font-heading), serif;
+  font-variant-numeric: lining-nums tabular-nums;
+  text-align: center;
+}
+@media (max-width: 800px) {
+  .pl .cs-middle {
+    order: 0; /* the camera and its button come first here */
+  }
+  .pl .cs-panel {
+    padding-bottom: 20px;
+  }
+  .pl {
+    padding-bottom: 104px;
+  }
+}
+/* Maya's greeting would lie over the camera picture on a phone: it waits until the camera is off. */
+body:has(.pl :is([data-step="opening"], [data-step="ready"], [data-step="reading"])) .ha-bubble {
+  visibility: hidden;
+}

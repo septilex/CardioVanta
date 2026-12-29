@@ -175,6 +175,6 @@ Each assessed concept maps to the code that implements it and the tests that che
 ## Data and licences
 
 - **Heart Disease dataset:** Janosi, A., Steinbrunn, W., Pfisterer, M. and Detrano, R., UCI Machine Learning Repository, [doi.org/10.24432/C52P4X](https://doi.org/10.24432/C52P4X), CC BY 4.0.
-- **Credits for the three heart projects we learn from:** [docs/licenses/heart-repos.md](docs/licenses/heart-repos.md).
+- **Credits for the three heart projects whose code we use:** [docs/licenses/heart-repos.md](docs/licenses/heart-repos.md).
 - **3D heart sources:** [docs/heart-realism/SOURCES.md](docs/heart-realism/SOURCES.md) and [docs/licenses/](docs/licenses/).
 - **Code:** no licence has been chosen yet, so no permission to reuse it is given.

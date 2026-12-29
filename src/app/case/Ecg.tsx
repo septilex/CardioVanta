@@ -74,6 +74,10 @@ export function EcgPanel({ record, test }: { record: CaseRecord; test: EcgTest }
               <>
                 Heart rate: <b>{Math.round(ecg.beats.rate)} beats a minute</b>, {uneven(ecg.beats.at) ? "unevenly spaced" : "evenly spaced"}
               </>
+            ) : ecg.counting === "busy" ? (
+              "Counting the beats…"
+            ) : ecg.counting === "failed" ? (
+              "The heart rate could not be loaded."
             ) : (
               "Could not count the beats."
             )}
@@ -130,8 +134,9 @@ export function EcgPanel({ record, test }: { record: CaseRecord; test: EcgTest }
         </p>
         <p>The lines for flagging a wall are set low so that fewer heart attacks are missed. The price is more false alarms.</p>
         <p>
-          The heart rate is counted by a separate, simple program. On 200 ECGs where doctors had marked every beat, it gave a number for 195, and 194 of those were within 5 beats a minute. It
-          stays silent more often when the beats are uneven, the recording is noisy or there is a pacemaker. The 3D heart is an animation at that speed: it does not show how this
+          The heart rate is counted on our server by the code of <a href="https://github.com/paulvangentcom/heartrate_analysis_python">HeartPy</a> (Paul van Gent, MIT). The ECG is not saved there. On
+          200 ECGs where doctors had marked every beat, it gave a number for 191, and 187 of those were within 5 beats a minute. It is silent or wrong more often when the beats are uneven or the
+          recording is noisy. The 3D heart is an animation at that speed: it does not show how this
           person&rsquo;s heart moves.
         </p>
         <p>These samples were picked to show right and wrong answers. They do not show how often the model is right.</p>

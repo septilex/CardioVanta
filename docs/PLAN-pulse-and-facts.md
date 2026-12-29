@@ -5,6 +5,20 @@ review: the fact map now comes first, and the tests are stricter.
 
 The phases use letters (A to E) so they are not mixed up with phases 0 to 5 in [MASTER-PLAN.md](MASTER-PLAN.md).
 
+> **Changed on 29 December 2026: the owners' own code replaces ours.** The author of CardioVanta asked for the real source code
+> of the three projects, not a rewrite. It runs on our server ([credits](licenses/heart-repos.md)). Where the text below says
+> "our own code", "TypeScript", "in the browser" or "nothing is sent", it describes the first version, which was replaced.
+>
+> | Part | Now | First version |
+> |---|---|---|
+> | ECG heart rate, MIT-BIH clean: silent (limit 10%) / within 5 | HeartPy: **30.8%, not passed** / 99.97% | 4.1% / 100% |
+> | ECG heart rate, 200 ECGs with 12 leads like ours | HeartPy: 191 given, 187 within 5 | 195 given, 194 within 5 |
+> | Maya, 46 new questions: understood / rightly silent | QASystemOnMedicalKG: 32 of 32 / 10 of 14 | 31 of 32 / 14 of 14 |
+> | Camera pulse, artificial faces at 78 | webcam-pulse-detector: 79, 79, 71 (steps of about 7) | 78 |
+>
+> **What is sent now, and not saved:** the forehead's colour as numbers (never the video), the sample ECG, and a question to
+> Maya that no lesson or safety reply answers. Results: [HeartPy](../experiments/results/heartpy_test.json).
+
 ## 1. The idea in short
 
 | Taken from | What we build | Where the visitor sees it |
@@ -27,7 +41,7 @@ flowchart LR
     F --> H
 ```
 
-**We use their methods and write our own code.** All three are Python programs. Our public site runs in the browser, so
+**First version (replaced, see the top): we use their methods and write our own code.** All three are Python programs. Our public site runs in the browser, so
 the methods are written again in TypeScript. This also means no new server, no API key and no new package.
 
 ## 2. What we take and what we leave
@@ -152,6 +166,11 @@ Ten people is only a first check, not proof, and the report says so.
 **Done when:** the average error is 5 beats a minute or less. The page is called an
 experiment either way and shows its real error. **If it is much worse,** we talk about leaving it off the live site.
 
+**Built on 29 December 2026, not yet tested on real people.** The page `/pulse` works in Brave with artificial face videos: it
+read 78 for faces that pulse at 78, and gave no number for a face without a pulse, a moving face, a dark room and a
+flickering lamp. These videos were made by the same assistant that wrote the code, so they only show that the page works.
+The [rules for the test with volunteers](../scripts/research/pulse/PROTOCOL.md) are ready.
+
 ### Phase E: finish and show
 
 1. Run all tests, and check phone and laptop screens in Brave.
@@ -171,7 +190,7 @@ because both use the same "beat at this speed" part of the 3D heart. After each 
 |---|---|
 | The camera pulse is not accurate enough | Phase D is called an experiment and shows its real error |
 | A wrong medical fact | Trusted sources only, you read every fact, and a medically trained person too if possible |
-| An examiner asks "did you copy this?" | Credits, saved permissions, our own code and our own test results |
+| An examiner asks "did you copy this?" | Credits, saved permissions, a list of what we changed, and our own test results |
 | Too much on the screen again | One line in Case Studio, one new page with one button, nothing new in the chat window |
 
 ## 6. What I need from you

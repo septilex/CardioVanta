@@ -60,3 +60,6 @@ assets-source/
 # Heartbeat test sets (PhysioNet, ODC-BY). Downloaded locally, never committed.
 /data/mitdb/
 /data/ludb/
+
+# Camera pulse test: readings of volunteers. Private, never committed.
+/data/pulse-test/

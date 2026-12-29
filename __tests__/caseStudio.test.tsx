@@ -13,11 +13,13 @@ import { CASES, PART_OF } from '../src/content/cases';
 
 const mockBefore = jest.fn();
 const mockAfter = jest.fn();
+const mockBeats = jest.fn();
 jest.mock('../src/lib/api', () => ({
   ...jest.requireActual('../src/lib/api'),
   warmUpPredictionService: jest.fn(),
   predictBeforeScans: (...a: unknown[]) => mockBefore(...a),
   predict: (...a: unknown[]) => mockAfter(...a),
+  countBeats: (...a: unknown[]) => mockBeats(...a),
 }));
 const mockRun = jest.fn();
 jest.mock('../src/lib/ecg/model', () => ({
@@ -155,9 +157,13 @@ describe('running a case', () => {
 
 describe('the ECG', () => {
   const real = global.fetch;
+  // What HeartPy finds on the server in two of the samples (backend/tests/test_heartpy.py).
+  const NORMAL = { rate: 73.27, at: [81.75, 166.25, 250.75, 333.5, 415.5, 496, 574.25, 650.5, 730, 810.75, 896, 982.5] };
+  const INFERIOR = { rate: 69.55, at: [32.5, 119, 205.5, 292.25, 378.75, 464.75, 551.5, 637.75, 723.75, 809.75, 895.5, 981.5] };
   const file = (id: string) => new Uint8Array(readFileSync(join(__dirname, `../public/ecg/${id}.bin`))).buffer;
   beforeEach(() => {
     mockRun.mockReset().mockReturnValue([0.99, 0.97, 0.01, 0.4]);
+    mockBeats.mockReset().mockResolvedValue(NORMAL);
     global.fetch = jest.fn(async (url: string) => ({ ok: true, arrayBuffer: async () => file(/ecg\/(.*)\.bin/.exec(url)![1]) })) as never;
     patient(0);
     click('See an ECG');
@@ -187,6 +193,8 @@ describe('the ECG', () => {
     click('Normal ECG');
     expect((await screen.findByText('73 beats a minute')).parentElement!.textContent).toBe('Heart rate: 73 beats a minute, evenly spaced');
     expect(bpm()).toBe('73');
+    const [hz, leads] = mockBeats.mock.calls[0];
+    expect([hz, leads.length, leads[0].length]).toEqual([100, 12, 1000]);
     const marks = [...document.querySelectorAll('.cs-beats')].map((p) => p.getAttribute('d')!.split('M').length - 1);
     expect(marks.reduce((a, b) => a + b)).toBe(12);
     click('Pick another');
@@ -194,11 +202,27 @@ describe('the ECG', () => {
     await waitFor(() => expect(screen.getByText(/Lead V3 has no signal/)).toBeTruthy());
     expect(screen.queryByText(/^\d+ beats a minute$/)).toBeNull();
     expect(bpm()).toBeNull();
+    expect(mockBeats).toHaveBeenCalledTimes(1); // a refused recording is not sent
+    mockBeats.mockResolvedValue(INFERIOR);
     click('Pick another');
     click('Infarct, inferior wall');
     await waitFor(() => expect(bpm()).toBe('70'));
     click('Back to the result');
     expect(bpm()).toBeNull();
+  });
+  it('shows the model\'s answer while the beats are counted, and says when they are not', async () => {
+    let answer!: (v: null) => void;
+    mockBeats.mockReturnValue(new Promise((r) => (answer = r)));
+    click('Infarct, inferior wall');
+    expect(await screen.findByText('Counting the beats…')).toBeTruthy();
+    expect(heart()).toMatch(/^lit/);
+    await act(async () => answer(null));
+    expect(screen.getByText('Could not count the beats.')).toBeTruthy();
+    click('Pick another');
+    mockBeats.mockRejectedValue(new ApiError('no', 503));
+    click('Normal ECG');
+    expect(await screen.findByText('The heart rate could not be loaded.')).toBeTruthy();
+    expect(screen.getByTestId('heart').getAttribute('data-bpm')).toBeNull();
   });
   it('leaves the CAD estimate alone, and is cleared with the case', async () => {
     click('Infarct, inferior wall');

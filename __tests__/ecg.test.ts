@@ -9,12 +9,12 @@ import { readFileSync } from "fs";
 import { join } from "path";
 import MANIFEST from "../src/content/anatomy/heart-anatomy-v3.json";
 import { SAMPLES, RECORD_OF } from "../src/content/ecg";
-import { findBeats, uneven } from "../src/lib/ecg/beats";
+import { uneven } from "../src/lib/ecg/beats";
 import { LEADS, readWeights, runModel } from "../src/lib/ecg/model";
 import { unreadable } from "../src/lib/ecg/quality";
 import { wallAngle, wallAxes, wallView, WALLS, type HeartWall } from "../src/lib/explorer/lvWalls";
 import META from "../public/models/ecg/1.0.0/metadata.json";
-import HEARTBEAT_TEST from "../experiments/results/heartbeat_test.json";
+import HEARTPY_TEST from "../experiments/results/heartpy_test.json";
 
 const file = readFileSync(join(__dirname, "../public/models/ecg/1.0.0/model.onnx"));
 const signal = (id: string) => new Int16Array(new Uint8Array(readFileSync(join(__dirname, `../public/ecg/${id}.bin`))).buffer);
@@ -60,43 +60,16 @@ describe("unusable recordings", () => {
 });
 
 describe("counting heartbeats", () => {
-  const leads = (id: string) => LEADS.map((_, i) => signal(id).subarray(i * 1000, (i + 1) * 1000));
-  /** Beats at these seconds: a sharp spike, then a round T wave, more than half as tall. */
-  const drawn = (at: number[], hz: number, size = 1) =>
-    Float64Array.from({ length: 10 * hz }, (_, i) => at.reduce((v, s) => v + size * (1000 * Math.exp(-(((i / hz - s) / 0.02) ** 2)) + 600 * Math.exp(-(((i / hz - s - 0.3) / 0.07) ** 2))), 0));
-  const every = (gap: number) => Array.from({ length: Math.ceil(9.7 / gap) }, (_, i) => 0.3 + i * gap);
-
-  it.each([[40, 100], [72, 100], [72, 360], [150, 100]])("counts %d beats a minute at %d readings a second, not the T waves", (rate, hz) => {
-    const at = every(60 / rate);
-    const found = findBeats([drawn(at, hz), drawn(at, hz, -0.5)], hz)!;
-    expect(Math.abs(found.rate - rate)).toBeLessThan(1);
-    expect(found.at).toHaveLength(at.length);
-    found.at.forEach((t, i) => expect(Math.abs(t / hz - at[i])).toBeLessThan(0.05));
-    expect(uneven(found.at)).toBe(false);
-  });
-  it("stays silent when leads disagree, when nothing moves, and on noise", () => {
-    expect(findBeats([drawn(every(1), 100), drawn(every(0.6), 100)], 100)).toBeNull();
-    expect(findBeats([new Float64Array(1000)], 100)).toBeNull();
-    expect(findBeats([], 100)).toBeNull();
-    let seed = 1;
-    const noise = () => Float64Array.from({ length: 1000 }, () => (seed = (seed * 16807) % 2147483647) / 2147483647);
-    for (let i = 0; i < 20; i++) expect(findBeats(Array.from({ length: 12 }, noise), 100)).toBeNull();
-  });
   it("tells an early beat from an even rhythm", () => {
     expect(uneven([0, 80, 160, 240])).toBe(false);
     expect(uneven([0, 80, 130, 240])).toBe(true);
   });
-  it("is the program that was tested against experts, and the page says what came out", () => {
+  it("is HeartPy's code as it was tested against experts, and the page says what came out", () => {
     const text = (file: string) => readFileSync(join(__dirname, "..", file), "utf8").replaceAll("\r\n", "\n");
-    expect(createHash("sha256").update(text("src/lib/ecg/beats.ts")).digest("hex")).toBe(HEARTBEAT_TEST.finder_sha256);
-    const { pieces, refused, within_5 } = HEARTBEAT_TEST.ludb.all;
+    expect(createHash("sha256").update(text("backend/app/services/heartpy_beats.py")).digest("hex")).toBe(HEARTPY_TEST.finder_sha256);
+    const { pieces, refused, within_5 } = HEARTPY_TEST.ludb.all;
     const given = Math.round(pieces * (1 - refused));
-    expect(text("src/app/case/Ecg.tsx")).toContain(`On ${pieces} ECGs where doctors had marked every beat, it gave a number for ${given}, and ${Math.round(given * within_5)} of those`);
-  });
-  // Not a proof: only that a change to the code does not quietly change what the samples show.
-  it("keeps the samples' heart rates", () => {
-    const rates = SAMPLES.map(({ id }) => [id, Math.round(findBeats(leads(id), 100)!.rate)]);
-    expect(Object.fromEntries(rates)).toEqual({ normal: 73, inferior: 70, front: 75, "two-walls": 109, "false-alarm": 93, missed: 81, "loose-lead": 73 });
+    expect(text("src/app/case/Ecg.tsx").replace(/\s+/g, " ")).toContain(`On ${pieces} ECGs where doctors had marked every beat, it gave a number for ${given}, and ${Math.round(given * within_5)} of those`);
   });
 });
 

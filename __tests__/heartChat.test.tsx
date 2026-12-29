@@ -14,6 +14,9 @@ jest.mock('../src/lib/api', () => ({
 }));
 
 const mockLibrary = jest.fn();
+/** What our server answers (backend/tests/test_medical_qa.py). */
+const mockFacts = jest.fn();
+jest.mock('../src/lib/heartFacts', () => ({ askFacts: (...a: unknown[]) => mockFacts(...a) }));
 jest.mock('../src/lib/library', () => ({ askLibrary: (...a: unknown[]) => mockLibrary(...a), libraryStatus: async () => null }));
 
 import PASSAGES from '../src/content/assistant-passages.json';
@@ -28,7 +31,7 @@ import { boldWords } from '../src/features/heart-chat/engine/keywords';
 import FACTS from '../src/content/facts.json';
 import LESSONS from '../src/content/lessons.json';
 import { GROUPS, sceneOf } from '../src/features/heart-chat/engine/scene';
-import { factsFor, partAsked, partExplained, stepsOf } from '../src/features/heart-chat/engine/explain';
+import { partAsked, partExplained, stepsOf } from '../src/features/heart-chat/engine/explain';
 import { factsOf } from '../src/app/explorer/unified/facts';
 import { placeOf } from '../src/features/heart-chat/engine/subject';
 import TURNS from '../src/content/anatomy/heart-anatomy-v3.turns.json';
@@ -52,6 +55,7 @@ const passage = (id: string) => PASSAGES.find((p) => p.id === id)!;
 beforeEach(() => {
   jest.clearAllMocks();
   mockLibrary.mockResolvedValue(null); // no library on this computer, as on the public site
+  mockFacts.mockReset().mockResolvedValue(null);
   mockBefore.mockImplementation(async (v: { trestbps: number }) => ({ probability: v.trestbps / 200, contributions: pushes(BEFORE_FIELDS), outside_development_range: [], model: 'm' }));
   mockAfter.mockResolvedValue({ prediction: { probability: 0.39 }, development_range_warning: { features: [] }, explanation: { contributions: pushes(FEATURE_ORDER) } });
   heartStage.current = stage;
@@ -323,21 +327,19 @@ describe('the fact map', () => {
       expect([see, !view?.part || ids.has(view.part)]).toEqual([see, true]);
     }
   });
-  test.each([
-    ['What are the symptoms of mitral valve prolapse?', /^Signs of mitral valve prolapse can be:.*shortness of breath/],
-    ['what are the symptms of endocarditus', /^Signs of endocarditis can be: fever/],
-    ['Which heart problems can cause fever?', /endocarditis and pericarditis\. .*Only a doctor can find that out/],
-    ['What does a D-dimer test look for?', /check for: blood clots, deep vein thrombosis/],
-    ['What happens if endocarditis is not treated?', /can lead to: heart valve disease, heart failure/],
-    ['Can diabetes cause a stroke?', /^A stroke: this is among the problems that diabetes can lead to/],
-    ['How is a stroke treated?', /not for one caused by bleeding.*for a doctor to decide/],
-  ])('%s', async (question, reply) => {
-    const said = await say(question);
-    expect([said.facts, said.text, said.sources!.length > 0]).toEqual([true, expect.stringMatching(reply), true]);
+  const FEVER = {
+    steps: [{ head: 'A sign of', text: 'Fever can be a sign of: endocarditis; pericarditis. Only a doctor can find that out.', see: '' }],
+    sources: [{ title: 'MedlinePlus: Endocarditis', url: 'https://medlineplus.gov/endocarditis.html' }, { title: 'MedlinePlus: Pericardial Disorders', url: 'https://medlineplus.gov/pericardialdisorders.html' }],
+  };
+  test("Maya says what the server's fact map answers, and looks elsewhere when it has nothing", async () => {
+    mockFacts.mockResolvedValue(FEVER);
+    const said = await say('Which heart problems can cause fever?');
+    expect([said.facts, said.text, said.steps, said.sources]).toEqual([true, FEVER.steps[0].text, FEVER.steps, FEVER.sources]);
+    expect(mockFacts.mock.calls).toEqual([['Which heart problems can cause fever?']]);
     expect(mockLibrary).not.toHaveBeenCalled();
-  });
-  test('it says nothing when a word it does not know may change the question, and never denies a link', () => {
-    for (const q of ['What are the signs of a heart defect in dogs?', 'How many people have atrial fibrillation?', 'How is high blood pressure diagnosed in children?', 'What dose of blood thinners treats AFib?', 'Does heart failure not cause swelling?', 'Can a stroke cause diabetes?', 'Is it safe to fly with a blood clot?', 'What are the causes of cancer?', 'What is the difference between angina and a heart attack?', 'How do doctors treat swelling?']) expect([q, factsFor(q)]).toEqual([q, null]);
+    mockFacts.mockResolvedValue(null);
+    expect((await say('Which heart problems can cause hiccups?')).facts).toBeUndefined();
+    expect(mockLibrary).toHaveBeenCalledTimes(1);
   });
   test('a taught question keeps its lesson, and an emergency or an own illness never gets a list', async () => {
     expect((await say('What is a heart attack?')).lesson).toBe('heart-attack');
@@ -345,12 +347,10 @@ describe('the fact map', () => {
       const said = await say(q);
       expect([q, said.facts, said.text]).toEqual([q, undefined, expect.stringMatching(reply)]);
     }
-  });
-  test('cardiac arrest is for whoever is nearby, not left to a doctor', () => {
-    expect(factsFor('What is the treatment for cardiac arrest?')!.text).toMatch(/call for emergency help, start CPR/);
-    expect(factsFor('What is the treatment for cardiac arrest?')!.text).not.toMatch(/doctor to decide/);
+    expect(mockFacts).not.toHaveBeenCalled(); // none of these leaves the browser
   });
   test('the chat page says that no doctor has checked it, and names every page', async () => {
+    mockFacts.mockResolvedValue(FEVER);
     const reply = await say('Which heart problems can cause fever?');
     render(<Talk spoken onSpoken={() => {}} link={() => null} />);
     expect(screen.getByText(/no doctor has checked this yet/)).toBeInTheDocument();

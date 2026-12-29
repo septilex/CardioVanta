@@ -1,0 +1,152 @@
+{
+  "scored": "2026-12-29",
+  "rules": "scripts/research/ecg/BEATS-PROTOCOL.md",
+  "finder_sha256": "6764eb9916a2efa620e35484203a60eaac646182a0b52765c866ab0ed6f0c855",
+  "passed": false,
+  "mitdb": {
+    "left_out": {
+      "ventricular flutter": 18
+    },
+    "groups": {
+      "uneven": {
+        "pieces": 2977,
+        "refused": 0.5757,
+        "within_5": 0.8583,
+        "average_error": 2.51,
+        "largest_error": 55.2,
+        "counted_too_many": 152,
+        "counted_too_few": 27,
+        "spacing_same_as_experts": 0.9359,
+        "recordings": 42,
+        "refused_95": [
+          0.4297,
+          0.7124
+        ],
+        "within_5_95": [
+          0.7833,
+          0.9257
+        ]
+      },
+      "clean": {
+        "pieces": 4182,
+        "refused": 0.3077,
+        "within_5": 0.9997,
+        "average_error": 0.17,
+        "largest_error": 54.6,
+        "counted_too_many": 0,
+        "counted_too_few": 1,
+        "spacing_same_as_experts": 0.9724,
+        "recordings": 40,
+        "refused_95": [
+          0.1953,
+          0.4269
+        ],
+        "within_5_95": [
+          0.9988,
+          1
+        ]
+      },
+      "noisy": {
+        "pieces": 743,
+        "refused": 0.7779,
+        "within_5": 0.8788,
+        "average_error": 7.93,
+        "largest_error": 327.8,
+        "counted_too_many": 18,
+        "counted_too_few": 2,
+        "spacing_same_as_experts": 0.903,
+        "recordings": 38,
+        "refused_95": [
+          0.6849,
+          0.8495
+        ],
+        "within_5_95": [
+          0.7656,
+          0.9526
+        ]
+      },
+      "pacemaker": {
+        "pieces": 720,
+        "refused": 0.3611,
+        "within_5": 0.9978,
+        "average_error": 0.37,
+        "largest_error": 11.2,
+        "counted_too_many": 1,
+        "counted_too_few": 0,
+        "spacing_same_as_experts": 0.9283,
+        "recordings": 4,
+        "refused_95": [
+          0.1833,
+          0.5611
+        ],
+        "within_5_95": [
+          0.9943,
+          1
+        ]
+      }
+    },
+    "all": {
+      "pieces": 8622,
+      "refused": 0.4453,
+      "within_5": 0.958,
+      "average_error": 1.07,
+      "largest_error": 327.8,
+      "counted_too_many": 171,
+      "counted_too_few": 30,
+      "spacing_same_as_experts": 0.9561
+    }
+  },
+  "ludb": {
+    "left_out": {},
+    "groups": {
+      "clean": {
+        "pieces": 166,
+        "refused": 0.0181,
+        "within_5": 1,
+        "average_error": 0.25,
+        "largest_error": 1.4,
+        "counted_too_many": 0,
+        "counted_too_few": 0,
+        "spacing_same_as_experts": 0.9816,
+        "recordings": 166,
+        "refused_95": [
+          0,
+          0.0422
+        ],
+        "within_5_95": [
+          1,
+          1
+        ]
+      },
+      "uneven": {
+        "pieces": 34,
+        "refused": 0.1765,
+        "within_5": 0.8571,
+        "average_error": 2.13,
+        "largest_error": 12.6,
+        "counted_too_many": 3,
+        "counted_too_few": 1,
+        "spacing_same_as_experts": 0.9643,
+        "recordings": 34,
+        "refused_95": [
+          0.0588,
+          0.3235
+        ],
+        "within_5_95": [
+          0.72,
+          0.9677
+        ]
+      }
+    },
+    "all": {
+      "pieces": 200,
+      "refused": 0.045,
+      "within_5": 0.9791,
+      "average_error": 0.53,
+      "largest_error": 12.6,
+      "counted_too_many": 3,
+      "counted_too_few": 1,
+      "spacing_same_as_experts": 0.9791
+    }
+  }
+}

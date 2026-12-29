@@ -1,34 +1,26 @@
 /**
- * Scores the heartbeat finder against beats marked by experts (rules: scripts/research/ecg/BEATS-PROTOCOL.md).
+ * Scores HeartPy's code against beats marked by experts (rules: scripts/research/ecg/BEATS-PROTOCOL.md). Once only, after
+ * scripts/research/ecg/heartpy_run.py has written its answers: node scripts/score-beats.ts
  *
- *     node scripts/score-beats.ts --practice   # made-up heartbeats, to check this script
- *     node scripts/score-beats.ts --final      # MIT-BIH and LUDB: once only
+ * Our own first finder was scored by this script too (experiments/results/heartbeat_test.json). HeartPy replaced it.
  */
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { load } from "./lib/load-app.ts";
-const { findBeats, uneven } = await load<typeof import("../src/lib/ecg/beats")>("lib/ecg/beats.ts");
+const { uneven } = await load<typeof import("../src/lib/ecg/beats")>("lib/ecg/beats.ts");
 
 const HZ = 100;
-const LENGTH = 1000;
 const CLOSE = 5;
-const RESULT = new URL("../experiments/results/heartbeat_test.json", import.meta.url);
-const final = process.argv.includes("--final");
-if (final && existsSync(RESULT)) throw new Error("Already scored once. The test recordings are not used again.");
+const RESULT = new URL("../experiments/results/heartpy_test.json", import.meta.url);
+const FINDER = new URL("../backend/app/services/heartpy_beats.py", import.meta.url);
+if (existsSync(RESULT)) throw new Error("Already scored once. The test recordings are not used again.");
 
 type Row = { record: string; group: string; beats: number[] };
 type Scored = Row & { off: number | null; sameSpacing: boolean };
-type Set = { leads: number; left_out: object; rows: Row[]; signal: Int16Array };
+type Set = { left_out: object; rows: Row[]; found: ({ rate: number; at: number[] } | null)[] };
 
-function read(name: string): Set {
-  const file = readFileSync(new URL(`../data/${name}/pieces.bin`, import.meta.url));
-  return { ...JSON.parse(readFileSync(new URL(`../data/${name}/pieces.json`, import.meta.url), "utf8")), signal: new Int16Array(file.buffer, file.byteOffset, file.length / 2) };
-}
-function madeUp(): Set {
-  const rows = Array.from({ length: 60 }, (_, r): Row => ({ record: String(r % 6), group: r % 2 ? "clean" : "uneven", beats: Array.from({ length: 11 }, (_, i) => 30 + i * 85 + (r % 2 ? 0 : (i % 3) * 12)) }));
-  const wave = (r: number, t: number) => rows[r].beats.reduce((v, b) => v + 1000 * Math.exp(-(((t - b) / 2) ** 2)), 0);
-  return { leads: 2, left_out: {}, rows, signal: Int16Array.from({ length: 60 * 2 * LENGTH }, (_, i) => wave(Math.floor(i / 2 / LENGTH), i % LENGTH)) };
-}
+const json = (path: string) => JSON.parse(readFileSync(new URL(`../data/${path}`, import.meta.url), "utf8"));
+const read = (name: string): Set => ({ ...json(`${name}/pieces.json`), found: json(`${name}/heartpy.json`) });
 
 const share = (part: number, all: number) => (all ? Math.round((part / all) * 10000) / 10000 : null);
 const summary = (rows: Scored[]) => {
@@ -63,26 +55,25 @@ function range(rows: Scored[]) {
   return { recordings: people.length, refused_95: middle("refused"), within_5_95: middle("within_5") };
 }
 
-function score({ leads, left_out, rows, signal }: Set) {
+function score({ left_out, rows, found: answers }: Set) {
+  if (answers.length !== rows.length) throw new Error("The answers do not belong to these pieces.");
   const scored = rows.map((row, r): Scored => {
-    const found = findBeats(Array.from({ length: leads }, (_, l) => signal.subarray((r * leads + l) * LENGTH, (r * leads + l + 1) * LENGTH)), HZ);
+    const found = answers[r];
     const truth = (60 * HZ * (row.beats.length - 1)) / (row.beats.at(-1)! - row.beats[0]);
     return { ...row, off: found ? found.rate - truth : null, sameSpacing: !!found && uneven(found.at) === uneven(row.beats) };
   });
   return { left_out, groups: Object.fromEntries([...Map.groupBy(scored, (r) => r.group)].map(([name, g]) => [name, { ...summary(g), ...range(g) }])), all: summary(scored) };
 }
 
-if (final) {
-  const mitdb = score(read("mitdb"));
-  const { within_5, refused } = mitdb.groups.clean;
-  const result = {
-    scored: new Date().toISOString().slice(0, 10),
-    rules: "scripts/research/ecg/BEATS-PROTOCOL.md",
-    finder_sha256: createHash("sha256").update(readFileSync(new URL("../src/lib/ecg/beats.ts", import.meta.url), "utf8").replaceAll("\r\n", "\n")).digest("hex"),
-    passed: within_5! >= 0.95 && refused! <= 0.1,
-    mitdb,
-    ludb: score(read("ludb")),
-  };
-  writeFileSync(RESULT, JSON.stringify(result, null, 2) + "\n");
-  console.log(JSON.stringify(result, null, 1));
-} else console.log(JSON.stringify(score(madeUp()), null, 1));
+const mitdb = score(read("mitdb"));
+const { within_5, refused } = mitdb.groups.clean;
+const result = {
+  scored: new Date().toISOString().slice(0, 10),
+  rules: "scripts/research/ecg/BEATS-PROTOCOL.md",
+  finder_sha256: createHash("sha256").update(readFileSync(FINDER, "utf8").replaceAll("\r\n", "\n")).digest("hex"),
+  passed: within_5! >= 0.95 && refused! <= 0.1,
+  mitdb,
+  ludb: score(read("ludb")),
+};
+writeFileSync(RESULT, JSON.stringify(result, null, 2) + "\n");
+console.log(JSON.stringify(result, null, 1));

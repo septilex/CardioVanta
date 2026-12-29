@@ -7,7 +7,7 @@ export interface NavLink {
 }
 
 export interface NavSection {
-  id: "case" | "chat" | "assessment" | "explorer" | "knowledge" | "research";
+  id: "case" | "chat" | "assessment" | "explorer" | "pulse" | "knowledge" | "research";
   /** The full name, shown in the page header. */
   label: string;
   /** The name in the sidebar: always one line. */
@@ -45,6 +45,12 @@ export const NAV_SECTIONS: NavSection[] = [
     label: "3D Heart Explorer",
     name: "3D Heart Explorer",
     items: [{ label: "Heart Explorer", href: "/explorer" }],
+  },
+  {
+    id: "pulse",
+    label: "Your Pulse",
+    name: "Your Pulse",
+    items: [{ label: "Read Your Pulse", href: "/pulse" }],
   },
   {
     id: "knowledge",

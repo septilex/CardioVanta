@@ -22,6 +22,7 @@ const SECTIONS = [
   ['Ask Maya', '/chat'],
   ['Assessment', '/assessment'],
   ['3D Heart Explorer', '/explorer'],
+  ['Your Pulse', '/pulse'],
   ['Knowledge Centre', '/knowledge'],
   ['Research Studio', '/research-studio'],
 ];

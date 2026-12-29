@@ -32,3 +32,14 @@ drawing whole recordings again and again, because pieces from one person are ali
 
 **Added after download, before scoring:** LUDB's experts marked every lead separately; the marks of lead II are used.
 No LUDB recording has noise marks, so its groups are only clean and uneven.
+
+## Second finder: HeartPy's own code
+
+Written 29 December 2026, before HeartPy was scored. `backend/app/services/heartpy_beats.py` replaces our own finder on the
+ECG page. It is scored on the same pieces, groups and pass mark, by the same script. Its settings are HeartPy's own guide for
+ECGs (remove the slow drift, 4 times more points, scale, count). 4 times instead of 2, and "more than half of the leads
+within 5 beats a minute", were chosen on 240 practice ECGs from PTB-XL folds 1 to 8. It is not changed after its score is
+seen, and both scores are reported. Our own finder was scored first, so this is the second use of these recordings.
+
+**After the scores:** HeartPy did not pass (clean group: 30.8% refused, limit 10%; 99.97% within 5). It stays on the ECG page,
+as its owner's code was asked for. Our own finder was removed; its score stays in `experiments/results/heartbeat_test.json`.
