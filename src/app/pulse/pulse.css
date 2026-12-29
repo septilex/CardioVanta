@@ -1,59 +1,304 @@
-/* Your Pulse: the camera and one button | heart. Built on Case Studio's panel and stage (case.css). */
-.pl-camera {
-  position: relative;
-  width: min(100%, 320px);
-  aspect-ratio: 1;
-  margin: 0 auto;
-  overflow: hidden;
-  border-radius: 12px;
-  background: #2a1c1e;
+/* Your Pulse: the camera in a round lens in the middle of the page, one button under it. */
+.pl {
+  --wine: #7a1e2e;
+  --red: #d2263f;
+  --ink: #2a1c1e;
+  --ink-2: #5f4f50;
+  --lens: clamp(240px, min(43dvh, 78vw), 460px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 1.8dvh, 18px);
+  box-sizing: border-box;
+  min-height: calc(100dvh - 56px);
+  padding: 18px 20px;
+  background: radial-gradient(circle at 50% 42%, #fff 0, #fdf3ef 38%, #f9e6e0 100%);
+  color: var(--ink);
+  text-align: center;
 }
-.pl-camera[hidden] {
+.cv-header:has(~ * .pl) {
+  height: 56px;
+  box-sizing: border-box;
+  min-height: 0;
+  padding: 0 16px;
+  background: #fff;
+}
+.pl p,
+.pl ul {
+  margin: 0;
+  padding: 0;
+}
+.pl-head h1 {
+  max-width: none;
+  margin: 0;
+  transform: none;
+  color: var(--ink);
+  font: 700 clamp(2rem, 5dvh, 3rem) / 1.1 var(--cv-font-syne), var(--cv-font-body), sans-serif;
+  letter-spacing: -0.01em;
+}
+.pl-head p {
+  margin-top: 6px;
+  color: var(--ink-2);
+  font-size: 1.0625rem;
+}
+
+.pl-lens {
+  position: relative;
+  width: var(--lens);
+  aspect-ratio: 1;
+  margin: 10px 0 8px;
+}
+/* Two soft rings that spread from the lens: slowly while it waits, at the visitor's own speed afterwards. */
+.pl-lens::before,
+.pl-lens::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: rgb(210 38 63 / 0.16);
+  animation: pl-spread 3s ease-out infinite;
+}
+.pl-lens::after {
+  z-index: 0;
+  animation-delay: 1.5s;
+}
+.pl:is([data-step="opening"], [data-step="ready"], [data-step="reading"], [data-step="failed"]) .pl-lens::before,
+.pl:is([data-step="opening"], [data-step="ready"], [data-step="reading"], [data-step="failed"]) .pl-lens::after {
+  animation: none;
+  opacity: 0;
+}
+.pl[data-step="done"] .pl-lens::before {
+  animation-duration: var(--beat);
+}
+.pl[data-step="done"] .pl-lens::after {
   display: none;
 }
-.pl-camera video {
+@keyframes pl-spread {
+  from {
+    opacity: 1;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.18);
+  }
+}
+.pl-glass {
+  position: absolute;
+  z-index: 1;
+  inset: 4%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 30%, #a3283d, #6d1728 62%, #4d0f1c);
+  box-shadow: 0 24px 50px -18px rgb(77 15 28 / 0.55);
+}
+.pl[data-step="done"] .pl-glass {
+  animation: pl-beat var(--beat) ease-in-out infinite;
+}
+@keyframes pl-beat {
+  0%,
+  60%,
+  100% {
+    transform: scale(1);
+  }
+  18% {
+    transform: scale(1.035);
+  }
+}
+.pl-glass video,
+.pl-face {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
+}
+.pl-glass video {
   object-fit: cover;
   transform: scaleX(-1); /* as in a mirror */
 }
-.pl-camera svg {
-  position: absolute;
-  inset: 0;
+.pl-glass video[hidden] {
+  display: none;
 }
-.pl-camera svg * {
+.pl-face * {
   fill: none;
   stroke: #fff;
-  stroke-width: 0.7;
+  stroke-width: 0.8;
 }
-.pl-camera ellipse {
+.pl-face path {
+  stroke-linecap: round;
+  opacity: 0.6;
+}
+.pl-face ellipse {
   stroke-dasharray: 3 2;
+  opacity: 0.85;
+}
+.pl-face rect {
+  fill: rgb(255 255 255 / 0.14);
+  animation: pl-look 2.4s ease-in-out infinite;
+}
+@keyframes pl-look {
+  50% {
+    fill: rgb(255 255 255 / 0.42);
+  }
+}
+.pl:is([data-step="ready"], [data-step="reading"]) .pl-face rect {
+  fill: none;
+  animation: none;
+}
+.pl-ring {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+.pl-ring circle {
+  fill: none;
+  stroke: rgb(122 30 46 / 0.14);
+  stroke-width: 2;
+}
+.pl-ring circle + circle {
+  stroke: var(--red);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 1s linear;
+}
+.pl:is([data-step="idle"], [data-step="opening"], [data-step="ready"], [data-step="failed"]) .pl-ring circle + circle {
+  opacity: 0;
+  transition: none;
 }
 .pl-left {
   position: absolute;
-  right: 10px;
-  bottom: 8px;
-  min-width: 48px;
-  padding: 4px 8px;
-  border-radius: 8px;
-  background: rgb(42 28 30 / 0.75);
+  z-index: 3;
+  bottom: -14px;
+  left: 50%;
+  min-width: 64px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--red);
   color: #fff;
-  font: 700 1.75rem/1.1 var(--ux-font-heading), serif;
+  font: 700 1.5rem/1 var(--cv-font-syne), sans-serif;
   font-variant-numeric: lining-nums tabular-nums;
-  text-align: center;
+  transform: translateX(-50%);
+}
+.pl-answer {
+  color: #fff;
+}
+.pl-answer strong {
+  display: block;
+  font: 700 calc(var(--lens) * 0.32) / 1 var(--cv-font-syne), sans-serif;
+  font-variant-numeric: lining-nums;
+}
+.pl-answer span {
+  display: block;
+  margin-top: 6px;
+  font-size: 1.125rem;
+}
+
+.pl-said {
+  max-width: 34rem;
+  font-size: 1.1875rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.pl-said:empty {
+  display: none;
+}
+.pl-tips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 28px;
+  color: var(--ink-2);
+  font-size: 1rem;
+  list-style: none;
+}
+.pl-tips li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pl-tips svg {
+  color: var(--red);
+}
+.pl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 220px;
+  min-height: 54px;
+  padding: 0 32px;
+  border: 1.5px solid var(--wine);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--wine);
+  font: 600 1.0625rem/1 var(--cv-font-syne), var(--cv-font-body), sans-serif;
+  cursor: pointer;
+  transition: background 0.18s;
+}
+.pl-btn:hover {
+  background: #fbeceb;
+}
+.pl-btn.is-main {
+  background: var(--wine);
+  color: #fff;
+}
+.pl-btn.is-main:hover {
+  background: #641525;
+}
+.pl :focus-visible {
+  outline: 2px solid var(--wine);
+  outline-offset: 3px;
+}
+.pl-foot {
+  max-width: 54rem;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.pl-foot summary {
+  display: inline-block;
+  padding: 10px 12px;
+  color: var(--wine);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  list-style: none;
+}
+.pl-foot summary::-webkit-details-marker {
+  display: none;
+}
+.pl-foot details p {
+  margin-top: 8px;
+}
+.pl-foot a {
+  color: var(--wine);
 }
 @media (max-width: 800px) {
-  .pl .cs-middle {
-    order: 0; /* the camera and its button come first here */
-  }
-  .pl .cs-panel {
-    padding-bottom: 20px;
-  }
   .pl {
-    padding-bottom: 104px;
+    justify-content: flex-start;
+    padding-bottom: 104px; /* Maya stands here */
+  }
+  .pl-tips {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pl *,
+  .pl *::before,
+  .pl *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .pl-lens::before,
+  .pl-lens::after {
+    opacity: 0;
   }
 }
 /* Maya's greeting would lie over the camera picture on a phone: it waits until the camera is off. */
-body:has(.pl :is([data-step="opening"], [data-step="ready"], [data-step="reading"])) .ha-bubble {
+body:has(.pl:is([data-step="opening"], [data-step="ready"], [data-step="reading"])) .ha-bubble {
   visibility: hidden;
 }

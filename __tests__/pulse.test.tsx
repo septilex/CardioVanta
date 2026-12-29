@@ -8,14 +8,6 @@ import { lookAt, troubleWith, type Look } from '../src/lib/pulse/look';
 import { readPulse, SECONDS, type Sample } from '../src/lib/pulse/read';
 import type { Pulse } from '../src/lib/pulse/camera';
 
-jest.mock('next/font/local', () => ({ __esModule: true, default: () => ({ variable: 'font' }) }));
-jest.mock('next/dynamic', () => ({
-  __esModule: true,
-  default: () => {
-    const Heart = ({ bpm }: { bpm: number | null }) => <div data-testid="heart">{bpm ?? 'rest'}</div>;
-    return Heart;
-  },
-}));
 import { PulseReader } from '../src/app/pulse/PulseReader';
 
 let seed = 1;
@@ -98,7 +90,6 @@ describe('the page', () => {
     expect(ask).not.toHaveBeenCalled();
     expect(screen.getByText(/This is not a medical device/)).toBeTruthy();
     expect(screen.getByText(/Only the colour of your forehead, as numbers, goes to our server\. Nothing is saved/)).toBeTruthy();
-    expect(screen.getByTestId('heart').textContent).toBe('rest');
   });
   it('asks for the picture only, never the sound, and closes the camera on Stop', async () => {
     render(<PulseReader />);

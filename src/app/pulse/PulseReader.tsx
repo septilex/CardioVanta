@@ -1,37 +1,10 @@
 "use client";
 
-import { Camera } from "lucide-react";
-import dynamic from "next/dynamic";
-import localFont from "next/font/local";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Camera, Eye, Sun, Timer } from "lucide-react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { measure, type Pulse } from "../../lib/pulse/camera";
 import { FACE, FOREHEAD } from "../../lib/pulse/look";
-import type { ViewerLayer } from "../../lib/explorer/types";
-import type { CanonicalViewportProps } from "../explorer/unified/CanonicalViewport";
-
-const headingSerif = localFont({
-  src: [{ path: "../../../public/fonts/SourceSerif4-Bold.woff2", weight: "700", style: "normal" }],
-  variable: "--ux-font-heading",
-});
-
-const Viewport = dynamic<CanonicalViewportProps>(() => import("../explorer/unified/CanonicalViewport"), {
-  ssr: false,
-  loading: () => (
-    <div className="ux-viewport" data-viewer-state="loading">
-      <div className="ux-overlay" role="status">
-        <p>Loading the 3D viewer…</p>
-      </div>
-    </div>
-  ),
-});
-
-const LAYERS: Record<ViewerLayer, boolean> = { fat: true, coronary: true, conduction: false, pericardium: false };
-const REDUCED = "(prefers-reduced-motion: reduce)";
-function subscribeReduced(listener: () => void) {
-  const q = window.matchMedia?.(REDUCED);
-  q?.addEventListener("change", listener);
-  return () => q?.removeEventListener("change", listener);
-}
+import { SECONDS } from "../../lib/pulse/read";
 
 const AGAIN = {
   dark: "It is too dark. Turn on a light in front of you.",
@@ -51,14 +24,38 @@ const FAILED: Record<Extract<Pulse, { step: "failed" }>["why"], string> = {
 };
 const OPEN = ["opening", "ready", "reading", "working"];
 
+const TIPS = [
+  { icon: Sun, text: "Face a light" },
+  { icon: Eye, text: "Keep your forehead free" },
+  { icon: Timer, text: "Sit still for 25 seconds" },
+];
+
 const box = ([left, top, right, bottom]: readonly number[]) => ({ x: left * 100, y: top * 100, width: (right - left) * 100, height: (bottom - top) * 100 });
 
+/** What the big line under the circle says. */
+function said(now: Pulse): string {
+  switch (now.step) {
+    case "idle":
+      return "";
+    case "opening":
+      return "Allow the camera to begin.";
+    case "ready":
+      return now.why ? AGAIN[now.why] : "Put your face in the outline.";
+    case "reading":
+      return "Reading. Sit still.";
+    case "working":
+      return "Working out your pulse. The camera is off again.";
+    case "done":
+      return "An estimate. The camera is off again.";
+    case "failed":
+      return FAILED[now.why];
+  }
+}
+
 export function PulseReader() {
-  const reducedMotion = useSyncExternalStore(subscribeReduced, () => !!window.matchMedia?.(REDUCED).matches, () => false);
   const [now, setNow] = useState<Pulse>({ step: "idle" });
   const video = useRef<HTMLVideoElement>(null);
   const stop = useRef<(() => void) | null>(null);
-  const [selected, setSelected] = useState<string | null>(null);
 
   // The camera closes when the visitor leaves the page.
   useEffect(() => () => stop.current?.(), []);
@@ -72,88 +69,84 @@ export function PulseReader() {
   };
 
   const open = OPEN.includes(now.step);
+  const filming = now.step === "ready" || now.step === "reading";
   const face = box(FACE);
+  const read = now.step === "reading" ? 1 - now.left / SECONDS : now.step === "working" || now.step === "done" ? 1 : 0;
   return (
-    <div className={`ux cs pl ${headingSerif.variable}`}>
-      <h1 className="sr-only">Your Pulse</h1>
-      <section className="cs-panel" aria-label="Your pulse" data-step={now.step}>
-        <div>
-          <h2 className="ux-title">Your Pulse</h2>
-          {!open && now.step !== "done" && <p className="ux-summary">Your camera tries to see your pulse. Then the heart beats at your speed.</p>}
-        </div>
+    <section className="pl" aria-label="Your pulse" data-step={now.step}>
+      <header className="pl-head">
+        <h1>Your Pulse</h1>
+        <p>Your camera looks for your heartbeat in the colour of your skin.</p>
+      </header>
 
-        <div className="pl-camera" hidden={!open || now.step === "working"}>
-          <video ref={video} muted playsInline aria-label="Your camera" />
-          <svg viewBox="0 0 100 100" aria-hidden="true">
-            <ellipse cx={face.x + face.width / 2} cy={face.y + face.height / 2} rx={face.width / 2} ry={face.height / 2} />
-            <rect {...box(FOREHEAD)} rx="1.5" />
-          </svg>
-          {now.step === "reading" && (
-            <strong className="pl-left" role="timer" aria-label={`${now.left} seconds left`}>
-              {now.left}
-            </strong>
-          )}
-        </div>
-
-        <div aria-live="polite" className="cs-live">
-          {now.step === "opening" && <p className="cs-finding">Allow the camera to begin.</p>}
-          {now.step === "ready" && <p className="cs-finding">{now.why ? AGAIN[now.why] : "Put your face in the outline and your forehead in the box."}</p>}
-          {now.step === "reading" && <p className="cs-finding">Reading. Sit still.</p>}
-          {now.step === "working" && <p className="cs-finding">Working out your pulse. The camera is off again.</p>}
-          {now.step === "done" && (
-            <div className="cs-answer">
+      <div className="pl-lens" style={(now.step === "done" ? { "--beat": `${60 / now.bpm}s` } : undefined) as CSSProperties | undefined}>
+        <div className="pl-glass">
+          <video ref={video} muted playsInline aria-label="Your camera" hidden={!filming} />
+          {now.step === "done" ? (
+            <p className="pl-answer">
               <strong>{now.bpm}</strong>
               <span>beats a minute</span>
-            </div>
+            </p>
+          ) : (
+            <svg className="pl-face" viewBox="0 0 100 100" aria-hidden="true">
+              <ellipse cx={face.x + face.width / 2} cy={face.y + face.height / 2} rx={face.width / 2} ry={face.height / 2} />
+              <rect {...box(FOREHEAD)} rx="2" />
+              {!filming && <path d="M39 47q3-2.5 6 0M55 47q3-2.5 6 0M50 49v9q-1.5 1.5-3 1M43 68q7 5 14 0M42 82.5v5Q22 91 14 100M58 82.5v5Q78 91 86 100" />}
+            </svg>
           )}
-          {now.step === "done" && <p className="cs-note">An estimate. The camera is off again.</p>}
-          {now.step === "failed" && <p className="cs-finding">{FAILED[now.why]}</p>}
         </div>
-
-        {open ? (
-          <button type="button" className="ux-btn cs-run" onClick={cancel}>
-            Stop
-          </button>
-        ) : (
-          <div className="cs-next">
-            <button type="button" className="ux-btn ux-btn--primary" onClick={start}>
-              <Camera aria-hidden="true" size={18} />
-              {now.step === "done" ? "Measure again" : now.step === "failed" ? "Try again" : "Start camera"}
-            </button>
-            <p className="cs-note">It takes about 25 seconds. The video stays in your browser. Only the colour of your forehead, as numbers, goes to our server. Nothing is saved.</p>
-          </div>
+        <svg className="pl-ring" viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="50" cy="50" r="48.5" />
+          <circle cx="50" cy="50" r="48.5" pathLength="1" strokeDasharray="1" strokeDashoffset={1 - read} />
+        </svg>
+        {now.step === "reading" && (
+          <strong className="pl-left" role="timer" aria-label={`${now.left} seconds left`}>
+            {now.left}
+          </strong>
         )}
+      </div>
 
-        <p className="cs-note">
-          <b>An experiment, for learning only.</b> This is not a medical device. The moving heart is an animation at your pulse speed. It does not show how your own heart pumps.
+      <p className="pl-said" aria-live="polite">
+        {said(now)}
+      </p>
+      {now.step === "idle" && (
+        <ul className="pl-tips">
+          {TIPS.map(({ icon: Icon, text }) => (
+            <li key={text}>
+              <Icon aria-hidden="true" size={18} />
+              {text}
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {open ? (
+        <button type="button" className="pl-btn" onClick={cancel}>
+          Stop
+        </button>
+      ) : (
+        <button type="button" className="pl-btn is-main" onClick={start}>
+          <Camera aria-hidden="true" size={20} />
+          {now.step === "done" ? "Measure again" : now.step === "failed" ? "Try again" : "Start camera"}
+        </button>
+      )}
+
+      <footer className="pl-foot">
+        <p>The video stays in your browser. Only the colour of your forehead, as numbers, goes to our server. Nothing is saved.</p>
+        <p>
+          <b>An experiment, for learning only.</b> This is not a medical device.
         </p>
-
-        <details className="ux-about cs-about">
+        <details>
           <summary>Can I trust this?</summary>
           <p>Not yet. It has not been compared with a finger pulse meter on real people, so nobody knows how often it is right.</p>
           <p>Each heartbeat pushes blood into the skin and changes its colour a little. The page follows that change on your forehead for 20 seconds. If it finds no clear rhythm, it gives no number.</p>
           <p>It only looks for 50 to 180 beats a minute. Movement, weak light and make-up make it harder. Camera pulse reading is known to work less well on darker skin.</p>
           <p>If you feel unwell, do not wait for a number here: get medical help.</p>
           <p>
-            The pulse is worked out by the code of <a href="https://github.com/thearn/webcam-pulse-detector">webcam-pulse-detector</a> (thearn, Apache 2.0), in steps of about 7 beats a minute.
+            The pulse is worked out by the code of <a href="https://github.com/thearn/webcam-pulse-detector">webcam-pulse-detector</a> (thearn, Apache 2.0), from the whole 20 seconds, in steps of about 3 beats a minute.
           </p>
         </details>
-      </section>
-
-      <div className="cs-middle">
-        <section className="ux-stage-card ux-stage-wrap cs-stage" aria-label="3D heart" data-mode="outside">
-          <Viewport
-            selectedId={selected}
-            inspectedId={null}
-            cut={null}
-            layers={LAYERS}
-            reducedMotion={reducedMotion}
-            onSelect={setSelected}
-            onInspect={() => {}}
-            bpm={now.step === "done" ? now.bpm : null}
-          />
-        </section>
-      </div>
-    </div>
+      </footer>
+    </section>
   );
 }
