@@ -1,9 +1,9 @@
 "use client";
 
-import { Mic, SendHorizontal, Square } from "lucide-react";
+import { ArrowRight, Mic, Square } from "lucide-react";
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { getServerVoice, getVoice, listen, stopListening, subscribeVoice } from "../../lib/voice";
-import { Passage, type DrawLink } from "./Chat";
+import { Passage, URGENT, opening, type DrawLink } from "./Chat";
 import { boldWords } from "./engine/keywords";
 import type { Step } from "./engine/explain";
 import { LONGEST, ask, getChat, subscribeChat, type Message } from "./store";
@@ -12,18 +12,6 @@ const IDEAS = ["How does blood flow through the heart?", "What is a heart attack
 const WORD_MS = 55;
 const SEEN_MS = 700;
 export const STEP_WORD_MS = 90;
-const URGENT = /\b(chest (pain|discomfort)|heart attack|cardiac arrest|stroke)\b/i;
-
-/** The first sentences of a long quoted passage. All of it stays one press away. */
-export function opening(text: string) {
-  if (text.length <= 320) return text;
-  let kept = "";
-  for (const sentence of text.split(/(?<=[.!?])\s+/)) {
-    if (kept && kept.length + sentence.length > 300) break;
-    kept += (kept && " ") + sentence;
-  }
-  return kept;
-}
 
 /** His words appear one after the other while he speaks. They are all in the page from the start, so nothing jumps and a screen reader gets the whole answer. */
 function Spoken({ text, about = "", pace: usual = WORD_MS, seconds = 0, onDone }: { text: string; about?: string; pace?: number; seconds?: number; onDone(): void }) {
@@ -54,58 +42,81 @@ function Spoken({ text, about = "", pace: usual = WORD_MS, seconds = 0, onDone }
   );
 }
 
-function Answer({ message: m, about, link, children, teaching, seconds, spoken, onSpoken }: { seconds: number; message: Message; about: string; link: DrawLink; children?: ReactNode; teaching?: Teaching | null; spoken: boolean; onSpoken(): void }) {
+/** Longer words are set smaller, so that the title leaves room for the heart. */
+const sizeOf = (text: string) => (text.length > 60 ? "small" : text.length > 24 ? "medium" : undefined);
+/** The question in the poster's big letters. */
+const Asked = ({ text }: { text: string }) => (
+  <h1 data-size={sizeOf(text)}>
+    <span className="ha-sr">You asked: </span>
+    {text.charAt(0).toUpperCase() + text.slice(1)}
+  </h1>
+);
+
+/** One answer as a poster: the top holds the big words, the body what she says about them. The heart stands beside the body. */
+function Answer({ message: m, asked, link, children, teaching, seconds, spoken, onSpoken }: { seconds: number; message: Message; asked: string; link: DrawLink; children?: ReactNode; teaching?: Teaching | null; spoken: boolean; onSpoken(): void }) {
+  const about = m.asked ?? asked;
   const steps = teaching && m.steps && m.steps.length > 1 ? m.steps : null;
   const short = m.origin && !m.written ? (steps ? steps.map((s) => s.text).join(" ") : opening(m.text)) : m.text;
   const cut = short !== m.text;
   const names911 = /\b911\b/.test(m.text);
   const reading = [...(cut ? [{ origin: m.origin!, text: m.text, sources: m.sources ?? [], href: m.href }] : []), ...(m.more ?? [])];
+  const credit = !!m.sources?.length && (
+    <>
+      {m.written ? "I wrote this with a small AI from " : m.lesson ? "Written for this website from " : m.origin ? "Quoted from " : "Source: "}
+      {m.sources.slice(0, m.lesson ? 4 : 2).map((s, n) => (
+        <span key={s.url}>
+          {n > 0 && (n === Math.min(m.sources!.length, m.lesson ? 4 : 2) - 1 ? " and " : ", ")}
+          {/* A credit can list a whole chain of departments: the first is enough here. */}
+          <a href={s.url} target="_blank" rel="noopener" title={s.title}>
+            {s.title.split("; ")[0]}
+          </a>
+        </span>
+      ))}
+      .{m.written && " I can make mistakes, so check it."}
+    </>
+  );
   return (
     <>
-      {steps ? (
-        <Steps key={m.text} steps={steps} about={about} seconds={seconds} {...teaching!}>
-          {children}
-        </Steps>
-      ) : (
-        <>
-          <Spoken text={short} about={about} seconds={seconds} onDone={onSpoken} />
-          {children && (
-            <div className="tk-actions" inert={!spoken}>
-              {children}
-            </div>
-          )}
-        </>
-      )}
-      {m.note && <p className="tk-small">{m.note}</p>}
-      {!m.urgent && (names911 || ((m.written || m.lesson) && URGENT.test(`${about} ${m.text}`))) && (
-        <p className="tk-small">If this is happening now, don&apos;t wait for me. Call your local emergency number (911 in the US).</p>
-      )}
-      {!!m.sources?.length && (
-        <p className="tk-small">
-          {m.written ? "I wrote this with a small AI from " : m.lesson ? "Written for this website from " : m.origin ? "Quoted from " : "Source: "}
-          {m.sources.slice(0, m.lesson ? 4 : 2).map((s, n) => (
-            <span key={s.url}>
-              {n > 0 && (n === Math.min(m.sources!.length, m.lesson ? 4 : 2) - 1 ? " and " : ", ")}
-              {/* A credit can list a whole chain of departments: the first is enough here. */}
-              <a href={s.url} target="_blank" rel="noopener" title={s.title}>
-                {s.title.split("; ")[0]}
-              </a>
-            </span>
-          ))}
-          .{m.written && " I can make mistakes, so check it."}
-          {m.lesson && " No doctor has checked it yet."}
-        </p>
-      )}
-      {!!reading.length && (
-        <details className="tk-more">
-          <summary>{cut ? "Read all of it" : "Read what the sources say"}</summary>
-          {reading.map((quote, n) => (
-            <div key={n} className="tk-quote">
-              <Passage {...quote} link={link} />
-            </div>
-          ))}
-        </details>
-      )}
+      <div className="tk-top">
+        {steps ? <StepTop steps={steps} asked={asked} at={teaching!.at} onStep={teaching!.onStep} /> : <Asked text={asked} />}
+      </div>
+      <div className="tk-body">
+        {steps ? (
+          <StepBody steps={steps} about={about} seconds={seconds} {...teaching!}>
+            {children}
+          </StepBody>
+        ) : (
+          <>
+            <Spoken text={short} about={about} seconds={seconds} onDone={onSpoken} />
+            {children && (
+              <div className="tk-actions" inert={!spoken}>
+                {children}
+              </div>
+            )}
+          </>
+        )}
+        {m.note && <p className="tk-small">{m.note}</p>}
+        {!m.urgent && (names911 || ((m.written || m.lesson) && URGENT.test(`${about} ${m.text}`))) && (
+          <p className="tk-small">If this is happening now, don&apos;t wait for me. Call your local emergency number (911 in the US).</p>
+        )}
+        {credit && !m.lesson && <p className="tk-small">{credit}</p>}
+        {credit && m.lesson && (
+          <details className="tk-more">
+            <summary>Sources (no doctor has checked this yet)</summary>
+            <p className="tk-small">{credit}</p>
+          </details>
+        )}
+        {!!reading.length && (
+          <details className="tk-more">
+            <summary>{cut ? "Read all of it" : "Read what the sources say"}</summary>
+            {reading.map((quote, n) => (
+              <div key={n} className="tk-quote">
+                <Passage {...quote} link={link} />
+              </div>
+            ))}
+          </details>
+        )}
+      </div>
     </>
   );
 }
@@ -123,30 +134,35 @@ export interface Teaching {
   onPlay(on: boolean): void;
 }
 
-/** The answer in steps: every title can be seen, and the step he is on is open. */
-function Steps({ steps, about, at, playing, rest, seconds, onSaid, onStep, onPlay, children }: Teaching & { steps: readonly Step[]; about: string; children?: ReactNode }) {
-  const open = useRef<HTMLLIElement>(null);
-  useEffect(() => {
-    open.current?.scrollIntoView?.({ block: "nearest" });
-  }, [at]);
-  const last = at === steps.length - 1;
+/** One bar for each step, and the title of the step she is on. */
+function StepTop({ steps, asked, at, onStep }: { steps: readonly Step[]; asked: string; at: number; onStep(at: number): void }) {
   return (
     <>
       <ol className="tk-steps">
         {steps.map((s, i) => (
-          <li key={i} ref={i === at ? open : undefined} data-state={i === at ? "open" : i < at ? "said" : "next"} aria-current={i === at ? "step" : undefined}>
-            <button type="button" className="tk-step" aria-expanded={i === at} onClick={() => onStep(i)}>
-              <span aria-hidden="true">{i + 1}</span>
-              <b>{s.head}</b>
-            </button>
-            {i === at && <Spoken text={s.text} about={about} pace={STEP_WORD_MS} seconds={seconds} onDone={onSaid} />}
+          <li key={i} aria-current={i === at ? "step" : undefined} data-reached={i <= at || undefined}>
+            <button type="button" aria-label={`Step ${i + 1}: ${s.head}`} title={s.head} onClick={() => onStep(i)} />
           </li>
         ))}
       </ol>
+      <p className="tk-asked">
+        <span className="ha-sr">You asked: </span>
+        {asked}
+      </p>
+      <h1 key={at} data-size={sizeOf(steps[at].head)}>{steps[at].head}</h1>
+    </>
+  );
+}
+
+function StepBody({ steps, about, at, playing, rest, seconds, onSaid, onStep, onPlay, children }: Teaching & { steps: readonly Step[]; about: string; children?: ReactNode }) {
+  const last = at === steps.length - 1;
+  return (
+    <>
+      <Spoken key={at} text={steps[at].text} about={about} pace={STEP_WORD_MS} seconds={seconds} onDone={onSaid} />
       <div className="tk-actions">
-        {last && children}
-        <button type="button" data-main={last ? undefined : true} onClick={() => (last ? onStep(0) : onStep(at + 1))}>
-          {last ? "Start again" : "Next step"}
+        <button type="button" data-main onClick={() => onStep(last ? 0 : at + 1)}>
+          {last ? "Start again" : "Next"}
+          {!last && <ArrowRight aria-hidden="true" size={22} />}
           {playing && !last && rest !== null && <i className="tk-rest" style={{ animationDuration: `${rest}ms` }} aria-hidden="true" />}
         </button>
         {!last && (
@@ -154,13 +170,14 @@ function Steps({ steps, about, at, playing, rest, seconds, onSaid, onStep, onPla
             {playing ? "Pause" : "Play"}
           </button>
         )}
+        {last && children}
       </div>
     </>
   );
 }
 
-/** The conversation beside the character: his latest answer in his speech bubble, earlier ones folded away. */
-export function Talk({ link, spoken, onSpoken, teaching, hears = false, seconds = 0 }: { link: DrawLink; spoken: boolean; onSpoken(): void; teaching?: Teaching | null; /** A spoken question can be understood here. */ hears?: boolean; seconds?: number }) {
+/** The conversation beside the character: the latest answer as a poster, with the heart in it, and earlier ones folded away. */
+export function Talk({ heart, link, spoken, onSpoken, teaching, hears = false, seconds = 0 }: { /** The 3D heart, when it is on show. */ heart?: ReactNode; link: DrawLink; spoken: boolean; onSpoken(): void; teaching?: Teaching | null; /** A spoken question can be understood here. */ hears?: boolean; seconds?: number }) {
   const { ear } = useSyncExternalStore(subscribeVoice, getVoice, getServerVoice);
   const [trouble, setTrouble] = useState("");
   const hear = async () => {
@@ -187,27 +204,24 @@ export function Talk({ link, spoken, onSpoken, teaching, hears = false, seconds 
 
   useEffect(() => {
     if (scroll.current) scroll.current.scrollTop = 0;
-  }, [at]);
+  }, [at, teaching?.at]);
 
   return (
-    <section className="tk" aria-label="Ask the Heart Assistant">
-      <div className="tk-scroll" ref={scroll}>
-        {question && (
-          <p className="tk-asked">
-            <span className="ha-sr">You asked: </span>
-            {question.text}
-          </p>
-        )}
-        <div className="tk-bubble" data-urgent={reply?.urgent} role="log" aria-live="polite" aria-label="His answer">
+    <section className="tk" aria-label="Ask Maya">
+      <div className="tk-scroll" ref={scroll} data-heart={!!heart}>
+        <div className="tk-poster" data-urgent={reply?.urgent} role="log" aria-live="polite" aria-label="Maya's answer">
           {!question ? (
-            <>
-              <h1>Hi! I&apos;m your heart assistant.</h1>
-              <p className="tk-text">What would you like to know about the heart?</p>
-            </>
+            <div className="tk-top tk-hello">
+              <h1>
+                Hi! I&apos;m <br />
+                Maya.
+              </h1>
+              <p className="ha-sr">What would you like to know about the heart?</p>
+            </div>
           ) : reply ? (
-            <Answer key={at} message={reply} about={reply.asked ?? question.text} link={link} teaching={teaching} seconds={seconds} spoken={spoken} onSpoken={onSpoken}>
+            <Answer key={at} message={reply} asked={question.text} link={link} teaching={teaching} seconds={seconds} spoken={spoken} onSpoken={onSpoken}>
               {reply.urgent ? null : reply.asked ? (
-                <button type="button" data-main onClick={() => void ask("Tell me more")}>
+                <button type="button" data-main={!teaching || undefined} onClick={() => void ask("Tell me more")}>
                   Tell me more
                 </button>
               ) : reply.href ? (
@@ -215,20 +229,25 @@ export function Talk({ link, spoken, onSpoken, teaching, hears = false, seconds 
               ) : null}
             </Answer>
           ) : (
-            <p className="tk-thinking">
-              Let me look that up
-              <i aria-hidden="true" />
-              <i aria-hidden="true" />
-              <i aria-hidden="true" />
-            </p>
+            <div className="tk-top">
+              <Asked text={question.text} />
+              <p className="tk-thinking">
+                <span className="ha-sr">Let me look that up</span>
+                <i aria-hidden="true" />
+                <i aria-hidden="true" />
+                <i aria-hidden="true" />
+              </p>
+            </div>
           )}
         </div>
+        {heart}
         {!question && (
           <ul className="tk-ideas" aria-label="Examples">
             {IDEAS.map((idea) => (
               <li key={idea}>
                 <button type="button" onClick={() => void ask(idea)}>
                   {idea}
+                  <ArrowRight aria-hidden="true" size={22} />
                 </button>
               </li>
             ))}
@@ -255,11 +274,11 @@ export function Talk({ link, spoken, onSpoken, teaching, hears = false, seconds 
         <input ref={box} id={id} maxLength={LONGEST} autoComplete="off" placeholder={ear === "opening" ? "One moment…" : ear === "listening" ? "I'm listening…" : ear === "understanding" ? "Let me think what you said…" : "Ask me about the heart"} />
         {hears && (
           <button type="button" className="tk-mic" data-ear={ear} disabled={busy || ear === "understanding" || ear === "opening"} aria-label={ear === "listening" ? "Stop listening" : "Ask with your voice"} title="Your voice stays on this computer and is not saved" onClick={() => (ear === "listening" ? stopListening() : void hear())}>
-            {ear === "listening" ? <Square aria-hidden="true" size={16} fill="currentColor" /> : <Mic aria-hidden="true" size={20} />}
+            {ear === "listening" ? <Square aria-hidden="true" size={16} fill="currentColor" /> : <Mic aria-hidden="true" size={22} />}
           </button>
         )}
         <button type="submit" disabled={busy} aria-label="Send">
-          <SendHorizontal aria-hidden="true" size={20} />
+          <ArrowRight aria-hidden="true" size={22} />
         </button>
       </form>
       <p className="tk-note" role="status">

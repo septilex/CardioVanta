@@ -70,6 +70,9 @@ function quote(f: Found): Quote {
   };
 }
 
+/** "Maya, what is angina?" asks what angina is. */
+const unnamed = (question: string) => (/\b(who|what)( is|'s|s| are)( you)?,? maya\b/i.test(question) ? "who are you" : question.replace(/[,\s]*\bmaya\b[,:!]?\s*/gi, " ").trim() || "hello");
+
 /** Small talk with nothing else in it. */
 function smallTalk(question: string): string | null {
   const q = question.toLowerCase().replace(/[^a-z ]/g, "").replace(/\s+/g, " ").trim();
@@ -80,7 +83,7 @@ function smallTalk(question: string): string | null {
 }
 
 /** What he always says in the same words. Recorded with the lessons (scripts/library/speak.py). */
-const { emergency: EMERGENCY, personal: PERSONAL, hello: HELLO, thanks: THANKS, backdrop: BACKDROP, general: GENERAL, unsure: UNSURE, nothing: NOTHING } = LINES;
+const { emergency: EMERGENCY, personal: PERSONAL, hello: HELLO, thanks: THANKS, backdrop: BACKDROP, general: GENERAL, unsure: UNSURE, nomore: NO_MORE, nothing: NOTHING } = LINES;
 const FIXED = new Set(Object.values(LINES));
 /** There is a recording of him saying it. */
 export const isRecorded = (m: Pick<Message, "text" | "lesson">) => !!m.lesson || FIXED.has(m.text);
@@ -95,7 +98,8 @@ const general = (question: string) => {
   return HOW_TO.test(q) && !OWN.test(q) ? lessonFor(question) : null;
 };
 
-async function answer(question: string): Promise<Omit<Message, "from">> {
+async function answer(asIs: string): Promise<Omit<Message, "from">> {
+  const question = unnamed(asIs);
   const understood = understand(question, STRUCTURES);
   if (understood.kind === "emergency") return { text: EMERGENCY, urgent: true };
   if (understood.kind === "personal" || (understood.kind === "question" && MAY_I.test(question.toLowerCase()) && !/^\W*how\b/i.test(question))) {
@@ -125,7 +129,7 @@ async function answer(question: string): Promise<Omit<Message, "from">> {
     if (!quotes.length) return { text: NOTHING, mood: "unsure" };
     const { written, asked } = library;
     const about = asked ?? question;
-    if (written && "unknown" in written) return { text: UNSURE, more: quotes, mood: "unsure" };
+    if (written && "unknown" in written) return { text: last && /^(please )?(tell me more|more|go on|continue)\b/i.test(question) ? NO_MORE : UNSURE, more: quotes, mood: "unsure" };
     const from = written?.from.map((i) => quotes[i]).filter(Boolean) ?? [];
     if (written && from.length) {
       const sources = [...new Map(from.flatMap((q) => q.sources).map((s) => [s.url, s])).values()];

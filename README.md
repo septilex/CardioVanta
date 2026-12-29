@@ -21,7 +21,7 @@
 |---|---|---|
 | **Assessment** | Enter 13 clinical measurements and get a calibrated probability of significant obstructive coronary artery disease (CAD), with the measurements that moved it up or down | `/assessment` |
 | **Heart Explorer** | Turn, select, inspect and cut open an anatomical 3D heart | `/explorer` |
-| **Heart Assistant** | Type a question. It moves the heart and changes the open case in Case Studio, or answers from the site's own cited pages and shows the source. It refuses to diagnose, and says so when it has no source. It cannot see your Assessment answers. It uses no outside AI service and answers [36 of 38 fixed questions](experiments/results/assistant_questions.json) as intended. The questions were written alongside the assistant, so this is a check, not independent proof | every page |
+| **Maya, the heart guide** | Type a question. It moves the heart and changes the open case in Case Studio, or answers from the site's own cited pages and shows the source. It refuses to diagnose, and says so when it has no source. It cannot see your Assessment answers. It uses no outside AI service and answers [36 of 38 fixed questions](experiments/results/assistant_questions.json) as intended. The questions were written alongside the assistant, so this is a check, not independent proof | every page |
 | **Knowledge Centre** | Read what each measurement means and how to read a result | `/knowledge` |
 | **Research** | See how the model was built, how it was tested and where the evidence stops | `/research` |
 

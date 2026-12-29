@@ -8,8 +8,6 @@ export const ROUTES: readonly string[] = ["/case", "/chat", "/assessment", "/exp
 
 export const READING_YOUR_RESULT = "/knowledge/reading-your-result";
 
-const topic = (slug: string) => hubCards.find((card) => card.slug === slug);
-export const topicTitle = (slug: string) => topic(slug)?.title;
 
 /** The topic after this one, in the order the Knowledge Centre lists them; none after the last. */
 export function nextTopic(slug: string | null) {

@@ -1,5 +1,45 @@
-/* The chat page: the character stands on the left and answers in his speech bubble on the right. The 3D heart joins him
-   only when it helps. .hcp-him is the character (character/buddy.ts), .hs the heart (HeartScene.tsx), .tk the words. */
+/* The chat page as a big colour poster: Maya stands on the left, and each step of her answer fills the page with one
+   colour, one title in very large letters and the 3D heart. .hcp-him is Maya (character/buddy.ts), .hs the heart
+   (HeartScene.tsx), .tk the words (Talk.tsx). */
+.cv-app:has(.hcp) {
+  --po-ink: #1b1416;
+  --po-ground: #ffc83d;
+  --po-display: var(--cv-font-syne), var(--cv-font-body), sans-serif;
+
+  background: var(--po-ground);
+  color: var(--po-ink);
+  transition: background-color 600ms;
+}
+.cv-app:has(.hcp[data-ground="blue"]) {
+  --po-ground: #8fcdf3;
+}
+.cv-app:has(.hcp[data-ground="green"]) {
+  --po-ground: #b9e3b4;
+}
+.cv-app:has(.hcp[data-ground="pink"]) {
+  --po-ground: #ffb3c4;
+}
+.cv-app:has(.hcp[data-ground="white"]) {
+  --po-ground: #fff;
+}
+.cv-app:has(.hcp) .cv-header {
+  border: 0;
+  background: none;
+  backdrop-filter: none;
+}
+.cv-app:has(.hcp) .cv-header-actions .cv-btn {
+  min-height: 44px;
+  border: 0;
+  border-radius: 22px;
+  background: rgb(255 255 255 / 60%);
+  color: var(--po-ink);
+}
+.cv-app:has(.hcp) .cv-header-actions .cv-btn:hover:enabled {
+  background: #fff;
+}
+.cv-app:has(.hcp) .cv-header :focus-visible {
+  outline-color: var(--po-ink);
+}
 .hcp-brand {
   margin-right: auto;
   border-radius: 4px;
@@ -10,19 +50,16 @@
   height: 34px;
 }
 .hcp {
-  --ha-ink-2: var(--cv-ink-2);
-  --ha-wine: var(--cv-burgundy);
-  --ha-tint: var(--cv-burgundy-tint);
-  --ha-line: var(--cv-line);
+  --ha-ink-2: var(--po-ink);
+  --ha-wine: var(--po-ink);
+  --ha-tint: rgb(255 255 255 / 60%);
+  --ha-line: rgb(27 20 22 / 30%);
 
-  position: relative;
-  isolation: isolate;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(400px, 44%);
+  grid-template-columns: 38% minmax(0, 1fr);
   height: calc(100dvh - 61px); /* the header is 61 px high */
   min-height: 540px;
   overflow: hidden;
-  background: radial-gradient(60% 70% at 27% 52%, #fff 0%, #fbeeec 55%, var(--cv-ivory) 100%);
 }
 .hcp button {
   color: inherit;
@@ -30,20 +67,11 @@
   cursor: pointer;
 }
 .hcp :focus-visible {
-  outline: 3px solid var(--cv-burgundy);
+  outline: 3px solid var(--po-ink);
   outline-offset: 3px;
 }
 
-.hcp-blood {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-
-/* ─── Him, and the heart behind him ─── */
+/* ─── Maya ─── */
 .hcp-stage {
   position: relative;
   min-width: 0;
@@ -52,10 +80,9 @@
 .hcp-him {
   position: absolute;
   inset: 0;
-  z-index: 2;
   display: grid;
   place-items: center;
-  pointer-events: none; /* the stage finds presses on him, so the heart beside him can still be turned */
+  pointer-events: none; /* the stage finds presses on her */
 }
 .hcp-him canvas {
   position: absolute;
@@ -67,285 +94,176 @@
   position: absolute;
   top: 10px;
   left: 50%;
-  z-index: 3;
   padding: 8px 16px;
   border-radius: 18px;
-  background: var(--cv-charcoal);
+  background: var(--po-ink);
   color: #fff;
-  font-weight: 600;
+  font: 600 1rem/1.5 var(--po-display);
   white-space: nowrap;
   transform: translateX(-50%);
 }
-.hcp-stage[data-heart="true"] .hcp-tickle {
-  top: 34%;
-  left: 24px;
-  transform: none;
-}
-.hs {
-  position: absolute;
-  inset: 24px 0 0 25%;
-}
-.hs-still,
-.hs-stage {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: calc(100% - 76px);
-  transition: opacity 500ms;
-}
-.hs-still {
-  object-fit: contain;
-}
-.hs[data-state="ready"] .hs-still,
-.hs-stage {
-  opacity: 0;
-}
-.hs[data-state="ready"] .hs-stage {
-  opacity: 1;
-}
-/* A close look reaches past the edge: it fades out there instead of being cut. */
-.hs-stage {
-  mask-image: linear-gradient(#000 88%, transparent);
-}
-.hs-stage canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-.hs-mark,
-.hs-hover {
-  position: absolute;
-  z-index: 1;
-  padding: 4px 12px;
-  border-radius: 14px;
-  background: #fff;
-  color: var(--cv-burgundy);
-  font-size: 0.875rem;
-  font-weight: 600;
-  white-space: nowrap;
-  box-shadow: var(--cv-shadow-md);
-  pointer-events: none;
-}
-.hs-mark {
-  transform: translate(-50%, 14px);
-}
-.hs-mark[data-block="true"] {
-  background: var(--cv-charcoal);
-  color: #fff;
-  transform: translate(-50%, 24px);
-}
-.hs-block {
-  position: absolute;
-  z-index: 1;
-  width: 34px;
-  height: 34px;
-  margin: -17px 0 0 -17px;
-  border: 4px solid var(--cv-charcoal);
-  border-radius: 50%;
-  box-shadow: 0 0 0 3px #fff, inset 0 0 0 2px #fff;
-  pointer-events: none;
-}
-.hs-hover {
-  top: 0;
-  left: 0;
-}
-.hs-foot {
-  position: absolute;
-  inset: auto 16px 20px 0;
-  z-index: 3;
-  display: grid;
-  justify-items: center;
-}
-.hs-note {
-  color: var(--cv-ink-2);
-  font-size: 0.875rem;
-  text-align: center;
-  text-wrap: balance;
-}
-.hcp :is(.hs-ask, .hs-close) {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 0 16px;
-  border: 1px solid var(--cv-line-strong);
-  border-radius: 22px;
-  background: #fff;
-  font-size: 0.9375rem;
-  font-weight: 600;
-}
-.hcp .hs-ask {
-  border-color: var(--cv-burgundy);
-  color: var(--cv-burgundy);
-}
-.hs-close {
-  position: absolute;
-  top: -4px;
-  right: 16px;
-  z-index: 3;
-}
-.hcp :is(.hs-ask, .hs-close):hover {
-  background: var(--cv-burgundy-tint);
-}
 
-.hcp .hcp-loud {
-  position: absolute;
-  top: 20px;
-  left: 24px;
-  z-index: 3;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 16px;
-  border: 1px solid var(--cv-line-strong);
-  border-radius: 22px;
-  background: #fff;
-  font-size: 0.9375rem;
-  font-weight: 600;
-}
-.hcp .hcp-loud:hover {
-  background: var(--cv-burgundy-tint);
-}
-
-/* ─── The words ─── */
+/* ─── The poster ─── */
 .tk {
   display: flex;
   flex-direction: column;
   min-width: 0;
   min-height: 0;
-  padding: 20px clamp(20px, 3.4vw, 56px) 14px 8px;
+  padding: 0 clamp(20px, 3.4vw, 64px) 14px 0;
 }
+/* Two rows, the big words and what is said about them. The heart shares the second row with the text. */
 .tk-scroll {
-  display: flex;
+  display: grid;
   flex: 1;
-  flex-direction: column;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 46fr) minmax(0, 54fr);
+  gap: 18px 28px;
   min-height: 0;
-  padding: 4px 8px 20px 22px;
+  padding: 4px;
   overflow-y: auto;
   scrollbar-width: thin;
-  scrollbar-color: var(--cv-line-strong) transparent;
+  scrollbar-color: var(--ha-line) transparent;
 }
-.tk-scroll > * {
-  flex: none;
+.tk-scroll[data-heart="true"] {
+  grid-template-rows: auto minmax(min-content, 1fr) auto;
 }
-.tk-scroll > :first-child {
-  margin-top: auto;
+.tk-scroll[data-heart="false"] {
+  grid-template-rows: auto auto auto;
+  align-content: safe center;
 }
-.tk-scroll > :last-child {
-  margin-bottom: auto;
+.tk-poster {
+  display: grid;
+  grid-row: 1 / 3;
+  grid-column: 1 / -1;
+  grid-template-rows: subgrid;
+  grid-template-columns: subgrid;
 }
-.tk-asked {
-  align-self: flex-end;
-  max-width: 85%;
-  margin-bottom: 18px;
-  padding: 10px 18px;
-  border-radius: 20px 20px 6px;
-  background: var(--cv-burgundy);
-  color: #fff;
-  font-size: 1rem;
-  overflow-wrap: anywhere;
+.tk-top {
+  grid-column: 1 / -1;
+  min-width: 0;
 }
-.tk-bubble {
-  position: relative;
-  padding: 26px 30px;
-  border-radius: 26px;
-  background: #fff;
-  box-shadow: 0 18px 50px -24px rgb(107 33 53 / 38%);
+.tk-body {
+  grid-column: 1;
+  align-self: end;
+  min-width: 0;
+  padding-bottom: 14px;
 }
-.tk-bubble::before {
-  content: "";
-  position: absolute;
-  top: 44px;
-  left: -20px;
-  border: solid transparent;
-  border-width: 11px 21px 11px 0;
-  border-right-color: #fff;
+[data-heart="false"] .tk-body {
+  grid-column: 1 / -1;
+  max-width: 46rem;
 }
-.tk-bubble h1 {
+.hcp h1 {
   max-width: none;
-  margin-bottom: 10px;
-  font-family: var(--cv-font-body), sans-serif;
-  font-size: clamp(1.75rem, 1.1rem + 1.7vw, 2.5rem);
-  letter-spacing: -0.03em;
+  margin: 0;
+  color: inherit;
+  font: 800 clamp(2.25rem, min(5.6vw, 9.4vh), 6.5rem) / 0.96 var(--po-display);
+  letter-spacing: -0.045em;
   text-wrap: balance;
+  overflow-wrap: anywhere;
   transform: none;
 }
-.tk-text {
-  color: var(--cv-charcoal);
-  font-size: 1.1875rem;
-  line-height: 1.6;
-  text-wrap: pretty;
+.hcp h1[data-size="medium"] {
+  font-size: clamp(2rem, min(4.3vw, 7.4vh), 5rem);
 }
-.tk-text strong {
-  color: var(--cv-burgundy);
-  font-weight: 700;
+.hcp h1[data-size="small"] {
+  font-size: clamp(1.5rem, min(3vw, 5vh), 3.5rem);
 }
+.hcp .tk-hello h1 {
+  font-size: clamp(3.25rem, min(8.6vw, 15vh), 10rem);
+  line-height: 0.9;
+}
+.tk-asked {
+  margin-bottom: 12px;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+/* One bar for each step. */
 .tk-steps {
-  display: grid;
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
   list-style: none;
 }
 .tk-steps li {
-  position: relative;
-  padding-bottom: 10px;
+  flex: 1;
 }
-/* The line that joins the numbers. */
-.tk-steps li:not(:last-child)::before {
-  content: "";
-  position: absolute;
-  top: 36px;
-  bottom: -4px;
-  left: 16px;
-  width: 2px;
-  background: var(--cv-line);
-}
-.hcp .tk-step {
-  display: grid;
-  grid-template-columns: 34px 1fr;
-  gap: 14px;
+.hcp .tk-steps button {
+  display: flex;
   align-items: center;
   width: 100%;
-  min-height: 44px;
+  height: 44px;
   padding: 0;
   border: 0;
   background: none;
-  color: var(--cv-ink-2);
-  font-size: 1.0625rem;
+}
+.tk-steps button::before {
+  content: "";
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--po-ink);
+  opacity: 0.28;
+  transition: opacity 300ms, height 150ms;
+}
+.tk-steps [data-reached] button::before {
+  opacity: 1;
+}
+.tk-steps button:hover::before {
+  height: 10px;
+}
+.tk-text {
+  font-size: clamp(1.125rem, 1.45vw, 1.5rem);
+  font-weight: 500;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.tk-text strong {
+  font-weight: 700;
+}
+.tk-poster[data-urgent="true"] .tk-text {
+  padding: 20px 24px;
+  border-radius: 20px;
+  background: #a3141c;
+  color: #fff;
+  font-size: clamp(1.25rem, 1.8vw, 1.75rem);
   font-weight: 600;
-  line-height: 1.3;
-  text-align: left;
 }
-.tk-step span {
-  display: grid;
-  place-content: center;
-  height: 34px;
-  border: 2px solid var(--cv-line-strong);
-  border-radius: 50%;
+.tk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 20px;
+  transition: opacity 250ms;
+}
+/* They wait until she has finished, but keep their place so nothing jumps. */
+.tk-actions[inert] {
+  opacity: 0;
+}
+.hcp .tk-actions :is(button, .ha-source) {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 0 26px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 28px;
+  background: rgb(255 255 255 / 60%);
+  color: var(--po-ink);
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+.hcp .tk-actions :is(button, .ha-source):hover {
   background: #fff;
-  font-size: 0.9375rem;
 }
-.hcp .tk-step:hover {
-  color: var(--cv-burgundy);
-}
-[data-state="said"] .tk-step span {
-  border-color: var(--cv-burgundy);
-  color: var(--cv-burgundy);
-}
-.hcp [data-state="open"] .tk-step {
-  color: var(--cv-charcoal);
-  font-size: 1.375rem;
-}
-[data-state="open"] .tk-step span {
-  border-color: var(--cv-burgundy);
-  background: var(--cv-burgundy);
+.hcp .tk-actions :is([data-main], .ha-source) {
+  background: var(--po-ink);
   color: #fff;
 }
-.tk-steps .tk-text {
-  padding: 2px 0 8px 48px;
-}
-.hcp .tk-actions button {
-  position: relative;
-  overflow: hidden;
+.hcp .tk-actions :is([data-main], .ha-source):hover {
+  background: #3d2f33;
 }
 /* Fills while the step can be read. */
 .tk-rest {
@@ -361,16 +279,8 @@
     transform: scaleX(0);
   }
 }
-.tk-bubble[data-urgent="true"] {
-  outline: 3px solid #b3261e;
-}
-.tk-bubble[data-urgent="true"] .tk-text {
-  color: #8c1d18;
-  font-weight: 600;
-}
 .tk-small {
   margin-top: 14px;
-  color: var(--cv-ink-3);
   font-size: 0.875rem;
   line-height: 1.5;
 }
@@ -378,58 +288,13 @@
   text-decoration: underline;
   text-underline-offset: 2px;
 }
-.tk-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  margin-top: 18px;
-  transition: opacity 250ms;
-}
-/* They wait until he has finished, but keep their place so nothing jumps. */
-.tk-actions[inert] {
-  opacity: 0;
-}
-.hcp :is(.tk-actions, .tk-ideas) button {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 8px 18px;
-  border: 1px solid var(--cv-line-strong);
-  border-radius: 22px;
-  background: #fff;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  text-align: left;
-}
-.hcp :is(.tk-actions, .tk-ideas) button:hover {
-  border-color: var(--cv-burgundy);
-  background: var(--cv-burgundy-tint);
-}
-.hcp .tk-actions button[data-main] {
-  border-color: var(--cv-burgundy);
-  background: var(--cv-burgundy);
-  color: #fff;
-}
-.hcp .tk-actions button[data-main]:hover {
-  background: var(--cv-burgundy-strong);
-}
-.tk-ideas {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 22px;
-  list-style: none;
-}
 .tk-more {
-  margin-top: 14px;
+  margin-top: 8px;
 }
 .tk-more summary {
   width: fit-content;
   min-height: 32px;
   padding: 5px 0;
-  color: var(--cv-burgundy);
   font-size: 0.9375rem;
   font-weight: 600;
   cursor: pointer;
@@ -437,109 +302,246 @@
 .tk-quote {
   margin-top: 10px;
   padding-top: 14px;
-  border-top: 1px solid var(--cv-line);
+  border-top: 2px solid var(--po-ink);
   font-size: 0.9375rem;
 }
 .tk-quote > * + * {
   margin-top: 6px;
 }
-/* The blood may pass behind it, so it stands on its own white. */
 .tk-earlier {
-  align-self: flex-start;
-  max-width: 100%;
-  margin-left: 14px;
-  padding: 4px 16px;
-  border-radius: 20px;
-  background: #fff;
-}
-.tk-earlier[open] {
-  padding-bottom: 14px;
+  grid-row: 3;
+  grid-column: 1 / -1;
+  margin-top: 0;
 }
 .tk-earlier h2 {
   max-width: none;
   margin: 14px 0 4px;
-  font: 600 0.9375rem/1.4 var(--cv-font-body), sans-serif;
+  color: inherit;
+  font: 600 0.9375rem/1.4 var(--po-display);
   letter-spacing: normal;
   transform: none;
 }
 .tk-earlier p {
-  color: var(--cv-ink-2);
+  max-width: 46rem;
   font-size: 0.9375rem;
 }
 .tk-thinking {
-  color: var(--cv-ink-2);
-  font-size: 1.1875rem;
+  display: flex;
+  gap: 8px;
+  margin-top: 30px;
 }
 .tk-thinking i {
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  margin-left: 5px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
-  background: var(--cv-burgundy);
+  background: var(--po-ink);
 }
+
+/* The questions to start with. */
+.tk-ideas {
+  grid-row: 3;
+  grid-column: 1 / -1;
+  margin-top: 18px;
+  list-style: none;
+}
+.hcp .tk-ideas button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-height: clamp(50px, 7.2vh, 72px);
+  padding: 8px 4px;
+  border: 0;
+  border-top: 2px solid var(--po-ink);
+  background: none;
+  font-size: clamp(1.0625rem, 1.7vw, 1.625rem);
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: left;
+  transition: padding 200ms;
+}
+.hcp .tk-ideas button:hover {
+  padding-left: 18px;
+}
+.tk-ideas svg {
+  flex: none;
+}
+
+/* ─── The heart ─── */
+.hs {
+  position: relative;
+  grid-row: 2;
+  grid-column: 2;
+  min-height: 260px;
+}
+.hs-still,
+.hs-stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: calc(100% - 44px);
+  transition: opacity 500ms;
+}
+.hs-still {
+  object-fit: contain;
+}
+.hs[data-state="ready"] .hs-still,
+.hs-stage {
+  opacity: 0;
+}
+.hs[data-state="ready"] .hs-stage {
+  opacity: 1;
+}
+/* A close look reaches past the edge: it fades out there instead of being cut. */
+.hs-stage {
+  mask-image: linear-gradient(#000 88%, transparent), linear-gradient(90deg, transparent, #000 8% 92%, transparent);
+  mask-composite: intersect;
+}
+.hs-stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.hs-mark,
+.hs-hover {
+  position: absolute;
+  z-index: 1;
+  padding: 4px 12px;
+  border-radius: 14px;
+  background: #fff;
+  color: var(--po-ink);
+  font: 600 0.875rem/1.6 var(--po-display);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.hs-mark {
+  transform: translate(-50%, 14px);
+}
+.hs-mark[data-block="true"] {
+  background: var(--po-ink);
+  color: #fff;
+  transform: translate(-50%, 24px);
+}
+.hs-block {
+  position: absolute;
+  z-index: 1;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border: 4px solid var(--po-ink);
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px #fff, inset 0 0 0 2px #fff;
+  pointer-events: none;
+}
+.hs-hover {
+  top: 0;
+  left: 0;
+}
+.hs-foot {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  min-height: 40px;
+}
+.hs-note {
+  font-size: 0.875rem;
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
+}
+.hcp .hs-ask {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--po-ink);
+  color: #fff;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.hcp .hs-close {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 3;
+  display: grid;
+  place-content: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 60%);
+}
+.hcp .hs-close:hover {
+  background: #fff;
+}
+
+/* ─── The question box ─── */
 .tk form {
   display: flex;
   flex: none;
-  margin-left: 22px;
+  margin-top: 12px;
   padding: 6px;
-  border: 1px solid var(--cv-line-strong);
-  border-radius: 32px;
+  border-radius: 34px;
   background: #fff;
 }
+.hcp[data-ground="white"] .tk form {
+  box-shadow: inset 0 0 0 2px var(--po-ink);
+}
 .tk form:focus-within {
-  border-color: var(--cv-burgundy);
-  box-shadow: 0 0 0 3px rgb(133 43 67 / 18%);
+  outline: 3px solid var(--po-ink);
+  outline-offset: 2px;
 }
 .tk input {
   flex: 1;
   min-width: 0;
-  height: 48px;
-  padding: 0 18px;
+  height: 50px;
+  padding: 0 20px;
   border: 0;
   background: none;
   color: inherit;
   font: inherit;
-  font-size: 1.0625rem;
+  font-size: 1.125rem;
 }
 .hcp .tk input:focus-visible {
   outline: none; /* the whole box is outlined */
 }
 .tk input::placeholder {
-  color: var(--cv-ink-3);
+  color: #675b5e;
   opacity: 1;
 }
 .hcp .tk form button {
   display: grid;
   flex: none;
   place-content: center;
-  width: 48px;
+  width: 50px;
   border: 0;
   border-radius: 50%;
-  background: var(--cv-burgundy);
+  background: var(--po-ink);
   color: #fff;
 }
 .hcp .tk form .tk-mic {
   margin-right: 6px;
-  border-radius: 50%;
   background: none;
-  color: var(--cv-burgundy);
+  color: var(--po-ink);
 }
 .hcp .tk form .tk-mic:hover {
-  background: var(--cv-burgundy-tint);
+  background: rgb(27 20 22 / 8%);
 }
 .hcp .tk form .tk-mic[data-ear="listening"] {
   background: #b3261e;
   color: #fff;
 }
-
 .hcp .tk form button:disabled {
   opacity: 0.45;
 }
 .tk-note {
-  margin: 10px 0 0 22px;
-  color: var(--cv-ink-2);
+  margin-top: 8px;
   font-size: 0.8125rem;
+  font-weight: 500;
   text-align: center;
 }
 
@@ -547,7 +549,9 @@
   .tk-text > * {
     animation: cv-fade 220ms both;
   }
-  .tk-bubble,
+  .hcp h1 {
+    animation: tk-rise 420ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  }
   .hcp-tickle {
     animation: cv-fade 300ms both;
   }
@@ -562,6 +566,17 @@
   }
   .tk-thinking i:nth-of-type(3) {
     animation-delay: 0.3s;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cv-app:has(.hcp) {
+    transition: none;
+  }
+}
+@keyframes tk-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
   }
 }
 @keyframes tk-listen {
@@ -579,95 +594,95 @@
     transform: none;
   }
   30% {
-    transform: translateY(-6px);
+    transform: translateY(-7px);
   }
 }
 
-/* ─── Narrow: he stands above his words ─── */
+/* ─── Narrow: Maya stands above her words, and the heart between the title and the text ─── */
 @media (max-width: 860px) {
   .hcp {
-    grid-template: minmax(200px, 38%) minmax(0, 1fr) / minmax(0, 1fr);
-    background: radial-gradient(90% 46% at 50% 20%, #fff 0%, #fbeeec 60%, var(--cv-ivory) 100%);
+    grid-template: 18% minmax(0, 1fr) / minmax(0, 1fr);
   }
-  .tk {
-    padding: 0 14px 8px;
-  }
-  .tk-scroll {
-    padding: 14px 4px 12px;
-  }
-  .tk-scroll > :first-child {
-    margin-top: 0;
-  }
-  .tk-bubble {
-    padding: 18px 20px;
-    border-radius: 22px;
-  }
-  .tk-bubble::before {
-    top: -12px;
-    left: 50%;
-    border-width: 0 11px 13px;
-    border-color: transparent transparent #fff;
-    transform: translateX(-50%);
-  }
-  .tk-text,
-  .tk-thinking {
-    font-size: 1.0625rem;
-  }
-  /* The steps to press are a row of numbers above the one that is open. */
-  .tk-steps {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 10px;
-  }
-  .tk-steps li {
-    padding-bottom: 0;
-  }
-  .tk-steps li::before {
+  .hcp-wide {
     display: none;
   }
-  .tk-steps li[data-state="open"] {
-    order: 1;
-    flex-basis: 100%;
+  .tk {
+    padding: 0 16px 8px;
   }
-  .tk-steps li:not([data-state="open"]) b {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
+  .tk-scroll,
+  .tk-scroll[data-heart] {
+    grid-template: auto auto auto auto / minmax(0, 1fr);
+    gap: 10px;
+    align-content: start;
   }
-  .hcp .tk-steps li:not([data-state="open"]) .tk-step {
-    display: grid;
-    grid-template-columns: 34px;
-    justify-content: center;
-    width: 44px;
+  .tk-poster {
+    grid-row: 1 / 4;
   }
-  .tk-steps .tk-text {
-    padding: 2px 0 4px;
+  .tk-poster .tk-body {
+    grid-row: 3;
+    grid-column: 1;
   }
-  .tk form,
-  .tk-note {
-    margin-left: 0;
+  .tk-steps {
+    margin-bottom: 0;
   }
-  .tk-ideas {
-    gap: 8px;
-    margin-top: 14px;
-  }
-  .tk-earlier {
-    margin-left: 0;
+  .tk-asked {
+    margin-bottom: 6px;
+    font-size: 0.9375rem;
   }
   .hs {
-    top: 8px;
+    grid-column: 1;
+    height: clamp(150px, 23dvh, 240px);
+    min-height: 0;
   }
-  .hs-still,
-  .hs-stage {
-    height: calc(100% - 44px);
+  .hs-note {
+    font-size: 0.8125rem;
+    text-wrap: wrap;
   }
-  .hs-foot {
-    bottom: 6px;
+  .tk-actions {
+    margin-top: 14px;
   }
-  .hs-close {
-    top: 0;
-    right: 8px;
+  .hcp .tk-actions :is(button, .ha-source) {
+    min-height: 48px;
+  }
+  :is(.tk-ideas, .tk-earlier) {
+    grid-row: 4;
+    grid-column: 1;
+  }
+}
+
+/* ─── A short laptop screen: the text and its buttons still fit without scrolling ─── */
+@media (min-width: 861px) and (max-height: 760px) {
+  .tk-scroll {
+    row-gap: 8px;
+  }
+  .tk-steps {
+    margin-bottom: 0;
+  }
+  .tk-asked {
+    margin-bottom: 6px;
+  }
+  .tk-body {
+    padding-bottom: 4px;
+  }
+  .tk-text {
+    font-size: 1.125rem;
+    line-height: 1.4;
+  }
+  .tk-actions {
+    margin-top: 12px;
+  }
+  .hcp .tk-actions :is(button, .ha-source) {
+    min-height: 46px;
+  }
+  .tk-small {
+    margin-top: 8px;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+  .tk-more {
+    margin-top: 2px;
+  }
+  .hs {
+    min-height: 220px;
   }
 }

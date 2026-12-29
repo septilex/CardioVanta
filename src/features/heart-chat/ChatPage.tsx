@@ -1,18 +1,18 @@
 "use client";
 
-import { ArrowRight, Volume2, VolumeX } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { heartStage } from "../../lib/heartStage";
 import { libraryStatus } from "../../lib/library";
-import { getServerVoice, getVoice, goOn, hold, hush, say, setLoud, subscribeVoice } from "../../lib/voice";
-import { Bloodstream } from "./Bloodstream";
+import { getServerVoice, getVoice, goOn, hold, hush, say, subscribeVoice } from "../../lib/voice";
 import type { Act, Buddy } from "./character/buddy";
 import type { Step } from "./engine/explain";
 import { sceneOf, type View } from "./engine/scene";
 import { getChat, isRecorded, subscribeChat, type Message } from "./store";
-import { Talk, opening } from "./Talk";
+import { Talk } from "./Talk";
+import { opening } from "./Chat";
 import "./chat.css";
 import "./chat-page.css";
 
@@ -27,6 +27,8 @@ const READ_MS = 210;
 const LEAST_REST_MS = 2500;
 /** A breath between two steps when he is heard: they were listened to, not read. */
 const BREATH_MS = 900;
+/** The page changes colour with every step, so each one is a poster of its own (chat-page.css). */
+const GROUNDS = ["blue", "yellow", "green", "pink", "yellow"] as const;
 const isReduced = () => !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 /** What the heart shows at a step. A step that is not about a place keeps the view before it. */
@@ -160,7 +162,6 @@ export function ChatPage() {
   }, [next, steps, rest, showStep]);
 
   const showing = !!heart;
-  useEffect(() => buddy.current?.aside(showing), [showing, here]);
   useEffect(() => {
     const him = buddy.current;
     if (!him) return;
@@ -179,22 +180,18 @@ export function ChatPage() {
 
   const onSpoken = useCallback(() => setSpokenAt(getChat().messages.length), []);
   const putAway = useCallback(() => setHeart(null), []);
+  const ground = !last || busy ? "yellow" : last.urgent ? "white" : GROUNDS[steps ? at % GROUNDS.length : 0];
   return (
-    <main className="hcp hc-scope">
-      <Bloodstream heart={showing} busy={busy} />
-      <div className="hcp-stage" data-heart={showing}>
-        {heart && <HeartScene view={heart} beating={beating} onReady={setReady} onView={setHeart} onClose={putAway} />}
-        <div className="hcp-him" ref={place} role="img" aria-label="The Heart Assistant, a small heart in a doctor's coat">
+    <main className="hcp hc-scope" data-ground={ground}>
+      <div className="hcp-stage">
+        <div className="hcp-him" ref={place} role="img" aria-label="Maya, a small heart in a doctor's coat">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {here === "flat" && <img src="/heart-assistant/hero-320.webp" alt="" width={302} height={320} />}
         </div>
-        <button type="button" className="hcp-loud" onClick={() => setLoud(!loud)}>
-          {loud ? <Volume2 aria-hidden="true" size={18} /> : <VolumeX aria-hidden="true" size={18} />}
-          {loud ? "Voice on" : "Voice off"}
-        </button>
         {tickle?.text && !last?.urgent && <p className="hcp-tickle">{tickle.text}</p>}
       </div>
       <Talk
+        heart={heart && <HeartScene view={heart} beating={beating} onReady={setReady} onView={setHeart} onClose={putAway} />}
         spoken={spoken}
         hears={hears}
         seconds={heard === "playing" || heard === "paused" || heard === "done" ? voice.seconds : 0}

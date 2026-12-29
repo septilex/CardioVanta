@@ -1,7 +1,7 @@
 import { hubInputs } from "../../../content/knowledge/hub";
-import type { FieldId, PageKind } from "../bus";
+import type { FieldId } from "../bus";
 import type { Visit } from "../engine/state";
-import { READING_YOUR_RESULT, ROUTES, firstTopic, nextTopic, topicTitle } from "./routes";
+import { READING_YOUR_RESULT, ROUTES, firstTopic, nextTopic } from "./routes";
 
 export interface Suggestion {
   title: string;
@@ -51,20 +51,3 @@ export const suggestionsFor = (visit: Visit, routes: readonly string[] = ROUTES)
   candidates(visit)
     .filter((card): card is Suggestion => !!card && routes.includes(card.href.split("#")[0]))
     .slice(0, 3);
-
-const PLACE: Record<PageKind, string> = {
-  home: "You're on the home page",
-  assessment: "You're in the Assessment",
-  results: "You're at the model's estimate",
-  "knowledge-hub": "You're in the Knowledge Centre",
-  "knowledge-topic": "You're in the Knowledge Centre",
-  explorer: "You're in the Heart Explorer",
-  case: "You're in Case Studio",
-  chat: "You're in the full chat",
-  other: "You're reading about CardioVanta",
-};
-
-export function placeOf(visit: Visit): string {
-  const title = visit.slug && topicTitle(visit.slug);
-  return title ? `You're reading “${title}”` : PLACE[visit.page];
-}

@@ -25,7 +25,7 @@ const ALL_RULES: readonly Rule[] = [
     perVisit: 1,
     needs: ["/assessment", "/explorer", "/knowledge"],
     ready: (visit, now) => now - visit.enteredAt >= 2 * SECOND,
-    say: () => ({ text: "Hi, I'm your Heart Assistant. Want a quick look around?", action: { label: "Show me", opensPanel: true }, close: "Not now" }),
+    say: () => ({ text: "Hi, I'm Maya. Want to know something about the heart?", action: { label: "Ask me", opensPanel: true }, close: "Not now" }),
   },
   {
     id: "home-start",

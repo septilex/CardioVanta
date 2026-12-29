@@ -1,4 +1,4 @@
-"""His voice, and his ears. Both run on this computer only: no sound is sent anywhere, and none that is heard is saved.
+"""Maya's voice and ears. Both run on this computer only: no sound is sent anywhere, and none that is heard is saved.
 
     .venv-ecg/Scripts/python -I scripts/library/speak.py --sample out.mp3 [voice]     # one sentence, to choose a voice
     .venv-ecg/Scripts/python -I scripts/library/speak.py --record                     # the lessons, into public/heart-assistant/voice
@@ -21,8 +21,8 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 MODELS = ROOT / "data" / "library" / "voice"
 LESSONS, LINES, RECORDED = ROOT / "src/content/lessons.json", ROOT / "src/content/assistant-lines.json", ROOT / "public/heart-assistant/voice"
-VOICES = ("am_michael", "am_fenrir", "am_puck")
-CHOSEN = "am_michael"
+VOICES = ("af_heart", "am_michael", "am_fenrir", "am_puck")
+CHOSEN = "af_heart"
 RATE, HEARD_RATE, BITS = 24000, 16000, 40000
 LONGEST_HEARD = 20  # seconds
 # What the ears should expect to hear: names Whisper would otherwise take for everyday words.
@@ -100,7 +100,7 @@ class Voice:
         import onnxruntime
         from kokoro_onnx import Kokoro
         voices = MODELS / "kokoro" / "voices.npz"
-        if not voices.exists():
+        if not voices.exists() or set(np.load(voices).files) != set(VOICES):
             np.savez(voices, **{v: np.fromfile(MODELS / "kokoro" / f"{v}.bin", np.float32).reshape(-1, 1, 256) for v in VOICES})
         model = MODELS / "kokoro" / "model-32.onnx"
         if not model.exists():
@@ -181,7 +181,7 @@ if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     if "--sample" in sys.argv:
         out, *voice = sys.argv[sys.argv.index("--sample") + 1:]
-        Path(out).write_bytes(mp3(Voice().say("Hi! I'm your heart assistant. A heart attack starts in an artery. Plaque can break open, and a blood clot blocks the way, so the muscle loses its oxygen.", *(voice or [CHOSEN]))))
+        Path(out).write_bytes(mp3(Voice().say("Hi! I'm Maya. A heart attack starts in an artery. Plaque can break open, and a blood clot blocks the way, so the muscle loses its oxygen.", *(voice or [CHOSEN]))))
     elif "--record" in sys.argv:
         RECORDED.mkdir(parents=True, exist_ok=True)
         wanted = texts()

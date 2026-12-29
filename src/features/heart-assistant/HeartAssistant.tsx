@@ -1,10 +1,10 @@
 "use client";
 
-import { ArrowRight, ExternalLink, Heart, X } from "lucide-react";
+import { ArrowRight, Ellipsis, ExternalLink, Heart, X } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { NAV_LATERAL } from "../../lib/motion";
-import { placeOf, suggestionsFor } from "./content/suggestions";
+import { suggestionsFor } from "./content/suggestions";
 import { nextBubble } from "./engine/next";
 import type { Bubble as BubbleContent } from "./engine/state";
 import { dispatch, getSnapshot, useAssistant } from "./store";
@@ -109,6 +109,7 @@ function Panel({ onClosed }: { onClosed(): void }) {
   const titleId = useId();
   const visit = useAssistant((s) => s.visit);
   const quiet = useAssistant((s) => s.mode === "quiet");
+  const next = suggestionsFor(visit)[0];
 
   useEffect(() => {
     const dialog = ref.current;
@@ -142,42 +143,38 @@ function Panel({ onClosed }: { onClosed(): void }) {
     >
       <div className="ha-panel-body hc-scope">
         <header>
-          <h2 id={titleId}>Heart Assistant</h2>
-          <p>{placeOf(visit)}</p>
-          <button type="button" className="ha-x" onClick={closePanel} aria-label="Close the Heart Assistant">
+          <span className="ha-face" aria-hidden="true" />
+          <div>
+            <h2 id={titleId}>Maya</h2>
+            <p>Heart guide, not a doctor</p>
+          </div>
+          <details className="ha-menu" onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && e.currentTarget.removeAttribute("open")}>
+            <summary aria-label="More options" title="More options">
+              <Ellipsis aria-hidden="true" size={20} />
+            </summary>
+            <div tabIndex={-1}>
+              <Destination href="/chat" className="ha-row" onFollow={closePanel}>
+                Open the full chat
+              </Destination>
+              <button type="button" role="switch" aria-checked={quiet} className="ha-row" onClick={() => dispatch({ type: "mode", mode: quiet ? "full" : "quiet" })}>
+                Stop pop-up tips
+                <span className="ha-switch" aria-hidden="true" />
+              </button>
+              <button type="button" className="ha-row" onClick={() => dispatch({ type: "mode", mode: "hidden" })}>
+                Hide Maya
+              </button>
+              <p className="ha-note">Maya can&apos;t see your Assessment answers. In Case Studio, Maya can read and change the open case.</p>
+            </div>
+          </details>
+          <button type="button" className="ha-x" onClick={closePanel} aria-label="Close Maya">
             <X aria-hidden="true" size={18} />
           </button>
         </header>
-        <Chat onCase={visit.page === "case"} link={(href, label) => <Destination href={href} className="ha-source" onFollow={closePanel}>{label}</Destination>} />
-        <p className="ha-full">
-          <Destination href="/chat" className="ha-source" onFollow={closePanel}>
-            Open the full chat
-          </Destination>
-        </p>
-        <h3>Suggested next steps</h3>
-        <ul className="ha-cards">
-          {suggestionsFor(visit).map((card) => (
-            <li key={card.href}>
-              <Destination href={card.href} className="ha-card" onFollow={closePanel}>
-                <span>
-                  <strong>{card.title}</strong>
-                  <span>{card.text}</span>
-                </span>
-              </Destination>
-            </li>
-          ))}
-        </ul>
-        <div className="ha-settings">
-          <button type="button" role="switch" aria-checked={quiet} onClick={() => dispatch({ type: "mode", mode: quiet ? "full" : "quiet" })}>
-            Quiet mode (no suggestions)
-            <span className="ha-switch" aria-hidden="true" />
-          </button>
-          <button type="button" role="switch" aria-checked={false} onClick={() => dispatch({ type: "mode", mode: "hidden" })}>
-            Hide assistant
-            <span className="ha-switch" aria-hidden="true" />
-          </button>
-        </div>
-        <p className="ha-note">A study guide, not medical advice. It can&apos;t see your Assessment answers. In Case Studio it can read and change the open case.</p>
+        <Chat
+          onCase={visit.page === "case"}
+          link={(href, label) => <Destination href={href} className="ha-source" onFollow={closePanel}>{label}</Destination>}
+          next={next && <Destination href={next.href} className="ha-source" onFollow={closePanel}>{next.title}</Destination>}
+        />
       </div>
     </dialog>
   );
@@ -201,14 +198,14 @@ export default function HeartAssistant() {
   if (onChat) return null;
   const mood = bubble ? (bubble.rule === "greeting" ? "greeting" : "attentive") : "idle";
   return (
-    <aside className="ha" data-dock={onExplorer ? "explorer" : "right"} data-mode={mode} aria-label="Heart Assistant">
+    <aside className="ha" data-dock={onExplorer ? "explorer" : "right"} data-mode={mode} aria-label="Maya">
       <div aria-live="polite">{bubble && <Bubble key={bubble.rule} bubble={bubble} />}</div>
       {mode === "hidden" ? (
-        <button ref={mascot} type="button" className="ha-tab" aria-label="Show assistant" title="Show assistant" onClick={showAgain}>
+        <button ref={mascot} type="button" className="ha-tab" aria-label="Show Maya" title="Show Maya" onClick={showAgain}>
           <Heart aria-hidden="true" size={16} fill="currentColor" />
         </button>
       ) : (
-        <button ref={mascot} type="button" className="ha-mascot" data-mood={mood} aria-haspopup="dialog" aria-expanded={panelOpen} aria-label="Heart Assistant: ask a question or see suggestions" onClick={openPanel}>
+        <button ref={mascot} type="button" className="ha-mascot" data-mood={mood} aria-haspopup="dialog" aria-expanded={panelOpen} aria-label="Ask Maya a question" onClick={openPanel}>
           <span className="ha-figure">
             <picture>
               <source type="image/webp" srcSet="/heart-assistant/hero-160.webp 1x, /heart-assistant/hero-320.webp 2x" />

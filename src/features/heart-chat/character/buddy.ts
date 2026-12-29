@@ -44,8 +44,6 @@ export type Act = "idle" | "think" | "explain" | "point" | "sleep" | "greet" | "
 export interface Buddy {
   /** What he does now. Greet, approve, shrug and poke are done once; then he goes back to what he was doing. */
   act(next: Act): void;
-  /** Walks to the side to make room for the heart, or back to the middle. */
-  aside(on: boolean): void;
   talk(on: boolean): void;
   dispose(): void;
 }
@@ -420,7 +418,7 @@ export function createBuddy(box: HTMLElement, { reduced = false, onPoke = () => 
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     // The whole body and a jump fit, however narrow the box is.
-    const tall = Math.max(4.9, 3.5 / camera.aspect);
+    const tall = Math.max(4.9, 4.1 / camera.aspect);
     const far = tall / 2 / Math.tan((camera.fov * Math.PI) / 360);
     camera.position.set(0, 2.45, far);
     camera.lookAt(0, 2.05, 0);
@@ -435,7 +433,6 @@ export function createBuddy(box: HTMLElement, { reduced = false, onPoke = () => 
   let once: Act | null = null;
   let since = 0; // when the present action began
   let talking = false;
-  let away = false;
   let rested = 0; // seconds with nothing to do
   let clock = 0;
   let last = 0;
@@ -446,7 +443,7 @@ export function createBuddy(box: HTMLElement, { reduced = false, onPoke = () => 
   const look = new Vector2();
   const eyes = new Vector2();
   const now: Pose = { ...STAND, a: { ...REST }, b: { ...REST } };
-  const spot = { x: reduced ? 0 : -wide / 2 - 1.6, size: 1, yaw: 0 };
+  const spot = { x: reduced ? 0 : -wide / 2 - 1.6, yaw: 0 };
   const start = (act: Act) => {
     since = clock;
     rested = 0;
@@ -467,17 +464,15 @@ export function createBuddy(box: HTMLElement, { reduced = false, onPoke = () => 
     if (rested > SLEEP_AFTER && base === "idle") base = start("sleep");
 
     // Where he stands: he walks there on his feet.
-    const goal = { x: away ? -wide / 2 + Math.min(0.95, wide * 0.19) : 0, size: away ? 0.56 : 1 };
-    const left = goal.x - spot.x;
+    const left = -spot.x;
     const walking = !reduced && Math.abs(left) > 0.04;
     if (walking) {
       const step = Math.sign(left) * Math.min(Math.abs(left), WALK_SPEED * dt * Math.min(1, 0.35 + Math.abs(left)));
       spot.x += step;
       stride += dt * 9.5;
       since = clock; // the action itself starts when he has arrived
-    } else spot.x = goal.x;
+    } else spot.x = 0;
     const ease = (speed: number) => 1 - Math.exp(-dt * speed);
-    spot.size += (goal.size - spot.size) * (reduced ? 1 : ease(3));
     spot.yaw += ((walking ? Math.sign(left) * 1.05 : 0) - spot.yaw) * ease(9);
     if (!drag) spin += (Math.round(spin / (Math.PI * 2)) * Math.PI * 2 - spin) * ease(5);
 
@@ -495,7 +490,6 @@ export function createBuddy(box: HTMLElement, { reduced = false, onPoke = () => 
 
     const seeing = act === "sleep" || walking ? 0 : 1;
     body.root.position.x = spot.x;
-    body.root.scale.setScalar(spot.size);
     body.root.rotation.y = spot.yaw + spin;
     body.hips.position.y = now.up;
     body.torso.rotation.set(now.lean + eyes.y * 0.1 * seeing, now.yaw + eyes.x * 0.38 * seeing, now.roll);
@@ -514,7 +508,7 @@ export function createBuddy(box: HTMLElement, { reduced = false, onPoke = () => 
     body.tablet.visible = now.tablet > 0.05;
     body.tablet.scale.setScalar(Math.max(0.05, now.tablet));
     shadow.position.x = spot.x;
-    shadow.scale.setScalar(spot.size * (1 - now.up * 0.5));
+    shadow.scale.setScalar(1 - now.up * 0.5);
 
     drawFace(body.face.c, walking ? "happy" : FACE[act], reduced ? 1 : clock, eyes.x * seeing, eyes.y * seeing, talking);
     body.face.texture.needsUpdate = true;
@@ -572,9 +566,6 @@ export function createBuddy(box: HTMLElement, { reduced = false, onPoke = () => 
         base = start(next);
         once = null;
       }
-    },
-    aside(on) {
-      away = on;
     },
     talk(on) {
       talking = on;

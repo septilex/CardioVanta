@@ -19,7 +19,7 @@ const load = (file: string, base = feature) => import(new URL(file, base).href);
 
 const { RULES, DROPPED } = (await load("engine/rules.ts")) as typeof import("../src/features/heart-assistant/engine/rules");
 const { newVisit } = (await load("engine/state.ts")) as typeof import("../src/features/heart-assistant/engine/state");
-const { suggestionsFor, placeOf } = (await load("content/suggestions.ts")) as typeof import("../src/features/heart-assistant/content/suggestions");
+const { suggestionsFor } = (await load("content/suggestions.ts")) as typeof import("../src/features/heart-assistant/content/suggestions");
 const { hubInputs } = (await load("content/knowledge/hub.ts", src)) as typeof import("../src/content/knowledge/hub");
 const { TOPICS } = (await load("content/knowledge/index.ts", src)) as typeof import("../src/content/knowledge");
 const manifest = JSON.parse(readFileSync(new URL("../src/content/anatomy/heart-anatomy-v3.json", import.meta.url), "utf8")) as { structures: { id: string }[] };
@@ -63,7 +63,6 @@ const visits: Visit[] = [
 ];
 
 for (const v of visits) {
-  checkCopy("panel heading", placeOf(v));
   const cards = suggestionsFor(v);
   if (cards.length === 0 || cards.length > 3) problems.push(`${v.page}: ${cards.length} suggestions, 1 to 3 expected`);
   for (const card of cards) {

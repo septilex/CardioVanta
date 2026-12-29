@@ -36,8 +36,8 @@ import { CASES } from '../src/content/cases';
 import { BEFORE_FIELDS, getCase, openCase, setView } from '../src/lib/caseRecord';
 import { heartStage } from '../src/lib/heartStage';
 import { FEATURE_ORDER } from '../src/types/generated-features';
-import { Chat } from '../src/features/heart-chat/Chat';
-import { Talk, opening } from '../src/features/heart-chat/Talk';
+import { Chat, opening } from '../src/features/heart-chat/Chat';
+import { Talk } from '../src/features/heart-chat/Talk';
 import { ask, forget, getChat } from '../src/features/heart-chat/store';
 
 const pushes = (ids: readonly string[]) => Object.fromEntries(ids.map((id) => [id, 0.1]));
@@ -163,7 +163,7 @@ describe('with the full library on this computer', () => {
     mockLibrary.mockResolvedValue({ found: [{ ...page, text: 'Call 911.' }], written: null });
     render(<Chat link={(href, label) => <a href={href}>{label}</a>} />);
     await say('what is a heart attack');
-    expect(screen.getByText(/call your local emergency number/)).toBeInTheDocument();
+    expect(screen.getByText(/Call your local emergency number/)).toBeInTheDocument();
   });
   test('a written answer says so, names the sources it came from and keeps the passages to read', async () => {
     mockLibrary.mockResolvedValue({ found: [page, paper], written: { text: 'The blood flow is blocked.', from: [0] } });
@@ -189,6 +189,27 @@ describe('with the full library on this computer', () => {
     const reply = await say('what does a heart attack cost');
     expect([reply.text, reply.written, reply.more!.length]).toEqual([expect.stringMatching(/^I don't have a source that answers that/), undefined, 1]);
   });
+  test('"tell me more" with nothing left says so instead of sounding lost', async () => {
+    mockLibrary.mockResolvedValue({ asked: 'What is angina?', found: [page], written: { text: 'Angina is chest pain.', from: [0] } });
+    await say('what is angina');
+    mockLibrary.mockResolvedValue({ asked: 'more', found: [page], written: { unknown: true } });
+    expect((await say('Tell me more')).text).toMatch(/all I can tell you from my sources/);
+  });
+  test('Maya can be called by name', async () => {
+    mockLibrary.mockResolvedValue({ found: [page], written: null });
+    await say('Maya, what is angina?');
+    expect(mockLibrary).toHaveBeenLastCalledWith('what is angina?', undefined);
+    expect((await say('Maya, I have chest pain right now')).urgent).toBe(true);
+  });
+  test('a long answer starts short, and the rest is one press away', async () => {
+    const steps = ['One', 'Two', 'Three'].map((head) => ({ head, text: `${head} is said.` }));
+    mockLibrary.mockResolvedValue({ asked: 'q', found: [page], written: { text: 'all', steps, from: [0] } });
+    render(<Chat link={(href, label) => <a href={href}>{label}</a>} />);
+    await say('what is angina');
+    expect(screen.queryByText(/Three is said/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Show the full answer' }));
+    expect(screen.getByText(/Three is said/)).toBeInTheDocument();
+  });
   test('nothing found means no answer, and no second try with a weaker search', async () => {
     mockLibrary.mockResolvedValue({ found: [], written: null });
     expect((await say('what is a reversible defect')).text).toMatch(/^I don't have a source for that/);
@@ -199,7 +220,7 @@ describe('with the full library on this computer', () => {
   });
 });
 
-test.each([['Hi, who are you?', /heart assistant/], ['hello', /heart assistant/], ['thank you!', /welcome/]])('small talk: %s', async (q, reply) => {
+test.each([['Hi, who are you?', /I'm Maya/], ['hello', /I'm Maya/], ['Hi Maya!', /I'm Maya/], ['who is Maya?', /I'm Maya/], ['thank you!', /welcome/]])('small talk: %s', async (q, reply) => {
   expect((await say(q)).text).toMatch(reply);
   expect(mockLibrary).not.toHaveBeenCalled();
 });
@@ -276,9 +297,9 @@ describe('what he points out', () => {
     expect(partAsked('What does the left ventricle do?')).toBe('left-ventricle');
     for (const q of ['What is a pacemaker?', 'What is a heart attack?', 'What is left ventricle failure?']) expect([q, partAsked(q)]).toEqual([q, null]);
   });
-  test('the moving background is explained on the chat page only', async () => {
+  test('the background is explained on the chat page only', async () => {
     heartStage.current = { ...stage, opens: true };
-    expect((await say('what is that background?')).text).toMatch(/red blood cells.*only decoration/);
+    expect((await say('what is that background?')).text).toMatch(/only a color.*decoration/);
     expect((await say('What is the background of heart disease?')).text).not.toMatch(/decoration/);
     heartStage.current = stage;
     expect((await say('what is that background?')).text).not.toMatch(/decoration/);
@@ -307,11 +328,11 @@ describe('lessons in steps', () => {
     const onStep = jest.fn();
     render(<Talk spoken onSpoken={() => {}} link={() => null} teaching={{ at: 2, playing: true, rest: null, onSaid: () => {}, onStep, onPlay: () => {} }} />);
     expect(document.querySelectorAll('.tk-steps li')).toHaveLength(5);
-    expect(document.querySelectorAll('.tk-steps .tk-text')).toHaveLength(1);
+    expect(document.querySelectorAll('.tk-text')).toHaveLength(1);
     fireEvent.click(screen.getByRole('button', { name: /Plaque builds up/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'Next step' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
     expect(onStep.mock.calls).toEqual([[1], [3]]);
-    expect(screen.getByRole('log')).toHaveTextContent(/don't wait for me.*No doctor has checked it yet/);
+    expect(screen.getByRole('log')).toHaveTextContent(/don't wait for me.*no doctor has checked this yet/);
   });
   test('the lesson the library names is used, and remembered for "tell me more"', async () => {
     mockLibrary.mockResolvedValue({ asked: 'why do hearts skip', lesson: 'arrhythmia', found: [], written: null });

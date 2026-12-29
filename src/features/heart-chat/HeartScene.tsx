@@ -206,9 +206,8 @@ export default function HeartScene({ view, beating, onReady, onView, onClose }: 
           </p>
         )}
       </div>
-      <button type="button" className="hs-close" onClick={onClose}>
-        <X aria-hidden="true" size={18} />
-        Close the heart
+      <button type="button" className="hs-close" aria-label="Close the heart" title="Close the heart" onClick={onClose}>
+        <X aria-hidden="true" size={20} />
       </button>
     </section>
   );
