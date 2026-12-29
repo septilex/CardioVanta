@@ -251,7 +251,9 @@ jobs:
 
       - name: Run Security Audit (pip, research dependencies)
         run: |
-          pip-audit -r requirements.txt
+          # Pillow 13.0.0 is the newest release and has no fix for CVE-2026-137940 (29 December 2026). Only research
+          # tools install it, never the website. Remove this exception when a fixed release exists.
+          pip-audit -r requirements.txt --ignore-vuln CVE-2026-137940
 
       - name: Assert No Quarantined Access Was Attempted
         if: always()
