@@ -63,10 +63,18 @@ the methods are written again in TypeScript. This also means no new server, no A
    the 51 lessons and their source pages.
 2. Write the question reader: it finds the thing you name and the kind of link you ask about.
 3. Maya's order becomes: safety replies, then lessons, **then the fact map**, then the library search.
+   *Changed while building:* the fact map comes after a question a lesson knows word for word, but before a lesson that is
+   only similar. Otherwise a general lesson would answer "which tests find heart failure?" without naming a test.
 4. A question it does not know goes on to the library search, or Maya says she has no source. She never makes up a link.
 5. "Happens in" links light up that part on the 3D heart. The original repo cannot do this; it is our own addition.
 
 **Why it helps most on the public site:** the small AI only runs on your laptop. The fact map also works online.
+
+**Built on 29 December 2026, waiting for the facts to be read:** 479 facts, not 200
+([list to read](library/facts-to-read.md)). The 60 questions were scored once: 53 right (35 of 42 fact questions, 10 of 10
+it should stay out of, 8 of 8 safety questions), and no wrong fact
+([result](../experiments/results/fact_questions.json)). The same assistant wrote the questions, the facts and the code, so
+this is a check and not independent proof.
 
 **What it is not:** it looks up linked facts. It is not a full chatbot, and it answers only the kinds of question it was
 built for.

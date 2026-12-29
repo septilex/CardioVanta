@@ -36,7 +36,7 @@ const topicWords = (text: string) => {
 };
 
 /** One letter wrong, missing, extra or swapped. */
-function near(a: string, b: string) {
+export function near(a: string, b: string) {
   if (Math.abs(a.length - b.length) > 1 || a[0] !== b[0]) return false;
   let i = 0;
   while (i < a.length && a[i] === b[i]) i++;

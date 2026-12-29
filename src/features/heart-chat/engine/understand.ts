@@ -33,7 +33,7 @@ const EMERGENCY = [
 ];
 const ME = /\b(i|i'?m|i've|me|my|mine|myself|my \w+'?s)\b/;
 const PERSONAL = [
-  /\b(do|have|could|might|will|would|am|if) i\b.*\b(disease|attack|cad|stroke|blocked|blockage|sick|ill|die|risk)\b/,
+  /\b(do|have|could|might|will|would|am|if) i\b.*\b(disease|attack|failure|cad|angina|stroke|clots?|aneurysm|a\.?fib|fibrillation|arrhythmia|cardiomyopathy|endocarditis|pericarditis|hypertension|blocked|blockage|sick|ill|die|risk)\b/,
   /\b(medicines?|medications?|tablets?|pills?|drugs?|dose|aspirin|statins?|beta.?blockers?|blood thinners?|treatments?|surgery|diet)\b/,
   /\b(dangerous|safe|normal|bad|serious|worry|worried|worrying|healthy|too high|too low|okay|ok|fine)\b/,
   /\b(diagnose|prescribe|treat|cure)\b/,

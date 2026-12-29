@@ -4,7 +4,7 @@ import PASSAGES from "../../content/assistant-passages.json";
 import { STRUCTURES } from "../../app/explorer/unified/content";
 import { askLibrary, type Found } from "../../lib/library";
 import { heartStage } from "../../lib/heartStage";
-import { lessonFor, lessonOf, partAsked, partExplained, seen, stepsOf, type Step } from "./engine/explain";
+import { factsFor, lessonFor, lessonOf, partAsked, partExplained, seen, stepsOf, type Step } from "./engine/explain";
 import type { Passage } from "./engine/passages";
 import { makeSearch } from "./engine/search";
 import { personalFollowUp, understand } from "./engine/understand";
@@ -24,6 +24,8 @@ export interface Message {
   steps?: Step[];
   /** The lesson (content/lessons.json) it is. */
   lesson?: string;
+  /** Put together from the fact map (content/facts.json). */
+  facts?: true;
   /** Said once beside the answer. */
   note?: string;
   /** What the text is from, when it is quoted from the full library. */
@@ -95,7 +97,7 @@ const OWN = /\b(dose|mg|take|taking|skip|my (heart attack|condition|disease|surg
 const MAY_I = /\b(can|may|should|could|must) i (still |safely |ever )?(drink|eat|have|take|smoke|exercise|run|swim|lift|drive|fly|travel|work|go|stop|start|skip|get)\b/;
 const general = (question: string) => {
   const q = question.toLowerCase();
-  return HOW_TO.test(q) && !OWN.test(q) ? lessonFor(question) : null;
+  return HOW_TO.test(q) && !OWN.test(q) ? (lessonFor(question) ?? factsFor(question)) : null;
 };
 
 async function answer(asIs: string): Promise<Omit<Message, "from">> {
@@ -121,6 +123,8 @@ async function answer(asIs: string): Promise<Omit<Message, "from">> {
   // Only the library's own answers are remembered: not an emergency, a personal question or an action.
   const last = state.messages.findLast((m) => m.asked);
   if (last && personalFollowUp(question)) return { text: PERSONAL, mood: "unsure" };
+  const facts = factsFor(question);
+  if (facts) return facts;
   const library = await askLibrary(question, last && { question: last.asked!, answer: last.text.slice(0, 600), lesson: last.lesson });
   if (library) {
     const lesson = library.lesson && lessonOf(library.lesson);

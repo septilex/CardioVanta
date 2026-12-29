@@ -58,14 +58,18 @@ function Answer({ message: m, asked, link, children, teaching, seconds, spoken, 
   const steps = teaching && m.steps && m.steps.length > 1 ? m.steps : null;
   const short = m.origin && !m.written ? (steps ? steps.map((s) => s.text).join(" ") : opening(m.text)) : m.text;
   const cut = short !== m.text;
+  // Written here from the sources, not quoted.
+  const ours = m.lesson || m.facts;
   const names911 = /\b911\b/.test(m.text);
   const reading = [...(cut ? [{ origin: m.origin!, text: m.text, sources: m.sources ?? [], href: m.href }] : []), ...(m.more ?? [])];
+  // The fact map names every page it used.
+  const shown = m.sources?.slice(0, m.facts ? undefined : ours ? 4 : 2) ?? [];
   const credit = !!m.sources?.length && (
     <>
-      {m.written ? "I wrote this with a small AI from " : m.lesson ? "Written for this website from " : m.origin ? "Quoted from " : "Source: "}
-      {m.sources.slice(0, m.lesson ? 4 : 2).map((s, n) => (
+      {m.written ? "I wrote this with a small AI from " : ours ? "Written for this website from " : m.origin ? "Quoted from " : "Source: "}
+      {shown.map((s, n) => (
         <span key={s.url}>
-          {n > 0 && (n === Math.min(m.sources!.length, m.lesson ? 4 : 2) - 1 ? " and " : ", ")}
+          {n > 0 && (n === shown.length - 1 ? " and " : ", ")}
           {/* A credit can list a whole chain of departments: the first is enough here. */}
           <a href={s.url} target="_blank" rel="noopener" title={s.title}>
             {s.title.split("; ")[0]}
@@ -96,11 +100,11 @@ function Answer({ message: m, asked, link, children, teaching, seconds, spoken, 
           </>
         )}
         {m.note && <p className="tk-small">{m.note}</p>}
-        {!m.urgent && (names911 || ((m.written || m.lesson) && URGENT.test(`${about} ${m.text}`))) && (
+        {!m.urgent && (names911 || ((m.written || ours) && URGENT.test(`${about} ${m.text}`))) && (
           <p className="tk-small">If this is happening now, don&apos;t wait for me. Call your local emergency number (911 in the US).</p>
         )}
-        {credit && !m.lesson && <p className="tk-small">{credit}</p>}
-        {credit && m.lesson && (
+        {credit && !ours && <p className="tk-small">{credit}</p>}
+        {credit && ours && (
           <details className="tk-more">
             <summary>Sources (no doctor has checked this yet)</summary>
             <p className="tk-small">{credit}</p>

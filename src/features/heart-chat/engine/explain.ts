@@ -1,7 +1,9 @@
 /** Turns what he knows into steps: a lesson, a part of the heart, or a passage quoted from a page. */
+import FACTS from "../../../content/facts.json";
 import LESSONS from "../../../content/lessons.json";
 import { BY_ID, STRUCTURES, shortName } from "../../../app/explorer/unified/content";
 import { FACT_LABELS, factsOf, partsOf } from "../../../app/explorer/unified/facts";
+import { makeFacts, type FactMap } from "./facts";
 import { showing } from "./subject";
 import { sceneFor } from "./scene";
 import { makeTeacher, type Lesson, type Step } from "./teach";
@@ -18,6 +20,8 @@ export interface Explained {
   sources: Source[];
   asked?: string;
   lesson?: string;
+  /** Put together from the fact map (content/facts.json). */
+  facts?: true;
 }
 const lessons = LESSONS.lessons as Lesson[];
 const titles = LESSONS.sources as Record<string, string>;
@@ -32,6 +36,14 @@ export const lessonFor = (question: string): Explained | null => {
   const hit = teach(question);
   return hit && lessonOf(hit.lesson.id);
 };
+
+const map = makeFacts(FACTS as unknown as FactMap, new Set(lessons.flatMap((l) => [...l.ask, joined(l.steps)]).join(" ").toLowerCase().split(/[^a-z']+/)));
+/** What the fact map is asked for. A question a lesson is taught word for word stays with that lesson. */
+export const factsAsked = (question: string) => (teach(question)?.fit === 1 ? null : map.read(question));
+export function factsFor(question: string): Explained | null {
+  const asked = factsAsked(question);
+  return asked && { ...map.answer(asked), facts: true };
+}
 
 /** A part of the heart from its checked facts (explorer/unified/facts.ts). Null when no fact describes it. */
 export function partExplained(id: string): Explained | null {

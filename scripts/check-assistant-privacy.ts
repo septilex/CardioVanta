@@ -16,7 +16,7 @@ const PACKAGES = new Set(["react", "next/image", "next/link", "next/navigation",
 const MODULES = new Set(["content/knowledge/hub", "app/explorer/unified/facts", "lib/motion", "features/heart-chat/Chat"]);
 /** The question box: written content, code labels, and the invented cases. Still nothing from the Assessment's state. */
 const CHAT_MODULES = new Set([
-  "app/explorer/unified/content", "app/explorer/unified/facts", "app/assessment/studio/fields", "content/assistant-passages.json", "content/cases", "content/ecg", "content/knowledge", "content/lessons.json", "content/assistant-lines.json",
+  "app/explorer/unified/content", "app/explorer/unified/facts", "app/assessment/studio/fields", "content/assistant-passages.json", "content/cases", "content/ecg", "content/knowledge", "content/lessons.json", "content/facts.json", "content/assistant-lines.json",
   // The 3D heart he shows: the viewer, and fixed facts about the model.
   "app/explorer/unified/CanonicalViewport", "content/anatomy/heart-anatomy-v3.drawing.json", "content/anatomy/heart-anatomy-v3.turns.json", "lib/explorer/engine/HeartViewerEngine", "lib/explorer/engine/realism/beat", "lib/explorer/types",
   "content/knowledge/hub", "content/knowledge/sources", "content/knowledge/types", "lib/assessmentValidation", "lib/caseRecord", "lib/explorer/lvWalls", "lib/heartStage", "lib/library", "lib/voice", "types/generated-features",

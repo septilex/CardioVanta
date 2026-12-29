@@ -1,7 +1,11 @@
 # Credits: three heart projects we learn from
 
 CardioVanta plans to use the methods of these three projects (see [the plan](../PLAN-pulse-and-facts.md)). We write our own
-code. **On 29 December 2026 nothing from them is in the app yet.** This file is updated when a phase is built.
+code. This file is updated when a phase is built.
+
+- Built on 29 December 2026: Maya's fact map (`src/content/facts.json`, `src/features/heart-chat/engine/facts.ts`). It follows
+  the design of QASystemOnMedicalKG. The facts come from MedlinePlus pages. No code or data was copied.
+- Not built yet: the ideas from HeartPy and webcam-pulse-detector.
 
 | Project | Owner on GitHub | Licence | What we use |
 |---|---|---|---|

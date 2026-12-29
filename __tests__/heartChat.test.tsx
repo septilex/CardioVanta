@@ -25,9 +25,10 @@ import { buildPassages } from '../src/features/heart-chat/engine/passages';
 import { makeSearch } from '../src/features/heart-chat/engine/search';
 import { commandText, understand } from '../src/features/heart-chat/engine/understand';
 import { boldWords } from '../src/features/heart-chat/engine/keywords';
+import FACTS from '../src/content/facts.json';
 import LESSONS from '../src/content/lessons.json';
 import { GROUPS, sceneOf } from '../src/features/heart-chat/engine/scene';
-import { partAsked, partExplained, stepsOf } from '../src/features/heart-chat/engine/explain';
+import { factsFor, partAsked, partExplained, stepsOf } from '../src/features/heart-chat/engine/explain';
 import { factsOf } from '../src/app/explorer/unified/facts';
 import { placeOf } from '../src/features/heart-chat/engine/subject';
 import TURNS from '../src/content/anatomy/heart-anatomy-v3.turns.json';
@@ -303,6 +304,57 @@ describe('what he points out', () => {
     expect((await say('What is the background of heart disease?')).text).not.toMatch(/decoration/);
     heartStage.current = stage;
     expect((await say('what is that background?')).text).not.toMatch(/decoration/);
+  });
+});
+
+describe('the fact map', () => {
+  const ids = new Set(STRUCTURES.map((s) => s.id));
+  const things = FACTS.things as Record<string, { also: string[]; see?: string }>;
+  test('every link joins two known things, has a source with a name, and quotes it', () => {
+    expect(FACTS.facts.flatMap((g) => Object.keys(g.to)).length).toBeGreaterThan(400);
+    for (const g of FACTS.facts) {
+      expect([g.from, g.link, g.page in FACTS.pages]).toEqual([g.from, expect.stringMatching(/^(sign|test|treat|cause|risk|leads|where|prevent)$/), true]);
+      for (const [id, said] of Object.entries(g.to)) expect([g.from, id, id in things, said.length > 1, id === g.from]).toEqual([g.from, id, true, true, false]);
+    }
+    const names = Object.values(things).flatMap((t) => t.also);
+    expect(names.length).toBe(new Set(names).size);
+    for (const { see } of Object.values(things)) {
+      const view = sceneOf(see ?? '');
+      expect([see, !view?.part || ids.has(view.part)]).toEqual([see, true]);
+    }
+  });
+  test.each([
+    ['What are the symptoms of mitral valve prolapse?', /^Signs of mitral valve prolapse can be:.*shortness of breath/],
+    ['what are the symptms of endocarditus', /^Signs of endocarditis can be: fever/],
+    ['Which heart problems can cause fever?', /endocarditis and pericarditis\. .*Only a doctor can find that out/],
+    ['What does a D-dimer test look for?', /check for: blood clots, deep vein thrombosis/],
+    ['What happens if endocarditis is not treated?', /can lead to: heart valve disease, heart failure/],
+    ['Can diabetes cause a stroke?', /^A stroke: this is among the problems that diabetes can lead to/],
+    ['How is a stroke treated?', /not for one caused by bleeding.*for a doctor to decide/],
+  ])('%s', async (question, reply) => {
+    const said = await say(question);
+    expect([said.facts, said.text, said.sources!.length > 0]).toEqual([true, expect.stringMatching(reply), true]);
+    expect(mockLibrary).not.toHaveBeenCalled();
+  });
+  test('it says nothing when a word it does not know may change the question, and never denies a link', () => {
+    for (const q of ['What are the signs of a heart defect in dogs?', 'How many people have atrial fibrillation?', 'How is high blood pressure diagnosed in children?', 'What dose of blood thinners treats AFib?', 'Does heart failure not cause swelling?', 'Can a stroke cause diabetes?', 'Is it safe to fly with a blood clot?', 'What are the causes of cancer?', 'What is the difference between angina and a heart attack?', 'How do doctors treat swelling?']) expect([q, factsFor(q)]).toEqual([q, null]);
+  });
+  test('a taught question keeps its lesson, and an emergency or an own illness never gets a list', async () => {
+    expect((await say('What is a heart attack?')).lesson).toBe('heart-attack');
+    for (const [q, reply] of [['I have chest pain, what are the signs of a heart attack?', /911|emergency/], ['Do I have heart failure? My legs have swelling', /can't answer that about you/], ['What treatment do I need for my heart failure?', /can't answer that about you/]] as const) {
+      const said = await say(q);
+      expect([q, said.facts, said.text]).toEqual([q, undefined, expect.stringMatching(reply)]);
+    }
+  });
+  test('cardiac arrest is for whoever is nearby, not left to a doctor', () => {
+    expect(factsFor('What is the treatment for cardiac arrest?')!.text).toMatch(/call for emergency help, start CPR/);
+    expect(factsFor('What is the treatment for cardiac arrest?')!.text).not.toMatch(/doctor to decide/);
+  });
+  test('the chat page says that no doctor has checked it, and names every page', async () => {
+    const reply = await say('Which heart problems can cause fever?');
+    render(<Talk spoken onSpoken={() => {}} link={() => null} />);
+    expect(screen.getByText(/no doctor has checked this yet/)).toBeInTheDocument();
+    for (const { title } of reply.sources!) expect(screen.getByRole('link', { name: title })).toBeInTheDocument();
   });
 });
 

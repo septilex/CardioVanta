@@ -80,7 +80,7 @@ function Answer({ message: m, link }: { message: Message; link: DrawLink }) {
       ) : (
         <p>{all ? m.text : short}</p>
       )}
-      {!m.urgent && (/\b911\b/.test(m.text) || ((m.written || m.lesson) && URGENT.test(`${m.asked ?? ""} ${m.text}`))) && (
+      {!m.urgent && (/\b911\b/.test(m.text) || ((m.written || m.lesson || m.facts) && URGENT.test(`${m.asked ?? ""} ${m.text}`))) && (
         <p className="hc-now">If this is happening now, don&apos;t wait for me. Call your local emergency number (911 in the US).</p>
       )}
       {cut && (
@@ -93,7 +93,7 @@ function Answer({ message: m, link }: { message: Message; link: DrawLink }) {
         <details className="hc-more">
           <summary>{m.written ? "Written by AI · Sources" : m.sources?.length ? "Sources" : "Closest pages"}</summary>
           {m.written && <p className="hc-sources">Written by a small AI on this computer from these sources. It can make mistakes, so check them.</p>}
-          {m.lesson && <p className="hc-sources">Written for this website. No doctor has checked it yet.</p>}
+          {(m.lesson || m.facts) && <p className="hc-sources">Written for this website. No doctor has checked it yet.</p>}
           {m.origin && <p className="hc-origin">{m.origin}</p>}
           <SourceLinks sources={m.sources} />
           {!acts && m.href && link(m.href.to, m.href.label)}
