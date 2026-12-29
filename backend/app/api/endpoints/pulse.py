@@ -13,8 +13,8 @@ Seconds = Annotated[float, Field(ge=0, le=600, allow_inf_nan=False)]
 
 class PulseRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    times: list[Seconds] = Field(min_length=250, max_length=250)
-    colours: list[tuple[Level, Level, Level]] = Field(min_length=250, max_length=250)
+    times: list[Seconds] = Field(min_length=200, max_length=1500)  # 20 seconds at 12 to 75 pictures a second
+    colours: list[tuple[Level, Level, Level]] = Field(min_length=200, max_length=1500)
 
 
 class PulseResponse(BaseModel):
@@ -24,9 +24,11 @@ class PulseResponse(BaseModel):
 @router.post("/pulse", response_model=PulseResponse)
 def read_pulse(payload: PulseRequest, response: Response):
     response.headers["Cache-Control"] = "no-store"
+    if len(payload.times) != len(payload.colours):
+        raise HTTPException(status_code=422, detail="Every colour needs its time.")
     if any(b <= a for a, b in zip(payload.times, payload.times[1:])):
         raise HTTPException(status_code=422, detail="The times must go up.")
-    processor = findFaceGetPulse()
+    processor = findFaceGetPulse(buffer_size=len(payload.times))
     for colours, time in zip(payload.colours, payload.times):
         processor.run(colours, time)
     if not processor.bpm:

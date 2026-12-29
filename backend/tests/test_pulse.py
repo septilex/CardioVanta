@@ -15,17 +15,18 @@ THEIRS = Path(__file__).resolve().parents[2] / "third_party" / "webcam-pulse-det
 client = TestClient(app)
 
 
-def forehead(bpm, fps=30, seed=0, beat=0.006):
+def forehead(bpm, fps=30, seed=0, beat=0.006, count=600):
     rng = np.random.default_rng(seed)
-    times = np.cumsum(rng.normal(1 / fps, 0.002, 250))
+    times = np.cumsum(rng.normal(1 / fps, 0.002, count))
     pulse = beat * np.sin(2 * np.pi * bpm / 60 * times)
-    colours = np.array([185, 138, 118]) * (1 - pulse[:, None] * np.array([0.33, 0.77, 0.53])) + rng.normal(0, 0.05, (250, 3))
+    colours = np.array([185, 138, 118]) * (1 - pulse[:, None] * np.array([0.33, 0.77, 0.53])) + rng.normal(0, 0.05, (count, 3))
     return times.round(3).tolist(), colours.round(3).tolist()
 
 
 @pytest.mark.skipif(not THEIRS.exists(), reason="their repository is not cloned")
 @pytest.mark.parametrize("bpm,seed", [(60, 1), (78, 2), (110, 3), (150, 4), (0, 5)])
-def test_same_answer_as_their_untouched_file(bpm, seed):
+@pytest.mark.parametrize("size", [250, 600])  # their setting, and 20 seconds
+def test_same_answer_as_their_untouched_file(size, bpm, seed):
     # cv2 and pylab only draw on the picture or load the face finder, so stand-ins do for them here.
     with mock.patch.dict(sys.modules, {"cv2": mock.MagicMock(), "pylab": mock.MagicMock()}):
         spec = importlib.util.spec_from_file_location("theirs", THEIRS)
@@ -34,10 +35,12 @@ def test_same_answer_as_their_untouched_file(bpm, seed):
         times, colours = forehead(bpm, seed=seed)
         original = theirs.findFaceGetPulse()
         original.find_faces = False
+        assert original.buffer_size == findFaceGetPulse().buffer_size == 250
+        original.buffer_size = size
         original.face_rect = [0, 0, 40, 40]
         original.gray = np.zeros((40, 40))
         original.t0 = 0
-        ours = findFaceGetPulse()
+        ours = findFaceGetPulse(size)
         for t, c in zip(times, colours):
             original.frame_in = np.ones((40, 40, 3)) * c
             theirs.cv2.equalizeHist.return_value = np.zeros((40, 40))
@@ -49,16 +52,17 @@ def test_same_answer_as_their_untouched_file(bpm, seed):
     assert ours.bpm == pytest.approx(original.bpm, abs=1e-6)
 
 
-def test_endpoint_reads_a_pulse():
-    times, colours = forehead(78)
+@pytest.mark.parametrize("fps", [12, 15, 30, 60])
+def test_endpoint_reads_a_pulse_from_20_seconds(fps):
+    times, colours = forehead(78, fps=fps, count=20 * fps)
     r = client.post("/api/v1/pulse", json={"times": times, "colours": colours})
     assert r.status_code == 200 and r.headers["cache-control"] == "no-store"
-    assert abs(r.json()["bpm"] - 78) < 7.5  # their steps are 7 beats a minute wide at 30 pictures a second
+    assert abs(r.json()["bpm"] - 78) < 3  # the steps are 3 beats a minute wide over 20 seconds
 
 
 def test_endpoint_refuses_wrong_input():
     times, colours = forehead(78)
-    for bad in ({"times": times[:20], "colours": colours[:20]}, {"times": times[::-1], "colours": colours},
-                {"times": times, "colours": [[300, 0, 0]] * 250}, {"times": times, "colours": colours, "name": "x"}):
+    for bad in ({"times": times[:20], "colours": colours[:20]}, {"times": times[::-1], "colours": colours}, {"times": times[:-1], "colours": colours},
+                {"times": times, "colours": [[300, 0, 0]] * 600}, {"times": times, "colours": colours, "name": "x"}):
         assert client.post("/api/v1/pulse", json=bad).status_code == 422
     assert client.post("/api/v1/pulse", content=b"x" * 70000).status_code == 413

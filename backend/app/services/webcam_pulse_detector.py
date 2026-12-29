@@ -4,7 +4,8 @@
 #
 # Changed for CardioVanta, 29 December 2026: the parts that need a desktop window, a keyboard or the camera pictures
 # (drawing, text, plots, face finder) are removed. run() is given the forehead's three mean colours and the time of each
-# picture instead of the picture and the clock. The calculation of the pulse is theirs, unchanged.
+# picture instead of the picture and the clock. The calculation of the pulse is theirs, unchanged. How many
+# pictures it looks at (buffer_size, 250 in the original) can be chosen: the page uses all 20 seconds, for finer steps.
 from typing import List, Sequence
 
 import numpy as np
@@ -12,9 +13,9 @@ import numpy as np
 
 class findFaceGetPulse:
 
-    def __init__(self):
+    def __init__(self, buffer_size: int = 250):
         self.fps = 0
-        self.buffer_size = 250
+        self.buffer_size = buffer_size
         self.data_buffer: List[float] = []
         self.times: List[float] = []
         self.samples: List[float] = []

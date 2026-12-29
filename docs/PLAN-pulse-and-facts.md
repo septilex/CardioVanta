@@ -15,9 +15,12 @@ The phases use letters (A to E) so they are not mixed up with phases 0 to 5 in [
 > | ECG heart rate, 200 ECGs with 12 leads like ours | HeartPy: 191 given, 187 within 5 | 195 given, 194 within 5 |
 > | Maya, 46 new questions: understood / rightly silent | QASystemOnMedicalKG: 32 of 32 / 10 of 14 | 31 of 32 / 14 of 14 |
 > | Camera pulse, artificial faces at 78 | webcam-pulse-detector: 79, 79, 71 (steps of about 7) | 78 |
+> | Camera pulse, 500 made-up signals: average error | webcam-pulse-detector: 0.7 with all 20 seconds (steps of about 3, used now); 1.8 with its own 250 pictures, about 8 seconds | not run |
 >
 > **What is sent now, and not saved:** the forehead's colour as numbers (never the video), the sample ECG, and a question to
 > Maya that no lesson or safety reply answers. Results: [HeartPy](../experiments/results/heartpy_test.json).
+
+> **Your Pulse has no 3D heart any more** (29 December 2026): the page is only the camera, one button and the number.
 
 ## 1. The idea in short
 
