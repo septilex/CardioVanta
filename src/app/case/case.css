@@ -63,6 +63,7 @@
   display: block;
   font-size: 0.9375rem;
   font-weight: 600;
+  font-family: var(--cv-font-syne), var(--cv-font-body), sans-serif;
 }
 .cs-cards small {
   color: var(--ux-ink-3);
@@ -276,6 +277,7 @@
   align-items: center;
   gap: 4px;
   font-weight: 600;
+  font-family: var(--cv-font-syne), var(--cv-font-body), sans-serif;
 }
 .cs-push[data-up="true"] {
   color: var(--ux-wine);
@@ -343,6 +345,7 @@
   border-radius: 8px;
   background: none;
   color: var(--ux-ink-2);
+  font-family: var(--cv-font-syne), var(--cv-font-body), sans-serif;
 }
 .cs-views button[aria-pressed="true"] {
   background: #fff;

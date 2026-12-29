@@ -154,6 +154,7 @@
     border-color 160ms var(--st-ease),
     transform 160ms var(--st-ease),
     box-shadow 160ms var(--st-ease);
+  font-family: var(--cv-font-syne), var(--cv-font-body), sans-serif;
 }
 
 .st-btn:active:not(:disabled) {
@@ -292,6 +293,7 @@
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--st-red);
+  font-family: var(--cv-font-syne), var(--cv-font-body), sans-serif;
 }
 
 .st-discover .st-kicker {
@@ -414,6 +416,7 @@
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+  font-family: var(--cv-font-syne), var(--cv-font-body), sans-serif;
 }
 
 .st-intro-more {
@@ -452,6 +455,7 @@
   text-underline-offset: 3px;
   text-decoration-thickness: 1px;
   cursor: pointer;
+  font-family: var(--cv-font-syne), var(--cv-font-body), sans-serif;
 }
 
 .st-link-btn:hover {
@@ -484,6 +488,7 @@
   font-weight: 500;
   color: #3D3940;
   cursor: pointer;
+  font-family: var(--cv-font-syne), var(--cv-font-body), sans-serif;
 }
 
 .st-text-btn svg {
@@ -517,11 +522,11 @@
   display: inline-flex;
   align-items: center;
   gap: 0.95rem;
-  font-family: inherit !important;
   font-size: 1rem;
   font-weight: 600;
   letter-spacing: normal;
   color: var(--hero-ink);
+  font-family: var(--cv-font-syne), var(--cv-font-body), sans-serif;
 }
 
 .st-journey-head h2 svg {
@@ -575,7 +580,8 @@
   color: var(--hero-wine);
   font-size: 0.9375rem;
   font-weight: 700;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-family: var(--cv-font-syne), var(--cv-font-body), sans-serif;
 }
 
 .st-journey-name {
@@ -964,6 +970,7 @@
   margin-right: auto !important;
   font-weight: 600;
   color: var(--st-text-2);
+  font-family: var(--cv-font-syne), var(--cv-font-body), sans-serif;
 }
 
 .as-progress {
@@ -1003,6 +1010,7 @@
   color: var(--st-text-3);
   text-overflow: ellipsis;
   white-space: nowrap;
+  font-family: var(--cv-font-syne), var(--cv-font-body), sans-serif;
 }
 
 .as-progress-bar li[data-current] .as-progress-label {
@@ -1043,6 +1051,7 @@
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--st-red);
+  font-family: var(--cv-font-syne), var(--cv-font-body), sans-serif;
 }
 
 .as-title {
@@ -1122,6 +1131,7 @@
   letter-spacing: 0.02em;
   color: var(--st-text-2);
   white-space: nowrap;
+  font-family: var(--cv-font-syne), var(--cv-font-body), sans-serif;
 }
 
 .as-number {
@@ -1284,6 +1294,7 @@ p.as-specialist {
   gap: 0.6rem;
   font-size: 1.0625rem;
   font-weight: 600;
+  font-family: var(--cv-font-syne), var(--cv-font-body), sans-serif;
 }
 
 .as-group-count {
@@ -1544,6 +1555,7 @@ p.as-specialist {
   gap: 0.6rem;
   font-size: 1rem;
   font-weight: 600;
+  font-family: var(--cv-font-syne), var(--cv-font-body), sans-serif;
 }
 
 .st-review-num {
@@ -1597,6 +1609,7 @@ p.as-specialist {
   border-radius: 999px;
   font-size: 0.75rem;
   font-weight: 600;
+  font-family: var(--cv-font-syne), var(--cv-font-body), sans-serif;
 }
 
 .st-chip--caution {
@@ -1656,6 +1669,7 @@ p.as-specialist {
   font: inherit;
   font-weight: 600;
   cursor: pointer;
+  font-family: var(--cv-font-syne), var(--cv-font-body), sans-serif;
 }
 
 .st-tab:hover {
@@ -1702,6 +1716,7 @@ p.as-specialist {
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--st-text-2);
+  font-family: var(--cv-font-syne), var(--cv-font-body), sans-serif;
 }
 
 .st-res-figure {
@@ -1908,6 +1923,7 @@ p.as-specialist {
   font-size: 1.0625rem;
   font-weight: 600;
   color: var(--st-text);
+  font-family: var(--cv-font-syne), var(--cv-font-body), sans-serif;
 }
 
 .st-res-cards ul,
@@ -2069,6 +2085,7 @@ p.as-specialist {
   font-size: 0.875rem;
   font-weight: 600;
   cursor: pointer;
+  font-family: var(--cv-font-syne), var(--cv-font-body), sans-serif;
 }
 
 .studio .ax-feedback-btn--quiet {
@@ -2104,6 +2121,7 @@ p.as-specialist {
   font-size: 1rem;
   font-weight: 600;
   color: var(--st-text);
+  font-family: var(--cv-font-syne), var(--cv-font-body), sans-serif;
 }
 
 .st-ai button {
@@ -2116,6 +2134,7 @@ p.as-specialist {
   font: inherit;
   font-weight: 600;
   cursor: pointer;
+  font-family: var(--cv-font-syne), var(--cv-font-body), sans-serif;
 }
 
 .st-ai button:disabled {
@@ -2159,6 +2178,7 @@ p.as-specialist {
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: #8A4B08;
+  font-family: var(--cv-font-syne), var(--cv-font-body), sans-serif;
 }
 
 .ax-unavailable-dot {

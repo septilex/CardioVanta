@@ -27,7 +27,7 @@
 }
 .kc h1 { font-size: clamp(2.25rem, 1.5rem + 2.9vw, 3.5rem); line-height: 1.08; }
 .kc h2 { font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); line-height: 1.2; }
-.kc h3 { font-family: var(--cv-font-body), system-ui, sans-serif; letter-spacing: 0; font-size: 1.0625rem; font-weight: 600; line-height: 1.35; }
+.kc h3 { letter-spacing: 0; font-size: 1.0625rem; font-weight: 600; line-height: 1.35; font-family: var(--cv-font-syne), var(--cv-font-body), sans-serif; }
 .kc a { color: var(--cv-burgundy); }
 .kc ul,
 .kc ol { list-style: none; }
@@ -40,6 +40,7 @@
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+  font-family: var(--cv-font-syne), var(--cv-font-body), sans-serif;
 }
 .kc-lede { max-width: 42rem; color: var(--cv-ink-2); font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem); }
 .kc-card { background: var(--cv-paper); border: 1px solid var(--cv-line); border-radius: 16px; }
@@ -50,7 +51,7 @@
 .kc-hub-hero { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 2.5rem 4rem; align-items: end; }
 .kc-hub-hero h1 { margin: 0.9rem 0 1.1rem; }
 .kc-path { padding: 1.25rem 1.5rem; }
-.kc-path > p { margin-bottom: 0.4rem; color: var(--cv-ink-2); font-size: 0.875rem; font-weight: 600; }
+.kc-path > p { margin-bottom: 0.4rem; color: var(--cv-ink-2); font-size: 0.875rem; font-weight: 600; font-family: var(--cv-font-syne), var(--cv-font-body), sans-serif; }
 .kc-path a { display: inline-block; padding: 0.25rem 0; text-decoration: none; font-weight: 500; }
 .kc-path a:hover,
 .kc-stages a:hover { text-decoration: underline; text-underline-offset: 3px; }
@@ -113,7 +114,7 @@
 .kc-topic-hero h1 { margin-bottom: 1rem; }
 .kc-in-assessment { display: grid; gap: 0.5rem; padding: 1.4rem 1.5rem; font-size: 0.9375rem; }
 .kc-in-assessment p:not(.kc-kicker) { color: var(--cv-ink-2); }
-.kc-in-assessment .kc-in-assessment-title { color: var(--cv-charcoal); font-size: 1rem; font-weight: 600; }
+.kc-in-assessment .kc-in-assessment-title { color: var(--cv-charcoal); font-size: 1rem; font-weight: 600; font-family: var(--cv-font-syne), var(--cv-font-body), sans-serif; }
 .kc-in-assessment a { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 
 .kc-widget {
@@ -141,7 +142,7 @@
 .kc-legend i { width: 7.5rem; height: 0.6rem; border-radius: 999px; background: linear-gradient(90deg, var(--kc-dark), var(--kc-lit)); }
 
 .kc-control { display: grid; gap: 0.5rem; }
-.kc-control-label { color: var(--cv-ink-2); font-size: 0.875rem; font-weight: 600; }
+.kc-control-label { color: var(--cv-ink-2); font-size: 0.875rem; font-weight: 600; font-family: var(--cv-font-syne), var(--cv-font-body), sans-serif; }
 .kc-control-label output { color: var(--cv-charcoal); font-variant-numeric: tabular-nums; }
 .kc-control input[type="range"] { width: 100%; height: 1.75rem; accent-color: var(--cv-burgundy); cursor: pointer; }
 .kc-seg { display: flex; flex-wrap: wrap; gap: 0.6rem; }
@@ -155,6 +156,7 @@
   font: 500 0.9375rem/1.2 var(--cv-font-body), system-ui, sans-serif;
   cursor: pointer;
   transition: background-color 160ms, border-color 160ms, color 160ms;
+  font-family: var(--cv-font-syne), var(--cv-font-body), sans-serif;
 }
 .kc-seg button:hover { border-color: var(--cv-taupe); background: var(--cv-surface-2); }
 .kc-seg button[aria-pressed="true"] { border-color: var(--cv-burgundy); background: var(--cv-burgundy); color: #FFFFFF; font-weight: 600; }
@@ -163,7 +165,7 @@
 .kc-seg--switch button:hover { border-color: transparent; background: transparent; color: var(--cv-ink-2); }
 .kc-seg--switch button[aria-pressed="true"] { border-color: transparent; background: var(--cv-paper); color: var(--cv-burgundy); box-shadow: var(--cv-shadow-sm); }
 .kc-callout { min-height: 7.25rem; padding: 1rem 1.25rem; border-radius: 12px; background: var(--kc-blush); }
-.kc-callout-title { margin-bottom: 0.25rem; color: var(--cv-burgundy); font-weight: 600; }
+.kc-callout-title { margin-bottom: 0.25rem; color: var(--cv-burgundy); font-weight: 600; font-family: var(--cv-font-syne), var(--cv-font-body), sans-serif; }
 
 /* ECG trace */
 .kc-ecg { border: 1px solid var(--cv-line); border-radius: 10px; background: #FFFCFB; }
@@ -212,11 +214,11 @@
 
 .kc-pair { display: grid; grid-template-columns: 1.3fr 1fr; gap: 1.25rem; }
 .kc-model { display: grid; align-content: start; gap: 0.6rem; padding: 1.75rem; color: var(--cv-ink-2); }
-.kc .kc-model h2 { color: var(--cv-charcoal); font: 600 1.1875rem/1.35 var(--cv-font-body), system-ui, sans-serif; letter-spacing: 0; }
+.kc .kc-model h2 { color: var(--cv-charcoal); font: 600 1.1875rem/1.35 var(--cv-font-body), system-ui, sans-serif; letter-spacing: 0; font-family: var(--cv-font-syne), var(--cv-font-body), sans-serif; }
 .kc .kc-3d { display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; min-height: 13rem; padding: 1.75rem; border-radius: 16px; background: var(--cv-charcoal); color: var(--cv-ivory); text-decoration: none; }
 .kc-3d .kc-kicker { color: #E0B7C1; }
 .kc-3d strong { font: 700 1.5rem/1.25 var(--cv-font-display), Georgia, serif; }
-.kc-3d-action { font-size: 0.9375rem; font-weight: 600; }
+.kc-3d-action { font-size: 0.9375rem; font-weight: 600; font-family: var(--cv-font-syne), var(--cv-font-body), sans-serif; }
 .kc-3d:hover .kc-3d-action { text-decoration: underline; text-underline-offset: 3px; }
 
 .kc-quiz { display: grid; gap: 1rem; padding: 2rem; }
@@ -226,7 +228,7 @@
 .kc-quiz-feedback { color: var(--cv-ink-2); }
 
 .kc-foot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 2rem 3rem; padding-top: 1.75rem; border-top: 1px solid var(--cv-line-strong); }
-.kc .kc-foot h2 { margin-bottom: 0.4rem; color: var(--cv-ink-2); font: 600 0.9375rem/1.4 var(--cv-font-body), system-ui, sans-serif; letter-spacing: 0; }
+.kc .kc-foot h2 { margin-bottom: 0.4rem; color: var(--cv-ink-2); font: 600 0.9375rem/1.4 var(--cv-font-body), system-ui, sans-serif; letter-spacing: 0; font-family: var(--cv-font-syne), var(--cv-font-body), sans-serif; }
 .kc-foot nav a { display: inline-block; padding: 0.2rem 0; text-decoration: underline; text-underline-offset: 3px; }
 .kc-sources { color: var(--cv-ink-2); font-size: 0.875rem; }
 .kc .kc-sources h3 { margin: 0.7rem 0 0.25rem; font-size: 0.8125rem; }

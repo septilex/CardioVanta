@@ -344,6 +344,7 @@
   color: var(--cv-text-muted);
   text-transform: uppercase;
   letter-spacing: 0.02em;
+  font-family: var(--cv-font-syne), var(--cv-font-body), sans-serif;
 }
 
 .cv-sample-card-main {
@@ -415,11 +416,11 @@
 
 .cv-sample-card-features h4 {
   font-size: 13px;
-  font-family: var(--cv-font-body), sans-serif;
   font-weight: 600;
   margin-bottom: 20px;
   transform: none;
   letter-spacing: 0;
+  font-family: var(--cv-font-syne), var(--cv-font-body), sans-serif;
 }
 .cv-sample-feature {
   margin-bottom: 16px;
@@ -553,6 +554,7 @@
   font-weight: 600;
   color: var(--cv-red);
   transition: transform 0.2s;
+  font-family: var(--cv-font-syne), var(--cv-font-body), sans-serif;
 }
 
 .lp-pipeline-step .lp-step-link:hover {
@@ -729,6 +731,7 @@
   background: rgba(158, 27, 46, 0.06);
   padding: 4px 10px;
   border-radius: 3px;
+  font-family: var(--cv-font-syne), var(--cv-font-body), sans-serif;
 }
 
 .lp-explain-feature {

@@ -1,5 +1,5 @@
 /**
- * The sidebar shows the five main sections, and every entry links to a page that exists. The current section and page are marked, and the Research and About pages render.
+ * The sidebar shows the main sections, each one press away, and every entry links to a page that exists. The current section and page are marked, and the Research and About pages render.
  */
 import fs from 'fs';
 import path from 'path';
@@ -18,28 +18,35 @@ jest.mock('next/navigation', () => ({
 }));
 
 const SECTIONS = [
-  'Case Studio',
-  'Heart Assistant',
-  'Cardiovascular Assessment',
-  '3D Heart Explorer',
-  'Heart Health Knowledge Centre',
-  'Research Studio',
+  ['Case Studio', '/case'],
+  ['Ask Maya', '/chat'],
+  ['Assessment', '/assessment'],
+  ['3D Heart Explorer', '/explorer'],
+  ['Knowledge Centre', '/knowledge'],
+  ['Research Studio', '/research-studio'],
 ];
 
 const nav = () => screen.getByRole('navigation', { name: 'Main Navigation' });
-const toggle = (name: string) => within(nav()).getByRole('button', { name: new RegExp(`^${name}`) });
+const main = (name: string) => within(nav()).getByText(name, { selector: '.cv-nav-label' }).closest('a')!;
+const toggle = (name: string) => within(nav()).getByRole('button', { name: `More in ${name}` });
 
 describe('Sidebar navigation', () => {
   beforeEach(() => {
     mockPath = '/';
   });
 
-  it('shows the main sections in order, each as an expandable control', () => {
+  it('shows the main sections in order, each opening with one press', () => {
+    render(<AppSidebar />);
+    const links = [...nav().querySelectorAll('.cv-nav-main')];
+    expect(links.map((l) => [l.querySelector('.cv-nav-label')?.textContent, l.getAttribute('href')])).toEqual(SECTIONS);
+    expect(links.map((l) => l.textContent)).toEqual(SECTIONS.map(([name]) => name)); // the name, and nothing else
+  });
+
+  it('lists pages only for the sections that have more than one', () => {
     render(<AppSidebar />);
     const toggles = within(nav()).getAllByRole('button');
-    expect(toggles.map((b) => b.querySelector('.cv-nav-label')?.textContent)).toEqual(SECTIONS);
+    expect(toggles.map((b) => b.getAttribute('aria-label'))).toEqual(['More in Assessment', 'More in Research Studio']);
     for (const b of toggles) expect(b).toHaveAttribute('aria-expanded', 'false');
-    expect(NAV_SECTIONS.map((s) => s.label)).toEqual(SECTIONS);
   });
 
   it('expands and collapses a section', () => {
@@ -71,15 +78,11 @@ describe('Sidebar navigation', () => {
   });
 
   it.each([
-    ['/assessment', 'Cardiovascular Assessment', 'Assessment Studio'],
-    ['/about', 'Cardiovascular Assessment', 'How the Estimate Works'],
+    ['/assessment', 'Assessment', 'Assessment Studio'],
+    ['/about', 'Assessment', 'How the Estimate Works'],
     ['/research-studio', 'Research Studio', 'Research Overview'],
     ['/research', 'Research Studio', 'Research & Evidence'],
     ['/research/evaluations', 'Research Studio', 'Model Evaluations'],
-    ['/case', 'Case Studio', 'Teaching Cases'],
-    ['/explorer', '3D Heart Explorer', 'Heart Explorer'],
-    ['/knowledge', 'Heart Health Knowledge Centre', 'Topics and Inputs'],
-    ['/knowledge/thallium-stress-test', 'Heart Health Knowledge Centre', 'Topics and Inputs'],
   ])('on %s opens %s and marks %s as the current page', (path, section, page) => {
     mockPath = path;
     render(<AppSidebar />);
@@ -87,6 +90,20 @@ describe('Sidebar navigation', () => {
     expect(toggle(section).closest('li')).toHaveClass('is-active');
     const current = within(nav()).getAllByRole('link').filter((l) => l.getAttribute('aria-current') === 'page');
     expect(current.map((l) => l.textContent)).toEqual([page]);
+  });
+
+  it.each([
+    ['/case', 'Case Studio'],
+    ['/chat', 'Ask Maya'],
+    ['/explorer', '3D Heart Explorer'],
+    ['/knowledge', 'Knowledge Centre'],
+    ['/knowledge/thallium-stress-test', 'Knowledge Centre'],
+  ])('on %s marks %s itself as the current page', (path, section) => {
+    mockPath = path;
+    render(<AppSidebar />);
+    expect(main(section).closest('li')).toHaveClass('is-active');
+    const current = within(nav()).getAllByRole('link').filter((l) => l.getAttribute('aria-current') === 'page');
+    expect(current).toEqual([main(section)]);
   });
 
   it('shows the section and page in the header and opens the drawer from the menu button', () => {
@@ -125,9 +142,9 @@ describe('Expandable sidebar', () => {
 
   it('shows a tooltip naming the section for a collapsed icon', () => {
     render(<AppSidebar />);
-    fireEvent.mouseEnter(toggle('Research Studio'));
+    fireEvent.mouseEnter(main('Research Studio'));
     expect(document.querySelector('.cv-tip')).toHaveTextContent('Research Studio');
-    fireEvent.mouseLeave(toggle('Research Studio'));
+    fireEvent.mouseLeave(main('Research Studio'));
     expect(document.querySelector('.cv-tip')).toBeNull();
   });
 

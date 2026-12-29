@@ -4,12 +4,20 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore, type FocusEvent, type KeyboardEvent, type ReactNode } from "react";
-import { ChevronDown, Menu, Pin, PinOff, X } from "lucide-react";
+import { BookOpen, ChevronDown, ClipboardList, FlaskConical, HeartPulse, Menu, MessageCircleHeart, Pin, PinOff, Rotate3d, X, type LucideIcon } from "lucide-react";
 import { NAV_BACK, NAV_LATERAL } from "../../lib/motion";
 import { NAV_SECTIONS, locate, type NavSection } from "./navigation";
 import "../../app/app-shell.css";
 
-const ICON = { size: 18, strokeWidth: 1.75, "aria-hidden": true } as const;
+const ICONS: Record<NavSection["id"], LucideIcon> = {
+  case: ClipboardList,
+  chat: MessageCircleHeart,
+  assessment: HeartPulse,
+  explorer: Rotate3d,
+  knowledge: BookOpen,
+  research: FlaskConical,
+};
+
 const PIN_KEY = "cv-sidebar-pinned";
 const EXPAND_DELAY_MS = 280;
 const COLLAPSE_DELAY_MS = 120;
@@ -60,46 +68,56 @@ function SidebarSection({
   onNavigate: () => void;
   onTip: (text?: string, anchor?: HTMLElement) => void;
 }) {
-  const Icon = section.icon;
   const panelId = `cv-nav-${section.id}`;
+  const Icon = ICONS[section.id];
+  const [first, ...others] = section.items;
+  const several = others.length > 0;
   return (
     <li className={active ? "cv-nav-section is-active" : "cv-nav-section"}>
-      <button
-        type="button"
-        className="cv-nav-toggle"
-        aria-expanded={open}
-        aria-controls={panelId}
-        onClick={onToggle}
-        onMouseEnter={(e) => onTip(section.label, e.currentTarget)}
-        onMouseLeave={() => onTip()}
-      >
-        <Icon {...ICON} className="cv-nav-icon" />
-        <span className="cv-nav-text">
-          <span className="cv-nav-label">{section.label}</span>
-        </span>
-        <ChevronDown size={16} strokeWidth={1.75} aria-hidden="true" className="cv-nav-chevron" />
-      </button>
-      <ul id={panelId} className="cv-nav-sub" hidden={!open}>
-        {section.items.map((item) => (
-          <li key={item.label}>
-            <Link
-              href={item.href}
-              transitionTypes={[NAV_LATERAL]}
-              className="cv-nav-link"
-              aria-current={item.href === activeHref ? "page" : undefined}
-              onClick={onNavigate}
-            >
-              {item.label}
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <div className="cv-nav-row">
+        <Link
+          href={first.href}
+          transitionTypes={[NAV_LATERAL]}
+          className="cv-nav-main"
+          aria-current={!several && first.href === activeHref ? "page" : undefined}
+          onClick={onNavigate}
+          onMouseEnter={(e) => onTip(section.name, e.currentTarget)}
+          onMouseLeave={() => onTip()}
+        >
+          <span className="cv-nav-icon">
+            <Icon size={20} strokeWidth={1.9} aria-hidden="true" />
+          </span>
+          <span className="cv-nav-label">{section.name}</span>
+        </Link>
+        {several && (
+          <button type="button" className="cv-nav-more" aria-expanded={open} aria-controls={panelId} aria-label={`More in ${section.name}`} onClick={onToggle}>
+            <ChevronDown size={16} strokeWidth={2.25} aria-hidden="true" />
+          </button>
+        )}
+      </div>
+      {several && (
+        <ul id={panelId} className="cv-nav-sub" hidden={!open}>
+          {section.items.map((item) => (
+            <li key={item.label}>
+              <Link
+                href={item.href}
+                transitionTypes={[NAV_LATERAL]}
+                className="cv-nav-link"
+                aria-current={item.href === activeHref ? "page" : undefined}
+                onClick={onNavigate}
+              >
+                {item.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
     </li>
   );
 }
 
 /**
- * The application sidebar: five sections, each expandable to its modules.
+ * The application sidebar: six sections that open with one press. Those with more than one page also list their pages.
  * Wide screens with a mouse: a narrow icon rail that widens on hover (or keyboard focus), pushing the page content aside, or stays
  * expanded while pinned. Narrow or touch screens: a drawer opened from the header menu button.
  */
@@ -123,12 +141,12 @@ export function AppSidebar({
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const [tip, setTip] = useState<Tip | null>(null);
-  const closeRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const expanded = drawer || pinned || hovered || focused;
 
   useEffect(() => {
-    if (open) closeRef.current?.focus();
+    if (open) panelRef.current?.focus();
   }, [open]);
   useEffect(() => () => clearTimeout(timer.current), []);
 
@@ -164,7 +182,7 @@ export function AppSidebar({
       onFocusCapture={onFocusCapture}
       onBlurCapture={onBlurCapture}
     >
-      <aside id="cv-sidebar" className={open ? "cv-sidebar is-open" : "cv-sidebar"} aria-label="Sidebar">
+      <aside ref={panelRef} tabIndex={-1} id="cv-sidebar" className={open ? "cv-sidebar is-open" : "cv-sidebar"} aria-label="Sidebar">
         <div className="cv-sidebar-head">
           <Link
             href="/"
@@ -204,7 +222,7 @@ export function AppSidebar({
               {pinned ? <PinOff size={16} strokeWidth={1.75} aria-hidden="true" /> : <Pin size={16} strokeWidth={1.75} aria-hidden="true" />}
             </button>
           )}
-          <button ref={closeRef} type="button" className="cv-sidebar-close" aria-label="Close navigation" onClick={onClose}>
+          <button type="button" className="cv-sidebar-close" aria-label="Close navigation" onClick={onClose}>
             <X size={20} strokeWidth={1.75} aria-hidden="true" />
           </button>
         </div>

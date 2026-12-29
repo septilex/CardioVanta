@@ -1,5 +1,3 @@
-import { BookHeart, ClipboardPlus, FlaskConical, HeartPulse, MessageCircleHeart, Rotate3d, type LucideIcon } from "lucide-react";
-
 /** A sub-navigation entry. Only pages that exist are listed. */
 export interface NavLink {
   label: string;
@@ -9,9 +7,12 @@ export interface NavLink {
 }
 
 export interface NavSection {
-  id: string;
+  id: "case" | "chat" | "assessment" | "explorer" | "knowledge" | "research";
+  /** The full name, shown in the page header. */
   label: string;
-  icon: LucideIcon;
+  /** The name in the sidebar: always one line. */
+  name: string;
+  /** The first page is where the section's own link goes. */
   items: NavLink[];
   /** Extra routes that belong to the section without their own sidebar entry. */
   alsoMatches?: string[];
@@ -21,19 +22,19 @@ export const NAV_SECTIONS: NavSection[] = [
   {
     id: "case",
     label: "Case Studio",
-    icon: ClipboardPlus,
+    name: "Case Studio",
     items: [{ label: "Teaching Cases", href: "/case" }],
   },
   {
     id: "chat",
-    label: "Heart Assistant",
-    icon: MessageCircleHeart,
+    label: "Ask Maya",
+    name: "Ask Maya",
     items: [{ label: "Ask a Question", href: "/chat" }],
   },
   {
     id: "assessment",
     label: "Cardiovascular Assessment",
-    icon: HeartPulse,
+    name: "Assessment",
     items: [
       { label: "Assessment Studio", href: "/assessment" },
       { label: "How the Estimate Works", href: "/about" },
@@ -42,19 +43,19 @@ export const NAV_SECTIONS: NavSection[] = [
   {
     id: "explorer",
     label: "3D Heart Explorer",
-    icon: Rotate3d,
+    name: "3D Heart Explorer",
     items: [{ label: "Heart Explorer", href: "/explorer" }],
   },
   {
     id: "knowledge",
     label: "Heart Health Knowledge Centre",
-    icon: BookHeart,
+    name: "Knowledge Centre",
     items: [{ label: "Topics and Inputs", href: "/knowledge", nested: true }],
   },
   {
     id: "research",
     label: "Research Studio",
-    icon: FlaskConical,
+    name: "Research Studio",
     items: [
       { label: "Research Overview", href: "/research-studio" },
       { label: "Research & Evidence", href: "/research" },

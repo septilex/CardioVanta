@@ -25,6 +25,7 @@ body {
   background-color: var(--cv-warm-white);
   color: var(--cv-text);
   line-height: 1.6;
+  font-variant-numeric: lining-nums; /* Syne's own default lets digits rise and fall */
   font-family: var(--cv-font-body), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;

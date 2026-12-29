@@ -17,6 +17,7 @@
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
+  font-family: var(--cv-font-syne), var(--cv-font-body), sans-serif;
 }
 .rs-intro h1 {
   margin: 0;
@@ -34,11 +35,11 @@
 .rs-heading {
   margin: 0 0 1rem;
   color: var(--cv-charcoal);
-  font-family: var(--cv-font-body), system-ui, sans-serif;
   font-size: 0.8125rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+  font-family: var(--cv-font-syne), var(--cv-font-body), sans-serif;
 }
 .rs-grid {
   display: grid;
@@ -78,6 +79,7 @@
   color: var(--cv-charcoal);
   font-size: 1rem;
   font-weight: 600;
+  font-family: var(--cv-font-syne), var(--cv-font-body), sans-serif;
 }
 .rs-card-text {
   flex: 1;
@@ -89,4 +91,5 @@
   color: var(--cv-burgundy);
   font-size: 0.875rem;
   font-weight: 600;
+  font-family: var(--cv-font-syne), var(--cv-font-body), sans-serif;
 }

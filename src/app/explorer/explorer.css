@@ -56,6 +56,7 @@
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
+  font-family: var(--cv-font-syne), var(--cv-font-body), sans-serif;
 }
 .hx-intro h1 {
   margin: 0;
@@ -291,6 +292,7 @@
   font-weight: 600;
   cursor: pointer;
   transition: background-color var(--cv-dur-fast, 150ms) ease, border-color var(--cv-dur-fast, 150ms) ease;
+  font-family: var(--cv-font-syne), var(--cv-font-body), sans-serif;
 }
 .hx-section-toggle {
   display: inline-flex;
@@ -537,6 +539,7 @@
 .hx-overlay .hx-overlay-title {
   color: var(--hx-on-stage);
   font-weight: 600;
+  font-family: var(--cv-font-syne), var(--cv-font-body), sans-serif;
 }
 .hx-progress {
   width: 10rem;
@@ -645,6 +648,7 @@ div.hx-details-source p {
   font-weight: 600;
   cursor: pointer;
   transition: background-color var(--cv-dur-fast, 150ms) ease, color var(--cv-dur-fast, 150ms) ease;
+  font-family: var(--cv-font-syne), var(--cv-font-body), sans-serif;
 }
 .hx-action:hover {
   background: var(--cv-burgundy-strong, var(--cv-burgundy));
@@ -679,6 +683,7 @@ div.hx-details-source p {
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
+  font-family: var(--cv-font-syne), var(--cv-font-body), sans-serif;
 }
 
 .hx-list {
@@ -695,11 +700,11 @@ div.hx-details-source p {
 .hx-list h3 {
   margin: 0 0 0.3rem 0.4rem;
   color: var(--cv-ink-3);
-  font-family: var(--cv-font-body), system-ui, sans-serif;
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+  font-family: var(--cv-font-syne), var(--cv-font-body), sans-serif;
 }
 .hx-list ul {
   display: grid;

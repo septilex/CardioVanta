@@ -31,6 +31,7 @@
 }
 .ux-brand strong {
   font-weight: 600;
+  font-family: var(--cv-font-syne), var(--cv-font-body), sans-serif;
 }
 .ux-brand span {
   color: #b9aaa2;
@@ -95,6 +96,7 @@
   color: var(--ux-ink);
   font: 600 0.875rem/1.4 var(--cv-font-body), system-ui, sans-serif;
   letter-spacing: 0;
+  font-family: var(--cv-font-syne), var(--cv-font-body), sans-serif;
 }
 .ux :focus-visible {
   outline: 2px solid var(--ux-wine);
@@ -421,6 +423,7 @@
   border-radius: 8px;
   background: none;
   font-weight: 500;
+  font-family: var(--cv-font-syne), var(--cv-font-body), sans-serif;
   white-space: nowrap;
 }
 .ux-modes {
@@ -621,6 +624,7 @@
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+  font-family: var(--cv-font-syne), var(--cv-font-body), sans-serif;
 }
 .ux .ux-title {
   font-family: var(--ux-font-heading), var(--cv-font-display), serif;
@@ -645,6 +649,7 @@
   background: #fff;
   color: var(--ux-wine) !important;
   font-weight: 600 !important;
+  font-family: var(--cv-font-syne), var(--cv-font-body), sans-serif;
 }
 .ux-btn:hover {
   background: var(--ux-tint-2);
@@ -898,7 +903,8 @@
     color: var(--ux-wine) !important;
     font-size: 0.8125rem !important;
     font-weight: 600 !important;
-  }
+  font-family: var(--cv-font-syne), var(--cv-font-body), sans-serif;
+}
   .ux-sheet-btn[aria-expanded="true"] svg {
     transform: rotate(180deg);
   }
