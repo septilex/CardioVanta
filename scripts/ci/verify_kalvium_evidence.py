@@ -192,7 +192,7 @@ def check_generated(root: Path = ROOT) -> List[str]:
     return problems
 
 
-REQUIRED_README_DOCS = (
+REQUIRED_EVIDENCE_DOCS = (
     "docs/viva/kalvium_checklist.json",
     "docs/viva/concepts.json",
     "docs/viva/KALVIUM_17_CONCEPT_AUDIT.md",
@@ -528,19 +528,12 @@ def build_validation_report(records: List[dict], checklist: List[dict], root: Pa
 
 
 def check_readme_links(root: Path = ROOT) -> List[str]:
-    """Verify root README.md links all assessor evidence documents and has no broken local links."""
+    """Verify root README.md has no broken local links. It describes the product only; the evidence is in docs/viva."""
     readme = root / "README.md"
     if not readme.is_file():
         return ["README.md does not exist"]
-    text = readme.read_text(encoding="utf-8")
-    problems: List[str] = []
-    if "## Kalvium Concept Evidence" not in text:
-        problems.append("README.md is missing the '## Kalvium Concept Evidence' heading")
-    for doc in REQUIRED_README_DOCS:
-        if doc not in text:
-            problems.append(f"README.md does not link required evidence document {doc}")
-    problems += check_markdown_links(readme, root)
-    return problems
+    problems = [f"{doc} does not exist" for doc in REQUIRED_EVIDENCE_DOCS if not (root / doc).is_file()]
+    return problems + check_markdown_links(readme, root)
 
 
 def main(argv: Optional[List[str]] = None) -> int:

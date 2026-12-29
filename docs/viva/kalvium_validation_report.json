@@ -1648,7 +1648,7 @@
             },
             {
               "symbol": "fetchResearchEvaluations",
-              "line": 148
+              "line": 174
             },
             {
               "symbol": "ApiError",
@@ -1888,7 +1888,7 @@
             },
             {
               "symbol": "fetchResearchEvaluations",
-              "line": 148
+              "line": 174
             }
           ]
         },
@@ -2360,11 +2360,11 @@
           "symbols": [
             {
               "symbol": "AppSidebar",
-              "line": 106
+              "line": 125
             },
             {
               "symbol": "AppShell",
-              "line": 240
+              "line": 265
             }
           ]
         }
@@ -2375,7 +2375,7 @@
           "tests": [
             {
               "name": "shows the section and page in the header and opens the drawer from the menu button",
-              "line": 91
+              "line": 110
             }
           ]
         },
@@ -2404,7 +2404,7 @@
           "symbols": [
             {
               "symbol": "nextConfig",
-              "line": 3
+              "line": 7
             }
           ]
         },
@@ -2469,7 +2469,7 @@
             },
             {
               "symbol": "health_check",
-              "line": 141
+              "line": 144
             }
           ]
         }

@@ -114,10 +114,10 @@ def test_symbol_finder_understands_each_source_kind():
     assert verify.find_symbol(ROOT / "prisma/schema.prisma", "ModelVersion")
 
 
-def test_readme_link_checker_catches_missing_or_broken_links(tmp_path):
-    (tmp_path / "README.md").write_text("## Kalvium Concept Evidence\n[bad](docs/missing.md)\n", encoding="utf-8")
+def test_readme_check_catches_missing_evidence_and_broken_links(tmp_path):
+    (tmp_path / "README.md").write_text("[bad](docs/missing.md)\n", encoding="utf-8")
     problems = verify.check_readme_links(tmp_path)
-    assert any("does not link required evidence document" in p for p in problems)
+    assert any("docs/viva/concepts.json does not exist" in p for p in problems)
     assert any("broken local link: docs/missing.md" in p for p in problems)
 
 
