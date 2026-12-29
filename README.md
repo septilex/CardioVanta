@@ -1,6 +1,9 @@
 <div align="center">
 
-<img src="public/brand/CardioVanta%20Heartwave%20Logo%20(1).png" alt="CardioVanta" width="640">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="public/brand/CardioVanta_logo_cardio_tagline_white.png">
+  <img src="public/brand/cardiovanta-horizontal-transparent.png" alt="CardioVanta" width="560">
+</picture>
 
 ### Explainable cardiovascular intelligence, taught on a living 3D heart
 
@@ -89,7 +92,7 @@ The samples deliberately include the model's failures: a false alarm, an infarct
 
 ### Maya, the heart guide
 
-Maya is a 3D character who teaches in short, spoken steps. The heart beside her changes with every sentence: an artery narrows, a clot blocks it, the affected muscle turns blue.
+Maya is a 3D character who teaches in short, spoken steps. The heart beside her changes with each step: an artery narrows, a clot blocks it, the affected muscle turns blue.
 
 <img src="docs/assets/readme/maya-home.webp" alt="Maya's welcome screen" width="100%">
 
