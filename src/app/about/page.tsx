@@ -210,6 +210,14 @@ export default function AboutPage() {
               </article>
             ))}
           </div>
+          <div className="doc-callout is-info reveal">
+            <p>
+              <strong>Thank you.</strong> New features are planned with ideas from three open projects:{" "}
+              <a href="https://github.com/liuhuanyong/QASystemOnMedicalKG">QASystemOnMedicalKG</a> (linked medical facts),{" "}
+              <a href="https://github.com/paulvangentcom/heartrate_analysis_python">HeartPy</a> (finding heartbeats, MIT) and{" "}
+              <a href="https://github.com/thearn/webcam-pulse-detector">webcam-pulse-detector</a> (pulse from a camera, Apache 2.0).
+            </p>
+          </div>
         </section>
 
         <section className="doc-disclaimer reveal" aria-labelledby="use">
