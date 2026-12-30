@@ -6,6 +6,7 @@ import { TextEncoder as Encoder } from 'node:util';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import LESSONS from '../src/content/lessons.json';
 import LINES from '../src/content/assistant-lines.json';
+import TALK from '../src/content/talk.json';
 
 const mockListen = jest.fn();
 jest.mock('../src/lib/library', () => ({ askLibrary: async () => null, libraryStatus: async () => null }));
@@ -39,7 +40,7 @@ beforeEach(() => {
 
 test('every step of every lesson, and every fixed line, has a recording of exactly those words', () => {
   const recorded = new Set(readdirSync('public/heart-assistant/voice'));
-  const wanted = [...LESSONS.lessons.flatMap((l) => l.steps.map((s) => s.text)), ...Object.values(LINES)];
+  const wanted = [...LESSONS.lessons.flatMap((l) => l.steps.map((s) => s.text)), ...Object.values(LINES), ...TALK.talk.flatMap((t) => t.say)];
   expect(wanted.filter((t) => !recorded.has(nameOf(t)))).toEqual([]);
   expect(recorded.size).toBe(new Set(wanted.map(nameOf)).size);
 });
@@ -104,4 +105,37 @@ test('a spoken question is shown, then asked; an emergency said aloud is still a
   mockListen.mockRejectedValueOnce(new Error('NotAllowedError'));
   fireEvent.click(screen.getByRole('button', { name: 'Ask with your voice' }));
   expect(await screen.findByText(/Allow the microphone for this page/)).toBeInTheDocument();
+});
+
+test('free talk is made sentence by sentence: she starts after the first, and the words wait for her', async () => {
+  const asked: string[] = [];
+  let live!: typeof voice;
+  const was = process.env.LIBRARY_ON;
+  process.env.LIBRARY_ON = '1';
+  jest.isolateModules(() => {
+    live = jest.requireActual('../src/lib/voice');
+  });
+  process.env.LIBRARY_ON = was;
+  URL.createObjectURL = () => `blob:${asked.length}`;
+  (globalThis.fetch as jest.Mock).mockImplementation(async (_: string, o: { body: string }) => {
+    asked.push(JSON.parse(o.body).text);
+    return { ok: true, blob: async () => ({}) };
+  });
+  const saying = live.say('Long days happen. It was 3.5 hours too long, Dr. Who. How are you now?', false, undefined, 'calm');
+  expect(live.getVoice()).toMatchObject({ phase: 'loading', late: false });
+  await saying;
+  expect(asked).toEqual(['Long days happen.', 'It was 3.5 hours too long, Dr. Who.']); // one ahead, no more
+  expect(made).toHaveLength(1);
+  made[0].onplaying!();
+  expect(live.getVoice().seconds).toBeGreaterThan(9); // the whole reply, not the first sentence only
+  made[0].onended!();
+  live.hold(); // held in the breath between two sentences
+  await new Promise((r) => setTimeout(r, 700));
+  expect(made).toHaveLength(1);
+  live.goOn();
+  await new Promise((r) => setTimeout(r, 20));
+  expect(made).toHaveLength(2);
+  expect(asked[2]).toBe('How are you now?');
+  live.hush();
+  (globalThis.fetch as jest.Mock).mockReset();
 });

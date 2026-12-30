@@ -68,6 +68,7 @@ function Answer({ message: m, link }: { message: Message; link: DrawLink }) {
   const acts = !!m.mood || !m.sources?.length;
   return (
     <>
+      {m.chat === "free" && <p className="hc-origin">Free chat, written by a small AI</p>}
       {m.note && <p className="hc-origin">{m.note}</p>}
       {steps ? (
         <ol className="hc-steps">

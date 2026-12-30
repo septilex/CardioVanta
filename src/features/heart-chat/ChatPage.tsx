@@ -10,6 +10,7 @@ import { getServerVoice, getVoice, goOn, hold, hush, say, subscribeVoice } from 
 import type { Act, Buddy } from "./character/buddy";
 import type { Step } from "./engine/explain";
 import { sceneOf, type View } from "./engine/scene";
+import { drawingAt } from "./sketch/plan";
 import { getChat, isRecorded, subscribeChat, type Message } from "./store";
 import { Talk } from "./Talk";
 import { opening } from "./Chat";
@@ -18,6 +19,9 @@ import "./chat-page.css";
 
 // The heart and its engine are large, so they are loaded only when he shows it.
 const HeartScene = dynamic(() => import("./HeartScene"), { ssr: false });
+
+// Light drawings for most steps: the heart stays for what is about its shape.
+const Sketch = dynamic(() => import("./sketch/Sketch"), { ssr: false });
 
 const WHOLE: View = { part: null };
 const OPENED: View = { part: null, cut: "four-chamber", flow: true, note: "The heart opened, with blood moving through its four chambers." };
@@ -29,6 +33,8 @@ const LEAST_REST_MS = 2500;
 const BREATH_MS = 900;
 /** The page changes colour with every step, so each one is a poster of its own (chat-page.css). */
 const GROUNDS = ["blue", "yellow", "green", "pink", "yellow"] as const;
+/** Small talk has one colour for its mood. White is kept for an emergency. */
+const MOODS = { friendly: "yellow", calm: "calm", better: "green", fun: "pink" } as const;
 const isReduced = () => !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 /** What the heart shows at a step. A step that is not about a place keeps the view before it. */
@@ -37,13 +43,20 @@ const seeAt = (steps: readonly Step[], at: number) => steps.slice(0, at + 1).fin
 /** What he does while he says this. */
 function actOf(m: Message): Act {
   if (m.urgent) return "warn";
+  if (m.feels?.feel === "calm") return "comfort";
+  if (m.feels?.feel === "better") return "approve";
   if (m.mood === "unsure") return "shrug";
   if (m.mood === "hello") return "greet";
   if (m.mood === "thanks") return "approve";
   return m.mood === "done" ? "point" : "explain";
 }
+/** The drawing beside a step; an empty text when the 3D heart stands there. */
+const drawnAt = (all: readonly Message[], at: number) => {
+  const m = all.at(-1);
+  return m?.steps && !m.urgent ? drawingAt({ steps: m.steps, lesson: m.lesson, question: m.asked ?? all.at(-2)?.text ?? "" }, at) : "";
+};
 /** Coming back to the page, the last answer is there again and so is its heart. */
-const firstView = (m?: Message) => (m?.steps ? sceneOf(seeAt(m.steps, 0)) : null);
+const firstView = (all: readonly Message[]) => (all.at(-1)?.steps && !drawnAt(all, 0) ? sceneOf(seeAt(all.at(-1)!.steps!, 0)) : null);
 
 /** The full-page conversation with the character. It is the same conversation the helper's panel shows. */
 export function ChatPage() {
@@ -51,7 +64,7 @@ export function ChatPage() {
   const place = useRef<HTMLDivElement>(null);
   const buddy = useRef<Buddy | null>(null);
   const [here, setHere] = useState<"coming" | "here" | "flat">("coming");
-  const [heart, setHeart] = useState<View | null>(() => firstView(getChat().messages.at(-1)));
+  const [heart, setHeart] = useState<View | null>(() => firstView(getChat().messages));
   const [beating, setBeating] = useState(true);
   const [spokenAt, setSpokenAt] = useState(0); // how many messages there were when he last finished speaking
   const [tickle, setTickle] = useState<{ text: string; n: number } | null>(null);
@@ -72,11 +85,14 @@ export function ChatPage() {
   const after = steps?.[at + 1]?.text;
   const recorded = !!reply && isRecorded(reply);
   const { loud, ear } = voice;
+  const tone = reply?.feels?.feel === "calm" || last?.urgent ? "calm" : reply?.chat ? "fun" : "plain";
   useEffect(() => {
-    if (line) void say(line, recorded, after);
+    if (line) void say(line, recorded, after, tone);
     return hush;
-  }, [line, after, recorded, loud, messages.length]);
+  }, [line, after, recorded, tone, loud, messages.length]);
   const heard = !!line && voice.text === line ? voice.phase : "off";
+  // Words and voice come together: until her voice is made, she is still thinking.
+  const waiting = !!line && !recorded && loud && at === 0 && (voice.text !== line || (heard === "loading" && !voice.late));
   const sounding = heard === "loading" || heard === "playing" || heard === "paused";
   const rest = heard === "done" ? BREATH_MS : Math.max(LEAST_REST_MS, words * READ_MS);
   const spoken = (steps ? said : spokenOnce) && !sounding;
@@ -135,7 +151,9 @@ export function ChatPage() {
     setAt(next);
     setSaid(false);
     // The same view as before is left alone, unless the visitor pressed another part meanwhile.
-    setHeart((h) => (h && !h.picked && h.see === now ? h : sceneOf(now)));
+    // Where a drawing explains it, the heart is taken away: loading and drawing it is the heaviest work on this page.
+    const drawn = drawnAt(getChat().messages, next);
+    setHeart((h) => (drawn ? null : h && !h.picked && h.see === now ? h : sceneOf(now)));
   }, [setAt, setSaid, setHeart]);
   // The heart comes up with an answer in steps and goes away with one that has no place in it.
   useEffect(() => {
@@ -161,16 +179,18 @@ export function ChatPage() {
     return () => window.clearTimeout(timer);
   }, [next, steps, rest, showStep]);
 
-  const showing = !!heart;
+  const drawing = heart || busy || waiting ? "" : drawnAt(messages, steps ? at : 0);
+  const place3d = drawing && last?.steps ? seeAt(last.steps, steps ? at : 0) : "";
+  const showing = !!heart || !!drawing;
   useEffect(() => {
     const him = buddy.current;
     if (!him) return;
-    const talking = !!last && last.from === "assistant" && !spoken && heard !== "paused";
-    const act = busy ? "think" : last && (talking || last.urgent) ? actOf(last) : "idle";
+    const talking = !!last && last.from === "assistant" && !spoken && !waiting && heard !== "paused";
+    const act = busy || waiting ? "think" : last && (talking || last.urgent) ? actOf(last) : "idle";
     him.talk(talking);
-    him.act(showing && (act === "explain" || act === "idle") ? "point" : ["shrug", "greet", "approve"].includes(act) ? "idle" : act);
+    him.act(showing && ["explain", "idle", "comfort"].includes(act) ? "point" : ["shrug", "greet", "approve"].includes(act) ? "idle" : act);
     if (["shrug", "greet", "approve"].includes(act)) him.act(act);
-  }, [busy, last, spoken, showing, here, at, heard]);
+  }, [busy, waiting, last, spoken, showing, here, at, heard]);
 
   useEffect(() => {
     if (!tickle?.text) return;
@@ -180,9 +200,11 @@ export function ChatPage() {
 
   const onSpoken = useCallback(() => setSpokenAt(getChat().messages.length), []);
   const putAway = useCallback(() => setHeart(null), []);
-  const ground = !last || busy ? "yellow" : last.urgent ? "white" : GROUNDS[steps ? at % GROUNDS.length : 0];
+  // While she thinks, the mood of the talk stays on the page.
+  const mood = (busy ? messages.findLast((m) => m.from === "assistant") : last)?.feels?.feel;
+  const ground = !last ? "yellow" : last.urgent ? "white" : mood ? MOODS[mood] : busy ? "yellow" : GROUNDS[steps ? at % GROUNDS.length : 0];
   return (
-    <main className="hcp hc-scope" data-ground={ground}>
+    <main className="hcp hc-scope" data-ground={ground} data-showing={showing || undefined}>
       <div className="hcp-stage">
         <div className="hcp-him" ref={place} role="img" aria-label="Maya, a small heart in a doctor's coat">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -191,8 +213,26 @@ export function ChatPage() {
         {tickle?.text && !last?.urgent && <p className="hcp-tickle">{tickle.text}</p>}
       </div>
       <Talk
-        heart={heart && <HeartScene view={heart} beating={beating} onReady={setReady} onView={setHeart} onClose={putAway} />}
+        heart={
+          heart ? (
+            <HeartScene view={heart} beating={beating} onReady={setReady} onView={setHeart} onClose={putAway} />
+          ) : drawing ? (
+            <Sketch
+              draw={drawing}
+              onTouch={() => setPlaying(false)}
+              onHeart={
+                place3d
+                  ? () => {
+                      setPlaying(false);
+                      setHeart(sceneOf(place3d));
+                    }
+                  : undefined
+              }
+            />
+          ) : null
+        }
         spoken={spoken}
+        waiting={waiting}
         hears={hears}
         seconds={heard === "playing" || heard === "paused" || heard === "done" ? voice.seconds : 0}
         teaching={

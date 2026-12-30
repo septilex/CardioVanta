@@ -30,6 +30,7 @@ import { commandText, understand } from '../src/features/heart-chat/engine/under
 import { boldWords } from '../src/features/heart-chat/engine/keywords';
 import FACTS from '../src/content/facts.json';
 import LESSONS from '../src/content/lessons.json';
+import TALK from '../src/content/talk.json';
 import { GROUPS, sceneOf } from '../src/features/heart-chat/engine/scene';
 import { partAsked, partExplained, stepsOf } from '../src/features/heart-chat/engine/explain';
 import { factsOf } from '../src/app/explorer/unified/facts';
@@ -181,13 +182,13 @@ describe('with the full library on this computer', () => {
     mockLibrary.mockResolvedValue({ asked: 'What is angina?', found: [page], written: { text: 'Angina is chest pain.', from: [0] } });
     render(<Chat link={(href, label) => <a href={href}>{label}</a>} />);
     await say('what is angina');
-    expect(mockLibrary).toHaveBeenLastCalledWith('what is angina', undefined);
+    expect(mockLibrary).toHaveBeenLastCalledWith('what is angina', undefined, expect.anything());
     expect(screen.getByText(/don't wait for me/)).toBeInTheDocument();
     for (const q of ['Do I have it?', 'should I take something for that?', 'I have chest pain right now']) await say(q);
     expect(getChat().messages.filter((m) => m.from === 'assistant' && /can't answer that about you/.test(m.text))).toHaveLength(2);
     expect(mockLibrary).toHaveBeenCalledTimes(1);
     await say('tell me more');
-    expect(mockLibrary).toHaveBeenLastCalledWith('tell me more', { question: 'What is angina?', answer: 'Angina is chest pain.' });
+    expect(mockLibrary).toHaveBeenLastCalledWith('tell me more', { question: 'What is angina?', answer: 'Angina is chest pain.' }, expect.anything());
   });
   test('when the passages do not answer it, it says so and offers the closest pages', async () => {
     mockLibrary.mockResolvedValue({ found: [page], written: { unknown: true } });
@@ -203,7 +204,7 @@ describe('with the full library on this computer', () => {
   test('Maya can be called by name', async () => {
     mockLibrary.mockResolvedValue({ found: [page], written: null });
     await say('Maya, what is angina?');
-    expect(mockLibrary).toHaveBeenLastCalledWith('what is angina?', undefined);
+    expect(mockLibrary).toHaveBeenLastCalledWith('what is angina?', undefined, expect.anything());
     expect((await say('Maya, I have chest pain right now')).urgent).toBe(true);
   });
   test('a long answer starts short, and the rest is one press away', async () => {
@@ -225,8 +226,10 @@ describe('with the full library on this computer', () => {
   });
 });
 
-test.each([['Hi, who are you?', /I'm Maya/], ['hello', /I'm Maya/], ['Hi Maya!', /I'm Maya/], ['who is Maya?', /I'm Maya/], ['thank you!', /welcome/]])('small talk: %s', async (q, reply) => {
-  expect((await say(q)).text).toMatch(reply);
+test.each([['Hi, who are you?', 'whoareyou'], ['hello', 'hello'], ['Hi Maya!', 'hello'], ['who is Maya?', 'whoareyou'], ['thank you!', 'thanks']])('small talk: %s', async (q, reply) => {
+  const said = await say(q);
+  expect(said.chat).toBe('line');
+  expect(TALK.talk.find((t) => t.id === reply)!.say).toContain(said.text);
   expect(mockLibrary).not.toHaveBeenCalled();
 });
 
@@ -274,7 +277,7 @@ describe('the chat page', () => {
     expect(screen.getByRole('log')).not.toHaveTextContent('welcome');
     expect(screen.getByText('Earlier questions (1)')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Tell me more' }));
-    await waitFor(() => expect(mockLibrary).toHaveBeenLastCalledWith('Tell me more', { question: 'What is angina?', answer: 'Angina is chest pain.' }));
+    await waitFor(() => expect(mockLibrary).toHaveBeenLastCalledWith('Tell me more', { question: 'What is angina?', answer: 'Angina is chest pain.' }, expect.anything()));
   });
   test('an emergency offers nothing but the advice to call for help', async () => {
     talk();
@@ -390,7 +393,7 @@ describe('lessons in steps', () => {
     mockLibrary.mockResolvedValue({ asked: 'why do hearts skip', lesson: 'arrhythmia', found: [], written: null });
     expect((await say('why do hearts skip')).lesson).toBe('arrhythmia');
     await say('tell me more');
-    expect(mockLibrary).toHaveBeenLastCalledWith('tell me more', expect.objectContaining({ lesson: 'arrhythmia' }));
+    expect(mockLibrary).toHaveBeenLastCalledWith('tell me more', expect.objectContaining({ lesson: 'arrhythmia' }), expect.anything());
   });
   test('what is good for anyone is explained as general; a medicine or an own illness is not', async () => {
     const reply = await say('How do I prevent a heart attack?');

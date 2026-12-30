@@ -20,9 +20,13 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 MODELS = ROOT / "data" / "library" / "voice"
-LESSONS, LINES, RECORDED = ROOT / "src/content/lessons.json", ROOT / "src/content/assistant-lines.json", ROOT / "public/heart-assistant/voice"
+LESSONS, LINES, TALK, RECORDED = ROOT / "src/content/lessons.json", ROOT / "src/content/assistant-lines.json", ROOT / "src/content/talk.json", ROOT / "public/heart-assistant/voice"
+SAID_SO = MODELS / "recorded.json"  # how each recording was said
 VOICES = ("af_heart", "am_michael", "am_fenrir", "am_puck")
 CHOSEN = "af_heart"
+# How she says it: pace, the breath after a sentence, and the longer one before a last line (in seconds). Paces closer than 0.04 sound the same;
+# the page slows "calm" down further (voice.ts).
+TONES = {"calm": (0.92, 0.6, 0.6), "fun": (1.04, 0.45, 0.65), "plain": (0.96, 0.42, 0.42)}
 RATE, HEARD_RATE, BITS = 24000, 16000, 40000
 LONGEST_HEARD = 20  # seconds
 # What the ears should expect to hear: names Whisper would otherwise take for everyday words.
@@ -32,7 +36,7 @@ SAID = [(r"\b(ECG|EKG|CPR|AED|LDL|HDL|MRI|CT|TEE|PCI|CABG|ICD|TIA|DVT|BNP|NIH|LA
 
 # Words eSpeak says wrongly, first by spelling (it takes the wrong one of two words), then by sound.
 MEANT = [(r"\b(valves?|flaps|them|don't|then) close\b", r"\1 cloze"), (r"\bclose (?=to stop\b)", "cloze "), (r"\blive (?=longer\b)", "liv ")]
-SOUNDS = {"sɪnˈoʊtɹɪəl": "sˌaɪnoʊˈeɪtɹiəl", "ˈæŋɡɪˌɑːɡɹæm": "ˈændʒiəˌɡɹæm", "ˈæŋɡɪˌɑːplɐsti": "ˈændʒiəˌplæsti", "tɹˈaɪkəspˌɪd": "tɹaɪkˈʌspɪd", "tɹˈɑːpənˌɪn": "tɹˈoʊpənɪn"}
+SOUNDS = {"pɹˈædʒɪt": "pɹˈʌdʒɪt", "sɪnˈoʊtɹɪəl": "sˌaɪnoʊˈeɪtɹiəl", "ˈæŋɡɪˌɑːɡɹæm": "ˈændʒiəˌɡɹæm", "ˈæŋɡɪˌɑːplɐsti": "ˈændʒiəˌplæsti", "tɹˈaɪkəspˌɪd": "tɹaɪkˈʌspɪd", "tɹˈɑːpənˌɪn": "tɹˈoʊpənɪn"}
 
 
 def aloud(text):
@@ -113,10 +117,22 @@ class Voice:
         plain = self.kokoro.tokenizer.phonemize
         self.kokoro.tokenizer.phonemize = lambda *a, **k: sounds(plain(*a, **k))
 
-    def say(self, text, voice=CHOSEN):
+    def perform(self, text, tone="plain", voice=CHOSEN):
+        """A whole reply, one sentence at a time, with a breath between them."""
+        _, breath, last = TONES[tone]
+        parts = [p for p in re.split(r"(?<=[a-z0-9)][.!?])\s+(?=[A-Z\"'])", text) if p]
+        sound = []
+        for i, part in enumerate(parts):
+            if i:
+                rest = (last if i == len(parts) - 1 else breath) + (0.12 if parts[i - 1].endswith("?") else 0)
+                sound.append(np.zeros(int(RATE * rest), np.float32))
+            sound.append(self.say(part, voice, tone))
+        return np.concatenate(sound)
+
+    def say(self, text, voice=CHOSEN, tone="plain"):
         for pattern, meant in MEANT:
             text = re.sub(pattern, meant, text)
-        return self.kokoro.create(aloud(text), voice=voice, speed=1.0, lang="en-us")[0]
+        return self.kokoro.create(aloud(text), voice=voice, speed=TONES[tone][0], lang="en-us")[0]
 
 
 def samples(recording):
@@ -174,7 +190,15 @@ class Ears:
 
 def texts():
     steps = [s["text"] for lesson in json.loads(LESSONS.read_text(encoding="utf-8"))["lessons"] for s in lesson["steps"]]
-    return {name_of(t): t for t in steps + list(json.loads(LINES.read_text(encoding="utf-8")).values())}
+    talk = [line for topic in json.loads(TALK.read_text(encoding="utf-8"))["talk"] for line in topic["say"]]
+    return {name_of(t): t for t in steps + talk + list(json.loads(LINES.read_text(encoding="utf-8")).values())}
+
+
+def tones():
+    """The tone of each recording: jokes for everyday talk, gentle for the hard moments, plain for lessons."""
+    talk = {name_of(line): "calm" if topic.get("kind") else "fun" for topic in json.loads(TALK.read_text(encoding="utf-8"))["talk"] for line in topic["say"]}
+    lines = json.loads(LINES.read_text(encoding="utf-8"))
+    return {**talk, **{name_of(lines[k]): "calm" for k in ("crisis", "emergency") if k in lines}}
 
 
 if __name__ == "__main__":
@@ -185,10 +209,15 @@ if __name__ == "__main__":
     elif "--record" in sys.argv:
         RECORDED.mkdir(parents=True, exist_ok=True)
         wanted = texts()
-        voice = Voice(threads=8)
-        for name, text in wanted.items():
-            if not (RECORDED / f"{name}.mp3").exists():
-                (RECORDED / f"{name}.mp3").write_bytes(mp3(voice.say(text)))
+        voice, tone = Voice(threads=8), tones()
+        # Said another way (TONES), a text is recorded again although its words are the same.
+        way = {name: json.dumps([tone.get(name, "plain"), TONES[tone.get(name, "plain")], CHOSEN]) for name in wanted}
+        done = json.loads(SAID_SO.read_text(encoding="utf-8")) if SAID_SO.exists() else {}
+        for n, (name, text) in enumerate(wanted.items()):
+            if done.get(name) != way[name] or not (RECORDED / f"{name}.mp3").exists():
+                (RECORDED / f"{name}.mp3").write_bytes(mp3(voice.perform(text, tone.get(name, "plain"))))
+                done[name] = way[name]
+                SAID_SO.write_text(json.dumps(done), encoding="utf-8")
         for old in RECORDED.glob("*.mp3"):
             if old.stem not in wanted:
                 old.unlink()

@@ -40,7 +40,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { drawEmblem, drawFace, drawScreen, type Face } from "./face";
 
-export type Act = "idle" | "think" | "explain" | "point" | "sleep" | "greet" | "approve" | "shrug" | "warn" | "poke";
+export type Act = "idle" | "think" | "explain" | "comfort" | "point" | "sleep" | "greet" | "approve" | "shrug" | "warn" | "poke";
 export interface Buddy {
   /** What he does now. Greet, approve, shrug and poke are done once; then he goes back to what he was doing. */
   act(next: Act): void;
@@ -55,6 +55,7 @@ const COAT = "#f7f5f5";
 const DARK = "#2b0a14";
 const ONCE: Partial<Record<Act, number>> = { greet: 2.8, approve: 2.4, shrug: 3, poke: 1.15 };
 const FPS = 40; // the answer is written on the same graphics card
+const FACE_S = 1 / 14; // seconds between two drawings of the face
 const WALK_SPEED = 2.7;
 const SLEEP_AFTER = 75;
 
@@ -156,6 +157,8 @@ function poseOf(act: Act, t: number, talking: boolean): Pose {
         roll: Math.sin(t * 1.7) * 0.05,
         lean: 0.03,
       };
+    case "comfort": // leans in a little, hands together, and moves slowly
+      return { ...idle, a: { out: 0.12, fwd: 0.72, turn: 0.5, bend: 1.2, wave: 0, thumb: 0.7, finger: 0.05 }, b: { out: 0.12, fwd: 0.72, turn: 0.5, bend: 1.2, wave: 0, thumb: 0.7, finger: 0.05 }, lean: 0.07, roll: 0.07 + Math.sin(t * 0.9) * 0.02 };
     case "point":
       return { ...idle, b: { out: 1.5 + Math.sin(t * 2.4) * 0.05, fwd: 0.25, turn: 0, bend: 0.12, wave: 0, thumb: 0.5, finger: 1.25 }, yaw: 0.42, roll: -0.05, up: beat * 0.012 };
     case "approve":
@@ -172,7 +175,7 @@ function poseOf(act: Act, t: number, talking: boolean): Pose {
     }
   }
 }
-const FACE: Record<Act, Face> = { idle: "normal", greet: "happy", think: "thinking", explain: "happy", point: "happy", approve: "excited", shrug: "processing", warn: "serious", sleep: "resting", poke: "excited" };
+const FACE: Record<Act, Face> = { idle: "normal", greet: "happy", think: "thinking", explain: "happy", comfort: "kind", point: "happy", approve: "excited", shrug: "processing", warn: "serious", sleep: "resting", poke: "excited" };
 
 /** Moves every number of `now` towards `want`. */
 function follow<T extends object>(now: T, want: T, share: number) {
@@ -438,6 +441,7 @@ export function createBuddy(box: HTMLElement, { reduced = false, onPoke = () => 
   let last = 0;
   let frame = 0;
   let stride = 0;
+  let faced = 0; // when the face was last drawn
   let spin = 0; // turned by hand
   let drag: { x: number; from: number; far: boolean } | null = null;
   const look = new Vector2();
@@ -510,8 +514,12 @@ export function createBuddy(box: HTMLElement, { reduced = false, onPoke = () => 
     shadow.position.x = spot.x;
     shadow.scale.setScalar(1 - now.up * 0.5);
 
-    drawFace(body.face.c, walking ? "happy" : FACE[act], reduced ? 1 : clock, eyes.x * seeing, eyes.y * seeing, talking);
-    body.face.texture.needsUpdate = true;
+    // The glowing face is slow to draw and to send to the graphics card: a third of the frames is enough for it.
+    if (clock - faced > FACE_S || !faced) {
+      faced = clock;
+      drawFace(body.face.c, walking ? "happy" : FACE[act], reduced ? 1 : clock, eyes.x * seeing, eyes.y * seeing, talking);
+      body.face.texture.needsUpdate = true;
+    }
     renderer.render(scene, camera);
   };
   frame = requestAnimationFrame(draw);

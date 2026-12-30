@@ -1,6 +1,6 @@
 /** What the assistant's screens show, drawn as on his character sheet: his visor, tablet, headset, backpack and badge. */
 
-export type Face = "normal" | "happy" | "excited" | "thinking" | "processing" | "resting" | "serious";
+export type Face = "normal" | "happy" | "excited" | "thinking" | "processing" | "resting" | "serious" | "kind";
 type Ctx = CanvasRenderingContext2D;
 
 const GLOW = "#ff6b6b";
@@ -74,6 +74,23 @@ export function drawFace(c: Ctx, face: Face, time: number, lookX: number, lookY:
       c.ellipse(0, 54, 22, 4 + 11 * Math.abs(Math.sin(time * 11)), 0, 0, Math.PI * 2);
       c.fill();
     } else line(c, [[-20, 54], [20, 54]]);
+  } else if (face === "kind") {
+    // Open, soft eyes under raised brows, and a small smile.
+    const shut = time % 4.6 < 0.16;
+    for (const side of [-1, 1]) {
+      c.beginPath();
+      c.ellipse(side * 84, 2, 17, shut ? 3 : 21, 0, 0, Math.PI * 2);
+      c.fill();
+      line(c, [[side * 54, -58], [side * 112, -42]]);
+    }
+    c.beginPath();
+    if (talking) {
+      c.ellipse(0, 58, 17, 4 + 9 * Math.abs(Math.sin(time * 8)), 0, 0, Math.PI * 2);
+      c.fill();
+    } else {
+      c.arc(0, 40, 22, 0.24 * Math.PI, 0.76 * Math.PI);
+      c.stroke();
+    }
   } else if (face === "processing" && !talking) {
     for (const x of [-86, 86]) line(c, [[x - 30, -10], [x + 30, -10]]);
     line(c, [[-18, 52], [18, 52]]);

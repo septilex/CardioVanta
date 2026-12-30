@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowRight, Mic, Square } from "lucide-react";
-import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import { getServerVoice, getVoice, listen, stopListening, subscribeVoice } from "../../lib/voice";
 import { Passage, URGENT, opening, type DrawLink } from "./Chat";
 import { boldWords } from "./engine/keywords";
@@ -14,11 +14,11 @@ const SEEN_MS = 700;
 export const STEP_WORD_MS = 90;
 
 /** His words appear one after the other while he speaks. They are all in the page from the start, so nothing jumps and a screen reader gets the whole answer. */
-function Spoken({ text, about = "", pace: usual = WORD_MS, seconds = 0, onDone }: { text: string; about?: string; pace?: number; seconds?: number; onDone(): void }) {
+function Spoken({ text, about = "", pace: usual = WORD_MS, seconds = 0, plain = false, onDone }: { text: string; about?: string; pace?: number; seconds?: number; /** No words in bold. */ plain?: boolean; onDone(): void }) {
   const words = text.split(" ");
   // Heard, the words appear as he says them.
   const pace = seconds ? Math.round((seconds * 950) / words.length) : usual;
-  const bold = boldWords(text, about);
+  const bold = useMemo(() => boldWords(text, about), [text, about]);
   const count = words.length;
   const done = useRef(onDone);
   useEffect(() => {
@@ -31,7 +31,7 @@ function Spoken({ text, about = "", pace: usual = WORD_MS, seconds = 0, onDone }
   return (
     <p className="tk-text">
       {words.map((word, i) => {
-        const Word = bold[i] ? "strong" : "span";
+        const Word = bold[i] && !plain ? "strong" : "span";
         return (
           <Word key={i} style={{ animationDelay: `${i * pace}ms` }}>
             {word}{" "}
@@ -64,6 +64,18 @@ function Answer({ message: m, asked, link, children, teaching, seconds, spoken, 
   const reading = [...(cut ? [{ origin: m.origin!, text: m.text, sources: m.sources ?? [], href: m.href }] : []), ...(m.more ?? [])];
   // The fact map names every page it used.
   const shown = m.sources?.slice(0, m.facts ? undefined : ours ? 4 : 2) ?? [];
+  // Everyday talk: what she says is the big text, not the visitor's own words, and nothing is explained in steps.
+  if (m.chat)
+    return (
+      <div className="tk-top tk-chat">
+        <p className="tk-asked">
+          <span className="ha-sr">You said: </span>
+          {asked}
+        </p>
+        <Spoken text={m.text} seconds={seconds} plain onDone={onSpoken} />
+        {m.chat === "free" && <p className="tk-small">Free chat, written by a small AI on this computer. It can be wrong.</p>}
+      </div>
+    );
   const credit = !!m.sources?.length && (
     <>
       {m.written ? "I wrote this with a small AI from " : ours ? "Written for this website from " : m.origin ? "Quoted from " : "Source: "}
@@ -153,7 +165,7 @@ function StepTop({ steps, asked, at, onStep }: { steps: readonly Step[]; asked: 
         <span className="ha-sr">You asked: </span>
         {asked}
       </p>
-      <h1 key={at} data-size={sizeOf(steps[at].head)}>{steps[at].head}</h1>
+      <h1 key={at} data-size={sizeOf(steps[at].head)} style={{ "--longest": Math.max(...steps[at].head.split(/[\s-]/).map((w) => w.length)) } as CSSProperties}>{steps[at].head}</h1>
     </>
   );
 }
@@ -181,7 +193,7 @@ function StepBody({ steps, about, at, playing, rest, seconds, onSaid, onStep, on
 }
 
 /** The conversation beside the character: the latest answer as a poster, with the heart in it, and earlier ones folded away. */
-export function Talk({ heart, link, spoken, onSpoken, teaching, hears = false, seconds = 0 }: { /** The 3D heart, when it is on show. */ heart?: ReactNode; link: DrawLink; spoken: boolean; onSpoken(): void; teaching?: Teaching | null; /** A spoken question can be understood here. */ hears?: boolean; seconds?: number }) {
+export function Talk({ heart, link, spoken, onSpoken, teaching, hears = false, seconds = 0, waiting = false }: { /** The answer is there, but her voice is still being made. */ waiting?: boolean; /** The interactive drawing or the 3D heart, when one is on show. */ heart?: ReactNode; link: DrawLink; spoken: boolean; onSpoken(): void; teaching?: Teaching | null; /** A spoken question can be understood here. */ hears?: boolean; seconds?: number }) {
   const { ear } = useSyncExternalStore(subscribeVoice, getVoice, getServerVoice);
   const [trouble, setTrouble] = useState("");
   const hear = async () => {
@@ -203,7 +215,7 @@ export function Talk({ heart, link, spoken, onSpoken, teaching, hears = false, s
   const id = useId();
   const at = messages.findLastIndex((m) => m.from === "visitor");
   const question = messages[at];
-  const reply = messages[at + 1];
+  const reply = waiting ? undefined : messages[at + 1];
   const earlier = messages.slice(0, Math.max(at, 0));
 
   useEffect(() => {
@@ -275,7 +287,7 @@ export function Talk({ heart, link, spoken, onSpoken, teaching, hears = false, s
         <label htmlFor={id} className="ha-sr">
           Your question
         </label>
-        <input ref={box} id={id} maxLength={LONGEST} autoComplete="off" placeholder={ear === "opening" ? "One moment…" : ear === "listening" ? "I'm listening…" : ear === "understanding" ? "Let me think what you said…" : "Ask me about the heart"} />
+        <input ref={box} id={id} maxLength={LONGEST} autoComplete="off" placeholder={ear === "opening" ? "One moment…" : ear === "listening" ? "I'm listening…" : ear === "understanding" ? "Let me think what you said…" : "Ask about the heart, or just talk to me"} />
         {hears && (
           <button type="button" className="tk-mic" data-ear={ear} disabled={busy || ear === "understanding" || ear === "opening"} aria-label={ear === "listening" ? "Stop listening" : "Ask with your voice"} title="Your voice stays on this computer and is not saved" onClick={() => (ear === "listening" ? stopListening() : void hear())}>
             {ear === "listening" ? <Square aria-hidden="true" size={16} fill="currentColor" /> : <Mic aria-hidden="true" size={22} />}

@@ -48,6 +48,11 @@ export interface Before {
   answer: string;
   lesson?: string;
 }
+/** The conversation so far, so that everyday talk can follow on. */
+export interface Talk {
+  chatting: boolean;
+  said: { from: "visitor" | "assistant"; text: string }[];
+}
 /** The name of the lesson that answers it (content/lessons.json), or else the passages that match, best first, and an answer written from them if one passed its check; null when the library is not running here. */
-export const askLibrary = (question: string, before?: Before) =>
-  request<{ asked: string; lesson?: string; found: Found[]; written: Written | null }>("ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question, before }) });
+export const askLibrary = (question: string, before?: Before, talk?: Talk) =>
+  request<{ asked: string; /** It was everyday talk: her reply, or {"lost"} when the small model has none. */ chat?: { text: string } | { lost: true }; lesson?: string; found: Found[]; written: Written | null }>("ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question, before, talk }) });

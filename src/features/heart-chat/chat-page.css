@@ -19,6 +19,12 @@
 .cv-app:has(.hcp[data-ground="pink"]) {
   --po-ground: #ffb3c4;
 }
+/* A hard moment: a soft blue that comes in slowly. */
+.cv-app:has(.hcp[data-ground="calm"]) {
+  --po-ground: #d3e4f0;
+
+  transition-duration: 1400ms;
+}
 .cv-app:has(.hcp[data-ground="white"]) {
   --po-ground: #fff;
 }
@@ -227,6 +233,16 @@
   color: #fff;
   font-size: clamp(1.25rem, 1.8vw, 1.75rem);
   font-weight: 600;
+}
+/* Everyday talk: her words in large letters. */
+[data-heart="false"] .tk-chat {
+  grid-column: 1 / -1;
+  max-width: 56rem;
+}
+.tk-chat .tk-text {
+  font: 700 clamp(1.5rem, min(2.9vw, 5vh), 3rem) / 1.22 var(--po-display);
+  letter-spacing: -0.025em;
+  text-wrap: balance;
 }
 .tk-actions {
   display: flex;

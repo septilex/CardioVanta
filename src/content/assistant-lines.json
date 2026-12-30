@@ -1,9 +1,8 @@
 {
   "emergency": "If this is happening now, call your local emergency number straight away. Chest pain, trouble breathing or collapse can be an emergency. I can't help with one, so please don't wait for an answer here.",
+  "crisis": "I'm really glad you told me. You deserve help from a person right now, and I'm only an AI. Please call your local emergency number, or be with someone you trust. In India you can call 14416 at any hour. In the US, call or text 988.",
   "personal": "I can't answer that about you. I'm a study guide, and I can't diagnose or advise on treatment. A doctor who knows you can. I can explain what a test or a measurement is.",
-  "hello": "Hi! I'm Maya, CardioVanta's heart guide. Ask me how the heart works, what a heart test shows, or how this website works. I can't diagnose you, but I can explain things simply.",
-  "thanks": "You're welcome! Ask me anything else about the heart.",
-  "backdrop": "It is only a color. It changes with every step, so you can see that we have moved on. It is decoration, not a measurement.",
+  "backdrop": "It is only a color. In a lesson it changes with every step. When we chat, it follows the mood of your words. I only guess, so it is decoration, not a measurement.",
   "general": "This is general, for everyone. It is not advice about you: a doctor who knows you can give that.",
   "unsure": "I don't have a source that answers that, so I won't guess. The closest pages I found are below.",
   "nomore": "That's all I can tell you from my sources. Try asking about one part of it.",

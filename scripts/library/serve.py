@@ -5,7 +5,8 @@
 GET /status: how much is searchable, and whether answers can be written. POST /ask {"question": "..."}: the passages
 found, with their sources, and a short answer written from them (write.py) when Ollama is running and the answer passes
 its check. A follow-up ("tell me more") also sends "before", the last question and answer, and is turned into a full
-question first, which comes back as "asked". When one of the site's own lessons answers the question (teach.py), only
+question first, which comes back as "asked". Everyday talk is answered by the small model in her own voice (talk.py), as
+"chat"; "talk" holds the last few messages for it. When one of the site's own lessons answers the question (teach.py), only
 its name comes back, as "lesson". POST /say {"text": "..."}: him saying it, as an MP3. POST /hear, a recording: its
 words (speak.py). Questions and recordings are neither saved nor printed, and go nowhere but to Ollama on this same computer.
 """
@@ -28,12 +29,12 @@ def neighbour(name):
     return module
 
 
-search, write, teach, speak = neighbour("search"), neighbour("write"), neighbour("teach"), neighbour("speak")
+search, write, teach, speak, talk = (neighbour(n) for n in ("search", "write", "teach", "speak", "talk"))
 LONGEST_SAID, LARGEST_HEARD = 700, 2_000_000
 
 
 class Handler(BaseHTTPRequestHandler):
-    library, writer, teacher = None, None, None
+    library, writer, teacher, talker = None, None, None, None
     voice, ears = None, None
     talking, hearing = threading.Lock(), threading.Lock()
     turn = threading.Lock()  # one search at a time: they share a database and a model
@@ -64,13 +65,14 @@ class Handler(BaseHTTPRequestHandler):
     def say(self):
         """A short text as a sound he says."""
         try:
-            text = json.loads(self.rfile.read(min(int(self.headers.get("Content-Length", 0)), 9000)))["text"].strip()
+            asked = json.loads(self.rfile.read(min(int(self.headers.get("Content-Length", 0)), 9000)))
+            text, tone = asked["text"].strip(), asked.get("tone", "plain")
         except (ValueError, KeyError, TypeError, AttributeError):
-            text = ""
+            text, tone = "", "plain"
         if not 0 < len(text) <= LONGEST_SAID or self.voice is None:
             return self.reply(400 if self.voice else 503, {"error": "a text of 1 to 700 characters is needed" if self.voice else "no voice here"})
         with self.talking:
-            sound = speak.mp3(self.voice.say(text))
+            sound = speak.mp3(self.voice.say(text, tone=tone if tone in speak.TONES else "plain"))
         self.send_response(200)
         self.send_header("Content-Type", "audio/mpeg")
         self.send_header("Content-Length", str(len(sound)))
@@ -111,6 +113,11 @@ class Handler(BaseHTTPRequestHandler):
             question = ""
         if not 0 < len(question) <= LONGEST:
             return self.reply(400, {"error": "a question of 1 to 300 characters is needed"})
+        said = self.said(body.get("talk"))
+        with self.turn:
+            chat = not (before and write.follows(question)) and self.talker.is_talk(question, said["chatting"]) and not self.teacher.asked.get(teach.plain(question))
+        if chat:
+            return self.reply(200, {"asked": question, "chat": self.chat(question, said["said"]), "found": [], "written": None})
         if before and write.follows(question):
             question = self.writer.alone(question, before)
         else:
@@ -124,6 +131,26 @@ class Handler(BaseHTTPRequestHandler):
             question = self.library.spelled(question)
         self.reply(200, {"asked": question, "found": found, "written": self.writer.write(question, found, before) if found else None})
 
+    @staticmethod
+    def said(sent):
+        """The conversation as the page sent it, with anything odd left out."""
+        try:
+            turns = [{"from": "visitor" if t["from"] == "visitor" else "assistant", "text": t["text"][:LONGEST]} for t in sent["said"][-6:] if t["text"].strip()]
+            return {"chatting": sent["chatting"] is True, "said": turns}
+        except (KeyError, TypeError, AttributeError):
+            return {"chatting": False, "said": []}
+
+    def chat(self, question, said):
+        if not self.writer.ready:
+            self.writer.load()
+            return {"lost": True}
+        try:
+            text = self.talker.reply(question, said, write.call, write.MODEL, write.KEEP)
+        except (OSError, ValueError, KeyError):
+            self.writer.ready = False
+            text = None
+        return {"text": text} if text else {"lost": True}
+
     def log_message(self, *args):
         pass
 
@@ -132,6 +159,8 @@ if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     Handler.library = search.Library()
     Handler.teacher = teach.ready(Handler.library.model, Handler.library.db)
+    aside = {teach.plain(r["ask"]) for r in json.loads(teach.ASIDE.read_text(encoding="utf-8"))}
+    Handler.talker = talk.ready(Handler.teacher.numbers, teach.examples(Handler.teacher.lessons, Handler.library.db, aside))
     Handler.writer = write.Writer()
     Handler.writer.load()
 
