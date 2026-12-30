@@ -2,7 +2,8 @@
  * Keeps the Heart Assistant blind to the visitor's Assessment answers and estimate. Run:
  * node scripts/check-assistant-privacy.ts (Node 22.18+ runs it as is). Two features are checked. Each may import only
  * the modules listed for it (so no Assessment form state, results or prediction code). heart-assistant may read no
- * field and no page text. heart-chat may read its own question box and work the invented cases of Case Studio.
+ * field and no page text. heart-chat may read its own question box and the slider of its drawings, and work the invented
+ * cases of Case Studio.
  * Neither may make a network request itself. heart-chat may ask src/lib/library.ts, whose one address must stay
  * /library-api (the library on the same computer), and which must stay off unless next.config.ts was given that library.
  * It may also ask src/lib/heartFacts.ts, which sends the question, and nothing else, to our own server for linked facts.
@@ -17,7 +18,7 @@ const PACKAGES = new Set(["react", "next/image", "next/link", "next/navigation",
 const MODULES = new Set(["content/knowledge/hub", "app/explorer/unified/facts", "lib/motion", "features/heart-chat/Chat"]);
 /** The question box: written content, code labels, and the invented cases. Still nothing from the Assessment's state. */
 const CHAT_MODULES = new Set([
-  "app/explorer/unified/content", "app/explorer/unified/facts", "app/assessment/studio/fields", "content/assistant-passages.json", "content/cases", "content/ecg", "content/knowledge", "content/lessons.json", "content/assistant-lines.json",
+  "app/explorer/unified/content", "app/explorer/unified/facts", "app/assessment/studio/fields", "content/assistant-passages.json", "content/cases", "content/ecg", "content/knowledge", "content/lessons.json", "content/assistant-lines.json", "content/talk.json",
   // The 3D heart he shows: the viewer, and fixed facts about the model.
   "app/explorer/unified/CanonicalViewport", "content/anatomy/heart-anatomy-v3.drawing.json", "content/anatomy/heart-anatomy-v3.turns.json", "lib/explorer/engine/HeartViewerEngine", "lib/explorer/engine/realism/beat", "lib/explorer/types",
   "content/knowledge/hub", "content/knowledge/sources", "content/knowledge/types", "lib/assessmentValidation", "lib/caseRecord", "lib/explorer/lvWalls", "lib/heartFacts", "lib/heartStage", "lib/library", "lib/voice", "types/generated-features",
@@ -36,6 +37,8 @@ const FORBIDDEN: [RegExp, string][] = [
 /** The panel's own Escape key, and the chat's own question box. */
 const ALLOWED = ['if (e.key !== "Escape") return;'];
 const QUESTION_BOX = /\bbox\.current\.value\b/g;
+/** The one slider of the interactive drawings: it moves the picture, and its position is neither kept nor sent. */
+const SLIDER = "onChange={(e) => onChange(Number(e.target.value))}";
 
 const problems: string[] = [];
 let count = 0;
@@ -58,6 +61,7 @@ for (const name of files) {
   text.split("\n").forEach((line) => {
     if (ALLOWED.includes(line.trim())) return;
     if (chat) line = line.replace(QUESTION_BOX, "").replace(/\b(command|c)\.value\b|\bfacts\.key\b/g, "");
+    if (chat && /^sketch[\\/]kit\.tsx$/.test(name) && line.includes('<input type="range"')) line = line.replace(SLIDER, "");
     for (const [pattern, why] of FORBIDDEN) if (pattern.test(line)) problems.push(`${name}: ${why}: ${line.trim()}`);
   });
 }
@@ -81,4 +85,4 @@ if (problems.length) {
   console.error(problems.join("\n"));
   process.exit(1);
 }
-console.log(`${count} files checked: the assistant imports no Assessment answers or results, reads only its own question box, and sends a question to nothing but our own server (linked facts) and the library on the same computer (off on the public site).`);
+console.log(`${count} files checked: the assistant imports no Assessment answers or results, reads only its own question box and the slider of its drawings, and sends a question to nothing but our own server (linked facts) and the library on the same computer (off on the public site).`);

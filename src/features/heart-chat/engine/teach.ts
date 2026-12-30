@@ -10,6 +10,8 @@ export interface Step {
   text: string;
   /** What the 3D heart shows while he says it: see engine/scene.ts. */
   see: string;
+  /** The interactive drawing beside it (sketch/plan.ts), when it is already known here; empty for the 3D heart. */
+  draw?: string;
 }
 export interface Lesson {
   id: string;

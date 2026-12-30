@@ -6,6 +6,7 @@ import { showing } from "./subject";
 import { sceneFor } from "./scene";
 import { makeTeacher, type Lesson, type Step } from "./teach";
 import { partIn } from "./understand";
+import { drawingOfPart } from "../sketch/plan";
 
 export type { Step };
 interface Source {
@@ -43,13 +44,14 @@ export function partExplained(id: string): Explained | null {
   const part = BY_ID.get(id);
   if (!facts || !part) return null;
   const see = showing(id);
+  const draw = drawingOfPart(id);
   const rows = facts.rows.map(([kind, value]): Step => {
     const pieces = partsOf(value);
     const other = pieces.find((p) => p.id && BY_ID.has(p.id))?.id;
     const text = pieces.map((p) => p.text).join("");
-    return { head: FACT_LABELS[kind], text: `${text[0].toUpperCase()}${text.slice(1)}.`, see: other && kind !== "wall" ? showing(other) : see };
+    return { head: FACT_LABELS[kind], text: `${text[0].toUpperCase()}${text.slice(1)}.`, see: other && kind !== "wall" ? showing(other) : see, draw: (other && kind !== "wall" && drawingOfPart(other)) || draw };
   });
-  const steps = [{ head: shortName(part), text: facts.summary, see }, ...rows, ...(facts.key ? [{ head: "Good to know", text: facts.key, see }] : [])];
+  const steps = [{ head: shortName(part), text: facts.summary, see, draw }, ...rows, ...(facts.key ? [{ head: "Good to know", text: facts.key, see, draw }] : [])];
   return { text: joined(steps), steps, sources: facts.sources.map(({ title, url }) => ({ title, url })) };
 }
 
