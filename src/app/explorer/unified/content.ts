@@ -71,6 +71,9 @@ export function shortName(s: AnatomyStructure): string {
   return s.name.replace(/\s*\((?:free wall|beginning|thoracic end)\)$/i, "");
 }
 
+/** Without a second name in brackets, for titles and tags. */
+export const mainName = (s: AnatomyStructure) => shortName(s).replace(/\s*\([^)]*\)$/, "");
+
 export const CATEGORY_NAMES: Record<StructureCategory, string> = {
   chamber: "Chamber",
   septum: "Septum",
@@ -100,15 +103,6 @@ export const CUTS: { id: WholeHeartCut; label: string; text: string }[] = [
   { id: "short-axis", label: "Short-axis", text: "Cut across both ventricles at the papillary muscles, seen from the base." },
   { id: "valve-plane", label: "Valve plane", text: "The atria and arterial roots removed to show the four valves from above." },
 ];
-
-/** The view switch under the heart. */
-export type ModeId = "outside" | "inside" | "cut";
-export const MODES: { id: ModeId; label: string }[] = [
-  { id: "outside", label: "Outside" },
-  { id: "inside", label: "Inside" },
-  { id: "cut", label: "Cut" },
-];
-export const modeOf = (plane: CutPlane | null): ModeId => (!plane ? "outside" : plane.startsWith("inside-") ? "inside" : "cut");
 
 /** Inside: each chamber opened on this same heart, and the parts in it offered under "Inside it". */
 export interface InteriorDef {

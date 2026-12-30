@@ -1,0 +1,605 @@
+/* Heart Explorer: the heart fills the page, with five buttons under it. Each button has its own page colour and opens
+   only its own controls. The viewport's own parts (.ux-viewport, .ux-tag …) come from unified.css. */
+.cv-app:has(.fx) {
+  --fx-ink: #1b1416;
+  background: #ffb3c4;
+}
+.cv-app:has(.fx[data-mode="blood"]) {
+  background: #8fcdf3;
+}
+.cv-app:has(.fx[data-mode="layers"]) {
+  background: #cdbcf5;
+}
+.cv-app:has(.fx[data-mode="open"]) {
+  background: #b9e3b4;
+}
+.cv-app:has(.fx[data-mode="find"]) {
+  background: #ffc83d;
+}
+.cv-app:has(.fx) .cv-header {
+  position: absolute;
+  inset: 20px auto auto 32px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  backdrop-filter: none;
+}
+.cv-app:has(.fx) .cv-menu-btn {
+  width: 48px;
+  height: 48px;
+  margin: 0;
+  border-radius: 50%;
+  background: var(--fx-ink);
+  color: #fff;
+}
+
+.fx {
+  --ux-line: #d8ccc8;
+  --ux-ink: #1b1416;
+  --ux-ink-2: #3d3234;
+  --ux-ink-3: #5c4f50;
+  --ux-wine: #7a1e2e;
+  --ux-tint: #f6eaea;
+  --ux-tint-2: #fbf2f1;
+  --fx-foot: 174px;
+  position: relative;
+  height: 100dvh;
+  min-height: 520px;
+  overflow: hidden;
+  color: var(--fx-ink);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+.fx,
+.fx *,
+.fx *::before {
+  box-sizing: border-box;
+}
+.fx :is(button, input) {
+  color: inherit;
+  font: inherit;
+}
+.fx button {
+  cursor: pointer;
+}
+.fx :is(p, ul) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fx :is(h2, h3) {
+  max-width: none;
+  margin: 0;
+  transform: none;
+  color: inherit;
+}
+.fx :focus-visible {
+  outline: 3px solid var(--fx-ink);
+  outline-offset: 3px;
+}
+
+/* ─── The heart ─── */
+.fx-stage {
+  position: absolute;
+  inset: 0 0 var(--fx-foot);
+  container-type: inline-size;
+}
+.fx .ux-stage canvas {
+  border-radius: 0;
+  touch-action: none;
+}
+.fx .ux-leaders line,
+.fx .ux-leaders .is-selected line {
+  stroke: var(--fx-ink);
+  stroke-width: 1.5;
+}
+.fx .ux-leaders circle {
+  stroke: var(--fx-ink);
+  stroke-width: 2.5;
+}
+.fx .ux-leaders .is-selected circle {
+  fill: var(--fx-ink);
+  stroke: #fff;
+}
+.fx .ux-tag {
+  border: 2px solid var(--fx-ink);
+  font-size: 0.9375rem !important;
+  font-weight: 600 !important;
+  line-height: 30px !important;
+}
+.fx .ux-tag.is-selected {
+  background: var(--fx-ink);
+}
+.fx .ux-overlay {
+  color: inherit;
+  font-weight: 600;
+}
+.fx .ux-progress {
+  background: rgb(27 20 22 / 18%);
+}
+.fx .ux-progress span {
+  background: var(--fx-ink);
+}
+
+/* ─── What it says ─── The words lie over the heart's canvas; a drag passes through them. */
+.fx-says,
+.fx-rate,
+.fx-key {
+  position: absolute;
+  z-index: 2;
+  top: 25vh;
+  pointer-events: none;
+}
+.fx-says {
+  left: 40px;
+  --fx-w: clamp(200px, 22vw, 320px);
+  width: var(--fx-w);
+}
+.fx-says h2,
+.fx-rate b {
+  font-family: var(--cv-font-syne), var(--cv-font-body), sans-serif;
+  font-weight: 800;
+}
+.fx-says h2 {
+  font-size: min(2.625rem, calc(var(--fx-w) / var(--fx-word)));
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  overflow-wrap: break-word;
+}
+.fx-says > p {
+  max-width: 290px;
+  margin-top: 18px;
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+.fx-says .fx-unseen {
+  margin-top: 10px;
+  font-size: 0.9375rem;
+}
+.fx-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+  pointer-events: auto;
+}
+.fx-acts button {
+  height: 44px;
+  padding: 0 20px;
+  border: 2px solid var(--fx-ink);
+  border-radius: 22px;
+  background: #fff;
+  font-weight: 600;
+}
+.fx .fx-rate {
+  right: 40px;
+  width: clamp(180px, 19vw, 264px);
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.fx-rate b {
+  display: block;
+  margin-bottom: 14px;
+  font-size: clamp(4.5rem, 7.8vw, 7rem);
+  line-height: 0.85;
+  letter-spacing: -0.04em;
+}
+.fx .fx-key {
+  right: 40px;
+  display: grid;
+  gap: 18px;
+  width: clamp(180px, 19vw, 264px);
+  font-size: 1.125rem;
+  line-height: 1.35;
+}
+.fx-key li {
+  position: relative;
+  padding-left: 32px;
+}
+.fx-key li::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 0;
+  width: 20px;
+  height: 20px;
+  border: 3px solid var(--fx-ink);
+  border-radius: 50%;
+  background: #5867e0;
+}
+.fx-key [data-blood="rich"]::before {
+  background: #f0503f;
+}
+.fx-key b {
+  display: block;
+}
+
+/* ─── The five buttons, and the controls of the one that is on ─── */
+.fx-foot {
+  position: absolute;
+  z-index: 3;
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 0 32px 20px;
+  pointer-events: none;
+}
+.fx-foot > * {
+  pointer-events: auto;
+}
+.fx-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 14px;
+  min-height: 60px;
+  max-width: 100%;
+  padding: 6px 10px;
+  border-radius: 30px;
+  background: #fff;
+  font-weight: 600;
+}
+.fx-panel > button {
+  height: 46px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 23px;
+  background: none;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.fx-panel > .fx-choice {
+  margin: 0 -7px;
+}
+.fx-panel > button:not(.fx-play, [aria-pressed="true"]):hover {
+  background: #f1e9e6;
+}
+.fx-panel > :is(.fx-play, [aria-pressed="true"]) {
+  background: var(--fx-ink);
+  color: #fff;
+}
+.fx-panel > .fx-play {
+  min-width: 104px;
+}
+.fx-panel > .fx-slow {
+  border: 2px solid var(--fx-ink);
+}
+.fx-panel label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+.fx-panel > label:last-child {
+  padding-right: 12px;
+}
+.fx-panel input[type="range"] {
+  width: 200px;
+  height: 44px;
+  margin: 0;
+  accent-color: var(--fx-ink);
+  cursor: pointer;
+}
+.fx-bar {
+  display: flex;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 28px;
+  background: var(--fx-ink);
+  color: #fff;
+}
+.fx-bar button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 104px;
+  height: 66px;
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  background: none;
+  font-weight: 700;
+}
+.fx-bar button:hover {
+  background: rgb(255 255 255 / 14%);
+}
+.fx-bar button[aria-pressed="true"] {
+  background: #ffb3c4;
+  color: var(--fx-ink);
+}
+.fx-bar button[data-mode="blood"][aria-pressed="true"] {
+  background: #8fcdf3;
+}
+.fx-bar button[data-mode="layers"][aria-pressed="true"] {
+  background: #cdbcf5;
+}
+.fx-bar button[data-mode="open"][aria-pressed="true"] {
+  background: #b9e3b4;
+}
+.fx-bar button[data-mode="find"][aria-pressed="true"] {
+  background: #ffc83d;
+}
+.fx-bar :focus-visible {
+  outline-color: #fff;
+}
+.fx-bar svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Find: the field, and the list that opens above it */
+.fx-finder {
+  position: relative;
+  padding-left: 12px;
+}
+.fx-finder input {
+  width: min(300px, 62vw);
+  height: 46px;
+  padding: 0 18px;
+  border: 2px solid var(--fx-ink);
+  border-radius: 23px;
+  background: #fff;
+  font-size: 1rem;
+  font-weight: 500;
+}
+.fx-finder input::placeholder {
+  color: #5c4f50;
+  opacity: 1;
+}
+.fx-parts {
+  position: absolute;
+  bottom: calc(100% + 16px);
+  left: 50%;
+  width: min(420px, calc(100vw - 32px));
+  max-height: min(52dvh, 460px);
+  padding: 14px;
+  border-radius: 24px;
+  background: #fff;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  translate: -50%;
+  font-weight: 500;
+}
+.fx-parts h3 {
+  padding: 12px 12px 4px;
+  font: 700 0.9375rem/1.4 var(--cv-font-body), system-ui, sans-serif;
+  letter-spacing: 0;
+}
+.fx-parts section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 300px;
+}
+.fx-parts li button {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  text-align: left;
+}
+.fx-parts li button:hover {
+  background: #f1e9e6;
+}
+.fx-parts li button[aria-current="true"] {
+  background: #ffc83d;
+}
+.fx-parts > p {
+  padding: 10px 12px;
+}
+
+/* ─── Size, start position, about ─── */
+.fx-tools {
+  position: absolute;
+  z-index: 3;
+  bottom: 24px;
+  left: 32px;
+  display: flex;
+  gap: 8px;
+}
+.fx-tools button {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 2px solid var(--fx-ink);
+  border-radius: 50%;
+  background: none;
+}
+.fx-tools button:hover {
+  background: rgb(255 255 255 / 45%);
+}
+
+/* ─── More about a part ─── */
+.fx-more {
+  position: absolute;
+  z-index: 5;
+  inset: 20px 20px 20px auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: min(380px, calc(100% - 40px));
+  padding: 26px 24px;
+  border-radius: 28px;
+  background: #fff;
+  font-size: 0.9375rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.fx-more > * {
+  flex: none;
+}
+.fx .fx-more .ux-title {
+  margin: 6px 0 4px;
+  padding-right: 48px;
+  font: 800 1.5rem/1.25 var(--cv-font-syne), sans-serif;
+  letter-spacing: -0.02em;
+}
+.fx-more .ux-kind {
+  color: var(--ux-ink-3);
+  font: 600 0.875rem/1.4 var(--cv-font-body), sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.fx-more h3 {
+  font: 600 0.9375rem/1.4 var(--cv-font-body), sans-serif;
+  letter-spacing: 0;
+}
+.fx-more .ux-btn {
+  border: 2px solid var(--fx-ink);
+  border-radius: 22px;
+  color: var(--fx-ink) !important;
+}
+.fx-more .ux-btn--primary {
+  background: var(--fx-ink);
+  color: #fff !important;
+}
+.fx-more :is(a, .ux-link) {
+  color: var(--ux-wine);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.fx-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #f1e9e6;
+}
+
+/* ─── Maya stands in the bottom right corner here ─── */
+@media (min-width: 1000.02px) {
+  body:has(.fx) .ha[data-dock="explorer"] {
+    right: 24px;
+    bottom: 16px;
+    left: auto;
+  }
+  body:has(.fx) .ha[data-dock="explorer"][data-mode="hidden"] {
+    right: 0;
+  }
+  body:has(.fx) .ha[data-dock="explorer"] .ha-panel {
+    right: 24px;
+    left: auto;
+  }
+  body:has(.fx) .ha[data-dock="explorer"] .ha-bubble {
+    right: 0;
+    bottom: calc(var(--fx-clear, 174px) - 10px); /* clear of the controls */
+    left: auto;
+    border-radius: 16px 16px 4px;
+  }
+}
+body:has(.fx-more) .ha[data-dock="explorer"] {
+  visibility: hidden;
+}
+
+/* Room for the names beside the heart is gone: the points stay, and the name shows with the words on the left. */
+@media (max-width: 1180px) {
+  .fx-tools {
+    top: 20px;
+    right: 24px;
+    bottom: auto;
+    left: auto;
+  }
+  .fx-panel > button {
+    padding: 0 14px;
+  }
+  .fx-panel input[type="range"] {
+    width: 150px;
+  }
+}
+
+/* ─── Phones and narrow windows: words on top, heart, controls ─── */
+@media (max-width: 1000px) {
+  .cv-app:has(.fx) .cv-header {
+    inset: 14px auto auto 20px;
+  }
+  .fx {
+    --fx-foot: 252px;
+  }
+  .fx-tools {
+    top: 14px;
+    right: 20px;
+  }
+  .fx-stage {
+    top: 150px;
+  }
+  .fx-says {
+    top: 74px;
+    left: 24px;
+    width: calc(100% - 48px);
+  }
+  .fx-says h2 {
+    font-size: 1.625rem;
+  }
+  .fx-says > p {
+    max-width: 34rem;
+    margin-top: 8px;
+    font-size: 1rem;
+    line-height: 1.35;
+  }
+  .fx-acts {
+    margin-top: 10px;
+  }
+  .fx .fx-rate,
+  .fx .fx-key {
+    display: none;
+  }
+  .fx-foot {
+    padding: 0 12px calc(12px + env(safe-area-inset-bottom));
+    gap: 8px;
+  }
+  .fx-panel {
+    flex-wrap: wrap;
+    border-radius: 24px;
+  }
+  .fx-panel input[type="range"] {
+    width: min(200px, 48vw);
+  }
+  .fx-bar {
+    width: 100%;
+    max-width: 560px;
+  }
+  .fx-bar button {
+    flex: 1;
+    min-width: 0;
+  }
+  .fx .ux-tag:not(.is-selected, .ux-tag--hover),
+  .fx .ux-leaders g:not(.is-selected) line {
+    display: none;
+  }
+  .fx-more {
+    inset: auto 0 0;
+    width: 100%;
+    max-height: 72dvh;
+    border-radius: 28px 28px 0 0;
+  }
+  /* She would stand on the controls; the menu leads to her page. */
+  body:has(.fx) .ha[data-dock="explorer"] {
+    display: none;
+  }
+}
+@media (max-height: 700px) and (min-width: 1000.02px) {
+  .fx-says,
+  .fx-rate,
+  .fx-key {
+    top: 16vh;
+  }
+}

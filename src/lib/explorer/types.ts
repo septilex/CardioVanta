@@ -228,6 +228,8 @@ export interface ViewerCallbacks {
   onSection?(shape: SectionShape | null): void;
   /** The realism heart's beat changed state or phase (phase is null unless it is beating). */
   onBeat?(beat: BeatState): void;
+  /** Every frame while the heart beats: where in the cycle it is (0 to 1). */
+  onPulse?(phase: number): void;
   /** Blood flow in the chambers was switched on or off. */
   onFlow?(on: boolean): void;
   /** The view started moving (true) or came to rest (false); labels placed with HeartViewer.locate wait for rest. */
@@ -271,6 +273,8 @@ export interface ViewerOptions {
   reducedMotion: boolean;
   /** Most frames a second while nothing but the heartbeat moves. Default: every frame the screen can show. */
   beatFps?: number;
+  /** What stays free around an opened heart (CSS pixels); by default room for the controls drawn over the viewport. */
+  cutInset?: (width: number) => { top: number; bottom: number; side: number };
   callbacks: ViewerCallbacks;
 }
 
@@ -298,9 +302,10 @@ export interface HeartViewer {
   /** `phase` (0 to 1, paused there) is for review captures. */
   /** The realism heart's whole-heart cut (four-chamber long axis), or none. Ignored while inspecting. */
   setCut?(plane: CutPlane | null): void;
-  /** Shows only these structures, where they sit, with the rest of the heart faded (null: the whole heart again). */
-  setGroup?(ids: string[] | null): void;
-  setBeat?(change: { playing?: boolean; speed?: number; rest?: boolean; phase?: number }): void;
+  /** Shows only these structures, where they sit, with the rest of the heart faded (null: the whole heart again). `front`: seen from the front, near enough for thin parts, instead of closing in from here. */
+  setGroup?(ids: string[] | null, from?: "here" | "front"): void;
+  /** `settle`: finish the beat under way, then rest. */
+  setBeat?(change: { playing?: boolean; speed?: number; rest?: boolean; settle?: boolean; phase?: number }): void;
   /** Realism heart only: shows or hides one group of blood-flow particles (chambers and great vessels, or coronary). */
   setFlow?(group: "chambers" | "coronary", on: boolean): void;
   /** Realism heart only: shows or hides the epicardial fat, or the coronary arteries and cardiac veins. */

@@ -1,39 +1,32 @@
 "use client";
 
-import { ChevronUp, ListTree, Maximize, Minimize, Minus, Plus, RotateCcw } from "lucide-react";
+import { Info, Minus, Plus, RotateCcw, X } from "lucide-react";
 import dynamic from "next/dynamic";
-import localFont from "next/font/local";
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore } from "react";
-import { INITIAL_EXPLORER_STATE, explorerReducer } from "../../../lib/explorer/explorerState";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { assistant } from "../../../features/heart-assistant/bus";
 import { heartStage } from "../../../lib/heartStage";
-import type { AnchorState, ChamberId, CutPlane, HeartViewer, ViewerLayer } from "../../../lib/explorer/types";
-import { AnatomyBrowser } from "./AnatomyBrowser";
+import type { AnchorState, BeatState, ChamberId, CutPlane, HeartViewer, ViewerState } from "../../../lib/explorer/types";
 import type { CanonicalViewportProps } from "./CanonicalViewport";
-import { HeartInfo, StructureInfo } from "./InfoPanel";
-import { BY_ID, CUTS, INTERIOR, LAYER_OF_CATEGORY, MODES, SECTIONS, SECTION_OF_CATEGORY, isInner, modeOf, shortName, viewOf, type ModeId, type SectionId } from "./content";
+import { StructureInfo } from "./InfoPanel";
+import { PartFinder } from "./PartFinder";
+import { BY_ID, LAYER_OF_CATEGORY, MANIFEST, isInner, mainName, shortName, viewOf } from "./content";
+import { factsOf } from "./facts";
+import { LAYERS, MODES, MOMENTS, OPENINGS, PHASES, PINS, SHOWN, type ModeId } from "./modes";
 
-// The same headline serif as Assessment Studio.
-const headingSerif = localFont({
-  src: [{ path: "../../../../public/fonts/SourceSerif4-Bold.woff2", weight: "700", style: "normal" }],
-  variable: "--ux-font-heading",
-});
-
-const Viewport = dynamic<CanonicalViewportProps>(() => import("./CanonicalViewport"), {
-  ssr: false,
-  loading: () => (
-    <div className="ux-viewport" data-viewer-state="loading">
-      <div className="ux-overlay" role="status">
-        <p>Loading the 3D viewer…</p>
-      </div>
+const Loading = () => (
+  <div className="ux-viewport" data-viewer-state="loading">
+    <div className="ux-overlay" role="status">
+      <p>Loading the heart…</p>
     </div>
-  ),
-});
+  </div>
+);
+const Viewport = dynamic<CanonicalViewportProps>(() => import("./CanonicalViewport"), { ssr: false, loading: Loading });
 
-const DEFAULT_LAYERS: Record<ViewerLayer, boolean> = { fat: true, coronary: true, conduction: false, pericardium: false };
-
-const noSubscribe = () => () => {};
-const fullscreenAvailable = () => !!document.fullscreenEnabled;
+/** The heart's resting rate, at which the engine's beat runs at speed 1 (realism/beat.ts). */
+const RESTING_BPM = 72;
+const SLOW_MOTION = 0.25;
+/** Beside an opened heart there is room for the words, except where they stand above it (five-buttons.css). */
+const CUT_INSET = (width: number) => ({ top: 24, bottom: 16, side: width > 1000 ? Math.max(260, width * 0.22) + 60 : 20 });
 const REDUCED = "(prefers-reduced-motion: reduce)";
 function subscribeReduced(listener: () => void) {
   const q = window.matchMedia?.(REDUCED);
@@ -41,127 +34,107 @@ function subscribeReduced(listener: () => void) {
   return () => q?.removeEventListener("change", listener);
 }
 
+/** How wide a word is in the title's typeface, in ems (letter widths measured on Syne 800, rounded up). */
+const emsOf = (word: string) => [...word].reduce((sum, c) => sum + (/[mw]/.test(c) ? 1.65 : /[ijl]/.test(c) ? 0.36 : /[rft]/.test(c) ? 0.65 : /[A-Z]/.test(c) ? 1.3 : 1.02), 0);
+
+interface View {
+  mode: ModeId;
+  layer: number;
+  opening: number;
+  /** Find: the selected part, the view that opens onto it (null: the closed heart), and whether it is shown alone. */
+  part: string | null;
+  plane: CutPlane | null;
+  alone: boolean;
+}
+const START: View = { mode: "beat", layer: 0, opening: 0, part: null, plane: null, alone: false };
+
+/** The Heart Explorer: the heart, and five buttons that each open only their own controls. */
 export function UnifiedExplorer() {
-  const [view, dispatch] = useReducer(explorerReducer, INITIAL_EXPLORER_STATE);
-  const { selectedId, inspectedId } = view;
-  const [openSection, setOpenSection] = useState<SectionId | null>("chambers");
-  // What is opened: a chamber (Inside), a flat cut (Cut), or nothing (Outside).
-  const [plane, setPlane] = useState<CutPlane | null>(null);
-  const [treeOpen, setTreeOpen] = useState(false); // the structure tree as a drawer, on narrower windows
-  const [sheetOpen, setSheetOpen] = useState(false); // the knowledge panel as a bottom sheet, on phones
-  const [announcement, setAnnouncement] = useState("");
-  const [fullscreen, setFullscreen] = useState(false);
+  const [view, setView] = useState<View>(START);
+  const { mode, part: selectedId } = view;
+  const reducedMotion = useSyncExternalStore(subscribeReduced, () => !!window.matchMedia?.(REDUCED).matches, () => false);
+  const [paused, setPaused] = useState<boolean | null>(null);
+  const playing = !(paused ?? reducedMotion);
+  const [bpm, setBpm] = useState(RESTING_BPM);
+  const [slow, setSlow] = useState(true);
+  const [phase, setPhase] = useState<BeatState["phase"]>(null);
+  const [state, setState] = useState<ViewerState>("loading");
+  const [panel, setPanel] = useState<"part" | "about" | null>(null);
   const [flight, setFlight] = useState<{ id: string | null; n: number } | null>(null);
   const [visibility, setVisibility] = useState<{ id: string; state: AnchorState } | null>(null);
-  const onVisibility = useCallback((id: string, state: AnchorState) => setVisibility({ id, state }), []);
-  const reducedMotion = useSyncExternalStore(subscribeReduced, () => !!window.matchMedia?.(REDUCED).matches, () => false);
-  const fullscreenSupported = useSyncExternalStore(noSubscribe, fullscreenAvailable, () => false);
   const viewer = useRef<HeartViewer | null>(null);
-  const stageRef = useRef<HTMLElement>(null);
-  const treeButton = useRef<HTMLButtonElement>(null);
+  const slider = useRef<HTMLInputElement>(null);
+  const moving = mode === "beat" || mode === "blood";
 
-  const mode = modeOf(plane);
-  const room = mode === "inside" ? (plane!.slice("inside-".length) as ChamberId) : null;
-  const selected = selectedId ? BY_ID.get(selectedId) ?? null : null;
-  const section = selected ? SECTIONS.find((s) => s.id === SECTION_OF_CATEGORY[selected.category])! : null;
-
-  // A structure on a hidden layer is shown while it is selected, so nothing invisible is ever selected.
-  const ownLayer = selected ? LAYER_OF_CATEGORY[selected.category] : undefined;
-  const layers = useMemo(() => (ownLayer ? { ...DEFAULT_LAYERS, [ownLayer]: true } : DEFAULT_LAYERS), [ownLayer]);
-
-  /** Move the camera to a structure in the current view, or (null) to that view's standard position. */
-  const fly = useCallback((id: string | null) => setFlight((now) => ({ id, n: (now?.n ?? 0) + 1 })), []);
-
-  const select = useCallback((id: string | null) => {
-    dispatch({ type: "select", id });
-    assistant.emit({ type: "explorer-select", structureId: id });
-    const s = id ? BY_ID.get(id) : undefined;
-    if (s) setOpenSection(SECTION_OF_CATEGORY[s.category]);
-    setAnnouncement(s ? `Selected: ${s.name}` : "Selection cleared");
+  const onVisibility = useCallback((id: string, state: AnchorState) => setVisibility({ id, state }), []);
+  const onBeat = useCallback((beat: BeatState) => setPhase(beat.phase), []);
+  /** The slider follows the beat without a React render. */
+  const onPulse = useCallback((at: number) => {
+    const value = String(Math.round(at * 100));
+    if (slider.current && slider.current.value !== value) slider.current.value = value;
   }, []);
 
-  const closeTree = useCallback(() => {
-    setTreeOpen(false);
-    treeButton.current?.focus();
+  /** Changes what is shown and moves the camera: to a part, to the new view's standard position (null), or not here (false). */
+  const go = useCallback((next: Partial<View>, to: string | null | false = null) => {
+    setView((now) => ({ ...now, alone: false, ...next }));
+    if (to !== false) setFlight((now) => ({ id: to, n: (now?.n ?? 0) + 1 }));
   }, []);
 
-  const pick = (id: string) => {
-    select(id);
-    if (treeOpen) closeTree();
+  /** Finds a part: turns to it, opening the heart only when the part lies inside. */
+  const goTo = useCallback(
+    (id: string, from?: ChamberId) => {
+      const s = BY_ID.get(id);
+      if (!s) return;
+      const plane = from || isInner(s) ? viewOf(id, from) : null;
+      go({ mode: "find", part: id, plane }, plane === `inside-${id}` ? null : id);
+      assistant.emit({ type: "explorer-select", structureId: id });
+    },
+    [go]
+  );
+
+  const layer = LAYERS[view.layer];
+  const choose = (id: ModeId) => {
+    setPanel(null);
+    go({ mode: id, part: null, plane: null }, id === "layers" && layer.group ? false : null);
+    if (selectedId) assistant.emit({ type: "explorer-select", structureId: null });
   };
 
-  const exitIsolate = useCallback(() => {
-    if (!inspectedId) return;
-    dispatch({ type: "exitInspect" });
-    setAnnouncement("Returned to the whole heart.");
-  }, [inspectedId]);
+  /** A press on the heart itself: the part is named and lit. The flowing blood is not interrupted. */
+  const press = useCallback(
+    (id: string | null) => {
+      // The viewer has already selected it: take that back before the next frame is drawn.
+      if (mode === "blood") return viewer.current?.select(null);
+      setView((now) => ({ ...now, mode: now.mode === "beat" && id ? "find" : now.mode, part: id, alone: id ? now.alone : false }));
+      if (!id) setPanel(null);
+      assistant.emit({ type: "explorer-select", structureId: id });
+    },
+    [mode]
+  );
+  const isolate = useCallback((id: string) => setView((now) => ({ ...now, mode: "find", part: id, plane: null, alone: true })), []);
 
-  const isolate = useCallback((id: string) => {
-    if (!BY_ID.has(id)) return;
-    setPlane(null);
-    dispatch({ type: "inspect", id, any: true });
-    setAnnouncement(`${BY_ID.get(id)!.name} isolated. The other structures are faded. Press Escape to return to the whole heart.`);
-  }, []);
+  // The heartbeat follows the buttons. Anywhere but Beat and Blood the heart finishes its beat and rests.
+  useEffect(() => {
+    if (state !== "ready") return;
+    const speed = (bpm / RESTING_BPM) * (mode === "blood" && slow ? SLOW_MOTION : 1);
+    viewer.current?.setBeat?.(!moving ? { speed, settle: true } : { speed, playing });
+  }, [state, mode, moving, playing, bpm, slow]);
+  useEffect(() => {
+    if (state === "ready") viewer.current?.setFlow?.("chambers", mode === "blood");
+  }, [state, mode]);
 
-  const open = (next: CutPlane | null) => {
-    if (inspectedId) dispatch({ type: "exitInspect" });
-    setPlane(next);
-    const chamber = INTERIOR.find((r) => next === `inside-${r.id}`);
-    const cut = CUTS.find((c) => c.id === next);
-    setAnnouncement(chamber ? `Inside the ${chamber.label.toLowerCase()}. ${chamber.text}` : cut ? `${cut.label} cut. ${cut.text}` : "The whole heart from outside.");
-  };
-
-  /** Opens the Inside or Cut view that shows a structure and flies to it; a chamber is simply opened. */
-  const showInside = (id: string) => {
-    const next = viewOf(id, room ?? undefined);
-    if (!next) return;
-    open(next);
-    fly(next === `inside-${id}` ? null : id);
-  };
-
-  /** Follows a link: select the structure and fly to it, opening the heart only when it lies inside. */
-  const goTo = (id: string, from?: ChamberId) => {
-    const s = BY_ID.get(id);
-    if (!s) return;
-    select(id);
-    setSheetOpen(false);
-    const chamber = s.category === "chamber" && mode === "inside";
-    open(chamber ? `inside-${id as ChamberId}` : isInner(s) ? viewOf(id, from ?? room ?? undefined) : null);
-    fly(chamber ? null : id);
-  };
-
-  const wholeHeart = () => {
-    select(null);
-    open(null);
-    fly(null);
-    setSheetOpen(false);
-  };
-
-  const chooseMode = (id: ModeId) => {
-    if (id === mode && !inspectedId) return;
-    if (id === "outside") {
-      open(null);
-      return fly(null);
-    }
-    if (id === "cut") return open("four-chamber");
-    // Keep the selection when one of the opened chambers shows it; otherwise start in the left ventricle.
-    const shown = selectedId ? viewOf(selectedId) : null;
-    if (shown && modeOf(shown) === "inside") return open(shown);
-    select("left-ventricle");
-    open("inside-left-ventricle");
-  };
-
-  // The assistant works the heart through the same steps as the links and buttons here.
+  // The assistant works the heart through the same steps as the buttons here.
   useEffect(() => {
     heartStage.current = {
       cases: false,
-      show: (id) => (id ? goTo(id) : wholeHeart()),
+      show: (id) => (id ? goTo(id) : choose("beat")),
       beat: (on) => {
-        // An opened heart stands still, so close it first.
-        if (on && plane) open(null);
-        viewer.current?.setBeat?.({ playing: on });
+        if (!moving) choose("beat");
+        setPaused(!on);
       },
-      flow: (on) => viewer.current?.setFlow?.("chambers", on),
+      flow: (on) => {
+        choose(on ? "blood" : "beat");
+        if (on) setPaused(false);
+      },
       reveal: () => {},
     };
     return () => {
@@ -169,16 +142,16 @@ export function UnifiedExplorer() {
     };
   });
 
-  // Deep link: /explorer?s=<structure id> opens with that structure selected; the address follows the selection.
+  // Deep link: /explorer?s=<structure id> opens with that part found; the address follows the selection.
   const linked = useRef(false);
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get("s");
     const timer = window.setTimeout(() => {
       linked.current = true;
-      if (id && BY_ID.has(id)) select(id);
+      if (id && BY_ID.has(id)) goTo(id);
     }, 0);
     return () => window.clearTimeout(timer);
-  }, [select]);
+  }, [goTo]);
   useEffect(() => {
     if (!linked.current) return;
     const url = new URL(window.location.href);
@@ -187,193 +160,219 @@ export function UnifiedExplorer() {
     window.history.replaceState(window.history.state, "", url);
   }, [selectedId]);
 
-  // Escape steps back one level: the open drawer or sheet first, then the isolated structure.
+  // Escape steps back one level: the open panel first, then a part shown alone.
+  const { alone } = view;
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape" || e.defaultPrevented) return;
-      if (treeOpen) closeTree();
-      else if (sheetOpen) setSheetOpen(false);
-      else if (inspectedId) exitIsolate();
+      if (panel) setPanel(null);
+      else if (alone) setView((now) => ({ ...now, alone: false }));
       else return;
       e.preventDefault();
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [treeOpen, closeTree, sheetOpen, inspectedId, exitIsolate]);
+  }, [panel, alone]);
 
-  useEffect(() => {
-    const onChange = () => setFullscreen(!!document.fullscreenElement && document.fullscreenElement === stageRef.current);
-    document.addEventListener("fullscreenchange", onChange);
-    return () => document.removeEventListener("fullscreenchange", onChange);
-  }, []);
-  const toggleFullscreen = async () => {
-    try {
-      if (document.fullscreenElement) await document.exitFullscreen();
-      else await stageRef.current?.requestFullscreen();
-    } catch {
-      setAnnouncement("Full screen is not available here.");
-    }
-  };
+  const selected = selectedId ? BY_ID.get(selectedId) ?? null : null;
+  const opening = OPENINGS[view.opening];
+  const cut = mode === "blood" ? "four-chamber" : mode === "open" ? opening.plane : mode === "find" ? view.plane : null;
+  const group = (mode === "layers" && layer.group) || null;
+  // A structure on a hidden layer is shown while it is selected, so nothing invisible is ever selected.
+  const ownLayer = selected ? LAYER_OF_CATEGORY[selected.category] : undefined;
+  const layers = useMemo(() => ({ ...(mode === "layers" ? layer.layers : SHOWN), ...(ownLayer ? { [ownLayer]: true } : {}) }), [mode, layer, ownLayer]);
 
-  const state = visibility && visibility.id === selectedId && !inspectedId ? visibility.state : null;
-  const unseen = state === "occluded" || state === "unavailable";
-  // A structure that lies inside can only be shown by a view that opens onto it; the rest can always be turned to.
-  const better = selected && isInner(selected) ? viewOf(selected.id, room ?? undefined) : null;
-  const reachable = !!selected && (!isInner(selected) || (!!better && better !== plane));
+  const said = selected
+    ? { title: mainName(selected), text: factsOf(selected)?.summary ?? selected.description ?? "No checked description covers this part yet." }
+    : mode === "layers"
+      ? layer
+      : mode === "open"
+        ? opening
+        : mode === "find"
+          ? { title: "Find a part", text: "Press a name on the heart, or type one below." }
+          : phase
+            ? { title: PHASES[phase], text: MOMENTS[phase] }
+            : { title: "The heart at rest", text: "Press Play to start the heartbeat." };
+  // The title is as large as its longest word allows; while the heart beats it keeps one size ("Ventricles").
+  const word = moving && !selected ? emsOf("Ventricles") : Math.max(6, ...said.title.split(/[\s-]+/).map(emsOf));
+  const seen = visibility && visibility.id === selectedId ? visibility.state : null;
+  const unseen = !!selected && !alone && (seen === "occluded" || seen === "unavailable");
+  const choices = mode === "layers" ? LAYERS : mode === "open" ? OPENINGS : null;
 
   return (
-    <div className={`ux ${headingSerif.variable}`} data-inspecting={!!inspectedId} data-selected-id={selectedId ?? ""}>
+    <div className="fx" data-mode={mode} data-selected-id={selectedId ?? ""}>
       <h1 className="sr-only">Heart Explorer</h1>
-      <AnatomyBrowser open={openSection} onOpen={setOpenSection} selectedId={selectedId} onPick={pick} drawerOpen={treeOpen} onClose={closeTree} />
-      {treeOpen && <div className="ux-scrim" aria-hidden="true" onClick={closeTree} />}
 
-      <section className="ux-stage-card ux-stage-wrap" aria-label="3D heart" ref={stageRef} data-mode={mode}>
+      <section className="fx-stage" aria-label="3D heart">
         <Viewport
           selectedId={selectedId}
-          inspectedId={inspectedId}
-          cut={plane}
+          inspectedId={alone ? selectedId : null}
+          cut={cut}
           layers={layers}
+          group={group}
+          pins={mode === "find" && !cut && !alone ? PINS : null}
           reducedMotion={reducedMotion}
-          onSelect={select}
+          onSelect={press}
           onInspect={isolate}
+          onState={setState}
+          onBeat={onBeat}
+          onPulse={onPulse}
           flight={flight}
           onVisibility={onVisibility}
           controlsRef={viewer}
+          cycleBar={false}
+          cutInset={CUT_INSET}
         />
+      </section>
 
-        <div className="ux-top">
-          <button ref={treeButton} type="button" className="ux-ctl ux-tree-btn" aria-label="Structures" aria-expanded={treeOpen} aria-controls="ux-tree" onClick={() => setTreeOpen(true)}>
-            <ListTree aria-hidden="true" size={18} /> <span>Structures</span>
-          </button>
-          {selected && section && (
-            <nav className="ux-crumbs" aria-label="Position in the heart">
-              <button type="button" className="ux-ctl" onClick={wholeHeart}>
-                Whole heart
-              </button>
-              <span className="ux-crumb-group">
-                <i aria-hidden="true">/</i> {section.label}
-              </span>
-              <strong aria-current="true">
-                <i aria-hidden="true">/</i> {shortName(selected)}
-              </strong>
-            </nav>
-          )}
-          <p className="ux-badge">Composite model · BodyParts3D + constructed</p>
-        </div>
-
-        <div className="ux-bottom">
-          {selected && unseen && (
-            <div className="ux-notice" role="status" data-testid="ux-unseen">
-              <p>
-                <strong>{shortName(selected)}</strong>{" "}
-                {state === "unavailable" ? "is outside this view." : plane ? "is not visible in this view." : "is hidden from this angle."}
-              </p>
-              {reachable && (
-                <button type="button" className="ux-ctl" onClick={() => goTo(selected.id)}>
-                  Show it
-                </button>
-              )}
-              <button type="button" className="ux-ctl" onClick={() => isolate(selected.id)}>
-                Isolate it
-              </button>
-            </div>
-          )}
-          {mode === "inside" && (
-            <div className="ux-planes" role="group" aria-label="Chamber">
-              {INTERIOR.map((r) => (
-                <button
-                  key={r.id}
-                  type="button"
-                  aria-pressed={r.id === room}
-                  data-room={r.id}
-                  onClick={() => {
-                    select(r.id);
-                    open(`inside-${r.id}`);
-                    fly(null);
-                  }}
-                >
-                  {r.label}
-                </button>
-              ))}
-            </div>
-          )}
-          {mode === "cut" && (
-            <div className="ux-planes" role="group" aria-label="Cut">
-              {CUTS.map((c) => (
-                <button key={c.id} type="button" aria-pressed={c.id === plane} data-cut={c.id} title={c.text} onClick={() => open(c.id)}>
-                  {c.label}
-                </button>
-              ))}
-            </div>
-          )}
-          <p className="ux-hint">
-            Drag to turn · <span className="ux-mouse">scroll</span>
-            <span className="ux-touch">pinch</span> to zoom
-          </p>
-          <div className="ux-modes" role="group" aria-label="View">
-            {MODES.map((m) => (
-              <button key={m.id} type="button" aria-pressed={mode === m.id} data-mode={m.id} onClick={() => chooseMode(m.id)}>
-                {m.label}
-              </button>
-            ))}
-          </div>
-          <div className="ux-zoom" role="group" aria-label="Camera">
-            <button type="button" className="ux-ctl" onClick={() => viewer.current?.zoom(1)} aria-label="Zoom in" title="Zoom in">
-              <Plus aria-hidden="true" size={18} />
-            </button>
-            <button type="button" className="ux-ctl" onClick={() => viewer.current?.zoom(-1)} aria-label="Zoom out" title="Zoom out">
-              <Minus aria-hidden="true" size={18} />
-            </button>
-            <button type="button" className="ux-ctl" onClick={() => viewer.current?.resetView()} aria-label="Reset view" title="Reset view">
-              <RotateCcw aria-hidden="true" size={18} />
-            </button>
-            {fullscreenSupported && (
-              <button
-                type="button"
-                className="ux-ctl"
-                onClick={toggleFullscreen}
-                aria-label={fullscreen ? "Exit full screen" : "Full screen"}
-                title={fullscreen ? "Exit full screen" : "Full screen"}
-              >
-                {fullscreen ? <Minimize aria-hidden="true" size={18} /> : <Maximize aria-hidden="true" size={18} />}
+      {/* While the heart beats its title changes several times a second: not something to read out. */}
+      <div className="fx-says" aria-live={moving && playing && !selected ? "off" : "polite"}>
+        <h2 style={{ "--fx-word": word } as CSSProperties}>{said.title}</h2>
+        <p>{said.text}</p>
+        {unseen && <p className="fx-unseen">It cannot be seen from here.</p>}
+        {selected && (
+          <div className="fx-acts">
+            {unseen && (
+              <button type="button" onClick={() => goTo(selected.id)}>
+                Show it
               </button>
             )}
+            {alone && (
+              <button type="button" onClick={() => go({ alone: false })}>
+                Whole heart
+              </button>
+            )}
+            <button type="button" aria-expanded={panel === "part"} onClick={() => setPanel(panel === "part" ? null : "part")}>
+              More
+            </button>
           </div>
-        </div>
-      </section>
-
-      <section className="ux-info" aria-label="Structure information" data-open={sheetOpen}>
-        <button type="button" className="ux-sheet-btn" aria-expanded={sheetOpen} onClick={() => setSheetOpen((now) => !now)}>
-          {sheetOpen ? "Show the heart" : "Show details"} <ChevronUp aria-hidden="true" size={18} />
-        </button>
-        {selected ? (
-          <StructureInfo
-            key={selected.id}
-            s={selected}
-            isolated={inspectedId === selected.id}
-            onShowInside={
-              viewOf(selected.id)
-                ? () => {
-                    showInside(selected.id);
-                    setSheetOpen(false);
-                  }
-                : undefined
-            }
-            onIsolate={() => {
-              if (inspectedId) exitIsolate();
-              else isolate(selected.id);
-              setSheetOpen(false);
-            }}
-            onGo={goTo}
-          />
-        ) : (
-          <HeartInfo />
         )}
-      </section>
+      </div>
 
-      <p className="sr-only" role="status" aria-live="polite">
-        {announcement}
-      </p>
+      {mode === "beat" && (
+        <p className="fx-rate">
+          <b>{bpm}</b> beats a minute
+        </p>
+      )}
+      {mode === "blood" && (
+        <ul className="fx-key">
+          <li data-blood="poor">
+            <b>Blue: oxygen-poor</b> Goes to the lungs
+          </li>
+          <li data-blood="rich">
+            <b>Red: oxygen-rich</b> Goes to the body
+          </li>
+        </ul>
+      )}
+
+      <div className="fx-foot">
+        <div className="fx-panel" role="group" aria-label={`${MODES.find((m) => m.id === mode)!.label} controls`}>
+          {moving && (
+            <>
+              <button type="button" className="fx-play" onClick={() => setPaused(playing)}>
+                {playing ? "Freeze" : "Play"}
+              </button>
+              <label>
+                One heartbeat
+                <input
+                  ref={slider}
+                  type="range"
+                  min={0}
+                  max={100}
+                  defaultValue={82}
+                  aria-valuetext={said.title}
+                  onChange={(e) => {
+                    setPaused(true);
+                    viewer.current?.setBeat?.({ phase: Number(e.target.value) / 100 });
+                  }}
+                />
+              </label>
+            </>
+          )}
+          {mode === "beat" && (
+            <label>
+              Heart rate
+              <input type="range" min={40} max={180} value={bpm} aria-valuetext={`${bpm} beats a minute`} onChange={(e) => setBpm(Number(e.target.value))} />
+            </label>
+          )}
+          {mode === "blood" && (
+            <button type="button" className="fx-slow" aria-pressed={slow} onClick={() => setSlow(!slow)}>
+              Slow motion
+            </button>
+          )}
+          {choices?.map((c, i) => (
+            <button
+              key={c.label}
+              type="button"
+              className="fx-choice"
+              aria-pressed={i === (mode === "layers" ? view.layer : view.opening)}
+              onClick={() => {
+                setPanel(null);
+                // Shown alone, the thin arteries and wiring get the closer view that comes with them.
+                go({ [mode === "layers" ? "layer" : "opening"]: i, part: null }, mode === "layers" && LAYERS[i].group ? false : null);
+              }}
+            >
+              {c.label}
+            </button>
+          ))}
+          {mode === "find" && <PartFinder selectedId={selectedId} onPick={goTo} />}
+        </div>
+        <nav className="fx-bar" aria-label="What to look at">
+          {MODES.map((m) => (
+            <button key={m.id} type="button" aria-pressed={m.id === mode} data-mode={m.id} onClick={() => choose(m.id)}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d={m.icon} />
+              </svg>
+              {m.label}
+            </button>
+          ))}
+        </nav>
+      </div>
+
+      <div className="fx-tools" role="group" aria-label="View">
+        <button type="button" aria-label="Smaller" title="Smaller" onClick={() => viewer.current?.zoom(-1)}>
+          <Minus aria-hidden="true" size={20} />
+        </button>
+        <button type="button" aria-label="Bigger" title="Bigger" onClick={() => viewer.current?.zoom(1)}>
+          <Plus aria-hidden="true" size={20} />
+        </button>
+        <button type="button" aria-label="Back to the start position" title="Back to the start position" onClick={() => viewer.current?.resetView()}>
+          <RotateCcw aria-hidden="true" size={18} />
+        </button>
+        <button type="button" aria-label="About this heart" title="About this heart" aria-expanded={panel === "about"} onClick={() => setPanel(panel === "about" ? null : "about")}>
+          <Info aria-hidden="true" size={18} />
+        </button>
+      </div>
+
+      {panel && (panel === "about" || selected) && (
+        <aside className="fx-more" aria-label={panel === "about" ? "About this heart" : `About the ${shortName(selected!)}`}>
+          <button type="button" className="fx-close" aria-label="Close" onClick={() => setPanel(null)}>
+            <X aria-hidden="true" size={20} />
+          </button>
+          {panel === "about" ? (
+            <>
+              <h2 className="ux-title">About this heart</h2>
+              <p>One teaching model of an adult heart. It is not your heart and not a diagnosis. No doctor has reviewed it.</p>
+              <p>
+                Its shape comes from BodyParts3D (
+                <a href={MANIFEST.sources[0].licenseUrl ?? MANIFEST.sources[0].metadata} target="_blank" rel="noreferrer">
+                  CC BY 4.0
+                </a>
+                ). Some parts were built from cited descriptions. The heartbeat and the blood are simplified drawings, not a simulation.
+              </p>
+            </>
+          ) : (
+            <StructureInfo
+              key={selected!.id}
+              s={selected!}
+              isolated={alone}
+              onShowInside={viewOf(selected!.id) ? () => go({ mode: "find", plane: viewOf(selected!.id) }, viewOf(selected!.id) === `inside-${selected!.id}` ? null : selected!.id) : undefined}
+              onIsolate={() => (alone ? go({ alone: false }) : isolate(selected!.id))}
+              onGo={goTo}
+            />
+          )}
+        </aside>
+      )}
     </div>
   );
 }

@@ -8,8 +8,9 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import contacts from "../src/content/anatomy/heart-anatomy-v3.contacts.json";
-import { BY_ID, CUTS, INTERIOR, MANIFEST, MODEL_MEASUREMENTS, MODES, PROXIMITY_NOTE, SECTIONS, SECTION_OF_CATEGORY, STRUCTURES, contactsOf, isInner, modeOf, sectionStructures, thumbOf, cutThumbOf, viewOf } from "../src/app/explorer/unified/content";
+import { BY_ID, CUTS, INTERIOR, MANIFEST, MODEL_MEASUREMENTS, PROXIMITY_NOTE, SECTIONS, SECTION_OF_CATEGORY, STRUCTURES, contactsOf, isInner, sectionStructures, thumbOf, cutThumbOf, viewOf } from "../src/app/explorer/unified/content";
 import views from "../src/content/anatomy/heart-anatomy-v3.views.json";
+import { LAYERS, MODES, OPENINGS, PINS } from "../src/app/explorer/unified/modes";
 import { FACT_IDS, factsOf, neighboursOf, partsOf } from "../src/app/explorer/unified/facts";
 
 const publicDir = path.join(__dirname, "..", "public");
@@ -102,8 +103,11 @@ describe("unified Explorer content", () => {
     for (const id of Object.keys(views.views)) expect(BY_ID.has(id)).toBe(true);
   });
 
-  it("offers only the three views that work", () => {
-    expect(MODES.map((m) => m.id)).toEqual(["outside", "inside", "cut"]);
-    expect([modeOf(null), modeOf("inside-left-ventricle"), modeOf("short-axis")]).toEqual(["outside", "inside", "cut"]);
+  it("shows only structures and views that exist behind the five buttons", () => {
+    expect(MODES.map((m) => m.id)).toEqual(["beat", "blood", "layers", "open", "find"]);
+    for (const pin of PINS) expect(BY_ID.has(pin.id)).toBe(true);
+    for (const layer of LAYERS) if (layer.group) expect(layer.group.length).toBeGreaterThan(0);
+    const planes = [...CUTS.map((c) => c.id), ...INTERIOR.map((r) => `inside-${r.id}`)];
+    expect(OPENINGS.map((o) => o.plane).sort()).toEqual(planes.sort());
   });
 });

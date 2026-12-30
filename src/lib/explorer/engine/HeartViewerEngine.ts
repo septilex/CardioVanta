@@ -59,6 +59,7 @@ import { CameraDirector, DIRECTOR, easeInOut, fitDistance, framePose, lerpPose, 
 import { CameraRestTracker } from "./cameraRest";
 import { ghostLook, ghostTarget, isInteractive } from "./ghost";
 import { structureColour } from "./palette";
+import { Pacer } from "./pace";
 import { decodePickId, encodePickId } from "./pickId";
 import { LOOK, darkensInnerWalls, keyLightDirection, materialSettings } from "./look";
 import { SelectionOutline } from "./outline";
@@ -86,6 +87,8 @@ const VESSEL_RECESS_M = 0.014;
 const ROOM_RECESS_M: Partial<Record<CutPlane, number>> = { "inside-right-atrium": 0.002, "inside-left-atrium": 0.006 };
 const SEPTAL_VESSELS = new Set(["septal-perforators", "pda-septal-branches"]);
 const SETTLE_MS = 280;
+/** How fast (times the resting rate) a heart that is asked to rest finishes its beat. */
+const SETTLE_SPEED = 1.8;
 /** Home framing: distance as a multiple of the one that just fits the heart's (loose) bounding sphere. */
 const HOME_FIT = 0.86;
 /** On the light page: the whole heart stays clear of the bar above it and the message and buttons below it. */
@@ -103,13 +106,6 @@ const CUT_FIT = 1.15;
 const KEY_ROTATE = Math.PI / 18;
 const ZOOM_STEP = 0.8;
 const MAX_PIXELS = 2_600_000;
-/**
- * A graphics chip that cannot keep up draws a moving heart at a lower resolution, one step lower whenever the last
- * PACE_FRAMES frames took longer than `slowMs` on average, one higher after a movement faster than `fastMs`. A heart at
- * rest is always drawn at full resolution.
- */
-const MOTION_SCALES = [1, 0.75, 0.55] as const;
-const PACE = { frames: 8, slowMs: 20, fastMs: 9 };
 const DAMPING = 0.12;
 /** How long after the last change of size the view still counts as being resized. */
 const RESIZE_SETTLE_MS = 150;
@@ -244,8 +240,8 @@ export class HeartViewerEngine implements HeartViewer {
   private parts = new Map<string, Part>();
   private pickables: Mesh[] = [];
   private finder?: AnchorFinder;
-  /** Off-screen target for the ID render; one pixel per CSS pixel. */
-  private idTarget?: WebGLRenderTarget;
+  /** Off-screen targets for the ID render, by how many CSS pixels one of their pixels covers. */
+  private readonly idTargets = new Map<number, WebGLRenderTarget>();
   private idOrder: string[] = [];
   private anchor?: SelectionAnchor;
   private cameraRest?: CameraRestTracker;
@@ -313,7 +309,7 @@ export class HeartViewerEngine implements HeartViewer {
    * heart rests (no deformation) while a section is shown, because the cut is drawn from the rest geometry.
    */
   private beatDepth?: MeshDepthMaterial;
-  private beat?: { uniforms: BeatUniforms; playing: boolean; speed: number; phase: number; shown: string | null };
+  private beat?: { uniforms: BeatUniforms; playing: boolean; speed: number; phase: number; shown: string | null; settling?: boolean };
   /** The realism heart's blood-flow particles (realism/flow.ts), and their routes until the model is built. */
   private flow?: FlowParticles;
   private flowData: FlowJson | null = null;
@@ -340,11 +336,11 @@ export class HeartViewerEngine implements HeartViewer {
   /** Structures no view of the whole, uncut heart shows (ViewerOptions.drawing); a selected one is drawn all the same. */
   private readonly skipOutside: Set<string>;
   /** The resolution of a moving heart (paceResolution). */
-  private inMotion = false;
-  private motionStep = 0;
+  private readonly pacer = new Pacer();
+  private motionScale = 1;
   private rehearseFrame = 0;
-  private pace = { ms: 0, frames: 0 };
-  private paceMs = PACE.slowMs;
+  /** Frames drawn since the shadow map was, while only the heart beats on a slow chip. */
+  private shadowAge = 0;
   /** What the shadow map was last drawn for (shadowKey). */
   private shadowDrawn = "";
   /** False for a static realism-style model (anatomy v3): no beat, valve motion or flow. */
@@ -481,7 +477,7 @@ export class HeartViewerEngine implements HeartViewer {
     return frame.interior?.[plane.slice("inside-".length) as ChamberId];
   }
 
-  setGroup(ids: string[] | null): void {
+  setGroup(ids: string[] | null, from: "here" | "front" = "here"): void {
     if (!this.warmed) {
       this.pendingGroup = ids;
       return;
@@ -500,7 +496,11 @@ export class HeartViewerEngine implements HeartViewer {
       }
       const radius = Math.max(...known.map((id) => this.parts.get(id)!.sphere.center.distanceTo(box.getCenter(new Vector3())) + this.parts.get(id)!.sphere.radius));
       controls.minDistance = Math.min(this.homeMinDistance, radius * 1.05);
-      this.moveCamera(framePose(box.getCenter(new Vector3()), radius, this.viewDirection(), FOV, this.camera.aspect, DIRECTOR.inspectFit), DIRECTOR.inspectMs);
+      const pose =
+        from === "front" && this.bounds
+          ? framePose(this.bounds.center.clone().lerp(box.getCenter(new Vector3()), 0.6), this.bounds.radius * 0.84, HOME_DIRECTION, FOV, this.camera.aspect, HOME_FIT_LIGHT)
+          : framePose(box.getCenter(new Vector3()), radius, this.viewDirection(), FOV, this.camera.aspect, DIRECTOR.inspectFit);
+      this.moveCamera(pose, DIRECTOR.inspectMs);
     }
     this.requestRender();
   }
@@ -595,7 +595,7 @@ export class HeartViewerEngine implements HeartViewer {
     const up = back.clone().cross(right);
     const { clientWidth: width, clientHeight: height } = this.container;
     if (!width || !height || right.lengthSq() < 0.5) return null;
-    const inset = width > CUT_INSET.wideFrom ? CUT_INSET.wide : CUT_INSET.narrow;
+    const inset = this.options.cutInset?.(width) ?? (width > CUT_INSET.wideFrom ? CUT_INSET.wide : CUT_INSET.narrow);
     const tan = Math.tan((FOV / 2) * (Math.PI / 180));
     const perPixel = (2 * tan) / height;
     const side = (width / 2 - inset.side) * perPixel;
@@ -710,14 +710,22 @@ export class HeartViewerEngine implements HeartViewer {
   }
 
   /** The realism heart's beat: play or pause, speed (BEAT.speeds), or back to the resting pose (which also pauses). */
-  setBeat(change: { playing?: boolean; speed?: number; rest?: boolean; phase?: number }): void {
+  setBeat(change: { playing?: boolean; speed?: number; rest?: boolean; settle?: boolean; phase?: number }): void {
     const beat = this.beat;
     if (!beat) return;
+    beat.settling = false;
     if (change.speed !== undefined && Number.isFinite(change.speed) && change.speed > 0) beat.speed = change.speed;
     if (change.playing !== undefined) beat.playing = change.playing;
     if (change.rest) {
       beat.playing = false;
-      beat.phase = this.studio ? .82 : 0;
+      beat.phase = this.restPhase;
+    }
+    if (change.settle && beat.phase !== this.restPhase) {
+      if (this.reducedMotion) {
+        beat.playing = false;
+        beat.phase = this.restPhase;
+        this.flow?.pose(beat.phase);
+      } else beat.playing = beat.settling = true;
     }
     if (change.phase !== undefined && Number.isFinite(change.phase)) {
       beat.playing = false;
@@ -725,6 +733,11 @@ export class HeartViewerEngine implements HeartViewer {
     }
     if (change.rest || change.phase !== undefined) this.flow?.pose(beat.phase);
     this.requestRender();
+  }
+
+  /** Where in the cycle the heart rests: relaxed and full, or (the older hearts) at its undeformed pose. */
+  private get restPhase(): number {
+    return this.studio ? .82 : 0;
   }
 
   /** Shows or hides one group of the realism heart's flow particles. */
@@ -803,7 +816,7 @@ export class HeartViewerEngine implements HeartViewer {
     this.beatDepth?.dispose();
     this.flow?.dispose();
     this.xrayDepthMaterial?.dispose();
-    this.idTarget?.dispose();
+    for (const target of this.idTargets.values()) target.dispose();
     this.outline?.dispose(); // its render targets, shaders and quad
     this.keyLight?.dispose(); // frees its shadow map
     this.environment?.dispose();
@@ -1315,9 +1328,18 @@ export class HeartViewerEngine implements HeartViewer {
     const sectioned = !this.studio && (this.sectionTarget !== null || !!this.cut?.isActive);
     const running = beat.playing && !sectioned && !document.hidden;
     if (running) {
-      const step = (dt / 1000) * (BEAT.bpm / 60) * beat.speed;
+      // Coming to rest, the heart finishes its beat a little faster and stops where it is relaxed.
+      const left = (this.restPhase - beat.phase + 1) % 1;
+      let step = (dt / 1000) * (BEAT.bpm / 60) * (beat.settling ? Math.max(beat.speed, SETTLE_SPEED) : beat.speed);
+      const arrived = !!beat.settling && step >= left;
+      if (arrived) step = left;
       this.flow?.advance(beat.phase, step);
       beat.phase = (beat.phase + step) % 1;
+      if (arrived) {
+        beat.phase = this.restPhase;
+        beat.playing = beat.settling = false;
+      }
+      this.options.callbacks.onPulse?.(beat.phase);
     }
     const now = cycle(beat.phase);
     beat.uniforms.beatVentricular.value = sectioned ? 0 : now.ventricular;
@@ -1558,7 +1580,8 @@ export class HeartViewerEngine implements HeartViewer {
     const beating = this.stepBeat(dt);
     const partsMoving = this.stepParts(dt);
     const camera = this.cameraRest!.step(dt, this.interacting, this.pixelsPerRadian());
-    this.paceResolution(resetting || camera === "moving", frameMs);
+    // A page that limits the beat's frames (beatFps) sets their pace itself, so those say nothing about the chip.
+    this.paceResolution(resetting || camera === "moving" || (beating && !this.options.beatFps), frameMs);
     this.draw();
     this.perf?.end();
     const resizing = performance.now() < this.resizingUntil;
@@ -1604,18 +1627,22 @@ export class HeartViewerEngine implements HeartViewer {
     if (!this.renderer || this.parts.size === 0 || ids.length === 0) return [];
     const { width, height } = this.viewportSize();
     if (!width || !height) return [];
-    const map = this.coverage({ left: 0, top: 0, right: width, bottom: height });
+    // Half the resolution is plenty for a point to pin a name to, and a quarter of the pixels to read back.
+    const map = this.coverage({ left: 0, top: 0, right: width, bottom: height }, 2);
     const wanted = new Set(ids);
-    const sums = new Map<string, { x: number; y: number; n: number }>();
-    for (let row = 0; row < map.height; row++) {
-      for (let col = 0; col < map.width; col++) {
-        const id = map.ids[row * map.width + col];
+    const sums = new Map<string, { x: number; y: number; n: number; left: number; right: number; top: number; bottom: number }>();
+    for (let row = 0, at = 0; row < map.height; row++) {
+      for (let col = 0; col < map.width; col++, at++) {
+        const id = map.ids[at];
         if (!id || !wanted.has(id)) continue;
-        const s = sums.get(id) ?? { x: 0, y: 0, n: 0 };
+        let s = sums.get(id);
+        if (!s) sums.set(id, (s = { x: 0, y: 0, n: 0, left: col, right: col, top: row, bottom: row }));
         s.x += col;
         s.y += row;
         s.n += 1;
-        sums.set(id, s);
+        if (col < s.left) s.left = col;
+        if (col > s.right) s.right = col;
+        s.bottom = row;
       }
     }
     const out: StructureLocation[] = [];
@@ -1627,8 +1654,8 @@ export class HeartViewerEngine implements HeartViewer {
       // The middle of a curved structure need not show it (a C-shaped vessel), so take its visible pixel nearest there.
       let best = -1;
       let bestD = Infinity;
-      for (let row = 0; row < map.height; row++) {
-        for (let col = 0; col < map.width; col++) {
+      for (let row = s.top; row <= s.bottom; row++) {
+        for (let col = s.left; col <= s.right; col++) {
           if (map.ids[row * map.width + col] !== id) continue;
           const d = (col - cx) ** 2 + (row - cy) ** 2;
           if (d < bestD) {
@@ -1639,7 +1666,7 @@ export class HeartViewerEngine implements HeartViewer {
       }
       const col = best % map.width;
       const row = Math.floor(best / map.width);
-      out.push({ id, x: (map.x + col + 0.5) * map.scaleX, y: (map.y + row + 0.5) * map.scaleY, pixels: s.n });
+      out.push({ id, x: (map.x + col + 0.5) * map.scaleX, y: (map.y + row + 0.5) * map.scaleY, pixels: Math.round(s.n * map.scaleX * map.scaleY) });
     }
     return out;
   }
@@ -1766,15 +1793,17 @@ export class HeartViewerEngine implements HeartViewer {
    * Which structure each pixel in `area` shows, from one flat-colour render of the scene into an off-screen target at
    * one pixel per CSS pixel. Only the requested block is read back. The click ray confirms whatever this suggests.
    */
-  private coverage(area: ScreenRect): CoverageMap {
+  private coverage(area: ScreenRect, coarse = 1): CoverageMap {
     const renderer = this.renderer!;
     const { width, height } = this.viewportSize();
-    const w = Math.max(1, Math.round(width));
-    const h = Math.max(1, Math.round(height));
-    if (!this.idTarget || this.idTarget.width !== w || this.idTarget.height !== h) {
-      this.idTarget?.dispose();
+    const w = Math.max(1, Math.round(width / coarse));
+    const h = Math.max(1, Math.round(height / coarse));
+    let target = this.idTargets.get(coarse);
+    if (!target || target.width !== w || target.height !== h) {
+      target?.dispose();
       // A stencil buffer, so the section's cut face (section.ts) shows in the ID render exactly as on screen.
-      this.idTarget = new WebGLRenderTarget(w, h, { stencilBuffer: true });
+      target = new WebGLRenderTarget(w, h, { stencilBuffer: true });
+      this.idTargets.set(coarse, target);
     }
     const scaleX = width / w;
     const scaleY = height / h;
@@ -1806,13 +1835,13 @@ export class HeartViewerEngine implements HeartViewer {
     const shadowAutoUpdate = renderer.shadowMap.autoUpdate;
     renderer.shadowMap.autoUpdate = false;
     try {
-      renderer.setRenderTarget(this.idTarget);
+      renderer.setRenderTarget(target);
       renderer.setClearColor(0x000000, 0);
       renderer.clear();
       renderer.render(this.scene, this.camera);
       const pixels = new Uint8Array(bw * bh * 4);
       // Render targets are stored bottom row first.
-      renderer.readRenderTargetPixels(this.idTarget, x0, h - y1, bw, bh, pixels);
+      renderer.readRenderTargetPixels(target, x0, h - y1, bw, bh, pixels);
       for (let row = 0; row < bh; row++) {
         for (let col = 0; col < bw; col++) {
           const at = ((bh - 1 - row) * bw + col) * 4;
@@ -2059,13 +2088,23 @@ for (const material of [part.material, part.idMaterial, ...(part.xrayDepth?.leng
   private rehearse() {
     const { cut, bounds } = this;
     const renderer = this.renderer;
-    if (this.disposed || !renderer || !cut || !bounds || cut.isActive || this.inspectedId || this.group || this.viewMoving) return;
+    if (this.disposed || !renderer || !cut || !bounds || cut.isActive || this.inspectedId || this.group) return;
+    // A heart that only beats is as good as at rest; a moving view is waited for.
+    if (this.viewMoving && !this.onlyBeating) {
+      this.rehearseFrame = requestAnimationFrame(() => this.rehearse());
+      return;
+    }
     const parts = [...this.parts.values()];
     for (const mesh of this.pickables) mesh.visible = true;
     const { normal, pointM } = this.cutFrame();
     cut.set(new Vector3(...normal).negate(), new Vector3(...pointM));
     renderer.render(this.scene, this.camera);
+    // The ID render behind a press on the heart, and the smaller one behind its labels, opened and closed.
+    const pixel = { left: 0, top: 0, right: 1, bottom: 1 };
+    this.coverage(pixel);
     cut.set(null);
+    this.coverage(pixel);
+    this.coverage(pixel, 2);
     parts.forEach((part, i) => {
       for (const mesh of part.group.children as Mesh[]) mesh.material = this.warmMaterials[i];
       for (const depth of part.xrayDepth ?? []) depth.visible = part.group.visible;
@@ -2119,27 +2158,13 @@ for (const material of [part.material, part.idMaterial, ...(part.xrayDepth?.leng
 
   private pixelRatio(width: number, height: number): number {
     const full = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(MAX_PIXELS / (width * height)));
-    return this.inMotion ? full * MOTION_SCALES[this.motionStep] : full;
+    return full * this.motionScale;
   }
 
   /** Called before a frame is drawn: picks the resolution for a moving or a resting heart (MOTION_SCALES). */
   private paceResolution(moving: boolean, frameMs: number) {
     if (!this.studio) return;
-    // One long gap (other work, not the speed of the drawing) counts as 100 ms at most: alone it does not tip the average.
-    if (moving && this.inMotion && frameMs > 0) {
-      this.pace.ms += Math.min(frameMs, 100);
-      this.pace.frames += 1;
-      if (this.pace.frames === PACE.frames) {
-        this.paceMs = this.pace.ms / PACE.frames;
-        this.pace = { ms: 0, frames: 0 };
-        if (this.paceMs > PACE.slowMs) this.motionStep = Math.min(this.motionStep + 1, MOTION_SCALES.length - 1);
-      }
-    }
-    if (moving !== this.inMotion) {
-      if (moving && this.paceMs < PACE.fastMs) this.motionStep = Math.max(this.motionStep - 1, 0);
-      this.pace = { ms: 0, frames: 0 };
-      this.inMotion = moving;
-    }
+    this.motionScale = this.pacer.next(moving, frameMs);
     const ratio = this.pixelRatio(this.stageSize.x, this.stageSize.y);
     if (this.renderer!.getPixelRatio() === ratio) return;
     this.renderer!.setPixelRatio(ratio); // clears the canvas; the frame is drawn right after
@@ -2163,8 +2188,12 @@ for (const material of [part.material, part.idMaterial, ...(part.xrayDepth?.leng
       // A static heart: while only the zoom or colours change, the shadow map of the last frame is still right.
       const key = this.shadowKey();
       this.renderer!.shadowMap.autoUpdate = false;
-      this.renderer!.shadowMap.needsUpdate = key !== this.shadowDrawn || !!this.beat?.playing;
-      this.shadowDrawn = key;
+      // Drawing the shadow map costs a slow chip up to half a frame. While only the heart beats, one a frame late is
+      // not seen, so there it is drawn every other frame.
+      const late = this.motionScale < 1 && this.onlyBeating && this.shadowAge === 0;
+      this.shadowAge = late ? 1 : 0;
+      this.renderer!.shadowMap.needsUpdate = !late && (key !== this.shadowDrawn || !!this.beat?.playing);
+      if (!late) this.shadowDrawn = key;
     }
     this.renderer!.render(this.scene, this.camera);
     this.renderOutline();

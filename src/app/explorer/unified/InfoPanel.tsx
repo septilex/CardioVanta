@@ -161,13 +161,3 @@ function About({ s, onGo }: { s: AnatomyStructure; onGo(id: string): void }) {
     </details>
   );
 }
-
-/** Nothing selected. */
-export function HeartInfo() {
-  return (
-    <header>
-      <h2 className="ux-title">Select a structure</h2>
-      <p className="ux-summary">Choose a part on the heart or in the list to read about it.</p>
-    </header>
-  );
-}

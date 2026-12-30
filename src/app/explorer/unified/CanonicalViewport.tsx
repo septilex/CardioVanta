@@ -3,12 +3,13 @@
 import { Droplet, Pause, Play } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { createHeartViewer } from "../../../lib/explorer/engine/HeartViewerEngine";
-import type { BeatState, AnchorState, CutPlane, HeartViewer, LabelAnchor, StructureLocation, ViewerLayer, ViewerState } from "../../../lib/explorer/types";
+import type { BeatState, AnchorState, CutPlane, HeartViewer, LabelAnchor, StructureLocation, ViewerLayer, ViewerOptions, ViewerState } from "../../../lib/explorer/types";
 import type { HeartWall } from "../../../lib/explorer/lvWalls";
 import { BEAT } from "../../../lib/explorer/engine/realism/beat";
 import DRAWING from "../../../content/anatomy/heart-anatomy-v3.drawing.json";
-import { BY_ID, MANIFEST, STRUCTURES, shortName } from "./content";
+import { BY_ID, MANIFEST, STRUCTURES, mainName, shortName } from "./content";
 import { neighboursOf } from "./facts";
+import { PHASES } from "./modes";
 
 export interface CanonicalViewportProps {
   selectedId: string | null;
@@ -29,15 +30,17 @@ export interface CanonicalViewportProps {
   onVisibility?(id: string, state: AnchorState): void;
   /** Filled with the running viewer, so the tool buttons outside this component can turn, zoom and reset it. */
   controlsRef?: RefObject<HeartViewer | null>;
+  /** Shows only these structures; the rest of the heart is a faint shell around them. */
+  group?: readonly string[] | null;
+  /** Names pinned on the heart while it is at rest, whether or not one is selected. */
+  pins?: readonly { id: string; label: string }[] | null;
+  /** False when the page has its own heartbeat controls. */
+  cycleBar?: boolean;
+  cutInset?: ViewerOptions["cutInset"];
+  onBeat?(beat: BeatState): void;
+  /** Every frame while the heart beats (0 to 1): change the page directly here, not through React state. */
+  onPulse?(phase: number): void;
 }
-
-const PHASES = {
-  "atrial-systole": "Atria squeeze",
-  "isovolumic-contraction": "Ventricles tighten",
-  ejection: "Blood pumps out",
-  "isovolumic-relaxation": "Ventricles relax",
-  filling: "Ventricles fill",
-};
 
 function CycleBar({ viewer, beat, flow }: { viewer: RefObject<HeartViewer | null>; beat: BeatState; flow: boolean }) {
   const Icon = beat.playing ? Pause : Play;
@@ -96,11 +99,11 @@ const pillWidth = (text: string, width: number) => Math.min(text.length * 7.6 + 
  * The selected structure and its neighbours, named in two columns beside the heart. A column's labels share one inner
  * edge and keep the order of the points they name, so a leader runs only over the heart and never meets another label.
  */
-function layout(found: StructureLocation[], selectedId: string, width: number, height: number, bottom: number): PlacedLabel[] {
+function layout(found: StructureLocation[], selectedId: string | null, names: ReadonlyMap<string, string>, width: number, height: number, bottom: number): PlacedLabel[] {
   const min = minPixelsFor(width, height);
   const shown = found.filter((f) => f.id === selectedId || (f.pixels >= min && f.y > clearTop(width) - 4)).sort((a, b) => a.x - b.x);
   const onLeft = new Set(shown.slice(0, Math.ceil(shown.length / 2)).map((f) => f.id));
-  const placed = shown.map((f): PlacedLabel => ({ id: f.id, text: shortName(BY_ID.get(f.id)!), ax: f.x, ay: f.y, x: 0, y: f.y, side: onLeft.has(f.id) ? "left" : "right" }));
+  const placed = shown.map((f): PlacedLabel => ({ id: f.id, text: names.get(f.id) ?? mainName(BY_ID.get(f.id)!), ax: f.x, ay: f.y, x: 0, y: f.y, side: onLeft.has(f.id) ? "left" : "right" }));
   for (const side of ["left", "right"] as const) {
     const column = placed.filter((p) => p.side === side).sort((a, b) => a.ay - b.ay);
     if (!column.length) continue;
@@ -120,20 +123,22 @@ function layout(found: StructureLocation[], selectedId: string, width: number, h
   return placed;
 }
 
-export default function CanonicalViewport({ selectedId, inspectedId, cut, layers, reducedMotion, onSelect, onInspect, onState, flight, walls, bpm, onVisibility, controlsRef }: CanonicalViewportProps) {
+export default function CanonicalViewport({ selectedId, inspectedId, cut, layers, reducedMotion, onSelect, onInspect, onState, flight, walls, bpm, onVisibility, controlsRef, group = null, pins = null, cycleBar = true, cutInset, onBeat, onPulse }: CanonicalViewportProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<HeartViewer | null>(null);
   const hoverRef = useRef<HTMLSpanElement>(null);
   const [state, setState] = useState<ViewerState>("loading");
+  // Cuts and flights asked for while the model was loading (a link to a part) are carried out once it is there.
+  const loaded = state === "ready";
   const [progress, setProgress] = useState(0);
   const [beat, setBeat] = useState<BeatState>({ playing: false, speed: 1, phase: null, status: "rest" });
   const [flow, setFlow] = useState(false);
   const [moving, setMoving] = useState(true);
   const [labels, setLabels] = useState<PlacedLabel[]>([]);
   const [attempt, setAttempt] = useState(0);
-  const latest = useRef({ onSelect, onInspect, onState, onVisibility, selectedId, inspectedId, cut, layers, reducedMotion });
+  const latest = useRef({ onSelect, onInspect, onState, onVisibility, onBeat, onPulse, selectedId, inspectedId, cut, layers, reducedMotion, pins, cutInset });
   useEffect(() => {
-    latest.current = { onSelect, onInspect, onState, onVisibility, selectedId, inspectedId, cut, layers, reducedMotion };
+    latest.current = { onSelect, onInspect, onState, onVisibility, onBeat, onPulse, selectedId, inspectedId, cut, layers, reducedMotion, pins, cutInset };
   });
   const reported = useRef("");
 
@@ -150,11 +155,12 @@ export default function CanonicalViewport({ selectedId, inspectedId, cut, layers
   const relabel = useCallback(() => {
     const viewer = viewerRef.current;
     const stage = stageRef.current;
-    const { selectedId, inspectedId, cut } = latest.current;
+    const { selectedId, inspectedId, cut, pins } = latest.current;
     const selected = selectedId ? BY_ID.get(selectedId) : undefined;
-    if (!viewer?.locate || !stage || !selected) return setLabels([]);
-    const found = viewer.locate(inspectedId ? [selected.id] : [selected.id, ...neighboursOf(selected)]);
-    setLabels(layout(found, selected.id, stage.clientWidth, stage.clientHeight, clearBottom(cut)));
+    if (!viewer?.locate || !stage || !(selected || pins)) return setLabels([]);
+    const around = inspectedId ? [] : pins ? pins.map((p) => p.id) : neighboursOf(selected!);
+    const found = viewer.locate([...new Set([...(selected ? [selected.id] : []), ...around])]);
+    setLabels(layout(found, selectedId, new Map(pins?.map((p) => [p.id, p.label])), stage.clientWidth, stage.clientHeight, clearBottom(cut)));
   }, []);
 
   /** One label for the part under the pointer, moved without a React render. */
@@ -183,6 +189,7 @@ export default function CanonicalViewport({ selectedId, inspectedId, cut, layers
       drawing: DRAWING,
       structures: STRUCTURES,
       reducedMotion: latest.current.reducedMotion,
+      cutInset: latest.current.cutInset,
       callbacks: {
         onState(next) {
           setState(next);
@@ -195,7 +202,11 @@ export default function CanonicalViewport({ selectedId, inspectedId, cut, layers
           latest.current.onSelect(id);
         },
         onAnchor: report,
-        onBeat: setBeat,
+        onBeat(next) {
+          setBeat(next);
+          latest.current.onBeat?.(next);
+        },
+        onPulse: (phase) => latest.current.onPulse?.(phase),
         onFlow: setFlow,
         onHover: placeHover,
         onInspect(id) {
@@ -233,9 +244,16 @@ export default function CanonicalViewport({ selectedId, inspectedId, cut, layers
     viewer?.select(selectedId);
     for (const [layer, shown] of entries) if (!shown) viewer?.setLayer?.(layer, false);
   }, [selectedId, layers]);
+  // After the layers, so a group's own layer is shown; before the flight, which has the last word on the camera.
+  const grouped = useRef(false);
+  useEffect(() => {
+    if (!group && !grouped.current) return;
+    grouped.current = !!group;
+    viewerRef.current?.setGroup?.(group ? [...group] : null, "front");
+  }, [group]);
   useEffect(() => {
     viewerRef.current?.setCut?.(inspectedId ? null : cut);
-  }, [cut, inspectedId]);
+  }, [cut, inspectedId, loaded]);
   useEffect(() => {
     viewerRef.current?.setReducedMotion(reducedMotion);
   }, [reducedMotion]);
@@ -243,7 +261,7 @@ export default function CanonicalViewport({ selectedId, inspectedId, cut, layers
     if (!flight) return;
     if (flight.id) viewerRef.current?.focus?.(flight.id);
     else viewerRef.current?.resetView();
-  }, [flight]);
+  }, [flight, loaded]);
 
   useEffect(() => {
     if (state === "ready" && walls !== undefined) viewerRef.current?.setWalls?.(walls?.lit ?? [], walls?.face);
@@ -263,9 +281,9 @@ export default function CanonicalViewport({ selectedId, inspectedId, cut, layers
     if (state !== "ready" || moving) return;
     let frame = requestAnimationFrame(() => (frame = requestAnimationFrame(relabel)));
     return () => cancelAnimationFrame(frame);
-  }, [state, moving, relabel, cut, layers, inspectedId, selectedId]);
+  }, [state, moving, relabel, cut, layers, inspectedId, selectedId, pins]);
 
-  const showLabels = state === "ready" && !moving && !!selectedId;
+  const showLabels = state === "ready" && !moving && !!(selectedId || pins);
 
   return (
     <div className="ux-viewport" data-viewer-state={state} data-moving={moving}>
@@ -295,7 +313,7 @@ export default function CanonicalViewport({ selectedId, inspectedId, cut, layers
         ))}
       <span ref={hoverRef} className="ux-tag ux-tag--hover" aria-hidden="true" hidden />
 
-      {state === "ready" && <CycleBar viewer={viewerRef} beat={beat} flow={flow} />}
+      {cycleBar && state === "ready" && <CycleBar viewer={viewerRef} beat={beat} flow={flow} />}
       {state === "loading" && (
         <div className="ux-overlay" role="status">
           <p>Loading the heart{progress > 0 ? ` · ${Math.round(progress * 100)}%` : "…"}</p>
