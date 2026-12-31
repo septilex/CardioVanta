@@ -4,9 +4,9 @@ import logging
 from backend.app.core.config import settings
 from cardiovanta_ml import InferenceEngine, load_model
 from cardiovanta_ml.inference.before_scans import load_before_scans
-from backend.app.api.endpoints import feedback, predict, pulse, research, ai_explanation
+from backend.app.api.endpoints import feedback, predict, pulse, research
 from backend.app.api.endpoints import accounts, oauth
-from backend.app.api.endpoints import imports, realtime, payments, maintenance
+from backend.app.api.endpoints import imports, realtime, maintenance
 from backend.app.api.body_limit import WorkspaceBodyLimit
 from backend.app.api.request_limit import RequestLimit
 from backend.app.core.logging import setup_logging
@@ -75,7 +75,6 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.CORS_ORIGINS,
     allow_credentials=True,
-    expose_headers=["X-Explanation-Token"],
     allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],  # PATCH/DELETE: feedback update and withdrawal
     allow_headers=["*"],
 )
@@ -156,10 +155,8 @@ def health_check():
         })
     return {"status": "ok", "service": "CardioVanta"}
 
-app.include_router(ai_explanation.router, prefix="/api/v1", tags=["ai"])
 app.include_router(accounts.router, prefix="/api/v1", tags=["accounts"])
 app.include_router(oauth.router, prefix="/api/v1", tags=["accounts"])
 app.include_router(imports.router, prefix="/api/v1", tags=["research imports"])
 app.include_router(realtime.router, prefix="/api/v1", tags=["realtime"])
-app.include_router(payments.router, prefix="/api/v1", tags=["support"])
 app.include_router(maintenance.router, prefix="/api/v1", tags=["maintenance"])

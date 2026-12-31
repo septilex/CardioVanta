@@ -21,7 +21,6 @@ import { predict, warmUpPredictionService } from "../../lib/api";
 import { normalizeError, type ApiErrorKind } from "../../lib/apiErrors";
 import type { PredictRequest, PredictResponse } from "../../types";
 import { CATEGORICAL_LABELS, CATEGORICAL_OPTIONS, DEVELOPMENT_RANGES, FEATURE_ORDER, type CategoricalFeatureId } from "../../types/generated-features";
-import AIExplanation from "./AIExplanation";
 import ExplanationFeedback from "./ExplanationFeedback";
 import PredictionsUnavailable from "./PredictionsUnavailable";
 import { PREDICTION_AVAILABILITY } from "../../lib/predictionAvailability";
@@ -287,9 +286,6 @@ function ResultsPanel({ record, current, tab, onTabChange, onEdit, onNew, onAnal
       </div>
       <div className="st-results-extras">
         {result.metadata?.package_version && <ExplanationFeedback section={tab} modelVersion={result.metadata.package_version} />}
-        <div className="st-ai">
-          <AIExplanation result={result} />
-        </div>
       </div>
     </m.section>
   );

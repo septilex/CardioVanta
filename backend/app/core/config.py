@@ -21,8 +21,7 @@ from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # Settings whose values must never be printed, logged or sent to the browser.
-SECRET_SETTINGS = ("DATABASE_URL", "MONGODB_URI", "OPENAI_API_KEY", "AI_SIGNING_KEY", "REDIS_URL",
-                   "JWT_SIGNING_KEY", "GOOGLE_CLIENT_SECRET", "STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET", "CRON_SECRET")
+SECRET_SETTINGS = ("DATABASE_URL", "MONGODB_URI", "REDIS_URL", "JWT_SIGNING_KEY", "GOOGLE_CLIENT_SECRET", "CRON_SECRET")
 
 
 class MissingSecretError(RuntimeError):
@@ -36,14 +35,6 @@ class Settings(BaseSettings):
         extra="ignore"
     )
 
-    AI_SIGNING_KEY: Optional[SecretStr] = None
-    AI_USAGE_DB: str = ""
-    AI_DAILY_LIMIT: int = 50
-    AI_MINUTE_LIMIT: int = 5
-    LLM_ENABLED: bool = False
-    OPENAI_API_KEY: Optional[SecretStr] = None
-    OPENAI_MODEL: str = ""
-
     REDIS_URL: Optional[SecretStr] = None
     AUTH_ENABLED: bool = False
     JWT_SIGNING_KEY: Optional[SecretStr] = None
@@ -55,9 +46,6 @@ class Settings(BaseSettings):
     COOKIE_SECURE: bool = True
     GOOGLE_CLIENT_ID: str = ""
     GOOGLE_CLIENT_SECRET: Optional[SecretStr] = None
-    PAYMENTS_ENABLED: bool = False
-    STRIPE_SECRET_KEY: Optional[SecretStr] = None
-    STRIPE_WEBHOOK_SECRET: Optional[SecretStr] = None
     CRON_SECRET: Optional[SecretStr] = None
     REALTIME_ENABLED: bool = False
     RESEARCH_CACHE_TTL: int = 300

@@ -10,7 +10,7 @@ class WorkspaceBodyLimit:
 
     async def __call__(self, scope, receive, send):
         path = scope.get("path", "")
-        protected = path.startswith(("/api/v1/auth/", "/api/v1/admin/", "/api/v1/research/imports", "/api/v1/support/",
+        protected = path.startswith(("/api/v1/auth/", "/api/v1/admin/", "/api/v1/research/imports",
                                      "/api/v1/feedback", "/api/v1/pulse", "/api/v1/predict"))
         if scope["type"] != "http" or not protected or scope["method"] not in ("POST", "PATCH"):
             return await self.app(scope, receive, send)

@@ -3,7 +3,6 @@ import type { CSSProperties, ReactNode } from "react";
 import Link from "next/link";
 import { DocShell } from "../../components/shell/DocShell";
 import { CountUp } from "../../components/motion/CountUp";
-import { DatabaseEvaluations } from "../../components/research/DatabaseEvaluations";
 import { NAV_BACK, NAV_LATERAL } from "../../lib/motion";
 
 export const metadata: Metadata = {
@@ -408,15 +407,6 @@ export default function ResearchPage() {
               not evidence of clinical accuracy for any other population.
             </p>
           </div>
-        </section>
-
-        <section className="doc-section" aria-labelledby="database">
-          <div className="reveal">
-            <p className="doc-eyebrow">Research database</p>
-            <h2 id="database">Every recorded evaluation, by model and cohort</h2>
-          </div>
-          <DatabaseEvaluations />
-          <p><Link href="/research/evaluations">View these evaluations rendered on the server</Link> · <Link href="/research/workspace">Open the research workspace</Link> · <Link href="/support">Project support test checkout</Link></p>
         </section>
 
         <section className="doc-section" aria-labelledby="explain">

@@ -3,13 +3,13 @@
  * picking working on the inspected structure.
  */
 import { GHOST, ghostLook, ghostTarget, isInteractive } from '../src/lib/explorer/engine/ghost';
-import { HEART_MANIFEST } from '../src/lib/explorer/manifest';
+import { ANATOMY_V3_MANIFEST } from '../src/lib/explorer/manifest';
 
 const LV = 'left-ventricle';
 
 describe('ghosting', () => {
   it('fades every structure except the inspected one, and nothing outside an inspection', () => {
-    const ids = HEART_MANIFEST.structures.map((s) => s.id);
+    const ids = ANATOMY_V3_MANIFEST.structures.map((s) => s.id);
     expect(ids.filter((id) => ghostTarget(id, LV) === 1)).toHaveLength(ids.length - 1);
     expect(ghostTarget(LV, LV)).toBe(0);
     for (const id of ids) expect(ghostTarget(id, null)).toBe(0);

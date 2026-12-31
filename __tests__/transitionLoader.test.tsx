@@ -86,14 +86,13 @@ afterEach(() => {
 
 describe('which routes use the loader', () => {
   it('covers the app sections and nothing else', () => {
-    expect(Object.keys(LOADER_ROUTES).sort()).toEqual(['/', '/about', '/assessment', '/research', '/research-studio']);
+    expect(Object.keys(LOADER_ROUTES).sort()).toEqual(['/', '/about', '/assessment', '/research']);
     expect(loaderDestination('/')).toBe('Overview');
     expect(loaderDestination('/assessment')).toBe('Cardiovascular Assessment');
     expect(loaderDestination('/research')).toBe('Research & Evidence');
     expect(loaderDestination('/about/')).toBe('How the Estimate Works');
     expect(loaderDestination(ELSEWHERE)).toBeNull();
     expect(loaderDestination('/research/extra')).toBeNull();
-    expect(loaderDestination('/research-studio')).toBe('Research Studio');
   });
 
   it.each([

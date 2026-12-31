@@ -1,13 +1,13 @@
 /**
  * One colour source for the 3D model and the structure list (palette.ts), with the approved Phase 2B values, and the
  * lighting and material settings (look.ts) the engine reads. The rendered result is checked in the browser
- * (scripts/verify_heart_explorer.cjs); here the sources and their wiring are pinned.
+ * (the browser); here the sources and their wiring are pinned.
  */
 import fs from 'fs';
 import path from 'path';
 import { PALETTE, colourRole, structureColour } from '../src/lib/explorer/engine/palette';
 import { LOOK, darkensInnerWalls, keyLightDirection, materialSettings } from '../src/lib/explorer/engine/look';
-import { HEART_MANIFEST } from '../src/lib/explorer/manifest';
+import { ANATOMY_V3_MANIFEST } from '../src/lib/explorer/manifest';
 
 const read = (file: string) => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 
@@ -17,7 +17,6 @@ const APPROVED: Record<string, string> = {
   'left-atrium': '#94473f',
   'right-ventricle': '#8b4039',
   'left-ventricle': '#7e3732',
-  'aortic-root': '#c4675d',
   'ascending-aorta': '#c4675d',
   'aortic-arch': '#c4675d',
   'brachiocephalic-trunk': '#c4675d',
@@ -32,11 +31,9 @@ const APPROVED: Record<string, string> = {
   'left-inferior-pulmonary-vein': '#b95a50',
   'superior-vena-cava': '#5c6f9e',
   'inferior-vena-cava': '#5c6f9e',
-  'left-coronary-artery': '#cf4538',
   'left-anterior-descending-artery': '#cf4538',
   'diagonal-branches': '#cf4538',
   'right-coronary-artery': '#cf4538',
-  'right-marginal-artery': '#cf4538',
   'posterior-descending-artery': '#cf4538',
   'coronary-sinus': '#6d64a6',
   'great-cardiac-vein': '#6d64a6',
@@ -44,19 +41,20 @@ const APPROVED: Record<string, string> = {
   'small-cardiac-vein': '#6d64a6',
   'posterior-vein-of-left-ventricle': '#6d64a6',
   'oblique-vein-of-left-atrium': '#6d64a6',
-  'anterior-cardiac-vein': '#6d64a6',
 };
 
+/** Without the natural tissue colours the heart in use brings along (structure.colour): the convention underneath. */
+const STRUCTURES = ANATOMY_V3_MANIFEST.structures.map((s) => ({ ...s, colour: undefined }));
+
 describe('shared colour palette', () => {
-  it('gives every one of the 32 structures its approved colour', () => {
-    expect(HEART_MANIFEST.structures).toHaveLength(32);
-    expect(Object.keys(APPROVED).sort()).toEqual(HEART_MANIFEST.structures.map((s) => s.id).sort());
-    for (const s of HEART_MANIFEST.structures) expect([s.id, structureColour(s)]).toEqual([s.id, APPROVED[s.id]]);
+  it('gives the chambers and vessels their approved colours', () => {
+    const colours = new Map(STRUCTURES.map((s) => [s.id, structureColour(s)]));
+    for (const [id, colour] of Object.entries(APPROVED)) expect([id, colours.get(id)]).toEqual([id, colour]);
   });
 
   it('keeps arteries, deoxygenated great vessels, pulmonary veins and cardiac veins apart', () => {
     const colourOf = (role: string) =>
-      new Set(HEART_MANIFEST.structures.filter((s) => colourRole(s) === role).map((s) => structureColour(s)));
+      new Set(STRUCTURES.filter((s) => colourRole(s) === role).map((s) => structureColour(s)));
     const roles = ['systemicArtery', 'deoxygenatedVessel', 'pulmonaryVein', 'coronaryArtery', 'cardiacVein'];
     for (const role of roles) expect(colourOf(role).size).toBe(1);
     const distinct = new Set(roles.map((role) => [...colourOf(role)][0]));
@@ -64,16 +62,11 @@ describe('shared colour palette', () => {
     for (const chamber of Object.values(PALETTE.chamber)) expect(distinct.has(chamber)).toBe(false);
   });
 
-  it('is the only colour table: the engine and the list both read it', () => {
+  it('is the only colour table: the engine reads it', () => {
     const engine = read('src/lib/explorer/engine/HeartViewerEngine.ts');
     expect(engine).toMatch(/new Color\(structureColour\(structure\)\)/);
     // No structure colours of its own (hex literals) left in the engine.
     expect(engine.match(/["'`]#[0-9a-f]{6}["'`]/gi)).toBeNull();
-    const page = read('src/app/explorer/HeartExplorer.tsx');
-    expect(page).toMatch(/background: structureColour\(item\)/);
-    const css = read('src/app/explorer/explorer.css');
-    expect(css).not.toMatch(/hx-swatch--/);
-    expect(css).not.toMatch(/--hx-(chamber|great-vessel|coronary-artery|cardiac-vein)\s*:/);
   });
 });
 
@@ -95,9 +88,9 @@ describe('lighting and materials', () => {
   });
 
   it('darkens inner walls only where the source winding was checked and openings are visible', () => {
-    const darkened = HEART_MANIFEST.structures.filter(darkensInnerWalls).map((s) => s.category);
+    const darkened = ANATOMY_V3_MANIFEST.structures.filter(darkensInnerWalls).map((s) => s.category);
     expect(new Set(darkened)).toEqual(new Set(['chamber', 'great-vessel']));
-    for (const s of HEART_MANIFEST.structures.filter((s) => s.category === 'coronary-artery' || s.category === 'cardiac-vein')) {
+    for (const s of ANATOMY_V3_MANIFEST.structures.filter((s) => s.category === 'coronary-artery' || s.category === 'cardiac-vein')) {
       expect(darkensInnerWalls(s)).toBe(false);
     }
     expect(LOOK.innerWallShade).toBeGreaterThan(0);

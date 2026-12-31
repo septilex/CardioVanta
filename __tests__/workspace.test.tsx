@@ -1,6 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { Workspace } from "../src/components/research/Workspace";
-import { Support } from "../src/components/research/Support";
 import * as api from "../src/lib/workspace";
 
 jest.mock("../src/lib/workspace", () => ({
@@ -79,41 +78,8 @@ test("oversized uploads are rejected before a batch is created", async () => {
   expect(request).not.toHaveBeenCalledWith("/research/imports", expect.anything());
 });
 
-test("support displays disabled configuration honestly", async () => {
-  request.mockResolvedValue({ enabled: false });
-  render(<Support />);
-  expect(await screen.findByText(/Test checkout has not been enabled/)).toBeInTheDocument();
-});
-
-test("support checkout failure keeps a retryable UI", async () => {
-  request.mockResolvedValueOnce({ enabled: true }).mockRejectedValueOnce(new Error("Test checkout is temporarily unavailable."));
-  Object.defineProperty(global.crypto, "randomUUID", { configurable: true, value: () => "synthetic-idempotency-key" });
-  render(<Support />);
-  fireEvent.click(await screen.findByRole("button", { name: "Open test checkout" }));
-  expect(await screen.findByRole("alert")).toHaveTextContent("temporarily unavailable");
-  await waitFor(() => expect(screen.getByRole("button", { name: "Open test checkout" })).toBeEnabled());
-});
-
 describe("messages derived from the redirect URL (no effect copies the URL into state)", () => {
   afterEach(() => window.history.pushState({}, "", "/"));
-
-  test.each([
-    ["returned", /A redirect does not confirm payment/],
-    ["cancelled", /Checkout was cancelled/],
-  ])("support page after Stripe redirect: checkout=%s", async (value, message) => {
-    window.history.pushState({}, "", `/support?checkout=${value}`);
-    request.mockResolvedValue({ enabled: true });
-    render(<Support />);
-    expect(await screen.findByText(message)).toBeInTheDocument();
-  });
-
-  test("an unknown checkout value shows nothing", async () => {
-    window.history.pushState({}, "", "/support?checkout=<script>");
-    request.mockResolvedValue({ enabled: true });
-    render(<Support />);
-    await waitFor(() => expect(request).toHaveBeenCalled());
-    expect(screen.queryByText(/redirect does not confirm|was cancelled/)).not.toBeInTheDocument();
-  });
 
   test("a failed Google sign-in is reported until the reader acts", async () => {
     window.history.pushState({}, "", "/research/workspace?login=failed");

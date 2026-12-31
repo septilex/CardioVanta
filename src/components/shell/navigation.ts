@@ -63,11 +63,9 @@ export const NAV_SECTIONS: NavSection[] = [
     label: "Research Studio",
     name: "Research Studio",
     items: [
-      { label: "Research Overview", href: "/research-studio" },
       { label: "Research & Evidence", href: "/research" },
-      { label: "Model Evaluations", href: "/research/evaluations", nested: true },
     ],
-    alsoMatches: ["/research/", "/support"],
+    alsoMatches: ["/research/"],
   },
 ];
 

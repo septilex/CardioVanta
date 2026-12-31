@@ -1,11 +1,6 @@
-"""Upload, Stripe signature, cron and WebSocket behavior using synthetic metadata."""
-import hashlib
-import hmac
-import json
-import time
+"""Upload, cron and WebSocket behavior using synthetic metadata."""
 import uuid
 from datetime import timedelta
-from types import SimpleNamespace
 
 import pytest
 from fastapi import HTTPException
@@ -15,8 +10,8 @@ from sqlalchemy.orm import Session
 from starlette.websockets import WebSocketDisconnect
 
 from backend.tests.test_workspace_security import account_api, shared_store, register
-from backend.app.api.endpoints import payments, maintenance
-from backend.app.db.orm import User, Role, SupportPayment, PaymentEvent, RefreshSession, UploadBatch, now
+from backend.app.api.endpoints import maintenance
+from backend.app.db.orm import User, Role, RefreshSession, UploadBatch, now
 from backend.app.core.config import settings
 from backend.app.services.imports import HEADERS, parse_csv
 
@@ -89,54 +84,6 @@ def test_upload_transaction_and_duplicate(account_api, monkeypatch):
     response = client.post(f"/api/v1/research/imports/{bad['id']}/file", headers=headers, files={"file": ("metrics.csv", CSV.replace(b"synthetic,", b"unknown,"), "text/csv")})
     assert response.status_code == 422
     assert client.get(f"/api/v1/research/imports/{bad['id']}", headers=headers).json()["status"] == "failed"
-
-
-def configure_payments(monkeypatch):
-    monkeypatch.setattr(settings, "PAYMENTS_ENABLED", True)
-    monkeypatch.setattr(settings, "STRIPE_SECRET_KEY", SecretStr("sk_test_synthetic_only"))
-    monkeypatch.setattr(settings, "STRIPE_WEBHOOK_SECRET", SecretStr("whsec_synthetic_only"))
-
-
-def signed_event(event):
-    raw = json.dumps(event).encode()
-    stamp = int(time.time())
-    signature = hmac.new(settings.require_secret("STRIPE_WEBHOOK_SECRET").encode(), str(stamp).encode()+b"."+raw, hashlib.sha256).hexdigest()
-    return raw, {"stripe-signature": f"t={stamp},v1={signature}"}
-
-
-def test_checkout_and_verified_idempotent_webhook(account_api, monkeypatch):
-    client, engine = account_api
-    configure_payments(monkeypatch)
-    monkeypatch.setattr(payments, "create_checkout", lambda item: SimpleNamespace(id="cs_test_synthetic", url="https://checkout.stripe.com/test", livemode=False))
-    body = {"amount": 500, "request_key": str(uuid.uuid4())}
-    assert client.post("/api/v1/support/checkout", json=body).status_code == 200
-    assert client.post("/api/v1/support/checkout", json=body).status_code == 200
-    assert client.post("/api/v1/support/checkout", json={**body, "amount": 1000}).status_code == 409
-    with Session(engine) as db:
-        payment = db.scalar(select(SupportPayment))
-        assert payment.status == "pending"  # A checkout redirect is never payment proof.
-        reference = str(payment.id)
-    event = {"id": "evt_synthetic", "type": "checkout.session.completed", "livemode": False,
-             "data": {"object": {"id": "cs_test_synthetic", "client_reference_id": reference, "currency": "usd", "amount_total": 500, "payment_status": "paid"}}}
-    raw, headers = signed_event(event)
-    assert client.post("/api/v1/support/webhook", content=raw, headers={"stripe-signature": "invalid"}).status_code == 400
-    assert client.post("/api/v1/support/webhook", content=raw, headers=headers).status_code == 200
-    assert client.post("/api/v1/support/webhook", content=raw, headers=headers).status_code == 200
-    with Session(engine) as db:
-        assert db.scalar(select(SupportPayment)).status == "paid"
-        assert len(db.scalars(select(PaymentEvent)).all()) == 1
-    live, headers = signed_event({**event, "livemode": True})
-    assert client.post("/api/v1/support/webhook", content=live, headers=headers).status_code == 400
-    monkeypatch.setattr(settings, "STRIPE_SECRET_KEY", SecretStr("sk_live_not_allowed"))
-    assert not payments.enabled()
-
-
-def test_checkout_provider_failure(account_api, monkeypatch):
-    client, _ = account_api
-    configure_payments(monkeypatch)
-    monkeypatch.setattr(payments, "create_checkout", lambda item: (_ for _ in ()).throw(ValueError("provider-secret")))
-    result = client.post("/api/v1/support/checkout", json={"amount": 500, "request_key": str(uuid.uuid4())})
-    assert result.status_code == 503 and "provider-secret" not in result.text
 
 
 def test_cron_authorization_cleanup_and_idempotence(account_api, monkeypatch):

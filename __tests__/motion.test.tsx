@@ -5,11 +5,9 @@
 import fs from 'fs';
 import path from 'path';
 import React from 'react';
-import { render, screen, waitFor } from '@testing-library/react';
-import { MotionGlobalConfig } from 'framer-motion';
+import { render, screen } from '@testing-library/react';
 import { DURATION, EASE, STAGGER, formatProbability } from '../src/lib/motion';
 import { RouteTransition } from '../src/components/motion/RouteTransition';
-import { AnimatedNumber } from '../src/components/motion/AnimatedNumber';
 
 const css = fs.readFileSync(path.resolve(__dirname, '../src/app/globals.css'), 'utf-8');
 
@@ -67,24 +65,5 @@ describe('RouteTransition', () => {
       </RouteTransition>
     );
     expect(screen.getByRole('main')).toHaveTextContent('page content');
-  });
-});
-
-describe('AnimatedNumber', () => {
-  const format = (n: number) => n.toFixed(1);
-
-  afterEach(() => {
-    MotionGlobalConfig.skipAnimations = false;
-  });
-
-  it('is hidden from assistive technology (the caller renders the exact value as text)', () => {
-    const { container } = render(<AnimatedNumber value={29.840199845} format={format} />);
-    expect(container.firstChild).toHaveAttribute('aria-hidden', 'true');
-  });
-
-  it('always lands on the exact formatted value', async () => {
-    MotionGlobalConfig.skipAnimations = true;
-    const { container } = render(<AnimatedNumber value={29.840199845} format={format} />);
-    await waitFor(() => expect(container.firstChild).toHaveTextContent(/^29\.8$/));
   });
 });

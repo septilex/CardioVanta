@@ -74,7 +74,7 @@ import { wallPatch } from "./realism/walls";
 import { WALL_ORDER, wallAxes, wallView, type HeartWall, type WallAxes } from "../lvWalls";
 import { CUT_TISSUES, FOUR_CHAMBER } from "./realism/cuts";
 import { STUDIO, groundShadow, loadWallLayers, measureThickness, studioEnvironment, studioFilm, studioOpened } from "./realism/studio";
-import { FlowParticles, flowRoutesUrl, loadFlowRoutes, type FlowGroup, type FlowJson } from "./realism/flow";
+import { FlowParticles, loadFlowRoutes, type FlowGroup, type FlowJson } from "./realism/flow";
 import { SELECTION, dimmedLinear, outlineRadiusPx, outlineRect, outlineWidthPx } from "./selection";
 
 const FOV = 30;
@@ -976,7 +976,7 @@ export class HeartViewerEngine implements HeartViewer {
       if (!response.ok) throw new Error(`The model could not be downloaded (HTTP ${response.status}).`);
       // The realism heart's procedural detail maps load alongside the model (realism/tissue.ts).
       const textures = this.options.variant === "realism" ? loadTissueTextures() : null;
-      const flowRoutes = this.options.variant === "realism" && this.animated ? loadFlowRoutes(flowRoutesUrl(modelUrl)) : null;
+      const flowRoutes = this.options.variant === "realism" && this.animated ? loadFlowRoutes() : null;
       const valvePoses = this.studio && this.animated ? loadValvePoses(this.abort.signal) : undefined;
       const layers = this.studio ? loadWallLayers(this.abort.signal) : undefined;
       const buffer = await this.readWithProgress(response);

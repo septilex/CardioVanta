@@ -9,7 +9,6 @@ export const LOADER_ROUTES: Record<string, string> = {
   "/": "Overview",
   "/assessment": "Cardiovascular Assessment",
   "/about": "How the Estimate Works",
-  "/research-studio": "Research Studio",
   "/research": "Research & Evidence",
 };
 

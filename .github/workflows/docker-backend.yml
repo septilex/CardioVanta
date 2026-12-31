@@ -52,8 +52,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          docker run -d --name cardiovanta-backend -p 8000:8000 \
-            -e LLM_ENABLED=false cardiovanta-backend:ci
+          docker run -d --name cardiovanta-backend -p 8000:8000 cardiovanta-backend:ci
           for attempt in $(seq 1 40); do
             if curl --fail --silent http://127.0.0.1:8000/api/v1/health > /tmp/health.json; then
               cat /tmp/health.json

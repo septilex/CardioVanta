@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { DocShell } from "../../../components/shell/DocShell";
 import { EvaluationsTable } from "../../../components/research/EvaluationsTable";
 import { loadEvaluationsOnServer } from "../../../lib/serverResearch";
@@ -7,8 +8,7 @@ import { loadEvaluationsOnServer } from "../../../lib/serverResearch";
 /*
  * Server-side rendering (request time). This page is rendered on the server for EVERY request: it reads the live
  * research database through the API and sends finished HTML, so the table is present with JavaScript disabled and
- * reflects an import immediately. Contrast /research, which is prerendered once at build time and loads the same
- * table in the browser (DatabaseEvaluations, useEffect).
+ * reflects an import immediately. Contrast /research, which is prerendered once at build time.
  */
 export const dynamic = "force-dynamic";
 
@@ -19,6 +19,8 @@ export const metadata: Metadata = {
 
 export default async function ResearchEvaluationsPage() {
   const result = await loadEvaluationsOnServer();
+  // The research platform is finished coursework: kept, but its pages exist only where it is configured (Docker Compose).
+  if (result.kind === "unconfigured") notFound();
   const renderedAt = new Date().toISOString();
   return (
     <DocShell>

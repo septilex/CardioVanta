@@ -4,6 +4,7 @@
  */
 import { render, screen, within } from "@testing-library/react";
 import Page, { dynamic } from "../src/app/research/evaluations/page";
+import Workspace from "../src/app/research/workspace/page";
 import { loadEvaluationsOnServer } from "../src/lib/serverResearch";
 
 jest.mock("next/navigation", () => ({ ...jest.requireActual("next/navigation"), usePathname: () => "/research/evaluations" }));
@@ -20,6 +21,15 @@ const ORIGIN = process.env.RESEARCH_API_ORIGIN;
 beforeEach(() => { fetchMock.mockReset(); global.fetch = fetchMock as unknown as typeof fetch; process.env.RESEARCH_API_ORIGIN = "http://backend:8000"; });
 afterAll(() => { process.env.RESEARCH_API_ORIGIN = ORIGIN; });
 const ok = (body: unknown, status = 200) => ({ ok: status < 400, status, json: async () => body });
+
+test("without a research server the public site has neither page", async () => {
+  const database = process.env.DATABASE_URL;
+  delete process.env.RESEARCH_API_ORIGIN;
+  delete process.env.DATABASE_URL;
+  await expect(Page()).rejects.toMatchObject({ digest: expect.stringContaining("404") });
+  expect(() => Workspace()).toThrow(expect.objectContaining({ digest: expect.stringContaining("404") }));
+  if (database) process.env.DATABASE_URL = database;
+});
 
 test("the route is rendered dynamically, on every request", () => {
   expect(dynamic).toBe("force-dynamic");
@@ -48,12 +58,11 @@ test("each request renders again with fresh data and a new timestamp", async () 
 });
 
 test.each([
-  ["not configured", undefined, null, /not configured in this environment/],
   ["unsafe origin", "http://backend:8000/elsewhere?x=", null, /not configured in this environment/],
   ["database down", "http://backend:8000", ok({ detail: "down", code: "research_database_unavailable" }, 503), /temporarily unavailable/],
   ["malformed body", "http://backend:8000", ok({ unexpected: true }), /could not be loaded right now/],
 ])("%s: says so instead of rendering numbers", async (_name, origin, response, message) => {
-  if (origin === undefined) delete process.env.RESEARCH_API_ORIGIN; else process.env.RESEARCH_API_ORIGIN = origin;
+  process.env.RESEARCH_API_ORIGIN = origin;
   if (response) fetchMock.mockResolvedValue(response);
   render(await Page());
   expect(screen.queryByRole("table")).toBeNull();

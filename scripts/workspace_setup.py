@@ -18,7 +18,5 @@ APP_ORIGIN=http://localhost:3000
 COOKIE_SECURE=false
 CORS_ORIGINS=["http://localhost:3000"]
 REALTIME_ENABLED=true
-LLM_ENABLED=false
-PAYMENTS_ENABLED=false
 """)
     print("Created .env.docker. Run docker compose --env-file .env.docker up --build --wait.")
