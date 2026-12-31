@@ -23,6 +23,8 @@ artifacts/*.patch
 venv
 tests/
 backend/tests/
+__tests__/
+testing/
 *.sqlite
 *.sqlite3
 *.db

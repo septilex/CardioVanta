@@ -148,6 +148,7 @@ The last run on `main` (`01f9e72`, 30 December) failed at `npm audit`, which is 
 
 - **The server could not start from `api/requirements.txt`**, the list the public site uses. Removing `openai` had also removed `httpx`, which the sign-in library needs. This computer has `httpx` for the tests, so it did not show here. The release check would have stopped it before visitors saw it. `httpx` is now in the list.
 - Two tests that need real databases, and are skipped here, still expected removed code and the old number of database steps.
+- The website's Docker image contained test files whose data is left out of it, so its type check failed. The tests are now left out too. This job had last run on 10 December.
 
 The pull request shows the current state. Unproven until the first release: the step that checks a version before it becomes public.
 
