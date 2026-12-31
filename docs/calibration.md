@@ -1,5 +1,7 @@
 # Calibration
 
+This page is about the first model, 1.0.0. It turned out to be too timid (calibration slope 1.267). Since 1.1.0 the sigmoid is fitted once on pooled out-of-fold scores, and the slope on the development patients is 1.003 ([H2.1](../reports/h2_1_calibration_confirmation.md)).
+
 Calibration was performed using a 5-fold Cross-Validation approach to ensure predicted probabilities reliably reflect true likelihoods.
 
 ## Method Comparison
