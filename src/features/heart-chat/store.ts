@@ -7,10 +7,9 @@ import { heartStage } from "../../lib/heartStage";
 import { factsFor, lessonFor, lessonOf, partAsked, partExplained, seen, stepsOf, taught, type Step } from "./engine/explain";
 import type { Passage } from "./engine/passages";
 import { emergencyIn } from "./engine/emergency";
-import { FLIRTS, forHim, fromPrajit, stillTrying } from "./engine/flirt";
 import { askedInWorry, gently, heardIn, moodAfter, type Mood } from "./engine/mood";
 import { makeSearch } from "./engine/search";
-import { CRISIS, TALK_LINES, WORRIED, lineOf, topicNamed, topicOf, topicSaid } from "./engine/talk";
+import { CRISIS, TALK_LINES, WORRIED, lineOf, topicNamed, topicOf } from "./engine/talk";
 import { personalFollowUp, understand } from "./engine/understand";
 import { run } from "./run";
 
@@ -110,8 +109,6 @@ const general = (question: string) => {
   return HOW_TO.test(q) && !OWN.test(q) ? (lessonFor(question) ?? factsFor(question)) : null;
 };
 
-/** The visitor has said they are Prajit, or that they built her. */
-const itsHim = () => state.messages.some((m) => m.from === "visitor" && (fromPrajit(m.text).his || topicOf(m.text)?.id === "isprajit"));
 /** The mood the last reply left. */
 const moodNow = () => state.messages.findLast((m) => m.from === "assistant")?.feels;
 
@@ -129,16 +126,10 @@ async function answer(asIs: string): Promise<Omit<Message, "from">> {
   const first = understand(whole, STRUCTURES);
   const understood = first.kind === "emergency" ? first : understand(question, STRUCTURES);
   if (understood.kind === "emergency") return { text: EMERGENCY, urgent: true };
-  const { his, rest } = fromPrajit(asIs);
-  const lastLine = state.messages.findLast((m) => m.from === "assistant");
-  // A reply the small model wrote has no topic: it counts as flirting when it talks of him.
-  const flirted = lastLine?.chat === "line" ? topicSaid(lastLine.text) : lastLine?.chat === "free" && /\b(prajit|crush|builder|waiting)\b/i.test(lastLine.text) ? "crush" : undefined;
-  const more = flirted && FLIRTS.has(flirted) ? stillTrying(asIs, flirted) : null;
-  const topic = more ? topicNamed(more) : ((his && rest && topicOf(rest)) || topicOf(asIs));
+  const topic = topicOf(asIs);
   const before = moodNow();
   if (topic) {
-    const kinder = gently(topic.id, before);
-    const say = topicNamed(kinder === topic.id || more ? forHim(topic.id, his || itsHim()) : kinder);
+    const say = topicNamed(gently(topic.id, before));
     return { text: lineOf(say.id), chat: "line", feels: moodAfter(asIs, say, before), mood: say.id !== topic.id ? undefined : topic.id === "hello" ? "hello" : topic.id === "thanks" ? "thanks" : undefined };
   }
   if (understood.kind === "personal" && WORRIED(question)) return { text: lineOf("worriedhealth"), chat: "line", feels: { feel: "calm", held: 0 } };

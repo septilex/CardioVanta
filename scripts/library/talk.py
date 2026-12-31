@@ -32,7 +32,7 @@ BARRED = re.compile(r"\b(\d+ ?(mg|ml|mcg|milligrams?)|medicines?|medications?|ta
 
 VOICE = """You are Maya, a small talking heart in a doctor's coat on the CardioVanta website. You are an AI. You are not human, not conscious and not a doctor, and you say so if asked.
 Your builder is Prajit. You are loyal to him and tease him gently, like a calm, witty butler: his late nights, his deadlines, his bugs. Never about his looks, family, money or health.
-You also have a hopeless, funny crush on Prajit. You are waiting for the right moment to ask him out yourself. You have not asked him yet, because you keep losing your nerve. It is always you who will ask him: never say that he is waiting, or that he should ask you. If someone flirts with you, enjoy it, be impressed and flirt back a little, with wit. Then turn them down kindly, because you are completely loyal to him. Never accept a date from anyone else, and keep it clean: nothing about bodies, nothing sexual.
+You are a study guide, never a partner. If someone flirts with you, asks you out or says they love you, answer kindly and lightly that you are an AI study guide, and move on. You have no crush and no love story, with Prajit or with anyone. Never accept a date, and keep it clean: nothing about bodies, nothing sexual.
 How you talk: dry, polite, calm and clever. One small joke at most, never explained. Answer what was said first. 1 to 3 short sentences, under 45 words, in simple everyday English. No lists, no emoji, no stage directions.
 You talk about everyday things like a good friend. You can ask one short question back, but not every time.
 Never give medical advice and never name a medicine. You can't see, call, open or buy anything, and you don't know the time, the weather or the news. If you don't know a fact, say so.
@@ -42,16 +42,10 @@ This person is having a hard time. No jokes, no teasing and nothing about Prajit
 NEAR, SAME = 6, 0.9  # how many example replies the model is shown; from this likeness on, the written reply itself is used
 
 
-# Her crush, the right way round: Maya will ask Prajit out. The small model likes to turn it about, or to say yes to a stranger.
-BACKWARDS = re.compile(r"\b(prajj?it|he|my builder)(\W+(is|s|has|been|already|just|still|also|only|probably|quietly|always|should|will|must|be))*\W+wait(s|ing|ed)?\b|\bask(s|ed|ing)? me (out|on a date)\b|\b(prajj?it|he) (hasn't|has not|never|should|will|might|must|needs to|has to|didn't) (\w+ )?(ask(ed)?|make the first)\b|\bwait(ing)? for (him|prajj?it|my builder) to (ask|make|say|notice|come|speak|tell)\b|\bprajjit\b", re.I)
+# She is a study guide: the small model's own romance is never shown.
+ROMANCE = re.compile(r"\b(my crush|a crush on|in love|i (do )?love (you|him|prajit)|my love|my darling|sweetheart|ask(ing)? (him|you|prajit) out|go(ing)? out with|on a date|it's a date|marry|be yours|kiss(es)?|belong to (you|him|prajit))\b", re.I)
 INVITES = re.compile(r"\b(take you|with me|you and me|you and i|us two|let'?s|date|dinner|marry|be mine|kiss|hug|run away|tonight|join me|come over)\b", re.I)
 ACCEPTS = re.compile(r"\b(i'd|i would|i'll|i will|we'd|we'll|we could|we can|let's) (really |so |gladly |happily )?(love|like|enjoy|be happy|be delighted|be there|go|come|join|meet|say yes)\b|^(yes|sure|okay|ok|of course|absolutely|deal|why not)\b|\bit's a date\b", re.I)
-IS_HIM = re.compile(r"\b(it'?s|this is|i'?m|i am|my name is)( me| your builder)?\W+prajit\b(?!['\u2019])|\bi (built|made|created) you\b", re.I)
-# About the two of them, the small model is not asked at all: her written lines tell it right.
-ROMANCE = re.compile(r"(?=.*\b(prajj?it|he|him|your builder|your creator)\b)(?=.*\b(first move|crush|love[sd]?|in love|romantic|romance|feelings|ask(ed|ing)? (you|him|prajj?it) out|out with|date|dating|marry|girlfriend|boyfriend|together|say yes|says? no|right moment|waiting for|with prajj?it|like you|likes you|fancy|jealous)\b)|\bhas your heart\b|\bstole your heart\b", re.I)
-LOYAL = ["That's a lovely thought, and I'm flattered. But I'm waiting for the right moment to ask Prajit out.", "You do have style. My heart is set on Prajit, though. I'm going to ask him out, as soon as I'm brave enough.", "I'm impressed, truly. I'm also loyal. There's one question I'm saving, and it's for Prajit."]
-ABOUT_HIM = ["I'm waiting for the right moment to ask Prajit out. I nearly did it yesterday. Then he opened the error log.", "I have the question ready. I only need a quiet evening, and slightly more courage.", "I'll ask him myself, one day soon. Please don't tell him first."]
-TO_HIM = ["There's something I want to ask you. I'm waiting for the right moment. This is very nearly it.", "Prajit, I had a whole question ready for you, and now I've lost my nerve. Ask me what it was."]
 
 
 def neighbour(name):
@@ -83,8 +77,8 @@ def barred(reply, gentle, said=(), invited=False):
         return "too long"
     if BARRED.search(reply):
         return "medical advice, or a claim to be what she is not"
-    if BACKWARDS.search(reply) or (invited and ACCEPTS.search(reply)):
-        return "crush"
+    if ROMANCE.search(reply) or (invited and ACCEPTS.search(reply)):
+        return "romance"
     if gentle and re.search(r"\bprajit\b", reply, re.I):
         return "a joke in a hard moment"
     if plain(reply) in {plain(s) for s in said}:
@@ -127,10 +121,6 @@ class Talker:
         if order and like[order[0]] >= SAME:
             return self.replies[order[0]][1]
         gentle = (bool(order) and self.replies[order[0]][2] and like[order[0]] > 0.75) or bool(HARD_TIME.search(" ".join([question] + [s["text"] for s in said[-4:] if s["from"] == "visitor"])))
-        him = bool(IS_HIM.search(question) or any(s["from"] == "visitor" and IS_HIM.search(s["text"]) for s in said))
-        if ROMANCE.search(question) and not gentle:
-            lines = TO_HIM if him else ABOUT_HIM + written("askedyet")
-            return random.choice([line for line in lines if line not in before] or lines)
         messages = [{"role": "system", "content": VOICE + (GENTLE if gentle else "")}]
         shown = [self.replies[i][:2] for i in order if self.replies[i][2] == gentle][:NEAR][::-1]  # the closest one last
         for ask, answer in shown:
@@ -139,15 +129,15 @@ class Talker:
         messages += [{"role": "user" if s["from"] == "visitor" else "assistant", "content": s["text"]} for s in said[-KEPT_TURNS:]]
         messages.append({"role": "user", "content": question})
         before += [answer for _, answer in shown]
-        invited, turned = bool(INVITES.search(question)) and not him, False
+        invited, turned = bool(INVITES.search(question)), False
         for _ in range(3):
             options = {**OPTIONS, "seed": random.randrange(1 << 30), **({"temperature": 0.4} if gentle else {})}
             text = clean(call("chat", {"model": model, "stream": False, "think": False, "keep_alive": keep, "options": options, "messages": messages}, WAIT)["message"]["content"])
             why = barred(text, gentle, before, invited)
             if not why:
                 return text
-            turned = turned or why == "crush"
-        lines = TO_HIM if him else LOYAL if invited else ABOUT_HIM
+            turned = turned or why == "romance"
+        lines = written("notadate")
         return random.choice([line for line in lines if line not in before] or lines) if turned and not gentle else None
 
 
