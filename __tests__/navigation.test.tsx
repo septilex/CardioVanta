@@ -23,7 +23,7 @@ const SECTIONS = [
   ['3D Heart Explorer', '/explorer'],
   ['Pulse Experiment', '/pulse'],
   ['Knowledge Centre', '/knowledge'],
-  ['Research Studio', '/research'],
+  ['Research & Evidence', '/research'],
 ];
 
 const nav = () => screen.getByRole('navigation', { name: 'Main Navigation' });
@@ -90,7 +90,7 @@ describe('Sidebar navigation', () => {
     ['/explorer', '3D Heart Explorer'],
     ['/knowledge', 'Knowledge Centre'],
     ['/knowledge/thallium-stress-test', 'Knowledge Centre'],
-    ['/research', 'Research Studio'],
+    ['/research', 'Research & Evidence'],
   ])('on %s marks %s itself as the current page', (path, section) => {
     mockPath = path;
     render(<AppSidebar />);
@@ -135,9 +135,9 @@ describe('Expandable sidebar', () => {
 
   it('shows a tooltip naming the section for a collapsed icon', () => {
     render(<AppSidebar />);
-    fireEvent.mouseEnter(main('Research Studio'));
-    expect(document.querySelector('.cv-tip')).toHaveTextContent('Research Studio');
-    fireEvent.mouseLeave(main('Research Studio'));
+    fireEvent.mouseEnter(main('Research & Evidence'));
+    expect(document.querySelector('.cv-tip')).toHaveTextContent('Research & Evidence');
+    fireEvent.mouseLeave(main('Research & Evidence'));
     expect(document.querySelector('.cv-tip')).toBeNull();
   });
 

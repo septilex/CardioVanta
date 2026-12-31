@@ -22,4 +22,4 @@ This part keeps its own licence, whatever is said above. You may use it under th
 | Facts from MedlinePlus, NHLBI and NCI SEER | US public domain, own wording | [Datasets](README.md#datasets-and-knowledge-sources) |
 | Fonts: Inter, Playfair Display, Source Serif 4, Syne | SIL OFL 1.1 | [Fonts](public/fonts/FONTS_LICENSE.txt) |
 | Maya's recordings, made with Kokoro-82M | Kokoro: Apache 2.0 | [Overview](README.md#models) |
-| Packages from npm and PyPI | Their own | `package-lock.json`, `requirements.txt` |
+| Packages from npm and PyPI | Their own | `package-lock.json`, `requirements.txt`, `backend/requirements.txt` |

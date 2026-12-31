@@ -406,7 +406,7 @@ npx tsc --noEmit
 .venv\Scripts\python -m pytest backend/tests
 ```
 
-More than 1,700 automated tests cover the interface and the server. Every push to `main` also checks types, model checksums, generated code, a production build and known security issues in dependencies. A new version first runs at its own address; it gets the public address only after it passes the [release check](docs/deployment.md).
+More than 1,600 automated tests cover the interface and the server. Every push to `main` also checks types, model checksums, generated code, a production build and known security issues in dependencies, and walks through the main pages in a real browser ([browser-journeys.mjs](scripts/browser-journeys.mjs)). A new version first runs at its own address; it gets the public address only after it passes the [release check](docs/deployment.md).
 
 Research data is protected separately: CI blocks any attempt to read the patients that were set aside.
 

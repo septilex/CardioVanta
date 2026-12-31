@@ -60,8 +60,8 @@ export const NAV_SECTIONS: NavSection[] = [
   },
   {
     id: "research",
-    label: "Research Studio",
-    name: "Research Studio",
+    label: "Research & Evidence",
+    name: "Research & Evidence",
     items: [
       { label: "Research & Evidence", href: "/research" },
     ],
