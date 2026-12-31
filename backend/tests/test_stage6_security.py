@@ -79,12 +79,17 @@ def test_invalid_categorical_values():
 
 def test_extreme_finite_continuous_values():
     with TestClient(app) as client:
-        # Should be 200 but out of range
+        # Rare but possible: an estimate, with the warning that the model never saw such a patient
         payload = valid_payload.copy()
-        payload["age"] = 9999999999.0
+        payload["age"] = 110.0
         response = client.post("/api/v1/predict", json=payload)
         assert response.status_code == 200
         assert response.json()["development_range_warning"]["outside_development_range"] is True
+        # Impossible: no estimate at all
+        payload["age"] = 9999999999.0
+        response = client.post("/api/v1/predict", json=payload)
+        assert response.status_code == 422
+        assert "prediction" not in response.json()
 
 def test_malformed_json():
     with TestClient(app) as client:

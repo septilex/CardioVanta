@@ -123,9 +123,9 @@ def test_categorical_validation_rejected():
         PredictRequest(**bad_thal)
 
 def test_continuous_values_outside_range_accepted():
-    # Outside observed development range but must be accepted by schema
+    # Outside the observed development range, yet possible for a person: accepted by the schema
     data = {
-        "age": 150.0, # Way outside range
+        "age": 110.0, # Way outside range
         "sex": 1,
         "cp": 2,
         "trestbps": 300.0,
@@ -140,7 +140,7 @@ def test_continuous_values_outside_range_accepted():
         "thal": 2
     }
     req = PredictRequest(**data)
-    assert req.age == 150.0
+    assert req.age == 110.0
     
 def test_feature_order_schema_consistency():
     # Check that the runtime Pydantic schema matches the original feature_schema.json

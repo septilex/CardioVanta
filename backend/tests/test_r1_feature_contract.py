@@ -20,6 +20,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from backend.app.main import app
 from cardiovanta_ml.contracts import generated_features as gen
+from cardiovanta_ml.contracts.physical_input import policy as physical_policy
 from backend.app.schemas.predict import FeatureContributions, PredictRequest
 
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -394,14 +395,19 @@ def _outcome_of(model, payload):
 
 @pytest.mark.parametrize("name,payload", _payload_matrix(), ids=[c[0] for c in _payload_matrix()])
 def test_request_validation_identical_to_pre_r1_schema(name, payload):
-    # Batch 1 intentionally strengthens physical validity without changing the
-    # historical model contract or any other request-schema behavior.
-    if any(name == f"{field}={value}" for field in ("age", "trestbps", "chol", "thalach")
-           for value in ("0", "-5")):
-        assert _outcome_of(LegacyPredictRequest, payload)[0] == "ok"
-        assert _outcome_of(PredictRequest, payload)[0] == "error"
+    # The one intended difference: a number no living person can have is refused (physical_input_policy.json).
+    # Everything else must behave exactly as it did before.
+    legacy = _outcome_of(LegacyPredictRequest, payload)
+    impossible = [] if legacy[0] == "error" else [
+        field for field, rule in physical_policy().items()
+        if not rule["min_exclusive"] < legacy[1][field] <= rule["max"]
+    ]
+    if not impossible:
+        assert _outcome_of(PredictRequest, payload) == legacy
         return
-    assert _outcome_of(PredictRequest, payload) == _outcome_of(LegacyPredictRequest, payload)
+    assert impossible == [name.split("=")[0]]
+    with pytest.raises(ValidationError, match=f"{impossible[0]} must be "):
+        PredictRequest.model_validate(payload)
 
 
 @pytest.mark.parametrize("field,token", [
