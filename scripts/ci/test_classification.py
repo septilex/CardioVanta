@@ -46,6 +46,7 @@ CLASSIFICATION: Dict[str, Dict[str, str]] = {
     "backend/tests/test_ecg_model_package.py": {"class": "ci_safe", "reason": "ECG model hash, metadata and recorded scores; no ECG data"},
     "backend/tests/test_before_scans.py": {"class": "ci_safe", "reason": "synthetic profiles; 9-input model package and endpoint"},
     "backend/tests/test_portable_model.py": {"class": "ci_safe", "reason": "synthetic profiles; NumPy-only portable model parity and serving without scikit-learn"},
+    "backend/tests/test_release_check.py": {"class": "ci_safe", "reason": "synthetic requests to the app in process; release check and request limits"},
     "backend/tests/test_pulse.py": {"class": "ci_safe", "reason": "made-up forehead colours; webcam-pulse-detector calculation and endpoint"},
     "backend/tests/test_secrets_config.py": {"class": "ci_safe", "reason": "fake secret values only; environment-variable and secret-masking behaviour"},
     "backend/tests/test_research_db.py": {"class": "ci_safe", "reason": "research metadata only (no patient data); PostgreSQL JOINs against a throwaway database"},

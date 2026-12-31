@@ -357,8 +357,6 @@ jobs:
     runs-on: ubuntu-latest
     environment: production
     concurrency: production-delivery
-    outputs:
-      DEPLOYMENT_URL: ${{ steps.deploy_step.outputs.deployment_url }}
     steps:
       - name: Checkout Code (research-data quarantine)
         # Sparse checkout keeps the locked Cleveland source, development indices, external cohorts and
@@ -390,7 +388,14 @@ jobs:
         with:
           node-version: "24"
 
-      - name: Deploy to Vercel
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Put the New Version Online Without Visitors
+        # --skip-domain: a production build at its own address. The public address keeps the old version until the
+        # new one has passed its checks in the next step.
         id: deploy_step
         env:
           VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
@@ -411,9 +416,24 @@ jobs:
             exit 1
           fi
           
-          DEPLOYMENT_URL=$(vercel --prod --yes --token ${{ secrets.VERCEL_TOKEN }})
+          DEPLOYMENT_URL=$(vercel deploy --prod --skip-domain --yes --token ${{ secrets.VERCEL_TOKEN }})
           echo "deployment_url=$DEPLOYMENT_URL" >> $GITHUB_OUTPUT
-          echo "Deployed github.sha ${{ github.sha }} to URL: $DEPLOYMENT_URL"
+          echo "Built github.sha ${{ github.sha }} at $DEPLOYMENT_URL (not public yet)"
+
+      - name: Check the New Version
+        env:
+          CARDIO_VANTA_AUDIT_URL: ${{ steps.deploy_step.outputs.deployment_url }}
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+        run: |
+          pip install requests certifi
+          python audit_tests.py
+
+      - name: Give the Checked Version the Public Address
+        env:
+          VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+        run: |
+          vercel promote "${{ steps.deploy_step.outputs.deployment_url }}" --yes --token ${{ secrets.VERCEL_TOKEN }}
 
   verify-production:
     needs: [deploy]
@@ -454,14 +474,6 @@ jobs:
         run: |
           pip install requests certifi
 
-      - name: Test Unique Deployment URL
-        env:
-          CARDIO_VANTA_AUDIT_URL: ${{ needs.deploy.outputs.DEPLOYMENT_URL }}
+      - name: Check the Public Address
         run: |
-          echo "Testing Deployment URL: $CARDIO_VANTA_AUDIT_URL"
-          python audit_tests.py
-
-      - name: Test Production Alias
-        run: |
-          echo "Testing Production Alias"
           python audit_tests.py

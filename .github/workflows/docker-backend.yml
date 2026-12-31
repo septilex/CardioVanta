@@ -68,6 +68,14 @@ jobs:
           docker logs cardiovanta-backend
           exit 1
 
+      - name: Check that the container does what the API advertises
+        env:
+          CARDIO_VANTA_AUDIT_URL: http://127.0.0.1:8000
+          CARDIO_VANTA_AUDIT_PART: api
+        run: |
+          python3 -m pip install --quiet --break-system-packages requests certifi
+          python3 audit_tests.py
+
       - name: Remove smoke-test container
         if: always()
         run: docker rm -f cardiovanta-backend || true

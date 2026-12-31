@@ -14,6 +14,7 @@ node_modules
 .vercel
 data
 experiments
+!experiments/results/ecg_infarct_test.json
 reports
 docs
 artifacts/ai-*
