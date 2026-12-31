@@ -332,8 +332,26 @@ jobs:
           npm run test -- --passWithNoTests
 
       - name: Run Next.js Production Build
+        env:
+          # Only for the browser journeys below; the deployed site is built by Vercel without it.
+          API_PROXY_TARGET: http://127.0.0.1:8100
         run: |
           npm run build
+
+      - name: Setup Python (prediction service for the browser journeys)
+        uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+          cache: 'pip'
+
+      - name: Walk Through the Main Pages in a Real Browser
+        # Assessment, 3D heart, Maya's emergency answer, a case with its ECG, the camera, and every page at phone width.
+        run: |
+          pip install -r requirements.txt uvicorn
+          PYTHONPATH=backend:. python -m uvicorn app.main:app --app-dir backend --port 8100 --log-level warning &
+          npx next start -p 3300 &
+          for i in $(seq 60); do curl -sf http://127.0.0.1:3300/api/v1/health && break; sleep 1; done
+          node scripts/browser-journeys.mjs http://127.0.0.1:3300
 
       - name: Run Security Audit (npm, what the website ships)
         run: |
