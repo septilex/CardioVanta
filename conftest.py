@@ -7,8 +7,10 @@ Prediction containment (Phase 10). The shipped switch ``configs/prediction_servi
 opened in-process only; their assertions are unchanged. Tests marked ``prediction_containment``
 (``backend/tests/test_prediction_containment.py``) see the real, shipped switch.
 
-Nothing here reads environment variables or files: no setting can open the gate outside a test process.
+No setting can open the gate outside a test process.
 """
+import os
+
 import pytest
 
 
@@ -31,3 +33,11 @@ def _open_prediction_gate_for_serving_tests(request, monkeypatch):
 
     request_limit.reset()  # every test starts as a new visitor
     yield
+
+
+def pytest_terminal_summary(terminalreporter):
+    """On GitHub, show the names of failed tests on the run's page too, which can be read without signing in."""
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        for report in (terminalreporter.stats.get("failed", []) + terminalreporter.stats.get("error", []))[:8]:
+            reason = getattr(getattr(report.longrepr, "reprcrash", None), "message", "").split("\n")[0][:300]
+            terminalreporter.write_line(f"::error title=Failed test::{report.nodeid} - {reason}")
