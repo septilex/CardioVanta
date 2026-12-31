@@ -1,12 +1,14 @@
 # Plan: heartbeat numbers, camera pulse and a heart fact map
 
+> **Archived.** Undone on 31 December 2026 for the ECG and for Maya's facts: our own code runs again. See [the archive's notes](../README.md).
+
 29 December 2026. **Phase A approved. Phases B to E each wait for a yes.** Changed after an outside
 review: the fact map now comes first, and the tests are stricter.
 
 The phases use letters (A to E) so they are not mixed up with phases 0 to 5 in [MASTER-PLAN.md](MASTER-PLAN.md).
 
 > **Changed on 29 December 2026: the owners' own code replaces ours.** The author of CardioVanta asked for the real source code
-> of the three projects, not a rewrite. It runs on our server ([credits](licenses/heart-repos.md)). Where the text below says
+> of the three projects, not a rewrite. It runs on our server ([credits](../../licenses/heart-repos.md)). Where the text below says
 > "our own code", "TypeScript", "in the browser" or "nothing is sent", it describes the first version, which was replaced.
 >
 > | Part | Now | First version |
@@ -18,7 +20,7 @@ The phases use letters (A to E) so they are not mixed up with phases 0 to 5 in [
 > | Camera pulse, 500 made-up signals: average error | webcam-pulse-detector: 0.7 with all 20 seconds (steps of about 3, used now); 1.8 with its own 250 pictures, about 8 seconds | not run |
 >
 > **What is sent now, and not saved:** the forehead's colour as numbers (never the video), the sample ECG, and a question to
-> Maya that no lesson or safety reply answers. Results: [HeartPy](../experiments/results/heartpy_test.json).
+> Maya that no lesson or safety reply answers. Results: [HeartPy](../../../experiments/results/heartpy_test.json).
 
 > **Your Pulse has no 3D heart any more** (29 December 2026): the page is only the camera, one button and the number.
 
@@ -62,7 +64,7 @@ the methods are written again in TypeScript. This also means no new server, no A
 1. Save the current work on the laptop. `next-env.d.ts` stays out of every commit.
 2. Save the three owners' replies as screenshots, outside the public repo because they are private messages. They should
    allow changing and sharing the code or idea, not only using it.
-3. Add a [credits file](licenses/heart-repos.md) with the three names, links and licences, and credit them on the website.
+3. Add a [credits file](../../licenses/heart-repos.md) with the three names, links and licences, and credit them on the website.
 
 **Done when:** the work is committed (not pushed), only `next-env.d.ts` is left changed, and the credits exist.
 
@@ -88,9 +90,9 @@ the methods are written again in TypeScript. This also means no new server, no A
 **Why it helps most on the public site:** the small AI only runs on your laptop. The fact map also works online.
 
 **Built on 29 December 2026, waiting for the facts to be read:** 479 facts, not 200
-([list to read](library/facts-to-read.md)). The 60 questions were scored once: 53 right (35 of 42 fact questions, 10 of 10
+([list to read](../../library/facts-to-read.md)). The 60 questions were scored once: 53 right (35 of 42 fact questions, 10 of 10
 it should stay out of, 8 of 8 safety questions), and no wrong fact
-([result](../experiments/results/fact_questions.json)). The same assistant wrote the questions, the facts and the code, so
+([result](../../../experiments/results/fact_questions.json)). The same assistant wrote the questions, the facts and the code, so
 this is a check and not independent proof.
 
 **What it is not:** it looks up linked facts. It is not a full chatbot, and it answers only the kinds of question it was
@@ -130,9 +132,9 @@ The other two groups have no pass mark. We publish their results, with how many 
 **Built and tested on 29 December 2026:** the beat finder, the line under the ECG, the marks and the
 heart's speed. On practice ECGs (PTB-XL folds 1 to 8, all 12 leads) it stayed silent on 0.5% of a random 800 and on 9.5% of
 400 with atrial fibrillation. That says how often it answers, not how often it is right. The
-[test rules](../scripts/research/ecg/BEATS-PROTOCOL.md) were written before any test data was downloaded.
+[test rules](../../../scripts/research/ecg/BEATS-PROTOCOL.md) were written before any test data was downloaded.
 
-**The test, scored once: passed** ([all numbers](../experiments/results/heartbeat_test.json)).
+**The test, scored once: passed** ([all numbers](../../../experiments/results/heartbeat_test.json)).
 
 | Group | Pieces | Refused | Within 5 beats a minute, of those accepted |
 |---|---|---|---|
@@ -172,7 +174,7 @@ experiment either way and shows its real error. **If it is much worse,** we talk
 **Built on 29 December 2026, not yet tested on real people.** The page `/pulse` works in Brave with artificial face videos: it
 read 78 for faces that pulse at 78, and gave no number for a face without a pulse, a moving face, a dark room and a
 flickering lamp. These videos were made by the same assistant that wrote the code, so they only show that the page works.
-The [rules for the test with volunteers](../scripts/research/pulse/PROTOCOL.md) are ready.
+The [rules for the test with volunteers](../../../scripts/research/pulse/PROTOCOL.md) are ready.
 
 ### Phase E: finish and show
 
