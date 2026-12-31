@@ -629,7 +629,7 @@
  {
   "id": "part:right-ventricle",
   "title": "Right ventricle",
-  "text": "Pumps oxygen-poor blood to the lungs, where it picks up oxygen. Receives from: right atrium, through the tricuspid valve. Sends to: pulmonary trunk, through the pulmonary valve. Wall: thinner than the left ventricle, which pumps to the whole body. Supplied by: right coronary artery. The heart works as two pumps side by side. Both ventricles contract together: the right one for the lungs, the left one for the body.",
+  "text": "Pumps oxygen-poor blood to the lungs, where it picks up oxygen. Receives from: right atrium, through the tricuspid valve. Sends to: pulmonary trunk, through the pulmonary valve. Wall: less muscle than the left ventricle, which has to push blood around the whole body. Supplied by: right coronary artery. The heart works as two pumps side by side. Both ventricles contract together: the right one for the lungs, the left one for the body.",
   "also": "blood goes comes function job",
   "sources": [
    {
@@ -639,10 +639,6 @@
    {
     "title": "NHLBI: How Blood Flows through the Heart",
     "url": "https://www.nhlbi.nih.gov/health/heart/blood-flow"
-   },
-   {
-    "title": "OpenStax: Heart Anatomy",
-    "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
    }
   ],
   "href": "/explorer?s=right-ventricle"
@@ -949,8 +945,8 @@
   "also": "website app project purpose",
   "sources": [
    {
-    "title": "Master plan",
-    "url": "https://github.com/septilex/CardioVanta/blob/main/docs/MASTER-PLAN.md"
+    "title": "CardioVanta: overview",
+    "url": "https://github.com/septilex/CardioVanta/blob/main/README.md"
    }
   ],
   "href": "/about"
@@ -958,12 +954,16 @@
  {
   "id": "project:two-steps",
   "title": "Before scans and after scans",
-  "text": "There are two estimates. Before scans uses 9 everyday measurements. After scans uses all 13, including cholesterol, ST slope, the vessels seen on fluoroscopy and the thallium scan. They are two separate models, so part of the change comes from switching models, not only from the scans.",
+  "text": "There are two estimates. Before scans uses 9 everyday measurements. After scans uses all 13, including cholesterol, ST slope, the vessels seen on fluoroscopy and the thallium scan. They are two separate models that learned from different patients, so the difference between them is not the effect of the scans alone.",
   "also": "difference between estimates 9 13 inputs measurements",
   "sources": [
    {
-    "title": "Master plan",
-    "url": "https://github.com/septilex/CardioVanta/blob/main/docs/MASTER-PLAN.md"
+    "title": "Before-scans model: how it was built",
+    "url": "https://github.com/septilex/CardioVanta/blob/main/artifacts/before-scans/1.0.0/metadata.json"
+   },
+   {
+    "title": "Model 1.1.1: weights and calibration",
+    "url": "https://github.com/septilex/CardioVanta/blob/main/artifacts/model-1.1.1/model.json"
    }
   ],
   "href": "/case"
@@ -1091,8 +1091,8 @@
   "also": "color colour blocked narrowed which artery show",
   "sources": [
    {
-    "title": "Master plan",
-    "url": "https://github.com/septilex/CardioVanta/blob/main/docs/MASTER-PLAN.md"
+    "title": "Plan of December 2026: why the arteries are not coloured",
+    "url": "https://github.com/septilex/CardioVanta/blob/main/docs/archive/plans/MASTER-PLAN.md"
    }
   ]
  },
@@ -1113,10 +1113,6 @@
    {
     "title": "NHLBI: How Blood Flows through the Heart",
     "url": "https://www.nhlbi.nih.gov/health/heart/blood-flow"
-   },
-   {
-    "title": "OpenStax: Heart Anatomy",
-    "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
    }
   ],
   "href": "/explorer?s=left-ventricle"
@@ -1156,8 +1152,8 @@
   "also": "can this website replace a doctor instead of diagnosis",
   "sources": [
    {
-    "title": "Master plan",
-    "url": "https://github.com/septilex/CardioVanta/blob/main/docs/MASTER-PLAN.md"
+    "title": "CardioVanta: limitations",
+    "url": "https://github.com/septilex/CardioVanta/blob/main/docs/limitations.md"
    }
   ],
   "href": "/about"

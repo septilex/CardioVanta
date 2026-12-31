@@ -10,7 +10,7 @@ import type { CanonicalViewportProps } from "./CanonicalViewport";
 import { StructureInfo } from "./InfoPanel";
 import { PartFinder } from "./PartFinder";
 import { BY_ID, LAYER_OF_CATEGORY, MANIFEST, isInner, mainName, shortName, viewOf } from "./content";
-import { factsOf } from "./facts";
+import { NO_EXPLANATION, factsOf } from "./facts";
 import { LAYERS, MODES, MOMENTS, OPENINGS, PHASES, PINS, SHOWN, type ModeId } from "./modes";
 
 const Loading = () => (
@@ -183,7 +183,7 @@ export function UnifiedExplorer() {
   const layers = useMemo(() => ({ ...(mode === "layers" ? layer.layers : SHOWN), ...(ownLayer ? { [ownLayer]: true } : {}) }), [mode, layer, ownLayer]);
 
   const said = selected
-    ? { title: mainName(selected), text: factsOf(selected)?.summary ?? selected.description ?? "No checked description covers this part yet." }
+    ? { title: mainName(selected), text: factsOf(selected)?.summary ?? NO_EXPLANATION }
     : mode === "layers"
       ? layer
       : mode === "open"

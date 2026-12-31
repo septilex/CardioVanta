@@ -8,7 +8,7 @@ following the cited description. Screenshots are in [screens/](screens/).
 References: **OS1** = [OpenStax A&P 2e, 19.1 Heart Anatomy](https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy);
 **OS2** = [OpenStax A&P 2e, 19.2 Cardiac Muscle and Electrical Activity](https://openstax.org/books/anatomy-and-physiology-2e/pages/19-2-cardiac-muscle-and-electrical-activity);
 **VHL/…** = [Atlas of Human Cardiac Anatomy, Visible Heart Lab, University of Minnesota](https://www.vhlab.umn.edu/atlas/) page;
-**BP3D** = [BodyParts3D v4.0](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html). "—" = no reference found (panel shows "Description pending").
+**BP3D** = [BodyParts3D v4.0](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html). "—" = no reference found on 13 December 2026. The panel texts have had their own sources since 31 December 2026 ([SOURCES.md](SOURCES.md)).
 
 | # | Structure | Present | Sourced / Constructed | Reference | Screenshot |
 |---|---|---|---|---|---|

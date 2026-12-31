@@ -1,5 +1,8 @@
 # 3D Heart Explorer model: source, licence and changes
 
+> **Not in the app any more.** The Explorer has used BodyParts3D since 15 December 2026 ([sources](../heart-anatomy-v3/SOURCES.md)). The older model
+> files were removed on 31 December 2026; they are in Git at the tag `coursework-final`. This page stays as the record of their licence.
+
 The model at `public/models/explorer/heart-male.<hash>.glb` is derived from two 3D reference objects in the
 Human Reference Atlas (HRA), published by the HuBMAP consortium. Both are licensed under
 [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).

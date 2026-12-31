@@ -3,7 +3,7 @@
  * the project itself. Each passage keeps its sources. scripts/build-assistant-passages.ts writes them to
  * src/content/assistant-passages.json, which the browser searches.
  */
-import { FACT_IDS, FACT_LABELS, factsOf, partsOf } from "../../../app/explorer/unified/facts";
+import { FACT_LABELS, factsOf, partsOf } from "../../../app/explorer/unified/facts";
 import { FIELD_GUIDE } from "../../../app/assessment/studio/fields";
 import { hubInputs } from "../../../content/knowledge/hub";
 import { TOPICS } from "../../../content/knowledge";
@@ -73,8 +73,15 @@ const OTHER_NAMES: Record<string, string> = {
   "circumflex-artery": "LCX",
   "ascending-aorta": "aorta",
 };
+/** The parts people ask about by name. The small ones are explained in the Explorer; here their texts would catch other questions. */
+const MAIN_PARTS = [
+  "left-ventricle", "right-ventricle", "right-atrium", "left-atrium", "ascending-aorta", "pulmonary-trunk",
+  "right-pulmonary-artery", "left-pulmonary-artery", "superior-vena-cava", "inferior-vena-cava", "coronary-sinus",
+  "left-main-coronary-artery", "left-anterior-descending-artery", "circumflex-artery", "right-coronary-artery",
+  "sa-node", "fibrous-pericardium",
+];
 const parts = (): Passage[] =>
-  [...FACT_IDS.map((id) => [id, id === "sa-node" ? "Sinoatrial node" : id.replaceAll("-", " ").replace(/^./, (c) => c.toUpperCase())] as const), ...VALVES].map(([id, title]) => {
+  [...MAIN_PARTS.map((id) => [id, id === "sa-node" ? "Sinoatrial node" : id.replaceAll("-", " ").replace(/^./, (c) => c.toUpperCase())] as const), ...VALVES].map(([id, title]) => {
     const facts = factsOf({ id })!;
     const rows = facts.rows.map(([kind, value]) => `${FACT_LABELS[kind]}: ${partsOf(value).map((p) => p.text).join("").replace(/^./, (c) => c.toLowerCase())}.`);
     return {
@@ -89,7 +96,10 @@ const parts = (): Passage[] =>
 
 const file = (title: string, path: string) => ({ title, url: `${REPO}/${path}` });
 const CARD = file("ECG model card", "public/models/ecg/1.0.0/MODEL_CARD.md");
-const PLAN = file("Master plan", "docs/MASTER-PLAN.md");
+const README = file("CardioVanta: overview", "README.md");
+const LIMITS = file("CardioVanta: limitations", "docs/limitations.md");
+const ARTERIES = file("Plan of December 2026: why the arteries are not coloured", "docs/archive/plans/MASTER-PLAN.md");
+const BEFORE = file("Before-scans model: how it was built", "artifacts/before-scans/1.0.0/metadata.json");
 const PRIVACY = file("Privacy and data retention", "docs/privacy.md");
 const LOCO = file("Before-scans model: scores on other hospitals", "experiments/results/before_scans_loco.json");
 
@@ -100,15 +110,15 @@ const project: Passage[] = [
     title: "What CardioVanta is",
     text: "CardioVanta is a study project. It estimates the chance of a narrowed coronary artery, reads sample ECGs for signs of a heart attack, and shows both beside a 3D heart. It is not a diagnosis and is not clinically validated.",
     also: "website app project purpose",
-    sources: [PLAN],
+    sources: [README],
     href: "/about",
   },
   {
     id: "project:two-steps",
     title: "Before scans and after scans",
-    text: "There are two estimates. Before scans uses 9 everyday measurements. After scans uses all 13, including cholesterol, ST slope, the vessels seen on fluoroscopy and the thallium scan. They are two separate models, so part of the change comes from switching models, not only from the scans.",
+    text: "There are two estimates. Before scans uses 9 everyday measurements. After scans uses all 13, including cholesterol, ST slope, the vessels seen on fluoroscopy and the thallium scan. They are two separate models that learned from different patients, so the difference between them is not the effect of the scans alone.",
     also: "difference between estimates 9 13 inputs measurements",
-    sources: [PLAN],
+    sources: [BEFORE, { title: SOURCES["cv-model-weights"].title, url: SOURCES["cv-model-weights"].url }],
     href: "/case",
   },
   {
@@ -176,7 +186,7 @@ const project: Passage[] = [
     title: "Why the arteries are not coloured by risk",
     text: "We checked whether everyday measurements can tell which artery is narrowed. They barely can: the scores were 0.49 to 0.65, where 0.50 is guessing. Colouring arteries that way would look impressive and mean almost nothing, so the 3D heart doesn't do it.",
     also: "color colour blocked narrowed which artery show",
-    sources: [PLAN],
+    sources: [ARTERIES],
   },
 ];
 
@@ -216,7 +226,7 @@ const basics: Passage[] = [
     title: "CardioVanta can't replace a doctor",
     text: "No. CardioVanta is a study project. It cannot diagnose you, and it is not clinically validated. If you feel unwell, see a doctor. For chest pain, breathlessness or fainting, call your local emergency number.",
     also: "can this website replace a doctor instead of diagnosis",
-    sources: [PLAN],
+    sources: [LIMITS],
     href: "/about",
   },
 ];

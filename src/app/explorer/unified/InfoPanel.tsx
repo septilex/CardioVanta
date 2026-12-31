@@ -3,7 +3,7 @@
 import { ChevronDown } from "lucide-react";
 import type { AnatomyStructure, ChamberId } from "../../../lib/explorer/types";
 import { CATEGORY_NAMES, CONTACT_METHOD, INTERIOR, MANIFEST, MODEL_GEOMETRY_NOTE, MODEL_MEASUREMENTS, PROXIMITY_NOTE, contactsOf, shortName } from "./content";
-import { FACT_LABELS, factsOf, partsOf, type FactSource } from "./facts";
+import { FACT_LABELS, NO_EXPLANATION, factsOf, partsOf, type FactSource } from "./facts";
 
 export function StructureInfo({
   s,
@@ -27,7 +27,7 @@ export function StructureInfo({
       <header>
         <p className="ux-kind">{CATEGORY_NAMES[s.category]}</p>
         <h2 className="ux-title">{shortName(s)}</h2>
-        <p className="ux-summary">{facts?.summary ?? s.description ?? "Description pending: no reference cleared for CardioVanta covers this structure yet."}</p>
+        <p className="ux-summary">{facts?.summary ?? NO_EXPLANATION}</p>
       </header>
       <div className="ux-actions">
         {onShowInside && (
@@ -78,25 +78,22 @@ export function StructureInfo({
           <strong>Key point.</strong> {facts.key}
         </p>
       )}
-      <Sources s={s} facts={facts?.sources} />
+      {facts && <Sources list={facts.sources} />}
       <About s={s} onGo={onGo} />
     </>
   );
 }
 
-/** The pages the facts were checked on, or the page a description is quoted from. */
-function Sources({ s, facts }: { s: AnatomyStructure; facts?: FactSource[] }) {
-  const quoted = !facts && s.descriptionWording !== "cardiovanta";
-  const list = facts ?? (s.description ? s.descriptionSources ?? (s.descriptionSource ? [s.descriptionSource] : []) : []);
-  if (!list.length) return null;
+/** The pages the facts were checked on. */
+function Sources({ list }: { list: FactSource[] }) {
   return (
     <p className="ux-sources">
-      {quoted ? "Quoted from: " : "Sources: "}
+      {"Sources: "}
       {list.map((src, i) => (
         <span key={src.url}>
           {i > 0 && " · "}
           <a href={src.url} target="_blank" rel="noreferrer">
-            {src.title.replace(/\s*\((?:CC BY 4\.0|facts checked; no text copied)\)$/, "")}
+            {src.title}
           </a>
         </span>
       ))}

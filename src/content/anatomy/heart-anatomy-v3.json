@@ -83,19 +83,7 @@
     ]
    },
    "colour": "#6f2b33",
-   "layer": 1,
-   "description": "The right atrium serves as the receiving chamber for blood returning to the heart from the systemic circulation.",
-   "descriptionSource": {
-    "title": "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0)",
-    "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
-   },
-   "descriptionWording": "excerpt",
-   "descriptionSources": [
-    {
-     "title": "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0)",
-     "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
-    }
-   ]
+   "layer": 1
   },
   {
    "id": "left-atrium",
@@ -131,19 +119,7 @@
     ]
    },
    "colour": "#6f2b33",
-   "layer": 1,
-   "description": "…blood returns to the left atrium high in oxygen via one of the four pulmonary veins…",
-   "descriptionSource": {
-    "title": "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0)",
-    "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
-   },
-   "descriptionWording": "excerpt",
-   "descriptionSources": [
-    {
-     "title": "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0)",
-     "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
-    }
-   ]
+   "layer": 1
   },
   {
    "id": "left-ventricle",
@@ -177,19 +153,7 @@
     "references": []
    },
    "colour": "#74302d",
-   "layer": 1,
-   "description": "The left ventricle is the major pumping chamber for the systemic circuit…",
-   "descriptionSource": {
-    "title": "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0)",
-    "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
-   },
-   "descriptionWording": "excerpt",
-   "descriptionSources": [
-    {
-     "title": "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0)",
-     "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
-    }
-   ]
+   "layer": 1
   },
   {
    "id": "right-ventricle",
@@ -223,19 +187,7 @@
     "references": []
    },
    "colour": "#74302d",
-   "layer": 1,
-   "description": "The right ventricle receives blood from the right atrium through the tricuspid valve.",
-   "descriptionSource": {
-    "title": "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0)",
-    "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
-   },
-   "descriptionWording": "excerpt",
-   "descriptionSources": [
-    {
-     "title": "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0)",
-     "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
-    }
-   ]
+   "layer": 1
   },
   {
    "id": "interventricular-septum",
@@ -269,23 +221,7 @@
     "references": []
    },
    "colour": "#74302d",
-   "layer": 10,
-   "description": "The wall between the left and right ventricles. Most of it is thick muscle; a much smaller upper part is thin and membranous (a separate structure in this model). Because the ventricles develop far higher pressure than the atria, it is much thicker than the interatrial septum. Unlike the interatrial septum, it is normally closed once it forms before birth; a hole in it is a ventricular septal defect.",
-   "descriptionSource": {
-    "title": "Wikipedia, Interventricular septum (facts checked; no text copied)",
-    "url": "https://en.wikipedia.org/wiki/Interventricular_septum"
-   },
-   "descriptionWording": "cardiovanta",
-   "descriptionSources": [
-    {
-     "title": "Wikipedia, Interventricular septum (facts checked; no text copied)",
-     "url": "https://en.wikipedia.org/wiki/Interventricular_septum"
-    },
-    {
-     "title": "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0)",
-     "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
-    }
-   ]
+   "layer": 10
   },
   {
    "id": "interatrial-septum",
@@ -325,19 +261,7 @@
     "references": []
    },
    "colour": "#6f2b33",
-   "layer": 10,
-   "description": "Located between the two atria is the interatrial septum.",
-   "descriptionSource": {
-    "title": "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0)",
-    "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
-   },
-   "descriptionWording": "excerpt",
-   "descriptionSources": [
-    {
-     "title": "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0)",
-     "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
-    }
-   ]
+   "layer": 10
   },
   {
    "id": "ascending-aorta",
@@ -371,19 +295,7 @@
     "references": []
    },
    "colour": "#c99083",
-   "layer": 2,
-   "description": "…pumps oxygenated blood into the aorta and on to the many branches of the systemic circuit…",
-   "descriptionSource": {
-    "title": "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0)",
-    "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
-   },
-   "descriptionWording": "excerpt",
-   "descriptionSources": [
-    {
-     "title": "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0)",
-     "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
-    }
-   ]
+   "layer": 2
   },
   {
    "id": "aortic-arch",
@@ -417,11 +329,7 @@
     "references": []
    },
    "colour": "#c99083",
-   "layer": 2,
-   "description": null,
-   "descriptionSource": null,
-   "descriptionWording": null,
-   "descriptionSources": null
+   "layer": 2
   },
   {
    "id": "brachiocephalic-trunk",
@@ -455,11 +363,7 @@
     "references": []
    },
    "colour": "#c99083",
-   "layer": 2,
-   "description": null,
-   "descriptionSource": null,
-   "descriptionWording": null,
-   "descriptionSources": null
+   "layer": 2
   },
   {
    "id": "left-common-carotid-artery",
@@ -493,11 +397,7 @@
     "references": []
    },
    "colour": "#c99083",
-   "layer": 2,
-   "description": null,
-   "descriptionSource": null,
-   "descriptionWording": null,
-   "descriptionSources": null
+   "layer": 2
   },
   {
    "id": "left-subclavian-artery",
@@ -531,11 +431,7 @@
     "references": []
    },
    "colour": "#c99083",
-   "layer": 2,
-   "description": null,
-   "descriptionSource": null,
-   "descriptionWording": null,
-   "descriptionSources": null
+   "layer": 2
   },
   {
    "id": "descending-aorta",
@@ -569,11 +465,7 @@
     "references": []
    },
    "colour": "#c99083",
-   "layer": 2,
-   "description": null,
-   "descriptionSource": null,
-   "descriptionWording": null,
-   "descriptionSources": null
+   "layer": 2
   },
   {
    "id": "pulmonary-trunk",
@@ -607,19 +499,7 @@
     "references": []
    },
    "colour": "#b98a8c",
-   "layer": 2,
-   "description": "The right ventricle pumps deoxygenated blood into the pulmonary trunk, which leads toward the lungs…",
-   "descriptionSource": {
-    "title": "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0)",
-    "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
-   },
-   "descriptionWording": "excerpt",
-   "descriptionSources": [
-    {
-     "title": "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0)",
-     "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
-    }
-   ]
+   "layer": 2
   },
   {
    "id": "right-pulmonary-artery",
@@ -653,11 +533,7 @@
     "references": []
    },
    "colour": "#b98a8c",
-   "layer": 2,
-   "description": null,
-   "descriptionSource": null,
-   "descriptionWording": null,
-   "descriptionSources": null
+   "layer": 2
   },
   {
    "id": "left-pulmonary-artery",
@@ -691,11 +567,7 @@
     "references": []
    },
    "colour": "#b98a8c",
-   "layer": 2,
-   "description": null,
-   "descriptionSource": null,
-   "descriptionWording": null,
-   "descriptionSources": null
+   "layer": 2
   },
   {
    "id": "superior-vena-cava",
@@ -729,19 +601,7 @@
     "references": []
    },
    "colour": "#5a4d6e",
-   "layer": 2,
-   "description": "The superior vena cava drains blood from regions superior to the diaphragm…",
-   "descriptionSource": {
-    "title": "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0)",
-    "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
-   },
-   "descriptionWording": "excerpt",
-   "descriptionSources": [
-    {
-     "title": "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0)",
-     "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
-    }
-   ]
+   "layer": 2
   },
   {
    "id": "inferior-vena-cava",
@@ -775,19 +635,7 @@
     "references": []
    },
    "colour": "#5a4d6e",
-   "layer": 2,
-   "description": "The inferior vena cava drains blood from areas inferior to the diaphragm: the lower limbs and abdominopelvic region…",
-   "descriptionSource": {
-    "title": "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0)",
-    "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
-   },
-   "descriptionWording": "excerpt",
-   "descriptionSources": [
-    {
-     "title": "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0)",
-     "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
-    }
-   ]
+   "layer": 2
   },
   {
    "id": "right-superior-pulmonary-vein",
@@ -821,19 +669,7 @@
     "references": []
    },
    "colour": "#8f4f5b",
-   "layer": 2,
-   "description": "Right and left pulmonary veins enter the posterior left atrial wall",
-   "descriptionSource": {
-    "title": "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Pulmonary Vein Ostia",
-    "url": "https://www.vhlab.umn.edu/atlas/left-atrium/pulmonary-vein-ostia/index.shtml"
-   },
-   "descriptionWording": "excerpt",
-   "descriptionSources": [
-    {
-     "title": "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Pulmonary Vein Ostia",
-     "url": "https://www.vhlab.umn.edu/atlas/left-atrium/pulmonary-vein-ostia/index.shtml"
-    }
-   ]
+   "layer": 2
   },
   {
    "id": "right-inferior-pulmonary-vein",
@@ -867,19 +703,7 @@
     "references": []
    },
    "colour": "#8f4f5b",
-   "layer": 2,
-   "description": "Right and left pulmonary veins enter the posterior left atrial wall",
-   "descriptionSource": {
-    "title": "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Pulmonary Vein Ostia",
-    "url": "https://www.vhlab.umn.edu/atlas/left-atrium/pulmonary-vein-ostia/index.shtml"
-   },
-   "descriptionWording": "excerpt",
-   "descriptionSources": [
-    {
-     "title": "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Pulmonary Vein Ostia",
-     "url": "https://www.vhlab.umn.edu/atlas/left-atrium/pulmonary-vein-ostia/index.shtml"
-    }
-   ]
+   "layer": 2
   },
   {
    "id": "left-superior-pulmonary-vein",
@@ -919,19 +743,7 @@
     "references": []
    },
    "colour": "#8f4f5b",
-   "layer": 2,
-   "description": "Right and left pulmonary veins enter the posterior left atrial wall",
-   "descriptionSource": {
-    "title": "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Pulmonary Vein Ostia",
-    "url": "https://www.vhlab.umn.edu/atlas/left-atrium/pulmonary-vein-ostia/index.shtml"
-   },
-   "descriptionWording": "excerpt",
-   "descriptionSources": [
-    {
-     "title": "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Pulmonary Vein Ostia",
-     "url": "https://www.vhlab.umn.edu/atlas/left-atrium/pulmonary-vein-ostia/index.shtml"
-    }
-   ]
+   "layer": 2
   },
   {
    "id": "left-inferior-pulmonary-vein",
@@ -977,19 +789,7 @@
     "references": []
    },
    "colour": "#8f4f5b",
-   "layer": 2,
-   "description": "Right and left pulmonary veins enter the posterior left atrial wall",
-   "descriptionSource": {
-    "title": "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Pulmonary Vein Ostia",
-    "url": "https://www.vhlab.umn.edu/atlas/left-atrium/pulmonary-vein-ostia/index.shtml"
-   },
-   "descriptionWording": "excerpt",
-   "descriptionSources": [
-    {
-     "title": "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Pulmonary Vein Ostia",
-     "url": "https://www.vhlab.umn.edu/atlas/left-atrium/pulmonary-vein-ostia/index.shtml"
-    }
-   ]
+   "layer": 2
   },
   {
    "id": "left-main-coronary-artery",
@@ -1025,11 +825,7 @@
     ]
    },
    "colour": "#c23a2e",
-   "layer": 3,
-   "description": null,
-   "descriptionSource": null,
-   "descriptionWording": null,
-   "descriptionSources": null
+   "layer": 3
   },
   {
    "id": "left-anterior-descending-artery",
@@ -1065,11 +861,7 @@
     ]
    },
    "colour": "#c23a2e",
-   "layer": 3,
-   "description": null,
-   "descriptionSource": null,
-   "descriptionWording": null,
-   "descriptionSources": null
+   "layer": 3
   },
   {
    "id": "diagonal-branches",
@@ -1159,11 +951,7 @@
     ]
    },
    "colour": "#c23a2e",
-   "layer": 3,
-   "description": null,
-   "descriptionSource": null,
-   "descriptionWording": null,
-   "descriptionSources": null
+   "layer": 3
   },
   {
    "id": "lad-right-ventricular-branches",
@@ -1223,11 +1011,7 @@
     ]
    },
    "colour": "#c23a2e",
-   "layer": 3,
-   "description": null,
-   "descriptionSource": null,
-   "descriptionWording": null,
-   "descriptionSources": null
+   "layer": 3
   },
   {
    "id": "lad-conus-branch",
@@ -1269,11 +1053,7 @@
     ]
    },
    "colour": "#c23a2e",
-   "layer": 3,
-   "description": null,
-   "descriptionSource": null,
-   "descriptionWording": null,
-   "descriptionSources": null
+   "layer": 3
   },
   {
    "id": "septal-perforators",
@@ -1321,11 +1101,7 @@
     ]
    },
    "colour": "#c23a2e",
-   "layer": 3,
-   "description": null,
-   "descriptionSource": null,
-   "descriptionWording": null,
-   "descriptionSources": null
+   "layer": 3
   },
   {
    "id": "circumflex-artery",
@@ -1361,11 +1137,7 @@
     ]
    },
    "colour": "#c23a2e",
-   "layer": 3,
-   "description": null,
-   "descriptionSource": null,
-   "descriptionWording": null,
-   "descriptionSources": null
+   "layer": 3
   },
   {
    "id": "obtuse-marginal-branches",
@@ -1425,11 +1197,7 @@
     ]
    },
    "colour": "#c23a2e",
-   "layer": 3,
-   "description": null,
-   "descriptionSource": null,
-   "descriptionWording": null,
-   "descriptionSources": null
+   "layer": 3
   },
   {
    "id": "right-coronary-artery",
@@ -1465,11 +1233,7 @@
     ]
    },
    "colour": "#c23a2e",
-   "layer": 3,
-   "description": null,
-   "descriptionSource": null,
-   "descriptionWording": null,
-   "descriptionSources": null
+   "layer": 3
   },
   {
    "id": "right-conus-artery",
@@ -1511,11 +1275,7 @@
     ]
    },
    "colour": "#c23a2e",
-   "layer": 3,
-   "description": null,
-   "descriptionSource": null,
-   "descriptionWording": null,
-   "descriptionSources": null
+   "layer": 3
   },
   {
    "id": "rca-anterior-ventricular-branches",
@@ -1563,11 +1323,7 @@
     ]
    },
    "colour": "#c23a2e",
-   "layer": 3,
-   "description": null,
-   "descriptionSource": null,
-   "descriptionWording": null,
-   "descriptionSources": null
+   "layer": 3
   },
   {
    "id": "acute-marginal-artery",
@@ -1627,11 +1383,7 @@
     ]
    },
    "colour": "#c23a2e",
-   "layer": 3,
-   "description": null,
-   "descriptionSource": null,
-   "descriptionWording": null,
-   "descriptionSources": null
+   "layer": 3
   },
   {
    "id": "posterior-descending-artery",
@@ -1715,11 +1467,7 @@
     ]
    },
    "colour": "#c23a2e",
-   "layer": 3,
-   "description": null,
-   "descriptionSource": null,
-   "descriptionWording": null,
-   "descriptionSources": null
+   "layer": 3
   },
   {
    "id": "pda-septal-branches",
@@ -1761,11 +1509,7 @@
     ]
    },
    "colour": "#c23a2e",
-   "layer": 3,
-   "description": null,
-   "descriptionSource": null,
-   "descriptionWording": null,
-   "descriptionSources": null
+   "layer": 3
   },
   {
    "id": "posterolateral-branches",
@@ -1849,11 +1593,7 @@
     ]
    },
    "colour": "#c23a2e",
-   "layer": 3,
-   "description": null,
-   "descriptionSource": null,
-   "descriptionWording": null,
-   "descriptionSources": null
+   "layer": 3
   },
   {
    "id": "coronary-sinus",
@@ -1889,19 +1629,7 @@
     ]
    },
    "colour": "#4f3f72",
-   "layer": 4,
-   "description": "…the large coronary vein called the coronary sinus that drains the heart myocardium empty into the right atrium.",
-   "descriptionSource": {
-    "title": "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0)",
-    "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
-   },
-   "descriptionWording": "excerpt",
-   "descriptionSources": [
-    {
-     "title": "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0)",
-     "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
-    }
-   ]
+   "layer": 4
   },
   {
    "id": "great-cardiac-vein",
@@ -1937,11 +1665,7 @@
     ]
    },
    "colour": "#4f3f72",
-   "layer": 4,
-   "description": null,
-   "descriptionSource": null,
-   "descriptionWording": null,
-   "descriptionSources": null
+   "layer": 4
   },
   {
    "id": "anterior-interventricular-vein",
@@ -2025,11 +1749,7 @@
     ]
    },
    "colour": "#4f3f72",
-   "layer": 4,
-   "description": null,
-   "descriptionSource": null,
-   "descriptionWording": null,
-   "descriptionSources": null
+   "layer": 4
   },
   {
    "id": "left-marginal-vein",
@@ -2077,11 +1797,7 @@
     ]
    },
    "colour": "#4f3f72",
-   "layer": 4,
-   "description": null,
-   "descriptionSource": null,
-   "descriptionWording": null,
-   "descriptionSources": null
+   "layer": 4
   },
   {
    "id": "posterior-vein-of-left-ventricle",
@@ -2171,11 +1887,7 @@
     ]
    },
    "colour": "#4f3f72",
-   "layer": 4,
-   "description": null,
-   "descriptionSource": null,
-   "descriptionWording": null,
-   "descriptionSources": null
+   "layer": 4
   },
   {
    "id": "middle-cardiac-vein",
@@ -2289,11 +2001,7 @@
     ]
    },
    "colour": "#4f3f72",
-   "layer": 4,
-   "description": null,
-   "descriptionSource": null,
-   "descriptionWording": null,
-   "descriptionSources": null
+   "layer": 4
   },
   {
    "id": "small-cardiac-vein",
@@ -2335,11 +2043,7 @@
     ]
    },
    "colour": "#4f3f72",
-   "layer": 4,
-   "description": null,
-   "descriptionSource": null,
-   "descriptionWording": null,
-   "descriptionSources": null
+   "layer": 4
   },
   {
    "id": "right-marginal-vein",
@@ -2387,11 +2091,7 @@
     ]
    },
    "colour": "#4f3f72",
-   "layer": 4,
-   "description": null,
-   "descriptionSource": null,
-   "descriptionWording": null,
-   "descriptionSources": null
+   "layer": 4
   },
   {
    "id": "anterior-cardiac-veins",
@@ -2434,11 +2134,7 @@
     ]
    },
    "colour": "#4f3f72",
-   "layer": 4,
-   "description": null,
-   "descriptionSource": null,
-   "descriptionWording": null,
-   "descriptionSources": null
+   "layer": 4
   },
   {
    "id": "rv-anterior-papillary-muscle",
@@ -2472,19 +2168,7 @@
     "references": []
    },
    "colour": "#83332d",
-   "layer": 6,
-   "description": "The three right ventricular papillary muscles originate in ventricular wall, and attach to anterior, posterior…",
-   "descriptionSource": {
-    "title": "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Papillary Muscles (right ventricle)",
-    "url": "https://www.vhlab.umn.edu/atlas/right-ventricle/papillary-muscles/index.shtml"
-   },
-   "descriptionWording": "excerpt",
-   "descriptionSources": [
-    {
-     "title": "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Papillary Muscles (right ventricle)",
-     "url": "https://www.vhlab.umn.edu/atlas/right-ventricle/papillary-muscles/index.shtml"
-    }
-   ]
+   "layer": 6
   },
   {
    "id": "rv-posterior-papillary-muscle",
@@ -2518,19 +2202,7 @@
     "references": []
    },
    "colour": "#83332d",
-   "layer": 6,
-   "description": "The three right ventricular papillary muscles originate in ventricular wall, and attach to anterior, posterior…",
-   "descriptionSource": {
-    "title": "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Papillary Muscles (right ventricle)",
-    "url": "https://www.vhlab.umn.edu/atlas/right-ventricle/papillary-muscles/index.shtml"
-   },
-   "descriptionWording": "excerpt",
-   "descriptionSources": [
-    {
-     "title": "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Papillary Muscles (right ventricle)",
-     "url": "https://www.vhlab.umn.edu/atlas/right-ventricle/papillary-muscles/index.shtml"
-    }
-   ]
+   "layer": 6
   },
   {
    "id": "rv-septal-papillary-muscle",
@@ -2564,19 +2236,7 @@
     "references": []
    },
    "colour": "#83332d",
-   "layer": 6,
-   "description": "The three right ventricular papillary muscles originate in ventricular wall, and attach to anterior, posterior…",
-   "descriptionSource": {
-    "title": "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Papillary Muscles (right ventricle)",
-    "url": "https://www.vhlab.umn.edu/atlas/right-ventricle/papillary-muscles/index.shtml"
-   },
-   "descriptionWording": "excerpt",
-   "descriptionSources": [
-    {
-     "title": "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Papillary Muscles (right ventricle)",
-     "url": "https://www.vhlab.umn.edu/atlas/right-ventricle/papillary-muscles/index.shtml"
-    }
-   ]
+   "layer": 6
   },
   {
    "id": "lv-papillary-muscle-a",
@@ -2610,19 +2270,7 @@
     "references": []
    },
    "colour": "#83332d",
-   "layer": 8,
-   "description": "Originate in ventricular wall; attached to anterior and posterior mitral valve cusps via chordae tendineae.",
-   "descriptionSource": {
-    "title": "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Papillary Muscles (left ventricle)",
-    "url": "https://www.vhlab.umn.edu/atlas/left-ventricle/papillary-muscles/index.shtml"
-   },
-   "descriptionWording": "excerpt",
-   "descriptionSources": [
-    {
-     "title": "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Papillary Muscles (left ventricle)",
-     "url": "https://www.vhlab.umn.edu/atlas/left-ventricle/papillary-muscles/index.shtml"
-    }
-   ]
+   "layer": 8
   },
   {
    "id": "lv-papillary-muscle-b",
@@ -2656,19 +2304,7 @@
     "references": []
    },
    "colour": "#83332d",
-   "layer": 8,
-   "description": "Originate in ventricular wall; attached to anterior and posterior mitral valve cusps via chordae tendineae.",
-   "descriptionSource": {
-    "title": "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Papillary Muscles (left ventricle)",
-    "url": "https://www.vhlab.umn.edu/atlas/left-ventricle/papillary-muscles/index.shtml"
-   },
-   "descriptionWording": "excerpt",
-   "descriptionSources": [
-    {
-     "title": "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Papillary Muscles (left ventricle)",
-     "url": "https://www.vhlab.umn.edu/atlas/left-ventricle/papillary-muscles/index.shtml"
-    }
-   ]
+   "layer": 8
   },
   {
    "id": "tricuspid-anterior-leaflet",
@@ -2701,19 +2337,7 @@
     ]
    },
    "colour": "#dcc2ad",
-   "layer": 6,
-   "description": "Between the right atrium and the right ventricle is the right atrioventricular valve, or tricuspid valve.",
-   "descriptionSource": {
-    "title": "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0)",
-    "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
-   },
-   "descriptionWording": "excerpt",
-   "descriptionSources": [
-    {
-     "title": "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0)",
-     "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
-    }
-   ]
+   "layer": 6
   },
   {
    "id": "tricuspid-posterior-leaflet",
@@ -2746,19 +2370,7 @@
     ]
    },
    "colour": "#dcc2ad",
-   "layer": 6,
-   "description": "Between the right atrium and the right ventricle is the right atrioventricular valve, or tricuspid valve.",
-   "descriptionSource": {
-    "title": "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0)",
-    "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
-   },
-   "descriptionWording": "excerpt",
-   "descriptionSources": [
-    {
-     "title": "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0)",
-     "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
-    }
-   ]
+   "layer": 6
   },
   {
    "id": "tricuspid-septal-leaflet",
@@ -2791,19 +2403,7 @@
     ]
    },
    "colour": "#dcc2ad",
-   "layer": 6,
-   "description": "Between the right atrium and the right ventricle is the right atrioventricular valve, or tricuspid valve.",
-   "descriptionSource": {
-    "title": "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0)",
-    "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
-   },
-   "descriptionWording": "excerpt",
-   "descriptionSources": [
-    {
-     "title": "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0)",
-     "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
-    }
-   ]
+   "layer": 6
   },
   {
    "id": "mitral-anterior-leaflet",
@@ -2836,19 +2436,7 @@
     ]
    },
    "colour": "#dcc2ad",
-   "layer": 8,
-   "description": "Between left atrium and left ventricle; includes posterior and anterior cusps",
-   "descriptionSource": {
-    "title": "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Mitral Valve",
-    "url": "https://www.vhlab.umn.edu/atlas/left-ventricle/mitral-valve/index.shtml"
-   },
-   "descriptionWording": "excerpt",
-   "descriptionSources": [
-    {
-     "title": "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Mitral Valve",
-     "url": "https://www.vhlab.umn.edu/atlas/left-ventricle/mitral-valve/index.shtml"
-    }
-   ]
+   "layer": 8
   },
   {
    "id": "mitral-posterior-leaflet",
@@ -2881,19 +2469,7 @@
     ]
    },
    "colour": "#dcc2ad",
-   "layer": 8,
-   "description": "Between left atrium and left ventricle; includes posterior and anterior cusps",
-   "descriptionSource": {
-    "title": "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Mitral Valve",
-    "url": "https://www.vhlab.umn.edu/atlas/left-ventricle/mitral-valve/index.shtml"
-   },
-   "descriptionWording": "excerpt",
-   "descriptionSources": [
-    {
-     "title": "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Mitral Valve",
-     "url": "https://www.vhlab.umn.edu/atlas/left-ventricle/mitral-valve/index.shtml"
-    }
-   ]
+   "layer": 8
   },
   {
    "id": "aortic-cusp-a",
@@ -2926,19 +2502,7 @@
     ]
    },
    "colour": "#dcc2ad",
-   "layer": 9,
-   "description": "Between left ventricle and aorta; includes noncoronary (posterior semilunar), right coronary (semilunar)…",
-   "descriptionSource": {
-    "title": "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Aortic Valve",
-    "url": "https://www.vhlab.umn.edu/atlas/left-ventricle/aortic-valve/index.shtml"
-   },
-   "descriptionWording": "excerpt",
-   "descriptionSources": [
-    {
-     "title": "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Aortic Valve",
-     "url": "https://www.vhlab.umn.edu/atlas/left-ventricle/aortic-valve/index.shtml"
-    }
-   ]
+   "layer": 9
   },
   {
    "id": "aortic-cusp-b",
@@ -2971,19 +2535,7 @@
     ]
    },
    "colour": "#dcc2ad",
-   "layer": 9,
-   "description": "Between left ventricle and aorta; includes noncoronary (posterior semilunar), right coronary (semilunar)…",
-   "descriptionSource": {
-    "title": "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Aortic Valve",
-    "url": "https://www.vhlab.umn.edu/atlas/left-ventricle/aortic-valve/index.shtml"
-   },
-   "descriptionWording": "excerpt",
-   "descriptionSources": [
-    {
-     "title": "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Aortic Valve",
-     "url": "https://www.vhlab.umn.edu/atlas/left-ventricle/aortic-valve/index.shtml"
-    }
-   ]
+   "layer": 9
   },
   {
    "id": "aortic-cusp-c",
@@ -3016,19 +2568,7 @@
     ]
    },
    "colour": "#dcc2ad",
-   "layer": 9,
-   "description": "Between left ventricle and aorta; includes noncoronary (posterior semilunar), right coronary (semilunar)…",
-   "descriptionSource": {
-    "title": "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Aortic Valve",
-    "url": "https://www.vhlab.umn.edu/atlas/left-ventricle/aortic-valve/index.shtml"
-   },
-   "descriptionWording": "excerpt",
-   "descriptionSources": [
-    {
-     "title": "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Aortic Valve",
-     "url": "https://www.vhlab.umn.edu/atlas/left-ventricle/aortic-valve/index.shtml"
-    }
-   ]
+   "layer": 9
   },
   {
    "id": "pulmonary-cusp-a",
@@ -3061,19 +2601,7 @@
     ]
    },
    "colour": "#dcc2ad",
-   "layer": 9,
-   "description": "Emerging from the right ventricle at the base of the pulmonary trunk is the pulmonary semilunar valve…",
-   "descriptionSource": {
-    "title": "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0)",
-    "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
-   },
-   "descriptionWording": "excerpt",
-   "descriptionSources": [
-    {
-     "title": "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0)",
-     "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
-    }
-   ]
+   "layer": 9
   },
   {
    "id": "pulmonary-cusp-b",
@@ -3106,19 +2634,7 @@
     ]
    },
    "colour": "#dcc2ad",
-   "layer": 9,
-   "description": "Emerging from the right ventricle at the base of the pulmonary trunk is the pulmonary semilunar valve…",
-   "descriptionSource": {
-    "title": "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0)",
-    "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
-   },
-   "descriptionWording": "excerpt",
-   "descriptionSources": [
-    {
-     "title": "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0)",
-     "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
-    }
-   ]
+   "layer": 9
   },
   {
    "id": "pulmonary-cusp-c",
@@ -3151,19 +2667,7 @@
     ]
    },
    "colour": "#dcc2ad",
-   "layer": 9,
-   "description": "Emerging from the right ventricle at the base of the pulmonary trunk is the pulmonary semilunar valve…",
-   "descriptionSource": {
-    "title": "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0)",
-    "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
-   },
-   "descriptionWording": "excerpt",
-   "descriptionSources": [
-    {
-     "title": "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0)",
-     "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
-    }
-   ]
+   "layer": 9
   },
   {
    "id": "epicardial-fat",
@@ -3186,17 +2690,13 @@
     "kind": "constructed",
     "basis": "Blender: fills the atrioventricular and interventricular grooves and lies thinly along the acute margin, at the apex and round the coronary origins, about 1 to 2 mm above the filled groove, thinning out into the muscle; small rounded lobules are modelled, and every vessel keeps its upper side free. A moderate amount. Real hearts often carry more, also on the free wall of the right ventricle, which is left bare here.",
     "references": [
-     "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0) — https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy",
+     "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy — https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy",
      "Iacobellis 2022, Epicardial adipose tissue in contemporary cardiology — https://pmc.ncbi.nlm.nih.gov/articles/PMC8926097/",
      "Leo et al. 2019, The Intrusive Nature of Epicardial Adipose Tissue as Revealed by Cardiac Magnetic Resonance — https://pmc.ncbi.nlm.nih.gov/articles/PMC6657468/"
     ]
    },
    "colour": "#d8b05a",
-   "layer": 1,
-   "description": null,
-   "descriptionSource": null,
-   "descriptionWording": null,
-   "descriptionSources": null
+   "layer": 1
   },
   {
    "id": "ligamentum-arteriosum",
@@ -3219,23 +2719,11 @@
     "kind": "constructed",
     "basis": "Blender: short fibrous cord (about 1.2 mm radius, wider at its ends) from the top of the left pulmonary artery, just past its origin, to the underside of the aortic arch, both ends buried in the vessel walls",
     "references": [
-     "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0) — https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
+     "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy — https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
     ]
    },
    "colour": "#e6dccb",
-   "layer": 2,
-   "description": "…the ligamentum arteriosum, the remnant of the fetal shunt called the ductus arteriosus…",
-   "descriptionSource": {
-    "title": "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0)",
-    "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
-   },
-   "descriptionWording": "excerpt",
-   "descriptionSources": [
-    {
-     "title": "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0)",
-     "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
-    }
-   ]
+   "layer": 2
   },
   {
    "id": "sinoatrial-nodal-artery",
@@ -3262,11 +2750,7 @@
     ]
    },
    "colour": "#c23a2e",
-   "layer": 3,
-   "description": null,
-   "descriptionSource": null,
-   "descriptionWording": null,
-   "descriptionSources": null
+   "layer": 3
   },
   {
    "id": "atrioventricular-nodal-artery",
@@ -3293,11 +2777,7 @@
     ]
    },
    "colour": "#c23a2e",
-   "layer": 3,
-   "description": null,
-   "descriptionSource": null,
-   "descriptionWording": null,
-   "descriptionSources": null
+   "layer": 3
   },
   {
    "id": "oblique-vein-of-left-atrium",
@@ -3325,11 +2805,7 @@
     ]
    },
    "colour": "#4f3f72",
-   "layer": 4,
-   "description": null,
-   "descriptionSource": null,
-   "descriptionWording": null,
-   "descriptionSources": null
+   "layer": 4
   },
   {
    "id": "crista-terminalis",
@@ -3356,19 +2832,7 @@
     ]
    },
    "colour": "#9a4840",
-   "layer": 5,
-   "description": "smooth muscular ridge in superior portion of right atrium that divides musculi pectinati and the right atrial appendage…",
-   "descriptionSource": {
-    "title": "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Crista Terminalis",
-    "url": "https://www.vhlab.umn.edu/atlas/right-atrium/crista-terminalis/index.shtml"
-   },
-   "descriptionWording": "excerpt",
-   "descriptionSources": [
-    {
-     "title": "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Crista Terminalis",
-     "url": "https://www.vhlab.umn.edu/atlas/right-atrium/crista-terminalis/index.shtml"
-    }
-   ]
+   "layer": 5
   },
   {
    "id": "ra-pectinate-muscles",
@@ -3391,25 +2855,13 @@
     "kind": "constructed",
     "basis": "Blender: 38 bundles (0.6–1.15 mm radius) traced over the right atrial lining from the crista terminalis toward the tricuspid annulus and the appendage, fusing where they meet; none within 8 mm of the annulus (smooth vestibule) or behind the crista",
     "references": [
-     "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0) — https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy",
+     "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy — https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy",
      "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Crista Terminalis — https://www.vhlab.umn.edu/atlas/right-atrium/crista-terminalis/index.shtml",
      "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Right Atrial Appendage — https://www.vhlab.umn.edu/atlas/right-atrium/right-atrial-appendage/index.shtml"
     ]
    },
    "colour": "#9a4840",
-   "layer": 5,
-   "description": "…the anterior surface demonstrates prominent ridges of muscle called the pectinate muscles…",
-   "descriptionSource": {
-    "title": "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0)",
-    "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
-   },
-   "descriptionWording": "excerpt",
-   "descriptionSources": [
-    {
-     "title": "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0)",
-     "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
-    }
-   ]
+   "layer": 5
   },
   {
    "id": "fossa-ovalis",
@@ -3432,24 +2884,12 @@
     "kind": "constructed",
     "basis": "Blender: thin pale floor of a hollow about 12 mm across on the right atrial face of the interatrial septum; the hollow leaves a septal floor of about 1.5 mm. It was moved 15 mm along the septum from its first placement so that the whole rim lies on the septum; it now lies 12 mm from the AV node and 15 mm from the tricuspid annulus. Size, depth and floor thickness are constructed, not measured.",
     "references": [
-     "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0) — https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy",
+     "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy — https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy",
      "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Fossa Ovalis — https://www.vhlab.umn.edu/atlas/right-atrium/fossa-ovalis/index.shtml"
     ]
    },
    "colour": "#e6dccb",
-   "layer": 5,
-   "description": "…the interatrial septum bears an oval-shaped depression known as the fossa ovalis…",
-   "descriptionSource": {
-    "title": "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0)",
-    "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
-   },
-   "descriptionWording": "excerpt",
-   "descriptionSources": [
-    {
-     "title": "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0)",
-     "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
-    }
-   ]
+   "layer": 5
   },
   {
    "id": "limbus-fossae-ovalis",
@@ -3474,11 +2914,7 @@
     "references": []
    },
    "colour": "#9a4840",
-   "layer": 5,
-   "description": null,
-   "descriptionSource": null,
-   "descriptionWording": null,
-   "descriptionSources": null
+   "layer": 5
   },
   {
    "id": "eustachian-valve",
@@ -3503,11 +2939,7 @@
     "references": []
    },
    "colour": "#dcc2ad",
-   "layer": 5,
-   "description": null,
-   "descriptionSource": null,
-   "descriptionWording": null,
-   "descriptionSources": null
+   "layer": 5
   },
   {
    "id": "thebesian-valve",
@@ -3534,11 +2966,7 @@
     ]
    },
    "colour": "#dcc2ad",
-   "layer": 5,
-   "description": null,
-   "descriptionSource": null,
-   "descriptionWording": null,
-   "descriptionSources": null
+   "layer": 5
   },
   {
    "id": "tendon-of-todaro",
@@ -3563,11 +2991,7 @@
     "references": []
    },
    "colour": "#e6dccb",
-   "layer": 5,
-   "description": null,
-   "descriptionSource": null,
-   "descriptionWording": null,
-   "descriptionSources": null
+   "layer": 5
   },
   {
    "id": "intervenous-tubercle",
@@ -3592,11 +3016,7 @@
     "references": []
    },
    "colour": "#9a4840",
-   "layer": 5,
-   "description": null,
-   "descriptionSource": null,
-   "descriptionWording": null,
-   "descriptionSources": null
+   "layer": 5
   },
   {
    "id": "moderator-band",
@@ -3619,24 +3039,12 @@
     "kind": "constructed",
     "basis": "Blender: four fused muscle strands with an oval section, from the septal band across the cavity to the base of the sourced anterior papillary muscle, with roots spreading into the wall at the septum",
     "references": [
-     "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0) — https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy",
+     "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy — https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy",
      "Atlas of Human Cardiac Anatomy (Visible Heart Lab, University of Minnesota): Moderator Band — https://www.vhlab.umn.edu/atlas/right-ventricle/moderator-band/index.shtml"
     ]
    },
    "colour": "#9a4840",
-   "layer": 6,
-   "description": "…a band of cardiac muscle, also covered by endocardium, known as the moderator band…",
-   "descriptionSource": {
-    "title": "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0)",
-    "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
-   },
-   "descriptionWording": "excerpt",
-   "descriptionSources": [
-    {
-     "title": "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0)",
-     "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
-    }
-   ]
+   "layer": 6
   },
   {
    "id": "septal-band",
@@ -3661,11 +3069,7 @@
     "references": []
    },
    "colour": "#9a4840",
-   "layer": 6,
-   "description": null,
-   "descriptionSource": null,
-   "descriptionWording": null,
-   "descriptionSources": null
+   "layer": 6
   },
   {
    "id": "supraventricular-crest",
@@ -3692,11 +3096,7 @@
     ]
    },
    "colour": "#9a4840",
-   "layer": 6,
-   "description": null,
-   "descriptionSource": null,
-   "descriptionWording": null,
-   "descriptionSources": null
+   "layer": 6
   },
   {
    "id": "rv-trabeculae",
@@ -3719,23 +3119,11 @@
     "kind": "constructed",
     "basis": "Blender: 77 coarse bundles (0.75–1.75 mm radius, 12–42 mm long) traced over the RV lining toward the apex with smooth random deflection; many fuse with a neighbour and 24 lift off the wall as free bridges; the outflow tract (within 30 mm of the pulmonary valve) is left smooth. The pattern follows the described character of the trabeculae; individual bundles do not correspond to a particular heart.",
     "references": [
-     "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0) — https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
+     "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy — https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
     ]
    },
    "colour": "#9a4840",
-   "layer": 6,
-   "description": "The walls of the ventricle are lined with trabeculae carneae, ridges of cardiac muscle covered by endocardium.",
-   "descriptionSource": {
-    "title": "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0)",
-    "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
-   },
-   "descriptionWording": "excerpt",
-   "descriptionSources": [
-    {
-     "title": "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0)",
-     "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
-    }
-   ]
+   "layer": 6
   },
   {
    "id": "la-pectinate-muscles",
@@ -3762,11 +3150,7 @@
     ]
    },
    "colour": "#9a4840",
-   "layer": 7,
-   "description": null,
-   "descriptionSource": null,
-   "descriptionWording": null,
-   "descriptionSources": null
+   "layer": 7
   },
   {
    "id": "foramen-ovale-valve",
@@ -3791,11 +3175,7 @@
     "references": []
    },
    "colour": "#e6dccb",
-   "layer": 7,
-   "description": null,
-   "descriptionSource": null,
-   "descriptionWording": null,
-   "descriptionSources": null
+   "layer": 7
   },
   {
    "id": "lv-trabeculae",
@@ -3818,23 +3198,11 @@
     "kind": "constructed",
     "basis": "Blender: 90 fine bundles (0.45–1.05 mm radius, 9–30 mm long) traced over the LV lining toward the apex with smooth random deflection; many fuse with a neighbour and 20 lift off the wall as free bridges; the upper septum and the outflow are left smooth. The pattern follows the described character of the trabeculae; individual bundles do not correspond to a particular heart.",
     "references": [
-     "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0) — https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
+     "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy — https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
     ]
    },
    "colour": "#9a4840",
-   "layer": 8,
-   "description": "The walls of the ventricle are lined with trabeculae carneae, ridges of cardiac muscle covered by endocardium.",
-   "descriptionSource": {
-    "title": "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0)",
-    "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
-   },
-   "descriptionWording": "excerpt",
-   "descriptionSources": [
-    {
-     "title": "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0)",
-     "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
-    }
-   ]
+   "layer": 8
   },
   {
    "id": "mitral-chordae-tendineae",
@@ -3863,11 +3231,7 @@
     ]
    },
    "colour": "#e4d6c4",
-   "layer": 8,
-   "description": null,
-   "descriptionSource": null,
-   "descriptionWording": null,
-   "descriptionSources": null
+   "layer": 8
   },
   {
    "id": "tricuspid-chordae-tendineae",
@@ -3896,11 +3260,7 @@
     ]
    },
    "colour": "#e4d6c4",
-   "layer": 6,
-   "description": null,
-   "descriptionSource": null,
-   "descriptionWording": null,
-   "descriptionSources": null
+   "layer": 6
   },
   {
    "id": "aortic-nodules",
@@ -3927,11 +3287,7 @@
     ]
    },
    "colour": "#dcc2ad",
-   "layer": 9,
-   "description": null,
-   "descriptionSource": null,
-   "descriptionWording": null,
-   "descriptionSources": null
+   "layer": 9
   },
   {
    "id": "pulmonary-nodules",
@@ -3958,11 +3314,7 @@
     ]
    },
    "colour": "#dcc2ad",
-   "layer": 9,
-   "description": null,
-   "descriptionSource": null,
-   "descriptionWording": null,
-   "descriptionSources": null
+   "layer": 9
   },
   {
    "id": "mitral-annulus",
@@ -3985,24 +3337,12 @@
     "kind": "constructed",
     "basis": "Fitted to the previous model’s valve and papillary landmarks. The hinge, membrane, nodule and chord shapes are illustrative.",
     "references": [
-     "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0) — https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy",
+     "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy — https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy",
      "https://pmc.ncbi.nlm.nih.gov/articles/PMC8495880/"
     ]
    },
    "colour": "#e6dccb",
-   "layer": 10,
-   "description": "…heavily reinforced with dense connective tissue called the cardiac skeleton, or skeleton of the heart.",
-   "descriptionSource": {
-    "title": "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0)",
-    "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
-   },
-   "descriptionWording": "excerpt",
-   "descriptionSources": [
-    {
-     "title": "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0)",
-     "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
-    }
-   ]
+   "layer": 10
   },
   {
    "id": "tricuspid-annulus",
@@ -4025,24 +3365,12 @@
     "kind": "constructed",
     "basis": "Fitted to the previous model’s valve and papillary landmarks. The hinge, membrane, nodule and chord shapes are illustrative.",
     "references": [
-     "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0) — https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy",
+     "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy — https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy",
      "https://pmc.ncbi.nlm.nih.gov/articles/PMC8469874/"
     ]
    },
    "colour": "#e6dccb",
-   "layer": 10,
-   "description": "…heavily reinforced with dense connective tissue called the cardiac skeleton, or skeleton of the heart.",
-   "descriptionSource": {
-    "title": "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0)",
-    "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
-   },
-   "descriptionWording": "excerpt",
-   "descriptionSources": [
-    {
-     "title": "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0)",
-     "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
-    }
-   ]
+   "layer": 10
   },
   {
    "id": "aortic-annulus",
@@ -4065,24 +3393,12 @@
     "kind": "constructed",
     "basis": "Fitted to the previous model’s valve and papillary landmarks. The hinge, membrane, nodule and chord shapes are illustrative.",
     "references": [
-     "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0) — https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy",
+     "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy — https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy",
      "https://pmc.ncbi.nlm.nih.gov/articles/PMC4734055/"
     ]
    },
    "colour": "#e6dccb",
-   "layer": 10,
-   "description": "…heavily reinforced with dense connective tissue called the cardiac skeleton, or skeleton of the heart.",
-   "descriptionSource": {
-    "title": "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0)",
-    "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
-   },
-   "descriptionWording": "excerpt",
-   "descriptionSources": [
-    {
-     "title": "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0)",
-     "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
-    }
-   ]
+   "layer": 10
   },
   {
    "id": "pulmonary-annulus",
@@ -4105,24 +3421,12 @@
     "kind": "constructed",
     "basis": "Fitted to the previous model’s valve and papillary landmarks. The hinge, membrane, nodule and chord shapes are illustrative.",
     "references": [
-     "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0) — https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy",
+     "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy — https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy",
      "https://pmc.ncbi.nlm.nih.gov/articles/PMC9605303/"
     ]
    },
    "colour": "#e6dccb",
-   "layer": 10,
-   "description": "…heavily reinforced with dense connective tissue called the cardiac skeleton, or skeleton of the heart.",
-   "descriptionSource": {
-    "title": "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0)",
-    "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
-   },
-   "descriptionWording": "excerpt",
-   "descriptionSources": [
-    {
-     "title": "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0)",
-     "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
-    }
-   ]
+   "layer": 10
   },
   {
    "id": "right-fibrous-trigone",
@@ -4145,23 +3449,11 @@
     "kind": "constructed",
     "basis": "Blender: fibrous mass (4 mm radius) where the mitral, tricuspid and aortic annuli meet",
     "references": [
-     "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0) — https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
+     "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy — https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
     ]
    },
    "colour": "#e6dccb",
-   "layer": 10,
-   "description": "…heavily reinforced with dense connective tissue called the cardiac skeleton, or skeleton of the heart.",
-   "descriptionSource": {
-    "title": "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0)",
-    "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
-   },
-   "descriptionWording": "excerpt",
-   "descriptionSources": [
-    {
-     "title": "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0)",
-     "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
-    }
-   ]
+   "layer": 10
   },
   {
    "id": "left-fibrous-trigone",
@@ -4184,23 +3476,11 @@
     "kind": "constructed",
     "basis": "Blender: fibrous mass (3 mm radius) at the left end of the aortic–mitral continuity",
     "references": [
-     "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0) — https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
+     "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy — https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
     ]
    },
    "colour": "#e6dccb",
-   "layer": 10,
-   "description": "…heavily reinforced with dense connective tissue called the cardiac skeleton, or skeleton of the heart.",
-   "descriptionSource": {
-    "title": "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0)",
-    "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
-   },
-   "descriptionWording": "excerpt",
-   "descriptionSources": [
-    {
-     "title": "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0)",
-     "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
-    }
-   ]
+   "layer": 10
   },
   {
    "id": "intervalvular-fibrosa",
@@ -4225,11 +3505,7 @@
     "references": []
    },
    "colour": "#e6dccb",
-   "layer": 10,
-   "description": null,
-   "descriptionSource": null,
-   "descriptionWording": null,
-   "descriptionSources": null
+   "layer": 10
   },
   {
    "id": "conus-tendon",
@@ -4254,11 +3530,7 @@
     "references": []
    },
    "colour": "#e6dccb",
-   "layer": 10,
-   "description": null,
-   "descriptionSource": null,
-   "descriptionWording": null,
-   "descriptionSources": null
+   "layer": 10
   },
   {
    "id": "membranous-septum",
@@ -4283,11 +3555,7 @@
     "references": []
    },
    "colour": "#e6dccb",
-   "layer": 10,
-   "description": null,
-   "descriptionSource": null,
-   "descriptionWording": null,
-   "descriptionSources": null
+   "layer": 10
   },
   {
    "id": "sa-node",
@@ -4310,23 +3578,11 @@
     "kind": "constructed",
     "basis": "Blender: spindle (1.6 mm radius) under the epicardium at the junction of the SVC and the right atrium, over the top of the crista terminalis. Schematic placement from references; not traced from imaging.",
     "references": [
-     "OpenStax, Anatomy and Physiology 2e, 19.2 Cardiac Muscle and Electrical Activity (CC BY 4.0) — https://openstax.org/books/anatomy-and-physiology-2e/pages/19-2-cardiac-muscle-and-electrical-activity"
+     "OpenStax, Anatomy and Physiology 2e, 19.2 Cardiac Muscle and Electrical Activity — https://openstax.org/books/anatomy-and-physiology-2e/pages/19-2-cardiac-muscle-and-electrical-activity"
     ]
    },
    "colour": "#e0a43a",
-   "layer": 11,
-   "description": "Normal cardiac rhythm is established by the sinoatrial (SA) node, a specialized clump of myocardial conducting cells…",
-   "descriptionSource": {
-    "title": "OpenStax, Anatomy and Physiology 2e, 19.2 Cardiac Muscle and Electrical Activity (CC BY 4.0)",
-    "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-2-cardiac-muscle-and-electrical-activity"
-   },
-   "descriptionWording": "excerpt",
-   "descriptionSources": [
-    {
-     "title": "OpenStax, Anatomy and Physiology 2e, 19.2 Cardiac Muscle and Electrical Activity (CC BY 4.0)",
-     "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-2-cardiac-muscle-and-electrical-activity"
-    }
-   ]
+   "layer": 11
   },
   {
    "id": "internodal-pathways",
@@ -4349,23 +3605,11 @@
     "kind": "constructed",
     "basis": "Blender: three tracts (anterior, middle, posterior; 0.55 mm radius) on the right atrial endocardium from the SA node to the AV node. Schematic placement from references; not traced from imaging.",
     "references": [
-     "OpenStax, Anatomy and Physiology 2e, 19.2 Cardiac Muscle and Electrical Activity (CC BY 4.0) — https://openstax.org/books/anatomy-and-physiology-2e/pages/19-2-cardiac-muscle-and-electrical-activity"
+     "OpenStax, Anatomy and Physiology 2e, 19.2 Cardiac Muscle and Electrical Activity — https://openstax.org/books/anatomy-and-physiology-2e/pages/19-2-cardiac-muscle-and-electrical-activity"
     ]
    },
    "colour": "#e0a43a",
-   "layer": 11,
-   "description": "The internodal pathways consist of three bands (anterior, middle, and posterior) that lead directly from the SA node…",
-   "descriptionSource": {
-    "title": "OpenStax, Anatomy and Physiology 2e, 19.2 Cardiac Muscle and Electrical Activity (CC BY 4.0)",
-    "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-2-cardiac-muscle-and-electrical-activity"
-   },
-   "descriptionWording": "excerpt",
-   "descriptionSources": [
-    {
-     "title": "OpenStax, Anatomy and Physiology 2e, 19.2 Cardiac Muscle and Electrical Activity (CC BY 4.0)",
-     "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-2-cardiac-muscle-and-electrical-activity"
-    }
-   ]
+   "layer": 11
   },
   {
    "id": "av-node",
@@ -4388,23 +3632,11 @@
     "kind": "constructed",
     "basis": "Blender: small spindle at the apex of the triangle of Koch, next to the central fibrous body. Schematic placement from references; not traced from imaging.",
     "references": [
-     "OpenStax, Anatomy and Physiology 2e, 19.2 Cardiac Muscle and Electrical Activity (CC BY 4.0) — https://openstax.org/books/anatomy-and-physiology-2e/pages/19-2-cardiac-muscle-and-electrical-activity"
+     "OpenStax, Anatomy and Physiology 2e, 19.2 Cardiac Muscle and Electrical Activity — https://openstax.org/books/anatomy-and-physiology-2e/pages/19-2-cardiac-muscle-and-electrical-activity"
     ]
    },
    "colour": "#e0a43a",
-   "layer": 11,
-   "description": "The atrioventricular (AV) node is a second clump of specialized myocardial conductive cells…",
-   "descriptionSource": {
-    "title": "OpenStax, Anatomy and Physiology 2e, 19.2 Cardiac Muscle and Electrical Activity (CC BY 4.0)",
-    "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-2-cardiac-muscle-and-electrical-activity"
-   },
-   "descriptionWording": "excerpt",
-   "descriptionSources": [
-    {
-     "title": "OpenStax, Anatomy and Physiology 2e, 19.2 Cardiac Muscle and Electrical Activity (CC BY 4.0)",
-     "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-2-cardiac-muscle-and-electrical-activity"
-    }
-   ]
+   "layer": 11
   },
   {
    "id": "bundle-of-his",
@@ -4427,23 +3659,11 @@
     "kind": "constructed",
     "basis": "Blender: tract (0.9 mm radius) from the AV node through the central fibrous body to the crest of the septum below the membranous septum. Schematic placement from references; not traced from imaging.",
     "references": [
-     "OpenStax, Anatomy and Physiology 2e, 19.2 Cardiac Muscle and Electrical Activity (CC BY 4.0) — https://openstax.org/books/anatomy-and-physiology-2e/pages/19-2-cardiac-muscle-and-electrical-activity"
+     "OpenStax, Anatomy and Physiology 2e, 19.2 Cardiac Muscle and Electrical Activity — https://openstax.org/books/anatomy-and-physiology-2e/pages/19-2-cardiac-muscle-and-electrical-activity"
     ]
    },
    "colour": "#e0a43a",
-   "layer": 11,
-   "description": "Arising from the AV node, the atrioventricular bundle, or bundle of His, proceeds through the interventricular septum…",
-   "descriptionSource": {
-    "title": "OpenStax, Anatomy and Physiology 2e, 19.2 Cardiac Muscle and Electrical Activity (CC BY 4.0)",
-    "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-2-cardiac-muscle-and-electrical-activity"
-   },
-   "descriptionWording": "excerpt",
-   "descriptionSources": [
-    {
-     "title": "OpenStax, Anatomy and Physiology 2e, 19.2 Cardiac Muscle and Electrical Activity (CC BY 4.0)",
-     "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-2-cardiac-muscle-and-electrical-activity"
-    }
-   ]
+   "layer": 11
   },
   {
    "id": "left-bundle-branch",
@@ -4466,23 +3686,11 @@
     "kind": "constructed",
     "basis": "Blender: fan of three tracts down the LV septal surface toward both papillary muscles and the apex. Schematic placement from references; not traced from imaging.",
     "references": [
-     "OpenStax, Anatomy and Physiology 2e, 19.2 Cardiac Muscle and Electrical Activity (CC BY 4.0) — https://openstax.org/books/anatomy-and-physiology-2e/pages/19-2-cardiac-muscle-and-electrical-activity"
+     "OpenStax, Anatomy and Physiology 2e, 19.2 Cardiac Muscle and Electrical Activity — https://openstax.org/books/anatomy-and-physiology-2e/pages/19-2-cardiac-muscle-and-electrical-activity"
     ]
    },
    "colour": "#e0a43a",
-   "layer": 11,
-   "description": "The left bundle branch supplies the left ventricle, and the right bundle branch the right ventricle.",
-   "descriptionSource": {
-    "title": "OpenStax, Anatomy and Physiology 2e, 19.2 Cardiac Muscle and Electrical Activity (CC BY 4.0)",
-    "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-2-cardiac-muscle-and-electrical-activity"
-   },
-   "descriptionWording": "excerpt",
-   "descriptionSources": [
-    {
-     "title": "OpenStax, Anatomy and Physiology 2e, 19.2 Cardiac Muscle and Electrical Activity (CC BY 4.0)",
-     "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-2-cardiac-muscle-and-electrical-activity"
-    }
-   ]
+   "layer": 11
   },
   {
    "id": "right-bundle-branch",
@@ -4505,23 +3713,11 @@
     "kind": "constructed",
     "basis": "Blender: tract down the RV septal surface to the moderator band, then within it to the anterior papillary muscle. Schematic placement from references; not traced from imaging.",
     "references": [
-     "OpenStax, Anatomy and Physiology 2e, 19.2 Cardiac Muscle and Electrical Activity (CC BY 4.0) — https://openstax.org/books/anatomy-and-physiology-2e/pages/19-2-cardiac-muscle-and-electrical-activity"
+     "OpenStax, Anatomy and Physiology 2e, 19.2 Cardiac Muscle and Electrical Activity — https://openstax.org/books/anatomy-and-physiology-2e/pages/19-2-cardiac-muscle-and-electrical-activity"
     ]
    },
    "colour": "#e0a43a",
-   "layer": 11,
-   "description": "The left bundle branch supplies the left ventricle, and the right bundle branch the right ventricle.",
-   "descriptionSource": {
-    "title": "OpenStax, Anatomy and Physiology 2e, 19.2 Cardiac Muscle and Electrical Activity (CC BY 4.0)",
-    "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-2-cardiac-muscle-and-electrical-activity"
-   },
-   "descriptionWording": "excerpt",
-   "descriptionSources": [
-    {
-     "title": "OpenStax, Anatomy and Physiology 2e, 19.2 Cardiac Muscle and Electrical Activity (CC BY 4.0)",
-     "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-2-cardiac-muscle-and-electrical-activity"
-    }
-   ]
+   "layer": 11
   },
   {
    "id": "purkinje-fibres",
@@ -4544,23 +3740,11 @@
     "kind": "constructed",
     "basis": "Blender: sparse subendocardial network (0.32 mm radius) over the apical halves of both ventricles. Schematic placement from references; not traced from imaging.",
     "references": [
-     "OpenStax, Anatomy and Physiology 2e, 19.2 Cardiac Muscle and Electrical Activity (CC BY 4.0) — https://openstax.org/books/anatomy-and-physiology-2e/pages/19-2-cardiac-muscle-and-electrical-activity"
+     "OpenStax, Anatomy and Physiology 2e, 19.2 Cardiac Muscle and Electrical Activity — https://openstax.org/books/anatomy-and-physiology-2e/pages/19-2-cardiac-muscle-and-electrical-activity"
     ]
    },
    "colour": "#e0a43a",
-   "layer": 11,
-   "description": "The Purkinje fibers are additional myocardial conductive fibers that spread the impulse…",
-   "descriptionSource": {
-    "title": "OpenStax, Anatomy and Physiology 2e, 19.2 Cardiac Muscle and Electrical Activity (CC BY 4.0)",
-    "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-2-cardiac-muscle-and-electrical-activity"
-   },
-   "descriptionWording": "excerpt",
-   "descriptionSources": [
-    {
-     "title": "OpenStax, Anatomy and Physiology 2e, 19.2 Cardiac Muscle and Electrical Activity (CC BY 4.0)",
-     "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-2-cardiac-muscle-and-electrical-activity"
-    }
-   ]
+   "layer": 11
   },
   {
    "id": "fibrous-pericardium",
@@ -4583,23 +3767,11 @@
     "kind": "constructed",
     "basis": "Blender: 1 mm shell about 8 mm outside the heart and the roots of the great vessels; the anterior part is removed to open the sac. Reflections onto the great vessels are simplified; the transverse and oblique sinuses are not modelled.",
     "references": [
-     "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0) — https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
+     "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy — https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
     ]
    },
    "colour": "#d9cbb8",
-   "layer": 12,
-   "description": "The fibrous pericardium is made of tough, dense connective tissue that protects the heart…",
-   "descriptionSource": {
-    "title": "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0)",
-    "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
-   },
-   "descriptionWording": "excerpt",
-   "descriptionSources": [
-    {
-     "title": "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0)",
-     "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
-    }
-   ]
+   "layer": 12
   },
   {
    "id": "parietal-serous-pericardium",
@@ -4622,23 +3794,11 @@
     "kind": "constructed",
     "basis": "Blender: 0.4 mm shell lining the fibrous pericardium; the visceral layer is the epicardium (the heart's outer surface). Reflections onto the great vessels are simplified.",
     "references": [
-     "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0) — https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
+     "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy — https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
     ]
    },
    "colour": "#e9d6cf",
-   "layer": 12,
-   "description": "…the parietal pericardium, which is fused to the fibrous pericardium…",
-   "descriptionSource": {
-    "title": "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0)",
-    "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
-   },
-   "descriptionWording": "excerpt",
-   "descriptionSources": [
-    {
-     "title": "OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy (CC BY 4.0)",
-     "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
-    }
-   ]
+   "layer": 12
   }
  ],
  "excluded": [],
