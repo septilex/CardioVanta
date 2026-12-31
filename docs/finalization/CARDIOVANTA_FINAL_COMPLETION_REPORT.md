@@ -144,7 +144,12 @@ The first complete server run had 17 failures. All came from older tests that ex
 
 ## 11. GitHub checks
 
-The last run on `main` (`01f9e72`, 30 December) failed at `npm audit`, which is corrected. **The new branch has never run on GitHub**, because nothing was pushed. New there and unproven: the browser journeys, and the step that checks a version before it becomes public.
+The last run on `main` (`01f9e72`, 30 December) failed at `npm audit`, which is corrected. The branch ran on GitHub for the first time in [pull request 19](https://github.com/septilex/CardioVanta/pull/19), after this report was first written. The website job passed, browser journeys included. The server jobs failed and found two mistakes of this repair:
+
+- **The server could not start from `api/requirements.txt`**, the list the public site uses. Removing `openai` had also removed `httpx`, which the sign-in library needs. This computer has `httpx` for the tests, so it did not show here. The release check would have stopped it before visitors saw it. `httpx` is now in the list.
+- Two tests that need real databases, and are skipped here, still expected removed code and the old number of database steps.
+
+The pull request shows the current state. Unproven until the first release: the step that checks a version before it becomes public.
 
 ## 12. Ready to release?
 
