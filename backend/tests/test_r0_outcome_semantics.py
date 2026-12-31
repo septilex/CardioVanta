@@ -243,18 +243,7 @@ def test_frontend_cp_labels_match_verified_mapping():
     from src.cardiovanta.data.validation import KAGGLE_CP_TO_CANONICAL
     cp = {o["code"]: o["display_label"].lower() for o in _generated_ts_options()["cp"]}
     assert cp == {k: CANONICAL_CP_NAMES[KAGGLE_CP_TO_CANONICAL[k]] for k in range(4)}
-    # The cp choice cards must render from the generated options, not hardcoded strings: the page builds every
-    # choice group with choiceOptions(feature), which reads CATEGORICAL_OPTIONS[feature], and has no <option> lists.
-    src = (ROOT / "src" / "app" / "assessment" / "page.tsx").read_text(encoding="utf-8")
-    assert 'choices("cp",' in src and "options={choiceOptions(id)}" in src
-    assert "<option" not in src and "<select" not in src
-    assert "CATEGORICAL_OPTIONS[feature]" in src
-    card = (ROOT / "src" / "app" / "assessment" / "studio" / "components" / "ClinicalChoiceCard.tsx").read_text(encoding="utf-8")
-    assert "{option.label}" in card and 'type="radio"' in card
-
-
-def _page_source():
-    return (ROOT / "src" / "app" / "assessment" / "page.tsx").read_text(encoding="utf-8")
+    # That the page shows exactly these words is checked where it is drawn: __tests__/assessmentWording.test.tsx.
 
 
 def test_out_of_codebook_codes_are_not_presented_as_clinical_values():
@@ -269,20 +258,6 @@ def test_out_of_codebook_codes_are_not_presented_as_clinical_values():
     assert "missing" in thal[0]["clinical_meaning"]
     # Input encodings themselves are unchanged (values 0..4 and 0..3 still offered).
     assert sorted(ca) == [0, 1, 2, 3, 4] and sorted(thal) == [0, 1, 2, 3]
-    src = _page_source()
-    # Each is a choice group built by choiceOptions(), which drops the "missing in the source data" codes.
-    for fid in ("ca", "thal"):
-        assert 'choices("%s",' % fid in src
-    assert "filter((o) => !isNotRecorded(o.clinical_meaning))" in src
-
-
-def test_frontend_outcome_and_threshold_wording_is_disease_positive():
-    src = _page_source()
-    assert "Modelled probability of significant obstructive CAD" in src
-    assert "classified as CAD present" in src and "classified as CAD absent" in src
-    assert "prediction.class === 1" in src  # class 1 -> "CAD present"
-    assert "Factors pushing the model toward CAD present" in src
-    assert ">Model Probability<" not in src
 
 
 # --- 6. Explanation signs match their stated disease meaning -------------------
@@ -322,8 +297,7 @@ def test_explanation_notes_do_not_claim_calibrated_decomposition(client):
     exp = data["explanation"]
     reconstructed = 1.0 / (1.0 + math.exp(-exp["decision_function_log_odds"]))
     assert abs(reconstructed - data["prediction"]["probability"]) > 1e-3
-    # UI and OpenAPI disclose the same distinction.
-    assert "do not exactly decompose" in _page_source()
+    # OpenAPI discloses the same distinction (the page: __tests__/assessmentWording.test.tsx).
     props = app.openapi()["components"]["schemas"]["ExplanationResult"]["properties"]
     assert "not the calibrated probability" in props["contributions"]["description"]
 
