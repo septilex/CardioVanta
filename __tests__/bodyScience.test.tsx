@@ -2,8 +2,6 @@
 import { act } from '@testing-library/react';
 
 const mockLibrary = jest.fn();
-const mockFacts = jest.fn();
-jest.mock('../src/lib/heartFacts', () => ({ askFacts: (...a: unknown[]) => mockFacts(...a) }));
 jest.mock('../src/lib/library', () => ({ askLibrary: (...a: unknown[]) => mockLibrary(...a), libraryStatus: async () => null }));
 
 import LESSONS from '../src/content/lessons.json';
@@ -17,7 +15,6 @@ const say = async (text: string) => {
 };
 beforeEach(() => {
   mockLibrary.mockResolvedValue(null); // the public site
-  mockFacts.mockResolvedValue(null);
 });
 
 test('each lesson comes from MedlinePlus and names no dose', () => {
@@ -53,10 +50,7 @@ test('what to do about something common is told in general, and says so', async 
   expect([reply.lesson, reply.note]).toEqual(['fever', expect.stringMatching(/not advice about you/)]);
 });
 test('a sign that has many causes is never told as if it came from the heart alone', async () => {
-  const sign = (what: string) => ({ steps: [{ head: 'A sign of', text: `${what} can be a sign of: endocarditis; pericarditis. Only a doctor can find that out.`, see: '' }], sources: [] });
-  mockFacts.mockResolvedValue(sign('Fever'));
   expect((await say('What can cause a fever?')).lesson).toBe('fever');
   expect((await say('Which heart problems can cause fever?')).text).toMatch(/^Fever can be a sign of/);
-  mockFacts.mockResolvedValue(sign('A cough'));
-  expect((await say('What makes people cough?')).text).toMatch(/^Among heart problems, a cough can be a sign of/);
+  expect((await say('What can cause a cough?')).text).toMatch(/^Among heart problems, a cough can be a sign of/);
 });

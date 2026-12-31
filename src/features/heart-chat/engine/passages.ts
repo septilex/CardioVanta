@@ -167,7 +167,7 @@ const project: Passage[] = [
   {
     id: "project:privacy",
     title: "What happens to your data",
-    text: "We do not save your health data. The measurements you enter are sent to the prediction service to calculate the estimate. They are not stored in any database. The ECG model reads the sample ECGs in your browser. To count the heartbeats, a sample ECG is sent to our server. It is not stored there. A question you ask Maya may also be sent to our server to look up linked heart facts. It is not stored.",
+    text: "We do not save your health data. The measurements you enter are sent to the prediction service to calculate the estimate. They are not stored in any database. ECGs are read in your browser and are not uploaded.",
     also: "store save keep privacy private personal information upload server share",
     sources: [PRIVACY],
   },

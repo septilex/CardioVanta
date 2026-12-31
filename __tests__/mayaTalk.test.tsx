@@ -4,7 +4,6 @@ import { act, render, screen } from '@testing-library/react';
 
 const mockLibrary = jest.fn();
 jest.mock('../src/lib/library', () => ({ askLibrary: (...a: unknown[]) => mockLibrary(...a), libraryStatus: async () => null }));
-jest.mock('../src/lib/heartFacts', () => ({ askFacts: async () => null }));
 
 import LESSONS from '../src/content/lessons.json';
 import LINES from '../src/content/assistant-lines.json';
