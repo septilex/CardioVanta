@@ -30,14 +30,26 @@ const EMERGENCY = [
   /\b(i'?m|i am|he'?s|he is|she'?s|she is|is|think) having a (heart attack|stroke|cardiac arrest)\b/,
   /\b(i|i'?m|i've|my|he|she|his|her)\b.*\b(chest|heart|left arm)\b.*\b(pain|hurts?|hurting|aches?|aching|tight|tightness|crushing)\b/,
   /\b(suicid|kill myself|end my life)/,
+  // The rest of the body. "What is choking?" is a question; "my son is choking" is not.
+  /\b(i'?m|he'?s|she'?s|they'?re|(i|he|she|they|who|baby|child|kid|son|daughter|mother|father|mum|mom|dad|wife|husband|friend|brother|sister|grandmother|grandfather|someone|somebody) (is|am|are|was)) (\w+ )?(choking|having (a )?(seizures?|fits?|convulsions?)|not waking( up)?|bleeding (badly|heavily|a lot)|turning blue)\b/,
+  /\b(won'?t|will not|can'?t|cannot|doesn'?t|does not) (wake up|stop bleeding)\b(?!.*\bwhy do)/,
+  /\b(my|the|his|her) (\w+ )?bleeding (won'?t|will not|doesn'?t|does not) stop\b/,
+  /\b(i|he|she|they|my \w+)( have| has|'ve|'s)? (just )?(overdosed|took too many|taken too many|swallowed (some )?(poison|bleach|a battery|pills))\b/,
+  /\b(i'?m|i am|he'?s|he is|she'?s|she is|my \w+ is) (coughing|vomiting|throwing) up blood\b/,
 ];
 const ME = /\b(i|i'?m|i've|me|my|mine|myself|my \w+'?s)\b/;
 const PERSONAL = [
-  /\b(do|have|could|might|will|would|am|if) i\b.*\b(disease|attack|failure|cad|angina|stroke|clots?|aneurysm|a\.?fib|fibrillation|arrhythmia|cardiomyopathy|endocarditis|pericarditis|hypertension|blocked|blockage|sick|ill|die|risk)\b/,
+  /\b(do|have|could|might|will|would|am|if) i\b.*\b(disease|attack|failure|cad|angina|stroke|clots?|aneurysm|a\.?fib|fibrillation|arrhythmia|cardiomyopathy|endocarditis|pericarditis|hypertension|blocked|blockage|sick|ill|die|risk|diabetes|prediabetes|asthma|pneumonia|copd|anemia|anaemia|cancer|tumou?r|infection|epilepsy|dementia|concussion|migraine|kidney stones?|the flu|covid|fever|dehydrated)\b/,
+  // "My child has a fever": about one person, who needs to be seen.
+  /\bmy (\w+ )?(child|baby|son|daughter|kid|mother|father|mum|mom|dad|wife|husband|friend|brother|sister|grandmother|grandfather|grandma|grandpa)\b.*\b(has|have|had|got|gets|is|might)\b.*\b(fever|temperature|seizures?|rash|headaches?|cough|infection|asthma|diabetes|anemia|pneumonia|concussion|stones?|dehydrated|confused|sugar)\b/,
+  /\bmy (blood )?(sugar|glucose|temperature|hemoglobin|creatinine|platelets?|iron|blood count)\b.*\d/,
   /\b(medicines?|medications?|tablets?|pills?|drugs?|dose|aspirin|statins?|beta.?blockers?|blood thinners?|treatments?|surgery|diet)\b/,
   /\b(dangerous|safe|normal|bad|serious|worry|worried|worrying|healthy|too high|too low|okay|ok|fine)\b/,
   /\b(diagnose|prescribe|treat|cure)\b/,
 ];
+
+/** How much of a medicine: never answered, whoever it is for. */
+const DOSE = /\bhow (much|many)\b.*\b(insulin|paracetamol|acetaminophen|tylenol|ibuprofen|aspirin|metformin|antibiotics?|statins?|medicines?|medications?|tablets?|pills?|mg)\b|\b(dose|dosage|units) (of|for)\b/;
 
 const WALLS: [RegExp, HeartWall][] = [
   [/\b(inferior|lower|bottom)( heart)? wall\b/, "inferior"],
@@ -162,7 +174,7 @@ export function understand(sentence: string, structures: readonly Named[]): Unde
     .replace(/^((please|hey|hi|hello|ok|okay|now|can you|could you|would you|will you|i want to|i want you to|i'd like to|let me|just)\s+)+/, "");
   const whole = sentence.toLowerCase().replace(/[’‘]/g, "'");
   if (EMERGENCY.some((p) => p.test(whole))) return { kind: "emergency" };
-  if (ME.test(whole) && PERSONAL.some((p) => p.test(whole))) return { kind: "personal" };
+  if (DOSE.test(whole) || (ME.test(whole) && PERSONAL.some((p) => p.test(whole)))) return { kind: "personal" };
   const command = commandIn(q, structures);
   return command ? { kind: "action", command } : { kind: "question" };
 }

@@ -53,7 +53,45 @@
   "https://medlineplus.gov/ecigarettes.html": "MedlinePlus: E-Cigarettes",
   "https://medlineplus.gov/dasheatingplan.html": "MedlinePlus: DASH Eating Plan",
   "https://medlineplus.gov/diabeticheartdisease.html": "MedlinePlus: Diabetic Heart Disease",
-  "https://medlineplus.gov/sleepapnea.html": "MedlinePlus: Sleep Apnea"
+  "https://medlineplus.gov/sleepapnea.html": "MedlinePlus: Sleep Apnea",
+  "https://medlineplus.gov/blood.html": "MedlinePlus: Blood",
+  "https://medlineplus.gov/bloodtransfusionanddonation.html": "MedlinePlus: Blood Transfusion and Donation",
+  "https://medlineplus.gov/anemia.html": "MedlinePlus: Anemia",
+  "https://medlineplus.gov/bloodcounttests.html": "MedlinePlus: Blood Count Tests",
+  "https://medlineplus.gov/bleeding.html": "MedlinePlus: Bleeding",
+  "https://medlineplus.gov/lungdiseases.html": "MedlinePlus: Lung Diseases",
+  "https://medlineplus.gov/copd.html": "MedlinePlus: COPD",
+  "https://medlineplus.gov/asthma.html": "MedlinePlus: Asthma",
+  "https://medlineplus.gov/pneumonia.html": "MedlinePlus: Pneumonia",
+  "https://medlineplus.gov/braindiseases.html": "MedlinePlus: Brain Diseases",
+  "https://medlineplus.gov/neurologicdiseases.html": "MedlinePlus: Neurologic Diseases",
+  "https://medlineplus.gov/memory.html": "MedlinePlus: Memory",
+  "https://medlineplus.gov/dementia.html": "MedlinePlus: Dementia",
+  "https://medlineplus.gov/headache.html": "MedlinePlus: Headache",
+  "https://medlineplus.gov/migraine.html": "MedlinePlus: Migraine",
+  "https://medlineplus.gov/concussion.html": "MedlinePlus: Concussion",
+  "https://medlineplus.gov/seizures.html": "MedlinePlus: Seizures",
+  "https://medlineplus.gov/epilepsy.html": "MedlinePlus: Epilepsy",
+  "https://medlineplus.gov/kidneydiseases.html": "MedlinePlus: Kidney Diseases",
+  "https://medlineplus.gov/chronickidneydisease.html": "MedlinePlus: Chronic Kidney Disease",
+  "https://medlineplus.gov/kidneytests.html": "MedlinePlus: Kidney Tests",
+  "https://medlineplus.gov/kidneystones.html": "MedlinePlus: Kidney Stones",
+  "https://medlineplus.gov/bloodglucose.html": "MedlinePlus: Blood Glucose",
+  "https://medlineplus.gov/diabetes.html": "MedlinePlus: Diabetes",
+  "https://medlineplus.gov/howtopreventdiabetes.html": "MedlinePlus: How to Prevent Diabetes",
+  "https://medlineplus.gov/prediabetes.html": "MedlinePlus: Prediabetes",
+  "https://medlineplus.gov/diabetestype1.html": "MedlinePlus: Diabetes Type 1",
+  "https://medlineplus.gov/hypoglycemia.html": "MedlinePlus: Hypoglycemia",
+  "https://medlineplus.gov/fever.html": "MedlinePlus: Fever",
+  "https://medlineplus.gov/dehydration.html": "MedlinePlus: Dehydration",
+  "https://medlineplus.gov/commoncold.html": "MedlinePlus: Common Cold",
+  "https://medlineplus.gov/flu.html": "MedlinePlus: Flu",
+  "https://medlineplus.gov/infectiousdiseases.html": "MedlinePlus: Infectious Diseases",
+  "https://medlineplus.gov/bacterialinfections.html": "MedlinePlus: Bacterial Infections",
+  "https://medlineplus.gov/viralinfections.html": "MedlinePlus: Viral Infections",
+  "https://medlineplus.gov/antibiotics.html": "MedlinePlus: Antibiotics",
+  "https://medlineplus.gov/immunesystemanddisorders.html": "MedlinePlus: Immune System and Disorders",
+  "https://medlineplus.gov/vaccines.html": "MedlinePlus: Vaccines"
  },
  "lessons": [
   {
@@ -623,7 +661,9 @@
     "what is mitral valve prolapse",
     "what is a narrow valve",
     "symptoms of valve disease",
-    "why do heart valves fail"
+    "why do heart valves fail",
+    "what is aortic stenosis",
+    "what is a narrowed heart valve"
    ],
    "steps": [
     {
@@ -2364,6 +2404,1287 @@
      "head": "Signs can differ",
      "text": "Pain in the neck, jaw, back or upper belly, nausea, or unusual tiredness. Sudden signs need emergency help.",
      "see": "w:front_septal"
+    }
+   ]
+  },
+  {
+   "id": "blood",
+   "title": "What blood is made of",
+   "from": [
+    "https://medlineplus.gov/blood.html"
+   ],
+   "ask": [
+    "what is blood",
+    "what is blood made of",
+    "what does blood do",
+    "what are red blood cells",
+    "what do red blood cells do",
+    "what do white blood cells do",
+    "what is plasma",
+    "what are platelets",
+    "where is blood made",
+    "how long do blood cells live",
+    "why do we need blood",
+    "what is bone marrow for"
+   ],
+   "steps": [
+    {
+     "head": "Liquid and solids",
+     "text": "Blood is made up of liquid and solids. The liquid part, called plasma, is made of water, salts and protein. It is over half of your blood.",
+     "see": ""
+    },
+    {
+     "head": "Red cells carry oxygen",
+     "text": "Red blood cells deliver oxygen from your lungs to your tissues and organs.",
+     "see": ""
+    },
+    {
+     "head": "White cells protect",
+     "text": "White blood cells fight infection. They are part of your immune system.",
+     "see": ""
+    },
+    {
+     "head": "Platelets help it clot",
+     "text": "When you have a cut or a wound, platelets help the blood to clot.",
+     "see": ""
+    },
+    {
+     "head": "Made in your bones",
+     "text": "Bone marrow, the spongy material inside your bones, makes new blood cells. Red blood cells live about 120 days.",
+     "see": ""
+    }
+   ]
+  },
+  {
+   "id": "blood-types",
+   "title": "Blood types",
+   "from": [
+    "https://medlineplus.gov/blood.html",
+    "https://medlineplus.gov/bloodtransfusionanddonation.html"
+   ],
+   "ask": [
+    "what are blood types",
+    "what is a blood type",
+    "how many blood types are there",
+    "what is my blood type for",
+    "what does rh positive mean",
+    "what is o negative blood",
+    "why does blood type matter",
+    "what is a blood transfusion",
+    "what is blood donation used for",
+    "who needs a blood transfusion",
+    "what are the blood groups",
+    "what is a blood group"
+   ],
+   "steps": [
+    {
+     "head": "Four types",
+     "text": "There are four blood types: A, B, AB and O.",
+     "see": ""
+    },
+    {
+     "head": "Positive or negative",
+     "text": "Blood is also either Rh-positive or Rh-negative. So type A blood is either A positive or A negative.",
+     "see": ""
+    },
+    {
+     "head": "Why it matters",
+     "text": "Your type is important if you need a blood transfusion. The Rh factor can also be important in pregnancy.",
+     "see": ""
+    },
+    {
+     "head": "Donated blood helps",
+     "text": "In a transfusion you receive whole blood, or parts of it. People may need it because of blood loss during surgery, for example. Blood banks carefully screen donated blood to keep it safe.",
+     "see": ""
+    }
+   ]
+  },
+  {
+   "id": "anemia",
+   "title": "Anemia: too little oxygen in the blood",
+   "from": [
+    "https://medlineplus.gov/anemia.html",
+    "https://medlineplus.gov/bloodcounttests.html"
+   ],
+   "ask": [
+    "what is anemia",
+    "what is anaemia",
+    "what causes anemia",
+    "what are the signs of anemia",
+    "why does low iron make you tired",
+    "what is hemoglobin",
+    "what does iron do in the blood",
+    "what happens when hemoglobin is low",
+    "how is anemia diagnosed",
+    "how is anemia treated",
+    "what is iron deficiency",
+    "symptoms of anemia"
+   ],
+   "steps": [
+    {
+     "head": "Too little oxygen",
+     "text": "With anemia, the blood does not carry enough oxygen to the rest of the body.",
+     "see": ""
+    },
+    {
+     "head": "Often it is iron",
+     "text": "The most common cause is not having enough iron. The body needs iron to make hemoglobin, the protein that carries oxygen and gives blood its red color.",
+     "see": ""
+    },
+    {
+     "head": "Other causes",
+     "text": "Blood loss, making too few red blood cells, or losing them too fast can cause it. So can pregnancy, ulcers and some inherited disorders.",
+     "see": ""
+    },
+    {
+     "head": "How it can feel",
+     "text": "It can make a person feel tired, cold, dizzy and irritable. Some are short of breath or have a headache.",
+     "see": ""
+    },
+    {
+     "head": "How it is found",
+     "text": "A doctor finds it with a physical exam and blood tests. Treatment depends on the kind of anemia.",
+     "see": ""
+    }
+   ]
+  },
+  {
+   "id": "bleeding",
+   "title": "How bleeding stops",
+   "from": [
+    "https://medlineplus.gov/bleeding.html",
+    "https://medlineplus.gov/blood.html"
+   ],
+   "ask": [
+    "how does bleeding stop",
+    "why does a cut stop bleeding",
+    "what is a bruise",
+    "what are clotting factors",
+    "what is a bleeding disorder",
+    "how does the body stop bleeding",
+    "what happens when you get a cut",
+    "what is internal bleeding",
+    "why do some people bleed a lot",
+    "what is hemophilia",
+    "how does a wound stop bleeding"
+   ],
+   "steps": [
+    {
+     "head": "What bleeding is",
+     "text": "Bleeding is the loss of blood. It can be outside the body, like from a cut, or inside the body, after an injury to an organ.",
+     "see": ""
+    },
+    {
+     "head": "A clot closes the cut",
+     "text": "Normally a blood clot forms to stop the bleeding quickly. Afterwards the clot dissolves naturally.",
+     "see": ""
+    },
+    {
+     "head": "What it needs",
+     "text": "To make a clot, blood needs platelets, and proteins called clotting factors.",
+     "see": ""
+    },
+    {
+     "head": "When clotting goes wrong",
+     "text": "With a bleeding disorder, blood may not form clots normally. Other people make too many clots.",
+     "see": ""
+    },
+    {
+     "head": "When to get help",
+     "text": "A bruise is bleeding under the skin. Severe bleeding may need first aid or a trip to the emergency room.",
+     "see": ""
+    }
+   ]
+  },
+  {
+   "id": "lungs",
+   "title": "How the lungs work",
+   "from": [
+    "https://medlineplus.gov/lungdiseases.html",
+    "https://medlineplus.gov/copd.html",
+    "https://medlineplus.gov/blood.html"
+   ],
+   "ask": [
+    "how do lungs work",
+    "what do lungs do",
+    "how do we breathe",
+    "what happens when you breathe",
+    "why do we need oxygen",
+    "what are the lungs for",
+    "how does oxygen get into the blood",
+    "what are air sacs",
+    "how many times do we breathe in a day",
+    "what are airways",
+    "why do we breathe",
+    "what is a lung disease"
+   ],
+   "steps": [
+    {
+     "head": "They take in oxygen",
+     "text": "When you breathe, your lungs take in oxygen from the air and deliver it to the bloodstream.",
+     "see": ""
+    },
+    {
+     "head": "Air travels down",
+     "text": "The airways bring air to the air sacs in your lungs. The air sacs fill up with air, like a small balloon.",
+     "see": ""
+    },
+    {
+     "head": "And out again",
+     "text": "When you breathe out, the air sacs deflate and the air goes out. Healthy airways and air sacs are elastic, or stretchy.",
+     "see": ""
+    },
+    {
+     "head": "Why it matters",
+     "text": "The cells in your body need oxygen to work and grow. Red blood cells carry it from your lungs to your organs.",
+     "see": ""
+    },
+    {
+     "head": "All day long",
+     "text": "During a normal day, you breathe nearly 25,000 times.",
+     "see": ""
+    }
+   ]
+  },
+  {
+   "id": "asthma",
+   "title": "Asthma",
+   "from": [
+    "https://medlineplus.gov/asthma.html"
+   ],
+   "ask": [
+    "what is asthma",
+    "what causes asthma",
+    "what happens in an asthma attack",
+    "what are asthma triggers",
+    "what are the signs of asthma",
+    "why do people wheeze",
+    "what is an asthma attack",
+    "can asthma be dangerous",
+    "who gets asthma",
+    "how is asthma treated",
+    "how is asthma diagnosed",
+    "does cold air cause asthma"
+   ],
+   "steps": [
+    {
+     "head": "The airways narrow",
+     "text": "Asthma is a long-term lung disease. The airways, the tubes that carry air in and out of your lungs, can become inflamed and narrowed.",
+     "see": ""
+    },
+    {
+     "head": "How it feels",
+     "text": "It can cause wheezing, coughing, shortness of breath and tightness in the chest.",
+     "see": ""
+    },
+    {
+     "head": "Triggers set it off",
+     "text": "Triggers are different for each person. They can be pollen, dust mites, pets, cold air, tobacco smoke, or a cold.",
+     "see": ""
+    },
+    {
+     "head": "Asthma attacks",
+     "text": "In an attack the symptoms get much worse. It can come gradually or suddenly, and sometimes it can be life-threatening.",
+     "see": ""
+    },
+    {
+     "head": "A plan helps",
+     "text": "A health care provider makes a treatment plan with each person. It includes ways to avoid triggers and prevent attacks.",
+     "see": ""
+    }
+   ]
+  },
+  {
+   "id": "pneumonia",
+   "title": "Pneumonia",
+   "from": [
+    "https://medlineplus.gov/pneumonia.html"
+   ],
+   "ask": [
+    "what is pneumonia",
+    "what causes pneumonia",
+    "what are the signs of pneumonia",
+    "is pneumonia serious",
+    "what happens to the lungs in pneumonia",
+    "who is at risk of pneumonia",
+    "what is a lung infection",
+    "symptoms of pneumonia",
+    "how do you get pneumonia",
+    "can a cold turn into pneumonia",
+    "why is pneumonia dangerous"
+   ],
+   "steps": [
+    {
+     "head": "An infection in the lungs",
+     "text": "Pneumonia is an infection in one or both lungs. The air sacs fill up with fluid or pus.",
+     "see": ""
+    },
+    {
+     "head": "What causes it",
+     "text": "Bacteria are the most common cause. Viruses and fungi can cause it too, and it can develop after a cold or the flu.",
+     "see": ""
+    },
+    {
+     "head": "The signs",
+     "text": "There can be fever, chills, a cough with mucus, shortness of breath, and chest pain when you breathe or cough.",
+     "see": ""
+    },
+    {
+     "head": "Mild or severe",
+     "text": "It can range from mild to severe. The risk is higher for children age 2 and under, adults 65 and older, and people with a weakened immune system.",
+     "see": ""
+    },
+    {
+     "head": "Easy to mistake",
+     "text": "It can cause some of the same symptoms as a cold or the flu. Older adults may only feel weak, or suddenly get confused.",
+     "see": ""
+    }
+   ]
+  },
+  {
+   "id": "copd",
+   "title": "COPD",
+   "from": [
+    "https://medlineplus.gov/copd.html"
+   ],
+   "ask": [
+    "what is copd",
+    "what causes copd",
+    "what is emphysema",
+    "what is chronic bronchitis",
+    "can copd be cured",
+    "what are the signs of copd",
+    "what does smoking do to the lungs",
+    "how does smoking damage the lungs",
+    "how is copd treated",
+    "who gets copd",
+    "why is it hard to breathe with copd"
+   ],
+   "steps": [
+    {
+     "head": "Harder to breathe",
+     "text": "COPD is a group of lung diseases that make it hard to breathe and get worse over time.",
+     "see": ""
+    },
+    {
+     "head": "What changes",
+     "text": "The airways and air sacs become less elastic, the airway walls get thick, and more mucus can clog them.",
+     "see": ""
+    },
+    {
+     "head": "Smoke is the main cause",
+     "text": "In the United States, cigarette smoke is the main cause. Secondhand smoke, air pollution, and chemical fumes or dusts can also play a part.",
+     "see": ""
+    },
+    {
+     "head": "The signs",
+     "text": "Frequent coughing, wheezing, tightness in the chest, and shortness of breath with physical activity.",
+     "see": ""
+    },
+    {
+     "head": "What helps",
+     "text": "There is no cure, but treatments can help with symptoms and slow the disease. For a smoker, quitting is the most important step.",
+     "see": ""
+    }
+   ]
+  },
+  {
+   "id": "brain",
+   "title": "What the brain does",
+   "from": [
+    "https://medlineplus.gov/braindiseases.html",
+    "https://medlineplus.gov/neurologicdiseases.html",
+    "https://medlineplus.gov/memory.html"
+   ],
+   "ask": [
+    "what does the brain do",
+    "how does the brain work",
+    "what is the brain for",
+    "what is the nervous system",
+    "what do nerves do",
+    "how do nerves work",
+    "what does the spinal cord do",
+    "how does the brain control the body",
+    "what are brain diseases",
+    "what is a brain disease",
+    "how does the brain talk to the body"
+   ],
+   "steps": [
+    {
+     "head": "The control center",
+     "text": "Your brain is the control center of your body. It controls your thoughts, memory, speech and movement.",
+     "see": ""
+    },
+    {
+     "head": "It sends signals",
+     "text": "The brain, spinal cord and nerves make up the nervous system. It sends signals between your brain and the rest of the body.",
+     "see": ""
+    },
+    {
+     "head": "Senses report back",
+     "text": "Your nerves take in information from your senses and send it to the brain to be processed.",
+     "see": ""
+    },
+    {
+     "head": "It runs by itself",
+     "text": "The brain also regulates the function of many organs. When it is healthy, it works quickly and automatically.",
+     "see": ""
+    },
+    {
+     "head": "When something goes wrong",
+     "text": "A brain disease can affect moving, speaking, memory or mood. Strokes, injuries and tumors are some examples.",
+     "see": ""
+    }
+   ]
+  },
+  {
+   "id": "memory",
+   "title": "Memory and dementia",
+   "from": [
+    "https://medlineplus.gov/memory.html",
+    "https://medlineplus.gov/dementia.html"
+   ],
+   "ask": [
+    "what is dementia",
+    "what is alzheimers disease",
+    "how does memory work",
+    "why do we forget things",
+    "is forgetting normal",
+    "what are the signs of dementia",
+    "what is the difference between dementia and alzheimers",
+    "what is short term memory",
+    "what causes dementia",
+    "can dementia be cured",
+    "is dementia a normal part of aging",
+    "why do old people forget"
+   ],
+   "steps": [
+    {
+     "head": "Storing and remembering",
+     "text": "Memory is the process of storing information and then remembering it. Short-term memory lasts seconds or minutes, long-term memory much longer.",
+     "see": ""
+    },
+    {
+     "head": "Forgetting is normal",
+     "text": "It is normal to forget things once in a while, and to take longer to remember as you grow older.",
+     "see": ""
+    },
+    {
+     "head": "Dementia is different",
+     "text": "Dementia is a loss of mental functions, severe enough to affect daily life. It is not a normal part of aging.",
+     "see": ""
+    },
+    {
+     "head": "The most common form",
+     "text": "Alzheimer's disease is the most common form among older people. Brain cells stop working or die.",
+     "see": ""
+    },
+    {
+     "head": "What can be done",
+     "text": "There is no cure for most types of dementia. Anyone worried about forgetfulness should see their health care provider.",
+     "see": ""
+    }
+   ]
+  },
+  {
+   "id": "headache",
+   "title": "Headaches and migraines",
+   "from": [
+    "https://medlineplus.gov/headache.html",
+    "https://medlineplus.gov/migraine.html"
+   ],
+   "ask": [
+    "what causes headaches",
+    "what is a headache",
+    "why do we get headaches",
+    "what is a migraine",
+    "what causes migraines",
+    "what is a tension headache",
+    "what is the difference between a headache and a migraine",
+    "when is a headache serious",
+    "what triggers a migraine",
+    "why does the head hurt",
+    "when should you see a doctor for a headache"
+   ],
+   "steps": [
+    {
+     "head": "Very common",
+     "text": "Headache is the most common form of pain. Almost everyone has had one.",
+     "see": ""
+    },
+    {
+     "head": "Tight muscles",
+     "text": "The most common type is a tension headache. It is due to tight muscles in the shoulders, neck, scalp and jaw.",
+     "see": ""
+    },
+    {
+     "head": "What makes it likely",
+     "text": "Stress, too little sleep, missed meals and alcohol make tension headaches more likely.",
+     "see": ""
+    },
+    {
+     "head": "Migraines",
+     "text": "A migraine is a throbbing pain, often on one side of the head. There may be nausea, and light and sound can feel too strong.",
+     "see": ""
+    },
+    {
+     "head": "When to get help",
+     "text": "Get medical help right away for a headache after a blow to the head, or one with a stiff neck, fever, confusion or loss of consciousness. A sudden, severe headache also needs a doctor.",
+     "see": ""
+    }
+   ]
+  },
+  {
+   "id": "concussion",
+   "title": "Concussion",
+   "from": [
+    "https://medlineplus.gov/concussion.html"
+   ],
+   "ask": [
+    "what is a concussion",
+    "what happens in a concussion",
+    "what are the signs of a concussion",
+    "how long does a concussion last",
+    "what happens when you hit your head",
+    "is a concussion serious",
+    "what is a brain injury",
+    "why is rest important after a concussion",
+    "can you get a concussion from sports",
+    "when is a head injury serious"
+   ],
+   "steps": [
+    {
+     "head": "The brain is shaken",
+     "text": "A hit to the head or body can make the brain move rapidly back and forth. That is a concussion, a type of brain injury.",
+     "see": ""
+    },
+    {
+     "head": "The signs",
+     "text": "There may be a headache, nausea, dizziness, tiredness or ringing in the ears. They may start days or weeks after the injury.",
+     "see": ""
+    },
+    {
+     "head": "Danger signs",
+     "text": "Medical help is needed for seizures, repeated vomiting, confusion, slurred speech, a headache that gets worse, or someone who can't be woken up.",
+     "see": ""
+    },
+    {
+     "head": "Rest heals",
+     "text": "Most people recover fully, but it can take some time. Rest is very important, because it helps the brain to heal.",
+     "see": ""
+    },
+    {
+     "head": "Back step by step",
+     "text": "When a health care provider says it is ok, a person can return to normal activities slowly.",
+     "see": ""
+    }
+   ]
+  },
+  {
+   "id": "seizures",
+   "title": "Seizures and epilepsy",
+   "from": [
+    "https://medlineplus.gov/seizures.html",
+    "https://medlineplus.gov/epilepsy.html"
+   ],
+   "ask": [
+    "what is a seizure",
+    "what is epilepsy",
+    "what causes seizures",
+    "what happens during a seizure",
+    "what is the difference between a seizure and epilepsy",
+    "how long does a seizure last",
+    "when is a seizure an emergency",
+    "can epilepsy be cured",
+    "what causes epilepsy",
+    "how is epilepsy treated",
+    "what are fits"
+   ],
+   "steps": [
+    {
+     "head": "A burst of wrong signals",
+     "text": "A seizure happens because of sudden, abnormal electrical activity in the brain.",
+     "see": ""
+    },
+    {
+     "head": "Not always shaking",
+     "text": "In some seizures the body shakes rapidly. Others have mild symptoms.",
+     "see": ""
+    },
+    {
+     "head": "When it is an emergency",
+     "text": "Most last from 30 seconds to 2 minutes. If one lasts longer than 5 minutes, or the person does not wake up between seizures, it is a medical emergency.",
+     "see": ""
+    },
+    {
+     "head": "Epilepsy",
+     "text": "People who have recurring seizures due to a brain disorder have epilepsy. In many cases the cause is unknown.",
+     "see": ""
+    },
+    {
+     "head": "Treatment",
+     "text": "There is no cure for epilepsy, but medicines can control seizures for most people.",
+     "see": ""
+    }
+   ]
+  },
+  {
+   "id": "kidneys",
+   "title": "What the kidneys do",
+   "from": [
+    "https://medlineplus.gov/kidneydiseases.html",
+    "https://medlineplus.gov/chronickidneydisease.html",
+    "https://medlineplus.gov/kidneytests.html"
+   ],
+   "ask": [
+    "what do kidneys do",
+    "how do kidneys work",
+    "what are kidneys for",
+    "where are the kidneys",
+    "how is urine made",
+    "what is a nephron",
+    "how do kidneys clean the blood",
+    "how many kidneys do we have",
+    "how big are the kidneys",
+    "what is urine",
+    "why do we need kidneys"
+   ],
+   "steps": [
+    {
+     "head": "Two filters",
+     "text": "You have two kidneys, each about the size of your fist. They are near the middle of your back, just below the rib cage.",
+     "see": ""
+    },
+    {
+     "head": "They clean the blood",
+     "text": "Inside each kidney are about a million tiny structures called nephrons. They filter your blood and remove wastes and extra water.",
+     "see": ""
+    },
+    {
+     "head": "What becomes of it",
+     "text": "The wastes and extra water become urine. It flows through tubes to your bladder, which stores it.",
+     "see": ""
+    },
+    {
+     "head": "More jobs",
+     "text": "Kidneys also keep the body's chemicals balanced, help control blood pressure, and make hormones.",
+     "see": ""
+    }
+   ]
+  },
+  {
+   "id": "kidney-disease",
+   "title": "Kidney disease",
+   "from": [
+    "https://medlineplus.gov/chronickidneydisease.html",
+    "https://medlineplus.gov/kidneydiseases.html",
+    "https://medlineplus.gov/kidneytests.html"
+   ],
+   "ask": [
+    "what is kidney disease",
+    "what is chronic kidney disease",
+    "what causes kidney disease",
+    "what are the signs of kidney disease",
+    "what is dialysis for",
+    "what happens when kidneys fail",
+    "how do you keep your kidneys healthy",
+    "how is kidney disease found",
+    "can kidney disease be cured",
+    "what is a kidney test",
+    "what does creatinine show",
+    "what is kidney failure"
+   ],
+   "steps": [
+    {
+     "head": "The filter is damaged",
+     "text": "Chronic kidney disease means the kidneys are damaged and can't filter blood as they should. Wastes can build up in the body.",
+     "see": ""
+    },
+    {
+     "head": "The main causes",
+     "text": "Diabetes and high blood pressure are the most common causes. The damage occurs slowly, over many years.",
+     "see": ""
+    },
+    {
+     "head": "Often no signs",
+     "text": "Many people have no symptoms until the disease is very advanced. Blood and urine tests are the only way to know.",
+     "see": ""
+    },
+    {
+     "head": "What treatment does",
+     "text": "Treatment cannot cure it, but it may slow it. If the kidneys fail, a person needs dialysis or a kidney transplant.",
+     "see": ""
+    },
+    {
+     "head": "Keeping kidneys healthy",
+     "text": "Less salt, controlled blood pressure, physical activity and not smoking all help.",
+     "see": ""
+    }
+   ]
+  },
+  {
+   "id": "kidney-stones",
+   "title": "Kidney stones",
+   "from": [
+    "https://medlineplus.gov/kidneystones.html"
+   ],
+   "ask": [
+    "what is a kidney stone",
+    "what are kidney stones",
+    "what do kidney stones feel like",
+    "what are the signs of a kidney stone",
+    "how are kidney stones treated",
+    "do kidney stones pass on their own",
+    "how big is a kidney stone",
+    "why are kidney stones painful",
+    "how are kidney stones found",
+    "where do kidney stones form"
+   ],
+   "steps": [
+    {
+     "head": "A small solid piece",
+     "text": "A kidney stone is a solid piece of material that forms in the kidney from substances in the urine.",
+     "see": ""
+    },
+    {
+     "head": "Sand or pearl",
+     "text": "It may be as small as a grain of sand or as large as a pearl. Most pass out of the body without a doctor's help.",
+     "see": ""
+    },
+    {
+     "head": "Why it can hurt",
+     "text": "Sometimes a stone gets stuck, blocks the flow of urine and causes great pain.",
+     "see": ""
+    },
+    {
+     "head": "When to see a doctor",
+     "text": "Signs are extreme pain in the back or side that will not go away, blood in the urine, fever and chills, or vomiting.",
+     "see": ""
+    },
+    {
+     "head": "Treatment",
+     "text": "A stone that won't pass can be treated with shock waves, with a scope, or with surgery.",
+     "see": ""
+    }
+   ]
+  },
+  {
+   "id": "blood-sugar",
+   "title": "Blood sugar and insulin",
+   "from": [
+    "https://medlineplus.gov/bloodglucose.html",
+    "https://medlineplus.gov/diabetes.html"
+   ],
+   "ask": [
+    "what is blood sugar",
+    "what is insulin",
+    "what does insulin do",
+    "what is glucose",
+    "what is blood glucose",
+    "why does the body need sugar",
+    "where does blood sugar come from",
+    "what does the pancreas do",
+    "how does sugar get into the cells",
+    "what happens to sugar after you eat",
+    "why does blood sugar go up"
+   ],
+   "steps": [
+    {
+     "head": "The body's fuel",
+     "text": "Glucose, or blood sugar, is the main sugar in your blood. It is your body's primary source of energy.",
+     "see": ""
+    },
+    {
+     "head": "It comes from food",
+     "text": "Your body breaks down most of your food into glucose and releases it into the bloodstream.",
+     "see": ""
+    },
+    {
+     "head": "Insulin opens the way",
+     "text": "When blood sugar goes up, your pancreas releases insulin. This hormone helps glucose get into your cells.",
+     "see": ""
+    },
+    {
+     "head": "When it stays in the blood",
+     "text": "In diabetes, the body doesn't make enough insulin or can't use it well. Too much glucose stays in the blood.",
+     "see": ""
+    }
+   ]
+  },
+  {
+   "id": "what-is-diabetes",
+   "title": "What diabetes is",
+   "from": [
+    "https://medlineplus.gov/diabetes.html"
+   ],
+   "ask": [
+    "what is diabetes",
+    "what causes diabetes",
+    "what are the types of diabetes",
+    "what are the signs of diabetes",
+    "what is type 1 diabetes",
+    "what is type 2 diabetes",
+    "what is the difference between type 1 and type 2 diabetes",
+    "what is gestational diabetes",
+    "who gets diabetes",
+    "what are the symptoms of diabetes",
+    "explain diabetes",
+    "is diabetes serious",
+    "why do people get diabetes",
+    "what happens if blood sugar is too high"
+   ],
+   "steps": [
+    {
+     "head": "Too much sugar in the blood",
+     "text": "Diabetes is a disease in which blood sugar levels are too high. The body can't make insulin, can't use it as well as it should, or both.",
+     "see": ""
+    },
+    {
+     "head": "Type 1",
+     "text": "The body makes little or no insulin, because the immune system attacks the cells that produce it. It most often starts in childhood.",
+     "see": ""
+    },
+    {
+     "head": "Type 2",
+     "text": "This is the most common form. The cells don't respond well to insulin. Genes, being overweight and not being physically active play a part.",
+     "see": ""
+    },
+    {
+     "head": "The signs",
+     "text": "Feeling very thirsty or hungry, urinating more often, fatigue, blurry vision, sores that do not heal, or losing weight without trying.",
+     "see": ""
+    },
+    {
+     "head": "Easy to miss",
+     "text": "With type 2 the signs develop slowly and can be so mild that you might not notice them. Over time, high blood sugar can lead to serious health conditions.",
+     "see": ""
+    }
+   ]
+  },
+  {
+   "id": "prevent-diabetes",
+   "title": "Preventing type 2 diabetes",
+   "from": [
+    "https://medlineplus.gov/howtopreventdiabetes.html",
+    "https://medlineplus.gov/prediabetes.html",
+    "https://medlineplus.gov/diabetestype1.html"
+   ],
+   "ask": [
+    "how to prevent diabetes",
+    "how can you prevent type 2 diabetes",
+    "can diabetes be prevented",
+    "what is prediabetes",
+    "how do you lower the risk of diabetes",
+    "what is insulin resistance",
+    "does exercise help prevent diabetes",
+    "what foods help prevent diabetes",
+    "does sugar cause diabetes",
+    "can prediabetes be reversed",
+    "who is at risk of type 2 diabetes"
+   ],
+   "steps": [
+    {
+     "head": "Which type",
+     "text": "Type 2 diabetes may be prevented or delayed. Type 1 can't be prevented.",
+     "see": ""
+    },
+    {
+     "head": "Prediabetes is a warning",
+     "text": "Prediabetes means blood sugar is higher than normal, but not high enough to be called diabetes. Usually there are no symptoms.",
+     "see": ""
+    },
+    {
+     "head": "Move more",
+     "text": "Being physically active helps to lower blood sugar. Try to get at least 30 minutes on most days. Even small amounts can be helpful.",
+     "see": ""
+    },
+    {
+     "head": "Eat well",
+     "text": "Smaller portions, less fat and sugar, and plenty of whole grains, fruits and vegetables.",
+     "see": ""
+    },
+    {
+     "head": "Other steps",
+     "text": "Losing weight if you are overweight, and not smoking, also lower the risk.",
+     "see": ""
+    }
+   ]
+  },
+  {
+   "id": "low-sugar",
+   "title": "Low blood sugar",
+   "from": [
+    "https://medlineplus.gov/hypoglycemia.html"
+   ],
+   "ask": [
+    "what is hypoglycemia",
+    "what is low blood sugar",
+    "what are the signs of low blood sugar",
+    "what causes low blood sugar",
+    "why do people shake when their sugar is low",
+    "is low blood sugar dangerous",
+    "what helps low blood sugar",
+    "can you have low blood sugar without diabetes",
+    "what happens when blood sugar is too low",
+    "what happens if blood sugar is too low"
+   ],
+   "steps": [
+    {
+     "head": "Too little fuel",
+     "text": "Hypoglycemia means low blood sugar. The level drops below what is healthy for that person.",
+     "see": ""
+    },
+    {
+     "head": "It comes on quickly",
+     "text": "There may be shaking, sweating, hunger, dizziness, nervousness or confusion.",
+     "see": ""
+    },
+    {
+     "head": "Why it happens",
+     "text": "It is common in people who take insulin or some other diabetes medicines. Not eating enough, or much more physical activity than usual, can also cause it.",
+     "see": ""
+    },
+    {
+     "head": "What helps",
+     "text": "In mild cases, eating or drinking something with carbohydrates can help.",
+     "see": ""
+    },
+    {
+     "head": "When it is severe",
+     "text": "Severe low blood sugar can cause passing out, and it is dangerous. That is an emergency.",
+     "see": ""
+    }
+   ]
+  },
+  {
+   "id": "fever",
+   "title": "Fever",
+   "from": [
+    "https://medlineplus.gov/fever.html",
+    "https://medlineplus.gov/dehydration.html"
+   ],
+   "ask": [
+    "what is a fever",
+    "what causes a fever",
+    "why do we get fevers",
+    "what is a normal body temperature",
+    "is a fever a disease",
+    "why does the body get hot when sick",
+    "what does a fever do",
+    "is a fever good or bad",
+    "how is a fever treated",
+    "what temperature is a fever",
+    "why is water important in a fever",
+    "how does a fever fight infection"
+   ],
+   "steps": [
+    {
+     "head": "Warmer than normal",
+     "text": "A fever is a body temperature that is higher than normal. Normal is usually around 98.6 °F, or 37 °C, but it can vary from person to person.",
+     "see": ""
+    },
+    {
+     "head": "A sign, not a disease",
+     "text": "It is usually a sign that your body is trying to fight an illness or infection. Infections cause most fevers.",
+     "see": ""
+    },
+    {
+     "head": "Heat fights germs",
+     "text": "Most bacteria and viruses do well at your normal temperature. With a fever it is harder for them to survive, and the immune system is activated.",
+     "see": ""
+    },
+    {
+     "head": "Drink enough",
+     "text": "Treatment depends on the cause. It is important to drink enough liquids, to prevent dehydration.",
+     "see": ""
+    },
+    {
+     "head": "When to get help",
+     "text": "Confusion, fainting, rapid breathing or no urination can be signs of severe dehydration. Get medical help right away.",
+     "see": ""
+    }
+   ]
+  },
+  {
+   "id": "cold-flu",
+   "title": "Colds and the flu",
+   "from": [
+    "https://medlineplus.gov/commoncold.html",
+    "https://medlineplus.gov/flu.html"
+   ],
+   "ask": [
+    "what is a cold",
+    "what is the flu",
+    "what is the difference between a cold and the flu",
+    "what causes a cold",
+    "how do colds spread",
+    "how long does a cold last",
+    "why is there no cure for the cold",
+    "what are the signs of the flu",
+    "how do you catch a cold",
+    "what helps with a cold",
+    "can antibiotics cure a cold",
+    "is the flu dangerous",
+    "why do we sneeze"
+   ],
+   "steps": [
+    {
+     "head": "Both are viruses",
+     "text": "A cold is a mild infection of the nose and throat. More than 200 different viruses can cause it. The flu is caused by flu viruses.",
+     "see": ""
+    },
+    {
+     "head": "Slow or sudden",
+     "text": "A cold starts slowly, with sneezing and a stuffy nose. The flu comes on suddenly, usually with fever, aches and fatigue.",
+     "see": ""
+    },
+    {
+     "head": "How they spread",
+     "text": "They spread through the air when someone coughs, sneezes or talks. You can also touch something with the virus on it, and then your eyes, mouth or nose.",
+     "see": ""
+    },
+    {
+     "head": "What helps",
+     "text": "There is no cure for a cold, but rest and plenty of fluids can make you feel better. Antibiotics will not help. Most people feel better after a week or two.",
+     "see": ""
+    },
+    {
+     "head": "When the flu is serious",
+     "text": "The flu can be serious for people over 65, young children, pregnant women, and people with asthma, diabetes or heart disease.",
+     "see": ""
+    }
+   ]
+  },
+  {
+   "id": "germs",
+   "title": "Germs: bacteria and viruses",
+   "from": [
+    "https://medlineplus.gov/infectiousdiseases.html",
+    "https://medlineplus.gov/bacterialinfections.html",
+    "https://medlineplus.gov/viralinfections.html"
+   ],
+   "ask": [
+    "what are germs",
+    "what are bacteria",
+    "what is a virus",
+    "what is the difference between bacteria and viruses",
+    "what is an infection",
+    "how do infections spread",
+    "how do germs make us sick",
+    "are all bacteria bad",
+    "how do you prevent infections",
+    "why should we wash our hands",
+    "what is an infectious disease",
+    "how does a virus work"
+   ],
+   "steps": [
+    {
+     "head": "Everywhere, mostly harmless",
+     "text": "Germs are in the air, soil and water, and on your skin. Many are harmless, and some are even helpful.",
+     "see": ""
+    },
+    {
+     "head": "Bacteria",
+     "text": "Bacteria are tiny living things with only one cell. Some give off toxins, or poisons, that can damage your cells.",
+     "see": ""
+    },
+    {
+     "head": "Viruses",
+     "text": "Viruses are like hijackers. They invade your cells and use them to make copies of themselves.",
+     "see": ""
+    },
+    {
+     "head": "How they spread",
+     "text": "Through droplets in the air, by touching things with germs on them, through contaminated food or water, or by insect bites.",
+     "see": ""
+    },
+    {
+     "head": "How to stop them",
+     "text": "Wash your hands often, get vaccinated, and pay attention to food safety.",
+     "see": ""
+    }
+   ]
+  },
+  {
+   "id": "antibiotics",
+   "title": "What antibiotics do",
+   "from": [
+    "https://medlineplus.gov/antibiotics.html",
+    "https://medlineplus.gov/bacterialinfections.html"
+   ],
+   "ask": [
+    "what are antibiotics",
+    "how do antibiotics work",
+    "do antibiotics work on viruses",
+    "why don't antibiotics work on a cold",
+    "what is antibiotic resistance",
+    "what do antibiotics treat",
+    "why should antibiotics be finished",
+    "are antibiotics always needed",
+    "do antibiotics have side effects",
+    "why are too many antibiotics bad"
+   ],
+   "steps": [
+    {
+     "head": "They fight bacteria",
+     "text": "Antibiotics kill bacteria, or make it hard for them to grow and multiply.",
+     "see": ""
+    },
+    {
+     "head": "Not viruses",
+     "text": "They do not work on viral infections, such as colds and the flu.",
+     "see": ""
+    },
+    {
+     "head": "Only when needed",
+     "text": "If they are not needed they won't help, and they can have side effects. A health care provider decides which treatment is best.",
+     "see": ""
+    },
+    {
+     "head": "Resistance",
+     "text": "Bacteria can change and resist an antibiotic. Then it no longer kills them, and the infection is hard to treat.",
+     "see": ""
+    },
+    {
+     "head": "Following directions",
+     "text": "People who are given antibiotics should always follow the directions carefully.",
+     "see": ""
+    }
+   ]
+  },
+  {
+   "id": "immune",
+   "title": "How the immune system works",
+   "from": [
+    "https://medlineplus.gov/immunesystemanddisorders.html"
+   ],
+   "ask": [
+    "what is the immune system",
+    "how does the immune system work",
+    "how does the body fight infection",
+    "what are antibodies",
+    "what is immunity",
+    "what does the immune system do",
+    "why don't we get some diseases twice",
+    "what are lymph nodes for",
+    "how does the body fight germs",
+    "what is an immune response"
+   ],
+   "steps": [
+    {
+     "head": "The body's defense",
+     "text": "Your immune system is a network of cells, tissues and organs. Together they fight infections and other diseases.",
+     "see": ""
+    },
+    {
+     "head": "First, the barriers",
+     "text": "Your skin helps prevent germs from getting in. Mucus can trap and fight them.",
+     "see": ""
+    },
+    {
+     "head": "Then, the attack",
+     "text": "When it recognizes something harmful, it attacks. White blood cells fight germs, and antibodies work to weaken and destroy them.",
+     "see": ""
+    },
+    {
+     "head": "It remembers",
+     "text": "Afterwards it remembers the germ. If it sees it again, it quickly sends out the right antibodies, so in most cases you don't get sick.",
+     "see": ""
+    }
+   ]
+  },
+  {
+   "id": "vaccines",
+   "title": "How vaccines work",
+   "from": [
+    "https://medlineplus.gov/vaccines.html"
+   ],
+   "ask": [
+    "what is a vaccine",
+    "how do vaccines work",
+    "why are vaccines important",
+    "are vaccines safe",
+    "what is herd immunity",
+    "what is community immunity",
+    "what is an mrna vaccine",
+    "what is in a vaccine",
+    "how do vaccines protect us",
+    "why do children get vaccines",
+    "what are the types of vaccines"
+   ],
+   "steps": [
+    {
+     "head": "They teach the body",
+     "text": "Vaccines teach your immune system to recognize and defend against harmful germs.",
+     "see": ""
+    },
+    {
+     "head": "What is in them",
+     "text": "Some use a weakened or killed form of the germ, or only a piece of it. Others give your cells instructions for making a piece.",
+     "see": ""
+    },
+    {
+     "head": "The body remembers",
+     "text": "The immune system will attack the germ if it ever invades again. This protection is called immunity.",
+     "see": ""
+    },
+    {
+     "head": "Safer than the disease",
+     "text": "Getting immunity from a vaccine is safer than getting it by being sick. Vaccines go through extensive safety testing before they are approved.",
+     "see": ""
+    },
+    {
+     "head": "They protect others",
+     "text": "When enough people are vaccinated, it is harder for a disease to spread. That helps people who can't get certain vaccines.",
+     "see": ""
+    }
+   ]
+  },
+  {
+   "id": "dehydration",
+   "title": "Dehydration",
+   "from": [
+    "https://medlineplus.gov/dehydration.html"
+   ],
+   "ask": [
+    "what is dehydration",
+    "what causes dehydration",
+    "what are the signs of dehydration",
+    "why do we need water",
+    "why is drinking water important",
+    "what happens when you don't drink enough water",
+    "how do you prevent dehydration",
+    "is dehydration dangerous",
+    "how much water should people drink",
+    "why is dark urine a sign",
+    "what helps dehydration",
+    "symptoms of dehydration"
+   ],
+   "steps": [
+    {
+     "head": "More out than in",
+     "text": "Dehydration happens when you are losing more fluids than you are taking in. The body can't work properly.",
+     "see": ""
+    },
+    {
+     "head": "How it starts",
+     "text": "Diarrhea, vomiting, fever, sweating too much, or not drinking enough can cause it.",
+     "see": ""
+    },
+    {
+     "head": "The signs",
+     "text": "Feeling very thirsty, a dry mouth, dark-colored urine, tiredness and dizziness.",
+     "see": ""
+    },
+    {
+     "head": "How to prevent it",
+     "text": "Drink enough water every day, and more when the weather is hot or you are sick. Each person's needs can be different.",
+     "see": ""
+    },
+    {
+     "head": "When to get help",
+     "text": "Get medical help right away for confusion, fainting, no urination, a rapid heartbeat or rapid breathing.",
+     "see": ""
     }
    ]
   }

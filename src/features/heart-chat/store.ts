@@ -98,14 +98,22 @@ const FIXED = new Set([...Object.values(LINES), ...TALK_LINES]);
 export const isRecorded = (m: Pick<Message, "text" | "lesson">) => !!m.lesson || FIXED.has(m.text);
 
 /** "How can I lower my cholesterol?" asks what is good for anyone. A question about a medicine, or about one's own illness, does not. */
-const HOW_TO = /^(please |can you |could you )*(tell me |explain (to me )?)?(how|what)\b.*\b(prevent|lower|reduce|keep|check|measure|quit|stop smoking|improve|protect|eat|exercise|works?)\b/;
+const HOW_TO = /^(please |can you |could you )*(tell me |explain (to me )?)?(how|what)\b.*\b(prevent|lower|reduce|keep|check|measure|quit|stop smoking|improve|protect|eat|exercise|works?|do (if|when|about))\b/;
 const OWN = /\b(dose|mg|take|taking|skip|my (heart attack|condition|disease|surgery|stent|pacemaker|pain|ecg|results?|medicines?|medication|tablets?|pills?|doctor))\b/;
 /** "Can I drink coffee?" asks what is safe for one person, which no page can know. */
 const MAY_I = /\b(can|may|should|could|must) i (still |safely |ever )?(drink|eat|have|take|smoke|exercise|run|swim|lift|drive|fly|travel|work|go|stop|start|skip|get)\b/;
 /** From the fact map (content/facts.json), which our server reads. Safety replies and taught questions never get this far. */
 async function factsFor(question: string) {
   const found = taught(question) ? null : await askFacts(question);
-  return found && { ...found, text: found.steps.map((s) => s.text).join(" "), facts: true as const };
+  if (!found) return null;
+  let { steps } = found;
+  // The map knows the heart only: "what can cause a fever?" must not sound as if every fever came from there.
+  if (steps[0]?.head === "A sign of" && !/\b(heart|cardi\w*|valves?|arter\w+|chest)\b/i.test(question)) {
+    const wider = lessonFor(question);
+    if (wider) return { ...wider, asked: undefined };
+    steps = steps.map((s) => ({ ...s, text: s.text.replace(/^(\w)(.*? can be a sign of:)/, (_, first: string, rest: string) => `Among heart problems, ${first.toLowerCase()}${rest}`) }));
+  }
+  return { ...found, steps, text: steps.map((s) => s.text).join(" "), facts: true as const };
 }
 const general = async (question: string) => {
   const q = question.toLowerCase();
@@ -148,7 +156,8 @@ async function answer(asIs: string): Promise<Omit<Message, "from">> {
     const lesson = await general(question);
     return lesson ? { ...lesson, asked: undefined, note: GENERAL } : { text: PERSONAL, mood: "unsure" };
   }
-  if (understood.kind === "action") {
+  // "What happens if blood sugar is too low?" is a lesson, although it reads like a change to the Assessment.
+  if (understood.kind === "action" && !(understood.command.do === "set" && taught(question))) {
     const { command } = understood;
     const { text, href } = await run(command, STRUCTURES);
     // On the chat page the heart is his to explain; beside another page's heart the panel only says what it did.
