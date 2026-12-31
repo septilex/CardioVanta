@@ -51,7 +51,7 @@ BEFORE_SCANS = ("age", "sex", "cp", "trestbps", "fbs", "restecg", "thalach", "ex
 CANONICAL_PROBABILITY = 0.15214663614437252  # cardiovanta-lr13 1.1.1 for canonical_payload
 PAGES = {
     "/": "CardioVanta", "/assessment": "Assessment", "/case": "Case Studio", "/explorer": "Heart Explorer", "/chat": "Maya",
-    "/knowledge": "Knowledge", "/research-studio": "Research", "/about": "CardioVanta",
+    "/knowledge": "Knowledge", "/research": "Research", "/about": "CardioVanta",
 }
 FILES = ("/models/explorer/heart-anatomy-v3.glb", "/models/ecg/1.0.0/model.onnx", "/ecg/inferior.bin")
 HEADERS = ("Content-Security-Policy", "Permissions-Policy", "X-Content-Type-Options", "X-Frame-Options", "Referrer-Policy")
