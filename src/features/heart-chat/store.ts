@@ -7,6 +7,7 @@ import { askLibrary, type Found } from "../../lib/library";
 import { heartStage } from "../../lib/heartStage";
 import { lessonFor, lessonOf, partAsked, partExplained, seen, stepsOf, taught, type Step } from "./engine/explain";
 import type { Passage } from "./engine/passages";
+import { emergencyIn } from "./engine/emergency";
 import { FLIRTS, forHim, fromPrajit, stillTrying } from "./engine/flirt";
 import { askedInWorry, gently, heardIn, moodAfter, type Mood } from "./engine/mood";
 import { makeSearch } from "./engine/search";
@@ -43,6 +44,8 @@ export interface Message {
   /** Other passages that match, best first. */
   more?: Quote[];
   urgent?: boolean;
+  /** The question names an emergency (engine/emergency.ts): the line about calling for help is shown beside the answer. */
+  alert?: true;
   /** Everyday talk, not an answer about the heart. "free": the small model on this computer made it up on the spot. */
   chat?: "line" | "free";
   /** The mood of the talk after the visitor's message (engine/mood.ts). Not set on an answer to a plain question. */
@@ -94,6 +97,7 @@ function aboutThePage(question: string): string | null {
 /** What he always says in the same words. Recorded with the lessons (scripts/library/speak.py). */
 const { emergency: EMERGENCY, crisis: HELP, personal: PERSONAL, backdrop: BACKDROP, general: GENERAL, unsure: UNSURE, nomore: NO_MORE, nothing: NOTHING } = LINES;
 const FIXED = new Set([...Object.values(LINES), ...TALK_LINES]);
+const NO_ANSWER = new Set([NOTHING, UNSURE, NO_MORE]);
 /** There is a recording of him saying it. */
 export const isRecorded = (m: Pick<Message, "text" | "lesson">) => !!m.lesson || FIXED.has(m.text);
 
@@ -212,6 +216,14 @@ export async function ask(text: string) {
   try {
     const before = moodNow();
     reply = await answer(question);
+    const danger = reply.urgent ? null : emergencyIn(question);
+    if (danger) {
+      // A symptom she has no source for is no reason for a shrug, or for small talk.
+      const lost = NO_ANSWER.has(reply.text) || reply.chat === "free";
+      if (lost && danger === "named") reply = { text: EMERGENCY, urgent: true };
+      else if (lost && danger === "unwell") reply = { text: PERSONAL, mood: "unsure", alert: true };
+      else if (!reply.chat && danger !== "unwell") reply.alert = true;
+    }
     // Someone frightened who asks a real question keeps the calm colour through the whole answer.
     if (reply.chat) reply.feels ??= moodAfter(question, null, before);
     else if (!reply.urgent && heardIn(question) === "calm") reply.feels = { feel: "calm", held: 0 };
