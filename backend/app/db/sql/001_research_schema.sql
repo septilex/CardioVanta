@@ -17,7 +17,7 @@ CREATE TABLE IF NOT EXISTS cohorts (
     name       TEXT NOT NULL,
     country    TEXT NOT NULL,
     n_patients INTEGER NOT NULL CHECK (n_patients > 0),
-    role       TEXT NOT NULL CHECK (role IN ('development', 'held_out_test', 'external'))
+    role       TEXT NOT NULL CHECK (role IN ('development', 'set_aside', 'external'))
 );
 
 CREATE TABLE IF NOT EXISTS evaluations (

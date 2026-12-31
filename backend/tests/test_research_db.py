@@ -126,8 +126,9 @@ def test_inner_join_returns_each_metric_with_its_version_and_cohort(db_settings)
     assert pick[("1.1.0", "cleveland_dev", "calibration_slope")]["value"] == pytest.approx(1.003)
     assert pick[("1.0.0", "cleveland_dev", "calibration_slope")]["value"] == pytest.approx(1.267)
     locked = pick[("1.0.0", "cleveland_locked", "accuracy")]
-    assert locked["value"] == pytest.approx(0.852459) and locked["n_patients"] == 61
-    assert locked["source"] == "reports/phase2c_final_evaluation.json"
+    # These rows were scored in several experiments: the record must not call them a test that ran once.
+    assert locked["value"] == pytest.approx(0.868852) and locked["n_patients"] == 61
+    assert locked["method"] == "set-aside rows, scored several times" and "sensitivity" not in {r["metric"] for r in rows}
 
 
 @needs_db
