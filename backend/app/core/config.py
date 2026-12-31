@@ -12,6 +12,7 @@ Configuration vs secrets:
 
 ``python -m backend.app.core.config`` prints which settings are configured without printing any secret.
 """
+import os
 import sys
 from pathlib import Path
 from typing import Dict, List, Optional, Union
@@ -75,7 +76,8 @@ class Settings(BaseSettings):
     # Header that the deployment's edge OVERWRITES with the client address, for anonymous rate limits: "x-real-ip"
     # on Vercel. Leave unset behind proxies that pass a client-supplied value through: the Compose Next.js rewrite
     # forwards X-Forwarded-For unchanged (verified 2026-11-28), so a client could otherwise choose its own bucket.
-    CLIENT_IP_HEADER: Optional[str] = None
+    # Vercel sets VERCEL in its functions, and there this header is used without a setting.
+    CLIENT_IP_HEADER: Optional[str] = "x-real-ip" if os.environ.get("VERCEL") else None
 
     @field_validator("CLIENT_IP_HEADER")
     @classmethod

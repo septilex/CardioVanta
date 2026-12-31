@@ -8,6 +8,7 @@ from backend.app.api.endpoints import feedback, predict, pulse, research, ai_exp
 from backend.app.api.endpoints import accounts, oauth
 from backend.app.api.endpoints import imports, realtime, payments, maintenance
 from backend.app.api.body_limit import WorkspaceBodyLimit
+from backend.app.api.request_limit import RequestLimit
 from backend.app.core.logging import setup_logging
 from backend.app.api.middleware import MonitoringMiddleware
 from backend.app.core import prediction_availability
@@ -80,6 +81,7 @@ app.add_middleware(
 )
 app.add_middleware(MonitoringMiddleware)
 app.add_middleware(WorkspaceBodyLimit)
+app.add_middleware(RequestLimit)
 
 @app.exception_handler(RequestValidationError)
 async def validation_exception_handler(request: Request, exc: RequestValidationError):

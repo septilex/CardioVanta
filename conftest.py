@@ -27,4 +27,7 @@ def _open_prediction_gate_for_serving_tests(request, monkeypatch):
         monkeypatch.setattr(
             pa, "current_availability", lambda: pa.PredictionAvailability(enabled=True, notice=pa.DEFAULT_NOTICE)
         )
+    from backend.app.api import request_limit
+
+    request_limit.reset()  # every test starts as a new visitor
     yield
