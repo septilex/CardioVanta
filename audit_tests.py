@@ -101,6 +101,12 @@ def api_checks(call):
     yield "no public API console", lambda: all(call("GET", p).status_code == 404 for p in ("/docs", "/redoc", "/api/v1/docs"))
 
 
+def on_the_run_page(address: str, message: str) -> None:
+    """GitHub shows such a line on the run's page, which can be read without signing in."""
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        print(f"::error title=Release check::{address}: {message}")
+
+
 def main() -> int:
     base_url = (os.environ.get("CARDIO_VANTA_AUDIT_URL") or "https://cardio-vanta-prod.vercel.app").rstrip("/")
     secret = os.environ.get("VERCEL_AUTOMATION_BYPASS_SECRET")
@@ -114,19 +120,24 @@ def main() -> int:
     if first.status_code in (401, 403) and not secret:
         print("FAIL  this version is behind Vercel's Deployment Protection. Add the project's automation bypass secret as the "
               "GitHub secret VERCEL_AUTOMATION_BYPASS_SECRET (docs/deployment.md), so that it can be checked.")
+        on_the_run_page(base_url, f"behind Vercel's Deployment Protection (status {first.status_code}); needs VERCEL_AUTOMATION_BYPASS_SECRET")
         return 1
     checks = list(api_checks(call))
     if os.environ.get("CARDIO_VANTA_AUDIT_PART", "all") != "api":
         checks += website_checks(call)
     failed = 0
+    wrong = []
     for name, check in checks:
         try:
             right, why = bool(check()), "wrong answer"
         except (requests.RequestException, KeyError, ValueError, TypeError) as error:
             right, why = False, type(error).__name__
         failed += not right
+        wrong += [] if right else [f"{name} ({why})"]
         print("ok   " if right else "FAIL ", name, "" if right else f"({why})")
     print(f"{len(checks) - failed} of {len(checks)} checks passed.")
+    if failed:
+        on_the_run_page(base_url, f"{failed} failed, first answer {first.status_code}: " + ", ".join(wrong))
     return 1 if failed else 0
 
 
