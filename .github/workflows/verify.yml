@@ -140,7 +140,12 @@ jobs:
           TEST_MONGODB_URI: mongodb://localhost:27017/cardiovanta_test?replicaSet=rs0
           TEST_REDIS_URL: redis://localhost:6379/15
         run: |
-          python -m pytest $(python scripts/ci/test_classification.py --list ci_safe) -q
+          # The names of failed tests are also shown on the run's page, which anyone can read.
+          set -o pipefail
+          python -m pytest $(python scripts/ci/test_classification.py --list ci_safe) -q 2>&1 | tee "$RUNNER_TEMP/pytest.txt" || {
+            grep -E '^(FAILED|ERROR) ' "$RUNNER_TEMP/pytest.txt" | head -8 | sed 's/^/::error title=Failed test::/'
+            exit 1
+          }
 
       - name: Run Security Audit (pip, production dependencies)
         run: |
@@ -244,7 +249,12 @@ jobs:
           TEST_MONGODB_URI: mongodb://localhost:27017/cardiovanta_test?replicaSet=rs0
           TEST_REDIS_URL: redis://localhost:6379/15
         run: |
-          python -m pytest $(python scripts/ci/test_classification.py --list ci_safe --list ci_safe_research_deps)
+          # The names of failed tests are also shown on the run's page, which anyone can read.
+          set -o pipefail
+          python -m pytest $(python scripts/ci/test_classification.py --list ci_safe --list ci_safe_research_deps) 2>&1 | tee "$RUNNER_TEMP/pytest.txt" || {
+            grep -E '^(FAILED|ERROR) ' "$RUNNER_TEMP/pytest.txt" | head -8 | sed 's/^/::error title=Failed test::/'
+            exit 1
+          }
 
       - name: Run Security Audit (pip, research dependencies)
         run: |
