@@ -4,13 +4,13 @@
  * It lives outside React so every panel reads the same record, and so it survives moving to another page and back.
  * Each result keeps the exact values it was calculated from; it is current only while those values are unchanged.
  */
-import { countBeats, predict, predictBeforeScans, ApiError } from "./api";
+import { predict, predictBeforeScans, ApiError } from "./api";
 import { validateFields, type FieldErrors } from "./assessmentValidation";
 import { CASES, type CaseValues } from "../content/cases";
 import type { SampleId } from "../content/ecg";
 import type { FeatureId } from "../types/generated-features";
 import META from "../../public/models/ecg/1.0.0/metadata.json";
-import type { Beats } from "./ecg/beats";
+import { findBeats, type Beats } from "./ecg/beats";
 import { HZ, LEADS, loadModel, runModel, SAMPLES } from "./ecg/model";
 import { unreadable } from "./ecg/quality";
 import type { HeartWall } from "./explorer/lvWalls";
@@ -41,10 +41,8 @@ export interface EcgReading {
   pending: boolean;
   signal: Int16Array | null;
   probabilities: Record<EcgOutput, number> | null;
-  /** The heartbeats, found by HeartPy's code on the server; null when they could not be counted, or the recording was refused. */
+  /** The heartbeats; null when they could not be counted, or the recording was refused. */
   beats: Beats | null;
-  /** Whether the server is still counting them, or did not answer. */
-  counting: "busy" | "failed" | null;
   /** Why the recording was not given to the model. */
   refused: string | null;
   error: string | null;
@@ -190,24 +188,10 @@ export function flaggedWalls(r: CaseRecord): HeartWall[] {
 
 export const faceWall = (wall: HeartWall) => update({ wall, askedWall: null, selectedId: null });
 
-/** Adds the heartbeats when the server has found them, so the model's answer does not wait for them. */
-async function addBeats(mine: number, signal: Int16Array) {
-  const abort = new AbortController();
-  const timer = setTimeout(() => abort.abort(), REQUEST_TIMEOUT_MS);
-  let found: Pick<EcgReading, "beats" | "counting">;
-  try {
-    found = { beats: await countBeats(HZ, LEADS.map((_, i) => Array.from(signal.subarray(i * SAMPLES, (i + 1) * SAMPLES))), abort.signal), counting: null };
-  } catch {
-    found = { beats: null, counting: "failed" };
-  }
-  clearTimeout(timer);
-  if (mine === ecgRequest && record.ecg) update({ ecg: { ...record.ecg, ...found } });
-}
-
 /** Opens a sample ECG, refuses it if it cannot be read, and otherwise runs the model here in the browser. */
 export async function openEcg(sampleId: SampleId) {
   const mine = ++ecgRequest;
-  const blank: EcgReading = { sampleId, pending: true, signal: null, probabilities: null, beats: null, counting: null, refused: null, error: null };
+  const blank: EcgReading = { sampleId, pending: true, signal: null, probabilities: null, beats: null, refused: null, error: null };
   update({ ...opened(), ecg: blank, wall: null, askedWall: null, selectedId: null, view: "ecg" });
   try {
     const res = await fetch(`/ecg/${sampleId}.bin`);
@@ -220,9 +204,9 @@ export async function openEcg(sampleId: SampleId) {
       probabilities = Object.fromEntries(META.outputs.map((o, i) => [o, answer[i]])) as Record<EcgOutput, number>;
     }
     if (mine !== ecgRequest) return;
-    const ecg: EcgReading = { ...blank, pending: false, signal, refused, probabilities, counting: refused ? null : "busy" };
+    const beats = refused ? null : findBeats(LEADS.map((_, i) => signal.subarray(i * SAMPLES, (i + 1) * SAMPLES)), HZ);
+    const ecg: EcgReading = { ...blank, pending: false, signal, refused, probabilities, beats };
     update({ ecg, wall: flaggedWalls({ ...record, ecg })[0] ?? null });
-    if (!refused) void addBeats(mine, signal);
   } catch (err) {
     if (mine === ecgRequest) update({ ecg: { ...blank, pending: false, error: err instanceof Error ? err.message : "The ECG could not be read." } });
   }

@@ -4,7 +4,7 @@ import logging
 from backend.app.core.config import settings
 from cardiovanta_ml import InferenceEngine, load_model
 from cardiovanta_ml.inference.before_scans import load_before_scans
-from backend.app.api.endpoints import ecg_beats, feedback, heart_facts, predict, pulse, research, ai_explanation
+from backend.app.api.endpoints import feedback, heart_facts, predict, pulse, research, ai_explanation
 from backend.app.api.endpoints import accounts, oauth
 from backend.app.api.endpoints import imports, realtime, payments, maintenance
 from backend.app.api.body_limit import WorkspaceBodyLimit
@@ -134,7 +134,6 @@ async def predictions_unavailable_handler(request: Request, exc: prediction_avai
     )
 
 app.include_router(predict.router, prefix="/api/v1", tags=["predict"])
-app.include_router(ecg_beats.router, prefix="/api/v1", tags=["ecg"])
 app.include_router(heart_facts.router, prefix="/api/v1", tags=["maya"])
 app.include_router(pulse.router, prefix="/api/v1", tags=["pulse"])
 app.include_router(research.router, prefix="/api/v1", tags=["research"])

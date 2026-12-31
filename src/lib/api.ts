@@ -122,19 +122,6 @@ export async function predictBeforeScans(
   return r;
 }
 
-/** Finds the heartbeats of a 10-second, 12-lead ECG with HeartPy's code on the server; null when the leads do not agree. */
-export async function countBeats(hz: number, leads: number[][], signal?: AbortSignal): Promise<{ rate: number; at: number[] } | null> {
-  const response = await fetch(`${API_BASE_URL}/api/v1/ecg/beats`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ hz, leads }),
-    signal,
-  });
-  const body = response.ok ? ((await response.json()) as { rate?: unknown; at?: unknown }) : null;
-  if (!body || !Array.isArray(body.at) || !(body.rate === null || typeof body.rate === "number")) throw new ApiError("The beats could not be counted.", response.status);
-  return body.rate === null ? null : { rate: body.rate, at: body.at as number[] };
-}
-
 /** Works out the pulse from the forehead's colours with webcam-pulse-detector's code on the server. */
 export async function workOutPulse(times: number[], colours: number[][], signal?: AbortSignal): Promise<number> {
   const response = await fetch(`${API_BASE_URL}/api/v1/pulse`, {
