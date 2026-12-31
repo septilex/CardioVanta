@@ -1,6 +1,5 @@
 """Route-level verification of HTTP status codes across CardioVanta FastAPI endpoints."""
 import uuid
-from unittest.mock import AsyncMock
 
 import fakeredis
 import pytest
@@ -10,10 +9,6 @@ from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
-from backend.app.ai import client as ai_client
-from backend.app.ai import security as ai_security
-from backend.app.ai.schemas import ExplanationRequest
-from backend.app.auth import security as auth
 from backend.app.core.config import settings
 from backend.app.db import mongo
 from backend.app.db.orm import Role, User, Base, session
@@ -76,17 +71,11 @@ def test_status_200_201_204_success_paths_headers_and_bodies(status_client):
     assert "cv_refresh=" in out.headers.get("set-cookie", "")
 
 
-def test_status_400_bad_request_malformed_json_and_invalid_signature(status_client, monkeypatch):
+def test_status_400_bad_request_malformed_json(status_client):
     client, _ = status_client
 
     malformed = client.post("/api/v1/predict", content=b"{bad", headers={"Content-Type": "application/json"})
     assert malformed.status_code in (400, 422)
-
-    monkeypatch.setattr(settings, "PAYMENTS_ENABLED", True)
-    monkeypatch.setattr(settings, "STRIPE_SECRET_KEY", SecretStr("sk_test_synthetic_only"))
-    monkeypatch.setattr(settings, "STRIPE_WEBHOOK_SECRET", SecretStr("whsec_synthetic_only"))
-    bad_sig = client.post("/api/v1/support/webhook", content=b"{}", headers={"stripe-signature": "bad"})
-    assert bad_sig.status_code == 400 and "detail" in bad_sig.json()
 
 
 def test_status_401_403_authentication_and_authorization(status_client):
@@ -134,7 +123,7 @@ def test_status_413_422_429_limits_validation_and_rate_limit(status_client):
     assert limited and int(limited[-1].headers["retry-after"]) >= 1
 
 
-def test_status_503_unavailable_services_and_504_upstream_timeout(status_client, monkeypatch, tmp_path):
+def test_status_503_unavailable_services(status_client, monkeypatch):
     client, _ = status_client
 
     fb = client.get("/api/v1/feedback/summary")
@@ -145,20 +134,6 @@ def test_status_503_unavailable_services_and_504_upstream_timeout(status_client,
 
     monkeypatch.setattr(settings, "CRON_SECRET", None)
     assert client.get("/api/v1/maintenance/daily").status_code == 503
-
-    monkeypatch.setattr(settings, "AI_SIGNING_KEY", SecretStr("x" * 32))
-    monkeypatch.setattr(settings, "AI_USAGE_DB", str(tmp_path / "ai.db"))
-    monkeypatch.setattr(ai_client, "available", lambda: True)
-    monkeypatch.setattr(ai_client, "explain", AsyncMock(side_effect=ai_client.ExplanationError(504, "AI_TIMEOUT")))
-    ai_tok = ai_security.issue(
-        ExplanationRequest(
-            probability=0.4,
-            outcome="significant_obstructive_cad_present",
-            contributing_factors=[{"feature_name": "age", "contribution_direction": "increases"}],
-        )
-    )
-    timeout = client.post("/api/v1/ai/explanation", json={"token": ai_tok})
-    assert timeout.status_code == 504
 
 
 def test_error_responses_never_leak_secrets_or_clinical_inputs(status_client, monkeypatch):

@@ -1,5 +1,5 @@
 /**
- * Runs the ECG infarct model (public/models/ecg/1.0.0/model.onnx) in the browser.
+ * Runs the ECG infarct model (public/models/ecg/1.0.0/model.onnx) in the browser, so an ECG never leaves the computer.
  *
  * The network is small and uses six kinds of step, so its forward pass is written out here instead of downloading a
  * general ONNX runtime of several megabytes. The weights are read from the tested file itself, after its SHA-256 is

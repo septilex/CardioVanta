@@ -41,5 +41,10 @@ ECGs (remove the slow drift, 4 times more points, scale, count). 4 times instead
 within 5 beats a minute", were chosen on 240 practice ECGs from PTB-XL folds 1 to 8. It is not changed after its score is
 seen, and both scores are reported. Our own finder was scored first, so this is the second use of these recordings.
 
-**After the scores:** HeartPy did not pass (clean group: 30.8% refused, limit 10%; 99.97% within 5). It stays on the ECG page,
-as its owner's code was asked for. Our own finder was removed; its score stays in `experiments/results/heartbeat_test.json`.
+**After the scores:** HeartPy did not pass (clean group: 30.8% refused, limit 10%; 99.97% within 5). It was used on the ECG page
+from 29 to 31 December 2026.
+
+**Decision, 31 December 2026:** our own finder, which passed, is back and HeartPy's code is removed. Nothing was scored again.
+`src/lib/ecg/beats.ts` is the exact file that was scored: its SHA-256 is the `finder_sha256` in
+`experiments/results/heartbeat_test.json`. HeartPy's score stays in `experiments/results/heartpy_test.json`, and its code
+and `heartpy_run.py` are in the Git tag `coursework-final`.

@@ -51,13 +51,6 @@ export interface AnatomyStructure {
   colour?: string;
   /** Anatomy v3: the build layer (1-12) the structure belongs to, for the grouped structure list. */
   layer?: number;
-  /** Anatomy v3: one sentence from a cited reference, or null ("Description pending"). */
-  description?: string | null;
-  /** Anatomy v3: the reference the description is taken from. */
-  descriptionSource?: { title: string; url: string } | null;
-  /** Anatomy v3: "excerpt" (quoted from descriptionSource) or "cardiovanta" (CardioVanta's wording of facts checked on every page in descriptionSources). */
-  descriptionWording?: "excerpt" | "cardiovanta" | null;
-  descriptionSources?: { title: string; url: string }[] | null;
 }
 
 /**

@@ -17,11 +17,8 @@
 import { Color, Group, InstancedBufferAttribute, InstancedBufferGeometry, Float32BufferAttribute, Mesh, NormalBlending, ShaderMaterial } from "three";
 import { BEAT_GLSL, cycle, type BeatUniforms } from "./beat";
 
-/** Flow routes for the v1 realism heart (kept with the v1 asset). */
-export const FLOW_ROUTES_URL = "/models/explorer/heart-male-realism-flow.a853a071bc.json";
-/** Flow routes for the v2 heart (written by tools/heart-realism/flow.mjs, which updates this name). */
-export const FLOW_ROUTES_URL_V2 = "/models/explorer/heart-male-realism-v2-flow.0c0fa624c3.json";
-export const flowRoutesUrl = (modelUrl: string) => (modelUrl.includes("heart-anatomy-v3") ? "/models/explorer/heart-flow-v3.json" : modelUrl.includes("heart-male-realism-v2") ? FLOW_ROUTES_URL_V2 : FLOW_ROUTES_URL);
+/** Flow routes of the heart (written by tools/heart-anatomy-v3/exterior/blood_paths.py). */
+export const FLOW_ROUTES_URL = "/models/explorer/heart-flow-v3.json";
 
 export type FlowGroup = "chambers" | "coronary";
 

@@ -2,6 +2,8 @@ name: Workspace container verification
 on:
   pull_request:
     branches: [main]
+  push:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -27,6 +29,12 @@ jobs:
           python -c "from pathlib import Path; assert 'Research &amp; Evidence' in Path('research.html').read_text()"
           curl --fail http://localhost:8000/api/v1/health
           curl --fail http://localhost:3000/api/v1/auth/status
+      - name: Check every advertised page, file and answer through the website
+        env:
+          CARDIO_VANTA_AUDIT_URL: http://localhost:3000
+        run: |
+          pip install --quiet requests certifi
+          python audit_tests.py
       - name: Stop ephemeral stack
         if: always()
         run: docker compose --env-file .env.docker down --volumes

@@ -28,7 +28,7 @@ Calibrated risk models, ECG interpretation, an anatomical 3D explorer, camera-ba
 ## Contents
 
 - [Overview](#overview)
-- [Features](#features): [Case Studio](#case-studio) · [ECG reading](#ecg-reading) · [Maya](#maya-the-heart-guide) · [Heart Explorer](#3d-heart-explorer) · [Assessment](#cardiovascular-assessment) · [Your Pulse](#your-pulse) · [Knowledge Centre](#knowledge-centre) · [Research Studio](#research-studio) · [Mobile](#on-a-phone)
+- [Features](#features): [Case Studio](#case-studio) · [ECG reading](#ecg-reading) · [Maya](#maya-the-heart-guide) · [Heart Explorer](#3d-heart-explorer) · [Assessment](#cardiovascular-assessment) · [Pulse experiment](#pulse-experiment) · [Knowledge Centre](#knowledge-centre) · [Research](#research-and-evidence) · [Mobile](#on-a-phone)
 - [Models and results](#models-and-results)
 - [Datasets and knowledge sources](#datasets-and-knowledge-sources)
 - [Architecture](#architecture)
@@ -48,9 +48,9 @@ Most heart-disease models end in a single accuracy figure and a yes-or-no answer
 | **Maya** | Ask a question about the heart and receive a spoken, illustrated and sourced lesson | `/chat` |
 | **Assessment** | Enter 13 clinical measurements and inspect the estimate, its reasons and a technical audit | `/assessment` |
 | **3D Heart Explorer** | Rotate, open, cut and animate an anatomical heart | `/explorer` |
-| **Your Pulse** | Estimate a pulse from the colour of the forehead, using a camera (experimental) | `/pulse` |
+| **Pulse experiment** | Estimate a pulse from the colour of the forehead, using a camera. Never compared with a pulse meter | `/pulse` |
 | **Knowledge Centre** | Learn what each measurement means and how to read a result | `/knowledge` |
-| **Research Studio** | Review how the models were built, tested and corrected | `/research-studio` |
+| **Research & Evidence** | Review how the models were built, tested and corrected | `/research` |
 
 <img src="docs/assets/readme/home-how-it-works.webp" alt="Home page section: structured inputs, calibrated probability, transparent explanation" width="100%">
 
@@ -58,7 +58,7 @@ Most heart-disease models end in a single accuracy figure and a yes-or-no answer
 
 ### Case Studio
 
-Six fictional patients, one clear path. The first estimate uses only what is known before any scan. Adding the scans switches to the 13-input model, so a learner can see how the estimate changes. Selecting a reason turns the heart to the place where that measurement is taken.
+Six fictional patients, one clear path. The first estimate uses only what is known before any scan. Adding the scans switches to the 13-input model. The two models learned from different patients, so the page shows both results and says that the difference is not the effect of the scans alone. Selecting a reason turns the heart to the place where that measurement is taken.
 
 <table>
   <tr>
@@ -114,8 +114,8 @@ Maya is a 3D character who teaches in short, spoken steps. The heart beside her 
 **How an answer is chosen**
 
 1. **Safety first.** Fixed rules catch emergencies and personal medical questions. Maya does not diagnose and gives no doses.
-2. **Lessons.** 51 written lessons with 233 illustrated steps, each with its sources.
-3. **Linked facts.** 479 statements taken from MedlinePlus connect conditions, signs, tests and treatments.
+2. **Lessons.** 78 written lessons with 364 illustrated steps, each with its sources.
+3. **Linked facts.** 479 statements taken from MedlinePlus connect conditions, signs, tests and treatments. She answers from them only when she understands every word of the question.
 4. **The heart library.** Semantic search over 36,871 passages from 1,239 sources, including 999 open research papers.
 5. **A small local language model** can write a short answer from the passages found. The answer is checked against them and dropped if it fails. When nothing suitable is found, Maya says so.
 
@@ -128,7 +128,7 @@ Maya also controls the heart. "Show the left ventricle" works from the small win
 
 ### 3D Heart Explorer
 
-An anatomical heart with chambers, valves, coronary arteries, veins and great vessels. View it from outside, look inside a chamber, or cut it along three planes. The beat can be slowed to a quarter of its speed, with illustrative blood flow through the chambers. Each structure has a short description with its sources.
+An anatomical heart with chambers, valves, coronary arteries, veins and great vessels. View it from outside, look inside a chamber, or cut it along three planes. The beat can be slowed to a quarter of its speed, with illustrative blood flow through the chambers. Each structure has a name and a place; most have a short description with its sources.
 
 <img src="docs/assets/readme/explorer-cut.webp" alt="A four-chamber cut of the beating heart with blood flow" width="100%">
 
@@ -160,9 +160,9 @@ A guided form collects 13 measurements in four stages and returns the modelled p
 
 <img src="docs/assets/readme/assessment-audit.webp" alt="The technical audit of the logistic regression" width="100%">
 
-### Your Pulse
+### Pulse experiment
 
-Each heartbeat slightly changes the colour of the skin. This experimental page follows that change on the forehead for 20 seconds and estimates the pulse. It gives no number when the light is poor, the person moves or no clear rhythm is present. The video never leaves the browser; only average colour values are sent.
+Each heartbeat slightly changes the colour of the skin. This experiment follows that change on the forehead for 20 seconds and estimates the pulse. It gives no number when the light is poor, the person moves or no clear rhythm is present. The video never leaves the browser; only average colour values are sent.
 
 <table>
   <tr>
@@ -186,7 +186,7 @@ Short, interactive explanations of every measurement the Assessment asks for, an
   </tr>
 </table>
 
-### Research Studio
+### Research and evidence
 
 The record of how the main model was built, including ideas that were rejected and mistakes that were found and corrected.
 
@@ -217,7 +217,7 @@ The record of how the main model was built, including ideas that were rejected a
 | `cardiovanta-lr13` 1.1.1 | Probability of obstructive CAD from 13 measurements | L2 logistic regression with sigmoid calibration | Server, NumPy only |
 | `cardiovanta-before-scans` 1.0.0 | The same outcome from 9 measurements known before scans | L2 logistic regression with sigmoid calibration | Server |
 | `cardiovanta-ecg-infarct` 1.0.0 | Signs of a heart attack, by wall, in a 12-lead ECG | 1D residual network, 205,476 parameters | Browser |
-| HeartPy | Heartbeats and heart rate in an ECG | Open-source signal processing | Server |
+| Heartbeat finder | Heartbeats and heart rate in an ECG | Signal processing, our own code | Browser |
 | webcam-pulse-detector | Pulse from forehead colour | Open-source frequency analysis | Server |
 | bge-small-en-v1.5 | Semantic search of Maya's library | Text embeddings | Local |
 | Granite 4.2 3B, through Ollama | Short answers from the passages found | Language model | Local |
@@ -265,13 +265,14 @@ Precision is how often a flag is right. A lateral flag is right about one time i
 
 | Component | Test | Result |
 |---|---|---|
-| HeartPy | 200 twelve-lead ECGs (LUDB) | 191 given a heart rate; 187 within 5 beats a minute |
-| HeartPy | Clean two-lead recordings (MIT-BIH) | **Missed our target:** 30.8% refused against a limit of 10%, though 99.97% of the accepted readings were within 5 beats |
+| Heartbeat finder | 200 twelve-lead ECGs (LUDB) | 195 given a heart rate; 194 within 5 beats a minute |
+| Heartbeat finder | Clean two-lead recordings (MIT-BIH) | 4.1% refused, against a limit of 10%; all accepted readings within 5 beats. An open-source finder tried beside it refused 30.8% and was not kept |
 | Maya, commands and answers | [38 fixed questions](experiments/results/assistant_questions.json) | 36 handled as intended |
-| Maya, choice of lesson | [153 questions that have a lesson](experiments/results/lesson_questions.json) | 142 right, 6 wrong, 5 not found |
+| Maya, choice of lesson, **with the full library** (developer's computer) | [153 questions that have a lesson](experiments/results/lesson_questions.json) | 142 right, 6 wrong, 5 not found |
+| Maya, choice of lesson, **on the public site** | The same 153 questions, without the library | 97 right |
 | Pulse | 500 synthetic low-noise signals | Average error 0.7 beats a minute; **not yet tested on people** |
 
-Maya's questions were written by the project itself, so they are a check and not independent proof.
+The public site is weaker because the library's semantic search does not run there. Maya's questions were written by the project itself, so they are a check and not independent proof.
 
 ### How an estimate is explained
 
@@ -289,7 +290,7 @@ For each measurement, the site shows how far it moved the model's score away fro
 | PubMed Central | Maya's local library | 999 open research papers | Listed per paper in [papers.csv](docs/library/papers.csv) |
 | [BodyParts3D 4.0](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html) | Shape of the 3D heart | Heart and great vessels | CC BY 4.0 |
 
-**The 13 measurements:** age, sex, chest pain type, resting blood pressure, cholesterol, fasting blood sugar, resting ECG, maximum heart rate, exercise-induced angina, ST depression, ST slope, major vessels seen on fluoroscopy, and thallium stress test. Their names, codes and ranges come from a single contract in [`contracts/`](contracts/), which also generates the server's validation code.
+**The 13 measurements:** age, sex, chest pain type, resting blood pressure, cholesterol, fasting blood sugar, resting ECG, maximum heart rate, exercise-induced angina, ST depression, ST slope, major vessels seen on fluoroscopy, and thallium stress test. Their names, codes and ranges come from [one contract](cardiovanta_ml/contracts/feature_schema.v2.json); a [generator](contracts/codegen/generate.py) writes the validation code for the server and the site from it.
 
 ## Architecture
 
@@ -298,14 +299,13 @@ flowchart LR
     subgraph Browser
         UI[Next.js pages]
         HEART[3D heart<br/>three.js]
-        ECG[ECG model]
+        ECG[ECG model<br/>and heartbeat finder]
+        FACTS[Maya's rules, lessons<br/>and linked facts]
         CAM[Camera colour reader]
     end
     subgraph Server[FastAPI]
         PRED[CAD prediction<br/>and explanation]
-        BEATS[Heartbeats<br/>HeartPy]
         PULSE[Pulse<br/>webcam-pulse-detector]
-        FACTS[Maya's linked facts]
     end
     subgraph Local[Developer's computer only]
         LIB[Library search]
@@ -316,7 +316,6 @@ flowchart LR
     UI --> HEART
     UI --> ECG
     UI --> PRED
-    ECG --> BEATS
     CAM --> PULSE
     UI --> FACTS
     UI -.-> LIB
@@ -327,7 +326,7 @@ flowchart LR
 - **Verified models.** Model files are plain JSON with SHA-256 checksums. If one does not match, the server refuses to start.
 - **A light server.** The served CAD model needs only NumPy, not the training libraries.
 - **No database needed.** Prediction, the 3D heart, the ECG model and Maya's lessons work without one.
-- **Optional services are off by default:** accounts, stored research evaluations, feedback, live updates, support payments and an OpenAI-written explanation in the Assessment.
+- **A frozen research platform:** accounts, stored evaluations, CSV imports and feedback are finished coursework. They run with Docker Compose and are switched off on the public site.
 
 | Layer | Technology |
 |---|---|
@@ -336,7 +335,7 @@ flowchart LR
 | Server | Python 3.12, FastAPI, Pydantic |
 | Machine learning | scikit-learn and PyTorch for training; NumPy and an in-browser ONNX model for serving |
 | Maya, local | SQLite, ONNX Runtime, Ollama |
-| Optional data services | PostgreSQL, MongoDB, Redis |
+| Research platform (frozen) | PostgreSQL, MongoDB, Redis |
 | Delivery | GitHub Actions, Vercel, Docker Compose |
 
 <details>
@@ -345,8 +344,7 @@ flowchart LR
 | Method and route | Purpose |
 |---|---|
 | `POST /api/v1/predict` | CAD probability and explanation |
-| `POST /api/v1/ecg/beats` | Heartbeats and heart rate in an ECG |
-| `POST /api/v1/heart-facts` | Linked facts for a question to Maya |
+| `POST /api/v1/predict/before-scans` | CAD probability from the nine measurements known before scans |
 | `POST /api/v1/pulse` | Pulse from forehead colour values |
 
 Full reference: [docs/api.md](docs/api.md)
@@ -361,7 +359,7 @@ backend/          FastAPI application and its tests
 api/              Vercel entry point for the server
 cardiovanta_ml/   Python package: model registry, prediction and explanation
 artifacts/        Registered model versions with checksums
-contracts/        The input and outcome contract, and its code generator
+contracts/        Code generator for the input and outcome contract
 public/           3D heart, ECG model, sample ECGs and recorded speech
 experiments/      Studies and their results
 reports/          Written research reports
@@ -408,19 +406,19 @@ npx tsc --noEmit
 .venv\Scripts\python -m pytest backend/tests
 ```
 
-More than 1,700 automated tests cover the interface and the server. Every push to `main` also checks types, model checksums, generated code, a production build and known security issues in dependencies. The site is deployed only when every check passes.
+More than 1,600 automated tests cover the interface and the server. Every push to `main` also checks types, model checksums, generated code, a production build and known security issues in dependencies, and walks through the main pages in a real browser ([browser-journeys.mjs](scripts/browser-journeys.mjs)). A new version first runs at its own address; it gets the public address only after it passes the [release check](docs/deployment.md).
 
 Research data is protected separately: CI blocks any attempt to read the patients that were set aside.
 
 ## Privacy and safety
 
-- **Assessment:** values and results are not stored, and the server's logs contain neither.
-- **ECG:** the infarct model runs in the browser. The sample ECG is sent to the server only to count its heartbeats.
+- **Assessment:** values go to the prediction service. They are not stored, and the server's logs contain neither values nor results.
+- **ECG:** the infarct model and the heartbeat count run in the browser. Nothing is sent.
 - **Camera:** video is processed in memory and never uploaded. Only average forehead colours are sent, and they are not saved.
-- **Maya:** she cannot see Assessment answers. A question that no lesson or safety rule answers is sent to the server to find facts, and it is not saved.
-- **Emergencies:** urgent symptoms receive a fixed message to call the local emergency number.
+- **Maya:** she cannot see Assessment answers. On the public site your question stays in your browser and is not saved.
+- **Emergencies:** fixed rules look for urgent symptoms and answer with a message to call the local emergency number. They cannot know every wording, so the page also always says so.
 
-Details: [Privacy](docs/privacy.md) · [AI safety](docs/ai-safety.md)
+Details: [Privacy](docs/privacy.md)
 
 ## Limitations
 
@@ -443,10 +441,10 @@ Full list: [docs/limitations.md](docs/limitations.md)
 
 **Open-source projects whose code runs in CardioVanta**
 
-- [webcam-pulse-detector](https://github.com/thearn/webcam-pulse-detector) by thearn (Apache 2.0): pulse estimation
-- [HeartPy](https://github.com/paulvangentcom/heartrate_analysis_python) by Paul van Gent (MIT): heartbeat detection
-- [QASystemOnMedicalKG](https://github.com/liuhuanyong/QASystemOnMedicalKG) by Liu Huanyong: understanding questions to Maya. None of its medical data is used
+- [webcam-pulse-detector](https://github.com/thearn/webcam-pulse-detector) by thearn (Apache 2.0): pulse estimation, changed
+
+**Projects that gave ideas, not code:** [HeartPy](https://github.com/paulvangentcom/heartrate_analysis_python) by Paul van Gent and [QASystemOnMedicalKG](https://github.com/liuhuanyong/QASystemOnMedicalKG) by Liu Huanyong
 
 What was used and changed: [docs/licenses/heart-repos.md](docs/licenses/heart-repos.md)
 
-**CardioVanta's own code** has no open-source licence yet, so no permission to reuse it is granted.
+**CardioVanta's own code and texts:** all rights reserved. You may read the code; to reuse it, ask first. See [LICENSE.md](LICENSE.md). Third-party material keeps its own licence.

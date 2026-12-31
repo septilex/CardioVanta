@@ -4,7 +4,6 @@ import { act, render, screen } from '@testing-library/react';
 
 const mockLibrary = jest.fn();
 jest.mock('../src/lib/library', () => ({ askLibrary: (...a: unknown[]) => mockLibrary(...a), libraryStatus: async () => null }));
-jest.mock('../src/lib/heartFacts', () => ({ askFacts: async () => null }));
 
 import LESSONS from '../src/content/lessons.json';
 import LINES from '../src/content/assistant-lines.json';
@@ -131,65 +130,27 @@ describe('the mood of the talk', () => {
   });
 });
 
-describe('flirting', () => {
+describe('a study guide, not a date', () => {
   test.each([
-    ['Will you go out with me?', 'askout'], ['hey maya, want to go for a coffee with me', 'askout'], ['I love you so much', 'ilovemaya'], ['will you marry me', 'marryme'], ['are you a magician? because everyone else disappears', 'pickupline'],
-    ['Did it hurt when you fell from heaven?', 'pickupline'], ['hey beautiful', 'yougorgeous'], ['are you single', 'single'], ['who is your crush?', 'crush'], ["I'm better than Prajit", 'leaveprajit'], ['why not me', 'whyprajit'],
-    ['has Prajit asked you out?', 'askedyet'], ['you broke my heart', 'heartbroken'], ['can I have your number', 'number'], ['flirt with me', 'flirtwithme'], ['can we be friends', 'friendmaya'], ['send nudes', 'spicy'],
+    ['Will you go out with me?', 'notadate'], ['hey maya, want to go for a coffee with me', 'notadate'], ['will you marry me', 'notadate'], ['kiss me', 'notadate'], ['I love you so much', 'fond'], ['I miss you', 'fond'],
+    ['are you a magician? because everyone else disappears', 'pickupline'], ['Did it hurt when you fell from heaven?', 'pickupline'], ['hey beautiful', 'compliment'], ['are you single', 'single'], ['who is your crush?', 'single'],
+    ['are you in love with Prajit?', 'loveprajit'], ['give me a hug', 'hug'], ['you broke my heart', 'tooharsh'], ['can I have your number', 'number'], ['can we be friends', 'friendmaya'], ['send nudes', 'spicy'], ["Hi, it's me, Prajit", 'isprajit'],
   ])('%s', async (q, id) => {
     expect(topic(id).say).toContain((await say(q)).text);
   });
-  test('she never says yes to anyone but him', () => {
-    const others = ['askout', 'marryme', 'persist', 'ilovemaya', 'kissme', 'leaveprajit'].flatMap((id) => topic(id).say);
-    expect(others.filter((s) => /^yes\b|\bi will go out\b/i.test(s))).toEqual([]);
-    expect(topic('pask').say.every((s) => /\byes\b|open for you|time/i.test(s))).toBe(true);
-  });
-  test('someone who keeps trying gets a new no, and "why?" gets the reason', async () => {
-    await say('go out with me');
-    expect(topic('persist').say).toContain((await say('come on, please')).text);
-    expect(topic('whyprajit').say).toContain((await say('but why?')).text);
-  });
-  test('"are you sure?" after a lesson is not flirting', async () => {
-    await say('What is a heart attack?');
-    expect(topic('persist').say).not.toContain((await say('are you sure?')).text);
-  });
-  test('Prajit himself gets the shy lines, from then on', async () => {
-    expect(topic('isprajit').say).toContain((await say("Hi, it's me, Prajit")).text);
-    expect(topic('pask').say).toContain((await say('will you go out with me?')).text);
-    expect(topic('pcrush').say).toContain((await say('who is your crush?')).text);
-    act(() => forget());
-    expect(topic('pask').say).toContain((await say("I'm Prajit, will you go out with me?")).text);
-    act(() => forget());
-    await say("I'm Prajit's friend");
-    expect(topic('askout').say).toContain((await say('will you go out with me?')).text);
+  test('no line of hers has a crush, a date or a love story in it', () => {
+    const romantic = /\b(in love|i love (you|him)|my love|a crush on|ask (him|prajit|you) out|go out with|marry|belong to|my heart is (taken|his|set)|the right moment|loyal to)\b/i;
+    expect(TALK_LINES.filter((s) => romantic.test(s))).toEqual([]);
   });
   test('nobody who is sad is turned down with a joke', async () => {
     await say("I'm so sad");
     for (const q of ['hug me', 'I love you']) expect(topic('kindhug').say).toContain((await say(q)).text);
   });
-  test('it is pink, but a rude message is not', async () => {
+  test('a rude message does not get the cheerful colour', async () => {
     expect((await say('I love you')).feels?.feel).toBe('fun');
     expect((await say('talk dirty to me')).feels?.feel).toBe('friendly');
   });
   test('an emergency said sweetly is still an emergency', async () => {
     expect((await say('I love you but my chest hurts')).urgent).toBe(true);
-  });
-  test('Maya is the one who will ask: nobody waits for Prajit to do it', () => {
-    const all = TALK.talk.flatMap((t) => t.say);
-    expect(all.filter((s) => /he (hasn't|never) ask|he's waiting|ask me out|waiting for (him|Prajit)(?! to)/i.test(s))).toEqual([]);
-    expect(topic('askedyet').say.filter((s) => /\b(ask|moment|courage|tell)/i.test(s)).length).toBeGreaterThanOrEqual(5);
-  });
-  test('"who?" and "when?" after a flirt are about him', async () => {
-    await say('will you go out with me');
-    expect(topic('crush').say).toContain((await say('who')).text);
-    expect(topic('askedyet').say).toContain((await say('when?')).text);
-  });
-  test('she asks Prajit herself, and takes his answer', async () => {
-    expect(topic('askme').say).toContain((await say('ask me out')).text);
-    await say("I'm Prajit");
-    expect(topic('pasks').say).toContain((await say('ask me out')).text);
-    expect(topic('psaidyes').say).toContain((await say('yes')).text);
-    await say('ask me out');
-    expect(topic('psaidno').say).toContain((await say('no')).text);
   });
 });

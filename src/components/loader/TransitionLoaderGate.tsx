@@ -9,7 +9,6 @@ export const LOADER_ROUTES: Record<string, string> = {
   "/": "Overview",
   "/assessment": "Cardiovascular Assessment",
   "/about": "How the Estimate Works",
-  "/research-studio": "Research Studio",
   "/research": "Research & Evidence",
 };
 
@@ -47,7 +46,7 @@ const prefersReducedMotion = () =>
 
 /**
  * Plays the CardioVanta loader whenever the user moves to another section (Overview, Cardiovascular Assessment,
- * How the Estimate Works, Research Studio or Research & Evidence), however they get there:
+ * How the Estimate Works or Research & Evidence), however they get there:
  * a link anywhere in the app (sidebar, mobile bar, landing header and footer, in-page links), the
  * browser's back and forward buttons, or opening the URL directly.
  *

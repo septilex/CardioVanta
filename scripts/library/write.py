@@ -15,7 +15,7 @@ from pathlib import Path
 MODEL = "granite4.2:3b"
 OLLAMA = "http://127.0.0.1:11434/api/"
 UNKNOWN = "I don't have a source for that."
-RULES = f"""You are the CardioVanta heart assistant. You explain the heart to people who are not doctors.
+RULES = f"""You are the CardioVanta heart assistant. You explain the heart, and the basics of how the body works, to people who are not doctors.
 Use only the passages you are given. Do not add any fact, number or advice that is not in them.
 Explain in 3 or 4 steps of simple English, from the direct answer to what it means. Do not mention the passages.
 Write each step on its own line: a title of 2 to 4 words, a colon, then 1 or 2 short sentences. Never repeat a step.
@@ -36,6 +36,7 @@ Keep it one short question, under 12 words. Reply with the question only. Do not
 FOLLOW_UP = re.compile(r"\b(it|its|that|this|they|them|their|those|these|one)\b|^(and|but|so|also|then|why|how|how so|how come|really|go on|more|else|what else|anything else|what about|how about|explain|tell me more|continue)\b", re.I)
 OPTIONS = {"temperature": 0, "seed": 1, "num_ctx": 4096, "num_predict": 300}
 KEEP = "30m"
+DOSE = re.compile(r"\b\d+(?:[.,]\d+)? ?(?:mg|mcg|ml|milligrams?|micrograms?|millilit(?:er|re)s?)\b(?! ?(?:/|per (?:deci)?lit))", re.I)  # of a medicine; "130 mg/dL" is a measurement
 MORE = re.compile(r"\b(more|go on|continue|anything else|what else)\b", re.I)
 WAIT, AGAIN_WAIT, LOAD_WAIT = 18, 8, 180
 NEW_WORDS = 0.25  # the largest share of an answer's words that may be missing from the passages and the question
@@ -57,6 +58,8 @@ def check(answer, question, passages):
         return "empty"
     if NO_SOURCE.search(answer):
         return "answers and says it has no source"
+    if DOSE.search(answer) and not re.search(r"\b(salt|sodium|cholesterol|caffeine)\b", answer, re.I):
+        return "a dose"
     held = " ".join(passages)
     if numbers(answer) - numbers(held):
         return "a number that is not in the passages"
@@ -122,6 +125,12 @@ def unsaid(passage, answer):
 def follows(question):
     """Whether it may lean on the question before it: 'why?', 'is it dangerous?', 'tell me more'."""
     return bool(FOLLOW_UP.search(question.strip())) and len(words(question)) <= 4
+
+
+def about(question, page):
+    """The best page is a health page on just what was asked ("Why do we get hiccups?" and "Hiccups"): its own words are shown when the model, which is easily unsure, writes nothing."""
+    title = set(words(page["title"]))
+    return page["level"] == 1 and page["match"] >= 0.79 and page["link"].startswith("https://") and bool(title) and title <= set(words(question)) and len(words(question)) <= len(title) + 2
 
 
 def used(answer, passages):
@@ -199,7 +208,7 @@ class Writer:
                 self.ready = wait == AGAIN_WAIT  # a slow second try does not mean the model is gone
                 break
             if NO_SOURCE.search(text) and len(words(text)) <= 3:
-                return {"unknown": True}
+                return None if about(question, found[0]) else {"unknown": True}
             told = steps(text)
             good = spread(kept(told, question, passages))
             if len(good) > len(best):

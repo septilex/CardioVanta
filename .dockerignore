@@ -14,6 +14,7 @@ node_modules
 .vercel
 data
 experiments
+!experiments/results/ecg_infarct_test.json
 reports
 docs
 artifacts/ai-*
@@ -22,6 +23,8 @@ artifacts/*.patch
 venv
 tests/
 backend/tests/
+__tests__/
+testing/
 *.sqlite
 *.sqlite3
 *.db

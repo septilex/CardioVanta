@@ -34,6 +34,7 @@ LONGEST_SAID, LARGEST_HEARD = 700, 2_000_000
 
 
 class Handler(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"  # with 1.0, Windows cut off about 1 answer in 40 while closing the connection
     library, writer, teacher, talker = None, None, None, None
     voice, ears = None, None
     talking, hearing = threading.Lock(), threading.Lock()
@@ -42,6 +43,8 @@ class Handler(BaseHTTPRequestHandler):
     def reply(self, status, body):
         data = json.dumps(body, ensure_ascii=False).encode()
         self.send_response(status)
+        if status >= 400:  # what was sent may be unread, so the connection can't be used again
+            self.send_header("Connection", "close")
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "no-store")

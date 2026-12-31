@@ -2,10 +2,9 @@
  * The left ventricle's section plane (Phase B5): where it can go and what to call where it is.
  *
  * The plane is always perpendicular to the ventricle's long axis and is placed by its distance from the apex. The axis
- * and its end points are measured from the served donor mesh by scripts/explorer/lv_section_axis.py, using the clinical
+ * and its end points were measured on the first donor heart (HRA; model, script and test are in the Git tag coursework-final), using the clinical
  * convention: from the apex to the centre of the basal opening (the rim where the cavity's inner surface meets the outer
- * surface). The script also checks that the mesh is one closed, consistently wound surface without self-intersections,
- * which a capped cross-section depends on. __tests__/heartLvSection.test.ts re-checks these numbers against the GLB.
+ * surface). They are the engine's default; the heart in use brings its own axis in its manifest (types.ts, section).
  *
  * Model frame: metres, +X toward the body's left, +Y superior, +Z anterior (as in the GLB; there are no node
  * transforms). No three.js here, so the React layer can use it too.

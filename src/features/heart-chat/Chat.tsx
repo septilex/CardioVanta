@@ -10,6 +10,9 @@ const IDEAS = {
   other: ["How does the heart work?", "What is a heart attack?", "What does an ECG show?"],
 };
 
+/** Always under the question box, whatever is asked. */
+export const NOTICE = "In an emergency, call your local emergency number. Maya can't help with one.";
+
 export type DrawLink = (href: string, label: string) => ReactNode;
 
 export const URGENT = /\b(chest (pain|discomfort)|heart attack|cardiac arrest|stroke)\b/i;
@@ -81,7 +84,7 @@ function Answer({ message: m, link }: { message: Message; link: DrawLink }) {
       ) : (
         <p>{all ? m.text : short}</p>
       )}
-      {!m.urgent && (/\b911\b/.test(m.text) || ((m.written || m.lesson || m.facts) && URGENT.test(`${m.asked ?? ""} ${m.text}`))) && (
+      {!m.urgent && (m.alert || /\b911\b/.test(m.text) || ((m.written || m.lesson || m.facts) && URGENT.test(`${m.asked ?? ""} ${m.text}`))) && (
         <p className="hc-now">If this is happening now, don&apos;t wait for me. Call your local emergency number (911 in the US).</p>
       )}
       {cut && (
@@ -164,6 +167,7 @@ export function Chat({ onCase = false, link, next }: { onCase?: boolean; link: D
           <SendHorizontal aria-hidden="true" size={18} />
         </button>
       </form>
+      <p className="hc-notice">{NOTICE}</p>
     </section>
   );
 }

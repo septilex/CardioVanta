@@ -41,9 +41,6 @@ export function topicOf(message: string): Topic | null {
   return null;
 }
 
-/** The topic a written line belongs to. */
-export const topicSaid = (line: string) => TOPICS.find((t) => t.say.includes(line))?.id;
-
 const turn = new Map<string, number>();
 /** One of the topic's lines: never the same one twice in a row. */
 export function lineOf(id: string) {

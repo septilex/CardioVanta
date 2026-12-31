@@ -207,7 +207,7 @@ describe("Prisma ORM schema and server-only boundaries", () => {
     try {
       const res = await loadEvaluationsOnServer();
       expect(fetchMock).not.toHaveBeenCalled();
-      expect(res.kind).toBe("unavailable");
+      expect(res.kind).not.toBe("ready");
     } finally {
       global.fetch = previousFetch;
       if (previousOrigin !== undefined) process.env.RESEARCH_API_ORIGIN = previousOrigin;

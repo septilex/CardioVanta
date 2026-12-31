@@ -76,7 +76,8 @@ def test_schema_declares_the_relationships():
     schema = (SQL_DIR / "001_research_schema.sql").read_text(encoding="utf-8")
     assert "REFERENCES model_versions (id)" in schema and "REFERENCES cohorts (id)" in schema
     assert "REFERENCES evaluations (id) ON DELETE CASCADE" in schema
-    assert [p.name for p in migration_files()] == ["001_research_schema.sql", "002_research_seed.sql", "003_accounts_operations.sql"]
+    assert [p.name for p in migration_files()] == ["001_research_schema.sql", "002_research_seed.sql", "003_accounts_operations.sql",
+                                                    "004_set_aside_rows.sql"]
 
 
 def test_no_patient_data_columns():
@@ -126,8 +127,9 @@ def test_inner_join_returns_each_metric_with_its_version_and_cohort(db_settings)
     assert pick[("1.1.0", "cleveland_dev", "calibration_slope")]["value"] == pytest.approx(1.003)
     assert pick[("1.0.0", "cleveland_dev", "calibration_slope")]["value"] == pytest.approx(1.267)
     locked = pick[("1.0.0", "cleveland_locked", "accuracy")]
-    assert locked["value"] == pytest.approx(0.852459) and locked["n_patients"] == 61
-    assert locked["source"] == "reports/phase2c_final_evaluation.json"
+    # These rows were scored in several experiments: the record must not call them a test that ran once.
+    assert locked["value"] == pytest.approx(0.868852) and locked["n_patients"] == 61
+    assert locked["method"] == "set-aside rows, scored several times" and "sensitivity" not in {r["metric"] for r in rows}
 
 
 @needs_db

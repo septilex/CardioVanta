@@ -212,10 +212,10 @@ export default function AboutPage() {
           </div>
           <div className="doc-callout is-info reveal">
             <p>
-              <strong>Thank you.</strong> CardioVanta runs code from three projects, used with their owners&rsquo; permission:{" "}
-              <a href="https://github.com/liuhuanyong/QASystemOnMedicalKG">QASystemOnMedicalKG</a> by Liu Huanyong (understands questions to Maya),{" "}
-              <a href="https://github.com/paulvangentcom/heartrate_analysis_python">HeartPy</a> by Paul van Gent (finds the heartbeats of an ECG, MIT) and{" "}
-              <a href="https://github.com/thearn/webcam-pulse-detector">webcam-pulse-detector</a> by thearn (works out a pulse from a camera, Apache 2.0).
+              <strong>Thank you.</strong> The camera pulse experiment runs code from{" "}
+              <a href="https://github.com/thearn/webcam-pulse-detector">webcam-pulse-detector</a> by thearn (Apache 2.0). Two more open projects gave ideas, but no code:{" "}
+              <a href="https://github.com/paulvangentcom/heartrate_analysis_python">HeartPy</a> by Paul van Gent (finding heartbeats) and{" "}
+              <a href="https://github.com/liuhuanyong/QASystemOnMedicalKG">QASystemOnMedicalKG</a> by Liu Huanyong (linking facts).
             </p>
           </div>
         </section>

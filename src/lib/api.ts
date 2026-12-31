@@ -96,10 +96,7 @@ async function postPrediction(path: string, data: unknown, signal?: AbortSignal)
 export async function predict(data: PredictRequest, signal?: AbortSignal): Promise<PredictResponse> {
   const { body, response } = await postPrediction("/api/v1/predict", data, signal);
   if (!isPredictResponse(body)) throw predictionError(makeError("malformed", { status: response.status }));
-  const result = body as PredictResponse;
-  const token = response.headers.get("X-Explanation-Token");
-  if (token) result.explanation_token = token;
-  return result;
+  return body as PredictResponse;
 }
 
 export interface BeforeScansResponse {
@@ -120,19 +117,6 @@ export async function predictBeforeScans(
     throw predictionError(makeError("malformed", { status: response.status }));
   }
   return r;
-}
-
-/** Finds the heartbeats of a 10-second, 12-lead ECG with HeartPy's code on the server; null when the leads do not agree. */
-export async function countBeats(hz: number, leads: number[][], signal?: AbortSignal): Promise<{ rate: number; at: number[] } | null> {
-  const response = await fetch(`${API_BASE_URL}/api/v1/ecg/beats`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ hz, leads }),
-    signal,
-  });
-  const body = response.ok ? ((await response.json()) as { rate?: unknown; at?: unknown }) : null;
-  if (!body || !Array.isArray(body.at) || !(body.rate === null || typeof body.rate === "number")) throw new ApiError("The beats could not be counted.", response.status);
-  return body.rate === null ? null : { rate: body.rate, at: body.at as number[] };
 }
 
 /** Works out the pulse from the forehead's colours with webcam-pulse-detector's code on the server. */
@@ -168,24 +152,6 @@ export interface ResearchEvaluations {
   evaluations: ResearchEvaluationRow[];
   version_coverage: { version: string; serialization: string; calibration: string; evaluation_count: number; cohorts: string[] }[];
   unevaluated_cohorts: { code: string; name: string; country: string; n_patients: number; role: string }[];
-}
-
-/** GET /api/v1/research/evaluations. Rejects with ApiError (status 503 + code) when the database is unavailable. */
-export async function fetchResearchEvaluations(signal?: AbortSignal): Promise<ResearchEvaluations> {
-  const response = await fetch(`${API_BASE_URL}/api/v1/research/evaluations`, { signal });
-  if (!response.ok) {
-    let message = "Research data could not be loaded.";
-    let code: string | undefined;
-    try {
-      const body = await response.json();
-      message = typeof body.detail === "string" ? body.detail : message;
-      code = typeof body.code === "string" ? body.code : undefined;
-    } catch {
-      // keep the generic message
-    }
-    throw new ApiError(message, response.status, code);
-  }
-  return response.json();
 }
 
 /* ─── Anonymous explanation feedback (MongoDB CRUD; no personal or clinical data) ─── */

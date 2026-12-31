@@ -21,7 +21,6 @@ import { predict, warmUpPredictionService } from "../../lib/api";
 import { normalizeError, type ApiErrorKind } from "../../lib/apiErrors";
 import type { PredictRequest, PredictResponse } from "../../types";
 import { CATEGORICAL_LABELS, CATEGORICAL_OPTIONS, DEVELOPMENT_RANGES, FEATURE_ORDER, type CategoricalFeatureId } from "../../types/generated-features";
-import AIExplanation from "./AIExplanation";
 import ExplanationFeedback from "./ExplanationFeedback";
 import PredictionsUnavailable from "./PredictionsUnavailable";
 import { PREDICTION_AVAILABILITY } from "../../lib/predictionAvailability";
@@ -31,7 +30,7 @@ import { AppShell } from "../../components/shell/AppNav";
 import { panelSwap } from "../../lib/motion";
 import { describeEstimate } from "../../lib/clinicalFormat";
 import { withTimeout } from "../../lib/async";
-import { AGE_INPUT_LIMITS, firstInvalid, validateFields, type AssessmentField, type FieldErrors } from "../../lib/assessmentValidation";
+import { firstInvalid, validateFields, type AssessmentField, type FieldErrors } from "../../lib/assessmentValidation";
 import { DiscoverScreen } from "./studio/DiscoverScreen";
 import { ReviewScreen } from "./studio/ReviewScreen";
 import { ClinicalChoiceGroup, type ChoiceOption } from "./studio/components/ClinicalChoiceCard";
@@ -287,9 +286,6 @@ function ResultsPanel({ record, current, tab, onTabChange, onEdit, onNew, onAnal
       </div>
       <div className="st-results-extras">
         {result.metadata?.package_version && <ExplanationFeedback section={tab} modelVersion={result.metadata.package_version} />}
-        <div className="st-ai">
-          <AIExplanation result={result} />
-        </div>
       </div>
     </m.section>
   );
@@ -999,7 +995,6 @@ function AssessmentForm() {
       id={id}
       value={formData[id]}
       unit={unitOf(id)}
-      min={id === "oldpeak" ? undefined : AGE_INPUT_LIMITS.min}
       onValue={(value) => setValue(id, value)}
       ariaProps={controlProps(id)}
     />

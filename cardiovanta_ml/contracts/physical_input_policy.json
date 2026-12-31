@@ -1,10 +1,11 @@
 {
-  "purpose": "Application input validity, separate from the frozen model development ranges. These are measurement semantics, not diagnostic cutoffs.",
+  "purpose": "Which numbers can be a measurement of a living person at all. Values outside are refused. A value inside that is far from the patients the model learned from is only unusual: it is accepted, and the development-range warning says so. These are not diagnostic cutoffs, and they do not change the model or its evaluation.",
+  "reviewed": "2026-12-31. Broad limits chosen by the project from the sources named here; no clinician has reviewed them.",
   "continuous": {
-    "age": {"min_exclusive": 0, "integer": false, "basis": "Age in years must be positive. The source recorded whole years, but synthetic perturbations and real ages can be fractional; no upper eligibility limit is asserted."},
-    "trestbps": {"min_exclusive": 0, "integer": false, "basis": "Resting systolic blood pressure in mm Hg is a positive measurement; this is not a hypertension threshold."},
-    "chol": {"min_exclusive": 0, "integer": false, "basis": "Serum cholesterol concentration in mg/dl must be positive; this is not a treatment threshold."},
-    "thalach": {"min_exclusive": 0, "integer": false, "basis": "Measured heart rate in beats per minute must be positive; this is not a clinical eligibility cutoff."},
-    "oldpeak": {"min_exclusive": null, "integer": false, "basis": "No physical bound asserted: ST change may be negative; finite numeric values remain required."}
+    "age": {"min_exclusive": 0, "max": 125, "integer": false, "unit": "years", "basis": "Above the longest verified human life, 122 years (Jeanne Calment, 1875-1997). Real ages can be fractional."},
+    "trestbps": {"min_exclusive": 20, "max": 350, "integer": false, "unit": "mm Hg", "basis": "Wider than what a bedside monitor can measure in an adult (30-270 mm Hg systolic, Philips SureSigns specification). Higher pressures were only recorded inside an artery during maximal leg presses, not at rest (MacDougall and others, 1985, PMID 3980383). Not a hypertension threshold."},
+    "chol": {"min_exclusive": 10, "max": 2000, "integer": false, "unit": "mg/dl", "basis": "Total cholesterol is typically below 45 mg/dl in abetalipoproteinaemia (Merck Manual) and 650-1000 mg/dl in untreated homozygous familial hypercholesterolaemia (NCBI Bookshelf NBK343488); up to 1500 mg/dl is listed for hepatic lipase deficiency (MSD Manual). A number up to 10 is almost always mmol/L entered as mg/dl. Not a treatment threshold."},
+    "thalach": {"min_exclusive": 20, "max": 300, "integer": false, "unit": "beats per minute", "basis": "The AV node limits conduction to about 300 beats per minute (Chhabra and others, 2012, PMC3273956). Faster rates are single case reports of an arrhythmia, not a rate reached in an exercise test. Not a clinical eligibility cutoff."},
+    "oldpeak": {"min_exclusive": -20, "max": 20, "integer": false, "unit": "mm", "basis": "ST change can be negative. 20 mm on a standard ECG is 2 mV, about the height of a whole large QRS complex, so a larger ST change is a typing mistake. The project's own broad limit."}
   }
 }

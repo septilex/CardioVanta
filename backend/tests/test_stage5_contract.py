@@ -105,9 +105,9 @@ def test_golden_input_deterministic_inference():
         assert len(contributions) == 13
 
 def test_contract_out_of_range_warning():
-    # Golden input but age is 150
+    # Golden input but age is 110: rare, not impossible
     bad_input = {
-        "age": 150.0,
+        "age": 110.0,
         "sex": 1,
         "cp": 0,
         "trestbps": 120.0,

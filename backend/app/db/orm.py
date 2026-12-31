@@ -78,24 +78,6 @@ class OAuthFlow(Base):
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
-class SupportPayment(Base):
-    __tablename__ = "support_payments"
-    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
-    request_key: Mapped[str] = mapped_column(String(64), unique=True)
-    amount: Mapped[int] = mapped_column(Integer)
-    checkout_id: Mapped[str | None] = mapped_column(String(255), unique=True)
-    status: Mapped[str] = mapped_column(String(20), default="pending")
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
-
-
-class PaymentEvent(Base):
-    __tablename__ = "payment_events"
-    event_id: Mapped[str] = mapped_column(String(255), primary_key=True)
-    payment_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("support_payments.id"))
-    event_type: Mapped[str] = mapped_column(String(80))
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
-
-
 class MaintenanceRun(Base):
     __tablename__ = "maintenance_runs"
     run_date: Mapped[date] = mapped_column(Date, primary_key=True)

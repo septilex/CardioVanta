@@ -11,6 +11,8 @@ import { loadEvaluationsWithPrisma } from "./prismaResearch";
 
 export type ServerEvaluations =
   | { kind: "ready"; data: ResearchEvaluations }
+  /** No research server and no database: the public site. The page does not exist there. */
+  | { kind: "unconfigured" }
   | { kind: "unavailable"; message: string };
 
 const TIMEOUT_MS = 5000;
@@ -44,8 +46,5 @@ export async function loadEvaluationsOnServer(): Promise<ServerEvaluations> {
   }
 
   const prismaResult = await loadEvaluationsWithPrisma();
-  if (prismaResult.kind === "ready" || prismaResult.kind === "unavailable") {
-    return prismaResult;
-  }
-  return { kind: "unavailable", message: "Server rendering of research data is not configured in this environment." };
+  return prismaResult;
 }

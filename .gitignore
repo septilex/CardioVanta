@@ -63,3 +63,6 @@ assets-source/
 
 # Camera pulse test: readings of volunteers. Private, never committed.
 /data/pulse-test/
+
+# Clones of other people's projects, for reading only. Never committed.
+/third_party/

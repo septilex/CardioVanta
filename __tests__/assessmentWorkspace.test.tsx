@@ -174,7 +174,7 @@ describe('Review', () => {
     const vitals = screen.getByRole('heading', { level: 3, name: /Vitals & Laboratory/ }).closest('section')!;
     expect(vitals).toHaveAttribute('data-incomplete');
     expect(vitals).toHaveTextContent('1 to fix');
-    expect(within(vitals).getByText(/greater than 0/)).toBeInTheDocument();
+    expect(within(vitals).getByText(/greater than 10 mg/)).toBeInTheDocument();
     await act(async () => {
       fireEvent.submit(container.querySelector('form') as HTMLFormElement);
     });

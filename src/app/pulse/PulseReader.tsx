@@ -76,7 +76,7 @@ export function PulseReader() {
     <section className="pl" aria-label="Your pulse" data-step={now.step}>
       <header className="pl-head">
         <h1>Your Pulse</h1>
-        <p>Your camera looks for your heartbeat in the colour of your skin.</p>
+        <p>An experiment: your camera looks for your heartbeat in the colour of your skin.</p>
       </header>
 
       <div className="pl-lens" style={(now.step === "done" ? { "--beat": `${60 / now.bpm}s` } : undefined) as CSSProperties | undefined}>

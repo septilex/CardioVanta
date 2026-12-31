@@ -48,8 +48,8 @@ export const NAV_SECTIONS: NavSection[] = [
   },
   {
     id: "pulse",
-    label: "Your Pulse",
-    name: "Your Pulse",
+    label: "Your Pulse (experiment)",
+    name: "Pulse Experiment",
     items: [{ label: "Read Your Pulse", href: "/pulse" }],
   },
   {
@@ -60,14 +60,12 @@ export const NAV_SECTIONS: NavSection[] = [
   },
   {
     id: "research",
-    label: "Research Studio",
-    name: "Research Studio",
+    label: "Research & Evidence",
+    name: "Research & Evidence",
     items: [
-      { label: "Research Overview", href: "/research-studio" },
       { label: "Research & Evidence", href: "/research" },
-      { label: "Model Evaluations", href: "/research/evaluations", nested: true },
     ],
-    alsoMatches: ["/research/", "/support"],
+    alsoMatches: ["/research/"],
   },
 ];
 

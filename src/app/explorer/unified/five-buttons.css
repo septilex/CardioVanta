@@ -2,19 +2,24 @@
    only its own controls. The viewport's own parts (.ux-viewport, .ux-tag …) come from unified.css. */
 .cv-app:has(.fx) {
   --fx-ink: #1b1416;
-  background: #ffb3c4;
+  --fx-page: #ffb3c4;
+  background: var(--fx-page);
 }
 .cv-app:has(.fx[data-mode="blood"]) {
-  background: #8fcdf3;
+  --fx-page: #8fcdf3;
+  background: var(--fx-page);
 }
 .cv-app:has(.fx[data-mode="layers"]) {
-  background: #cdbcf5;
+  --fx-page: #cdbcf5;
+  background: var(--fx-page);
 }
 .cv-app:has(.fx[data-mode="open"]) {
-  background: #b9e3b4;
+  --fx-page: #b9e3b4;
+  background: var(--fx-page);
 }
 .cv-app:has(.fx[data-mode="find"]) {
-  background: #ffc83d;
+  --fx-page: #ffc83d;
+  background: var(--fx-page);
 }
 .cv-app:has(.fx) .cv-header {
   position: absolute;
@@ -152,6 +157,18 @@
   margin-top: 18px;
   font-size: 1.125rem;
   font-weight: 500;
+}
+/* A chosen part is seen from close by, so the dark heart can lie behind its text. The page's colour keeps it readable:
+   an edge around the title, which must not hide the part's label beside it, and a ground under the smaller text. */
+.fx:not([data-selected-id=""]) .fx-says h2 {
+  text-shadow: 3px 0 var(--fx-page), -3px 0 var(--fx-page), 0 3px var(--fx-page), 0 -3px var(--fx-page),
+    2px 2px var(--fx-page), -2px 2px var(--fx-page), 2px -2px var(--fx-page), -2px -2px var(--fx-page), 0 0 10px var(--fx-page);
+}
+.fx:not([data-selected-id=""]) .fx-says > p {
+  width: fit-content;
+  border-radius: 4px;
+  background: var(--fx-page);
+  box-shadow: 0 0 0 9px var(--fx-page);
 }
 .fx-says .fx-unseen {
   margin-top: 10px;

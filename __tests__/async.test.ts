@@ -3,7 +3,7 @@
  * `withTimeout` races a task against that promise. Fake timers make the timing exact.
  */
 import { TimeoutError, delay, withTimeout } from '../src/lib/async';
-import { ApiError, fetchResearchEvaluations, predict } from '../src/lib/api';
+import { predict } from '../src/lib/api';
 import { refreshAccount, setAccess, workspaceRequest } from '../src/lib/workspace';
 
 beforeEach(() => jest.useFakeTimers());
@@ -141,7 +141,7 @@ describe('async/await production API and workflow flows', () => {
     ]);
   });
 
-  it('predict and fetchResearchEvaluations await responses and propagate ApiError on rejection', async () => {
+  it('predict awaits its response and rejects with an ApiError', async () => {
     global.fetch = jest.fn().mockResolvedValue({
       ok: false,
       status: 503,
@@ -154,8 +154,6 @@ describe('async/await production API and workflow flows', () => {
         thalach: 150, exang: 0, oldpeak: 1.0, slope: 2, ca: 0, thal: 2,
       }),
     ).rejects.toMatchObject({ name: 'ApiError', status: 503, code: 'temporarily_unavailable' });
-
-    await expect(fetchResearchEvaluations()).rejects.toBeInstanceOf(ApiError);
   });
 });
 

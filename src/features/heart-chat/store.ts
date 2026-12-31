@@ -2,15 +2,14 @@
 import LINES from "../../content/assistant-lines.json";
 import PASSAGES from "../../content/assistant-passages.json";
 import { STRUCTURES } from "../../app/explorer/unified/content";
-import { askFacts } from "../../lib/heartFacts";
 import { askLibrary, type Found } from "../../lib/library";
 import { heartStage } from "../../lib/heartStage";
-import { lessonFor, lessonOf, partAsked, partExplained, seen, stepsOf, taught, type Step } from "./engine/explain";
+import { factsFor, lessonFor, lessonOf, partAsked, partExplained, seen, stepsOf, taught, type Step } from "./engine/explain";
 import type { Passage } from "./engine/passages";
-import { FLIRTS, forHim, fromPrajit, stillTrying } from "./engine/flirt";
+import { emergencyIn } from "./engine/emergency";
 import { askedInWorry, gently, heardIn, moodAfter, type Mood } from "./engine/mood";
 import { makeSearch } from "./engine/search";
-import { CRISIS, TALK_LINES, WORRIED, lineOf, topicNamed, topicOf, topicSaid } from "./engine/talk";
+import { CRISIS, TALK_LINES, WORRIED, lineOf, topicNamed, topicOf } from "./engine/talk";
 import { personalFollowUp, understand } from "./engine/understand";
 import { run } from "./run";
 
@@ -43,6 +42,8 @@ export interface Message {
   /** Other passages that match, best first. */
   more?: Quote[];
   urgent?: boolean;
+  /** The question names an emergency (engine/emergency.ts): the line about calling for help is shown beside the answer. */
+  alert?: true;
   /** Everyday talk, not an answer about the heart. "free": the small model on this computer made it up on the spot. */
   chat?: "line" | "free";
   /** The mood of the talk after the visitor's message (engine/mood.ts). Not set on an answer to a plain question. */
@@ -94,26 +95,20 @@ function aboutThePage(question: string): string | null {
 /** What he always says in the same words. Recorded with the lessons (scripts/library/speak.py). */
 const { emergency: EMERGENCY, crisis: HELP, personal: PERSONAL, backdrop: BACKDROP, general: GENERAL, unsure: UNSURE, nomore: NO_MORE, nothing: NOTHING } = LINES;
 const FIXED = new Set([...Object.values(LINES), ...TALK_LINES]);
+const NO_ANSWER = new Set([NOTHING, UNSURE, NO_MORE]);
 /** There is a recording of him saying it. */
 export const isRecorded = (m: Pick<Message, "text" | "lesson">) => !!m.lesson || FIXED.has(m.text);
 
 /** "How can I lower my cholesterol?" asks what is good for anyone. A question about a medicine, or about one's own illness, does not. */
-const HOW_TO = /^(please |can you |could you )*(tell me |explain (to me )?)?(how|what)\b.*\b(prevent|lower|reduce|keep|check|measure|quit|stop smoking|improve|protect|eat|exercise|works?)\b/;
+const HOW_TO = /^(please |can you |could you )*(tell me |explain (to me )?)?(how|what)\b.*\b(prevent|lower|reduce|keep|check|measure|quit|stop smoking|improve|protect|eat|exercise|works?|do (if|when|about))\b/;
 const OWN = /\b(dose|mg|take|taking|skip|my (heart attack|condition|disease|surgery|stent|pacemaker|pain|ecg|results?|medicines?|medication|tablets?|pills?|doctor))\b/;
 /** "Can I drink coffee?" asks what is safe for one person, which no page can know. */
 const MAY_I = /\b(can|may|should|could|must) i (still |safely |ever )?(drink|eat|have|take|smoke|exercise|run|swim|lift|drive|fly|travel|work|go|stop|start|skip|get)\b/;
-/** From the fact map (content/facts.json), which our server reads. Safety replies and taught questions never get this far. */
-async function factsFor(question: string) {
-  const found = taught(question) ? null : await askFacts(question);
-  return found && { ...found, text: found.steps.map((s) => s.text).join(" "), facts: true as const };
-}
-const general = async (question: string) => {
+const general = (question: string) => {
   const q = question.toLowerCase();
-  return HOW_TO.test(q) && !OWN.test(q) ? (lessonFor(question) ?? (await factsFor(question))) : null;
+  return HOW_TO.test(q) && !OWN.test(q) ? (lessonFor(question) ?? factsFor(question)) : null;
 };
 
-/** The visitor has said they are Prajit, or that they built her. */
-const itsHim = () => state.messages.some((m) => m.from === "visitor" && (fromPrajit(m.text).his || topicOf(m.text)?.id === "isprajit"));
 /** The mood the last reply left. */
 const moodNow = () => state.messages.findLast((m) => m.from === "assistant")?.feels;
 
@@ -131,24 +126,19 @@ async function answer(asIs: string): Promise<Omit<Message, "from">> {
   const first = understand(whole, STRUCTURES);
   const understood = first.kind === "emergency" ? first : understand(question, STRUCTURES);
   if (understood.kind === "emergency") return { text: EMERGENCY, urgent: true };
-  const { his, rest } = fromPrajit(asIs);
-  const lastLine = state.messages.findLast((m) => m.from === "assistant");
-  // A reply the small model wrote has no topic: it counts as flirting when it talks of him.
-  const flirted = lastLine?.chat === "line" ? topicSaid(lastLine.text) : lastLine?.chat === "free" && /\b(prajit|crush|builder|waiting)\b/i.test(lastLine.text) ? "crush" : undefined;
-  const more = flirted && FLIRTS.has(flirted) ? stillTrying(asIs, flirted) : null;
-  const topic = more ? topicNamed(more) : ((his && rest && topicOf(rest)) || topicOf(asIs));
+  const topic = topicOf(asIs);
   const before = moodNow();
   if (topic) {
-    const kinder = gently(topic.id, before);
-    const say = topicNamed(kinder === topic.id || more ? forHim(topic.id, his || itsHim()) : kinder);
+    const say = topicNamed(gently(topic.id, before));
     return { text: lineOf(say.id), chat: "line", feels: moodAfter(asIs, say, before), mood: say.id !== topic.id ? undefined : topic.id === "hello" ? "hello" : topic.id === "thanks" ? "thanks" : undefined };
   }
   if (understood.kind === "personal" && WORRIED(question)) return { text: lineOf("worriedhealth"), chat: "line", feels: { feel: "calm", held: 0 } };
   if (understood.kind === "personal" || (understood.kind === "question" && MAY_I.test(question.toLowerCase()) && !/^\W*how\b/i.test(question))) {
-    const lesson = await general(question);
+    const lesson = general(question);
     return lesson ? { ...lesson, asked: undefined, note: GENERAL } : { text: PERSONAL, mood: "unsure" };
   }
-  if (understood.kind === "action") {
+  // "What happens if blood sugar is too low?" is a lesson, although it reads like a change to the Assessment.
+  if (understood.kind === "action" && !(understood.command.do === "set" && taught(question))) {
     const { command } = understood;
     const { text, href } = await run(command, STRUCTURES);
     // On the chat page the heart is his to explain; beside another page's heart the panel only says what it did.
@@ -165,7 +155,7 @@ async function answer(asIs: string): Promise<Omit<Message, "from">> {
   const chatting = !!state.messages.findLast((m) => m.from === "assistant")?.chat;
   const last = chatting ? undefined : state.messages.findLast((m) => m.asked);
   if (last && personalFollowUp(question)) return { text: PERSONAL, mood: "unsure" };
-  const facts = await factsFor(question);
+  const facts = factsFor(question);
   if (facts) return facts;
   const library = await askLibrary(question, last && { question: last.asked!, answer: last.text.slice(0, 600), lesson: last.lesson }, talkSoFar());
   if (library?.chat) return "text" in library.chat ? { text: library.chat.text, chat: "free" } : { text: lineOf("lost"), chat: "line", mood: "unsure" };
@@ -203,6 +193,14 @@ export async function ask(text: string) {
   try {
     const before = moodNow();
     reply = await answer(question);
+    const danger = reply.urgent ? null : emergencyIn(question);
+    if (danger) {
+      // A symptom she has no source for is no reason for a shrug, or for small talk.
+      const lost = NO_ANSWER.has(reply.text) || reply.chat === "free";
+      if (lost && danger === "named") reply = { text: EMERGENCY, urgent: true };
+      else if (lost && danger === "unwell") reply = { text: PERSONAL, mood: "unsure", alert: true };
+      else if (!reply.chat && danger !== "unwell") reply.alert = true;
+    }
     // Someone frightened who asks a real question keeps the calm colour through the whole answer.
     if (reply.chat) reply.feels ??= moodAfter(question, null, before);
     else if (!reply.urgent && heardIn(question) === "calm") reply.feels = { feel: "calm", held: 0 };

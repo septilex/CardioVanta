@@ -11,7 +11,7 @@ import contacts from "../src/content/anatomy/heart-anatomy-v3.contacts.json";
 import { BY_ID, CUTS, INTERIOR, MANIFEST, MODEL_MEASUREMENTS, PROXIMITY_NOTE, SECTIONS, SECTION_OF_CATEGORY, STRUCTURES, contactsOf, isInner, sectionStructures, thumbOf, cutThumbOf, viewOf } from "../src/app/explorer/unified/content";
 import views from "../src/content/anatomy/heart-anatomy-v3.views.json";
 import { LAYERS, MODES, OPENINGS, PINS } from "../src/app/explorer/unified/modes";
-import { FACT_IDS, factsOf, neighboursOf, partsOf } from "../src/app/explorer/unified/facts";
+import { FACT_IDS, NO_EXPLANATION, factsOf, neighboursOf, partsOf } from "../src/app/explorer/unified/facts";
 
 const publicDir = path.join(__dirname, "..", "public");
 
@@ -28,13 +28,13 @@ describe("unified Explorer content", () => {
     for (const section of SECTIONS) expect(sectionStructures(section).length).toBeGreaterThan(0);
   });
 
-  it("cites a US government page (or OpenStax) for every explanation, and states no dimensions they do not give", () => {
+  it("cites a US government page or an open-access paper for every explanation, and states no dimensions", () => {
     for (const id of FACT_IDS) expect(BY_ID.has(id)).toBe(true);
     for (const s of STRUCTURES) {
       const facts = factsOf(s);
       if (!facts) continue;
       expect(facts.sources.length).toBeGreaterThan(0);
-      for (const src of facts.sources) expect(src.url).toMatch(/^https:\/\/(training\.seer\.cancer\.gov|www\.nhlbi\.nih\.gov|openstax\.org)\//);
+      for (const src of facts.sources) expect(src.url).toMatch(/^https:\/\/(training\.seer\.cancer\.gov|www\.nhlbi\.nih\.gov|pmc\.ncbi\.nlm\.nih\.gov)\//);
       expect(JSON.stringify([facts.summary, facts.rows, facts.key])).not.toMatch(/\d\s*(mm|cm|bpm|%)/);
     }
   });
@@ -73,15 +73,11 @@ describe("unified Explorer content", () => {
     for (const list of Object.values(MODEL_MEASUREMENTS)) for (const m of list) expect(m.label).toMatch(/^Mesh /);
   });
 
-  it("marks the septum explanation as CardioVanta's wording and cites every page its facts were checked on", () => {
-    const septum = BY_ID.get("interventricular-septum")!;
-    expect(septum.descriptionWording).toBe("cardiovanta");
-    expect(septum.descriptionSources?.map((s) => s.url)).toEqual([
-      "https://en.wikipedia.org/wiki/Interventricular_septum",
-      "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy",
-    ]);
-    // Every other description is still an excerpt from the one page it cites.
-    for (const s of STRUCTURES) if (s.description && s.id !== septum.id) expect(s.descriptionWording).toBe("excerpt");
+  it("explains every part except three without a source, and says so for those", () => {
+    expect(STRUCTURES.filter((s) => !factsOf(s)).map((s) => s.id)).toEqual(["right-marginal-vein", "intervenous-tubercle", "pulmonary-nodules"]);
+    expect(NO_EXPLANATION).toMatch(/not found a reliable source/);
+    // The short OpenStax and Visible Heart Lab excerpts are gone: their licences do not allow every use of this site.
+    for (const s of STRUCTURES) expect(s).not.toHaveProperty("description");
   });
 
   it("opens all four chambers of the one heart, and every part offered inside one is shown by some view", () => {

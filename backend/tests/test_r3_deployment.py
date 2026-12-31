@@ -413,6 +413,21 @@ def test_deploy_job_pins_exact_vercel_cli_matching_linux_build():
     assert f'VERCEL_CLI_VERSION: "{m.group(1)}"' in linux, "deploy and Linux build workflows must use the same CLI"
 
 
+def test_visitors_only_get_a_version_that_passed_its_checks():
+    deploy = _job(_workflow(), "deploy")
+    build = deploy.index("vercel deploy --prod --skip-domain")
+    check = deploy.index("python audit_tests.py")
+    promote = deploy.index("vercel promote")
+    assert build < check < promote
+    assert not re.search(r"vercel --prod|--prod(?! --skip-domain)", deploy)
+    assert "python audit_tests.py" in _job(_workflow(), "verify-production")
+
+
+def test_docker_images_are_asked_for_every_advertised_answer():
+    for name in ("docker-backend.yml", "workspace-containers.yml"):
+        assert "audit_tests.py" in (ROOT / ".github" / "workflows" / name).read_text(encoding="utf-8"), name
+
+
 def test_pull_requests_verify_without_deploying():
     text = _workflow()
     on = text.split("\npermissions:", 1)[0]

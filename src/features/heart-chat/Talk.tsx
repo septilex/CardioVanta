@@ -3,7 +3,7 @@
 import { ArrowRight, Mic, Square } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import { getServerVoice, getVoice, listen, stopListening, subscribeVoice } from "../../lib/voice";
-import { Passage, URGENT, opening, type DrawLink } from "./Chat";
+import { NOTICE, Passage, URGENT, opening, type DrawLink } from "./Chat";
 import { boldWords } from "./engine/keywords";
 import type { Step } from "./engine/explain";
 import { LONGEST, ask, getChat, subscribeChat, type Message } from "./store";
@@ -112,7 +112,7 @@ function Answer({ message: m, asked, link, children, teaching, seconds, spoken, 
           </>
         )}
         {m.note && <p className="tk-small">{m.note}</p>}
-        {!m.urgent && (names911 || ((m.written || ours) && URGENT.test(`${about} ${m.text}`))) && (
+        {!m.urgent && (m.alert || names911 || ((m.written || ours) && URGENT.test(`${about} ${m.text}`))) && (
           <p className="tk-small">If this is happening now, don&apos;t wait for me. Call your local emergency number (911 in the US).</p>
         )}
         {credit && !ours && <p className="tk-small">{credit}</p>}
@@ -300,6 +300,7 @@ export function Talk({ heart, link, spoken, onSpoken, teaching, hears = false, s
       <p className="tk-note" role="status">
         {trouble || "A study guide, not medical advice."}
       </p>
+      <p className="tk-note">{NOTICE}</p>
     </section>
   );
 }

@@ -2,7 +2,6 @@
  * The mood of the talk, guessed from the visitor's words only. The page's colour, her face and the speed of her voice
  * follow it (ChatPage.tsx). It is a guess about words, never a statement about the person, and nothing keeps it.
  */
-import { FLIRTS } from "./flirt";
 
 export type Feel = "friendly" | "calm" | "better" | "fun";
 
@@ -12,7 +11,7 @@ const NOT_HARD = /\b(not|no longer|never|don'?t feel|isn'?t|less|stopped being) 
 const GOOD = /\b(happy|glad|proud|excited|relieved|grateful|better now|feel(ing)? (much )?(better|great|good|calm\w*)|i (passed|won|did it|made it|finished|fixed)|we won|good news|got (a |the |my )?(new )?(job|marks?|grades?)|went (really )?well|best day)\b/i;
 const NOT_GOOD = /\b(not|never|isn'?t|don'?t feel|didn'?t|no longer) (so |very |that |really |too )?(happy|glad|proud|excited|good|great|well|better|go well)\b/i;
 const LAUGH = /\b(ha(ha)+|he(he)+|lol|lmao|rofl|joke|funny|hilarious)\b|[\u{1F602}\u{1F923}\u{1F606}]/iu;
-const FUN = new Set(["joke", "youfunny", "mockprajit", "issmart", "loveprajit", "sing", "food", "human", ...FLIRTS]);
+const FUN = new Set(["joke", "youfunny", "mockprajit", "issmart", "loveprajit", "sing", "food", "human", "fond", "notadate", "hug", "pickupline", "number", "single", "friendmaya", "isprajit"]);
 /** After so many messages that say nothing about it, a hard moment is taken to be over. */
 const STAYS = 3;
 
@@ -49,5 +48,5 @@ export function moodAfter(message: string, topic: { id: string; kind?: boolean }
 }
 
 /** In a hard moment these short replies are answered gently, without a joke. */
-const GENTLY: Record<string, string> = { yes: "kindyes", no: "kindno", thanks: "kindthanks", bye: "kindbye", imfine: "better", ilovemaya: "kindhug", kissme: "kindhug", missyou: "kindhug", yougorgeous: "kindthanks" };
+const GENTLY: Record<string, string> = { yes: "kindyes", no: "kindno", thanks: "kindthanks", bye: "kindbye", imfine: "better", fond: "kindhug", hug: "kindhug", compliment: "kindthanks" };
 export const gently = (id: string, before?: Mood) => (before?.feel === "calm" ? (GENTLY[id] ?? id) : id);

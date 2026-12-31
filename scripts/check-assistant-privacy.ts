@@ -6,7 +6,6 @@
  * cases of Case Studio.
  * Neither may make a network request itself. heart-chat may ask src/lib/library.ts, whose one address must stay
  * /library-api (the library on the same computer), and which must stay off unless next.config.ts was given that library.
- * It may also ask src/lib/heartFacts.ts, which sends the question, and nothing else, to our own server for linked facts.
  */
 import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -18,10 +17,10 @@ const PACKAGES = new Set(["react", "next/image", "next/link", "next/navigation",
 const MODULES = new Set(["content/knowledge/hub", "app/explorer/unified/facts", "lib/motion", "features/heart-chat/Chat"]);
 /** The question box: written content, code labels, and the invented cases. Still nothing from the Assessment's state. */
 const CHAT_MODULES = new Set([
-  "app/explorer/unified/content", "app/explorer/unified/facts", "app/assessment/studio/fields", "content/assistant-passages.json", "content/cases", "content/ecg", "content/knowledge", "content/lessons.json", "content/assistant-lines.json", "content/talk.json",
+  "app/explorer/unified/content", "app/explorer/unified/facts", "app/assessment/studio/fields", "content/assistant-passages.json", "content/cases", "content/ecg", "content/knowledge", "content/lessons.json", "content/facts.json", "content/assistant-lines.json", "content/talk.json",
   // The 3D heart he shows: the viewer, and fixed facts about the model.
   "app/explorer/unified/CanonicalViewport", "content/anatomy/heart-anatomy-v3.drawing.json", "content/anatomy/heart-anatomy-v3.turns.json", "lib/explorer/engine/HeartViewerEngine", "lib/explorer/engine/realism/beat", "lib/explorer/types",
-  "content/knowledge/hub", "content/knowledge/sources", "content/knowledge/types", "lib/assessmentValidation", "lib/caseRecord", "lib/explorer/lvWalls", "lib/heartFacts", "lib/heartStage", "lib/library", "lib/voice", "types/generated-features",
+  "content/knowledge/hub", "content/knowledge/sources", "content/knowledge/types", "lib/assessmentValidation", "lib/caseRecord", "lib/explorer/lvWalls", "lib/heartStage", "lib/library", "lib/voice", "types/generated-features",
 ]);
 
 /** The chat's character is drawn with the 3D library. */
@@ -73,8 +72,6 @@ const library = readFileSync(new URL("lib/library.ts", src), "utf8");
 const requests = library.match(/\bfetch\([^,)]*/g) ?? [];
 if (requests.length !== 1 || !requests[0].startsWith("fetch(`/library-api/")) problems.push("lib/library.ts: may only call /library-api");
 if (!library.includes("if (!ON) return null;") || !library.includes('process.env.LIBRARY_ON === "1"')) problems.push("lib/library.ts: must stay off without the local library");
-const facts = readFileSync(new URL("lib/heartFacts.ts", src), "utf8");
-if ((facts.match(/\bfetch\([^,)]*/g) ?? []).join() !== "fetch(`${API_BASE_URL}/api/v1/heart-facts`" || !facts.includes("body: JSON.stringify({ question }),")) problems.push("lib/heartFacts.ts: may only send the question to /api/v1/heart-facts");
 const voice = readFileSync(new URL("lib/voice.ts", src), "utf8");
 const said = [...voice.matchAll(/\bfetch\([^,)]*/g)].map((m) => m[0]);
 if (said.join() !== "fetch(`/library-api/say`,fetch(`/library-api/hear`" || /XMLHttpRequest|sendBeacon|WebSocket|EventSource|SpeechRecognition|https?:/.test(voice)) problems.push("lib/voice.ts: may only call /library-api/say and /library-api/hear");
@@ -85,4 +82,4 @@ if (problems.length) {
   console.error(problems.join("\n"));
   process.exit(1);
 }
-console.log(`${count} files checked: the assistant imports no Assessment answers or results, reads only its own question box and the slider of its drawings, and sends a question to nothing but our own server (linked facts) and the library on the same computer (off on the public site).`);
+console.log(`${count} files checked: the assistant imports no Assessment answers or results, reads only its own question box and the slider of its drawings, and sends a question to nothing but the library on the same computer (off on the public site).`);

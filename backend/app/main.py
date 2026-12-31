@@ -4,10 +4,11 @@ import logging
 from backend.app.core.config import settings
 from cardiovanta_ml import InferenceEngine, load_model
 from cardiovanta_ml.inference.before_scans import load_before_scans
-from backend.app.api.endpoints import ecg_beats, feedback, heart_facts, predict, pulse, research, ai_explanation
+from backend.app.api.endpoints import feedback, predict, pulse, research
 from backend.app.api.endpoints import accounts, oauth
-from backend.app.api.endpoints import imports, realtime, payments, maintenance
+from backend.app.api.endpoints import imports, realtime, maintenance
 from backend.app.api.body_limit import WorkspaceBodyLimit
+from backend.app.api.request_limit import RequestLimit
 from backend.app.core.logging import setup_logging
 from backend.app.api.middleware import MonitoringMiddleware
 from backend.app.core import prediction_availability
@@ -74,12 +75,12 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.CORS_ORIGINS,
     allow_credentials=True,
-    expose_headers=["X-Explanation-Token"],
     allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],  # PATCH/DELETE: feedback update and withdrawal
     allow_headers=["*"],
 )
 app.add_middleware(MonitoringMiddleware)
 app.add_middleware(WorkspaceBodyLimit)
+app.add_middleware(RequestLimit)
 
 @app.exception_handler(RequestValidationError)
 async def validation_exception_handler(request: Request, exc: RequestValidationError):
@@ -134,8 +135,6 @@ async def predictions_unavailable_handler(request: Request, exc: prediction_avai
     )
 
 app.include_router(predict.router, prefix="/api/v1", tags=["predict"])
-app.include_router(ecg_beats.router, prefix="/api/v1", tags=["ecg"])
-app.include_router(heart_facts.router, prefix="/api/v1", tags=["maya"])
 app.include_router(pulse.router, prefix="/api/v1", tags=["pulse"])
 app.include_router(research.router, prefix="/api/v1", tags=["research"])
 app.include_router(feedback.router, prefix="/api/v1", tags=["feedback"])
@@ -156,10 +155,8 @@ def health_check():
         })
     return {"status": "ok", "service": "CardioVanta"}
 
-app.include_router(ai_explanation.router, prefix="/api/v1", tags=["ai"])
 app.include_router(accounts.router, prefix="/api/v1", tags=["accounts"])
 app.include_router(oauth.router, prefix="/api/v1", tags=["accounts"])
 app.include_router(imports.router, prefix="/api/v1", tags=["research imports"])
 app.include_router(realtime.router, prefix="/api/v1", tags=["realtime"])
-app.include_router(payments.router, prefix="/api/v1", tags=["support"])
 app.include_router(maintenance.router, prefix="/api/v1", tags=["maintenance"])

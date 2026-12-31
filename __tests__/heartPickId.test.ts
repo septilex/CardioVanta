@@ -4,7 +4,7 @@
  * The coverage render draws each structure in one flat colour and reads the pixels back as 8-bit values. Every
  * structure must get its own colour that survives that round trip, for the 32 mapped structures and beyond.
  */
-import { HEART_MANIFEST } from '../src/lib/explorer/manifest';
+import { ANATOMY_V3_MANIFEST } from '../src/lib/explorer/manifest';
 import { MAX_PICK_ID, decodePickId, encodePickId } from '../src/lib/explorer/engine/pickId';
 
 const toByte = (v: number) => Math.round(v * 255);
@@ -22,8 +22,8 @@ describe('pick colour ids', () => {
   });
 
   it('gives each of the mapped structures its own colour, with room for read-back error', () => {
-    const n = HEART_MANIFEST.structures.length;
-    expect(n).toBe(32);
+    const n = ANATOMY_V3_MANIFEST.structures.length;
+    expect(n).toBe(103);
     const colours = new Set<string>();
     for (let k = 1; k <= n; k++) {
       const [r, g] = encodePickId(k).map(toByte);

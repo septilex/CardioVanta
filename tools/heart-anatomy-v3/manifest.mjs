@@ -3,7 +3,7 @@
 //   node tools/heart-anatomy-v3/manifest.mjs <export.glb> <parts.json>
 //
 // Inputs: registry.json (python tools/heart-anatomy-v3/registry.py), the Blender export and its parts JSON
-// (blender/export.py), references.json (cited sources and the one-sentence descriptions taken from them).
+// (blender/export.py), references.json (cited sources).
 // Outputs: public/models/explorer/heart-anatomy-v3.glb and src/content/anatomy/heart-anatomy-v3.json.
 import { createHash } from "node:crypto";
 import { copyFileSync, readFileSync, writeFileSync, existsSync } from "node:fs";
@@ -16,7 +16,7 @@ const [glbIn, partsIn] = process.argv.slice(2);
 const living = path.basename(glbIn) === "living.glb";
 const registry = JSON.parse(readFileSync(path.join(here, "registry.json"), "utf8"));
 const parts = JSON.parse(readFileSync(partsIn, "utf8"));
-const refs = existsSync(path.join(here, "references.json")) ? JSON.parse(readFileSync(path.join(here, "references.json"), "utf8")) : { sources: {}, descriptions: {} };
+const refs = existsSync(path.join(here, "references.json")) ? JSON.parse(readFileSync(path.join(here, "references.json"), "utf8")) : { sources: {} };
 
 const TINT = {
   ventricle: "#74302d", atrium: "#6f2b33", auricle: "#682732", aorta: "#c99083", pulmonaryArtery: "#b98a8c",
@@ -37,12 +37,6 @@ const ref = (key) => {
   return `${r.title} — ${r.url}`;
 };
 
-const source = (key) => {
-  const r = refs.sources[key];
-  if (!r) throw new Error(`unknown reference ${key}`);
-  return { title: r.title, url: r.url };
-};
-
 const structures = [];
 const missing = [];
 const displayCorrections = [];
@@ -52,7 +46,6 @@ for (const [id, s] of Object.entries(registry.structures)) {
     missing.push(id);
     continue;
   }
-  const d = refs.descriptions[id];
   const valve = living && /^(mitral|tricuspid|aortic|pulmonary)-(.*leaflet|annulus|cusp-.|nodules|chordae-tendineae)$/.test(id);
   const sourced = s.kind === "sourced" && !valve;
   if (p.name && s.kind === "sourced") {
@@ -97,11 +90,6 @@ for (const [id, s] of Object.entries(registry.structures)) {
       : { kind: "constructed", basis: s.note ? `${s.basis}. ${s.note}` : s.basis, references: (s.refs ?? []).map(ref) },
     colour: TINT[s.tissue] ?? "#8a5a50",
     layer: s.layer,
-    description: d ? d.text : null,
-    descriptionSource: d ? source(d.refs?.[0] ?? d.ref) : null,
-    // A CardioVanta summary cites every page its facts were checked on; an excerpt cites the one page it is from.
-    descriptionWording: d ? d.wording ?? "excerpt" : null,
-    descriptionSources: d ? (d.refs ?? [d.ref]).map(source) : null,
   });
 }
 if (missing.length) console.warn("registry ids without a mesh (left out):", missing.join(", "));

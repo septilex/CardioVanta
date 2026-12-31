@@ -1,32 +1,45 @@
 # Privacy and data retention
 
-What CardioVanta stores, where, for how long and why. This describes the code on `main` as of 2026-12-05 (CV-05,
-CV-06). CardioVanta is a research and education project, not a clinically validated diagnostic tool.
+What CardioVanta reads, sends and stores. This describes the code as of 2026-12-31. CardioVanta is a research and
+education project, not a clinically validated diagnostic tool.
 
-It does process health-related information: the 13 measurements entered for an assessment and the modelled
-probability derived from them are sensitive health data. The sections below say what happens to them, and which
-optional features store other data when they are switched on.
+It does process health-related information: the 13 measurements entered for an assessment and the probability worked out
+from them are sensitive health data. Please use invented values only.
 
-## In production today
+## In short: the public site
 
-`https://cardio-vanta-prod.vercel.app` (checked read-only on 2026-12-05) has accounts, the feedback store and the AI
-explanation layer switched off (`/api/v1/auth/status`, `/api/v1/feedback/summary` and `/api/v1/ai/status`). Only the
-prediction API and the static site are active.
+| What you use | What leaves your browser | What is saved |
+|---|---|---|
+| Assessment and Case Studio | The measurements in the form, to the prediction service of this site | Nothing |
+| Sample ECGs | Nothing. The files are downloaded; the infarct model and the heartbeat count both run in the browser | Nothing |
+| Maya | Nothing you type. Fixed rules, the lessons and the fact map run in the browser. A "what if" question in Case Studio sends the invented case's numbers to the prediction service | Nothing. The chat is in the page's memory until it is closed or reloaded |
+| Pulse experiment | Average colour values of your forehead (numbers), to this site's server. The video itself is never sent | Nothing |
+| 3D Heart Explorer, Knowledge Centre, Research | Nothing beyond loading the page | Nothing |
+
+Like any website, the host (Vercel) sees the address and the page of every request. The site has no advertising, no
+analytics and no tracking cookies. A few settings stay in your own browser: whether the sidebar is pinned, whether Maya's
+sound is on, and how her small window was left.
+
+Accounts, the feedback store and the research database are finished coursework and are **switched off** on the public site.
+The payment page and the OpenAI explanation were removed on 2026-12-31.
 
 ## Data flows
 
 | Flow | What is processed | What is stored | Retention |
 |---|---|---|---|
 | Assessment / prediction (`POST /api/v1/predict`) | the 13 measurements; the modelled probability, outcome class and feature contributions | **Nothing in any database.** The response goes back to the browser only. | Not stored |
+| Before-scans estimate (`POST /api/v1/predict/before-scans`) | nine measurements; the modelled probability | **Nothing in any database** | Not stored |
+| Pulse experiment (`POST /api/v1/pulse`) | about 20 seconds of average forehead colours and their times, as numbers. The video stays in the browser and the camera is switched off after the reading | **Nothing.** The numbers are not logged either | Not stored |
+| Heartbeats in a sample ECG | counted in the browser (`src/lib/ecg/beats.ts`); nothing is sent | Nothing | Not stored |
+| Request limit (predictions and pulse) | client address | a counter under a SHA-256 **hash** of the address, in the server's memory only, never in a file or log | Until the server needs the memory or restarts; a count is only used for 1 minute |
 | Operational logs (every request) | request ID, endpoint, HTTP status, latency, model ID/version, error **type** | Written to stdout and kept by the hosting platform (Vercel runtime logs) | The hosting plan's log retention; CardioVanta does not export or archive them |
 | Drift telemetry (`DRIFT_TELEMETRY_ENABLED`, **off by default**) | the rounded probability (3 decimals), whether any input was outside the development range, model ID/version | A separate log record with **no request ID**, outcome or field names, so it cannot be joined to a request | As operational logs |
 | Anonymous explanation feedback (needs `MONGODB_URI`; off in production) | yes/no vote, result tab, model version | the vote, tab, model version, creation/update times, a SHA-256 hash of the one-time edit key, and an audit event per change. No IP address, no free text, no health data (rejected by the API and by MongoDB validators) | **180 days** from submission (`FEEDBACK_RETENTION_DAYS`, see below) |
 | Feedback rate limiting (needs `REDIS_URL`) | client address | a counter keyed by a SHA-256 **hash** of the address | 1 minute and 1 hour windows (Redis TTL) |
 | Research accounts (needs `AUTH_ENABLED`, `DATABASE_URL`, `REDIS_URL`; off in production) | email, password | email, Argon2id password hash, roles; refresh-session hashes; optional Google subject ID | Accounts: until an administrator deletes them (no automatic deletion yet). Expired refresh sessions and OAuth flows: removed by the daily maintenance job. |
 | Research metric imports | evaluation metadata (model version, cohort code, metric values) | the metrics | Permanent research record; never patient data (`backend/app/services/imports.py` rejects other columns) |
-| Questions to Maya, the heart guide | What you type is read in the browser by fixed rules and a word search. On the public site a question is not sent anywhere. On a computer that runs the full heart library (`scripts/library/serve.py`, development only), the question goes to that program on the same computer, together with the last question it answered and that answer (so "tell me more" works). It neither saves nor prints it. If Ollama is running there, that program also passes the question and the passages found to a small model on the same computer, which writes a short answer. In Case Studio, a "what if" question recalculates the invented teaching case through the prediction service | **Nothing**: the chat is in page memory | Until the page is closed or reloaded |
-| AI explanation (needs `LLM_ENABLED` and an OpenAI key; **off in production**) | the probability, outcome and the direction of each feature contribution (no raw measurements) are sent to OpenAI with `store=False` | a hash of the signed explanation token and usage counters (Redis, or a local SQLite file in development) | Token keys 10 minutes; counters 1 minute / 1 day |
-| Test support payments (needs Stripe **test** keys; off in production) | amount, checkout ID; card details stay with Stripe | payment record and webhook event IDs | Kept as a financial record; not linked to accounts or assessments |
+| Questions to Maya, the heart guide | What you type is read in the browser by fixed rules, the written lessons, the linked facts and a word search. **On the public site a question is not sent anywhere.** On a computer that runs the full heart library (`scripts/library/serve.py`, development only), the question goes to that program on the same computer, together with the last question and answer and up to six recent messages. It neither saves nor prints them. If Ollama is running there, a small model on the same computer writes a short answer | **Nothing**: the chat is in page memory | Until the page is closed or reloaded |
+| Maya's voice and a spoken question | On the public site she plays recorded files and the microphone is not used. With the local heart library, her voice is made and your speech is turned into text on the same computer; the sound is not kept | Nothing | Not stored |
 
 ## What is never logged (CV-05)
 

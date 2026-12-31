@@ -9,6 +9,7 @@ A statistically selected threshold is **NOT** automatically a clinically validat
 3. No validated production threshold exists for this system (`authoritative_clinical_threshold: null`).
 
 ## Descriptive Mathematical Candidates (Development OOF)
+Historical figures of version 1.0.0. They count label 1, which in that data means **no** disease, so they are not detection rates for disease.
 - **Default (0.50):** F1 = 0.8496
 - **Youden's J (0.46):** F1 = 0.8686
 - **Max F1 (0.43):** F1 = 0.8693

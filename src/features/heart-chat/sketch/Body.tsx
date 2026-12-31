@@ -54,6 +54,85 @@ export const SCENES: Record<string, Scene> = {
   swell: { start: "Press a place where fluid can collect.", places: [
     { name: "Lungs", says: "Fluid here makes it hard to breathe.", x: 288, y: 146 },
     { name: "Legs", says: "Fluid leaks out of the vessels and causes swelling.", x: 294, y: 336 } ] },
+  // The rest of the body: basic medical science.
+  blood: { start: "Follow the blood. Press the lungs first.", way: "M288 146Q312 150 330 160Q290 180 236 206", places: [
+    { name: "Lungs", says: "Red blood cells pick up oxygen here.", x: 288, y: 146 },
+    { name: "Heart", says: "It pumps the blood around the body.", ...HEART_AT },
+    { name: "Tissues and organs", says: "Red blood cells deliver the oxygen here.", x: 236, y: 206 },
+    { name: "Bones", says: "Bone marrow, the spongy material inside, makes new blood cells.", x: 294, y: 336 } ] },
+  anemia: { start: "Press a place to see how anemia can feel.", places: [
+    { name: "Head", says: "Dizziness or a headache.", x: 320, y: 34 },
+    { name: "Lungs", says: "Some people are short of breath.", x: 288, y: 146 },
+    { name: "Whole body", says: "Tired and cold: it does not get enough oxygen.", x: 236, y: 206 } ] },
+  lungs: { start: "Follow the air. Press the nose first.", way: "M320 78V108Q318 128 288 146Q312 150 330 160", places: [
+    { name: "Nose and mouth", says: "Air comes in.", x: 320, y: 78 },
+    { name: "Airways", says: "These tubes bring the air down.", x: 320, y: 104 },
+    { name: "Air sacs", says: "They fill up like small balloons. Oxygen goes into the blood here.", x: 288, y: 146 },
+    { name: "Heart", says: "It sends the blood with the oxygen around the body.", ...HEART_AT } ] },
+  asthma: { start: "Press a place to see what asthma does.", places: [
+    { name: "Airways", says: "They become inflamed and narrowed. This can cause wheezing and coughing.", x: 320, y: 104 },
+    { name: "Chest", says: "It can feel tight.", x: 306, y: 182 },
+    { name: "Lungs", says: "Less air gets through, so breathing is hard.", x: 288, y: 146 } ] },
+  pneumonia: { start: "Press a place to see the signs of pneumonia.", places: [
+    { name: "Air sacs", says: "They fill up with fluid or pus.", x: 288, y: 146 },
+    { name: "Head", says: "Fever and chills.", x: 320, y: 34 },
+    { name: "Throat", says: "A cough, usually with mucus.", x: 320, y: 104 },
+    { name: "Chest", says: "Pain when you breathe or cough.", x: 306, y: 182 } ] },
+  copd: { start: "Press a place to see what COPD does.", places: [
+    { name: "Airways", says: "The walls get thick, and mucus can clog them.", x: 320, y: 104 },
+    { name: "Air sacs", says: "They become less elastic.", x: 288, y: 146 },
+    { name: "Legs", says: "In severe cases the ankles, feet and legs can swell.", x: 294, y: 336 } ] },
+  nerves: { start: "Follow a signal. Press the brain first.", way: "M320 34V108L322 214M322 130Q262 130 240 200M322 214L294 336", places: [
+    { name: "Brain", says: "The control center: thoughts, memory, speech and movement.", x: 320, y: 34 },
+    { name: "Spinal cord", says: "It carries signals between the brain and the body.", x: 322, y: 150 },
+    { name: "Nerves in the arm", says: "They bring in what you feel, and help you move.", x: 236, y: 206 },
+    { name: "Nerves in the leg", says: "They do the same all the way down.", x: 294, y: 336 } ] },
+  tension: { start: "Press a place where muscles get tight.", places: [
+    { name: "Scalp", says: "Tight muscles here can cause a tension headache.", x: 320, y: 20 },
+    { name: "Jaw", says: "So can a tight jaw.", x: 320, y: 84 },
+    { name: "Neck", says: "And a tight neck.", x: 320, y: 104 },
+    { name: "Shoulders", says: "And tight shoulders.", x: 376, y: 118 } ] },
+  concussion: { start: "Press a place to see the signs.", places: [
+    { name: "Brain", says: "It moves rapidly back and forth inside the skull.", x: 320, y: 34 },
+    { name: "Ears", says: "There may be ringing in the ears.", x: 284, y: 54 },
+    { name: "Neck", says: "The neck can hurt.", x: 320, y: 104 },
+    { name: "Stomach", says: "There may be nausea.", x: 318, y: 214 } ] },
+  kidneys: { start: "Follow the water. Press a kidney first.", way: "M356 212Q346 236 324 250", places: [
+    { name: "Right kidney", says: "It filters the blood and removes wastes and extra water.", x: 284, y: 212 },
+    { name: "Left kidney", says: "One on each side, just below the rib cage.", x: 356, y: 212 },
+    { name: "Bladder", says: "Urine flows here through tubes, and is stored.", x: 320, y: 254 } ] },
+  stone: { start: "Press a place to see what a stone does.", way: "M356 212Q346 236 324 250", places: [
+    { name: "Kidney", says: "A stone forms here from substances in the urine.", x: 356, y: 212 },
+    { name: "Tube to the bladder", says: "If it gets stuck here, it blocks the flow and causes great pain.", x: 344, y: 236 },
+    { name: "Bladder", says: "Most stones pass through here and out of the body.", x: 320, y: 254 } ] },
+  sugar: { start: "Follow the sugar. Press the stomach first.", way: "M340 200Q300 190 300 224Q270 220 236 206", places: [
+    { name: "Stomach", says: "Your body breaks food down into glucose.", x: 340, y: 200 },
+    { name: "Pancreas", says: "It releases insulin when blood sugar goes up.", x: 300, y: 224 },
+    { name: "Cells", says: "Insulin helps glucose get in here, to be used for energy.", x: 236, y: 206 } ] },
+  diabetes: { start: "Press a place to see the signs.", places: [
+    { name: "Eyes", says: "Blurry vision.", x: 338, y: 54 },
+    { name: "Mouth", says: "Feeling very thirsty.", x: 316, y: 82 },
+    { name: "Bladder", says: "Urinating more often, also at night.", x: 320, y: 254 },
+    { name: "Feet", says: "Numbness, tingling, or sores that do not heal.", x: 294, y: 382 } ] },
+  lowsugar: { start: "Press a place to see the signs.", places: [
+    { name: "Head", says: "Dizziness, nervousness or confusion.", x: 320, y: 34 },
+    { name: "Skin", says: "Sweating.", x: 376, y: 118 },
+    { name: "Hands", says: "Shaking.", x: 220, y: 250 },
+    { name: "Stomach", says: "Hunger.", x: 318, y: 214 } ] },
+  fever: { start: "Press a place to see what a fever does.", places: [
+    { name: "Whole body", says: "Warmer than normal. Normal is usually around 98.6 °F, or 37 °C.", x: 320, y: 190 },
+    { name: "Germs", says: "Most of them find it harder to survive in the heat.", x: 236, y: 206 },
+    { name: "Mouth", says: "Drink enough liquids, to prevent dehydration.", x: 320, y: 80 } ] },
+  immune: { start: "Press a place that defends the body.", places: [
+    { name: "Skin", says: "It helps prevent germs from getting in.", x: 236, y: 206 },
+    { name: "Nose and mouth", says: "Mucus traps germs here.", x: 320, y: 78 },
+    { name: "Bone marrow", says: "White blood cells are made here, inside the bones.", x: 294, y: 336 },
+    { name: "Lymph nodes", says: "They store and carry white blood cells.", x: 306, y: 108 } ] },
+  dry: { start: "Press a place to see the signs.", places: [
+    { name: "Head", says: "Dizziness and tiredness.", x: 320, y: 34 },
+    { name: "Mouth", says: "Dry, and very thirsty.", x: 320, y: 80 },
+    { name: "Bladder", says: "Less urine, and a dark color.", x: 320, y: 254 },
+    { name: "Skin", says: "Dry skin, and less sweat.", x: 236, y: 206 } ] },
 };
 const FIGURE = "M320 8C346 8 362 28 360 56C358 78 348 92 340 98V108Q376 112 390 126Q402 140 410 190L426 244Q428 262 414 264Q404 264 400 250L378 180L374 250L372 384Q370 396 352 396Q338 396 336 384L324 274H316L304 384Q302 396 288 396Q270 396 268 384L266 250L262 180L240 250Q236 264 226 264Q212 262 214 244L230 190Q238 140 250 126Q264 112 300 108V98C292 92 282 78 280 56C278 28 294 8 320 8Z";
 

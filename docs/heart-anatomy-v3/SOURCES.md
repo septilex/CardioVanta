@@ -25,14 +25,19 @@ No paid asset has been bought. No CC BY-SA, NC or editorial asset is incorporate
 
 ## Reference texts (descriptions and construction)
 
-Read on 2026-12-13. Panel descriptions are verbatim excerpts of at most 125 characters, listed per structure in
-`tools/heart-anatomy-v3/references.json`. Structures without an excerpt show "Description pending". No text or images
-from these pages are bundled beyond those excerpts.
+**Changed on 31 December 2026.** The information panel used to show short excerpts (at most 125 characters) from OpenStax and
+the Visible Heart Lab. They are gone. OpenStax had moved its pages from CC BY 4.0 to CC BY-NC-SA 4.0, and the Visible Heart Lab pages
+state no open licence. Every explanation is now in our own words, and its sources are in `src/app/explorer/unified/facts.ts`.
+Three parts have no explanation, because no reliable source was found: the right marginal vein, the intervenous tubercle and the
+nodules of the pulmonary cusps.
+
+The pages below were read on 2026-12-13 to build the parts that BodyParts3D does not contain. They are factual references: no
+text or image from them is in the app.
 
 | Reference | Licence | Used for | URL |
 |---|---|---|---|
-| OpenStax, *Anatomy and Physiology 2e*, 19.1 Heart Anatomy | CC BY 4.0 | descriptions (chambers, septa, valves, great vessels, trabeculae, moderator band, cardiac skeleton, pericardium, ligamentum arteriosum) | https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy |
-| OpenStax, *Anatomy and Physiology 2e*, 19.2 Cardiac Muscle and Electrical Activity | CC BY 4.0 | conduction system descriptions and the schematic placement | https://openstax.org/books/anatomy-and-physiology-2e/pages/19-2-cardiac-muscle-and-electrical-activity |
+| OpenStax, *Anatomy and Physiology 2e*, 19.1 Heart Anatomy | CC BY-NC-SA 4.0 (was CC BY 4.0) | facts (chambers, septa, valves, great vessels, trabeculae, moderator band, cardiac skeleton, pericardium, ligamentum arteriosum) | https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy |
+| OpenStax, *Anatomy and Physiology 2e*, 19.2 Cardiac Muscle and Electrical Activity | CC BY-NC-SA 4.0 (was CC BY 4.0) | conduction system facts and the schematic placement | https://openstax.org/books/anatomy-and-physiology-2e/pages/19-2-cardiac-muscle-and-electrical-activity |
 | Visible Heart Lab, University of Minnesota, *Atlas of Human Cardiac Anatomy* (16 pages: fossa ovalis, crista terminalis, right and left atrial appendages, IVC and coronary sinus ostia, moderator band, RVOT, RV and LV papillary muscles, pulmonary vein ostia, mitral, aortic, pulmonary and tricuspid valves, interatrial and interventricular septa) | no open licence stated; only short attributed quotations are used, no images or geometry | descriptions and placement | https://www.vhlab.umn.edu/atlas/ |
 | Innerbody, interactive heart page | All rights reserved | factual check of structure names only (chambers, valves, chordae, septa); nothing quoted, copied or traced | https://www.innerbody.com/image/card01.html |
 
@@ -66,7 +71,7 @@ Checked on 20 December 2026. The [audit](../living-heart/AUDIT.md) uses these wo
 | [Left Ventricular Form and Function Revisited](https://pmc.ncbi.nlm.nih.gov/articles/PMC1951787/) | Author manuscript, no reuse rights assumed | Regional shortening, basal descent and untwisting |
 | [SCMR reporting guidelines](https://pmc.ncbi.nlm.nih.gov/articles/PMC9052489/) | No reuse rights assumed | Regional wall thickening and strain assessment |
 
-**OpenStax version check.** The live 2e pages now display CC BY-NC-SA 4.0. The older entries above record CC BY 4.0 for the material previously used. Preserve the original edition and its licence evidence when checking those excerpts before redistribution. This audit leaves the earlier entries and all panel text intact. Where reuse terms were unclear, the link records the factual source only.
+**OpenStax version check.** The live 2e pages show CC BY-NC-SA 4.0 (checked again on 31 December 2026). The excerpts taken when they were CC BY 4.0 have been removed. The links record factual sources only.
 
 ## Living heart · Stage 1
 

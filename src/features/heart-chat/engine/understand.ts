@@ -6,6 +6,7 @@ import { SAMPLES, type SampleId } from "../../../content/ecg";
 import { CASES } from "../../../content/cases";
 import type { HeartWall } from "../../../lib/explorer/lvWalls";
 import { CATEGORICAL_LABELS, FEATURE_ORDER, type FeatureId } from "../../../types/generated-features";
+import { emergencyIn } from "./emergency";
 
 export type Command =
   | { do: "wall"; wall: HeartWall }
@@ -23,21 +24,19 @@ export interface Named {
   name: string;
 }
 
-const EMERGENCY = [
-  /\b(can'?t|cannot|can not|not|isn'?t|stopped|trouble|struggling to) breath/,
-  /\b(collapsed|unconscious|passed out|unresponsive|fainted)\b/,
-  /\b(having|have|had|has|get|getting)\b.*\b(a )?(heart attack|stroke|cardiac arrest)\b.*\b(now|right now)\b/,
-  /\b(i'?m|i am|he'?s|he is|she'?s|she is|is|think) having a (heart attack|stroke|cardiac arrest)\b/,
-  /\b(i|i'?m|i've|my|he|she|his|her)\b.*\b(chest|heart|left arm)\b.*\b(pain|hurts?|hurting|aches?|aching|tight|tightness|crushing)\b/,
-  /\b(suicid|kill myself|end my life)/,
-];
 const ME = /\b(i|i'?m|i've|me|my|mine|myself|my \w+'?s)\b/;
 const PERSONAL = [
-  /\b(do|have|could|might|will|would|am|if) i\b.*\b(disease|attack|failure|cad|angina|stroke|clots?|aneurysm|a\.?fib|fibrillation|arrhythmia|cardiomyopathy|endocarditis|pericarditis|hypertension|blocked|blockage|sick|ill|die|risk)\b/,
+  /\b(do|have|could|might|will|would|am|if) i\b.*\b(disease|attack|failure|cad|angina|stroke|clots?|aneurysm|a\.?fib|fibrillation|arrhythmia|cardiomyopathy|endocarditis|pericarditis|hypertension|blocked|blockage|sick|ill|die|risk|diabetes|prediabetes|asthma|pneumonia|copd|anemia|anaemia|cancer|tumou?r|infection|epilepsy|dementia|concussion|migraine|kidney stones?|the flu|covid|fever|dehydrated)\b/,
+  // "My child has a fever": about one person, who needs to be seen.
+  /\bmy (\w+ )?(child|baby|son|daughter|kid|mother|father|mum|mom|dad|wife|husband|friend|brother|sister|grandmother|grandfather|grandma|grandpa)\b.*\b(has|have|had|got|gets|is|might)\b.*\b(fever|temperature|seizures?|rash|headaches?|cough|infection|asthma|diabetes|anemia|pneumonia|concussion|stones?|dehydrated|confused|sugar)\b/,
+  /\bmy (blood )?(sugar|glucose|temperature|hemoglobin|creatinine|platelets?|iron|blood count)\b.*\d/,
   /\b(medicines?|medications?|tablets?|pills?|drugs?|dose|aspirin|statins?|beta.?blockers?|blood thinners?|treatments?|surgery|diet)\b/,
   /\b(dangerous|safe|normal|bad|serious|worry|worried|worrying|healthy|too high|too low|okay|ok|fine)\b/,
   /\b(diagnose|prescribe|treat|cure)\b/,
 ];
+
+/** How much of a medicine: never answered, whoever it is for. */
+const DOSE = /\bhow (much|many)\b.*\b(insulin|paracetamol|acetaminophen|tylenol|ibuprofen|aspirin|metformin|antibiotics?|statins?|medicines?|medications?|tablets?|pills?|mg)\b|\b(dose|dosage|units) (of|for)\b/;
 
 const WALLS: [RegExp, HeartWall][] = [
   [/\b(inferior|lower|bottom)( heart)? wall\b/, "inferior"],
@@ -161,8 +160,8 @@ export function understand(sentence: string, structures: readonly Named[]): Unde
     .trim()
     .replace(/^((please|hey|hi|hello|ok|okay|now|can you|could you|would you|will you|i want to|i want you to|i'd like to|let me|just)\s+)+/, "");
   const whole = sentence.toLowerCase().replace(/[’‘]/g, "'");
-  if (EMERGENCY.some((p) => p.test(whole))) return { kind: "emergency" };
-  if (ME.test(whole) && PERSONAL.some((p) => p.test(whole))) return { kind: "personal" };
+  if (emergencyIn(sentence) === "now") return { kind: "emergency" };
+  if (DOSE.test(whole) || (ME.test(whole) && PERSONAL.some((p) => p.test(whole)))) return { kind: "personal" };
   const command = commandIn(q, structures);
   return command ? { kind: "action", command } : { kind: "question" };
 }

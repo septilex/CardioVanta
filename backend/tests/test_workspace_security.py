@@ -1,6 +1,4 @@
 """Synthetic accounts, real Argon2/JWT and Redis Lua execution; no external providers."""
-import time
-import uuid
 from concurrent.futures import ThreadPoolExecutor
 
 import fakeredis
@@ -45,9 +43,9 @@ def account_api(monkeypatch, shared_store):
         with Session(engine, expire_on_commit=False) as db:
             yield db
     api = FastAPI()
-    from backend.app.api.endpoints import imports, payments, oauth, maintenance, realtime
+    from backend.app.api.endpoints import imports, oauth, maintenance, realtime
     from backend.app.api.body_limit import WorkspaceBodyLimit
-    for router in (imports.router, payments.router, oauth.router, maintenance.router, realtime.router):
+    for router in (imports.router, oauth.router, maintenance.router, realtime.router):
         api.include_router(router, prefix="/api/v1")
     api.add_middleware(WorkspaceBodyLimit)
     monkeypatch.setattr(realtime, "engine", lambda url: engine)
@@ -189,27 +187,6 @@ def test_cache_hit_invalidation_and_unavailable(shared_store, monkeypatch):
     monkeypatch.setattr(shared, "redis", lambda: (_ for _ in ()).throw(ConnectionError()))
     assert shared.cache_read() is None
     shared.cache_write({})
-
-
-def test_shared_ai_replay_concurrent_and_retry(shared_store):
-    from backend.app.ai import security
-    with ThreadPoolExecutor(max_workers=8) as pool:
-        assert sum(pool.map(security.reserve, ["synthetic-derived-token"]*8)) == 1
-    security.complete("synthetic-derived-token", False)
-    assert security.reserve("synthetic-derived-token")
-    security.complete("synthetic-derived-token", True)
-    assert not security.reserve("synthetic-derived-token")
-    assert "synthetic-derived-token" not in str(shared_store.keys())
-
-
-def test_serverless_ai_requires_shared_config(monkeypatch):
-    from backend.app.ai.client import available
-    monkeypatch.setenv("VERCEL", "1")
-    for key, value in {"LLM_ENABLED": True, "AI_SIGNING_KEY": SecretStr("a"*32), "OPENAI_API_KEY": SecretStr("synthetic"), "OPENAI_MODEL": "configured-model", "REDIS_URL": None}.items():
-        monkeypatch.setattr(settings, key, value)
-    assert not available()
-    monkeypatch.setattr(settings, "REDIS_URL", SecretStr("redis://localhost"))
-    assert available()
 
 
 def _request(peer="10.0.0.1", **headers):

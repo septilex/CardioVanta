@@ -2106,42 +2106,6 @@ p.as-specialist {
   color: var(--st-text-3);
 }
 
-.st-ai section {
-  display: grid;
-  gap: 0.5rem;
-  justify-items: start;
-  padding: 1rem 1.1rem;
-  border: 1px dashed var(--st-line-2);
-  border-radius: var(--st-radius-sm);
-  font-size: 0.875rem;
-  color: var(--st-text-2);
-}
-
-.st-ai h3 {
-  font-size: 1rem;
-  font-weight: 600;
-  color: var(--st-text);
-  font-family: var(--cv-font-syne), var(--cv-font-body), sans-serif;
-}
-
-.st-ai button {
-  min-height: 40px;
-  padding: 0.4rem 1rem;
-  border: 1px solid var(--st-control);
-  border-radius: 999px;
-  background: var(--st-panel-2);
-  color: var(--st-text);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-  font-family: var(--cv-font-syne), var(--cv-font-body), sans-serif;
-}
-
-.st-ai button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
 /* Prediction containment notice (configs/prediction_service.json switched off). */
 .ax-unavailable {
   display: grid;

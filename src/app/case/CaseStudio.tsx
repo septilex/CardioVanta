@@ -86,6 +86,11 @@ const EVERYDAY: Partial<Record<FeatureId, string>> = {
 };
 const everyday = (id: FeatureId) => EVERYDAY[id] ?? NAME[id];
 const STAGE_NAME: Record<Stage, string> = { before: "Before scans", after: "With scans" };
+/** What stands behind the number, in sight of it. */
+const BASIS: Record<Stage, string> = {
+  before: "From the model without scans, built on 736 patients of three hospitals in the 1980s. This patient is invented.",
+  after: "From the model with scans, built on 242 patients of one hospital in the 1980s. This patient is invented.",
+};
 const percent = (p: number) => `${Math.round(p * 100)}%`;
 
 /** The contract's label, except that its True / False reads as Yes / No here. */
@@ -177,7 +182,6 @@ function Result({ record, auc, focus, onFocus, onNumbers, onEcg }: { record: Cas
   const result = record[stage];
   const current = isCurrent(stage, record);
   const both = isCurrent("before", record) && isCurrent("after", record);
-  const diff = before && after ? Math.round(after.probability * 100) - Math.round(before.probability * 100) : 0;
   const invalid = Object.keys(record.fieldErrors).length > 0;
 
   return (
@@ -194,7 +198,12 @@ function Result({ record, auc, focus, onFocus, onNumbers, onEcg }: { record: Cas
         ) : (
           pending && <p className="cs-working">Working out the result…</p>
         )}
-        {both && <p className="cs-change">{diff === 0 ? "The scans left it about the same." : `The scans ${diff > 0 ? "raised" : "lowered"} it by ${Math.abs(diff)} points.`}</p>}
+        {result && <p className="cs-basis">{BASIS[stage]}</p>}
+        {both && (
+          <p className="cs-change">
+            Without the scans, the other model says {percent(before!.probability)}. The two models learned from different patients, so the difference is not the effect of the scans alone.
+          </p>
+        )}
         {result && !current && <p className="cs-note">You changed the numbers. This result is from the old ones.</p>}
       </div>
       {before && after && (
@@ -255,7 +264,7 @@ function Result({ record, auc, focus, onFocus, onNumbers, onEcg }: { record: Cas
         <p>
           <b>With scans</b> uses all 13 inputs and 242 patients from one hospital. It scored 0.91 in cross-validation there and has not been tested elsewhere.
         </p>
-        <p>These are two separate models, so part of the change comes from switching models, not only from the scans.</p>
+        <p>These are two separate models built from different patients. Comparing their results is not a test of what the scans add.</p>
       </details>
     </>
   );

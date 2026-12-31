@@ -9,7 +9,6 @@ import { AppShell, AppSidebar } from '../src/components/shell/AppNav';
 import { NAV_SECTIONS } from '../src/components/shell/navigation';
 import ResearchPage from '../src/app/research/page';
 import AboutPage from '../src/app/about/page';
-import ResearchStudioPage from '../src/app/research-studio/page';
 
 let mockPath = '/';
 jest.mock('next/navigation', () => ({
@@ -22,9 +21,9 @@ const SECTIONS = [
   ['Ask Maya', '/chat'],
   ['Assessment', '/assessment'],
   ['3D Heart Explorer', '/explorer'],
-  ['Your Pulse', '/pulse'],
+  ['Pulse Experiment', '/pulse'],
   ['Knowledge Centre', '/knowledge'],
-  ['Research Studio', '/research-studio'],
+  ['Research & Evidence', '/research'],
 ];
 
 const nav = () => screen.getByRole('navigation', { name: 'Main Navigation' });
@@ -46,33 +45,28 @@ describe('Sidebar navigation', () => {
   it('lists pages only for the sections that have more than one', () => {
     render(<AppSidebar />);
     const toggles = within(nav()).getAllByRole('button');
-    expect(toggles.map((b) => b.getAttribute('aria-label'))).toEqual(['More in Assessment', 'More in Research Studio']);
+    expect(toggles.map((b) => b.getAttribute('aria-label'))).toEqual(['More in Assessment']);
     for (const b of toggles) expect(b).toHaveAttribute('aria-expanded', 'false');
   });
 
   it('expands and collapses a section', () => {
     render(<AppSidebar />);
-    const research = toggle('Research Studio');
-    fireEvent.click(research);
-    expect(research).toHaveAttribute('aria-expanded', 'true');
-    const panel = document.getElementById(research.getAttribute('aria-controls')!)!;
+    const assessment = toggle('Assessment');
+    fireEvent.click(assessment);
+    expect(assessment).toHaveAttribute('aria-expanded', 'true');
+    const panel = document.getElementById(assessment.getAttribute('aria-controls')!)!;
     expect(panel).toBeVisible();
-    fireEvent.click(research);
-    expect(research).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(assessment);
+    expect(assessment).toHaveAttribute('aria-expanded', 'false');
     expect(panel).not.toBeVisible();
   });
 
   it('links only to pages that exist, with no unfinished entries', () => {
     render(<AppSidebar />);
-    fireEvent.click(toggle('Research Studio'));
-    const panel = document.getElementById('cv-nav-research')!;
-    expect(within(panel).getAllByRole('link').map((l) => [l.textContent, l.getAttribute('href')])).toEqual([
-      ['Research Overview', '/research-studio'],
-      ['Research & Evidence', '/research'],
-      ['Model Evaluations', '/research/evaluations'],
-    ]);
     for (const { href } of NAV_SECTIONS.flatMap((s) => s.items)) {
-      expect(fs.existsSync(path.join(__dirname, '../src/app', href, 'page.tsx'))).toBe(true);
+      const file = path.join(__dirname, '../src/app', href, 'page.tsx');
+      expect(fs.existsSync(file)).toBe(true);
+      expect(fs.readFileSync(file, 'utf8')).not.toMatch(/RESEARCH_API_ORIGIN|loadEvaluationsOnServer/); // those pages are empty on the public site
     }
     expect(NAV_SECTIONS.every((s) => s.items.length > 0)).toBe(true);
     expect(nav()).not.toHaveTextContent(/soon/i);
@@ -81,9 +75,6 @@ describe('Sidebar navigation', () => {
   it.each([
     ['/assessment', 'Assessment', 'Assessment Studio'],
     ['/about', 'Assessment', 'How the Estimate Works'],
-    ['/research-studio', 'Research Studio', 'Research Overview'],
-    ['/research', 'Research Studio', 'Research & Evidence'],
-    ['/research/evaluations', 'Research Studio', 'Model Evaluations'],
   ])('on %s opens %s and marks %s as the current page', (path, section, page) => {
     mockPath = path;
     render(<AppSidebar />);
@@ -99,6 +90,7 @@ describe('Sidebar navigation', () => {
     ['/explorer', '3D Heart Explorer'],
     ['/knowledge', 'Knowledge Centre'],
     ['/knowledge/thallium-stress-test', 'Knowledge Centre'],
+    ['/research', 'Research & Evidence'],
   ])('on %s marks %s itself as the current page', (path, section) => {
     mockPath = path;
     render(<AppSidebar />);
@@ -108,9 +100,9 @@ describe('Sidebar navigation', () => {
   });
 
   it('shows the section and page in the header and opens the drawer from the menu button', () => {
-    mockPath = '/research/evaluations';
+    mockPath = '/about';
     render(<AppShell>content</AppShell>);
-    expect(screen.getByRole('banner')).toHaveTextContent('Research Studio/Model Evaluations');
+    expect(screen.getByRole('banner')).toHaveTextContent('Cardiovascular Assessment/How the Estimate Works');
     const menu = screen.getByRole('button', { name: 'Open navigation' });
     fireEvent.click(menu);
     expect(menu).toHaveAttribute('aria-expanded', 'true');
@@ -143,9 +135,9 @@ describe('Expandable sidebar', () => {
 
   it('shows a tooltip naming the section for a collapsed icon', () => {
     render(<AppSidebar />);
-    fireEvent.mouseEnter(main('Research Studio'));
-    expect(document.querySelector('.cv-tip')).toHaveTextContent('Research Studio');
-    fireEvent.mouseLeave(main('Research Studio'));
+    fireEvent.mouseEnter(main('Research & Evidence'));
+    expect(document.querySelector('.cv-tip')).toHaveTextContent('Research & Evidence');
+    fireEvent.mouseLeave(main('Research & Evidence'));
     expect(document.querySelector('.cv-tip')).toBeNull();
   });
 
@@ -162,21 +154,6 @@ describe('Expandable sidebar', () => {
     expect(rail()).toHaveAttribute('data-expanded', 'true');
     fireEvent.click(screen.getByRole('button', { name: 'Unpin sidebar' }));
     expect(rail()).toHaveAttribute('data-expanded', 'false');
-  });
-});
-
-describe('Research Studio overview', () => {
-  beforeEach(() => {
-    mockPath = '/research-studio';
-  });
-
-  it('lists the research pages and nothing unfinished', () => {
-    render(<ResearchStudioPage />);
-    expect(screen.getByRole('heading', { level: 1, name: 'Research Studio' })).toBeInTheDocument();
-    const available = screen.getByRole('heading', { level: 2, name: 'Research pages' }).closest('section')!;
-    const main = within(available).getAllByRole('link').filter((l) => l.classList.contains('rs-card'));
-    expect(main.map((l) => l.getAttribute('href'))).toEqual(['/research', '/research/evaluations']);
-    expect(screen.queryByText(/coming soon|planned/i)).toBeNull();
   });
 });
 
@@ -218,7 +195,8 @@ describe('Research page', () => {
     const links = within(docs).getAllByRole('link');
     expect(links.length).toBeGreaterThanOrEqual(10);
     for (const link of links) {
-      expect(link.getAttribute('href')).toMatch(/^https:\/\/github\.com\/septilex\/CardioVanta\/blob\//);
+      const file = link.getAttribute('href')!.replace('https://github.com/septilex/CardioVanta/blob/main/', '');
+      expect([file, fs.existsSync(path.join(__dirname, '..', file))]).toEqual([file, true]);
       expect(link).toHaveAttribute('target', '_blank');
       expect(link.getAttribute('rel')).toContain('noopener');
     }

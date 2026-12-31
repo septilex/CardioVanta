@@ -17,11 +17,22 @@ def test_physical_policy_covers_continuous_contract_separately_from_development_
     assert set(policy()) == {name for name, meta in FEATURES.items() if meta["type"] == "continuous"}
     assert FEATURES["age"]["development_range"]["min"] == 29
     assert policy()["age"]["min_exclusive"] == 0
+    for name, rule in policy().items():  # a value the model learned from is never refused
+        learned = FEATURES[name]["development_range"]
+        assert rule["min_exclusive"] < learned["min"] and learned["max"] < rule["max"] and rule["basis"], name
+
+
+def test_the_estimate_before_scans_has_the_same_limits():
+    nine = {k: LOW[k] for k in ("age", "sex", "cp", "trestbps", "fbs", "restecg", "thalach", "exang", "oldpeak")}
+    with TestClient(app) as client:
+        assert client.post("/api/v1/predict/before-scans", json=nine).status_code == 200
+        assert client.post("/api/v1/predict/before-scans", json={**nine, "thalach": 400}).status_code == 422
 
 
 @pytest.mark.parametrize("field,value", [
     ("age", -1), ("age", 0),
     ("trestbps", 0), ("chol", -1), ("thalach", 0),
+    ("age", 150), ("trestbps", 351), ("trestbps", 12), ("chol", 5.2), ("chol", 2500), ("thalach", 301), ("oldpeak", 21), ("oldpeak", -20),
     ("age", float("nan")), ("chol", float("inf")), ("oldpeak", float("-inf")),
     ("cp", 99),
 ])

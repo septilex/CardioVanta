@@ -36,6 +36,13 @@ SAME_SUBJECT = {
     "bypass": ["Coronary Artery Bypass Surgery"], "pacemaker": ["Pacemakers and Implantable Defibrillators"], "medicines": ["Blood Thinners", "Cholesterol Medicines", "Blood Pressure Medicines"], "cpr": ["CPR"],
     "transplant": ["Heart Transplantation", "Heart Surgery"], "rehab": ["Cardiac Rehabilitation"], "risk-factors": ["Heart Disease Risk Assessment"], "prevention": ["How to Prevent Heart Disease"],
     "smoking": ["Smoking", "E-Cigarettes"], "diet": ["DASH Eating Plan"], "diabetes": ["Diabetic Heart Disease"], "stress-sleep": ["Sleep Apnea"], "women": ["Heart Disease in Women"],
+    # The rest of the body.
+    "blood": ["Blood"], "blood-types": ["Blood Transfusion and Donation"], "anemia": ["Anemia"], "bleeding": ["Bleeding", "Bruises"], "lungs": ["Lung Diseases"], "asthma": ["Asthma", "Asthma in Children"], "pneumonia": ["Pneumonia"], "copd": ["COPD"],
+    "brain": ["Brain Diseases", "Neurologic Diseases"], "memory": ["Memory", "Dementia", "Alzheimer's Disease"], "headache": ["Headache", "Migraine"], "concussion": ["Concussion"], "seizures": ["Seizures", "Epilepsy"],
+    "kidneys": ["Urine and Urination"], "kidney-disease": ["Kidney Diseases", "Chronic Kidney Disease", "Kidney Failure", "Kidney Tests"], "kidney-stones": ["Kidney Stones"],
+    "blood-sugar": ["Blood Glucose"], "what-is-diabetes": ["Diabetes", "Diabetes Type 1", "Diabetes Type 2"], "prevent-diabetes": ["How to Prevent Diabetes", "Prediabetes"], "low-sugar": ["Hypoglycemia"],
+    "fever": ["Fever"], "cold-flu": ["Common Cold", "Flu"], "germs": ["Infectious Diseases", "Bacterial Infections", "Viral Infections", "Germs and Hygiene"], "antibiotics": ["Antibiotics", "Antibiotic Resistance"],
+    "immune": ["Immune System and Disorders"], "vaccines": ["Vaccines"], "dehydration": ["Dehydration"],
 }
 # Said in many questions, whatever they are about.
 EVERYDAY = set("a about actually all also am an and any anyone are at basically be been briefly but by can could did do does doing done during else ever exactly explain for from get gets getting give go goes going got had happen happens happening has have having hello help here hey hi how i if im in into is it its just kid kids kind know like little make makes may me mean means might more most much must my friend mother father teacher need of often on one or our please really said say says shall should show simple simply so some somebody someone something sometimes tell than that the their them then there these they thing things this to too us use used very want was way we were what whats when where which while who whom why will with word words would you your".split())

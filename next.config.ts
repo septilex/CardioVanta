@@ -4,6 +4,26 @@ import type { NextConfig } from "next";
 // address for it, so the chat there searches in the browser and sends no question anywhere.
 const library = process.env.LIBRARY_PROXY_TARGET ?? (process.env.NODE_ENV === "development" ? "http://127.0.0.1:8010" : "");
 
+// What the pages may load and use. The site is prerendered, so its inline start-up scripts cannot carry a one-time code:
+// that is why 'unsafe-inline' is allowed for scripts. 'wasm-unsafe-eval' lets the 3D heart unpack its model
+// (meshopt); it does not let text run as code. Everything else has to come from this address. blob: is needed for the
+// textures of the 3D heart and for Maya's live voice. The camera is for the pulse experiment, the microphone for talking to Maya.
+const dev = process.env.NODE_ENV === "development";
+const contentPolicy = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${dev ? " 'unsafe-eval'" : ""}`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' blob: data:",
+  "font-src 'self' data:",
+  "media-src 'self' blob: data:",
+  `connect-src 'self' blob: data:${dev ? " ws:" : ""}`,
+  "worker-src 'self' blob:",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join("; ");
+
 const nextConfig: NextConfig = {
   output: "standalone",
   env: { LIBRARY_ON: library ? "1" : "" },
@@ -13,6 +33,10 @@ const nextConfig: NextConfig = {
       ...(process.env.API_PROXY_TARGET ? [{ source: "/api/:path*", destination: `${process.env.API_PROXY_TARGET}/api/:path*` }] : []),
       ...(library ? [{ source: "/library-api/:path*", destination: `${library}/:path*` }] : []),
     ];
+  },
+  async redirects() {
+    // The former overview page only linked to this one.
+    return [{ source: "/research-studio", destination: "/research", permanent: true }];
   },
   poweredByHeader: false,
   async headers() {
@@ -37,7 +61,8 @@ const nextConfig: NextConfig = {
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "X-Frame-Options", value: "DENY" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          { key: "X-XSS-Protection", value: "1; mode=block" },
+          { key: "Content-Security-Policy", value: contentPolicy },
+          { key: "Permissions-Policy", value: "camera=(self), microphone=(self), geolocation=(), payment=(), usb=(), browsing-topics=()" },
         ],
       },
     ];

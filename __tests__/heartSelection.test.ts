@@ -1,7 +1,7 @@
 /**
  * The selection look (selection.ts): the outline's size and placement helpers, the dimmed colours of non-selected
  * structures, and how the engine and the outline renderer (outline.ts) are wired. The rendered outline itself (its
- * visibility, width, occlusion and clearing on a real GPU) is checked in the browser by scripts/verify_heart_explorer.cjs.
+ * visibility, width, occlusion and clearing on a real GPU) is checked in the browser by hand; the engine is unchanged since.
  */
 import fs from 'fs';
 import path from 'path';
