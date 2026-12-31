@@ -31,7 +31,7 @@ import { AppShell } from "../../components/shell/AppNav";
 import { panelSwap } from "../../lib/motion";
 import { describeEstimate } from "../../lib/clinicalFormat";
 import { withTimeout } from "../../lib/async";
-import { AGE_INPUT_LIMITS, firstInvalid, validateFields, type AssessmentField, type FieldErrors } from "../../lib/assessmentValidation";
+import { firstInvalid, validateFields, type AssessmentField, type FieldErrors } from "../../lib/assessmentValidation";
 import { DiscoverScreen } from "./studio/DiscoverScreen";
 import { ReviewScreen } from "./studio/ReviewScreen";
 import { ClinicalChoiceGroup, type ChoiceOption } from "./studio/components/ClinicalChoiceCard";
@@ -999,7 +999,6 @@ function AssessmentForm() {
       id={id}
       value={formData[id]}
       unit={unitOf(id)}
-      min={id === "oldpeak" ? undefined : AGE_INPUT_LIMITS.min}
       onValue={(value) => setValue(id, value)}
       ariaProps={controlProps(id)}
     />

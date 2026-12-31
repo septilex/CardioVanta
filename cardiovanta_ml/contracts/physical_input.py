@@ -25,5 +25,7 @@ def validate(values, skip=()):
             raise ValueError(f"{name} must be a finite number")
         if rule["integer"] and not float(value).is_integer():
             raise ValueError(f"{name} must be a whole number of years")
-        if rule["min_exclusive"] is not None and value <= rule["min_exclusive"]:
-            raise ValueError(f"{name} must be greater than {rule['min_exclusive']}")
+        if value <= rule["min_exclusive"]:
+            raise ValueError(f"{name} must be greater than {rule['min_exclusive']} {rule['unit']}")
+        if value > rule["max"]:
+            raise ValueError(f"{name} must be {rule['max']} {rule['unit']} or less")

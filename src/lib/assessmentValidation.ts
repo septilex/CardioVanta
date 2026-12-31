@@ -19,8 +19,8 @@ import {
 export type AssessmentField = keyof PredictRequest;
 export type FieldErrors = Partial<Record<AssessmentField, string>>;
 
-/** HTML minimum is inclusive; validation separately requires age > 0. */
-export const AGE_INPUT_LIMITS = { min: 0 } as const;
+/** What a living person's measurement can be at all (physical_input_policy.json, also checked by the server). */
+export const PHYSICAL_LIMITS = physicalPolicy.continuous;
 
 const isContinuous = (field: AssessmentField): field is ContinuousFeatureId => field in INPUT_CONSTRAINTS;
 const isCategorical = (field: AssessmentField): field is CategoricalFeatureId => field in CATEGORICAL_OPTIONS;
@@ -32,9 +32,10 @@ export function validateField(field: AssessmentField, value: unknown): string | 
       return "Enter a value.";
     }
     if (typeof value !== "number" || !Number.isFinite(value)) return "Enter a number.";
-    const physical = physicalPolicy.continuous[field];
+    const physical = PHYSICAL_LIMITS[field];
     if (physical.integer && !Number.isInteger(value)) return "Enter a whole number of years.";
-    if (physical.min_exclusive !== null && value <= physical.min_exclusive) return `Enter a value greater than ${physical.min_exclusive}.`;
+    if (value <= physical.min_exclusive) return `This is too low to be a real measurement. Enter a value greater than ${physical.min_exclusive} ${physical.unit}.`;
+    if (value > physical.max) return `This is too high to be a real measurement. Enter ${physical.max} ${physical.unit} or less.`;
     const { min, max } = INPUT_CONSTRAINTS[field];
     if (min !== null && value < min) return `Enter ${min} or more.`;
     if (max !== null && value > max) return `Enter ${max} or less.`;

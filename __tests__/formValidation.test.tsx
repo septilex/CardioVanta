@@ -8,8 +8,8 @@ import React from 'react';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import Page from '../src/app/assessment/page';
 import { predict } from '../src/lib/api';
-import { AGE_INPUT_LIMITS, firstInvalid, validateField, validateFields } from '../src/lib/assessmentValidation';
-import { CATEGORICAL_OPTIONS, FEATURE_ORDER } from '../src/types/generated-features';
+import { PHYSICAL_LIMITS, firstInvalid, validateField, validateFields } from '../src/lib/assessmentValidation';
+import { CATEGORICAL_OPTIONS, DEVELOPMENT_RANGES, FEATURE_ORDER } from '../src/types/generated-features';
 import { TEST_PROFILE, begin, choice, confirmButton, fillAll, openReview, prepareReview, setField, stepEyebrow } from '../testing/assessmentStudio';
 
 jest.mock('../src/lib/predictionAvailability', () => ({
@@ -39,18 +39,34 @@ describe('validateField (contract-driven rules)', () => {
   });
 
   it('applies the age entry limit at its exact boundaries', () => {
-    expect(validateField('age', AGE_INPUT_LIMITS.min)).toMatch(/greater than 0/);
+    expect(validateField('age', 0)).toMatch(/greater than 0/);
     expect(validateField('age', 0.5)).toBeNull();
     expect(validateField('age', 111)).toBeNull();
-    expect(validateField('age', AGE_INPUT_LIMITS.min - 1)).toMatch(/greater than 0/);
+    expect(validateField('age', -1)).toMatch(/greater than 0/);
     expect(validateField('age', 45.5)).toBeNull();
   });
 
   it('does not invent clinical limits the contract does not have', () => {
     expect(validateField('chol', 900)).toBeNull();
     expect(validateField('trestbps', 40)).toBeNull();
-    expect(validateField('chol', 0)).toMatch(/greater than 0/);
     expect(validateField('oldpeak', -0.5)).toBeNull();
+  });
+
+  it.each([
+    ['age', 150, 'This is too high to be a real measurement. Enter 125 years or less.'],
+    ['trestbps', 500, 'This is too high to be a real measurement. Enter 350 mm Hg or less.'],
+    ['chol', 5.2, 'This is too low to be a real measurement. Enter a value greater than 10 mg/dl.'], // mmol/L by mistake
+    ['thalach', 900, 'This is too high to be a real measurement. Enter 300 beats per minute or less.'],
+    ['oldpeak', 40, 'This is too high to be a real measurement. Enter 20 mm or less.'],
+  ] as const)('refuses an impossible %s of %s', (field, value, message) => {
+    expect(validateField(field, value)).toBe(message);
+  });
+
+  it('only warns about an unusual value: everything the model learned from is accepted', () => {
+    for (const [field, limit] of Object.entries(PHYSICAL_LIMITS)) {
+      const { min, max } = DEVELOPMENT_RANGES[field as keyof typeof PHYSICAL_LIMITS];
+      expect([field, validateField(field as keyof typeof PHYSICAL_LIMITS, min), validateField(field as keyof typeof PHYSICAL_LIMITS, max), limit.max > max]).toEqual([field, null, null, true]);
+    }
   });
 
   it('accepts exactly the contract codes for categorical inputs', () => {

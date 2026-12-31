@@ -9,12 +9,11 @@ interface Props {
   id: string;
   value: number;
   unit: string | null;
-  min?: number;
   onValue: (value: number) => void;
   ariaProps: Record<string, string | boolean>;
 }
 
-export function NumberField({ id, value, unit, min, onValue, ariaProps }: Props) {
+export function NumberField({ id, value, unit, onValue, ariaProps }: Props) {
   const empty = !Number.isFinite(value);
   const onInput = (e: ChangeEvent<HTMLInputElement>) => onValue(e.target.value === "" ? Number.NaN : parseFloat(e.target.value));
   return (
@@ -28,7 +27,6 @@ export function NumberField({ id, value, unit, min, onValue, ariaProps }: Props)
         value={empty ? "" : value}
         onChange={onInput}
         required
-        min={min}
         step="any"
         autoComplete="off"
         {...ariaProps}
