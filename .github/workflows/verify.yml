@@ -338,9 +338,18 @@ jobs:
         run: |
           npm run build
 
-      - name: Run Security Audit (npm)
+      - name: Run Security Audit (npm, what the website ships)
         run: |
-          npm audit --audit-level=low
+          npm audit --omit=dev --audit-level=low
+
+      - name: Report Advisories in Development Tools (npm)
+        # Test and lint tools never reach the website, so a new advisory in one of them does not stop a release.
+        # It is shown on the run, and the weekly dependency audit fails until it is resolved.
+        run: |
+          if ! npm audit --audit-level=low > dev-audit.txt 2>&1; then
+            echo "::warning title=Development tools::npm audit reports advisories in development tools. See the run summary."
+          fi
+          { echo "### npm audit, development tools included"; echo '```'; cat dev-audit.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'

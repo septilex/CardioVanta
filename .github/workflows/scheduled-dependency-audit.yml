@@ -24,7 +24,7 @@ jobs:
       - name: Install frontend dependencies
         run: npm ci
 
-      - name: Audit frontend dependencies
+      - name: Audit frontend dependencies (development tools included)
         run: npm audit --audit-level=low
 
       - name: Set up Python (production runtime)
@@ -42,6 +42,7 @@ jobs:
 
       - name: Audit all Python dependency manifests
         run: |
-          pip-audit -r requirements.txt
+          # The same single exception as verify.yml: Pillow has no fixed release yet and only research tools install it.
+          pip-audit -r requirements.txt --ignore-vuln CVE-2026-137940
           pip-audit -r backend/requirements.txt
           pip-audit -r api/requirements.txt
