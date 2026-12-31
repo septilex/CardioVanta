@@ -209,7 +209,12 @@
   background: var(--ux-wine);
   transition: width 0.5s var(--cv-ease-out);
 }
-.cs-change,
+.cs-basis,
+.cs-change {
+  color: var(--ux-ink-3);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
 .cs-finding {
   font-weight: 600;
 }

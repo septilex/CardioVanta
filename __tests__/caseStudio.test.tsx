@@ -78,11 +78,15 @@ describe('running a case', () => {
   it('shows the first result by itself, then the scans when asked', async () => {
     patient(0);
     expect(await screen.findByText('85%')).toBeInTheDocument();
+    expect(screen.getByText(/built on 736 patients of three hospitals in the 1980s\. This patient is invented/)).toBeInTheDocument();
     expect(mockBefore).toHaveBeenCalledTimes(1);
     expect(Object.keys(mockBefore.mock.calls[0][0])).toEqual([...BEFORE_FIELDS]);
     expect(screen.getAllByRole('button', { name: /(raises|lowers) it$/ })).toHaveLength(3);
     click('Add the scans');
-    expect(await screen.findByText('The scans lowered it by 46 points.')).toBeInTheDocument();
+    // Two models built on different patients: the page never says that the scans changed the number.
+    expect(await screen.findByText(/^Without the scans, the other model says 85%\. .*not the effect of the scans alone/)).toBeInTheDocument();
+    expect(screen.getByText(/built on 242 patients of one hospital/)).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/scans (raised|lowered)|\d points/);
     expect(screen.getByText('39%')).toBeInTheDocument();
     expect(screen.getByText(/Outside the range the model was built on: age/)).toBeInTheDocument();
     click('Before scans 85%');
