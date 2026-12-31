@@ -11,8 +11,8 @@ export const metadata: Metadata = {
     "Evidence and limitations for a research model estimating existing significant obstructive CAD, with sources.",
 };
 
-/** Every source below is a tracked file on the project's GitHub branch. */
-const REPO = "https://github.com/septilex/CardioVanta/blob/horizon0/research-ci-quarantine";
+/** Every source below is a tracked file of this project (checked in __tests__/navigation.test.tsx). */
+const REPO = "https://github.com/septilex/CardioVanta/blob/main";
 
 const order = (i: number) => ({ "--cv-i": i }) as CSSProperties;
 

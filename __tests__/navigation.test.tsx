@@ -21,7 +21,7 @@ const SECTIONS = [
   ['Ask Maya', '/chat'],
   ['Assessment', '/assessment'],
   ['3D Heart Explorer', '/explorer'],
-  ['Your Pulse', '/pulse'],
+  ['Pulse Experiment', '/pulse'],
   ['Knowledge Centre', '/knowledge'],
   ['Research Studio', '/research'],
 ];
@@ -195,7 +195,8 @@ describe('Research page', () => {
     const links = within(docs).getAllByRole('link');
     expect(links.length).toBeGreaterThanOrEqual(10);
     for (const link of links) {
-      expect(link.getAttribute('href')).toMatch(/^https:\/\/github\.com\/septilex\/CardioVanta\/blob\//);
+      const file = link.getAttribute('href')!.replace('https://github.com/septilex/CardioVanta/blob/main/', '');
+      expect([file, fs.existsSync(path.join(__dirname, '..', file))]).toEqual([file, true]);
       expect(link).toHaveAttribute('target', '_blank');
       expect(link.getAttribute('rel')).toContain('noopener');
     }

@@ -48,8 +48,8 @@ export const NAV_SECTIONS: NavSection[] = [
   },
   {
     id: "pulse",
-    label: "Your Pulse",
-    name: "Your Pulse",
+    label: "Your Pulse (experiment)",
+    name: "Pulse Experiment",
     items: [{ label: "Read Your Pulse", href: "/pulse" }],
   },
   {
