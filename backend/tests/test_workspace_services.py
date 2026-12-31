@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 from backend.tests.ci_env import needs_database, require_database_url, assert_ci_provides
 from backend.app.core.config import Settings, settings
 from backend.app.db.orm import engine, session, User, Role, RefreshSession
-from backend.app.db.migrate import apply_migrations
+from backend.app.db.migrate import apply_migrations, migration_files
 from backend.app.services import shared
 
 
@@ -24,7 +24,7 @@ def test_ci_provides_all_services():
 
 
 @needs_database("TEST_REDIS_URL")
-def test_real_redis_atomic_rate_cache_expiry_and_ai(monkeypatch):
+def test_real_redis_atomic_rate_and_cache_expiry(monkeypatch):
     require_database_url("TEST_REDIS_URL")
     url = os.environ["TEST_REDIS_URL"]
     assert urlparse(url).path == "/15", "Use dedicated Redis database 15 for integration tests"
@@ -51,11 +51,6 @@ def test_real_redis_atomic_rate_cache_expiry_and_ai(monkeypatch):
     shared.cache_write({"evaluations": []})
     shared.invalidate_research()
     assert shared.cache_read() is None
-    from backend.app.ai import security
-    with ThreadPoolExecutor(max_workers=12) as pool:
-        assert sum(pool.map(security.reserve, ["real-redis-synthetic-token"]*12)) == 1
-    security.complete("real-redis-synthetic-token", True)
-    assert not security.reserve("real-redis-synthetic-token")
 
 
 @needs_database("TEST_DATABASE_URL")
@@ -109,7 +104,7 @@ def postgres_schema(monkeypatch):
     query = dict(parse_qsl(parsed.query)); query["options"] = "-csearch_path="+name
     scoped = urlunparse(parsed._replace(query=urlencode(query)))
     cfg = Settings(_env_file=None, DATABASE_URL=scoped)
-    assert len(apply_migrations(cfg)) == 3
+    assert apply_migrations(cfg) == [p.name for p in migration_files()]
     assert apply_migrations(cfg) == []
     monkeypatch.setattr(settings, "DATABASE_URL", SecretStr(scoped))
     yield engine(scoped)

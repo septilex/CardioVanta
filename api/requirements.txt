@@ -18,5 +18,7 @@ SQLAlchemy==2.0.58
 PyJWT==2.15.1
 argon2-cffi==25.1.0
 Authlib==1.9.10
+# Authlib's Starlette client imports it when the server starts, but does not install it.
+httpx==0.28.1
 python-multipart==0.0.34
 websockets==16.0
